@@ -110,13 +110,14 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
 
   <section class="panel" id="p-crypto">
     <div class="glass">
-      <p class="sub">ECDSA P-256 + AES-GCM · DID: did:aksi:ed25519:sovereign-2026</p>
+      <p class="sub">ECDSA P-256 + AES-GCM · Demo ID: demo:aksi:lab:ecdsa-p256. Это не настоящий DID и не production identity.</p>
+      <p class="sub">Учебный режим: экспорт JSON включает приватный ключ PKCS#8. Не используйте этот ключ для реальной идентичности, денег или production-подписей.</p>
       <div class="row">
         <button type="button" class="go" id="gen-keys">Ключи</button>
-        <button type="button" class="ghost" id="export-keys">JSON</button>
-        <button type="button" class="ghost" id="import-keys">Импорт</button>
+        <button type="button" class="ghost" id="export-keys">Экспорт ключа (небезопасно)</button>
+        <button type="button" class="ghost" id="import-keys">Импорт ключа</button>
         <button type="button" class="ghost" id="pem-btn">PEM</button>
-        <button type="button" class="ghost" id="copy-did">DID</button>
+        <button type="button" class="ghost" id="copy-did">Demo ID</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
       <canvas id="qr" width="128" height="128"></canvas>
@@ -210,7 +211,7 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
 <script>
 (function(){
 "use strict";
-const DID="did:aksi:ed25519:sovereign-2026";
+const DEMO_ID="demo:aksi:lab:ecdsa-p256";
 
 const fx=document.getElementById("fx"), fctx=fx.getContext("2d"); let pts=[];
 function resize(){fx.width=innerWidth;fx.height=innerHeight}
@@ -284,7 +285,8 @@ document.getElementById("gen-keys").onclick=genKeys;
 document.getElementById("pem-btn").onclick=()=>{ if(!lastSpki)return; document.getElementById("pub").textContent=spkiToPem(lastSpki); };
 document.getElementById("export-keys").onclick=()=>{
   if(!lastSpki){document.getElementById("cout").textContent="Сначала ключи";return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({did:DID,curve:"P-256",spki:lastSpki,pkcs8:lastPkcs8},null,2)],{type:"application/json"}));a.download="aksi-keys.json";a.click();
+  if(!window.confirm("ВНИМАНИЕ: JSON-файл содержит приватный ключ PKCS#8. Любой, кто получит файл, сможет подписывать от его имени. Это только учебный эксперимент; не используйте ключ для реальной идентичности или production. Экспортировать?"))return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({demo_id:DEMO_ID,curve:"P-256",spki:lastSpki,pkcs8:lastPkcs8,warning:"Educational-only exportable private key; not a production identity."},null,2)],{type:"application/json"}));a.download="aksi-lab-keys-EDUCATIONAL-ONLY.json";a.click();
 };
 document.getElementById("import-keys").onclick=()=>document.getElementById("import-file").click();
 document.getElementById("import-file").onchange=async e=>{
@@ -297,10 +299,10 @@ document.getElementById("import-file").onchange=async e=>{
     document.getElementById("cout").textContent="Импорт OK · AES-сессия новая";
   }catch(err){document.getElementById("cout").textContent="Ошибка: "+err.message}
 };
-document.getElementById("copy-did").onclick=async()=>{await navigator.clipboard.writeText(DID);document.getElementById("cout").textContent="DID скопирован"};
+document.getElementById("copy-did").onclick=async()=>{await navigator.clipboard.writeText(DEMO_ID);document.getElementById("cout").textContent="Demo ID скопирован (не DID)"};
 document.getElementById("csign").onclick=async()=>{if(!kp)await genKeys();const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},kp.privateKey,new TextEncoder().encode(document.getElementById("cmsg").value));document.getElementById("csig").value=b64(sig);document.getElementById("cout").innerHTML="<span class=ok>Подписано</span>"};
 document.getElementById("cverify").onclick=async()=>{try{const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},kp.publicKey,unb64(document.getElementById("csig").value.trim()),new TextEncoder().encode(document.getElementById("cmsg").value));document.getElementById("cout").innerHTML=ok?"<span class=ok>✅ Верна</span>":"<span class=bad>❌</span>"}catch{document.getElementById("cout").innerHTML="<span class=bad>Ошибка</span>"}};
-document.getElementById("dl-sig").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({did:DID,message:document.getElementById("cmsg").value,signature:document.getElementById("csig").value,alg:"ECDSA-P256-SHA256"},null,2)],{type:"application/json"}));a.download="aksi-sig.json";a.click()};
+document.getElementById("dl-sig").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({demo_id:DEMO_ID,message:document.getElementById("cmsg").value,signature:document.getElementById("csig").value,alg:"ECDSA-P256-SHA256",identity_type:"educational-demo-only"},null,2)],{type:"application/json"}));a.download="aksi-sig.json";a.click()};
 document.getElementById("cenc").onclick=async()=>{if(!aesKey)await genKeys();const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},aesKey,new TextEncoder().encode(document.getElementById("cmsg").value));document.getElementById("ccipher").value=b64(iv)+"."+b64(ct)};
 document.getElementById("cdec").onclick=async()=>{try{const[ivs,cts]=document.getElementById("ccipher").value.split(".");const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(ivs)},aesKey,unb64(cts));document.getElementById("cout").textContent=new TextDecoder().decode(pt)}catch{document.getElementById("cout").innerHTML="<span class=bad>Не расшифровано</span>"}};
 
