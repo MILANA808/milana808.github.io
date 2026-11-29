@@ -22,9 +22,44 @@ const memPut=e=>idb((d,res,rej)=>{const q=d.transaction("mem","readwrite").objec
 let kp=null,pub="—",prev=null,lastR=null,lastC="",busy=false,memories=[];
 let lastQA=null;
 
+async function cryptoProvider(){
+  if(globalThis.AKSICryptoProvider)return globalThis.AKSICryptoProvider;
+  if(!globalThis.__AKSI_CRYPTO_PROVIDER_PROMISE){
+    globalThis.__AKSI_CRYPTO_PROVIDER_PROMISE=new Promise((resolve,reject)=>{
+      if(!globalThis.document){reject(new Error("AKSI crypto provider unavailable"));return;}
+      const script=document.createElement("script");
+      script.src="/aksi-crypto-provider.js?v=1.1.0";
+      script.async=true;
+      script.onload=()=>globalThis.AKSICryptoProvider?resolve(globalThis.AKSICryptoProvider):reject(new Error("AKSI crypto provider did not initialize"));
+      script.onerror=()=>reject(new Error("Cannot load AKSI crypto provider"));
+      document.head.appendChild(script);
+    });
+  }
+  return globalThis.__AKSI_CRYPTO_PROVIDER_PROMISE;
+}
+function base64UrlToHex(value){
+  let s=String(value||"").replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  const raw=atob(s);
+  return Array.from(raw).map(ch=>ch.charCodeAt(0).toString(16).padStart(2,"0")).join("");
+}
 async function keys(){
-  try{const st=await storeGet("ed");if(st?.p&&st?.s){kp={publicKey:await crypto.subtle.importKey("raw",fromHex(st.p),{name:"Ed25519"},true,["verify"]),privateKey:await crypto.subtle.importKey("pkcs8",fromHex(st.s),{name:"Ed25519"},true,["sign"])};pub=st.p;return;}}catch(e){}
-  try{kp=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);pub=toHex(await crypto.subtle.exportKey("raw",kp.publicKey));await storeSet("ed",{p:pub,s:toHex(await crypto.subtle.exportKey("pkcs8",kp.privateKey))});}catch(e){pub="n/a";kp=null;}
+  try{
+    const provider=await cryptoProvider();
+    const legacy=await storeGet("ed");
+    const options={algorithm:{name:"Ed25519"},privateUsages:["sign"]};
+    if(legacy?.p&&legacy?.s){
+      const oldPrivate=await crypto.subtle.importKey("pkcs8",fromHex(legacy.s),{name:"Ed25519"},true,["sign"]);
+      const oldPublic=await crypto.subtle.importKey("raw",fromHex(legacy.p),{name:"Ed25519"},true,["verify"]);
+      const privateJwk=await crypto.subtle.exportKey("jwk",oldPrivate);
+      const publicJwk=await crypto.subtle.exportKey("jwk",oldPublic);
+      kp=await provider.importKeyPair("aksi-rec-core-ed25519-v1",privateJwk,publicJwk,options);
+      await storeSet("ed",{p:legacy.p,migratedTo:"aksi-crypto-provider"});
+    }else{
+      kp=await provider.getKeyPair("aksi-rec-core-ed25519-v1",options);
+    }
+    pub=base64UrlToHex(kp.publicJwk.x);
+  }catch(e){pub="n/a";kp=null;throw e;}
 }
 async function sign(bytes){if(!kp)return"no-key";return toHex(await crypto.subtle.sign({name:"Ed25519"},kp.privateKey,bytes));}
 async function verify(hex,bytes){if(!kp||hex==="no-key")return false;try{return await crypto.subtle.verify({name:"Ed25519"},kp.publicKey,fromHex(hex),bytes);}catch(e){return false;}}

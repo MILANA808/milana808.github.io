@@ -166,3 +166,27 @@ test('crypto lab does not mislabel ECDSA as Ed25519 or present its export as a p
   assert.match(lab, /demo_id:DEMO_ID/);
   assert.doesNotMatch(lab, /did:DID/);
 });
+
+
+test('imports a legacy Ed25519 keypair as a non-extractable CryptoKey', async () => {
+  const legacy = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const privateJwk = await webcrypto.subtle.exportKey('jwk', legacy.privateKey);
+  const publicJwk = await webcrypto.subtle.exportKey('jwk', legacy.publicKey);
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const pair = await provider.importKeyPair('aksi-rec-core-ed25519-v1', privateJwk, publicJwk, {
+    algorithm: { name: 'Ed25519' }, privateUsages: ['sign']
+  });
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(pair.publicJwk.x, publicJwk.x);
+  const payload = new TextEncoder().encode('legacy Ed25519 migration');
+  const signature = await webcrypto.subtle.sign({ name: 'Ed25519' }, pair.privateKey, payload);
+  assert.equal(await webcrypto.subtle.verify({ name: 'Ed25519' }, pair.publicKey, signature, payload), true);
+});
+
+test('AKSI recursive core no longer persists PKCS8 private key material', () => {
+  const source = fs.readFileSync('aksi-rec-core.js', 'utf8');
+  assert.match(source, /provider\.importKeyPair/);
+  assert.match(source, /aksi-rec-core-ed25519-v1/);
+  assert.doesNotMatch(source, /exportKey\(["']pkcs8["']/);
+  assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
+});
