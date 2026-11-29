@@ -1,7 +1,7 @@
 {
   "type": "AKSI-LEGAL-TECHNICAL-PRECEDENT",
   "id": "aksi-offline-first-consent-2026-08",
-  "version": "1.0",
+  "version": "1.1",
   "title": {
     "en": "Offline-first personal AI runtime with explicit network consent",
     "ru": "Офлайн-первый персональный ИИ-рантайм с явным согласием на сеть"
@@ -14,18 +14,18 @@
     "localStorage flag aksi:web:enabled defaults absent/false",
     "AKSI_WEB.search refuses network unless isEnabled() or force",
     "AKSI_MIND skips fromWeb when needsWeb is false",
-    "API keys stored only in browser storage chosen by user",
-    "Proof ledger and PQ seal can attest session policy"
+    "Cloud provider keys are tab-scoped in sessionStorage; local providers need no cloud key",
+    "Classical ECDSA signatures and the experimental hash commitment are not post-quantum cryptography and do not prove factual truth"
   ],
   "how_to_verify": {
-    "en": "1) Open https://milana808.github.io/ . 2) Confirm Internet checkbox is off. 3) Ask a factual question — answer must not call Wikipedia. 4) Enable checkbox, ask again — network calls to wikipedia.org / api.duckduckgo.com may appear. 5) Optional: AKSI_SEAL.sign() and download attestation JSON. 6) Check content_sha256 of this file.",
-    "ru": "1) Откройте https://milana808.github.io/ . 2) Галочка «Интернет» выключена. 3) Фактический вопрос — Wikipedia не вызывается. 4) Включите галочку — допустимы запросы к wikipedia.org / api.duckduckgo.com. 5) Опционально: AKSI_SEAL.sign(). 6) Сверьте content_sha256 этого файла."
+    "en": "1) Open https://milana808.github.io/ . 2) Confirm Internet checkbox is off. 3) Ask a factual question — answer must not call Wikipedia. 4) Enable checkbox, ask again — network calls to wikipedia.org / api.duckduckgo.com may appear. 5) Optional: generate a browser ECDSA-P256 signature and inspect the algorithm and explicit non-post-quantum note. 6) Recompute content_sha256 over the canonical JSON object with the content_sha256 field omitted.",
+    "ru": "1) Откройте https://milana808.github.io/ . 2) Убедитесь, что галочка «Интернет» выключена. 3) Задайте фактический вопрос — Wikipedia не должна вызываться. 4) Включите галочку и повторите запрос — могут появиться обращения к wikipedia.org / api.duckduckgo.com. 5) При желании создайте браузерную подпись ECDSA-P256 и проверьте алгоритм и явное указание, что это не постквантовая криптография. 6) Пересчитайте content_sha256 по каноническому JSON без поля content_sha256."
   },
   "contact": "aksilove@internet.ru",
   "license": "Proprietary",
   "runtime": "https://milana808.github.io/",
   "precedent_url": "https://milana808.github.io/PRECEDENT.json",
-  "sealed_with": "AKSI-SEAL hybrid ECDSA-P256 + AKSI-PQ-COMMIT-v1 (generate in browser)",
-  "content_sha256": "4f7a9fdbbae2ef446f42d370617d756ef6becbbe4c6da264bc9b2f2a08f55ace",
-  "canonicalization": "json-sort-keys-utf8-no-space"
+  "sealed_with": "AKSI-SEAL ECDSA-P256 + experimental hash commitment (not post-quantum cryptography)",
+  "canonicalization": "json-sort-keys-utf8-no-space",
+  "content_sha256": "38123a62ecb1b1d794663f528f405a78909f4b9492f78ffa1c4dbac14073dbe0"
 }

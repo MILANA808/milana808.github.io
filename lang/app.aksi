@@ -35,7 +35,8 @@ module photo {
 
 module seal {
   classical: "ECDSA-P256-SHA256"
-  pq: "AKSI-PQ-COMMIT-v1"
+  post_quantum: false
+  experimental_commitment: "AKSI-PQ-COMMIT-v1 (non-standard hash commitment; not post-quantum cryptography)"
 }
 
 module i18n {

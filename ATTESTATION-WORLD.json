@@ -1,8 +1,8 @@
 {
   "type": "AKSI-WORLD-ATTESTATION",
   "schema": "aksi.seal/1",
-  "status": "generate_in_browser",
-  "instruction": "Open https://milana808.github.io/product/ — seal generates live ECDSA + PQ commitment.",
+  "status": "template_not_signed",
+  "instruction": "Generate a live ECDSA-P256 signature in the browser. The accompanying AKSI-PQ-COMMIT-v1 value is a non-standard experimental hash commitment, not post-quantum cryptography.",
   "manifest": {
     "product": "AKSI Decision Integrity Platform",
     "codename": "WHOLE / MIND",
@@ -15,8 +15,10 @@
   },
   "pq": {
     "alg": "AKSI-PQ-COMMIT-v1",
-    "note": "Hybrid PQ commitment. Classical ECDSA binds identity. Ready for ML-DSA drop-in."
+    "note": "Non-standard experimental hash commitment only. NOT a post-quantum signature, KEM, or security guarantee. Persistent ML-KEM identity is disabled until a protected key vault is implemented."
   },
-  "classical": { "alg": "ECDSA-P256-SHA256" },
-  "banner": "⚡ AKSI WORLD RELEASE — POST-QUANTUM HYBRID SEALED · 2026.08-world · aksilove@internet.ru"
+  "classical": {
+    "alg": "ECDSA-P256-SHA256"
+  },
+  "banner": "AKSI WORLD RELEASE — CLASSICAL ECDSA + EXPERIMENTAL HASH COMMITMENT (NOT POST-QUANTUM) · 2026.08-world"
 }

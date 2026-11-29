@@ -7,7 +7,7 @@
   var VER = "2.0";
   var CARDS = [
     { id: "what", tags: ["кто ты", "что такое акси", "what is aksi", "продукт", "описание"], title: "Что такое АКСИ",
-      body: "АКСИ — локальный offline-first runtime: цифровой напарник + Decision Integrity.\nНе облачный чат-бот. Не AGI. Работает в браузере.\nЯдро: Composer + Neuro + ADIA + Pulse + Skills + память + hybrid crypto.\nСеть — только по согласию.\nКонтакт: aksilove@internet.ru" },
+      body: "АКСИ — локальный offline-first runtime: цифровой напарник + Decision Integrity.\nНе облачный чат-бот. Не AGI. Работает в браузере.\nЯдро: Composer + Neuro + ADIA + Pulse + Skills + память + classical crypto with explicit post-quantum limitations.\nСеть — только по согласию.\nКонтакт: aksilove@internet.ru" },
     { id: "pipeline", tags: ["pipeline", "пайплайн", "контур", "как работает", "цепочка"], title: "Путь ответа",
       body: "Запрос → priority (Skills/Pulse/Self-arch) → память → Swarm/Composer/Neuro → ADIA ≥70% → HRR meta → Trust seal.\nLocal показывает 6 шагов pipeline." },
     { id: "mvp34", tags: ["mvp", "v35", "v34", "что нового", "релиз"], title: "MVP v35",
@@ -20,8 +20,8 @@
       body: "5 осей: logic, relevance, completeness, empathy, originality. Порог 70% → реген.\nClassifier: DistilBERT online / эвристика offline.\nEQS — инженерный сигнал, не научная константа." },
     { id: "protocol", tags: ["protocol", "протокол", "живой разум", "hrr"], title: "Protocol",
       body: "/protocol/ — HRR, рой, гиперграф, WebRTC, тьютор, OCR, privacy." },
-    { id: "crypto", tags: ["crypto", "крипто", "pq", "ecdsa", "trust"], title: "Trust / PQ",
-      body: "ECDSA P-256 + AES-GCM. Optional ML-KEM-768. Ключи локальные." },
+    { id: "crypto", tags: ["crypto", "крипто", "pq", "ecdsa", "trust"], title: "Trust / Crypto",
+      body: "По умолчанию ECDH/ECDSA P-256 + AES-GCM. Постоянная локальная ML-KEM identity отключена до появления защищённого хранилища PQ-ключей; постквантовая защита не заявляется." },
     { id: "limits", tags: ["ограничения", "limits", "не agi", "честно"], title: "Честные ограничения",
       body: "Не AGI. Три полных LLM параллельно — не default. Метрики — engineering signals. FNV ≠ ECDSA." },
     { id: "demo", tags: ["демо", "конференция", "сценарий"], title: "Сценарий демо",

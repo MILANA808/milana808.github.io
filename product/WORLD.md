@@ -4,12 +4,13 @@
 
 ## Seal
 
-Post-quantum **hybrid** attestation:
+**Classical attestation only — not post-quantum.**
 
-1. **Classical** — ECDSA P-256 (Web Crypto)
-2. **PQ layer** — `AKSI-PQ-COMMIT-v1` multi-round SHA absorb (ML-DSA migration-shaped)
+1. **Signature** — ECDSA P-256 (Web Crypto).
+2. **Experimental commitment** — `AKSI-PQ-COMMIT-v1` is a non-standard hash commitment, not ML-DSA, ML-KEM, or a post-quantum security mechanism.
+3. **Persistent ML-KEM identity** — disabled until an authenticated encrypted key vault is implemented.
 
-Generate live: https://milana808.github.io/product/
+Generate a live classical signature in the browser: https://milana808.github.io/product/
 
 ## Contact
 
