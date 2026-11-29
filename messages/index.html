@@ -44,8 +44,8 @@
 </nav>
 <main>
   <h1 class="sec-title">Сообщения E2E</h1>
-  <p class="sec-sub">Шифрование в браузере: AES-GCM. Ключ только у тебя (localStorage). Сервер plaintext не видит — его пока нет.</p>
-  <div class="banner">🔒 Сообщения хранятся <strong style="color:var(--ink)">зашифрованными</strong> локально. Это foundation для соцсети, не Telegram-замена «№1 в мире» — зато реально E2E.</div>
+  <p class="sec-sub">Локальное шифрование AES-GCM на этом устройстве. Ключ хранится в IndexedDB как non-extractable CryptoKey. Это локальный vault, не межпользовательский или многодевайсный E2E: обмен ключами не реализован.</p>
+  <div class="banner">🔒 Сообщения хранятся <strong style="color:var(--ink)">зашифрованными</strong> локально. Ключ не экспортируется обычными средствами WebCrypto. Для обмена между устройствами или собеседниками нужен отдельный протокол согласования ключей — здесь его пока нет.</div>
 
   <div class="msg-layout">
     <div class="glass peers">
@@ -79,19 +79,54 @@
   function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));}
   function unb64(s){var bin=atob(s);var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
 
+  var KEY_DB='aksi-message-vault-v1';
+  function openKeyDb(){
+    return new Promise(function(resolve,reject){
+      if(!window.indexedDB){reject(new Error('IndexedDB unavailable; refusing plaintext key storage'));return;}
+      var req=indexedDB.open(KEY_DB,1);
+      req.onupgradeneeded=function(){
+        if(!req.result.objectStoreNames.contains('keys'))req.result.createObjectStore('keys');
+      };
+      req.onsuccess=function(){resolve(req.result);};
+      req.onerror=function(){reject(req.error||new Error('Cannot open message key storage'));};
+      req.onblocked=function(){reject(new Error('Message key storage upgrade blocked'));};
+    });
+  }
+  async function idbGetKey(){
+    var db=await openKeyDb();
+    return new Promise(function(resolve,reject){
+      var req=db.transaction('keys','readonly').objectStore('keys').get('aes-gcm');
+      req.onsuccess=function(){resolve(req.result||null);};
+      req.onerror=function(){reject(req.error||new Error('Cannot read message key'));};
+    });
+  }
+  async function idbPutKey(key){
+    var db=await openKeyDb();
+    return new Promise(function(resolve,reject){
+      var tx=db.transaction('keys','readwrite');
+      tx.objectStore('keys').put(key,'aes-gcm');
+      tx.oncomplete=function(){resolve();};
+      tx.onerror=function(){reject(tx.error||new Error('Cannot store message key'));};
+      tx.onabort=function(){reject(tx.error||new Error('Message key storage aborted'));};
+    });
+  }
   async function getKey(){
     if(keyPromise)return keyPromise;
     keyPromise=(async function(){
+      var stored=await idbGetKey();
+      if(stored&&stored.type==='secret'&&!stored.extractable)return stored;
       var raw=localStorage.getItem('AKSI_E2E_KEY');
       if(raw){
-        return crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+        var migrated=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+        await idbPutKey(migrated);
+        localStorage.removeItem('AKSI_E2E_KEY');
+        return migrated;
       }
-      var k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-      var exp=await crypto.subtle.exportKey('raw',k);
-      localStorage.setItem('AKSI_E2E_KEY',b64(exp));
-      return k;
+      var key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+      await idbPutKey(key);
+      return key;
     })();
-    return keyPromise;
+    try{return await keyPromise;}catch(error){keyPromise=null;throw error;}
   }
 
   async function encrypt(text){
