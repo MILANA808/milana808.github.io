@@ -275,10 +275,9 @@
     var pqCtB64 = null, sharedPq = null;
     if (recipientPubPack.pqPub) {
       var enc = await pqEncapsulate(unb64(recipientPubPack.pqPub));
-      if (enc) {
-        pqCtB64 = b64(enc.cipherText);
-        sharedPq = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
-      }
+      if (!enc) throw new Error("Получатель объявляет ML-KEM, но PQ-инкапсуляция недоступна. Отказ от незаметного перехода на классическое шифрование.");
+      pqCtB64 = b64(enc.cipherText);
+      sharedPq = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
     }
     var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
     var salt = crypto.getRandomValues(new Uint8Array(16));
@@ -293,7 +292,7 @@
       ephPub: b64(ephPubRaw), salt: b64(salt), iv: b64(encR.iv), ct: b64(encR.ct),
       aad: b64(aad), pqCt: pqCtB64, sig: b64(sig), fromEcdsa: b64(me.ecdsaPubSpki),
     };
-    appendLedger("pq-seal", header.from + "→" + (header.to || "?") + "·" + hex(aad).slice(0, 12));
+    appendLedger("envelope-seal", header.from + "→" + (header.to || "?") + "·" + hex(aad).slice(0, 12));
     return envelope;
   }
 
@@ -314,15 +313,19 @@
     var sigOk = await verifyBytes(unb64(envelope.fromEcdsa), concat(headerBytes, ct), unb64(envelope.sig));
     if (!sigOk) throw new Error("Подпись ECDSA неверна");
     var sharedCl = await ecdhShared(me.ecdh.privateKey, unb64(envelope.ephPub));
+    if (envelope.pqCt && (!me.pq || !me.pq.secretKeyB64)) {
+      throw new Error("Это сообщение использует ML-KEM, но постоянный PQ-ключ в этой версии отключён. Расшифровка невозможна без защищённого хранилища PQ-ключей.");
+    }
     var sharedPq = null;
-    if (envelope.pqCt && me.pq && me.pq.secretKeyB64) {
+    if (envelope.pqCt) {
       var ss = await pqDecapsulate(unb64(envelope.pqCt), unb64(me.pq.secretKeyB64));
-      if (ss) sharedPq = ss instanceof Uint8Array ? ss : new Uint8Array(ss);
+      if (!ss) throw new Error("Не удалось восстановить ML-KEM shared secret; сообщение не будет расшифровано в классическом режиме.");
+      sharedPq = ss instanceof Uint8Array ? ss : new Uint8Array(ss);
     }
     var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
     var aesKey = await deriveAesKey(mixed, unb64(envelope.salt), "AKSI-HQ1-seal");
     var pt = await aesDecrypt(aesKey, unb64(envelope.iv), ct, aad);
-    appendLedger("pq-open", header.from + "·ok");
+    appendLedger("envelope-open", header.from + "·ok");
     return { text: fromUtf8(pt), header: header, hybrid: Boolean(envelope.pqCt && sharedPq), verified: true };
   }
 
@@ -342,8 +345,8 @@
     var root = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (!root) return;
     root.innerHTML =
-      '<div class="card"><h2>AKSI-PQ · Post-Quantum</h2>' +
-      '<p class="muted">Hybrid P-256 + ML-KEM · Resonance Seal · E2E. Релей не читает plaintext.</p>' +
+      '<div class="card"><h2>AKSI secure envelope · classical mode</h2>' +
+      '<p class="muted">ECDH P-256 + ECDSA P-256 + AES-256-GCM. Persistent ML-KEM identity is disabled until a protected PQ key vault exists; this interface does not claim post-quantum security.</p>' +
       '<pre id="pqSt" class="out" style="max-height:160px">…</pre>' +
       '<div class="row"><button type="button" class="btn p" id="pqBoot">Идентичность</button>' +
       '<button type="button" class="btn" id="pqExport">Экспорт pub</button>' +
