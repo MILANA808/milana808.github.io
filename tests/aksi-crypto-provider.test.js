@@ -122,7 +122,7 @@ test('PQ envelope and public product copy fail closed and do not claim post-quan
 
   const world = fs.readFileSync('product/WORLD.md', 'utf8');
   assert.match(world, /not post-quantum/i);
-  assert.doesNotMatch(world, /Post-quantum \\*\\*hybrid\\*\\*/i);
+  assert.doesNotMatch(world, /Post-quantum \*\*hybrid\*\*/i);
 
   const app = fs.readFileSync('lang/app.aksi', 'utf8');
   assert.match(app, /post_quantum: false/);
