@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { webcrypto } = require('node:crypto');
+const { webcrypto, createHash } = require('node:crypto');
 
 const source = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
 
@@ -108,3 +108,41 @@ test('experimental PQ identity does not persist exportable private JWK or raw PQ
   assert.doesNotMatch(source, /secretKeyB64\s*:/);
   assert.match(source, /pq:\s*null/);
 });
+
+test('PQ envelope and public product copy fail closed and do not claim post-quantum security', () => {
+  const pq = fs.readFileSync('aksi-pq.js', 'utf8');
+  assert.match(pq, /classical mode/);
+  assert.match(pq, /Persistent ML-KEM identity is disabled/);
+  assert.match(pq, /Отказ от незаметного перехода на классическое шифрование/);
+  assert.match(pq, /постоянный PQ-ключ в этой версии отключён/);
+
+  const attestation = JSON.parse(fs.readFileSync('ATTESTATION-WORLD.json', 'utf8'));
+  assert.match(attestation.pq.note, /NOT a post-quantum/i);
+  assert.doesNotMatch(attestation.banner, /POST-QUANTUM HYBRID SEALED/i);
+
+  const world = fs.readFileSync('product/WORLD.md', 'utf8');
+  assert.match(world, /not post-quantum/i);
+  assert.doesNotMatch(world, /Post-quantum \\*\\*hybrid\\*\\*/i);
+
+  const app = fs.readFileSync('lang/app.aksi', 'utf8');
+  assert.match(app, /post_quantum: false/);
+  assert.match(app, /non-standard hash commitment; not post-quantum cryptography/);
+
+  const precedent = JSON.parse(fs.readFileSync('PRECEDENT.json', 'utf8'));
+  const expected = precedent.content_sha256;
+  delete precedent.content_sha256;
+  const canonical = JSON.stringify(sortKeys(precedent));
+  assert.equal(createHash('sha256').update(canonical, 'utf8').digest('hex'), expected);
+  assert.match(precedent.sealed_with, /not post-quantum/i);
+});
+
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === 'object') {
+    return Object.keys(value).sort().reduce((out, key) => {
+      out[key] = sortKeys(value[key]);
+      return out;
+    }, {});
+  }
+  return value;
+}
