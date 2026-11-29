@@ -1,6 +1,6 @@
 /**
- * AKSI-PQ · Post-Quantum Sovereign Crypto Layer v1
- * Hybrid P-256 + optional ML-KEM-768 · Resonance Seal · Dual-DID · E2E envelopes
+ * AKSI secure envelope v1
+ * Classical P-256 ECDH/ECDSA; persistent local ML-KEM identity is disabled pending a protected key vault
  * © AKSI · aksilove@internet.ru · Proprietary
  */
 (function (global) {
