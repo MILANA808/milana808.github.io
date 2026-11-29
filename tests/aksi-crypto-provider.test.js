@@ -114,6 +114,8 @@ test('PQ envelope and public product copy fail closed and do not claim post-quan
   assert.match(pq, /classical mode/);
   assert.match(pq, /Persistent ML-KEM identity is disabled/);
   assert.match(pq, /Отказ от незаметного перехода на классическое шифрование/);
+  assert.match(pq, /!enc\.cipherText\.length \|\| !encapsulatedSecret\.length/);
+  assert.match(pq, /!sharedPq\.length/);
   assert.match(pq, /постоянный PQ-ключ в этой версии отключён/);
 
   const attestation = JSON.parse(fs.readFileSync('ATTESTATION-WORLD.json', 'utf8'));
