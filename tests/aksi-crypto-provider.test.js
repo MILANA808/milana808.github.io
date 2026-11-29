@@ -126,6 +126,14 @@ test('PQ envelope and public product copy fail closed and do not claim post-quan
   assert.match(world, /not post-quantum/i);
   assert.doesNotMatch(world, /Post-quantum \*\*hybrid\*\*/i);
 
+  const cryptoPage = fs.readFileSync('crypto/index.html', 'utf8');
+  assert.match(cryptoPage, /Persistent local PQ identity disabled/);
+  assert.doesNotMatch(cryptoPage, /ML-KEM-768 hybrid/);
+
+  const selfArch = fs.readFileSync('aksi-self-arch.js', 'utf8');
+  assert.match(selfArch, /Постоянная локальная ML-KEM identity отключена/);
+  assert.doesNotMatch(selfArch, /Optional ML-KEM-768/);
+
   const app = fs.readFileSync('lang/app.aksi', 'utf8');
   assert.match(app, /post_quantum: false/);
   assert.match(app, /non-standard hash commitment; not post-quantum cryptography/);
