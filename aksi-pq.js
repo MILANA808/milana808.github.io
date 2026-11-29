@@ -275,9 +275,11 @@
     var pqCtB64 = null, sharedPq = null;
     if (recipientPubPack.pqPub) {
       var enc = await pqEncapsulate(unb64(recipientPubPack.pqPub));
-      if (!enc) throw new Error("Получатель объявляет ML-KEM, но PQ-инкапсуляция недоступна. Отказ от незаметного перехода на классическое шифрование.");
+      if (!enc || !enc.cipherText || !enc.sharedSecret) throw new Error("Получатель объявляет ML-KEM, но PQ-инкапсуляция недоступна. Отказ от незаметного перехода на классическое шифрование.");
+      var encapsulatedSecret = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
+      if (!enc.cipherText.length || !encapsulatedSecret.length) throw new Error("ML-KEM вернул пустой ciphertext или shared secret; отказ от небезопасного продолжения.");
       pqCtB64 = b64(enc.cipherText);
-      sharedPq = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
+      sharedPq = encapsulatedSecret;
     }
     var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
     var salt = crypto.getRandomValues(new Uint8Array(16));
@@ -321,6 +323,7 @@
       var ss = await pqDecapsulate(unb64(envelope.pqCt), unb64(me.pq.secretKeyB64));
       if (!ss) throw new Error("Не удалось восстановить ML-KEM shared secret; сообщение не будет расшифровано в классическом режиме.");
       sharedPq = ss instanceof Uint8Array ? ss : new Uint8Array(ss);
+      if (!sharedPq.length) throw new Error("ML-KEM вернул пустой shared secret; расшифровка остановлена.");
     }
     var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
     var aesKey = await deriveAesKey(mixed, unb64(envelope.salt), "AKSI-HQ1-seal");
