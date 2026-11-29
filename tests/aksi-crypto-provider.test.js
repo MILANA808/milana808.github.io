@@ -156,3 +156,13 @@ function sortKeys(value) {
   }
   return value;
 }
+
+test('crypto lab does not mislabel ECDSA as Ed25519 or present its export as a production DID', () => {
+  const lab = fs.readFileSync('lab/index.html', 'utf8');
+  assert.match(lab, /ECDSA P-256 \+ AES-GCM · Demo ID: demo:aksi:lab:ecdsa-p256/);
+  assert.doesNotMatch(lab, /DID: did:aksi:ed25519:sovereign-2026/);
+  assert.match(lab, /не настоящий DID и не production identity/);
+  assert.match(lab, /window\.confirm\("ВНИМАНИЕ: JSON-файл содержит приватный ключ PKCS#8/);
+  assert.match(lab, /demo_id:DEMO_ID/);
+  assert.doesNotMatch(lab, /did:DID/);
+});
