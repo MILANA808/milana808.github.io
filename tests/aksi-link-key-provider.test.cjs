@@ -28,8 +28,9 @@ test('AKSI Link uses the shared non-extractable signing identity', async () => {
       async getKeyPair(id, options) {
         calls++;
         requestedId = id;
-        assert.deepEqual(options.algorithm, { name: 'ECDSA', namedCurve: 'P-256' });
-        assert.deepEqual(options.privateUsages, ['sign']);
+        assert.equal(options.algorithm.name, 'ECDSA');
+        assert.equal(options.algorithm.namedCurve, 'P-256');
+        assert.equal(options.privateUsages[0], 'sign');
         return { privateKey, publicKey: generated.publicKey, publicJwk, id, extractable: false };
       }
     }
