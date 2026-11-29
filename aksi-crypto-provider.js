@@ -114,6 +114,28 @@
     })();
     try { return await pending[id]; } finally { delete pending[id]; }
   }
+  async function importKeyPair(id, privateJwk, publicJwk, opts) {
+    opts = opts || {};
+    id = String(id || '').trim();
+    if (!id || id.length > 160) throw new Error('Invalid AKSI key identifier');
+    var existing = await getEntry(id);
+    if (existing) return getKeyPair(id, opts);
+    var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
+    var usages = opts.privateUsages || ['sign'];
+    var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, usages);
+    var publicKey = await importPublic(publicJwk, algorithm);
+    if (privateKey.extractable) throw new Error('Imported AKSI private key must be non-extractable');
+    var entry = {
+      id: id, algorithm: algorithm, privateKey: privateKey,
+      publicJwk: publicJwk, createdAt: new Date().toISOString(),
+      storage: 'indexeddb-nonextractable-v1'
+    };
+    await putEntry(entry);
+    cleanupLegacy(opts.legacy, publicJwk);
+    var pair = { privateKey: privateKey, publicKey: publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
+    cache[id] = pair;
+    return pair;
+  }
   async function sign(id, data, opts) {
     opts = opts || {};
     var pair = await getKeyPair(id, opts);
@@ -135,5 +157,5 @@
     var db = await openDb();
     return { ok: true, database: DB_NAME, storage: 'IndexedDB', cachedKeys: Object.keys(cache).length, nonExtractable: true, xssBoundary: 'same-origin script execution can still invoke signing' };
   }
-  G.AKSICryptoProvider = { version: '1.0.0', getKeyPair: getKeyPair, sign: sign, verify: verify, status: status };
+  G.AKSICryptoProvider = { version: '1.1.0', getKeyPair: getKeyPair, importKeyPair: importKeyPair, sign: sign, verify: verify, status: status };
 })(typeof window !== 'undefined' ? window : globalThis);
