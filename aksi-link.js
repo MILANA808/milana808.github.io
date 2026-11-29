@@ -62,19 +62,46 @@
     });
   }
 
-  function generateIdentity() {
-    return crypto.subtle.generateKey(
-      { name: ALG, namedCurve: CURVE }, true, ["sign", "verify"]
-    ).then(function (pair) {
-      return crypto.subtle.exportKey("jwk", pair.publicKey).then(function (pub) {
-        return didFromJwk(pub).then(function (did) {
-          identity = { did: did, publicJwk: pub, publicKey: pair.publicKey, privateKey: pair.privateKey };
-          try {
-            localStorage.setItem(STORE + ":did", did);
-            localStorage.setItem(STORE + ":pub", JSON.stringify(pub));
-          } catch (e) {}
-          return identity;
+  function sharedKeyPair() {
+    if (!global.AKSICryptoProvider) {
+      if (!global.__AKSI_CRYPTO_PROVIDER_PROMISE) {
+        global.__AKSI_CRYPTO_PROVIDER_PROMISE = new Promise(function (resolve, reject) {
+          if (!global.document) { reject(new Error("AKSI crypto provider unavailable")); return; }
+          var script = global.document.createElement("script");
+          script.src = "/aksi-crypto-provider.js?v=1";
+          script.async = true;
+          script.onload = function () {
+            global.AKSICryptoProvider
+              ? resolve(global.AKSICryptoProvider)
+              : reject(new Error("AKSI crypto provider did not initialize"));
+          };
+          script.onerror = function () { reject(new Error("Cannot load AKSI crypto provider")); };
+          global.document.head.appendChild(script);
         });
+      }
+      return global.__AKSI_CRYPTO_PROVIDER_PROMISE.then(function (provider) {
+        return provider.getKeyPair("aksi-link-ecdsa-p256-v1", {
+          algorithm: { name: ALG, namedCurve: CURVE }, privateUsages: ["sign"]
+        });
+      });
+    }
+    return global.AKSICryptoProvider.getKeyPair("aksi-link-ecdsa-p256-v1", {
+      algorithm: { name: ALG, namedCurve: CURVE }, privateUsages: ["sign"]
+    });
+  }
+
+  function generateIdentity() {
+    return sharedKeyPair().then(function (pair) {
+      return didFromJwk(pair.publicJwk).then(function (did) {
+        identity = {
+          did: did, publicJwk: pair.publicJwk,
+          publicKey: pair.publicKey, privateKey: pair.privateKey
+        };
+        try {
+          localStorage.setItem(STORE + ":did", did);
+          localStorage.setItem(STORE + ":pub", JSON.stringify(pair.publicJwk));
+        } catch (e) {}
+        return identity;
       });
     });
   }
