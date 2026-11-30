@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script src="/aksi-llm-cleanup.js?v=1" defer></script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>АКСИ · Вход</title>
+<title>AKSI · Local Auth Demo</title>
 <meta name="theme-color" content="#05010f"/>
 <style>
 :root{--bg:#05010f;--ink:#f3e8ff;--muted:#9d8ec4;--line:rgba(168,85,247,.25);--violet:#a855f7}
@@ -29,8 +30,8 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--lin
 <body>
 <div class="w">
   <a href="/">← домой</a>
-  <h1>Вход / регистрация</h1>
-  <p class="sub">Аккаунт только в этом браузере. Пароль хранится как хэш, не на чужом сервере.</p>
+  <h1>Вход / регистрация · демо</h1>
+  <p class="sub">Локальная демонстрация, не настоящая серверная аутентификация. Не используйте реальные или повторно используемые пароли. Данные остаются в этом браузере; пароль хранится как PBKDF2-хэш.</p>
   <div class="box">
     <div class="tabs">
       <button type="button" class="on" id="tab-reg">Регистрация</button>
@@ -42,7 +43,7 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--lin
       <label>Handle</label>
       <input id="r-handle" placeholder="handle" maxlength="24" autocomplete="username">
       <label>Пароль</label>
-      <input id="r-pass" type="password" placeholder="минимум 6 символов" autocomplete="new-password">
+      <input id="r-pass" type="password" placeholder="минимум 12 символов" minlength="12" autocomplete="new-password">
       <button type="button" class="btn" id="btn-reg">Создать</button>
     </div>
     <div id="panel-in" style="display:none">
@@ -57,60 +58,189 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--lin
   </div>
 </div>
 <script>
-(function(){
-"use strict";
-var KEY="AKSI_USERS_V1", SESSION="AKSI_SESSION_V1";
-function users(){try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){return{};}}
-function saveUsers(u){localStorage.setItem(KEY,JSON.stringify(u));}
-async function sha(s){
-  var b=new TextEncoder().encode(s);
-  var h=await crypto.subtle.digest("SHA-256",b);
-  return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
-}
-function didFor(handle){
-  return "did:aksi:web:"+String(handle||"anon").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
-}
-function msg(t,ok){var m=document.getElementById("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err");}
-function showSession(){
-  var s=null;try{s=JSON.parse(localStorage.getItem(SESSION)||"null");}catch(e){}
-  var el=document.getElementById("who");
-  if(!s){el.style.display="none";return;}
-  el.style.display="block";
-  el.innerHTML="Вы вошли: <b>"+s.name+"</b> (@"+s.handle+")<div class=\"did\">"+s.did+"</div><button type=\"button\" class=\"btn\" id=\"btn-out\" style=\"margin-top:10px;background:#333\">Выйти</button>";
-  document.getElementById("btn-out").onclick=function(){localStorage.removeItem(SESSION);showSession();msg("Вышли",true);};
-}
-document.getElementById("tab-reg").onclick=function(){
-  this.classList.add("on");document.getElementById("tab-in").classList.remove("on");
-  document.getElementById("panel-reg").style.display="";document.getElementById("panel-in").style.display="none";
-};
-document.getElementById("tab-in").onclick=function(){
-  this.classList.add("on");document.getElementById("tab-reg").classList.remove("on");
-  document.getElementById("panel-in").style.display="";document.getElementById("panel-reg").style.display="none";
-};
-document.getElementById("btn-reg").onclick=async function(){
-  var name=document.getElementById("r-name").value.trim();
-  var handle=document.getElementById("r-handle").value.trim().toLowerCase();
-  var pass=document.getElementById("r-pass").value;
-  if(!name||!handle||pass.length<6){msg("Имя, handle и пароль ≥6",false);return;}
-  var u=users();
-  if(u[handle]){msg("Handle занят",false);return;}
-  var hash=await sha(handle+":"+pass);
-  u[handle]={name:name,handle:handle,hash:hash,did:didFor(handle),ts:Date.now()};
-  saveUsers(u);
-  localStorage.setItem(SESSION,JSON.stringify({name:name,handle:handle,did:u[handle].did}));
-  msg("Аккаунт создан",true);showSession();
-};
-document.getElementById("btn-in").onclick=async function(){
-  var handle=document.getElementById("i-handle").value.trim().toLowerCase();
-  var pass=document.getElementById("i-pass").value;
-  var u=users()[handle];
-  if(!u){msg("Нет такого handle",false);return;}
-  var hash=await sha(handle+":"+pass);
-  if(hash!==u.hash){msg("Неверный пароль",false);return;}
-  localStorage.setItem(SESSION,JSON.stringify({name:u.name,handle:u.handle,did:u.did}));
-  msg("Вход выполнен",true);showSession();
-};
-showSession();
+(function () {
+  "use strict";
+  var USERS_KEY = "AKSI_USERS_V1";
+  var SESSION_KEY = "AKSI_SESSION_V1";
+  var ITERATIONS = 310000;
+  var currentSession = null;
+
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+
+  function users() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveUsers(value) {
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+  function bytesToHex(bytes) {
+    return Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function hexToBytes(value) {
+    if (!/^(?:[0-9a-f]{2})+$/i.test(value)) throw new Error("Некорректная соль");
+    var out = new Uint8Array(value.length / 2);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(value.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  function randomSalt() {
+    return bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  }
+  async function pbkdf2(handle, password, saltHex, iterations) {
+    var base = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(handle + ":" + password),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+    var bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: iterations, hash: "SHA-256" },
+      base,
+      256
+    );
+    return bytesToHex(new Uint8Array(bits));
+  }
+  async function legacyHash(handle, password) {
+    var bits = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(handle + ":" + password));
+    return bytesToHex(new Uint8Array(bits));
+  }
+  function equalHex(a, b) {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+  async function makeCredential(handle, password) {
+    var salt = randomSalt();
+    return {
+      scheme: "pbkdf2-sha256",
+      iterations: ITERATIONS,
+      salt: salt,
+      hash: await pbkdf2(handle, password, salt, ITERATIONS)
+    };
+  }
+  async function verifyCredential(handle, password, user, allUsers) {
+    if (user.credential && user.credential.scheme === "pbkdf2-sha256") {
+      var c = user.credential;
+      var iterations = Number(c.iterations) || ITERATIONS;
+      return equalHex(await pbkdf2(handle, password, c.salt, iterations), c.hash);
+    }
+    // One-time migration for old SHA-256 demo records after a successful login.
+    if (user.hash && equalHex(await legacyHash(handle, password), user.hash)) {
+      user.credential = await makeCredential(handle, password);
+      delete user.hash;
+      user.demo_id = user.demo_id || demoId(handle);
+      delete user.did;
+      saveUsers(allUsers);
+      return true;
+    }
+    return false;
+  }
+  function demoId(handle) {
+    return "demo:aksi:web:" + String(handle || "guest").toLowerCase();
+  }
+  function msg(text, ok) {
+    var node = document.getElementById("msg");
+    node.textContent = text;
+    node.className = "msg " + (ok ? "ok" : "err");
+  }
+  function showSession() {
+    var el = document.getElementById("who");
+    el.replaceChildren();
+    if (!currentSession) { el.style.display = "none"; return; }
+    el.style.display = "block";
+    var label = document.createElement("div");
+    label.textContent = "Вы вошли: " + currentSession.name + " (@" + currentSession.handle + ")";
+    var id = document.createElement("div");
+    id.className = "did";
+    id.textContent = "Demo ID: " + currentSession.demo_id;
+    var logout = document.createElement("button");
+    logout.type = "button";
+    logout.className = "btn";
+    logout.style.marginTop = "10px";
+    logout.style.background = "#333";
+    logout.textContent = "Выйти";
+    logout.addEventListener("click", function () {
+      currentSession = null;
+      showSession();
+      msg("Вышли", true);
+    });
+    el.appendChild(label);
+    el.appendChild(id);
+    el.appendChild(logout);
+  }
+
+  document.getElementById("tab-reg").onclick = function () {
+    this.classList.add("on");
+    document.getElementById("tab-in").classList.remove("on");
+    document.getElementById("panel-reg").style.display = "";
+    document.getElementById("panel-in").style.display = "none";
+  };
+  document.getElementById("tab-in").onclick = function () {
+    this.classList.add("on");
+    document.getElementById("tab-reg").classList.remove("on");
+    document.getElementById("panel-reg").style.display = "none";
+    document.getElementById("panel-in").style.display = "";
+  };
+
+  document.getElementById("btn-reg").onclick = async function () {
+    var name = document.getElementById("r-name").value.trim().slice(0, 48);
+    var handle = document.getElementById("r-handle").value.trim().toLowerCase();
+    var password = document.getElementById("r-pass").value;
+    if (!name || !/^[a-z0-9_-]{3,24}$/.test(handle) || password.length < 12) {
+      msg("Имя, handle (3–24 символа: a-z, 0-9, _ -) и пароль не короче 12 символов.", false);
+      return;
+    }
+    try {
+      var all = users();
+      if (all[handle]) { msg("Handle занят", false); return; }
+      all[handle] = {
+        name: name,
+        handle: handle,
+        credential: await makeCredential(handle, password),
+        demo_id: demoId(handle),
+        ts: Date.now()
+      };
+      if (!saveUsers(all)) throw new Error("Не удалось сохранить локальный демо-аккаунт");
+      currentSession = { name: name, handle: handle, demo_id: all[handle].demo_id };
+      document.getElementById("r-pass").value = "";
+      msg("Демо-аккаунт создан. Это не серверная учётная запись.", true);
+      showSession();
+    } catch (e) {
+      msg(e.message || "WebCrypto недоступен. Откройте страницу по HTTPS.", false);
+    }
+  };
+
+  document.getElementById("btn-in").onclick = async function () {
+    var handle = document.getElementById("i-handle").value.trim().toLowerCase();
+    var password = document.getElementById("i-pass").value;
+    if (!/^[a-z0-9_-]{3,24}$/.test(handle) || !password) {
+      msg("Проверьте handle и пароль.", false);
+      return;
+    }
+    try {
+      var all = users();
+      var user = all[handle];
+      if (!user || !(await verifyCredential(handle, password, user, all))) {
+        msg("Неверный handle или пароль", false);
+        return;
+      }
+      user.demo_id = user.demo_id || demoId(handle);
+      delete user.did;
+      saveUsers(all);
+      currentSession = { name: user.name, handle: user.handle, demo_id: user.demo_id };
+      document.getElementById("i-pass").value = "";
+      msg("Вход в локальное демо выполнен.", true);
+      showSession();
+    } catch (e) {
+      msg(e.message || "WebCrypto недоступен. Откройте страницу по HTTPS.", false);
+    }
+  };
+
+  showSession();
 })();
 </script>
 </body>
