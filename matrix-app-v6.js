@@ -1,6 +1,33 @@
+function idbDelete(store, key) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var req = db.transaction(store, "readwrite").objectStore(store).delete(key);
+      req.onsuccess = function () { res(); };
+      req.onerror = function () { rej(req.error); };
+    });
+  });
+}
+async function loadCryptoProvider() {
+  if (window.AKSICryptoProvider) return window.AKSICryptoProvider;
+  if (!window.__AKSI_CRYPTO_PROVIDER_PROMISE) {
+    window.__AKSI_CRYPTO_PROVIDER_PROMISE = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "/aksi-crypto-provider.js?v=1.1.0";
+      script.async = true;
+      script.onload = function () {
+        window.AKSICryptoProvider
+          ? resolve(window.AKSICryptoProvider)
+          : reject(new Error("AKSI crypto provider did not initialize"));
+      };
+      script.onerror = function () { reject(new Error("Cannot load AKSI crypto provider")); };
+      document.head.appendChild(script);
+    });
+  }
+  return window.__AKSI_CRYPTO_PROVIDER_PROMISE;
+}
 (function(){
 "use strict";
-var DID_FIXED = "did:aksi:ed25519:sovereign-2026";
+var DEMO_ID = "demo:aksi:matrix:v6:ecdsa-p256";
 var DB = "aksi_matrix_v6";
 var rag = [];
 var keyPair = null;
@@ -71,21 +98,15 @@ async function sha256(text){
 }
 async function ensureKeys(){
   if(keyPair) return keyPair;
-  try{
-    var stored = await idbGet("keys","ecdsa");
-    if(stored && stored.privateKey){
-      keyPair = {
-        privateKey: await crypto.subtle.importKey("jwk", stored.privateKey, {name:"ECDSA", namedCurve:"P-256"}, true, ["sign"]),
-        publicKey: await crypto.subtle.importKey("jwk", stored.publicKey, {name:"ECDSA", namedCurve:"P-256"}, true, ["verify"])
-      };
-      return keyPair;
-    }
-  }catch(e){}
-  keyPair = await crypto.subtle.generateKey({name:"ECDSA", namedCurve:"P-256"}, true, ["sign","verify"]);
-  await idbPut("keys", {
-    privateKey: await crypto.subtle.exportKey("jwk", keyPair.privateKey),
-    publicKey: await crypto.subtle.exportKey("jwk", keyPair.publicKey)
-  }, "ecdsa");
+  var provider = await loadCryptoProvider();
+  var options = { algorithm: { name: "ECDSA", namedCurve: "P-256" }, privateUsages: ["sign"] };
+  var stored = await idbGet("keys","ecdsa");
+  if(stored && stored.privateKey && stored.publicKey){
+    keyPair = await provider.importKeyPair("aksi-matrix-v6-ecdsa-p256-v1", stored.privateKey, stored.publicKey, options);
+    await idbDelete("keys","ecdsa");
+  }else{
+    keyPair = await provider.getKeyPair("aksi-matrix-v6-ecdsa-p256-v1", options);
+  }
   return keyPair;
 }
 async function exportPubJwk(){
@@ -95,7 +116,7 @@ async function exportPubJwk(){
 async function signText(text){
   await ensureKeys();
   var sig = await crypto.subtle.sign({name:"ECDSA", hash:"SHA-256"}, keyPair.privateKey, new TextEncoder().encode(text));
-  return { alg:"ECDSA-P256-SHA256", did: DID_FIXED, sha256: await sha256(text), signature: b64(sig), ts: Date.now() };
+  return { alg:"ECDSA-P256-SHA256", demo_id: DEMO_ID, sha256: await sha256(text), signature: b64(sig), ts: Date.now() };
 }
 async function verifyText(text, sigB64){
   await ensureKeys();
@@ -127,10 +148,10 @@ function drawQR(text, size){
 async function refreshCryptoUI(){
   await ensureKeys();
   var pub = await exportPubJwk();
-  $("didLine").textContent = DID_FIXED;
+  $("didLine").textContent = DEMO_ID;
   $("pubOut").textContent = JSON.stringify(pub);
   var box = $("qrBox"); box.innerHTML = "";
-  box.appendChild(drawQR(DID_FIXED + "|" + (pub.x||"").slice(0,24)));
+  box.appendChild(drawQR(DEMO_ID + "|" + (pub.x||"").slice(0,24)));
   $("kvDid").textContent = "sovereign";
 }
 function tokenize(s){ return String(s||"").toLowerCase().replace(/[^a-zа-яё0-9\s]/gi," ").split(/\s+/).filter(function(t){return t.length>2;}); }
@@ -177,10 +198,10 @@ async function think(q){
   q = String(q||"").trim();
   if(!q) return {text:"Пустой запрос.", meta:"matrix"};
   if(/покажи схему|архитектур/i.test(q)){
-    return { text: "Архитектура АКСИ MATRIX:\n\nПользователь → MATRIX UI\n  → IndexedDB\n  → RAG файлы\n  → Neuro / WebLLM\n  → Quantum answerGate\n  → ECDSA Trust\n\nDID: "+DID_FIXED, meta: "arch · matrix" };
+    return { text: "Архитектура АКСИ MATRIX:\n\nПользователь → MATRIX UI\n  → IndexedDB\n  → RAG файлы\n  → Neuro / WebLLM\n  → Quantum answerGate\n  → ECDSA Trust\n\nDemo ID: "+DEMO_ID, meta: "arch · matrix" };
   }
   if(/^did$/i.test(q) || /что такое did/i.test(q)){
-    return { text: "DID: "+DID_FIXED+"\nECDSA P-256 (WebCrypto)\nКлючи в IndexedDB.", meta: "did" };
+    return { text: "Demo ID: "+DEMO_ID+"\nECDSA P-256 (WebCrypto)\nКлючи в IndexedDB.", meta: "did" };
   }
   var hits = ragRetrieve(q, 3);
   if(hits.length && hits[0].score >= 0.15){
@@ -204,7 +225,7 @@ async function think(q){
       return { text: n.text, meta: meta };
     }
   }
-  return { text: "Мало данных. Загрузите файл в RAG.\n\n"+DID_FIXED, meta: "fallback" };
+  return { text: "Мало данных. Загрузите файл в RAG.\n\n"+DEMO_ID, meta: "fallback" };
 }
 async function ask(q){
   if(busy) return;
@@ -264,7 +285,7 @@ async function start(){
   setTimeout(function(){
     $("boot").style.display="none";
     $("app").hidden=false;
-    bubble("ai", "Здравствуйте. АКСИ MATRIX online.\n\nNeuro · Quantum · ECDSA · RAG.\nСпросите или «покажи схему».", "matrix · "+DID_FIXED);
+    bubble("ai", "Здравствуйте. АКСИ MATRIX online.\n\nNeuro · Quantum · ECDSA · RAG.\nСпросите или «покажи схему».", "matrix · "+DEMO_ID);
   }, 350);
 }
 document.querySelectorAll(".tabs [data-tab]").forEach(function(b){
@@ -300,7 +321,7 @@ $("btnVerify").onclick = async function(){
   $("cryptoOut").textContent = ok ? "✓ Подпись верна\n"+JSON.stringify(lastSig,null,2) : "✗ Неверна";
 };
 $("btnDlJson").onclick = function(){
-  var data = lastSig || {did:DID_FIXED};
+  var data = lastSig || {demo_id:DEMO_ID};
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
   a.download = "aksi-proof.json"; a.click();
@@ -310,7 +331,7 @@ document.querySelectorAll("[data-crypto]").forEach(function(b){
     var k = b.getAttribute("data-crypto");
     await ensureKeys();
     if(k==="keys"||k==="did") refreshCryptoUI();
-    else if(k==="json"){ $("cryptoOut").textContent=JSON.stringify({did:DID_FIXED,publicKey:await exportPubJwk()},null,2); }
+    else if(k==="json"){ $("cryptoOut").textContent=JSON.stringify({demo_id:DEMO_ID,publicKey:await exportPubJwk()},null,2); }
     else if(k==="pem"){ $("cryptoOut").textContent="JWK P-256:\n"+JSON.stringify(await exportPubJwk(),null,2); }
     else if(k==="import"){ $("cryptoOut").textContent="Ключи в IndexedDB на устройстве."; }
   };
