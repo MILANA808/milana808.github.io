@@ -2,7 +2,7 @@
   "schema": "AKSI-TRAINING-RUN/1",
   "modelSchema": "AKSI-CHAR-MLP/1",
   "runType": "CPU character MLP, supervised next-character prediction",
-  "trainedAt": "2026-11-30T19:33:43.082Z",
+  "trainedAt": "2026-11-30T19:36:44.330Z",
   "algorithm": "character-level one-hidden-layer tanh MLP + softmax; SGD + backpropagation",
   "parameters": {
     "seed": 14021995,
@@ -250,7 +250,7 @@
   ],
   "model": {
     "file": "aksi-theorem-pretrained.json",
-    "sha256": "1822b588cf7d22f53472bf1ad9d53ac4956d84c550bdb40fc4d7b178478ef6c6",
+    "sha256": "aa99beab2b9d1fca8f64a9104bc965c39552e76053804815431e537875f094a0",
     "parameterCount": 7501,
     "vocabularySize": 61
   },
@@ -265,11 +265,11 @@
   ],
   "provenance": {
     "workflow": "AKSI Main Product Integrity",
-    "workflowRunId": 46496506578,
-    "workflowUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46496506578",
-    "commit": "12653992f17598e7c57f49806b189620894205fd",
-    "artifactId": 15413049637,
-    "artifactUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46496506578/artifacts/15413049637",
-    "artifactSha256": "fd93ba2a91b3e3fe39f0f2257bf201b86bc62e184b25ff2a0e6840efbd07385e"
+    "workflowRunId": 46497081930,
+    "workflowUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46497081930",
+    "commit": "d4ae08a6715148d5c2907cb53c37b05e85ca32c2",
+    "artifactId": 15414827153,
+    "artifactUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46497081930/artifacts/15414827153",
+    "modelHashVerifiedAgainstExactArtifactBytes": true
   }
 }
