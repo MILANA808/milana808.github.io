@@ -42,7 +42,17 @@ class ExactReferenceTests(unittest.TestCase):
 class GaussReductionTests(unittest.TestCase):
     def test_reduction_preserves_lattice_and_unimodularity(self):
         a, b, transform = gauss_reduce((101, 37), (29, 11))
-        self.assertEqual(abs(determinant(a, b)), abs(determinant((101, 37), (29, 11))))
+        original_a, original_b = (101, 37), (29, 11)
+        mapped_a = (
+            transform[0][0] * original_a[0] + transform[1][0] * original_b[0],
+            transform[0][0] * original_a[1] + transform[1][0] * original_b[1],
+        )
+        mapped_b = (
+            transform[0][1] * original_a[0] + transform[1][1] * original_b[0],
+            transform[0][1] * original_a[1] + transform[1][1] * original_b[1],
+        )
+        self.assertEqual((a, b), (mapped_a, mapped_b))
+        self.assertEqual(abs(determinant(a, b)), abs(determinant(original_a, original_b)))
         self.assertEqual(abs(transform[0][0] * transform[1][1] -
                              transform[0][1] * transform[1][0]), 1)
 
