@@ -8,6 +8,8 @@ on:
     paths:
       - "aksi-geometric-knowledge-core.js"
       - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
+      - "scripts/test_aksi_circle_inversion_lab.cjs"
+      - "research/circle-inversion-lab.html"
       - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
       - ".github/workflows/aksi-hermeneutics-regression.yml"
   push:
@@ -16,6 +18,8 @@ on:
     paths:
       - "aksi-geometric-knowledge-core.js"
       - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
+      - "scripts/test_aksi_circle_inversion_lab.cjs"
+      - "research/circle-inversion-lab.html"
       - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
       - ".github/workflows/aksi-hermeneutics-regression.yml"
   workflow_dispatch:
@@ -33,5 +37,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run deterministic case-study checks
+      - name: Run deterministic mathematical case-study checks
         run: node scripts/test_aksi_hermeneutics_circle_inversion.cjs
+      - name: Run interactive lab contract and smoke checks
+        run: node scripts/test_aksi_circle_inversion_lab.cjs

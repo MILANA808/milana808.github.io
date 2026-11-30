@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивная лаборатория AKSI: геометрическая инверсия относительно окружности.">
+<title>AKSI · Лаборатория инверсии окружности</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#191f2c;--line:#30394a;--ink:#edf1f8;--muted:#aab5c7;--cyan:#69d9e8;--gold:#ffc979;--pink:#ff8ca9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#263148 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 18px 56px}a{color:var(--cyan)}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:.3em 0}h2{font-size:1.2rem;margin:0 0 12px}.lead,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--cyan);font-size:.76rem;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:16px;margin-top:22px}.panel{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.visual{padding:10px}.visual svg{display:block;width:100%;height:auto;min-height:300px;touch-action:pan-y}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:4px}.field input{width:100%;background:#0d121b;color:var(--ink);border:1px solid #46536a;border-radius:9px;padding:10px;font:inherit}.field input:focus,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button{border:1px solid #52647b;border-radius:10px;padding:10px 14px;background:#243348;color:var(--ink);font:inherit;cursor:pointer}button.primary{background:#14515d;border-color:#318b99}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.metric{background:#101722;border:1px solid var(--line);border-radius:12px;padding:11px}.metric span{display:block;color:var(--muted);font-size:.78rem}.metric strong{display:block;font-size:1.1rem;overflow-wrap:anywhere}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#0d121b;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.note{border-left:3px solid var(--gold);padding:8px 12px;color:var(--muted);margin:14px 0}.status{min-height:1.5em;color:var(--cyan)}.quiz{display:grid;grid-template-columns:1fr auto;gap:8px}.quiz input{min-width:0;background:#0d121b;color:var(--ink);border:1px solid #46536a;border-radius:9px;padding:10px;font:inherit}.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:.82rem;padding:8px 12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.footer{margin-top:22px;color:var(--muted);font-size:.85rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.visual svg{min-height:250px}}@media(max-width:420px){.controls{grid-template-columns:1fr 1fr}.panel{padding:14px}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">AKSI · Machine Hermeneutics · Case 01</div>
+<h1>Инверсия окружности</h1>
+<p class="lead">Измени центр, радиус и точку. Посмотри, как точка перемещается по тому же лучу, а расстояние до центра становится обратным по правилу <b>d′ = R² / d</b>.</p>
+<div class="layout">
+<section class="panel visual" aria-label="Геометрическая визуализация">
+<svg id="plot" viewBox="0 0 640 440" role="img" aria-labelledby="plotTitle plotDesc">
+<title id="plotTitle">Инверсия точки относительно окружности</title><desc id="plotDesc">Показаны окружность, центр, исходная точка и её образ.</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293447" stroke-width="1"/></pattern></defs>
+<rect width="640" height="440" rx="12" fill="#101722"/><rect width="640" height="440" fill="url(#grid)"/>
+<g id="drawing"></g>
+</svg>
+<div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>окружность инверсии</span><span><i class="dot" style="background:var(--gold)"></i>исходная точка</span><span><i class="dot" style="background:var(--pink)"></i>образ точки</span></div>
+</section>
+<aside class="panel">
+<h2>Параметры</h2>
+<div class="controls">
+<div class="field"><label for="cx">Центр cₓ</label><input id="cx" type="number" step="0.5" value="0"></div>
+<div class="field"><label for="cy">Центр cᵧ</label><input id="cy" type="number" step="0.5" value="0"></div>
+<div class="field"><label for="radius">Радиус R</label><input id="radius" type="number" min="0.01" step="0.25" value="2"></div>
+<div class="field"><label for="px">Точка x</label><input id="px" type="number" step="0.5" value="1"></div>
+<div class="field"><label for="py">Точка y</label><input id="py" type="number" step="0.5" value="0"></div>
+</div>
+<div class="actions"><button class="primary" id="reset">Пример (1, 0), R = 2</button><button id="translated">Перенести центр</button></div>
+<div class="metrics" aria-live="polite">
+<div class="metric"><span>Исходное расстояние d</span><strong id="d">—</strong></div>
+<div class="metric"><span>Новое расстояние d′</span><strong id="dp">—</strong></div>
+<div class="metric"><span>Произведение d · d′</span><strong id="product">—</strong></div>
+<div class="metric"><span>Квадрат радиуса R²</span><strong id="r2">—</strong></div>
+<div class="metric"><span>Координаты образа</span><strong id="image">(—, —)</strong></div>
+<div class="metric"><span>Обратное преобразование</span><strong id="restore">—</strong></div>
+</div>
+<p class="status" id="status" role="status">Измени параметры, чтобы исследовать преобразование.</p>
+</aside>
+</div>
+<section class="panel" style="margin-top:16px">
+<h2>Что именно проверяется</h2>
+<div class="formula">I(c,R)(z) = c + [R² / ||z − c||²] · (z − c)</div>
+<p>Если <b>d = ||z − c||</b>, то образ находится на том же луче из центра, но на расстоянии <b>d′ = R²/d</b>. Поэтому для любой точки вне центра выполняется инвариант <b>d · d′ = R²</b>.</p>
+<p class="note"><b>Особый случай:</b> центр окружности отображается в бесконечность в расширенной геометрической модели. Кодовое ядро AKSI возвращает маркер <code>{ infinity: true }</code>; этот интерфейс не изображает бесконечность как обычную конечную точку.</p>
+</section>
+<section class="panel" style="margin-top:16px">
+<h2>Проверь понимание на новом примере</h2>
+<p class="muted">Радиус R = 3, расстояние точки от центра d = 6. Каково расстояние d′ до образа? Введи число.</p>
+<div class="quiz"><input id="answer" type="number" step="any" placeholder="Твоё значение" aria-label="Предполагаемое расстояние образа"><button class="primary" id="check">Проверить</button></div>
+<p id="quizResult" class="status" role="status" aria-live="polite"></p>
+<p class="muted">Это локальное учебное упражнение. Оно не является исследованием эффективности обучения и не сохраняет ответы.</p>
+</section>
+<p class="footer">Расчёты выполняются в браузере с использованием <code>AKSIGeometricKnowledgeCore.invertCircle</code>. Числа имеют конечную точность JavaScript. <a href="./AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md">Исследовательский кейс и ограничения</a> · <a href="../">AKSI MATRIX</a></p>
+</main>
+<script src="../aksi-geometric-knowledge-core.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const ids=["cx","cy","radius","px","py"];
+const fmt=n=>Number.isFinite(n)?Number(n.toPrecision(7)).toString():"не определено";
+const ns="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));parent.appendChild(n);return n;}
+function read(){const v=Object.fromEntries(ids.map(id=>[id,Number($(id).value)]));if(ids.some(id=>$(id).value.trim()===""||!Number.isFinite(v[id])))throw Error("Заполни все поля конечными числами.");if(v.radius<=0)throw Error("Радиус должен быть больше нуля.");return v;}
+function render(){
+ const g=$("drawing");g.replaceChildren();
+ try{
+  const v=read(),c={re:v.cx,im:v.cy},z={re:v.px,im:v.py},R=v.radius;
+  const d=Math.hypot(z.re-c.re,z.im-c.im);
+  const image=window.AKSIGeometricKnowledgeCore.invertCircle(z,R,c);
+  $("d").textContent=fmt(d);$("r2").textContent=fmt(R*R);
+  if(image.infinity){["dp","product","image","restore"].forEach(id=>$(id).textContent="∞ / особый случай");$("status").textContent="Точка совпала с центром окружности: конечного образа нет.";draw(c,R,z,null);return;}
+  const dp=Math.hypot(image.re-c.re,image.im-c.im),restored=window.AKSIGeometricKnowledgeCore.invertCircle(image,R,c);
+  $("dp").textContent=fmt(dp);$("product").textContent=fmt(d*dp);$("image").textContent="("+fmt(image.re)+", "+fmt(image.im)+")";
+  $("restore").textContent="("+fmt(restored.re)+", "+fmt(restored.im)+")";
+  $("status").textContent=Math.abs(d*dp-R*R)<=1e-9*Math.max(1,R*R)?"Инвариант выполняется в пределах численной точности.":"Внимание: заметная численная погрешность.";
+  draw(c,R,z,image);
+ }catch(e){$("status").textContent=e.message;["d","dp","product","r2","image","restore"].forEach(id=>$(id).textContent="—");g.replaceChildren();}
+}
+function draw(c,R,z,p){
+ const g=$("drawing"),W=640,H=440,pad=54;
+ const xs=[c.re-R,c.re+R,z.re],ys=[c.im-R,c.im+R,z.im];if(p){xs.push(p.re);ys.push(p.im);}
+ const span=Math.max(...xs)-Math.min(...xs),spanY=Math.max(...ys)-Math.min(...ys),range=Math.max(span,spanY,1)*1.35;
+ const scale=Math.min((W-2*pad)/range,(H-2*pad)/range);
+ const midX=(Math.min(...xs)+Math.max(...xs))/2,midY=(Math.min(...ys)+Math.max(...ys))/2;
+ const X=x=>W/2+(x-midX)*scale,Y=y=>H/2-(y-midY)*scale;
+ el("line",{x1:0,y1:Y(0),x2:W,y2:Y(0),stroke:"#526078","stroke-width":1},g);
+ el("line",{x1:X(0),y1:0,x2:X(0),y2:H,stroke:"#526078","stroke-width":1},g);
+ el("circle",{cx:X(c.re),cy:Y(c.im),r:R*scale,fill:"none",stroke:"#69d9e8","stroke-width":2.5},g);
+ if(p){el("line",{x1:X(c.re),y1:Y(c.im),x2:X(z.re),y2:Y(z.im),stroke:"#ffc979","stroke-width":2,"stroke-dasharray":"5 5"},g);}
+ if(p&&!(p.re===c.re&&p.im===c.im)){el("line",{x1:X(c.re),y1:Y(c.im),x2:X(p.re),y2:Y(p.im),stroke:"#ff8ca9","stroke-width":1.5,"stroke-dasharray":"3 5"},g);}
+ el("circle",{cx:X(c.re),cy:Y(c.im),r:5,fill:"#edf1f8"},g);
+ el("circle",{cx:X(z.re),cy:Y(z.im),r:6,fill:"#ffc979",stroke:"#101722","stroke-width":2},g);
+ if(p){el("circle",{cx:X(p.re),cy:Y(p.im),r:6,fill:"#ff8ca9",stroke:"#101722","stroke-width":2},g);el("text",{x:X(p.re)+9,y:Y(p.im)-9,fill:"#ffb2c4","font-size":13},g).textContent="z′";}
+ el("text",{x:X(c.re)+9,y:Y(c.im)+18,fill:"#edf1f8","font-size":12},g).textContent="c";
+ el("text",{x:X(z.re)+9,y:Y(z.im)+18,fill:"#ffc979","font-size":13},g).textContent="z";
+}
+ids.forEach(id=>$(id).addEventListener("input",render));
+$("reset").addEventListener("click",()=>{Object.assign({});({cx:0,cy:0,radius:2,px:1,py:0});const v={cx:0,cy:0,radius:2,px:1,py:0};ids.forEach(id=>$(id).value=v[id]);render();});
+$("translated").addEventListener("click",()=>{$("cx").value=5;$("cy").value=-2;$("px").value=9;$("py").value=-2;render();});
+$("check").addEventListener("click",()=>{const value=Number($("answer").value);$("quizResult").textContent=Number.isFinite(value)&&Math.abs(value-1.5)<1e-9?"Верно: d′ = 3² / 6 = 1,5. Теперь попробуй объяснить, почему произведение расстояний равно 9.":"Пока не совпало. Используй правило d′ = R² / d = 3² / 6.";});
+render();
+})();
+</script>
+</body></html>

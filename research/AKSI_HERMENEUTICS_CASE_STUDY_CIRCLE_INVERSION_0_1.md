@@ -194,3 +194,9 @@ Revise the explanation design if participants can repeat the formula but fail no
 | The function is formally verified for all floating-point inputs | Not established |
 
 **Conclusion:** This case study demonstrates a traceable route from an existing AKSI function to a mathematical claim, worked example, explicit limitations, and reproducible checks. It does not yet demonstrate that AKSI can teach people more effectively. That requires a human evaluation, not another assertion.
+
+## 11. Interactive laboratory
+
+A browser-based interactive companion is available at [circle-inversion-lab.html](./circle-inversion-lab.html). It calls the repository's existing `AKSIGeometricKnowledgeCore.invertCircle` function, plots the source point and image, reports the radial invariant and a second inversion, and includes a short transfer question.
+
+The page is a teaching/demo artifact, not a human-subject experiment. Its automated checks verify selected page contracts and a mathematical smoke case; they do not establish browser compatibility across all devices or improved learning outcomes.
