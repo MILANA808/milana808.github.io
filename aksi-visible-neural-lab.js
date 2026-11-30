@@ -81,16 +81,16 @@ async function train(opts){
  m.W1=W1;m.b1=b1;m.W2=W2;m.b2=b2;
  for(let ep=0;ep<epochs;ep++){
   for(let n=examples.length-1;n>0;n--){const j=Math.floor(rand()*(n+1));[examples[n],examples[j]]=[examples[j],examples[n]];}
-  let loss=0;
   for(let q=0;q<examples.length;q++){
-   const e=examples[q],{h,p}=forward(m,e.ctx);loss-=Math.log(Math.max(1e-12,p[e.y]));
+   const e=examples[q],{h,p}=forward(m,e.ctx);
    const dz2=p;dz2[e.y]-=1;
    const dh=new Float64Array(hidden);
    for(let v=0;v<V;v++){const d=dz2[v];b2[v]-=lr*d;const base=v*hidden;for(let j=0;j<hidden;j++){dh[j]+=W2[base+j]*d;W2[base+j]-=lr*d*h[j];}}
    for(let j=0;j<hidden;j++){const dz=dh[j]*(1-h[j]*h[j]);b1[j]-=lr*dz;for(let k=0;k<contextSize;k++)W1[j*contextSize*I+k*I+e.ctx[k]]-=lr*dz;}
   }
-  m.history.push({epoch:ep+1,trainCrossEntropy:loss/examples.length});
-  if(opts.onProgress)opts.onProgress({epoch:ep+1,epochs,loss:loss/examples.length,percent:Math.round((ep+1)/epochs*100)});
+  const epochLoss=evaluate(m,split.train).crossEntropy;
+  m.history.push({epoch:ep+1,trainCrossEntropy:epochLoss});
+  if(opts.onProgress)opts.onProgress({epoch:ep+1,epochs,loss:epochLoss,percent:Math.round((ep+1)/epochs*100)});
   await new Promise(resolve=>setTimeout(resolve,0));
  }
  m.trainedAt=new Date().toISOString();m.trainedCharacters=examples.length;
