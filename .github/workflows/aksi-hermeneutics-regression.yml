@@ -9,6 +9,7 @@ on:
       - "aksi-geometric-knowledge-core.js"
       - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
       - "scripts/test_aksi_circle_inversion_lab.cjs"
+      - "scripts/test_aksi_circle_inversion_browser.cjs"
       - "research/circle-inversion-lab.html"
       - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
       - ".github/workflows/aksi-hermeneutics-regression.yml"
@@ -19,6 +20,7 @@ on:
       - "aksi-geometric-knowledge-core.js"
       - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
       - "scripts/test_aksi_circle_inversion_lab.cjs"
+      - "scripts/test_aksi_circle_inversion_browser.cjs"
       - "research/circle-inversion-lab.html"
       - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
       - ".github/workflows/aksi-hermeneutics-regression.yml"
@@ -41,3 +43,9 @@ jobs:
         run: node scripts/test_aksi_hermeneutics_circle_inversion.cjs
       - name: Run interactive lab contract and smoke checks
         run: node scripts/test_aksi_circle_inversion_lab.cjs
+      - name: Install Chromium browser test dependency
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Test real browser interactions (Chromium)
+        run: node scripts/test_aksi_circle_inversion_browser.cjs
