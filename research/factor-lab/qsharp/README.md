@@ -1,46 +1,48 @@
-# AKSI Q# experiment — 0.4 (verified small-instance order finding)
+# AKSI Q# experiment — verified small-instance order finding
 
-This folder is an incremental small-instance Shor research track using
-Microsoft's open-source Q# and QDK. It now contains a reproducible toy
-end-to-end order-finding path for N=15, a=2: reversible modular
-multiplication, two-qubit quantum phase estimation, continued-fraction
-denominator recovery, modular-order verification, and classical gcd
-post-processing.
+This folder contains a reproducible, finite-instance Shor-style order-finding
+demonstration for N=15, a=2, implemented in Microsoft Q# and executed on a
+local classical simulator. It is a verified implementation of a known
+construction for a toy input, not a new factoring algorithm.
 
 ## Included
 
 - `src/ModularMultiply.qs`: reversible four-qubit permutation implementing
-  multiplication by 2 modulo 15 on residues 0..14, with state 15 fixed, plus
-  controlled powers `U^(1)`, `U^(2)`, and `U^(4)`.
-- `src/Main.qs`: exhaustive basis and controlled-operation checks, a
-  known-eigenphase test, and two-qubit phase estimation.
-- `run_probe.py`: QDK simulator execution, 256-shot sampling, exact
-  continued-fraction denominator processing, order verification, and gcd
-  factor recovery.
+  multiplication by 2 modulo 15 for residues 0..14, with state 15 fixed, plus
+  controlled powers U^(1), U^(2), and U^(4).
+- `src/Main.qs`: basis-state, adjoint, controlled-operation, controlled-power,
+  coherence, random-input QPE, and deterministic known-eigenphase checks.
+- `run_probe.py`: QDK simulator execution, state-vector cross-check,
+  256-shot sampling, continued-fraction denominator processing, modular-order
+  verification, and classical gcd factor recovery.
 - CI pins `qdk==1.34.0`.
 
-## Mathematical specification
+## Reversible modular multiplication
 
-The work register is little-endian: `register[0]` is the least-significant bit.
-The intended permutation is
+The arithmetic work register is little-endian: `register[0]` is the
+least-significant bit. The intended permutation is
 
 ```text
 f(x) = 2*x mod 15,  x in {0,...,14}
 f(15) = 15
 ```
 
-Since gcd(2, 15) = 1, multiplication by 2 permutes the residue classes modulo
-15. Extending it by fixing state 15 gives a bijection on all 16 basis states.
+Since gcd(2,15)=1, multiplication by 2 permutes residues modulo 15. Fixing
+the unused four-bit state 15 extends this to a bijection on all 16 basis
+states.
 
-The circuit is synthesized as a sequence of 38 adjacent-basis-state
-transpositions. Each transposition is a three-controlled X gate; negative
-controls are implemented by conjugating the corresponding control qubits with
-X gates. The operation declares the Q# `Adj` and `Ctl` functors.
+The circuit is synthesized as 38 adjacent-basis-state transpositions, each
+implemented by a three-controlled X and X conjugations for negative controls.
+The Q# operation declares `Adj` and `Ctl` functors.
 
-## Phase estimation and the known eigenphase
+CI checks all 16 forward basis mappings, all 16 adjoint round trips, 32
+controlled-operation cases, 96 controlled-power cases for U^(1), U^(2),
+U^(4), and a targeted coherent-superposition sanity check.
 
-For N=15 and a=2, define U|x> = |2x mod 15>. On the four-state cycle:
-1 -> 2 -> 4 -> 8 -> 1, so U has order r=4.
+## Phase estimation and known eigenphase
+
+For N=15 and a=2, U|x> = |2x mod 15>. The orbit
+1 -> 2 -> 4 -> 8 -> 1 has order r=4.
 
 The known work-register eigenstate is
 
@@ -49,30 +51,50 @@ The known work-register eigenstate is
 U|psi_-> = -|psi_->
 ```
 
-Its eigenphase is exactly 1/2. With two counting qubits, phase estimation
-must return the two-bit integer 2. The state is prepared with Q#'s
-`PreparePureStateD`; its documented big-endian state-preparation convention
-is explicitly reconciled with the project's little-endian arithmetic register.
+Its eigenphase is exactly 1/2. With two counting qubits, QPE must return
+binary 10, integer 2. Q# prepares this state with `PreparePureStateD`; its
+documented big-endian convention is reconciled with the project's
+little-endian arithmetic register.
 
-The inverse QFT is implemented in the correct reverse order for this
-little-endian convention: H on counting qubit 1, controlled
-R1(-pi/2) from qubit 1 to qubit 0, H on qubit 0, then SWAP. A prior CI run
-caught a gate-order mistake (the known phase returned 3 instead of 2); the
-circuit was corrected and the failed run retained in the audit history.
+The inverse QFT is implemented in the corrected reverse order for the
+little-endian convention: H(q1), controlled R1(-pi/2) from q1 to q0, H(q0),
+then SWAP. An earlier failed test returned 3 instead of 2; that exposed a
+gate-order error, which was corrected and retained in the audit history.
+
+The Q# entry point repeats the known-eigenphase test 16 times. All 16 shots
+must return integer 2.
+
+## State-vector cross-check
+
+The Python runner uses QDK's `dump_operation_on_state` helper to inspect
+complex amplitudes, not only measurement probabilities.
+
+- All 16 computational-basis inputs are supplied as initial states.
+- For each input x, the full output vector is checked against the exact
+  expected basis state f(x), including amplitude +1 and zero amplitudes
+  elsewhere.
+- A coherent -1 eigenstate is then supplied; the output is checked against
+  the global negative of the input vector, validating the relative signs
+  across the four orbit components.
+
+QDK documents that this helper returns the state vector in big-endian order;
+the runner explicitly bit-reverses indices to compare it with the project's
+little-endian arithmetic convention. This is an amplitude-level cross-check
+using QDK's state-vector helper, not a second independent simulator.
 
 ## Sampled phase → order → factors
 
-For the order-finding run, the work register starts in |1>, not an eigenstate.
-It overlaps equally with the four eigenvectors of the 4-cycle, so the ideal
-phase labels 0,1,2,3 are equiprobable with two counting qubits.
+For random-input QPE, the work register starts in |1>, not an eigenstate.
+It overlaps equally with the four eigenvectors of the 4-cycle, so ideal
+phase labels 0,1,2,3 are equiprobable.
 
 For each measured label y, Python forms y/4, obtains a continued-fraction
 denominator bounded by N, then tries multiples of that denominator and
 accepts only a candidate r satisfying 2^r mod 15 = 1. This direct modular
-verification is important because a continued-fraction denominator may be a
+verification matters because a continued-fraction denominator can be a
 proper divisor of the order.
 
-Unhelpful phase 0 is skipped. For a verified even order r=4:
+Phase zero is unhelpful and skipped. For r=4:
 
 ```text
 2^(r/2) mod 15 = 4
@@ -81,61 +103,55 @@ gcd(4 + 1, 15) = 5
 15 = 3 * 5
 ```
 
-## Verified in CI
+## Latest verified CI evidence
 
-- Main Factor Lab run [46530550220](https://github.com/MILANA808/milana808.github.io/actions/runs/46530550220) completed successfully on final documented PR head
-  `eb4cb16a8c05e4044ea4bd8a7b15cc3af69d99c2`. The earlier code-validation run
-  [46530442357](https://github.com/MILANA808/milana808.github.io/actions/runs/46530442357)
-  also passed.
-- Python regression suite: **14 tests passed**.
-- QDK `1.34.0` installed; Q# compiled and ran on the local classical simulator.
-- 16 deterministic known-eigenphase shots all returned phase label **2**.
-- The first successful 256-shot run produced counts [64, 60, 58, 74] and
-  recovered 192 factorizations. A repeat on the final documented PR head
-  produced counts **[58, 64, 80, 54]** and recovered **198/256** factorizations.
+Latest Factor Lab run:
+[46530730282](https://github.com/MILANA808/milana808.github.io/actions/runs/46530730282)
+— **success**, PR head `711639c6c7720ac67aae45a7690c3a068d1da082`.
+
+The job log records:
+- **14 Python regression tests passed**.
+- QDK `1.34.0` installed; Q# compiled and executed.
+- **16/16** deterministic known-eigenphase shots returned phase label 2.
+- QDK state-vector check passed for all **16 basis-state columns** and the
+  coherent -1 eigenstate, including relative signs.
+- 256 random-input QPE shots produced counts **[60, 53, 67, 76]** for phase
+  labels 0,1,2,3.
 - Classical post-processing recovered verified order 4 and factors 3×5 from
-  **198 of 256** shots in the final-head rerun. The remaining 58 phase-zero outcomes were correctly
-  treated as unhelpful and skipped.
-- Companion Math Quantum Lab run
-  [46530451029](https://github.com/MILANA808/milana808.github.io/actions/runs/46530451029)
-  completed successfully.
+  **196/256** shots. The 60 phase-zero outcomes were correctly skipped.
+
+Earlier successful end-to-end reruns also recorded 192/256 and 198/256
+successful factor recoveries, illustrating the expected shot-to-shot
+variation in this small stochastic sampling experiment.
 
 ## Strict evidence limits
 
-- This is a finite toy instance executed on a classical simulator, not on
+- This is a finite toy instance executed on a classical simulator, not
   physical quantum hardware.
-- The result demonstrates the expected small-instance Shor-style pipeline for
-  N=15. It is not a new factoring algorithm or a speedup over classical
-  computation.
-- It does not factor cryptographic-size integers, attack RSA or secp256k1,
+- It demonstrates the expected small-instance Shor-style pipeline for N=15.
+  It is not a new factoring algorithm or a speedup over classical computation.
+- It does not factor cryptographic-size integers, attack RSA or ML-KEM,
   demonstrate a cryptographically relevant quantum computer, or establish
   polynomial-time classical factoring.
+- No conclusion about lattice cryptanalysis follows from this experiment.
 - The classical Pollard-rho baseline remains heuristic and has no
   polynomial-time worst-case guarantee.
-- The Q# permutation is tested exhaustively on computational basis states and
-  through targeted phase/coherence tests; a second independent simulator or
-  formal state-vector equivalence proof remains a useful next check.
 
 ## Next validation gates
 
-1. Independently validate the complete Q# unitary, including relative phases,
-   with a second simulator or state-vector comparison.
-2. Generalize the QPE register width and order-recovery routine beyond this
-   exactly representable r=4 example.
-3. Add resource estimates for logical gates, physical qubits, and error
-   correction before making scaling comparisons.
-4. Compare the toy architecture and verification methodology with published
-   full-stack estimates, including IonQ's secp256k1 study, without implying
-   comparable scale or capability.
+1. Generalize QPE register width and order recovery beyond the exactly
+   representable r=4 example.
+2. Test additional composite moduli and bases, including non-coprime and
+   unhelpful outcomes.
+3. Produce logical gate counts, circuit depth, and physical resource estimates.
+4. Publish only a scoped reproducibility note, not a claim of breaking
+   cryptography or discovering a new algorithm.
 
 ## References
 
-- IonQ paper, *Computing 256-bit elliptic curve discrete logarithms in 26 days
-  on a fault-tolerant trapped-ion quantum computer with 20,000 qubits*:
-  https://arxiv.org/abs/2609.05625
-- Microsoft Learn: Q# `PreparePureStateD`:
+- Microsoft Learn: Q# `PreparePureStateD` big-endian convention:
   https://learn.microsoft.com/en-us/qsharp/api/qsharp-lang/std.statepreparation/preparepurestated
-- Microsoft Learn: Q# testing and simulator state-vector tools:
+- Microsoft Learn: QDK state-vector testing helper:
   https://learn.microsoft.com/en-us/azure/quantum/test-quantum-code
 - Microsoft Learn: Q# controlled and adjoint functors:
   https://learn.microsoft.com/en-us/azure/quantum/user-guide/language/expressions/functorapplication
