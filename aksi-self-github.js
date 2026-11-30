@@ -1,6 +1,6 @@
 /**
  * AKSI Self-GitHub — browser-only commits to milana808.github.io
- * Token in sessionStorage only. Allowlist paths.
+ * PAT is memory-only for this page session. Allowlist paths.
  */
 (function (G) {
   "use strict";
