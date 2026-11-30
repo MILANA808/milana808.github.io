@@ -3,7 +3,7 @@ const { createKernel } = require("../modules/aksi-system-kernel.js");
 const { create, version } = require("../modules/aksi-agent-orchestrator.js");
 
 (async () => {
-  assert.equal(version, "0.1.0");
+  assert.equal(version, "0.2.0");
   const kernel = createKernel({ maxConcurrentTasks: 1, maxQueuedTasks: 4, defaultTimeoutMs: 1000 });
   kernel.register({ id: "test.ready", version: "1", init: async () => ({ available: true }) });
   await kernel.boot();
@@ -29,6 +29,26 @@ const { create, version } = require("../modules/aksi-agent-orchestrator.js");
   assert.deepEqual(order, ["double", "write"]);
   assert.equal(report.results[0].verification.status, "passed");
   assert.equal(agent.status().recent_plans[0].status, "completed");
+
+  const sideEffectCalls = [];
+  agent.registerAction("network.send", {
+    sideEffect: true,
+    run: async input => { sideEffectCalls.push(input.value); return { sent: input.value }; }
+  });
+  const sideEffectMetadata = agent.status().registered_actions.find(action => action.id === "network.send");
+  assert.equal(sideEffectMetadata.side_effect, true);
+  assert.equal(sideEffectMetadata.requires_approval, true, "side effects must require approval by default");
+  const sideEffectBlocked = await agent.execute([{ action: "network.send", input: { value: "payload" } }]);
+  assert.equal(sideEffectBlocked.status, "blocked");
+  assert.equal(sideEffectBlocked.results[0].reason, "explicit_approval_required");
+  assert.deepEqual(sideEffectCalls, [], "unapproved side effect must not run");
+  let approvalRequest;
+  const sideEffectApproved = await agent.execute([{ action: "network.send", input: { value: "payload" } }], {
+    approve: async request => { approvalRequest = request; return true; }
+  });
+  assert.equal(sideEffectApproved.status, "completed");
+  assert.equal(approvalRequest.sideEffect, true);
+  assert.deepEqual(sideEffectCalls, ["payload"]);
 
   const blocked = await agent.execute([{ action: "memory.write", input: { value: "no" } }]);
   assert.equal(blocked.status, "blocked");
