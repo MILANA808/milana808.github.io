@@ -83,15 +83,18 @@ gcd(4 + 1, 15) = 5
 
 ## Verified in CI
 
-- Main Factor Lab run [46530442357](https://github.com/MILANA808/milana808.github.io/actions/runs/46530442357) completed successfully on head commit
-  `96b967f6472f4c7336ed4d9d09cdf1c4be94950f`.
+- Main Factor Lab run [46530550220](https://github.com/MILANA808/milana808.github.io/actions/runs/46530550220) completed successfully on final documented PR head
+  `eb4cb16a8c05e4044ea4bd8a7b15cc3af69d99c2`. The earlier code-validation run
+  [46530442357](https://github.com/MILANA808/milana808.github.io/actions/runs/46530442357)
+  also passed.
 - Python regression suite: **14 tests passed**.
 - QDK `1.34.0` installed; Q# compiled and ran on the local classical simulator.
 - 16 deterministic known-eigenphase shots all returned phase label **2**.
-- 256 order-finding shots produced counts **[64, 60, 58, 74]** for phase labels
-  0, 1, 2, 3.
+- The first successful 256-shot run produced counts [64, 60, 58, 74] and
+  recovered 192 factorizations. A repeat on the final documented PR head
+  produced counts **[58, 64, 80, 54]** and recovered **198/256** factorizations.
 - Classical post-processing recovered verified order 4 and factors 3×5 from
-  **192 of 256** shots. The remaining 64 phase-zero outcomes were correctly
+  **198 of 256** shots in the final-head rerun. The remaining 58 phase-zero outcomes were correctly
   treated as unhelpful and skipped.
 - Companion Math Quantum Lab run
   [46530451029](https://github.com/MILANA808/milana808.github.io/actions/runs/46530451029)
