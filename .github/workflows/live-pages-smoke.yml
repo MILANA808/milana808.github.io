@@ -22,6 +22,10 @@ jobs:
               "/bot.html": "aksi-llm-cleanup.js?v=1",
               "/organism.html": "aksi-llm-cleanup.js?v=1",
               "/aksi-llm-cleanup.js": "localStorage.removeItem",
+              "/auth/": "PBKDF2",
+              "/autopilot.html": "только в памяти текущей вкладки",
+              "/aksi-self-github.js": 'var _token = ""',
+              "/aksi-relay.js": 'serverToken = ""',
           }
 
           for path, marker in checks.items():
