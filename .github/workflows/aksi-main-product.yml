@@ -42,6 +42,8 @@ on:
       - "scripts/test_aksi_cognitive_core.mjs"
       - "scripts/test_aksi_wave_bayesian_engine.cjs"
       - "scripts/test_aksi_geometric_knowledge_core.cjs"
+      - "scripts/test_aksi_geometric_numerical_edges.cjs"
+      - "research/AKSI_P_VS_NP_RESEARCH_ARTIFACT_0_1.md"
       - "scripts/check_aksi_main_product.mjs"
       - ".github/workflows/aksi-main-product.yml"
   pull_request:
@@ -125,3 +127,5 @@ jobs:
         run: node scripts/test_aksi_wave_bayesian_engine.cjs
       - name: Test geometric knowledge core
         run: node scripts/test_aksi_geometric_knowledge_core.cjs
+      - name: Test geometric numerical edge cases
+        run: node scripts/test_aksi_geometric_numerical_edges.cjs
