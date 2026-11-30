@@ -43,10 +43,10 @@ namespace AKSIQuantumProbe {
     // Reverse the forward QFT order: swap, H on q1, controlled R1(-pi/2),
     // then H on q0.
     operation ApplyInverseQFT2(counting : Qubit[]) : Unit {
-        SWAP(counting[0], counting[1]);
         H(counting[1]);
         Controlled R1([counting[1]], (-1.5707963267948966, counting[0]));
         H(counting[0]);
+        SWAP(counting[0], counting[1]);
     }
 
     operation MeasureCountingRegister(counting : Qubit[]) : Int {
