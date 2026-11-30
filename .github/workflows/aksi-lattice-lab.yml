@@ -1,0 +1,30 @@
+name: AKSI Lattice Lab
+
+on:
+  push:
+    paths:
+      - "research/lattice-lab/**"
+      - ".github/workflows/aksi-lattice-lab.yml"
+  pull_request:
+    paths:
+      - "research/lattice-lab/**"
+      - ".github/workflows/aksi-lattice-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  toy-lwe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s research/lattice-lab/tests -v
+      - name: Run deterministic toy experiment
+        run: python research/lattice-lab/lwe_toy.py --seed 20261201
