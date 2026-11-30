@@ -84,6 +84,42 @@ namespace AKSIQuantumProbe {
             }
         }
 
+        // Exhaustively check controlled U^(2^k) for k=0,1,2.
+        // For U(x)=2x mod 15, the multipliers are 2, 4, and 1 (identity).
+        for powerIndex in 0..2 {
+            for controlInput in 0..1 {
+                for input in 0..15 {
+                    use control = Qubit();
+                    use register = Qubit[4];
+                    if controlInput == 1 { X(control); }
+                    PrepareBasisState(register, input);
+                    ControlledMultiplyPowerTwoMod15(powerIndex, control, register);
+
+                    let actualControl = M(control);
+                    Reset(control);
+                    if controlInput == 0 and actualControl != Zero {
+                        fail "Controlled power changed a zero control.";
+                    }
+                    if controlInput == 1 and actualControl != One {
+                        fail "Controlled power changed a one control.";
+                    }
+
+                    mutable multiplier = 2;
+                    if powerIndex == 1 { set multiplier = 4; }
+                    if powerIndex == 2 { set multiplier = 1; }
+                    mutable expected = input;
+                    if controlInput == 1 {
+                        set expected = (multiplier * input) % 15;
+                        if input == 15 { set expected = 15; }
+                    }
+                    let actual = MeasureBasisState(register);
+                    if actual != expected {
+                        fail $"Controlled power mismatch: k={powerIndex}, control={controlInput}, input={input}, expected={expected}, got={actual}.";
+                    }
+                }
+            }
+        }
+
         // Coherence sanity check: prepare |+> on control and a uniform
         // four-qubit work register. A basis permutation must preserve the
         // uniform work state; after Hadamards, all five qubits must be zero.
