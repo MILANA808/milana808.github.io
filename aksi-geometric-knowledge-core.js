@@ -27,9 +27,17 @@
     const add = (x, y) => complex(x.re + y.re, x.im + y.im);
     const sub = (x, y) => complex(x.re - y.re, x.im - y.im);
     const div = (x, y) => {
-      const den = y.re * y.re + y.im * y.im;
-      if (den < EPS) return { infinity: true };
-      return complex((x.re * y.re + x.im * y.im) / den, (x.im * y.re - x.re * y.im) / den);
+      // Only an exactly zero complex denominator maps to infinity.
+      // Scaling avoids the avoidable overflow/underflow of |y|^2.
+      const scale = Math.max(Math.abs(y.re), Math.abs(y.im));
+      if (scale === 0) return { infinity: true };
+      const yr = y.re / scale;
+      const yi = y.im / scale;
+      const den = yr * yr + yi * yi;
+      return complex(
+        ((x.re * yr + x.im * yi) / den) / scale,
+        ((x.im * yr - x.re * yi) / den) / scale
+      );
     };
     const numerator = add(mul(a, z), b);
     const denominator = add(mul(c, z), d);
@@ -42,10 +50,11 @@
     if (!Number.isFinite(radius) || radius <= 0) throw new RangeError("radius must be positive and finite.");
     const dx = z.re - center.re;
     const dy = z.im - center.im;
-    const r2 = dx * dx + dy * dy;
-    if (r2 < EPS) return { infinity: true };
-    const scale = radius * radius / r2;
-    return complex(center.re + scale * dx, center.im + scale * dy);
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return { infinity: true };
+    // Ratio form avoids squaring tiny distances and large radii unnecessarily.
+    const factor = (radius / distance) * (radius / distance);
+    return complex(center.re + factor * dx, center.im + factor * dy);
   }
 
   function eulerCharacteristic(vertices, edges, faces) {
