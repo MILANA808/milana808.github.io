@@ -1,13 +1,40 @@
+  function idbDelete(store, key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var req = db.transaction(store, "readwrite").objectStore(store).delete(key);
+        req.onsuccess = function () { res(); };
+        req.onerror = function () { rej(req.error); };
+      });
+    });
+  }
+  async function loadCryptoProvider() {
+    if (window.AKSICryptoProvider) return window.AKSICryptoProvider;
+    if (!window.__AKSI_CRYPTO_PROVIDER_PROMISE) {
+      window.__AKSI_CRYPTO_PROVIDER_PROMISE = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "/aksi-crypto-provider.js?v=1.1.0";
+        script.async = true;
+        script.onload = function () {
+          window.AKSICryptoProvider
+            ? resolve(window.AKSICryptoProvider)
+            : reject(new Error("AKSI crypto provider did not initialize"));
+        };
+        script.onerror = function () { reject(new Error("Cannot load AKSI crypto provider")); };
+        document.head.appendChild(script);
+      });
+    }
+    return window.__AKSI_CRYPTO_PROVIDER_PROMISE;
+  }
 /** AKSI MATRIX v14 — unified: local AI → quantum → ADIA → ECDSA seal · © AKSI */
 (function () {
   "use strict";
-  var DID = "did:aksi:ed25519:sovereign-2026";
+  var DEMO_ID = "demo:aksi:matrix:v14:ecdsa-p256";
   var DB = "aksi_matrix_v7";
   var MODEL = "TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC";
   var rag = [], keyPair = null, lastSig = null, engine = null, busy = false, webllmLoading = false, lastQx = null;
   function $(id) { return document.getElementById(id); }
   function esc(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   function bootMsg(t, pct) {
     var m = $("bootMsg"); if (m) m.textContent = t || "";
@@ -70,27 +97,21 @@
   }
   async function ensureKeys() {
     if (keyPair) return keyPair;
-    try {
-      var stored = await idbGet("keys", "ecdsa");
-      if (stored && stored.privateKey) {
-        keyPair = {
-          privateKey: await crypto.subtle.importKey("jwk", stored.privateKey, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]),
-          publicKey: await crypto.subtle.importKey("jwk", stored.publicKey, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"])
-        };
-        return keyPair;
-      }
-    } catch (e) {}
-    keyPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-    await idbPut("keys", {
-      privateKey: await crypto.subtle.exportKey("jwk", keyPair.privateKey),
-      publicKey: await crypto.subtle.exportKey("jwk", keyPair.publicKey)
-    }, "ecdsa");
+    var provider = await loadCryptoProvider();
+    var options = { algorithm: { name: "ECDSA", namedCurve: "P-256" }, privateUsages: ["sign"] };
+    var stored = await idbGet("keys", "ecdsa");
+    if (stored && stored.privateKey && stored.publicKey) {
+      keyPair = await provider.importKeyPair("aksi-matrix-v14-ecdsa-p256-v1", stored.privateKey, stored.publicKey, options);
+      await idbDelete("keys", "ecdsa");
+    } else {
+      keyPair = await provider.getKeyPair("aksi-matrix-v14-ecdsa-p256-v1", options);
+    }
     return keyPair;
   }
   async function signText(text) {
     await ensureKeys();
     var sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, new TextEncoder().encode(text));
-    return { alg: "ECDSA-P256-SHA256", did: DID, sha256: await sha256(text), signature: b64(sig), ts: Date.now() };
+    return { alg: "ECDSA-P256-SHA256", demo_id: DEMO_ID, sha256: await sha256(text), signature: b64(sig), ts: Date.now() };
   }
   async function loadRag() {
     try { rag = await idbAll("rag"); } catch (e) { rag = []; }
@@ -125,7 +146,7 @@
     if (skill.name === "calc") {
       try {
         var safe = (skill.arg || "").replace(/[^0-9+\-*/().%\s]/g, "");
-        var v = Function('"use strict";return (' + safe + ")")();
+        var v = window.AKSI_MATH && typeof AKSI_MATH.evaluate === "function" ? AKSI_MATH.evaluate(safe) : NaN;
         if (typeof v === "number" && isFinite(v)) return "Результат: " + v;
       } catch (e) {}
       return "Не удалось вычислить.";
@@ -171,7 +192,7 @@
     if (!engine) return null;
     try {
       var messages = [
-        { role: "system", content: "Ты АКСИ — локальный ИИ. Отвечай по-русски, кратко. DID: " + DID },
+        { role: "system", content: "Ты АКСИ — локальный ИИ. Отвечай по-русски, кратко. Demo ID: " + DEMO_ID },
         { role: "user", content: (context ? context + "\n\n" : "") + q }
       ];
       var out = await engine.chat.completions.create({ messages: messages, max_tokens: 400, temperature: 0.7 });
@@ -257,7 +278,7 @@
       try {
         var h = 0x811c9dc5, i, s = q + "|" + text;
         for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-        pipe.seal = { alg: "FNV-1a", hash: ("00000000" + (h >>> 0).toString(16)).slice(-8), did: DID };
+        pipe.seal = { alg: "FNV-1a", hash: ("00000000" + (h >>> 0).toString(16)).slice(-8), did: DEMO_ID };
         pipe.meta.push("FNV");
       } catch (e2) {}
     }
@@ -277,11 +298,11 @@
       var qp = window.AKSI_QPIPE ? AKSI_QPIPE.version : "—";
       var text = "MATRIX v14 · unified pipeline\nМодель: " + (engine ? "WebLLM" : (window.AKSI_ZERO ? "Zero" : (window.AKSI_COMPOSE ? "Compose" : "Neuro"))) +
         "\nКвант: " + qv + " · QPIPE " + qp +
-        "\nФайлы RAG: " + rag.length + "\nDID: " + DID +
+        "\nФайлы RAG: " + rag.length + "\nDEMO_ID: " + DEMO_ID +
         "\nКонтур: AI → quantum → ADIA → ECDSA";
       return { text: text, meta: "статус", pipe: null };
     }
-    if (/^did$/i.test(q)) return { text: "DID: " + DID, meta: "did", pipe: null };
+    if (/^did$/i.test(q)) return { text: "DEMO_ID: " + DEMO_ID, meta: "did", pipe: null };
     var hits = ragRetrieve(q, 3);
     var ctx = hits.length && hits[0].score >= 0.12 ? hits.map(function (h) { return h.text.slice(0, 400); }).join("\n---\n") : "";
     var answer = null, source = "local";
@@ -312,7 +333,7 @@
       } catch (e) {}
     }
     if (!answer) {
-      answer = "Мало локальных данных. «запомни: факт» или файл RAG.\n\nКонтур: локальный ИИ → квантовый симулятор → ADIA → ECDSA.\nDID: " + DID;
+      answer = "Мало локальных данных. «запомни: факт» или файл RAG.\n\nКонтур: локальный ИИ → квантовый симулятор → ADIA → ECDSA.\nDEMO_ID: " + DEMO_ID;
       source = "fallback";
     }
     var pipe = await integrityPipeline(q, answer, source);
