@@ -1,6 +1,6 @@
 /**
  * AKSI Self-GitHub — browser-only commits to milana808.github.io
- * Token in sessionStorage only. Allowlist paths.
+ * PAT is memory-only for this page session. Allowlist paths.
  */
 (function (G) {
   "use strict";
@@ -8,22 +8,22 @@
   var OWNER = "MILANA808";
   var REPO = "milana808.github.io";
   var BRANCH = "main";
-  var TOKEN_KEY = "aksi_gh_pat_v1";
+  var _token = "";
   var ALLOW = {
     "data/self-taught.json": true,
     "seed/self-taught.json": true,
     "aksi-self-log.json": true
   };
   function token() {
-    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+    return _token;
   }
   function setToken(t) {
-    t = String(t || "").trim();
-    if (!t) { try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} return false; }
-    try { sessionStorage.setItem(TOKEN_KEY, t); } catch (e) { return false; }
-    return true;
+    _token = String(t || "").trim();
+    return !!_token;
   }
-  function clearToken() { try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  function clearToken() {
+    _token = "";
+  }
   function allowed(path) {
     path = String(path || "").replace(/^\//, "");
     return !!ALLOW[path];
