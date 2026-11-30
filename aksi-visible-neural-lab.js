@@ -15,27 +15,46 @@ const DEFAULT_CORPUS=[
 const chars=s=>Array.from(String(s));
 const clean=s=>String(s==null?"":s).replace(/\r/g,"").slice(0,200000);
 function rng(seed){let x=(Number(seed)>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
-function splitLines(corpus,seed,ratio){
+function groupIdsFromSources(entries){
+ const parent=entries.map((_,i)=>i),find=x=>parent[x]===x?x:(parent[x]=find(parent[x]));
+ const union=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
+ const owner=new Map();
+ entries.forEach((entry,i)=>(entry.sourceIds||[]).forEach(source=>{if(owner.has(source))union(i,owner.get(source));else owner.set(source,i);}));
+ return entries.map((_,i)=>String(find(i)));
+}
+function splitLines(corpus,seed,ratio,groups){
  const lines=clean(corpus).split(/\n+/).map(x=>x.trim()).filter(Boolean),r=rng(seed);
+ if(groups&&groups.length===lines.length&&new Set(groups).size>1&&lines.length>=3){
+  const buckets=new Map();groups.forEach((g,i)=>{const key=String(g);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(i);});
+  const ordered=Array.from(buckets,([key,indices])=>({key,indices,k:r()})).sort((a,b)=>a.k-b.k);
+  const target=Math.max(1,Math.min(lines.length-1,Math.floor(lines.length*ratio)));
+  let states=new Map([[0,[]]]);
+  for(const g of ordered){for(const [sum,chosen] of Array.from(states.entries())){const next=sum+g.indices.length;if(next<lines.length&&!states.has(next))states.set(next,chosen.concat(g.key));}}
+  let best=-1,bestKeys=[];
+  for(const [sum,chosen] of states){if(sum>0&&sum<lines.length&&(best<0||Math.abs(sum-target)<Math.abs(best-target))){best=sum;bestKeys=chosen;}}
+  const selected=new Set(bestKeys),train=[],test=[];
+  lines.forEach((text,i)=>(selected.has(String(groups[i]))?train:test).push({text,index:i}));
+  return {train:train.map(x=>x.text),test:test.map(x=>x.text),total:lines.length,groupCount:buckets.size,strategy:"source-group"};
+ }
  const a=lines.map((text,index)=>({text,index,k:r()})).sort((x,y)=>x.k-y.k);
- if(a.length<3)return {train:a.map(x=>x.text),test:[],total:lines.length};
+ if(a.length<3)return {train:a.map(x=>x.text),test:[],total:lines.length,strategy:"line-random"};
  const n=Math.max(1,Math.min(a.length-1,Math.floor(a.length*ratio)));
- return {train:a.slice(0,n).sort((x,y)=>x.index-y.index).map(x=>x.text),test:a.slice(n).sort((x,y)=>x.index-y.index).map(x=>x.text),total:lines.length};
+ return {train:a.slice(0,n).sort((x,y)=>x.index-y.index).map(x=>x.text),test:a.slice(n).sort((x,y)=>x.index-y.index).map(x=>x.text),total:lines.length,strategy:"line-random"};
 }
 function softmax(logits){let max=-Infinity;for(const x of logits)if(x>max)max=x;let sum=0;const p=new Float64Array(logits.length);for(let i=0;i<p.length;i++){p[i]=Math.exp(Math.max(-60,logits[i]-max));sum+=p[i];}for(let i=0;i<p.length;i++)p[i]/=sum;return p;}
-function makeExamples(lines,map,ctxSize){const ex=[];for(const line of lines){const a=chars(line+"\n").map(c=>map.get(c));for(let i=0;i<a.length;i++){const ctx=new Int32Array(ctxSize);for(let j=0;j<ctxSize;j++){const p=i-ctxSize+j;ctx[j]=p<0?0:(a[p]??0);}if(a[i]!=null)ex.push({ctx,y:a[i]-1});}}return ex;}
+function makeExamples(lines,map,ctxSize){const ex=[];for(const line of lines){const raw=chars(line+"\n");for(let i=0;i<raw.length;i++){const target=map.get(raw[i]);if(target==null)continue;const ctx=new Int32Array(ctxSize);for(let j=0;j<ctxSize;j++){const p=i-ctxSize+j;ctx[j]=p<0?0:(map.get(raw[p])??0);}ex.push({ctx,y:target-1});}}return ex;}
 function forward(m,ctx){
  const {vocabSize:V,inputSize:I,hidden:H,contextSize:C,W1,b1,W2,b2}=m, h=new Float64Array(H);
  for(let j=0;j<H;j++){let z=b1[j];for(let k=0;k<C;k++){const base=k*I+ctx[k];z+=W1[j*I*C+base];}h[j]=Math.tanh(z);}
  const logits=new Float64Array(V);for(let v=0;v<V;v++){let z=b2[v],base=v*H;for(let j=0;j<H;j++)z+=W2[base+j]*h[j];logits[v]=z;}
  return {h,p:softmax(logits)};
 }
-function evaluate(m,lines){const ex=makeExamples(lines,m.charToId,m.contextSize);let loss=0,correct=0;for(const e of ex){const p=forward(m,e.ctx).p;loss-=Math.log(Math.max(1e-12,p[e.y]));let best=0;for(let i=1;i<p.length;i++)if(p[i]>p[best])best=i;if(best===e.y)correct++;}return {characters:ex.length,crossEntropy:ex.length?loss/ex.length:null,perplexity:ex.length?Math.exp(Math.min(50,loss/ex.length)):null,top1Accuracy:ex.length?correct/ex.length:null};}
+function evaluate(m,lines){const ex=makeExamples(lines,m.charToId,m.contextSize);let loss=0,correct=0;for(const e of ex){const p=forward(m,e.ctx).p;loss-=Math.log(Math.max(1e-12,p[e.y]));let best=0;for(let i=1;i<p.length;i++)if(p[i]>p[best])best=i;if(best===e.y)correct++;}const totalCharacters=lines.reduce((n,line)=>n+chars(line+"\n").length,0);return {characters:ex.length,totalCharacters,coverage:totalCharacters?ex.length/totalCharacters:0,crossEntropy:ex.length?loss/ex.length:null,perplexity:ex.length?Math.exp(Math.min(50,loss/ex.length)):null,top1Accuracy:ex.length?correct/ex.length:null};}
 async function train(opts){
  opts=opts||{};const corpus=clean(opts.corpus==null?DEFAULT_CORPUS.join("\n"):opts.corpus);
  const seed=Number(opts.seed)||14021995,ratio=Math.max(.5,Math.min(.9,Number(opts.trainRatio)||.8)),epochs=Math.max(1,Math.min(30,Math.floor(Number(opts.epochs)||8))),hidden=Math.max(8,Math.min(48,Math.floor(Number(opts.hidden)||24))),contextSize=Math.max(2,Math.min(6,Math.floor(Number(opts.contextSize)||4))),lr=Math.max(.0005,Math.min(.1,Number(opts.learningRate)||.025));
- const split=splitLines(corpus,seed,ratio);if(!split.train.length)throw Error("Добавь хотя бы одну непустую строку.");
- const vocabulary=Array.from(new Set(chars(corpus))).sort(),charToId=new Map(vocabulary.map((c,i)=>[c,i+1])),V=vocabulary.length,I=V+1;
+ const split=splitLines(corpus,seed,ratio,opts.groups);if(!split.train.length)throw Error("Добавь хотя бы одну непустую строку.");
+ const vocabulary=Array.from(new Set(chars(split.train.join("\n")+"\n"))).sort(),charToId=new Map(vocabulary.map((c,i)=>[c,i+1])),V=vocabulary.length,I=V+1;
  if(V<2)throw Error("Добавь больше разных символов в корпус.");
  const rand=rng(seed),scale=Math.sqrt(2/(contextSize*I+hidden)),W1=new Float64Array(hidden*contextSize*I),b1=new Float64Array(hidden),W2=new Float64Array(V*hidden),b2=new Float64Array(V);
  for(let i=0;i<W1.length;i++)W1[i]=(rand()*2-1)*scale;
@@ -81,6 +100,6 @@ function importModel(raw){const d=typeof raw==="string"?JSON.parse(raw):raw,m=d.
 const STORE="aksi_visible_neural_model_v1";
 function saveLocal(m){try{root.localStorage.setItem(STORE,exportModel(m));return true;}catch(e){return false;}}
 function loadLocal(){try{const raw=root.localStorage.getItem(STORE);return raw?importModel(raw):null;}catch(e){return null;}}
-const api={version:VERSION,defaultCorpus:DEFAULT_CORPUS.join("\n"),train,generate,evaluate,exportModel,importModel,splitLines,serializable,saveLocal,loadLocal};
+const api={version:VERSION,defaultCorpus:DEFAULT_CORPUS.join("\n"),train,generate,evaluate,exportModel,importModel,splitLines,groupIdsFromSources,serializable,saveLocal,loadLocal};
 root.AKSI_NEURAL_LAB=api;if(typeof module==="object"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
