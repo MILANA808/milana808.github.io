@@ -26,7 +26,7 @@ namespace AKSIQuantumProbe {
     @EntryPoint()
     operation Main() : Result {
         // Check the forward map on every computational-basis state.
-        for (input in 0..15) {
+        for input in 0..15 {
             use register = Qubit[4];
             PrepareBasisState(register, input);
             MultiplyByTwoMod15(register);
@@ -39,7 +39,7 @@ namespace AKSIQuantumProbe {
         }
 
         // Check the generated adjoint restores every basis state.
-        for (input in 0..15) {
+        for input in 0..15 {
             use register = Qubit[4];
             PrepareBasisState(register, input);
             MultiplyByTwoMod15(register);
