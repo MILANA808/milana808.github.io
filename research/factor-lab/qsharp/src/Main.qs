@@ -23,6 +23,45 @@ namespace AKSIQuantumProbe {
         return value;
     }
 
+    // One Shor-style phase-estimation shot for N=15, a=2.
+    // The work register starts in |1>, which is not an eigenstate of U.
+    // It overlaps all four eigenphases of the 4-cycle, so with two
+    // counting qubits the ideal outcomes 0,1,2,3 are equiprobable.
+    operation PhaseEstimationSample() : Int {
+        use counting = Qubit[2];
+        use work = Qubit[4];
+
+        X(work[0]); // |1>
+        H(counting[0]);
+        H(counting[1]);
+
+        // Counting qubit 0 controls U^1; qubit 1 controls U^2.
+        ControlledMultiplyPowerTwoMod15(0, counting[0], work);
+        ControlledMultiplyPowerTwoMod15(1, counting[1], work);
+
+        // Inverse QFT for a little-endian two-qubit register.
+        SWAP(counting[0], counting[1]);
+        H(counting[0]);
+        Controlled R1([counting[1]], (-1.5707963267948966, counting[0]));
+        H(counting[1]);
+
+        let low = M(counting[0]);
+        Reset(counting[0]);
+        let high = M(counting[1]);
+        Reset(counting[1]);
+
+        // Release the work register cleanly after the counting measurement.
+        for index in 0..3 {
+            let _ = M(work[index]);
+            Reset(work[index]);
+        }
+
+        mutable result = 0;
+        if low == One { set result += 1; }
+        if high == One { set result += 2; }
+        return result;
+    }
+
     @EntryPoint()
     operation Main() : Result {
         // Check the forward map on every computational-basis state.
