@@ -11,6 +11,11 @@ A tiny, browser-local character language model implemented as a one-hidden-layer
 - Optimizer: stochastic gradient descent with explicit backpropagation.
 - Seed controls initialization, shuffle order, train/test split, and sampling.
 - Training examples come only from train lines; test lines are held out for evaluation.
+- When source-group metadata is supplied, all entries sharing any source ID are assigned to one side; invalid or single-group metadata fails closed instead of silently falling back to random splitting.
+- For the curated AKSI dataset, the report stores train/test entry IDs and source-isolation status so the split can be independently audited.
+- The character vocabulary is fitted on training text only. Test targets outside that vocabulary are excluded from loss and accuracy and counted in the reported coverage.
+- Epoch history is recomputed against the full training split after each epoch, rather than averaging losses produced by different intermediate weights during online updates.
+- Imported models are checked for dimensions, vocabulary consistency, finite weights, and resource limits before use.
 
 ## Reproduce
 1. Open `/neural-lab/`.
@@ -22,7 +27,7 @@ A tiny, browser-local character language model implemented as a one-hidden-layer
 Run tests with Node.js: `node scripts/test_aksi_visible_neural_lab.cjs`
 
 ## Limits
-This is a small educational character MLP, not a transformer or competitive LLM. It does not understand facts, retrieve sources, or verify truth. Cross-entropy/perplexity measure character prediction, not intelligence. A small demonstration corpus is inadequate for general-purpose conversation. Browser memory and CPU limit model size. Export files contain learned weights and can include metadata; do not train on secrets or personal data.
+This is a small educational character MLP, not a transformer or competitive LLM. It does not understand facts, retrieve sources, or verify truth. Cross-entropy/perplexity measure character prediction, not intelligence. A small demonstration corpus is inadequate for general-purpose conversation. Browser memory and CPU limit model size. Export files contain learned weights and metadata; do not train on secrets or personal data. The current corpus contains 23 curated entries and only five held-out entries, so its metrics are a tiny diagnostic—not a reliable estimate of future performance. Source grouping prevents shared declared source IDs from crossing the split, but cannot detect undisclosed provenance overlap or semantic near-duplicates.
 
 ## AKSI archive + theorem corpus
 
