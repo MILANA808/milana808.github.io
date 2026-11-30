@@ -3,6 +3,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from qdk import qsharp
+from qdk.test_utils import dump_operation_on_state
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -42,6 +43,59 @@ def recover_nontrivial_factors(modulus: int, base: int, order: int) -> tuple[int
     return tuple(sorted((left, right)))
 
 
+def reverse_bits(value: int, width: int) -> int:
+    result = 0
+    for bit in range(width):
+        if value & (1 << bit):
+            result |= 1 << (width - 1 - bit)
+    return result
+
+
+def validate_modular_unitary_statevector() -> None:
+    """Cross-check all 16 columns and one coherent eigenstate by amplitudes."""
+    width = 4
+    dimension = 1 << width
+    operation = "AKSIQuantumProbe.MultiplyByTwoMod15"
+
+    # QDK's dump helper represents its input/output state vectors in
+    # big-endian order, while this project interprets register[0] as LSB.
+    for value in range(dimension):
+        initial_state = [0.0] * dimension
+        initial_state[reverse_bits(value, width)] = 1.0
+        actual = dump_operation_on_state(
+            operation, width, initial_state=initial_state
+        )
+
+        expected_value = (2 * value) % 15 if value < 15 else 15
+        expected_index = reverse_bits(expected_value, width)
+        assert len(actual) == dimension
+        for index, amplitude in enumerate(actual):
+            expected_amplitude = 1.0 + 0.0j if index == expected_index else 0.0j
+            assert abs(amplitude - expected_amplitude) < 1e-9, (
+                f"State-vector basis check failed for x={value}, "
+                f"index={index}: {amplitude!r}"
+            )
+
+    # Check relative signs on a coherent state, not just classical basis
+    # probabilities. U maps this -1 eigenstate to its global negative.
+    eigenstate = [0.0] * dimension
+    for value, amplitude in ((1, 0.5), (2, -0.5), (4, 0.5), (8, -0.5)):
+        eigenstate[reverse_bits(value, width)] = amplitude
+    actual = dump_operation_on_state(
+        operation, width, initial_state=eigenstate
+    )
+    expected = [-amplitude for amplitude in eigenstate]
+    assert all(
+        abs(actual_value - expected_value) < 1e-9
+        for actual_value, expected_value in zip(actual, expected)
+    ), "State-vector coherent eigenstate/relative-phase check failed."
+
+    print(
+        "QDK state-vector cross-check passed: all 16 basis-state columns "
+        "and the coherent -1 eigenstate, including relative signs."
+    )
+
+
 def main() -> None:
     qsharp.init(project_root=str(PROJECT_ROOT))
     result = qsharp.eval("AKSIQuantumProbe.Main()")
@@ -53,6 +107,8 @@ def main() -> None:
         "16 forward states, 16 adjoint round-trips, controlled maps/powers, "
         "coherence check, and 16 deterministic known-phase shots."
     )
+
+    validate_modular_unitary_statevector()
 
     sample_count = 256
     outcomes = [
