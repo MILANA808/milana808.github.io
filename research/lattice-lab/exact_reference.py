@@ -10,7 +10,7 @@ def centered_residual(sample: int, prediction: int, modulus: int) -> int:
     residue = (sample - prediction) % modulus
     # Choose the representative in the symmetric interval; for even q,
     # the negative endpoint is used consistently.
-    if 2 * residue >= modulus:
+    if residue > modulus // 2:
         residue -= modulus
     return residue
 
