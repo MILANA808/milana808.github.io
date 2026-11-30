@@ -13,7 +13,7 @@ const Lab=require("../aksi-visible-neural-lab.js");
  const groups=Lab.groupIdsFromSources(dataset.entries);
  const result=await Lab.train({corpus,groups,seed,epochs,hidden,contextSize,trainRatio,learningRate});
  const modelJson=Lab.exportModel(result.model);
- const modelHash=crypto.createHash("sha256").update(modelJson).digest("hex");
+ const modelBytes=modelJson+"\\n";\n const modelHash=crypto.createHash("sha256").update(modelBytes,"utf8").digest("hex");
  const corpusHash=crypto.createHash("sha256").update(corpus,"utf8").digest("hex");
  const report={
   schema:"AKSI-TRAINING-RUN/1",
@@ -27,7 +27,7 @@ const Lab=require("../aksi-visible-neural-lab.js");
   metrics:result.model.metrics,
   history:result.model.history,
   model:{file:"aksi-theorem-pretrained.json",sha256:modelHash,parameterCount:result.model.W1.length+result.model.b1.length+result.model.W2.length+result.model.b2.length,vocabularySize:result.model.vocabSize},
-  splitPolicy:"Entries sharing any source ID are kept in the same split; vocabulary is fitted on training text only; unseen test characters are excluded and reported via coverage.",
+  splitPolicy:"Entries sharing any source ID are kept in the same split; vocabulary is fitted on training text only; unseen test characters are excluded and reported via coverage.",\n  provenance:{workflowRun:"GitHub Actions",commit:process.env.GITHUB_SHA||null,artifactContains:["aksi-theorem-pretrained.json","training-report.json","latest-report.json"]},
   limitations:["A small character-level MLP is not a modern LLM.","Metrics measure next-character prediction, not factual accuracy or reasoning.","The model is trained on a small curated corpus; source metadata is not fed as structured input.","Archive entries preserve caveats; the corpus is not all mathematics or all AKSI history."]
  };
  const out=path.join(root,"training-results");fs.mkdirSync(out,{recursive:true});
