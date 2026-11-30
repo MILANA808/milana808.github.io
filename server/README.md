@@ -28,7 +28,6 @@ npm i && npm start
 ```html
 <script>
   window.AKSI_SERVER = "https://YOUR_HOST";
-  window.AKSI_SERVER_TOKEN = "secret";
 </script>
 <script src="/aksi-relay.js"></script>
 ```
