@@ -27,3 +27,7 @@ The signature envelope identifies schema, algorithm, key ID, public JWK, base64 
 ## Tests
 
 The tests cover valid signing and verification, answer tampering, signature tampering, digest tampering, unsigned passports and unsupported signature algorithms.
+
+## Standalone verification
+
+The public static route `/verify-passport/` accepts a JSON file or pasted JSON and verifies it entirely in the browser. The page caps input at 1 MiB, uses `textContent` for untrusted content, and does not send passport data to a server. It can verify signed passports on a different device without access to the private key. The included public key still needs an independent trust anchor if the verifier must establish a particular person's identity.
