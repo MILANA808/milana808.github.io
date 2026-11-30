@@ -1,22 +1,34 @@
 /**
- * AKSI Universal LLM Router v1.1
- * Provider-agnostic · local-first · BYOK (keys only in browser)
- * Ollama · OpenAI-compat · xAI · OpenAI · Anthropic · Gemini · Custom
- * © AKSI · aksilove@internet.ru · Proprietary
+ * AKSI Universal LLM Router v1.2
+ * Local-first; cloud inference is routed through the AKSI backend.
+ * Browser-side provider API keys are not accepted or persisted.
  */
 (function (global) {
   "use strict";
 
-  var VER = "1.1.0";
-  var SECRETS_KEY = "aksi:llm:secrets:v1";
-  var LEGACY_SECRETS_KEY = "aksi:llm:secrets:v1";
+  var VER = "1.2.0";
   var CFG_KEY = "aksi:llm:cfg:v1";
   var HIST_KEY = "aksi:llm:hist:v1";
-  var DEFAULT_ORDER = ["ollama", "custom", "xai", "openai", "anthropic", "gemini"];
+  var SESSION_KEY = "aksi:llm:session:v1";
+  var RETIRED_SECRETS_KEY = "aksi:llm:secrets:v1";
+  var DEFAULT_ORDER = ["ollama", "custom", "aksi_backend"];
+  var BACKEND_URL = String(
+    global.AKSI_BACKEND_URL || "https://aksi-backend-4v6n.onrender.com"
+  ).replace(/\/$/, "");
   var DEFAULT_SYSTEM =
     "Ты АКСИ — суверенный local-first цифровой напарник. " +
     "Отвечай по делу, на языке пользователя. Не выдумывай факты. " +
-    "Контакт автора: aksilove@internet.ru. Идентичность AKSI proprietary.";
+    "Разделяй проверенные факты, выводы и гипотезы.";
+
+  function clearRetiredSecrets() {
+    try {
+      localStorage.removeItem(RETIRED_SECRETS_KEY);
+      sessionStorage.removeItem(RETIRED_SECRETS_KEY);
+      localStorage.removeItem("aksi_llm_secrets_v1");
+      sessionStorage.removeItem("aksi_llm_secrets_v1");
+    } catch (e) {}
+  }
+  clearRetiredSecrets();
 
   function loadJSON(k, fb) {
     try {
@@ -32,45 +44,50 @@
     } catch (e) {}
   }
 
-  // Provider credentials are tab-scoped, not persisted across browser restarts.
-  // This reduces at-rest exposure; it does not protect against XSS or malicious same-origin code.
-  function loadSecrets() {
+  function sessionId() {
     try {
-      var current = JSON.parse(sessionStorage.getItem(SECRETS_KEY) || "null");
-      if (current && typeof current === "object") {
-        localStorage.removeItem(LEGACY_SECRETS_KEY);
-        return current;
-      }
-      var legacy = JSON.parse(localStorage.getItem(LEGACY_SECRETS_KEY) || "null");
-      if (legacy && typeof legacy === "object") {
-        sessionStorage.setItem(SECRETS_KEY, JSON.stringify(legacy));
-        localStorage.removeItem(LEGACY_SECRETS_KEY);
-        return legacy;
-      }
-    } catch (e) {}
-    return {};
+      var current = sessionStorage.getItem(SESSION_KEY);
+      if (current) return current;
+      var id =
+        global.crypto && typeof global.crypto.randomUUID === "function"
+          ? global.crypto.randomUUID()
+          : "aksi-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      sessionStorage.setItem(SESSION_KEY, id);
+      return id;
+    } catch (e) {
+      return "aksi-tab-" + Date.now().toString(36);
+    }
   }
-  function getSecret(id) {
-    var all = loadSecrets();
-    return (all[id] && all[id].key) || null;
+
+  function getSecret() {
+    return null;
   }
   function setSecret(id, key) {
-    var all = loadSecrets();
-    if (!key) delete all[id];
-    else all[id] = { key: String(key), updatedAt: Date.now() };
-    try { sessionStorage.setItem(SECRETS_KEY, JSON.stringify(all)); } catch (e) {}
+    clearRetiredSecrets();
+    if (key) {
+      throw new Error(
+        "Browser API keys are disabled. Configure cloud provider keys in the AKSI backend secret manager."
+      );
+    }
+    return false;
   }
   function listSecrets() {
-    var all = loadSecrets();
-    return Object.keys(all).filter(function (k) {
-      return all[k] && all[k].key;
-    });
+    return [];
   }
 
   function cfg() {
+    var stored = loadJSON(CFG_KEY, {});
+    var order = Array.isArray(stored.order)
+      ? stored.order.filter(function (id) {
+          return DEFAULT_ORDER.indexOf(id) !== -1;
+        })
+      : DEFAULT_ORDER.slice();
+    DEFAULT_ORDER.forEach(function (id) {
+      if (order.indexOf(id) === -1) order.push(id);
+    });
     return Object.assign(
       {
-        order: DEFAULT_ORDER.slice(),
+        order: order,
         system: DEFAULT_SYSTEM,
         temperature: 0.7,
         maxTokens: 1024,
@@ -78,11 +95,17 @@
         historyMax: 12,
         enabled: true,
       },
-      loadJSON(CFG_KEY, {})
+      stored,
+      { order: order }
     );
   }
   function saveCfg(patch) {
     var c = Object.assign(cfg(), patch || {});
+    c.order = (Array.isArray(c.order) ? c.order : DEFAULT_ORDER)
+      .filter(function (id) { return DEFAULT_ORDER.indexOf(id) !== -1; });
+    DEFAULT_ORDER.forEach(function (id) {
+      if (c.order.indexOf(id) === -1) c.order.push(id);
+    });
     saveJSON(CFG_KEY, c);
     return c;
   }
@@ -103,54 +126,31 @@
 
   function catalog() {
     var c = cfg();
+    var legacy = loadJSON("aksi_llm_cfg_v1", {});
     return [
       {
         id: "ollama",
         label: "Ollama (local)",
         kind: "local",
-        baseURL: (loadJSON("aksi_llm_cfg_v1", {}).base || "http://127.0.0.1:11434") + "/v1",
-        model: loadJSON("aksi_llm_cfg_v1", {}).model || "llama3.2",
+        baseURL: String(legacy.base || "http://127.0.0.1:11434").replace(/\/$/, "") + "/v1",
+        model: legacy.model || "llama3.2",
         needsKey: false,
       },
       {
         id: "custom",
-        label: "Custom OpenAI-API",
+        label: "Custom OpenAI-compatible (local)",
         kind: "local",
         baseURL: c.customBase || "http://127.0.0.1:8080/v1",
         model: c.customModel || "local-model",
         needsKey: false,
       },
       {
-        id: "xai",
-        label: "xAI Grok",
-        kind: "cloud",
-        baseURL: "https://api.x.ai/v1",
-        model: c.xaiModel || "grok-2-latest",
-        needsKey: true,
-      },
-      {
-        id: "openai",
-        label: "OpenAI",
-        kind: "cloud",
-        baseURL: "https://api.openai.com/v1",
-        model: c.openaiModel || "gpt-4o",
-        needsKey: true,
-      },
-      {
-        id: "anthropic",
-        label: "Anthropic Claude",
-        kind: "cloud",
-        baseURL: "https://api.anthropic.com",
-        model: c.anthropicModel || "claude-sonnet-4-20250514",
-        needsKey: true,
-      },
-      {
-        id: "gemini",
-        label: "Google Gemini",
-        kind: "cloud",
-        baseURL: "https://generativelanguage.googleapis.com/v1beta",
-        model: c.geminiModel || "gemini-2.0-flash",
-        needsKey: true,
+        id: "aksi_backend",
+        label: "AKSI Backend (cloud keys server-side)",
+        kind: "gateway",
+        baseURL: BACKEND_URL,
+        model: "server-managed",
+        needsKey: false,
       },
     ];
   }
@@ -172,7 +172,7 @@
     }
     if (!res.ok) {
       var err = new Error(
-        (data && data.error && data.error.message) || data.message || res.status + " " + url
+        (data && data.error && data.error.message) || (data && data.message) || res.status + " " + url
       );
       err.status = res.status;
       err.data = data;
@@ -181,11 +181,8 @@
     return data;
   }
 
-  async function completeOpenAI(p, messages, opts) {
+  async function completeLocal(p, messages, opts) {
     opts = opts || {};
-    var headers = { "Content-Type": "application/json" };
-    var key = getSecret(p.id);
-    if (key) headers.Authorization = "Bearer " + key;
     var body = {
       model: opts.model || p.model,
       messages: messages,
@@ -195,7 +192,7 @@
     };
     var data = await fetchJSON(p.baseURL.replace(/\/$/, "") + "/chat/completions", {
       method: "POST",
-      headers: headers,
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: opts.signal,
     });
@@ -210,84 +207,56 @@
     };
   }
 
-  async function completeAnthropic(p, messages, opts) {
+  async function completeBackend(p, messages, opts) {
     opts = opts || {};
-    var key = getSecret(p.id);
-    if (!key) throw new Error("нет API key Anthropic");
-    var system = "";
-    var msgs = [];
-    messages.forEach(function (m) {
-      if (m.role === "system") system += (system ? "\n" : "") + m.content;
-      else msgs.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.content });
+    var userMessage = "";
+    var history = [];
+    messages.forEach(function (m, index) {
+      if (index === messages.length - 1 && m.role === "user") {
+        userMessage = String(m.content || "");
+      } else if (m.role === "user" || m.role === "assistant") {
+        history.push({ role: m.role, content: String(m.content || "").slice(0, 8000) });
+      }
     });
-    var data = await fetchJSON("https://api.anthropic.com/v1/messages", {
+    if (!userMessage) throw new Error("Backend gateway: missing user message");
+    var data = await fetchJSON(BACKEND_URL + "/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: opts.model || p.model,
-        max_tokens: opts.maxTokens || cfg().maxTokens || 1024,
-        system: system || undefined,
-        messages: msgs,
+        message: userMessage,
+        history: history.slice(-20),
+        session_id: sessionId(),
+        mode: "aksi",
       }),
       signal: opts.signal,
     });
-    var text = "";
-    (data.content || []).forEach(function (b) {
-      if (b.type === "text") text += b.text;
-    });
-    return { text: text, providerId: p.id, model: data.model || p.model, done: true, usage: data.usage };
-  }
-
-  async function completeGemini(p, messages, opts) {
-    opts = opts || {};
-    var key = getSecret(p.id);
-    if (!key) throw new Error("нет API key Gemini");
-    var contents = [];
-    var system = "";
-    messages.forEach(function (m) {
-      if (m.role === "system") system += m.content + "\n";
-      else
-        contents.push({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        });
-    });
-    var url =
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(opts.model || p.model) +
-      ":generateContent?key=" +
-      encodeURIComponent(key);
-    var body = { contents: contents };
-    if (system) body.systemInstruction = { parts: [{ text: system }] };
-    var data = await fetchJSON(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: opts.signal,
-    });
-    var text = "";
-    var cand = data.candidates && data.candidates[0];
-    if (cand && cand.content && cand.content.parts) {
-      cand.content.parts.forEach(function (pt) {
-        if (pt.text) text += pt.text;
-      });
-    }
-    return { text: text, providerId: p.id, model: p.model, done: true };
+    return {
+      text: String(data.answer || ""),
+      providerId: p.id,
+      model: data.model || "server-managed",
+      did: data.did || null,
+      signature: data.signature || null,
+      usage: data.usage || null,
+      done: true,
+    };
   }
 
   async function completeProvider(p, messages, opts) {
-    if (p.id === "anthropic") return completeAnthropic(p, messages, opts);
-    if (p.id === "gemini") return completeGemini(p, messages, opts);
-    return completeOpenAI(p, messages, opts);
+    if (p.id === "aksi_backend") return completeBackend(p, messages, opts);
+    return completeLocal(p, messages, opts);
   }
 
   async function isAvailable(p) {
-    if (p.needsKey && !getSecret(p.id)) return false;
+    if (p.kind === "gateway") {
+      try {
+        var health = await fetch(BACKEND_URL + "/health", {
+          signal: AbortSignal.timeout(5000),
+        });
+        return health.ok;
+      } catch (e) {
+        return false;
+      }
+    }
     if (p.kind === "local") {
       try {
         var url = p.baseURL.replace(/\/$/, "") + "/models";
@@ -297,7 +266,7 @@
         return false;
       }
     }
-    return true;
+    return false;
   }
 
   async function complete(userText, opts) {
@@ -307,20 +276,15 @@
     var system = opts.system || c.system || DEFAULT_SYSTEM;
     var messages = [{ role: "system", content: system }];
     if (c.history !== false && !opts.noHistory) {
-      hist().forEach(function (m) {
-        messages.push(m);
-      });
+      hist().forEach(function (m) { messages.push(m); });
     }
     messages.push({ role: "user", content: String(userText) });
 
     var order = opts.order || c.order || DEFAULT_ORDER;
     var prefer = opts.provider;
-    if (prefer)
-      order = [prefer].concat(
-        order.filter(function (x) {
-          return x !== prefer;
-        })
-      );
+    if (prefer && DEFAULT_ORDER.indexOf(prefer) !== -1) {
+      order = [prefer].concat(order.filter(function (x) { return x !== prefer; }));
+    }
 
     var errors = [];
     for (var i = 0; i < order.length; i++) {
@@ -364,7 +328,7 @@
       var detail = "";
       try {
         ok = await isAvailable(p);
-        detail = ok ? "ready" : p.needsKey && !getSecret(p.id) ? "no key" : "unreachable";
+        detail = ok ? "ready" : "unreachable";
       } catch (e) {
         detail = String(e.message || e);
       }
@@ -374,7 +338,7 @@
         kind: p.kind,
         ok: ok,
         detail: detail,
-        hasKey: !!getSecret(p.id),
+        hasKey: false,
       });
     }
     return out;
@@ -387,44 +351,36 @@
 
     root.innerHTML =
       '<div class="card">' +
-      "<h2>LLM Router · v" +
-      VER +
-      "</h2>" +
-      '<p class="muted">Universal adapter · local-first · ключи только в браузере (BYOK).</p>' +
+      "<h2>LLM Router · v" + VER + "</h2>" +
+      '<p class="muted">Local-first. Облачные модели вызываются только через AKSI backend; ключи хранятся в секретах сервера и не попадают в браузер.</p>' +
       '<label class="muted" style="display:flex;gap:8px;align-items:center;margin:12px 0">' +
-      '<input type="checkbox" id="llmROn"' +
-      (c.enabled !== false ? " checked" : "") +
+      '<input type="checkbox" id="llmROn"' + (c.enabled !== false ? " checked" : "") +
       '> Включить router</label>' +
-      '<p class="muted" style="margin-bottom:6px">Провайдер (приоритет сверху)</p>' +
+      '<p class="muted" style="margin-bottom:6px">Провайдер</p>' +
       '<select id="llmPrefer" style="margin-bottom:8px"></select>' +
-      '<p class="muted" style="margin-bottom:6px">API key (для облака)</p>' +
-      '<input id="llmKey" type="password" placeholder="sk-… / xai-… / AIza…" autocomplete="off" style="margin-bottom:8px">' +
-      '<div class="row">' +
-      '<button type="button" class="btn p" id="llmSaveKey">Сохранить key</button>' +
-      '<button type="button" class="btn" id="llmClearKey">Стереть key</button>' +
-      '<button type="button" class="btn" id="llmHealth">Health</button>' +
-      "</div>" +
+      '<p class="muted">Ollama и Custom работают локально. Для облачных xAI/OpenAI используются только серверные ключи Render. Ввод API-ключей в браузере отключён.</p>' +
       '<p class="muted" style="margin:12px 0 6px">Ollama base · model</p>' +
       '<input id="llmBase" value="" style="margin-bottom:8px">' +
       '<input id="llmModel" value="" style="margin-bottom:8px">' +
       '<p class="muted" style="margin:12px 0 6px">Custom OpenAI-compatible base · model</p>' +
       '<input id="llmCustomBase" placeholder="http://127.0.0.1:8080/v1" style="margin-bottom:8px">' +
       '<input id="llmCustomModel" placeholder="model-id" style="margin-bottom:8px">' +
-      '<p class="muted" style="margin:12px 0 6px">System prompt</p>' +
+      '<p class="muted" style="margin:12px 0 6px">System prompt (local providers)</p>' +
       '<textarea id="llmSystem" style="min-height:72px"></textarea>' +
       '<div class="row">' +
       '<button type="button" class="btn p" id="llmSaveCfg">Сохранить</button>' +
       '<button type="button" class="btn" id="llmTest">Тест chat</button>' +
+      '<button type="button" class="btn" id="llmHealth">Health</button>' +
       '<button type="button" class="btn" id="llmClearHist">Очистить history</button>' +
-      "</div>" +
+      '</div>' +
       '<pre id="llmOut" class="out" style="margin-top:12px;max-height:220px">—</pre>' +
-      "</div>";
+      '</div>';
 
     var prefer = document.getElementById("llmPrefer");
     catalog().forEach(function (p) {
       var o = document.createElement("option");
       o.value = p.id;
-      o.textContent = p.label + (p.kind === "local" ? " · local" : " · cloud");
+      o.textContent = p.label + (p.kind === "local" ? " · local" : " · gateway");
       prefer.appendChild(o);
     });
     prefer.value = (c.order && c.order[0]) || "ollama";
@@ -441,32 +397,15 @@
       if (el) el.textContent = typeof x === "string" ? x : JSON.stringify(x, null, 2);
     }
 
-    document.getElementById("llmSaveKey").onclick = function () {
-      var id = prefer.value;
-      var key = document.getElementById("llmKey").value;
-      setSecret(id, key);
-      document.getElementById("llmKey").value = "";
-      show("Key для «" + id + "» сохранён локально. Не уходит на сервер АКСИ.");
-    };
-    document.getElementById("llmClearKey").onclick = function () {
-      setSecret(prefer.value, null);
-      show("Key «" + prefer.value + "» удалён");
-    };
     document.getElementById("llmHealth").onclick = function () {
       show("probe…");
-      health().then(show).catch(function (e) {
-        show(String(e.message || e));
-      });
+      health().then(show).catch(function (e) { show(String(e.message || e)); });
     };
     document.getElementById("llmSaveCfg").onclick = function () {
       var base = document.getElementById("llmBase").value.trim();
       var model = document.getElementById("llmModel").value.trim();
       saveJSON("aksi_llm_cfg_v1", { on: true, base: base, model: model });
-      var order = [prefer.value].concat(
-        DEFAULT_ORDER.filter(function (x) {
-          return x !== prefer.value;
-        })
-      );
+      var order = [prefer.value].concat(DEFAULT_ORDER.filter(function (x) { return x !== prefer.value; }));
       saveCfg({
         enabled: document.getElementById("llmROn").checked,
         order: order,
@@ -479,12 +418,8 @@
     document.getElementById("llmTest").onclick = function () {
       show("test…");
       complete("Ответь одним словом: ок", { provider: prefer.value, noHistory: true })
-        .then(function (r) {
-          show({ ok: true, provider: r.providerId, text: r.text });
-        })
-        .catch(function (e) {
-          show({ ok: false, error: e.message, errors: e.errors });
-        });
+        .then(function (r) { show({ ok: true, provider: r.providerId, text: r.text }); })
+        .catch(function (e) { show({ ok: false, error: e.message, errors: e.errors }); });
     };
     document.getElementById("llmClearHist").onclick = function () {
       clearHist();
