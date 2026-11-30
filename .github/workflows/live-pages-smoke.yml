@@ -1,23 +1,21 @@
 name: AKSI live site smoke
 "on":
-  workflow_run:
-    workflows:
-      - pages build and deployment
-    types:
-      - completed
+  push:
     branches:
       - main
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   smoke:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Probe deployed AKSI pages and cleanup asset
+      - name: Wait for and verify deployed AKSI pages
         run: |
           python - <<'PY'
-          from urllib.request import urlopen
+          import time
+          from urllib.request import Request, urlopen
+
           base = "https://milana808.github.io"
           checks = {
               "/": "AKSI",
@@ -25,11 +23,23 @@ jobs:
               "/organism.html": "aksi-llm-cleanup.js?v=1",
               "/aksi-llm-cleanup.js": "localStorage.removeItem",
           }
+
           for path, marker in checks.items():
-              with urlopen(base + path, timeout=30) as response:
-                  body = response.read().decode("utf-8", errors="replace")
-                  assert response.status == 200, f"{path}: HTTP {response.status}"
-                  assert marker in body, f"{path}: expected marker missing"
-                  print(f"PASS {path} HTTP {response.status}")
+              last_error = None
+              for attempt in range(18):
+                  try:
+                      request = Request(base + path, headers={"User-Agent": "AKSI-live-site-smoke/1.1"})
+                      with urlopen(request, timeout=30) as response:
+                          body = response.read().decode("utf-8", errors="replace")
+                          if response.status == 200 and marker in body:
+                              print(f"PASS {path} HTTP {response.status}")
+                              break
+                          last_error = f"HTTP {response.status}; expected marker missing"
+                  except Exception as exc:
+                      last_error = repr(exc)
+                  time.sleep(10)
+              else:
+                  raise SystemExit(f"FAIL {path}: {last_error}")
+
           print("AKSI LIVE SITE: ALL CHECKS PASSED")
           PY
