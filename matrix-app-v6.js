@@ -45,6 +45,33 @@ function idbGet(store, key){
   });
 }
 
+function idbDelete(store, key) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var req = db.transaction(store, "readwrite").objectStore(store).delete(key);
+      req.onsuccess = function () { res(); };
+      req.onerror = function () { rej(req.error); };
+    });
+  });
+}
+async function loadCryptoProvider() {
+  if (window.AKSICryptoProvider) return window.AKSICryptoProvider;
+  if (!window.__AKSI_CRYPTO_PROVIDER_PROMISE) {
+    window.__AKSI_CRYPTO_PROVIDER_PROMISE = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "/aksi-crypto-provider.js?v=1.1.0";
+      script.async = true;
+      script.onload = function () {
+        window.AKSICryptoProvider
+          ? resolve(window.AKSICryptoProvider)
+          : reject(new Error("AKSI crypto provider did not initialize"));
+      };
+      script.onerror = function () { reject(new Error("Cannot load AKSI crypto provider")); };
+      document.head.appendChild(script);
+    });
+  }
+  return window.__AKSI_CRYPTO_PROVIDER_PROMISE;
+}
 function idbAll(store){
   return idbOpen().then(function(db){
     return new Promise(function(res,rej){
