@@ -41,10 +41,15 @@
   }
 
   async function generateKeyPair() {
-    const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
-    const pub = toHex(await crypto.subtle.exportKey("raw", kp.publicKey));
-    const priv = toHex(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
-    return { publicKey: kp.publicKey, privateKey: kp.privateKey, pubHex: pub, privHex: priv };
+    // WebCrypto Ed25519 key pairs share one extractability flag. Export the
+    // private JWK only transiently, then retain a non-extractable CryptoKey.
+    const generated = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    const pub = toHex(await crypto.subtle.exportKey("raw", generated.publicKey));
+    const privateJwk = await crypto.subtle.exportKey("jwk", generated.privateKey);
+    const privateKey = await crypto.subtle.importKey(
+      "jwk", privateJwk, { name: "Ed25519" }, false, ["sign"]
+    );
+    return { publicKey: generated.publicKey, privateKey, pubHex: pub };
   }
 
   async function importKeys(pubHex, privHex) {
@@ -61,7 +66,7 @@
         "pkcs8",
         fromHex(privHex),
         { name: "Ed25519" },
-        true,
+        false,
         ["sign"]
       );
     }
