@@ -47,7 +47,7 @@ test('legacy cloud keys are deleted from persistent and tab storage on load', ()
 
 test('browser API key writes are rejected and no cloud provider direct adapter is exposed', () => {
   const { router, local, session } = createRouter(false);
-  assert.throws(() => router.setSecret('openai', 'sk-test-secret'), /server secret manager/);
+  assert.throws(() => router.setSecret('openai', 'sk-test-secret'), /backend secret manager/);
   const ids = Array.from(router.catalog()).map(p => p.id);
   assert.deepEqual(ids, ['ollama', 'custom', 'aksi_backend']);
   assert.equal(local.has('aksi:llm:secrets:v1'), false);
