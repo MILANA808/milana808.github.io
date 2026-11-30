@@ -1,0 +1,35 @@
+name: AKSI live site smoke
+"on":
+  workflow_run:
+    workflows:
+      - pages build and deployment
+    types:
+      - completed
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe deployed AKSI pages and cleanup asset
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          base = "https://milana808.github.io"
+          checks = {
+              "/": "AKSI",
+              "/bot.html": "aksi-llm-cleanup.js?v=1",
+              "/organism.html": "aksi-llm-cleanup.js?v=1",
+              "/aksi-llm-cleanup.js": "localStorage.removeItem",
+          }
+          for path, marker in checks.items():
+              with urlopen(base + path, timeout=30) as response:
+                  body = response.read().decode("utf-8", errors="replace")
+                  assert response.status == 200, f"{path}: HTTP {response.status}"
+                  assert marker in body, f"{path}: expected marker missing"
+                  print(f"PASS {path} HTTP {response.status}")
+          print("AKSI LIVE SITE: ALL CHECKS PASSED")
+          PY
