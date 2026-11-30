@@ -52,3 +52,5 @@ assert.ok(html.indexOf('<script src="/modules/evidence-passport.js?v=1"></script
 assert.match(html, /AKSISignedEvidencePassport\.sign\(lastEvidencePassport/);
 assert.match(html, /AKSISignedEvidencePassport\.verify\(lastEvidencePassport/);
 assert.match(html, /Подписать и показать паспорт/);
+
+assert.match(html, /href="\/verify-passport\//, "main Evidence Passport controls must link to the standalone local verifier");
