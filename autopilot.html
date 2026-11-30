@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>АКСИ Autopilot — самоизменение → GitHub</title>
-<meta name="description" content="АКСИ пишет изменения в GitHub с сайта. Token только в браузере.">
+<meta name="description" content="АКСИ пишет изменения в GitHub с сайта. Token только в памяти текущей вкладки; не сохраняется.">
 <link rel="canonical" href="https://milana808.github.io/autopilot.html">
 <style>
 :root{--bg:#07070c;--ink:#eef0f6;--muted:#8b8b9a;--line:#1c1c28;--violet:#a78bfa;--green:#4ade80;--red:#f87171;--card:#0e0e16}
@@ -43,7 +43,7 @@ button.d{background:#3a1515}
   <h1>Самоизменение → GitHub</h1>
   <p class="lead">
     Запись факта в <b>data/self-taught.json</b> → коммит в main → Pages.
-    Token (PAT <code>repo</code>) только в <b>sessionStorage</b>.
+    Token (PAT <code>repo</code>) хранится только в памяти текущей вкладки и исчезает при перезагрузке.
   </p>
   <div class="card">
     <h2>1 · GitHub token</h2>
@@ -79,7 +79,7 @@ button.d{background:#3a1515}
   var logEl=document.getElementById('log');
   function log(msg,cls){var line=document.createElement('div');if(cls)line.className=cls;line.textContent=msg;logEl.insertBefore(line,logEl.firstChild);}
   document.getElementById('saveTok').onclick=function(){
-    if(S.setToken(document.getElementById('tok').value)){log('Token в sessionStorage','ok');document.getElementById('tok').value='';}
+    if(S.setToken(document.getElementById('tok').value)){log('Token только в памяти вкладки','ok');document.getElementById('tok').value='';}
     else log('Не сохранено','err');
   };
   document.getElementById('clrTok').onclick=function(){S.clearToken();log('Token удалён','ok');document.getElementById('who').textContent='';};
