@@ -24,7 +24,7 @@
       }
       return root.btoa(binary);
     }
-    if (typeof Buffer !== "undefined") return Buffer.from(bytes).toString("base64");
+    if (root.Buffer && typeof root.Buffer.from === "function") return root.Buffer.from(bytes).toString("base64");
     throw new Error("Base64 encoding is unavailable in this environment.");
   }
 
@@ -36,7 +36,7 @@
       const binary = root.atob(value);
       return Uint8Array.from(binary, char => char.charCodeAt(0));
     }
-    if (typeof Buffer !== "undefined") return new Uint8Array(Buffer.from(value, "base64"));
+    if (root.Buffer && typeof root.Buffer.from === "function") return new Uint8Array(root.Buffer.from(value, "base64"));
     throw new Error("Base64 decoding is unavailable in this environment.");
   }
 
