@@ -113,9 +113,38 @@
   function clear() { docs = []; saveDocs(); }
   function exportPlain() { loadDocs(); return { version: 1, type: "aksi-rag", exportedAt: Date.now(), docs: docs }; }
   function importPlain(payload) {
-    if (!payload || !Array.isArray(payload.docs)) throw new Error("Неверный формат RAG");
-    docs = payload.docs.filter(function (d) { return d && d.text && Array.isArray(d.vec); });
-    saveDocs(); return docs.length;
+    if (!payload || !Array.isArray(payload.docs) || payload.docs.length > MAX_DOCS) {
+      throw new Error("Неверный формат RAG: ожидается массив не более чем из " + MAX_DOCS + " документов.");
+    }
+    var validated = payload.docs.map(function (d, index) {
+      if (!d || typeof d !== "object" || Array.isArray(d) ||
+          typeof d.text !== "string" || !d.text.trim() || d.text.length > 8000 ||
+          typeof d.id !== "string" || d.id.length < 1 || d.id.length > 128 ||
+          !Number.isFinite(d.ts) || !Array.isArray(d.vec) ||
+          d.vec.length < 1 || d.vec.length > 1024 ||
+          !d.vec.every(function (value) { return typeof value === "number" && Number.isFinite(value); })) {
+        throw new Error("Неверная или слишком большая запись RAG в позиции " + index + ".");
+      }
+      var meta = null;
+      if (d.meta != null) {
+        try {
+          var encodedMeta = JSON.stringify(d.meta);
+          if (encodedMeta.length <= 2048) meta = JSON.parse(encodedMeta);
+        } catch (e) {
+          throw new Error("Некорректные метаданные RAG в позиции " + index + ".");
+        }
+      }
+      return {
+        id: d.id,
+        text: d.text,
+        vec: d.vec.slice(),
+        ts: d.ts,
+        meta: meta
+      };
+    });
+    docs = validated;
+    saveDocs();
+    return docs.length;
   }
   function status() { return { docs: (loadDocs(), docs.length), embed: embedStatus, store: STORE_KEY }; }
   loadDocs();
