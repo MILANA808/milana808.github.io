@@ -1,28 +1,34 @@
-# Toy LWE: mathematical definition and limits
+# LWE and 2D lattice geometry: definitions and limits
 
-## Definition used here
+## Toy LWE definition
 
-Choose a modulus q, secret vector s in (Z/qZ)^n, public vectors a_i in (Z/qZ)^n, and small integer errors e_i. Publish pairs (a_i,b_i), where
+Choose modulus q, secret s in (Z/qZ)^n, public vectors a_i in (Z/qZ)^n, and small integer errors e_i. Publish (a_i,b_i), where
 
 \[
 b_i = \langle a_i,s\rangle + e_i \pmod q.
 \]
 
-The learning-with-errors problem asks an observer to recover s or distinguish these samples from uniformly random pairs under specified distributions and parameter regimes.
+The learning-with-errors problem is studied under specified distributions and parameter regimes. This lab uses tiny synthetic instances and a known bounded-error acceptance interval.
 
-This lab implements only a deliberately tiny **search baseline**: enumerate every s' in (Z/qZ)^n and accept it if every centered residual has absolute value at most the configured error bound.
+## Independent exact-arithmetic check
 
-## Why the demonstration is not a cryptographic result
+exact_reference.py separately implements centered modular residuals and exhaustive enumeration using integer arithmetic. The CI compares its full candidate set with the original baseline. This is implementation cross-checking, not a formal proof and not an independent cryptographic implementation.
 
-The search space is exactly q^n. For the default q=31,n=2 it contains only 961 candidates. Production post-quantum schemes use parameter sets and structured constructions chosen so that naive exhaustive search is infeasible; this toy program says nothing about their security.
+## 2D Gauss reduction
 
-The acceptance rule also assumes a known symmetric bounded-error interval. It is an experiment definition, not a universal LWE solver. Multiple candidate secrets may fit; the program reports that ambiguity rather than silently selecting one.
+For a rank-2 integer lattice with basis vectors u,v in Z², Gauss reduction repeatedly:
+1. orders the basis so ||u||² ≤ ||v||²;
+2. subtracts the nearest integer multiple of u from v;
+3. stops when |2⟨u,v⟩| ≤ ||u||².
 
-## Required discipline for future work
+The algorithm uses exact integer dot products and maintains a unimodular integer transformation (determinant ±1), so the generated lattice is unchanged. In dimension two, a Gauss-reduced first basis vector is a shortest nonzero lattice vector. The test suite checks this against bounded enumeration on small synthetic bases.
 
-- State the precise LWE variant and distributions before comparing algorithms.
-- Distinguish worst-case, average-case, and concrete instance claims.
-- Report dimensions, modulus, sample count, error distribution, runtime, memory, and success criteria.
-- Compare against exhaustive search on tiny dimensions.
-- Use independent implementations or formal checks for nontrivial claims.
-- Never extrapolate toy measurements into a practical break of ML-KEM.
+This demonstration is separate from LWE secret recovery. It does not construct an embedding of the LWE samples and does not claim to solve LWE by lattice reduction.
+
+## Limits
+
+- Exhaustive LWE search costs q^n candidates; even small increases can dominate runtime.
+- The sweep's wall-clock timings depend on the CI machine and are not complexity estimates.
+- The shortest-vector brute-force oracle is bounded by a coefficient box; tests use small bases where the comparison is intended as a validation check.
+- No production parameter set, ML-KEM key, RSA key, HTTPS endpoint, or live system is tested.
+- No claim is made about Anthropic's reported unpublished work or any practical cryptanalytic result.

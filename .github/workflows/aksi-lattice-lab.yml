@@ -28,3 +28,7 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -v
       - name: Run deterministic toy experiment
         run: python research/lattice-lab/lwe_toy.py --seed 20261201
+      - name: Run exact-reference parameter sweep
+        run: python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv /tmp/aksi-lattice-sweep.csv
+      - name: Show sweep results
+        run: cat /tmp/aksi-lattice-sweep.csv
