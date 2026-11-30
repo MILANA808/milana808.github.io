@@ -9,7 +9,7 @@
   var VER = "1.2.0";
   var CFG_KEY = "aksi:llm:cfg:v1";
   var HIST_KEY = "aksi:llm:hist:v1";
-  var SESSION_KEY = "aksi:llm:session:v1";
+  var _sessionId = "";
   var RETIRED_SECRETS_KEY = "aksi:llm:secrets:v1";
   var DEFAULT_ORDER = ["ollama", "custom", "aksi_backend"];
   var BACKEND_URL = String(
@@ -45,18 +45,18 @@
   }
 
   function sessionId() {
-    try {
-      var current = sessionStorage.getItem(SESSION_KEY);
-      if (current) return current;
-      var id =
-        global.crypto && typeof global.crypto.randomUUID === "function"
-          ? global.crypto.randomUUID()
-          : "aksi-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-      sessionStorage.setItem(SESSION_KEY, id);
-      return id;
-    } catch (e) {
-      return "aksi-tab-" + Date.now().toString(36);
+    if (_sessionId) return _sessionId;
+    if (global.crypto && typeof global.crypto.randomUUID === "function") {
+      _sessionId = global.crypto.randomUUID();
+      return _sessionId;
     }
+    if (global.crypto && typeof global.crypto.getRandomValues === "function") {
+      var bytes = new Uint8Array(16);
+      global.crypto.getRandomValues(bytes);
+      _sessionId = Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      return _sessionId;
+    }
+    throw new Error("Secure random generator unavailable; cannot create a private chat session.");
   }
 
   function getSecret() {

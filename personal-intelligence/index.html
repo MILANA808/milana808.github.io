@@ -51,7 +51,11 @@ const base=[
 let db={version:1,memory:[],tasks:[],turns:0,chat:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.version===1)db={...db,...parsed}}}catch{}
 if(!db.memory.length)db.memory=base.map((x,i)=>({...x,id:uid(),created:new Date().toISOString(),pinned:true}));
-function uid(){return (window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function uid(){
+ if(window.crypto&&window.crypto.randomUUID)return window.crypto.randomUUID();
+ if(window.crypto&&window.crypto.getRandomValues){const b=new Uint8Array(16);window.crypto.getRandomValues(b);return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('')}
+ throw new Error('Secure random generator unavailable');
+}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));$('#storageStatus').textContent='● СОХРАНЕНО В БРАУЗЕРЕ';$('#storageStatus').style.color='var(--green)'}catch(e){$('#storageStatus').textContent='! НЕ УДАЛОСЬ СОХРАНИТЬ';$('#storageStatus').style.color='var(--red)'}renderStats()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderStats(){let done=db.tasks.filter(t=>t.done).length;$('#memoryCount').textContent=db.memory.length+' записей';$('#taskCount').textContent=db.tasks.length+' задач';$('#statMemory').textContent=db.memory.length;$('#statTasks').textContent=db.tasks.length;$('#statTurns').textContent=db.turns;$('#progressText').textContent=db.tasks.length?done+' из '+db.tasks.length+' задач выполнено ('+Math.round(done/db.tasks.length*100)+'%).':'Пока нет задач.';$('#progressBar').style.width=(db.tasks.length?done/db.tasks.length*100:0)+'%'}
@@ -101,7 +105,7 @@ async function sendMessage(q){
  const existing=$('#runtimeTrace');if(existing)existing.replaceWith(trace);else $('#workspace').after(trace);
  if(window.lastPlan){const plan=window.lastPlan;const b=document.createElement('button');b.className='primary';b.textContent='Создать задачи из плана';b.style.margin='0 0 10px 12px';b.onclick=()=>{plan.steps.forEach((title,i)=>db.tasks.push({id:uid(),title:plan.title+' — '+title,priority:i===0?'Высокий':'Средний',due:'',done:false,created:new Date().toISOString()}));persist();renderTasks();b.remove()};$('#workspace').append(b);window.lastPlan=null}
 }
-function getSessionId(){const k='aksi-personal-session-id';let id=localStorage.getItem(k);if(!id){id=uid();localStorage.setItem(k,id)}return id}
+let backendSessionId='';\nfunction getSessionId(){if(!backendSessionId)backendSessionId=uid();return backendSessionId}
 $('#loadPersonalModel').addEventListener('click',async()=>{const b=$('#loadPersonalModel'),s=$('#personalModelStatus');if(!window.AKSI_WEBLLM){s.textContent='Модуль модели не загрузился';return}b.disabled=true;s.textContent='Проверка WebGPU и загрузка весов…';try{const x=await window.AKSI_WEBLLM.load();s.textContent='Готова: '+x.model+' · '+x.progress+'%';$('#engineStatus').textContent='Локальная LLM · готова'}catch(e){s.textContent='Не удалось загрузить: '+e.message+' (на iPhone WebGPU может быть недоступен)'}finally{b.disabled=false}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){const rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;rec.onresult=e=>{$('#prompt').value=($('#prompt').value+' '+e.results[0][0].transcript).trim();$('#prompt').focus()};rec.onerror=e=>$('#engineStatus').textContent='Голосовой ввод: '+e.error;$('#voiceInput').addEventListener('click',()=>{try{rec.start();$('#engineStatus').textContent='Слушаю… говори по-русски'}catch(e){$('#engineStatus').textContent='Голосовой ввод: '+e.message}})}else $('#voiceInput').disabled=true;

@@ -13,6 +13,7 @@ function createRouter(seedSecrets = true) {
   const calls = [];
   const sandbox = {
     Date, Math, JSON, Object, String, Array, Error, AbortSignal,
+    crypto: { randomUUID: () => "123e4567-e89b-12d3-a456-426614174000" },
     localStorage: {
       getItem: key => local.has(key) ? local.get(key) : null,
       setItem: (key, value) => local.set(key, String(value)),
