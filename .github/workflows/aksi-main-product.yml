@@ -111,7 +111,8 @@ jobs:
           name: aksi-theorem-training-${{ github.sha }}
           path: |
             training-results/aksi-theorem-pretrained.json
-            training-results/training-report.json\n            training-results/latest-report.json
+            training-results/training-report.json
+            training-results/latest-report.json
           if-no-files-found: error
           retention-days: 90
       - name: Test cognitive evidence core
