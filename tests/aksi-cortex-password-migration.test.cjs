@@ -57,6 +57,7 @@ test('AKSI Bot never persists Cortex passwords and uses a password input overlay
   const source = fs.readFileSync('aksi-bot.js', 'utf8');
   assert.match(source, /var cortexSessionPassword = ""/);
   assert.match(source, /input\.type = "password"/);
-  assert.match(source, /кортекс миграция/);
+  assert.match(source, /migrateLegacyVault/);
+  assert.match(source, /askSecret/);
   assert.doesNotMatch(source, /sessionStorage\.setItem\(["']aksi_cortex_pw/);
 });
