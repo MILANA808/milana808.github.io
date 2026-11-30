@@ -6,11 +6,13 @@
 (function (global) {
   "use strict";
   var VER = "1.0.0-relay";
-  var ws = null, roomId = null, clientId = null, lastRtt = null, pingTimer = null;
+  var ws = null, roomId = null, clientId = null, lastRtt = null, pingTimer = null, serverToken = "";
   var handlers = { message: [], status: [], log: [] };
 
   function base() { return String(global.AKSI_SERVER || "").replace(/\/$/, ""); }
-  function token() { return String(global.AKSI_SERVER_TOKEN || ""); }
+  function token() { return serverToken; }
+  function setToken(value) { serverToken = String(value || "").trim(); return !!serverToken; }
+  function clearToken() { serverToken = ""; }
   function emit(ev, data) {
     (handlers[ev] || []).forEach(function (fn) { try { fn(data); } catch (e) {} });
   }
@@ -160,7 +162,8 @@
       "<h2>AKSI Relay · Sovereign Server</h2>" +
       '<p class="muted">Ваш сервер (не GitHub Pages). Комнаты + релей + LLM proxy BYOK.</p>' +
       '<input id="relBase" placeholder="https://vps.example.com" style="margin-bottom:8px">' +
-      '<input id="relTok" type="password" placeholder="AKSI_TOKEN (если есть)" style="margin-bottom:8px">' +
+      '<input id="relTok" type="password" placeholder="AKSI_TOKEN (только память вкладки)" style="margin-bottom:8px">' +
+      '<p class="muted">Токен хранится только в памяти этой вкладки и исчезает после перезагрузки.</p>' +
       '<div class="row">' +
       '<button type="button" class="btn p" id="relSave">Сохранить URL</button>' +
       '<button type="button" class="btn" id="relHealth">Health</button>' +
@@ -181,7 +184,6 @@
       "</div>";
 
     if (base()) document.getElementById("relBase").value = base();
-    if (token()) document.getElementById("relTok").value = token();
 
     function st(s) {
       var e = document.getElementById("relSt");
@@ -214,11 +216,9 @@
 
     document.getElementById("relSave").onclick = function () {
       global.AKSI_SERVER = (document.getElementById("relBase").value || "").trim().replace(/\/$/, "");
-      global.AKSI_SERVER_TOKEN = (document.getElementById("relTok").value || "").trim();
-      try {
-        localStorage.setItem("aksi:server:url", global.AKSI_SERVER);
-        localStorage.setItem("aksi:server:token", global.AKSI_SERVER_TOKEN);
-      } catch (e) {}
+      setToken(document.getElementById("relTok").value);
+      document.getElementById("relTok").value = "";
+      try { localStorage.setItem("aksi:server:url", global.AKSI_SERVER); } catch (e) {}
       st("URL сохранён: " + (global.AKSI_SERVER || "—"));
     };
     document.getElementById("relHealth").onclick = function () {
@@ -248,9 +248,7 @@
     };
     try {
       var u = localStorage.getItem("aksi:server:url");
-      var tok = localStorage.getItem("aksi:server:token");
       if (u) { global.AKSI_SERVER = u; document.getElementById("relBase").value = u; }
-      if (tok) { global.AKSI_SERVER_TOKEN = tok; document.getElementById("relTok").value = tok; }
     } catch (e) {}
   }
 
@@ -265,5 +263,7 @@
     mount: mount,
     getRtt: function () { return lastRtt; },
     getRoomId: function () { return roomId; },
+    setToken: setToken,
+    clearToken: clearToken,
   };
 })(typeof window !== "undefined" ? window : this);
