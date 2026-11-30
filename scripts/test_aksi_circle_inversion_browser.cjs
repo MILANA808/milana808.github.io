@@ -31,7 +31,7 @@ const server = http.createServer((req, res) => {
     // Default example: (1,0), R=2 -> (4,0); check visible outputs and SVG.
     await page.locator("#image").getByText("(4, 0)").waitFor();
     assert.equal(await page.locator("#product").innerText(), "4");
-    assert.equal(await page.locator("#drawing circle").count(), 3, "circle, center, and two point markers should render");
+    assert.equal(await page.locator("#drawing circle").count(), 4, "circle, center, source point, and image point should render");
 
     // Change the point and verify that the output updates live.
     await page.locator("#px").fill("2");
