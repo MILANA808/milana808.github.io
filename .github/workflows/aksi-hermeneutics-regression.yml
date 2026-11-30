@@ -1,0 +1,37 @@
+name: AKSI Hermeneutics Regression
+
+on:
+  pull_request:
+    branches:
+      - main
+      - aksi/p-vs-np-foundations-0.1
+    paths:
+      - "aksi-geometric-knowledge-core.js"
+      - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
+      - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
+      - ".github/workflows/aksi-hermeneutics-regression.yml"
+  push:
+    branches:
+      - aksi/machine-hermeneutics-0.1
+    paths:
+      - "aksi-geometric-knowledge-core.js"
+      - "scripts/test_aksi_hermeneutics_circle_inversion.cjs"
+      - "research/AKSI_HERMENEUTICS_CASE_STUDY_CIRCLE_INVERSION_0_1.md"
+      - ".github/workflows/aksi-hermeneutics-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  circle-inversion-case-study:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run deterministic case-study checks
+        run: node scripts/test_aksi_hermeneutics_circle_inversion.cjs
