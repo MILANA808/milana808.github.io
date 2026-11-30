@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
     <label>AKSI_API (Milana-backend)</label>
     <input id="api" placeholder="http://localhost:8000"/>
     <label>Admin token (X-Admin-Token)</label>
-    <input id="token" type="password" placeholder="aksi-admin-dev"/>
+    <input id="token" type="password" placeholder="Введите токен, настроенный в секретах backend"/>
     <div class="actions">
       <button type="button" id="btn-save">Сохранить</button>
       <button type="button" class="sec" id="btn-ping">Проверить /health</button>
@@ -93,7 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
     <p style="margin:0;color:var(--mut);font-size:.85rem;line-height:1.5">
       Backend: репозиторий <code>MILANA808/Milana-backend</code> v0.4+ ·
       <code>uvicorn main:app --port 8000</code> ·
-      Админ-токен по умолчанию <code>aksi-admin-dev</code> (смени в проде через <code>AKSI_ADMIN_TOKEN</code>).<br/>
+      Токена по умолчанию нет. Настрой <code>AKSI_ADMIN_TOKEN</code> в секретах backend и вводи его только в этой вкладке.<br/>
       Это UI к API, не React-Admin monorepo. Social/E2E/PG — следующие фазы.
     </p>
   </div>
@@ -104,7 +104,8 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
   var tokEl=document.getElementById('token');
   var statusEl=document.getElementById('status');
   apiEl.value=localStorage.getItem('AKSI_API')||'http://localhost:8000';
-  tokEl.value=localStorage.getItem('AKSI_ADMIN_TOKEN')||'aksi-admin-dev';
+  localStorage.removeItem('AKSI_ADMIN_TOKEN');
+  tokEl.value='';
 
   function base(){ return (apiEl.value||'').replace(/\/$/,''); }
   function headers(admin){
@@ -131,8 +132,7 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
 
   document.getElementById('btn-save').onclick=function(){
     localStorage.setItem('AKSI_API', apiEl.value.trim());
-    localStorage.setItem('AKSI_ADMIN_TOKEN', tokEl.value);
-    setStatus(true,'сохранено');
+    setStatus(true,'URL сохранён; токен остаётся только в этой вкладке');
   };
   document.getElementById('btn-ping').onclick=async function(){
     try{
