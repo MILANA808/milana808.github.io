@@ -56,6 +56,30 @@ The orchestrator recorded `sideEffect` metadata but did not make that flag autom
 
 SHA-256 proves byte-level integrity only when compared against a trusted digest. A valid digital signature binds bytes to the corresponding public key; by itself it does not prove the real-world identity of the key holder, a trusted signing time, truth of the answer, or correctness of reasoning. The proposed signed Evidence Passport extension is in [PR #308](https://github.com/MILANA808/milana808.github.io/pull/308), open and unmerged.
 
+### A-06 — Receipt module exposed an exportable PKCS#8 private key
+
+**Severity:** High for any key reused beyond a disposable demo; lower for one-off demo keys  
+**Status on audited main:** Confirmed.
+
+`aksi-receipt.js` generated an extractable Ed25519 key pair, exported the private key as PKCS#8 hex, and returned it as `privHex`. Its import helper also imported private keys as extractable. The two currently indexed UI callers use the in-memory `privateKey` field and do not require `privHex`.
+
+**Change proposed in this audit branch:** retain the public-key export, transiently re-import the signing key as a non-extractable WebCrypto `CryptoKey`, stop returning PKCS#8 hex, and import supplied private keys as non-extractable. Added runtime regression tests for generation, signing, verification, and import.
+
+**Remaining limitation:** non-extractable WebCrypto keys are not a defence against same-origin XSS; a compromised script may still ask the browser to sign. This module still generates a new key per call; durable identity and rotation should use the shared provider instead of treating demo receipts as a stable identity.
+
+### A-07 — Additional prototype/demo key paths need migration or explicit isolation
+
+**Severity:** High if reused for production identity; prototype scope must be clearly disclosed  
+**Status on audited main:** Confirmed source patterns; not yet changed in this branch.
+
+- `aksi-playground/index.html` stores Ed25519 PKCS#8 private-key bytes in IndexedDB and re-imports them as extractable.
+- `quantum-playground/index.html` stores Ed25519 PKCS#8 private-key bytes in IndexedDB and re-imports them as extractable.
+- `aksi-exocortex.js` creates an extractable ECDSA private key and retains it in an object instance; this is in-memory, not durable storage.
+- `aksi-unity.p0.js` creates an extractable ECDSA key in memory; no persistent private-key write was observed in the inspected source.
+- `seal/index.html` stores only a key identifier in localStorage; the actual signer is delegated to the shared provider path. The key identifier itself is not private material.
+
+**Decision:** do not bulk-edit prototype pages without checking their export/import UX and consumers. Migrate persistent PKCS#8 demos to non-extractable CryptoKeys in IndexedDB, add tests, and label any deliberate private-key export as an explicit user-requested backup with a warning and no automatic persistence.
+
 ## Validation and release discipline
 
 - A green GitHub Actions run proves only that the configured jobs passed for the exact commit tested.
@@ -76,7 +100,7 @@ SHA-256 proves byte-level integrity only when compared against a trusted digest.
 1. Verify every agent action registration, fallback, cancellation path, and approval UI.
 2. Review local memory and RAG encryption, retention, export, and deletion semantics.
 3. Audit evidence/source trust transitions and receipt verification against tampering.
-4. Audit all private-key storage paths, legacy migration and key rotation.
+4. Finish migration of prototype PKCS#8 stores and audit all private-key paths, legacy migration and key rotation.
 5. Verify frontend/backend API authorization, CORS, token storage, and server-side secret handling.
 6. Establish route-level browser smoke coverage and reduce test-script fragmentation.
 7. Audit AKSI Q parser/runtime parity, resource limits, and unsupported-feature behavior.
