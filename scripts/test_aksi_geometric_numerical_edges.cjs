@@ -20,6 +20,12 @@ const nearCenter = invertCircle(complex(1e-8, 0), 1);
 assert.ok(!nearCenter.infinity);
 assert.ok(Math.abs(nearCenter.re - 1e8) / 1e8 < 1e-12);
 assert.equal(nearCenter.im, 0);
+
+// Extreme but finite result: avoid an overflowing squared scale intermediate.
+const extremeFinite = invertCircle(complex(1e-200, 0), 1e50);
+assert.ok(!extremeFinite.infinity);
+assert.ok(Number.isFinite(extremeFinite.re));
+assert.ok(Math.abs(extremeFinite.re - 1e300) / 1e300 < 1e-12);
 assert.deepEqual(invertCircle(complex(0, 0), 1), { infinity: true });
 
 console.log("AKSI numerical edge-case regression tests: all passed.");
