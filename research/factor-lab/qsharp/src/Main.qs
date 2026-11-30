@@ -50,6 +50,61 @@ namespace AKSIQuantumProbe {
             }
         }
 
+        // Exhaustively check the generated controlled specialization:
+        // control=0 must do nothing; control=1 must apply the permutation.
+        for controlInput in 0..1 {
+            for input in 0..15 {
+                use control = Qubit();
+                use register = Qubit[4];
+                if controlInput == 1 { X(control); }
+                PrepareBasisState(register, input);
+                Controlled MultiplyByTwoMod15([control], register);
+
+                let actualControl = M(control);
+                Reset(control);
+                if controlInput == 0 {
+                    if actualControl != Zero {
+                        fail "Controlled operation changed a zero control.";
+                    }
+                } else {
+                    if actualControl != One {
+                        fail "Controlled operation changed a one control.";
+                    }
+                }
+
+                let actual = MeasureBasisState(register);
+                mutable expected = input;
+                if controlInput == 1 {
+                    set expected = (2 * input) % 15;
+                    if input == 15 { set expected = 15; }
+                }
+                if actual != expected {
+                    fail $"Controlled-map mismatch for control {controlInput}, input {input}: expected {expected}, got {actual}.";
+                }
+            }
+        }
+
+        // Coherence sanity check: prepare |+> on control and a uniform
+        // four-qubit work register. A basis permutation must preserve the
+        // uniform work state; after Hadamards, all five qubits must be zero.
+        use coherentControl = Qubit();
+        use coherentRegister = Qubit[4];
+        H(coherentControl);
+        for index in 0..3 { H(coherentRegister[index]); }
+        Controlled MultiplyByTwoMod15([coherentControl], coherentRegister);
+        H(coherentControl);
+        for index in 0..3 { H(coherentRegister[index]); }
+
+        let coherentControlResult = M(coherentControl);
+        Reset(coherentControl);
+        if coherentControlResult != Zero {
+            fail "Coherent control interference check did not return Zero.";
+        }
+        let coherentRegisterResult = MeasureBasisState(coherentRegister);
+        if coherentRegisterResult != 0 {
+            fail $"Coherent work-register interference check expected 0, got {coherentRegisterResult}.";
+        }
+
         return Zero;
     }
 }
