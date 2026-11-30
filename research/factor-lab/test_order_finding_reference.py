@@ -22,8 +22,8 @@ class OrderFindingReferenceTests(unittest.TestCase):
         self.assertEqual(result["method"], "classical_bounded_order_search")
 
     def test_unhelpful_orders(self):
-        self.assertIsNone(recover_factors_from_order(2, 15, 2))  # odd? no; half power = -1
-        self.assertIsNone(recover_factors_from_order(2, 15, 1))  # odd order
+        self.assertIsNone(recover_factors_from_order(14, 15, 2))  # half-power is -1
+        self.assertIsNone(recover_factors_from_order(2, 7, 3))  # odd order
 
     def test_invalid_non_coprime_base(self):
         with self.assertRaises(ValueError):
