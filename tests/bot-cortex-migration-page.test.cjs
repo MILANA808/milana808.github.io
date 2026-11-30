@@ -7,4 +7,6 @@ test('bot page loads updated Cortex modules and recognizes migration as a local 
   assert.match(html, /aksi-cortex-kernel\.js\?v=4/);
   assert.match(html, /aksi-bot\.js\?v=9/);
   assert.match(html, /кортекс миграция/);
+  const organism = fs.readFileSync('organism.html', 'utf8');
+  assert.match(organism, /aksi-cortex-kernel\\.js\\?v=4/);
 });
