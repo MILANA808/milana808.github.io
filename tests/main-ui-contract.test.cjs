@@ -46,3 +46,11 @@ assert.match(memoryBridge, /ready: ready/);
 assert.match(memoryBridge, /await ready;\s*const result = await store\.clear\(\)/, "clear must wait for the initial migration to finish");
 
 assert.match(html, /href="\/seal\//, "main module navigation must link to AKSI Seal");
+
+assert.ok(html.indexOf('<script src="/aksi-crypto-provider.js?v=1"></script>') < html.indexOf('<script src="/modules/aksi-signed-evidence-passport.js?v=1"></script>'), "crypto provider must load before signed passport adapter");
+assert.ok(html.indexOf('<script src="/modules/evidence-passport.js?v=1"></script>') < html.indexOf('<script src="/modules/aksi-signed-evidence-passport.js?v=1"></script>'), "base passport codec must load before signature adapter");
+assert.match(html, /AKSISignedEvidencePassport\.sign\(lastEvidencePassport/);
+assert.match(html, /AKSISignedEvidencePassport\.verify\(lastEvidencePassport/);
+assert.match(html, /Подписать и показать паспорт/);
+
+assert.match(html, /href="\/verify-passport\//, "main Evidence Passport controls must link to the standalone local verifier");

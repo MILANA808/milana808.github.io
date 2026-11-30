@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <title>AKSI — независимая проверка Evidence Passport</title>
+  <meta name="description" content="Локальная проверка SHA-256 целостности и ECDSA P-256 подписи паспорта AKSI. Файл не отправляется на сервер.">
+  <style>
+    :root{color-scheme:light;--bg:#f4eee4;--panel:#fffaf2;--ink:#30261e;--muted:#756858;--line:#cbb99f;--accent:#765537;--ok:#416b45;--bad:#9b3f36;--warn:#946b2d}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f8f2e8,#e8dccb);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:900px;margin:0 auto;padding:32px 18px 64px}header{margin-bottom:24px}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 12px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #60411c10}
+    label{display:block;font-weight:650;margin:12px 0 6px}textarea,input[type=file]{width:100%;font:inherit}textarea{min-height:220px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink);resize:vertical}
+    input[type=file]{padding:10px;border:1px dashed var(--line);border-radius:12px;background:#fffdf9}
+    button{border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:white;font:inherit;font-weight:700;padding:11px 16px;margin:12px 8px 0 0;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+    #status{font-weight:750;margin:0 0 8px}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2eadc;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:72px}
+    .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.note{color:var(--muted);font-size:14px}
+    a{color:var(--accent)}:focus-visible{outline:3px solid #347f9b;outline-offset:3px}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">AKSI · Evidence & Integrity</div>
+    <h1>Проверка Evidence Passport</h1>
+    <p>Проверьте экспортированный JSON локально в браузере. Содержимое файла не отправляется на сервер и не требует закрытого ключа.</p>
+  </header>
+  <section class="panel" aria-labelledby="input-heading">
+    <h2 id="input-heading">1. Загрузите или вставьте паспорт</h2>
+    <label for="passportFile">JSON-файл (до 1 МБ)</label>
+    <input id="passportFile" type="file" accept=".json,application/json">
+    <label for="passportText">Или вставьте JSON</label>
+    <textarea id="passportText" spellcheck="false" autocomplete="off" placeholder='{"schema":"aksi-evidence-passport/1.0", ...}'></textarea>
+    <button id="verifyButton" type="button">Проверить паспорт</button>
+    <p class="note">Поддерживается SHA-256 Evidence Passport и подписанный вариант ECDSA P-256 / SHA-256.</p>
+  </section>
+  <section class="panel" aria-labelledby="result-heading" aria-live="polite">
+    <h2 id="result-heading">2. Результат проверки</h2>
+    <p id="status">Ожидается паспорт.</p>
+    <pre id="result">Проверка ещё не запускалась.</pre>
+  </section>
+  <section class="panel">
+    <h2>Границы проверки</h2>
+    <p>Успешная подпись подтверждает, что байты паспорта подписаны соответствующим закрытым ключом, а не то, что ответ AKSI истинен или рассуждение верно.</p>
+    <p>Открытый ключ хранится внутри паспорта. Без отдельно закреплённого отпечатка нельзя независимо установить, кому принадлежит этот ключ. Время подписи — локальная отметка устройства, не доверенная временная метка.</p>
+    <p class="note">Проверяйте важные отпечатки ключей по независимому доверенному каналу.</p>
+  </section>
+</main>
+<script src="/aksi-crypto-provider.js?v=1"></script>
+<script src="/modules/evidence-passport.js?v=1"></script>
+<script src="/modules/aksi-signed-evidence-passport.js?v=1"></script>
+<script>
+(function(){
+  "use strict";
+  const MAX_BYTES = 1024 * 1024;
+  const fileInput = document.getElementById("passportFile");
+  const textInput = document.getElementById("passportText");
+  const button = document.getElementById("verifyButton");
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+
+  function show(message, details, tone) {
+    status.textContent = message;
+    status.className = tone || "";
+    result.textContent = JSON.stringify(details, null, 2);
+  }
+
+  fileInput.addEventListener("change", async function(){
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    if (file.size > MAX_BYTES) {
+      show("Файл слишком большой: предел 1 МБ.", {size_bytes:file.size, maximum_bytes:MAX_BYTES}, "bad");
+      fileInput.value = "";
+      return;
+    }
+    try {
+      textInput.value = await file.text();
+      show("Файл загружен локально. Нажмите «Проверить паспорт».", {name:file.name,size_bytes:file.size}, "warn");
+    } catch (error) {
+      show("Не удалось прочитать файл.", {error:String(error && error.message || error)}, "bad");
+    }
+  });
+
+  button.addEventListener("click", async function(){
+    const raw = textInput.value.trim();
+    if (!raw) {
+      show("Вставьте JSON или выберите файл.", {status:"missing_input"}, "warn");
+      return;
+    }
+    if (new TextEncoder().encode(raw).byteLength > MAX_BYTES) {
+      show("Вставленный JSON превышает предел 1 МБ.", {maximum_bytes:MAX_BYTES}, "bad");
+      return;
+    }
+    button.disabled = true;
+    try {
+      const passport = JSON.parse(raw);
+      let checked;
+      if (passport && passport.signature) {
+        checked = await window.AKSISignedEvidencePassport.verify(passport);
+      } else {
+        const integrity = await window.AKSIEvidencePassport.verify(passport);
+        checked = {
+          valid:false,
+          status:integrity.valid ? "unsigned" : "integrity_failed",
+          integrity_valid:integrity.valid === true,
+          signature_valid:false,
+          integrity,
+          trust_note:"SHA-256 целостность проверяется, но цифровой подписи нет."
+        };
+      }
+      const tone = checked.valid ? "ok" : checked.integrity_valid ? "warn" : "bad";
+      const message = checked.valid
+        ? "ПОДПИСЬ И ЦЕЛОСТНОСТЬ ПОДТВЕРЖДЕНЫ"
+        : checked.integrity_valid
+          ? "ХЕШ ЦЕЛ, НО ПОДПИСЬ ОТСУТСТВУЕТ ИЛИ НЕ ПОДТВЕРЖДЕНА"
+          : "ПРОВЕРКА НЕ ПРОЙДЕНА";
+      show(message, checked, tone);
+    } catch (error) {
+      show("Некорректный JSON или ошибка проверки.", {error:String(error && error.message || error)}, "bad");
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
