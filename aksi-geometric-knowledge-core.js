@@ -50,9 +50,12 @@
     const dy = z.im - center.im;
     const distance = Math.hypot(dx, dy);
     if (distance === 0) return { infinity: true };
-    // Ratio form avoids squaring tiny distances and large radii unnecessarily.
-    const factor = (radius / distance) * (radius / distance);
-    return complex(center.re + factor * dx, center.im + factor * dy);
+    // Compute direction and radial scale separately. This avoids an unnecessary
+    // (radius / distance)^2 intermediate that can overflow while the final point is finite.
+    const radialScale = radius * (radius / distance);
+    const unitX = dx / distance;
+    const unitY = dy / distance;
+    return complex(center.re + radialScale * unitX, center.im + radialScale * unitY);
   }
 
   function eulerCharacteristic(vertices, edges, faces) {
