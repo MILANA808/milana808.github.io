@@ -148,10 +148,30 @@
     this._password = null;
     if (opts.wipeVault) { this._vault = []; saveVault([]); }
   };
+  AKSICortexKernel.prototype.migrateLegacyVault = async function (legacyPassword, newPassword, confirmed) {
+    if (confirmed !== true) throw new Error("AKSICortexKernel.migrateLegacyVault: explicit confirmation required");
+    if (!legacyPassword) throw new Error("AKSICortexKernel.migrateLegacyVault: legacy password required");
+    if (!newPassword || String(newPassword).length < 12)
+      throw new Error("AKSICortexKernel.migrateLegacyVault: new password must be at least 12 characters");
+    var migrated = [], i, entry, plaintext, pack;
+    for (i = 0; i < this._vault.length; i++) {
+      entry = this._vault[i];
+      plaintext = await decryptText(entry, String(legacyPassword));
+      pack = await encryptText(plaintext, String(newPassword));
+      migrated.push(Object.assign({}, entry, {
+        saltB64: pack.saltB64, ivB64: pack.ivB64, ctB64: pack.ctB64
+      }));
+    }
+    saveVault(migrated);
+    this._vault = migrated;
+    this._password = String(newPassword);
+    return { migrated: migrated.length };
+  };
+
   AKSICortexKernel.prototype.ingestDocument = async function (text, password) {
     var body = String(text == null ? "" : text).trim();
     if (!body) throw new Error("AKSICortexKernel.ingestDocument: empty text");
-    if (!password) throw new Error("AKSICortexKernel.ingestDocument: password required");
+    if (!password || String(password).length < 12) throw new Error("AKSICortexKernel.ingestDocument: password must be at least 12 characters");
     this._password = String(password);
     var pieces = [], i, piece, pack, state, digest, previewHash, entry, last = null;
     if (body.length <= MAX_CHUNK) pieces.push(body);
