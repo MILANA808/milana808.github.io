@@ -13,7 +13,7 @@
   const SCHEMA = "aksi-evidence-passport-signature/1";
   const ALGORITHM = "ECDSA-P256-SHA256";
   const KEY_ID = "aksi-evidence-passport-v1";
-  const DOMAIN = "AKSI-EVIDENCE-PASSPORT-SIGNATURE/1\\n";
+  const DOMAIN = "AKSI-EVIDENCE-PASSPORT-SIGNATURE/1\n";
 
   function bytesToBase64(input) {
     const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
