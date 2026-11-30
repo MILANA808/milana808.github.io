@@ -152,13 +152,16 @@
     remember: remember,
     history: history,
     count: async function () {
-      return await count();
+      try { return await count(); }
+      catch (e) { throw new Error("Счётчик локальной памяти недоступен: IndexedDB не поддерживается или заблокирован."); }
     },
     clear: async function () {
-      await clear();
+      try { await clear(); }
+      catch (e) { throw new Error("Очистка локальной памяти недоступна: IndexedDB не поддерживается или заблокирован."); }
     },
     contextBlock: async function (m, c) {
-      return await contextBlock(m, c);
+      try { return await contextBlock(m, c); }
+      catch (e) { throw new Error("Контекст локальной памяти недоступен: IndexedDB не поддерживается или заблокирован."); }
     },
   };
 })(typeof window !== "undefined" ? window : globalThis);
