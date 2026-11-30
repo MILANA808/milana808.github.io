@@ -22,7 +22,7 @@ def nearest_integer(numerator: int, denominator: int) -> int:
         raise ValueError("denominator must be positive")
     sign = -1 if numerator < 0 else 1
     quotient, remainder = divmod(abs(numerator), denominator)
-    if 2 * remainder >= denominator:
+    if 2 * remainder > denominator:
         quotient += 1
     return sign * quotient
 
@@ -46,8 +46,8 @@ def gauss_reduce(
         aa = dot(a, a)
         mu = nearest_integer(dot(a, b), aa)
         if mu == 0:
-            # nearest-integer condition implies |2<a,b>| <= ||a||^2,
-            # except that exact half ties were rounded away from zero.
+            # Exact half ties are rounded toward zero, so the reducedness
+            # condition |2<a,b>| <= ||a||^2 holds without a two-cycle.
             break
         b = (b[0] - mu * a[0], b[1] - mu * a[1])
         cb = (cb[0] - mu * ca[0], cb[1] - mu * ca[1])
