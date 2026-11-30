@@ -93,4 +93,4 @@ The audit branch adds:
 - `tests/aksi-memory-privacy.test.cjs`
 - `tests/aksi-rag-import-validation.test.cjs`
 
-A final status must be based on the CI checks for the exact head commit of the pull request.
+For branch head `e8951a1a5f987776ec5e673fe370f52384d3d94a`, all 9 reported GitHub Actions checks completed successfully: `static-validation`, `Product + ADIA 4.0.1`, `quality`, `seal-tests`, `static-integrity`, `unified-smoke`, `syntax`, `product-integrity`, and `lab-smoke`. This validates the tested commit and configured jobs only; it is not a full security or product certification.
