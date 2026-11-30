@@ -132,6 +132,22 @@
   // If IndexedDB is unavailable, operations fail explicitly instead of silently storing content
   // in a less protected origin-wide key/value store.
 
+  async function remember(role, content, extra) {
+    try {
+      return await addMessage(role, content, extra);
+    } catch (e) {
+      throw new Error("Локальная память недоступна: IndexedDB не поддерживается или заблокирован. Данные не записаны в localStorage.");
+    }
+  }
+
+  async function history(limit) {
+    try {
+      return await getAll(limit || 200);
+    } catch (e) {
+      throw new Error("История памяти недоступна: IndexedDB не поддерживается или заблокирован.");
+    }
+  }
+
   g.AksiMemory = {
     remember: remember,
     history: history,
