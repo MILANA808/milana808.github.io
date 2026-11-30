@@ -64,11 +64,11 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
 <script src="/agent.js?v=4"></script>
 <script src="/aksi-algorithm.js?v=3"></script>
 <script src="/aksi-self-github.js?v=1"></script>
-<script src="/aksi-cortex-kernel.js?v=3"></script>
+<script src="/aksi-cortex-kernel.js?v=4"></script>
 <script src="/aksi-unified-runtime.js?v=1"></script>
 <script src="/aksi-agent-runtime.js?v=2"></script>
 <script src="/aksi-webllm.js?v=5"></script>
-<script src="/aksi-bot.js?v=8"></script>
+<script src="/aksi-bot.js?v=9"></script>
 <script>
 (function(){
   var B=window.AKSI_BOT;
@@ -92,7 +92,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
     document.getElementById('go').disabled=true;
     try{
       var out;
-      var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|cortex pass(word)?)\s*[:：]?/i.test(q);
+      var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|кортекс миграция|cortex pass(word)?)\s*[:：]?/i.test(q);
       if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()&&!command){out=await AKSI_WEBLLM.complete(q,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(!out||!out.text)out=await B.think(q);else out.offline=true;}
       else out=await B.think(q);
       var meta='<span class="badge">'+(out.source||'')+'</span>';
