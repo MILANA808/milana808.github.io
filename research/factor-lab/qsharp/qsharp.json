@@ -1,0 +1,10 @@
+{
+  "author": "AKSI Research",
+  "license": "MIT",
+  "lints": [
+    {
+      "lint": "divisionByZero",
+      "level": "error"
+    }
+  ]
+}
