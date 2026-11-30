@@ -7,7 +7,8 @@
 **Research track:** AKSI Factor Lab 0.1  
 **Development branch:** `aksi/factor-lab-0.1`  
 **Pull request:** https://github.com/MILANA808/milana808.github.io/pull/305  
-**Recorded branch head:** `907969f0a720600bd872252dc4c5e43c33f2d422`  
+**Baseline source head before adding this record:** `907969f0a720600bd872252dc4c5e43c33f2d422`  
+**Record commit:** `3d8260bd6cefb5798b367b599f3a77ccd3166766`  
 **Record status:** public project record; research prototype; not peer reviewed.
 
 ## 1. Purpose
