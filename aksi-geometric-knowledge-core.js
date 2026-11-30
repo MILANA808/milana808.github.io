@@ -9,8 +9,6 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const EPS = 1e-12;
-
   function complex(re, im = 0) {
     if (!Number.isFinite(re) || !Number.isFinite(im)) throw new TypeError("Complex coordinates must be finite.");
     return { re, im };
