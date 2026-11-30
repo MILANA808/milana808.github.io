@@ -24,22 +24,35 @@ function groupIdsFromSources(entries){
 }
 function splitLines(corpus,seed,ratio,groups){
  const lines=clean(corpus).split(/\n+/).map(x=>x.trim()).filter(Boolean),r=rng(seed);
- if(groups&&groups.length===lines.length&&new Set(groups).size>1&&lines.length>=3){
-  const buckets=new Map();groups.forEach((g,i)=>{const key=String(g);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(i);});
+ if(groups!==undefined&&groups!==null){
+  if(!Array.isArray(groups)||groups.length!==lines.length)throw Error("Source-group metadata must match every non-empty corpus line.");
+  const normalized=groups.map((g,i)=>{const key=String(g==null?"":g).trim();if(!key)throw Error("Missing source-group ID for corpus line "+(i+1)+".");return key;});
+  const buckets=new Map();normalized.forEach((key,i)=>{if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(i);});
+  if(buckets.size<2)throw Error("At least two independent source groups are required for a leakage-safe train/test split.");
   const ordered=Array.from(buckets,([key,indices])=>({key,indices,k:r()})).sort((a,b)=>a.k-b.k);
   const target=Math.max(1,Math.min(lines.length-1,Math.floor(lines.length*ratio)));
   let states=new Map([[0,[]]]);
-  for(const g of ordered){for(const [sum,chosen] of Array.from(states.entries())){const next=sum+g.indices.length;if(next<lines.length&&!states.has(next))states.set(next,chosen.concat(g.key));}}
+  for(const g of ordered){
+   const snapshot=Array.from(states.entries());
+   for(const [sum,chosen] of snapshot){
+    const next=sum+g.indices.length;
+    if(next<lines.length&&!states.has(next))states.set(next,chosen.concat(g.key));
+   }
+  }
   let best=-1,bestKeys=[];
-  for(const [sum,chosen] of states){if(sum>0&&sum<lines.length&&(best<0||Math.abs(sum-target)<Math.abs(best-target))){best=sum;bestKeys=chosen;}}
-  const selected=new Set(bestKeys),train=[],test=[];
-  lines.forEach((text,i)=>(selected.has(String(groups[i]))?train:test).push({text,index:i}));
-  return {train:train.map(x=>x.text),test:test.map(x=>x.text),total:lines.length,groupCount:buckets.size,strategy:"source-group"};
+  for(const [sum,chosen] of states){
+   if(sum>0&&sum<lines.length&&(best<0||Math.abs(sum-target)<Math.abs(best-target))){best=sum;bestKeys=chosen;}
+  }
+  if(best<1)throw Error("Unable to create non-empty source-isolated train and test sets.");
+  const selected=new Set(bestKeys),train=[],test=[],trainIndices=[],testIndices=[];
+  lines.forEach((text,i)=>{if(selected.has(normalized[i])){train.push(text);trainIndices.push(i);}else{test.push(text);testIndices.push(i);}});
+  return {train,test,trainIndices,testIndices,total:lines.length,groupCount:buckets.size,strategy:"source-group"};
  }
  const a=lines.map((text,index)=>({text,index,k:r()})).sort((x,y)=>x.k-y.k);
- if(a.length<3)return {train:a.map(x=>x.text),test:[],total:lines.length,strategy:"line-random"};
+ if(a.length<3)return {train:a.map(x=>x.text),test:[],trainIndices:a.map(x=>x.index),testIndices:[],total:lines.length,strategy:"line-random"};
  const n=Math.max(1,Math.min(a.length-1,Math.floor(a.length*ratio)));
- return {train:a.slice(0,n).sort((x,y)=>x.index-y.index).map(x=>x.text),test:a.slice(n).sort((x,y)=>x.index-y.index).map(x=>x.text),total:lines.length,strategy:"line-random"};
+ const train=a.slice(0,n).sort((x,y)=>x.index-y.index),test=a.slice(n).sort((x,y)=>x.index-y.index);
+ return {train:train.map(x=>x.text),test:test.map(x=>x.text),trainIndices:train.map(x=>x.index),testIndices:test.map(x=>x.index),total:lines.length,strategy:"line-random"};
 }
 function softmax(logits){let max=-Infinity;for(const x of logits)if(x>max)max=x;let sum=0;const p=new Float64Array(logits.length);for(let i=0;i<p.length;i++){p[i]=Math.exp(Math.max(-60,logits[i]-max));sum+=p[i];}for(let i=0;i<p.length;i++)p[i]/=sum;return p;}
 function makeExamples(lines,map,ctxSize){const ex=[];for(const line of lines){const raw=chars(line+"\n");for(let i=0;i<raw.length;i++){const target=map.get(raw[i]);if(target==null)continue;const ctx=new Int32Array(ctxSize);for(let j=0;j<ctxSize;j++){const p=i-ctxSize+j;ctx[j]=p<0?0:(map.get(raw[p])??0);}ex.push({ctx,y:target-1});}}return ex;}
@@ -78,7 +91,7 @@ async function train(opts){
   await new Promise(resolve=>setTimeout(resolve,0));
  }
  m.trainedAt=new Date().toISOString();m.trainedCharacters=examples.length;
- m.metrics={split:{total:split.total,train:split.train.length,test:split.test.length,seed,trainRatio:ratio},train:evaluate(m,split.train),test:split.test.length?evaluate(m,split.test):null};
+ m.metrics={split:{total:split.total,train:split.train.length,test:split.test.length,seed,trainRatio:ratio,strategy:split.strategy,groupCount:split.groupCount??null,trainIndices:split.trainIndices,testIndices:split.testIndices},train:evaluate(m,split.train),test:split.test.length?evaluate(m,split.test):null};
  return {model:m,split};
 }
 function generate(m,prompt,opts){
