@@ -32,6 +32,7 @@ const Lab=require("../aksi-visible-neural-lab.js");
  };
  const out=path.join(root,"training-results");fs.mkdirSync(out,{recursive:true});
  fs.writeFileSync(path.join(out,"aksi-theorem-pretrained.json"),modelJson+"\n");
- fs.writeFileSync(path.join(out,"training-report.json"),JSON.stringify(report,null,2)+"\n");\n fs.writeFileSync(path.join(out,"latest-report.json"),JSON.stringify(report,null,2)+"\n");
+ fs.writeFileSync(path.join(out,"training-report.json"),JSON.stringify(report,null,2)+"\n");
+ fs.writeFileSync(path.join(out,"latest-report.json"),JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({report:report.metrics,history:report.history,model:report.model,dataset:report.dataset,output:out},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});
