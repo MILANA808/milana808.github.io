@@ -2,7 +2,7 @@
   "schema": "AKSI-TRAINING-RUN/1",
   "modelSchema": "AKSI-CHAR-MLP/1",
   "runType": "CPU character MLP, supervised next-character prediction",
-  "trainedAt": "2026-11-30T19:19:06.963Z",
+  "trainedAt": "2026-11-30T19:33:43.082Z",
   "algorithm": "character-level one-hidden-layer tanh MLP + softmax; SGD + backpropagation",
   "parameters": {
     "seed": 14021995,
@@ -32,6 +32,68 @@
       "merkle",
       "data-leakage",
       "reproducibility"
+    ],
+    "sources": [
+      {
+        "id": "aksi-origin-archive",
+        "title": "AKSI Origin Archive chronology",
+        "url": "https://milana808.github.io/origin-archive/chronology.json"
+      },
+      {
+        "id": "shannon1948",
+        "title": "Claude Shannon, A Mathematical Theory of Communication",
+        "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+      },
+      {
+        "id": "bayes",
+        "title": "Bayes' theorem",
+        "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem"
+      },
+      {
+        "id": "cross-entropy",
+        "title": "Cross entropy",
+        "url": "https://en.wikipedia.org/wiki/Cross-entropy"
+      },
+      {
+        "id": "sgd",
+        "title": "Stochastic gradient descent",
+        "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+      },
+      {
+        "id": "universal-approximation",
+        "title": "Universal approximation theorem",
+        "url": "https://en.wikipedia.org/wiki/Universal_approximation_theorem"
+      },
+      {
+        "id": "no-free-lunch",
+        "title": "No free lunch theorem (optimization)",
+        "url": "https://en.wikipedia.org/wiki/No_free_lunch_theorem"
+      },
+      {
+        "id": "sha256",
+        "title": "NIST FIPS 180-4 Secure Hash Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+      },
+      {
+        "id": "ed25519",
+        "title": "RFC 8032: EdDSA and Ed25519",
+        "url": "https://www.rfc-editor.org/rfc/rfc8032"
+      },
+      {
+        "id": "merkle",
+        "title": "Merkle tree",
+        "url": "https://en.wikipedia.org/wiki/Merkle_tree"
+      },
+      {
+        "id": "data-leakage",
+        "title": "Scikit-learn: data leakage",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"
+      },
+      {
+        "id": "reproducibility",
+        "title": "PyTorch reproducibility notes",
+        "url": "https://pytorch.org/docs/stable/notes/randomness.html"
+      }
     ]
   },
   "split": {
@@ -41,7 +103,62 @@
     "seed": 14021995,
     "trainRatio": 0.8,
     "strategy": "source-group",
-    "groupCount": 12
+    "groupCount": 12,
+    "trainIndices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      21
+    ],
+    "testIndices": [
+      7,
+      9,
+      15,
+      17,
+      22
+    ],
+    "trainEntryIds": [
+      "archive-2025-10-31-dashboard",
+      "archive-2025-10-31-proof",
+      "archive-2025-11-01-fastapi",
+      "archive-2025-11-03-ed25519",
+      "archive-2025-11-16-bot",
+      "bayes-theorem",
+      "shannon-entropy",
+      "sgd",
+      "no-free-lunch",
+      "sha256",
+      "ed25519",
+      "merkle-tree",
+      "data-leakage",
+      "integrity-not-truth",
+      "archive-claims",
+      "test-holdout",
+      "generalization",
+      "evidence-hierarchy"
+    ],
+    "testEntryIds": [
+      "cross-entropy",
+      "universal-approximation",
+      "reproducibility",
+      "training-not-understanding",
+      "model-size-limit"
+    ],
+    "sourceIsolationVerified": true
   },
   "metrics": {
     "split": {
@@ -49,7 +166,36 @@
       "train": 18,
       "test": 5,
       "seed": 14021995,
-      "trainRatio": 0.8
+      "trainRatio": 0.8,
+      "strategy": "source-group",
+      "groupCount": 12,
+      "trainIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        19,
+        20,
+        21
+      ],
+      "testIndices": [
+        7,
+        9,
+        15,
+        17,
+        22
+      ]
     },
     "train": {
       "characters": 4133,
@@ -71,49 +217,59 @@
   "history": [
     {
       "epoch": 1,
-      "trainCrossEntropy": 3.102847005662052
+      "trainCrossEntropy": 2.740485703675447
     },
     {
       "epoch": 2,
-      "trainCrossEntropy": 2.6455580521925173
+      "trainCrossEntropy": 2.469374923760416
     },
     {
       "epoch": 3,
-      "trainCrossEntropy": 2.4468623317858986
+      "trainCrossEntropy": 2.3141907819360434
     },
     {
       "epoch": 4,
-      "trainCrossEntropy": 2.3129466741530345
+      "trainCrossEntropy": 2.1442229059863407
     },
     {
       "epoch": 5,
-      "trainCrossEntropy": 2.204385384834694
+      "trainCrossEntropy": 2.049165562075716
     },
     {
       "epoch": 6,
-      "trainCrossEntropy": 2.1173950148499556
+      "trainCrossEntropy": 1.977203004070868
     },
     {
       "epoch": 7,
-      "trainCrossEntropy": 2.0402685445354063
+      "trainCrossEntropy": 1.9039172506459794
     },
     {
       "epoch": 8,
-      "trainCrossEntropy": 1.973697513274945
+      "trainCrossEntropy": 1.8293552074449617
     }
   ],
   "model": {
     "file": "aksi-theorem-pretrained.json",
-    "sha256": "db8ecaf9e1b43efa186f468abb3e68125c6381f3f7e1cad322f62db67f9ae2e3",
+    "sha256": "1822b588cf7d22f53472bf1ad9d53ac4956d84c550bdb40fc4d7b178478ef6c6",
     "parameterCount": 7501,
     "vocabularySize": 61
   },
-  "splitPolicy": "Entries sharing any source ID are kept in the same split; vocabulary is fitted on training text only; unseen test characters are excluded and reported via coverage.",
+  "splitPolicy": "Entries sharing any declared source ID are kept in the same split; the vocabulary is fitted on training text only; unseen test targets are excluded from loss and accuracy and counted in coverage. The split records exact entry IDs. This does not detect undisclosed provenance overlap or semantic near-duplicates.",
   "limitations": [
     "A small character-level MLP is not a modern LLM.",
     "Metrics measure next-character prediction, not factual accuracy or reasoning.",
     "The model is trained on a small curated corpus; source metadata is not fed as structured input.",
     "Archive entries preserve caveats; the corpus is not all mathematics or all AKSI history.",
-    "Only 23 curated entries and five held-out test entries are available; confidence in generalization remains very low."
-  ]
+    "Only 23 curated entries and five held-out entries are available; confidence in generalization remains very low.",
+    "Source-group isolation only uses declared source IDs and cannot detect missing provenance or semantic near-duplicates."
+  ],
+  "provenance": {
+    "workflow": "AKSI Main Product Integrity",
+    "workflowRunId": 46496506578,
+    "workflowUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46496506578",
+    "commit": "12653992f17598e7c57f49806b189620894205fd",
+    "artifactId": 15413049637,
+    "artifactUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46496506578/artifacts/15413049637",
+    "artifactSha256": "fd93ba2a91b3e3fe39f0f2257bf201b86bc62e184b25ff2a0e6840efbd07385e"
+  }
 }
