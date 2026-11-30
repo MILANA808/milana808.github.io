@@ -8,18 +8,58 @@
   var seed = [];
   var CORTEX_MIN_SCORE = 0.002;
 
-  function cortexPw() {
-    try { return String(sessionStorage.getItem("aksi_cortex_pw") || "").trim(); }
-    catch (e) { return ""; }
-  }
+  var cortexSessionPassword = "";
+  try { if (G.sessionStorage) G.sessionStorage.removeItem("aksi_cortex_pw"); } catch (e) {}
+  function cortexPw() { return cortexSessionPassword; }
   function setCortexPw(pw) {
     pw = String(pw || "").trim();
-    try {
-      if (pw) sessionStorage.setItem("aksi_cortex_pw", pw);
-      else sessionStorage.removeItem("aksi_cortex_pw");
-    } catch (e) {}
-    if (G.AKSI_CORTEX_KERNEL && G.AKSI_CORTEX_KERNEL.setSessionPassword && pw)
+    if (pw && pw.length < 12) throw new Error("Пароль Cortex должен содержать не менее 12 символов.");
+    cortexSessionPassword = pw;
+    if (G.AKSI_CORTEX_KERNEL && G.AKSI_CORTEX_KERNEL.setSessionPassword)
       G.AKSI_CORTEX_KERNEL.setSessionPassword(pw);
+    return true;
+  }
+  function askSecret(label) {
+    return new Promise(function (resolve) {
+      if (!G.document || !G.document.body) { resolve(null); return; }
+      var overlay = G.document.createElement("div");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:20px";
+      var form = G.document.createElement("form");
+      form.style.cssText = "width:min(420px,100%);background:#fff;color:#222;border-radius:16px;padding:20px;box-shadow:0 12px 48px rgba(0,0,0,.28);font:16px system-ui";
+      var title = G.document.createElement("p");
+      title.textContent = label;
+      var input = G.document.createElement("input");
+      input.type = "password";
+      input.autocomplete = "new-password";
+      input.required = true;
+      input.style.cssText = "box-sizing:border-box;width:100%;padding:12px;border:1px solid #aaa;border-radius:8px;margin:8px 0 14px";
+      var submit = G.document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Продолжить";
+      var cancel = G.document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Отмена";
+      cancel.style.cssText = "margin-left:8px";
+      function finish(value) {
+        input.value = "";
+        overlay.remove();
+        resolve(value);
+      }
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        finish(input.value);
+      });
+      cancel.addEventListener("click", function () { finish(null); });
+      form.appendChild(title);
+      form.appendChild(input);
+      form.appendChild(submit);
+      form.appendChild(cancel);
+      overlay.appendChild(form);
+      G.document.body.appendChild(overlay);
+      input.focus();
+    });
   }
   function ensureCortexSession() {
     if (!G.AKSI_CORTEX_KERNEL || !cortexPw()) return null;
@@ -185,11 +225,35 @@
       };
     }
 
-    if (/^кортекс\s+пароль\s*[:：]/i.test(q) || /^cortex\s+pass(word)?\s*[:：]/i.test(q)) {
-      var pw = q.replace(/^кортекс\s+пароль\s*[:：]\s*/i, "").replace(/^cortex\s+pass(word)?\s*[:：]\s*/i, "").trim();
-      if (!pw) return { text: "Укажите: кортекс пароль: …", source: "cortex", offline: true };
+    if (/^(кортекс\s+пароль|cortex\s+password)$/i.test(q)) {
+      var pw = await askSecret("Новый пароль Cortex (не менее 12 символов). Он останется только в памяти этой вкладки.");
+      if (!pw) return { text: "Установка пароля отменена.", source: "cortex", offline: true };
+      if (pw.length < 12) return { text: "Пароль слишком короткий: нужно не менее 12 символов.", source: "cortex", offline: true };
       setCortexPw(pw);
-      return { text: "Пароль Cortex сохранён только в этой вкладке.", source: "cortex", offline: true };
+      return { text: "Пароль Cortex установлен в памяти вкладки. Он не записан в историю чата или хранилище браузера.", source: "cortex", offline: true };
+    }
+    if (/^кортекс\s+пароль\s*[:：]/i.test(q) || /^cortex\s+pass(word)?\s*[:：]/i.test(q)) {
+      return { text: "Не вводите пароль в текст чата. Напишите «кортекс пароль» без двоеточия — откроется защищённое поле ввода.", source: "cortex", offline: true };
+    }
+    if (/^кортекс\s+миграция$/i.test(q)) {
+      var kernel = G.AKSI_CORTEX_KERNEL;
+      if (!kernel || !kernel.migrateLegacyVault) return { text: "Миграция Cortex недоступна в этой версии.", source: "cortex", offline: true };
+      if (!G.confirm || !G.confirm("Перешифровать все старые записи Cortex новым паролем? Старые записи будут заменены только после успешной миграции всех фрагментов.")) {
+        return { text: "Миграция отменена; данные не изменены.", source: "cortex", offline: true };
+      }
+      var oldPw = await askSecret("Старый пароль, которым зашифрованы существующие записи Cortex.");
+      if (!oldPw) return { text: "Миграция отменена; данные не изменены.", source: "cortex", offline: true };
+      var newPw = await askSecret("Новый пароль Cortex (не менее 12 символов).");
+      if (!newPw || newPw.length < 12) return { text: "Новый пароль не принят; данные не изменены.", source: "cortex", offline: true };
+      try {
+        var migrated = await kernel.migrateLegacyVault(oldPw, newPw, true);
+        setCortexPw(newPw);
+        oldPw = ""; newPw = "";
+        return { text: "Миграция завершена. Перешифровано записей: " + migrated.migrated + ". Старые ключевые параметры заменены новыми.", source: "cortex", offline: true };
+      } catch (e) {
+        oldPw = ""; newPw = "";
+        return { text: "Миграция не завершена; старые данные сохранены. Проверьте старый пароль. " + String(e.message || e).slice(0, 100), source: "cortex", offline: true };
+      }
     }
 
     if (/^запомни\s*[:：]/i.test(q) || /^remember\s*[:：]/i.test(q)) {
