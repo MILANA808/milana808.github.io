@@ -12,7 +12,7 @@ assert.ok(d.entries.some(e=>e.id==="bayes-theorem"));
 assert.ok(d.entries.some(e=>e.id==="sha256"));
 assert.ok(d.entries.some(e=>e.id==="archive-2025-11-03-ed25519"&&e.caveat.includes("placeholder")));
 assert.ok(d.entries.some(e=>e.id==="integrity-not-truth"));
-const corpus=d.entries.map(e=>e.text+" "+(e.caveat||"")).join("\\n");
+const corpus=d.entries.map(e=>e.text+" "+(e.caveat||"")).join("\n");
 const groups=Lab.groupIdsFromSources(d.entries);
 const split=Lab.splitLines(corpus,14021995,.8,groups);
 assert.equal(split.strategy,"source-group");
