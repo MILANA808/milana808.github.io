@@ -1,14 +1,21 @@
 (function (root) {
   "use strict";
-  var VERSION = "0.1.0";
+  var VERSION = "0.1.1";
+  var MAX_SOURCE = 500, MAX_LITERAL_DIGITS = 400, MAX_BITS = 16384, MAX_EXPONENT = 10000n;
   function abs(n) { return n < 0n ? -n : n; }
+  function bits(n) { n = abs(n); return n === 0n ? 0 : n.toString(2).length; }
+  function guard(n, d) {
+    if (bits(n) > MAX_BITS || bits(d) > MAX_BITS) throw new Error("Превышен лимит точной арифметики: максимум 16384 бита на числитель или знаменатель.");
+  }
   function gcd(a, b) { a = abs(a); b = abs(b); while (b !== 0n) { var t = a % b; a = b; b = t; } return a; }
   function rational(n, d) {
     if (d === 0n) throw new Error("Деление на ноль.");
     if (d < 0n) { n = -n; d = -d; }
-    var g = gcd(n, d); return { n: n / g, d: d / g };
+    var g = gcd(n, d); n /= g; d /= g; guard(n, d); return { n: n, d: d };
   }
   function fromDecimal(raw) {
+    var digits = raw.replace(".", "");
+    if (digits.length > MAX_LITERAL_DIGITS) throw new Error("Максимум 400 цифр в одном числовом литерале.");
     var parts = raw.split("."), whole = parts[0] || "0", fraction = parts[1] || "";
     return rational(BigInt(whole + fraction), 10n ** BigInt(fraction.length));
   }
@@ -19,9 +26,13 @@
   function pow(a,e) {
     if(e.d!==1n) throw new Error("В версии 0.1 показатель степени должен быть целым числом.");
     var n=e.n;
-    if(n>10000n||n< -10000n) throw new Error("Предел степени версии 0.1 — ±10000.");
-    if(n<0n){if(a.n===0n)throw new Error("Ноль не может иметь отрицательную степень.");return rational(a.d**(-n),a.n**(-n));}
-    return rational(a.n**n,a.d**n);
+    if(n>MAX_EXPONENT||n< -MAX_EXPONENT) throw new Error("Предел степени версии 0.1 — ±10000.");
+    if(n<0n && a.n===0n) throw new Error("Ноль не может иметь отрицательную степень.");
+    var magnitude=n<0n?-n:n;
+    if (magnitude > 0n && (bits(a.n)*Number(magnitude)>MAX_BITS+1 || bits(a.d)*Number(magnitude)>MAX_BITS+1))
+      throw new Error("Степень превысит лимит результата в 16384 бита.");
+    if(n<0n)return rational(a.d**magnitude,a.n**magnitude);
+    return rational(a.n**magnitude,a.d**magnitude);
   }
   function format(r) {
     var exact=r.d===1n?r.n.toString():r.n.toString()+"/"+r.d.toString();
@@ -30,7 +41,7 @@
   }
   function evaluate(expression) {
     var source=String(expression==null?"":expression).trim();
-    if(!source||source.length>500)return {ok:false,error:"Введите выражение длиной от 1 до 500 символов.",version:VERSION};
+    if(!source||source.length>MAX_SOURCE)return {ok:false,error:"Введите выражение длиной от 1 до 500 символов.",version:VERSION};
     var i=0;
     function ws(){while(/\s/.test(source[i]||""))i++;}
     function eat(ch){ws();if(source[i]===ch){i++;return true;}return false;}
@@ -57,8 +68,13 @@
     var fresh=evaluate(result.expression);
     return !!(fresh.ok&&fresh.numerator===result.numerator&&fresh.denominator===result.denominator&&fresh.exact===result.exact);
   }
-  function integer(v){var s=String(v);if(!/^-?\d+$/.test(s))throw new Error("Ожидается целое число.");return BigInt(s);}
+  function integer(v){
+    var s=String(v);
+    if(!/^-?\d+$/.test(s))throw new Error("Ожидается целое число.");
+    if(s.replace("-","").length>MAX_LITERAL_DIGITS)throw new Error("Максимум 400 цифр для целого числа.");
+    return BigInt(s);
+  }
   function gcdInteger(a,b){return gcd(integer(a),integer(b)).toString();}
-  function lcmInteger(a,b){var x=integer(a),y=integer(b);if(x===0n||y===0n)return "0";return abs((x/gcd(x,y))*y).toString();}
+  function lcmInteger(a,b){var x=integer(a),y=integer(b);if(x===0n||y===0n)return "0";var result=abs((x/gcd(x,y))*y);if(bits(result)>MAX_BITS)throw new Error("Результат НОК превышает лимит 16384 бита.");return result.toString();}
   root.AKSIMath={version:VERSION,evaluate:evaluate,verify:verify,gcd:gcdInteger,lcm:lcmInteger};
 })(typeof globalThis!=="undefined"?globalThis:this);
