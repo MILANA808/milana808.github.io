@@ -22,7 +22,7 @@ const {chromium}=require("playwright");
     await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"math-core"}).waitFor();
 
-    await page.locator("button[data-q='(x+y)^2 = x^2 + 2*x*y + y^2']").click();
+    await page.locator("button[data-q='Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2']").click();
     await page.locator(".msg.bot").filter({hasText:"ALGEBRAIC_IDENTITY_PROVED"}).waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"polynomial-proof"}).waitFor();
 
