@@ -49,7 +49,7 @@ The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). Th
 - Fixes a methodological limitation: candidate extraction no longer assumes the useful embedded vector must appear as an individual LLL basis row. It searches an explicit coefficient box of combinations of reduced basis rows.
 - The default coefficient radius is 1, so each coefficient is in {-1,0,1}; the total search size is reported and capped by a configurable budget.
 - Adds a regression fixture where no individual basis row has embedding coordinate ±M, but a short combination does.
-- Rejects non-integer values instead of silently truncating them in the LLL reducer, independent verifier, Kannan embedding, and LWE recovery input path.
+- Rejects non-integer values instead of silently truncating them in the LLL reducer, independent verifier, Kannan embedding, known-secret LWE witness, bounded CVP/SVP oracles, and LWE recovery input path.
 - Adds tests for the q-ary basis block structure, Kannan identity, unimodular transforms, candidate-search budget, and input validation.
 
 The bounded combination search is a heuristic with an explicit finite radius. It does not guarantee discovery of every short vector; increasing the radius increases cost exponentially with the embedded dimension.
