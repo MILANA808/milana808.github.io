@@ -65,6 +65,7 @@ class LatticeIndependentAudit09Tests(unittest.TestCase):
             error_bound=1, scales=(1,), coefficient_radius=1,
             max_combinations=600000,
         )
+        self.assertEqual(result["experiment"], "AKSI dimension-4 m=7 dual-oracle and non-empty null-control audit")
         self.assertEqual(result["parameters"]["exhaustive_secret_space"], 14641)
         self.assertEqual(result["parameters"]["embedded_dimension"], 12)
         self.assertEqual(result["parameters"]["combinations_including_zero"], 531441)
