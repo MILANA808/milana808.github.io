@@ -154,6 +154,13 @@ def verify_proof(
         }
 
     signature = proof.get("signature") or {}
+    if not isinstance(signature, dict):
+        return {
+            "hash_valid": True,
+            "signature_valid": False,
+            "signer_trusted": False,
+            "integrity_status": "SIGNATURE_INVALID",
+        }
     if signature.get("algorithm") != "Ed25519":
         return {
             "hash_valid": True,
@@ -178,7 +185,15 @@ def verify_proof(
             "integrity_status": "SIGNATURE_INVALID",
         }
 
-    trusted = _trusted_public_keys(trusted_public_keys)
+    try:
+        trusted = _trusted_public_keys(trusted_public_keys)
+    except ValueError:
+        return {
+            "hash_valid": True,
+            "signature_valid": True,
+            "signer_trusted": False,
+            "integrity_status": "SIGNATURE_VALID_TRUST_STORE_INVALID",
+        }
     signer_trusted = public_raw in trusted
     return {
         "hash_valid": True,
