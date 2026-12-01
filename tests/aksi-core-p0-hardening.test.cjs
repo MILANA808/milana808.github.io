@@ -79,5 +79,39 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
   assert.deepEqual(seen, ["original"], "the action must receive the exact immutable input approved by the callback");
   assert.equal(approved.results[0].value.saved, "original");
 
+  let networkAllowed = false;
+  const policyAgent = createAgent({
+    kernel,
+    policyName: "sovereign",
+    policyFirewall: {
+      decide: (policy, capability) => ({
+        allowed: policy === "sovereign" && capability === "network" && networkAllowed,
+        reason: networkAllowed ? "explicitly_allowed" : "denied_by_default"
+      })
+    }
+  });
+  let networkCalls = 0;
+  policyAgent.registerAction("network.fetch", {
+    capability: "network",
+    run: async () => { networkCalls += 1; return { fetched: true }; }
+  });
+  const deniedNetwork = await policyAgent.execute([{ action: "network.fetch" }]);
+  assert.equal(deniedNetwork.status, "blocked", "capability policy must deny network by default");
+  assert.equal(deniedNetwork.results[0].reason, "policy_denied");
+  assert.equal(networkCalls, 0);
+  networkAllowed = true;
+  const allowedNetwork = await policyAgent.execute([{ action: "network.fetch" }]);
+  assert.equal(allowedNetwork.status, "completed", "an explicitly allowed capability may execute");
+  assert.equal(networkCalls, 1);
+
+  const noFirewallAgent = createAgent({ kernel });
+  noFirewallAgent.registerAction("network.without-firewall", {
+    capability: "network",
+    run: async () => { networkCalls += 1; return { fetched: true }; }
+  });
+  const noFirewall = await noFirewallAgent.execute([{ action: "network.without-firewall" }]);
+  assert.equal(noFirewall.status, "blocked", "capability-bearing actions must fail closed if the firewall is absent");
+  assert.equal(networkCalls, 1);
+
   console.log("AKSI P0 hardening regression tests: OK");
 })().catch(error => { console.error(error); process.exitCode = 1; });
