@@ -32,6 +32,8 @@ The files below were fetched from the upstream default branch and copied without
 
 ## AKSI implementation (original code, not copied from Anthropic)
 
+- `research/lattice-lab/module_lwe_lattice.py` expands negacyclic module multiplication to an integer matrix, constructs the q-ary module lattice, and checks the exact Kannan witness identity.
+- `research/lattice-lab/tests/test_lattice_12.py` checks the expanded matrix, basis shape, signed-secret q-ary/Kannan identities, and input validation.
 - `research/lattice-lab/module_lwe_ring.py` implements exact integer addition, negation, subtraction, negacyclic multiplication, module matrix-vector multiplication and sample construction over `Z_q[X]/(X^n + 1)`.
 - `research/lattice-lab/tests/test_lattice_11.py` contains exact ring-law and module-sample tests.
 - This is only the algebraic front-end. It does not yet implement a Module-LWE recovery algorithm, Kannan embedding for module lattices, or reproduce Anthropic's quantum algorithm.
