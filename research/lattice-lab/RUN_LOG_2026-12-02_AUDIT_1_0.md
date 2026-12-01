@@ -43,3 +43,37 @@ Pending GitHub Actions for the commit containing this log. No numerical outcome 
 - The bounded coefficient search remains incomplete outside radius 1.
 - The experiment does not establish scaling to cryptographic dimensions or a general LWE solver.
 - No production cryptosystem, ML-KEM/Kyber key, RSA key, TLS endpoint, or live system is attacked.
+
+
+## Results — GitHub Actions
+
+- Tested commit: `dcfc75e8a1b0a7dfe4a8d5db4f03c86b25e698e8`.
+- [AKSI Lattice Lab run #153](https://github.com/MILANA808/milana808.github.io/actions/runs/46759702974) — success; full workflow completed.
+- [AKSI Research Lab run #124](https://github.com/MILANA808/milana808.github.io/actions/runs/46759716944) — status to be checked independently before claiming a pass.
+- Reproducible JSON outputs are attached to the workflow as artifact `aksi-lattice-lab-1.0-results` (artifact ID `15547870944`).
+
+### m=6 baseline rerun (seeds 300–307)
+
+At both Kannan scales M=1 and M=2:
+- Dual exhaustive references agreed on all 8/8 instances.
+- LLL candidate sets exactly matched both exhaustive references on 8/8 instances.
+- Planted secret appeared in 8/8; unique-and-correct recovery occurred in 1/8.
+- No valid candidates were missed; total candidate count across instances was 16 per scale.
+
+Eight non-empty independently sampled A,b controls also matched the exhaustive set 8/8, with zero false candidates and zero missed feasible candidates. The controls contained 1–3 feasible secrets each (mean sampling attempts 2.5).
+
+### m=7 stress test (seeds 400–407)
+
+Parameters: q=11, n=3, m=7, error bound 1; embedded dimension 11; radius 1; 177,147 coefficient combinations including zero per scale; exhaustive secret space 1,331.
+
+At both M=1 and M=2:
+- Dual exhaustive references agreed on all 8/8 instances.
+- LLL candidate sets exactly matched both exhaustive references on 8/8 instances.
+- Planted secret appeared in 8/8; unique-and-correct recovery occurred in 6/8 (75%).
+- No valid candidates were missed; total candidate count across instances was 10 per scale.
+
+Eight non-empty independently sampled A,b controls matched the exhaustive set 8/8, with zero false candidates and zero missed feasible candidates. Each control had exactly one feasible secret; mean sampling attempts 5.875.
+
+### Interpretation
+
+Increasing m from 6 to 7 reduced ambiguity in this fixed toy setup: unique-and-correct exhaustive recovery rose from 1/8 to 6/8. This is an observed outcome for these deterministic seeds and parameters, not a universal monotonicity theorem or a security estimate. The bounded LLL extractor matched the full feasible-secret set on these 16 planted cases and 16 conditioned non-empty controls, but the result does not prove completeness outside coefficient radius 1, scalability, or a general LWE solver.
