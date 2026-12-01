@@ -23,7 +23,8 @@ assert.equal(P.verify(identity.certificate).ok, true);
 
 const nonIdentity = P.prove("x^2 = x^3");
 assert.equal(nonIdentity.status, "NOT_IDENTICAL");
-assert.equal(P.verify(nonIdentity.certificate).ok, false);
+assert.equal(P.verify(nonIdentity.certificate).ok, true);
+assert.equal(P.verify(nonIdentity.certificate).identity, false);
 
 const tampered = JSON.parse(JSON.stringify(fraction.certificate));
 tampered.result.canonical = "999";
