@@ -364,7 +364,7 @@
 
   async function status() {
     var me = await ensureIdentity();
-    var hasPq = Boolean(me.pq && me.pq.publicKeyB64);
+    var hasPq = Boolean(me.pq && me.pq.kemPublicKey && me.pq.signaturePublicKey);
     return {
       version: VER, did: me.did,
       classical: "P-256 ECDH + ECDSA + AES-256-GCM + HKDF",
