@@ -10,7 +10,7 @@
     var bridge = G.AKSI_SYSTEM_BRIDGE;
     if (!bridge) return { ok: false, error: 'AKSI_SYSTEM_BRIDGE is not loaded', registered: [] };
     var registered = [];
-    if (G.AKSI_BOT && typeof G.AKSI_BOT.think === 'function') {
+    if (G.AKSI_INDEPENDENT_RUNTIME && typeof G.AKSI_INDEPENDENT_RUNTIME.run === 'function') {\n      bridge.register('cognition.run', {\n        health: function () { return !!(G.AKSI_INDEPENDENT_RUNTIME && G.AKSI_INDEPENDENT_RUNTIME.manifest); },\n        execute: function (input) { return G.AKSI_INDEPENDENT_RUNTIME.run(String(input && input.task || '')); }\n      }, { timeoutMs: 30000, retries: 0 });\n      registered.push('cognition.run');\n    }\n    if (G.AKSI_BOT && typeof G.AKSI_BOT.think === 'function') {
       bridge.register('bot.think', {
         health: function () { return !!(G.AKSI_BOT && G.AKSI_BOT.think); },
         execute: function (input) { return G.AKSI_BOT.think(String(input && input.query || '')); }
@@ -39,7 +39,7 @@
     initialized: initialized,
     refresh: function () { initialized = registerAvailable(); api.initialized = initialized; return initialized; },
     health: function () { return G.AKSI_SYSTEM_BRIDGE ? G.AKSI_SYSTEM_BRIDGE.health() : Promise.resolve({ overall: 'unavailable', adapters: [] }); },
-    runBot: function (query) {
+    runIndependent: function (task) {\n      if (!G.AKSI_SYSTEM_BRIDGE) return Promise.resolve({ ok: false, status: 'BRIDGE_UNAVAILABLE' });\n      return G.AKSI_SYSTEM_BRIDGE.call('cognition.run', { task: String(task || '') });\n    },\n    runBot: function (query) {
       if (!G.AKSI_SYSTEM_BRIDGE) return Promise.resolve({ ok: false, status: 'BRIDGE_UNAVAILABLE' });
       return G.AKSI_SYSTEM_BRIDGE.call('bot.think', { query: String(query || '') });
     },
