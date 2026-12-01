@@ -55,6 +55,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   <button type="button" data-q="исследуй: искусственный интеллект">Research</button>
   <button type="button" data-q="Сколько будет одна треть плюс одна шестая?">Точная дробь</button>
   <button type="button" data-q="Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2">Доказать тождество</button>
+  <button type="button" data-q="автономно: одна треть плюс одна шестая">Автономный режим</button>
   <button type="button" data-action="diagnostics">Самопроверка системы</button>
 </div>
 <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
@@ -103,6 +104,19 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
     document.getElementById('go').disabled=true;
     try{
       var out;
+      var autonomous = /^автономно\\s*[:：]/i.test(q);
+      if (autonomous) {
+        if (!window.AKSI_SYSTEM_API || typeof window.AKSI_SYSTEM_API.runIndependent !== 'function') throw new Error('Независимое ядро AKSI не подключено.');
+        var independentCall = await window.AKSI_SYSTEM_API.runIndependent(q.replace(/^автономно\\s*[:：]\\s*/i, ''));
+        if (!independentCall || !independentCall.ok || !independentCall.output) throw new Error('Независимое ядро не выполнило задачу.');
+        var independentTask = independentCall.output;
+        var independentBody = typeof independentTask.output === 'string' ? independentTask.output :
+          (independentTask.output && independentTask.output.explanation) ? independentTask.output.explanation :
+          JSON.stringify(independentTask.output);
+        if (independentTask.output && independentTask.output.value) independentBody = 'Точный результат: ' + independentTask.output.value + '\\n' + independentTask.output.explanation;
+        if (independentTask.output && independentTask.output.verification) independentBody += '\\nПовторная проверка: ' + (independentTask.output.verification.ok ? 'пройдена' : 'не пройдена');
+        out = {text: 'AKSI Independent Runtime ' + independentTask.version + '\\n' + independentBody + '\\nСтатус: ' + independentTask.status + ' · ' + independentTask.decision, source: 'independent-runtime'};
+      } else {
       var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|кортекс миграция|cortex pass(word)?)\s*[:：]?/i.test(q);
           var mathCommand=!!(window.AKSI_MATH_INTELLIGENCE&&AKSI_MATH_INTELLIGENCE.isMathIntent(q));
           command=command||mathCommand;
@@ -110,6 +124,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
           command=command||identityCommand;
       if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()&&!command){out=await AKSI_WEBLLM.complete(q,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(!out||!out.text)out=await B.think(q);else out.offline=true;}
       else out=await B.think(q);
+      }
       var meta='<span class="badge">'+(out.source||'')+'</span>';
       if(out.gate)meta+='<span class="badge '+(out.gate.decision==='ALLOWED'?'ok':'no')+'">gate '+out.gate.decision+'</span>';
       if(out.eqs!=null)meta+='<span class="badge">EQS '+Math.round(Number(out.eqs))+'</span>';
