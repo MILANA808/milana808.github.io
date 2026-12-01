@@ -22,6 +22,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/lwe_small_secret.py: synthetic LWE generator with a deliberately small signed-secret distribution.
 - research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, then validates extracted secret candidates using public samples.
 - research/lattice-lab/lwe_kannan_demo.py: end-to-end toy recovery compared with exhaustive enumeration.
+- research/lattice-lab/lwe_secret_bound_sweep.py: measures how toy recovery changes as the signed-secret range grows, including the full residue range for q=17.
 
 ## Run
 
@@ -34,10 +35,20 @@ python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
 python research/lattice-lab/kannan_embedding_demo.py
 python research/lattice-lab/kannan_parameter_sweep.py --seed 20261202 --samples-per-dimension 8 --max-dimension 3
 python research/lattice-lab/lwe_kannan_demo.py --seed 20261202
+python research/lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.7 adds
+
+- Sweeps signed-secret bounds 1, 2, 4, and 8 for q=17, with 20 deterministic instances per bound.
+- Compares LLL/Kannan candidates with exhaustive enumeration and reports planted-secret recovery, unique-candidate rate, and exact candidate-set agreement.
+- Tests embedding scales 1, 2, and 3.
+- Bound 8 spans all residues modulo 17 exactly once, providing a toy uniform-secret stress case.
+
+This is a deliberately small parameter study, not a standard security benchmark. Rates are conditional on the fixed q,n,m,error distribution and seed range.
 
 ## What 0.6 adds
 
