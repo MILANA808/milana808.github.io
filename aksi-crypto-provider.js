@@ -14,26 +14,51 @@
 
   function openDb() {
     if (dbPromise) return dbPromise;
-    dbPromise = new Promise(function (resolve, reject) {
-      if (!G.indexedDB) { reject(new Error('IndexedDB unavailable; refusing plaintext key fallback')); return; }
+    if (!G.indexedDB) return Promise.reject(new Error('IndexedDB unavailable; refusing plaintext key fallback'));
+    var opening = new Promise(function (resolve, reject) {
+      var settled = false;
       var req = G.indexedDB.open(DB_NAME, 1);
+      function fail(error) {
+        if (settled) return;
+        settled = true;
+        reject(error);
+      }
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
       };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error || new Error('Cannot open AKSI key database')); };
-      req.onblocked = function () { reject(new Error('AKSI key database upgrade blocked')); };
+      req.onsuccess = function () {
+        // A blocked request may later succeed after its caller has already
+        // received an error. Do not leak an unobserved database connection.
+        if (settled) { req.result.close(); return; }
+        settled = true;
+        resolve(req.result);
+      };
+      req.onerror = function () { fail(req.error || new Error('Cannot open AKSI key database')); };
+      req.onblocked = function () { fail(new Error('AKSI key database upgrade blocked')); };
     });
-    return dbPromise;
+    dbPromise = opening;
+    // A transient open failure must not poison all future provider calls.
+    opening.catch(function () {
+      if (dbPromise === opening) dbPromise = null;
+    });
+    return opening;
   }
   async function getEntry(id) {
     var db = await openDb();
     return new Promise(function (resolve, reject) {
       var tx = db.transaction(STORE, 'readonly');
+      var result = null;
       var req = tx.objectStore(STORE).get(id);
-      req.onsuccess = function () { resolve(req.result || null); };
-      req.onerror = function () { reject(req.error || new Error('Cannot read AKSI key')); };
+      req.onsuccess = function () { result = req.result || null; };
+      req.onerror = function () {
+        try { tx.abort(); } catch (_) {}
+      };
+      // Resolve only after the transaction commits. A successful request can
+      // still be followed by a transaction abort.
+      tx.oncomplete = function () { resolve(result); };
+      tx.onerror = function () { reject(tx.error || req.error || new Error('Cannot read AKSI key')); };
+      tx.onabort = function () { reject(tx.error || req.error || new Error('AKSI key read transaction aborted')); };
     });
   }
   async function putEntryIfAbsent(entry) {
