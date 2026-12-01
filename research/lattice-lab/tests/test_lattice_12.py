@@ -21,7 +21,7 @@ class ModuleLatticeTests(unittest.TestCase):
         expanded = expand_module_matrix(matrix, 17)
         flat = tuple(x for poly in vector for x in poly)
         actual = tuple(sum(a * x for a, x in zip(row, flat)) % 17 for row in expanded)
-        expected = tuple(x for poly in matrix_vector_mul(matrix, vector, 17)[0] for x in poly)
+        expected = tuple(x for poly in matrix_vector_mul(matrix, vector, 17) for x in poly)
         self.assertEqual(actual, expected)
 
     def test_qary_basis_block_shape(self):
