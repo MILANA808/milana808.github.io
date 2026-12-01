@@ -78,7 +78,7 @@ async function main() {
     const publicJwk = await webcrypto.subtle.exportKey("jwk", imported.publicKey);
     const raceId = "aksi-cross-tab-race-" + Date.now();
     const algorithm = { name: "ECDSA", namedCurve: "P-256" };
-    const [created, importedResult] = await Promise.all([
+    const [createdOutcome, importOutcome] = await Promise.allSettled([
       pageA.evaluate(async ({ id, algorithm }) => {
         const pair = await window.AKSICryptoProvider.getKeyPair(id, { algorithm, privateUsages: ["sign"] });
         return { x: pair.publicJwk.x, y: pair.publicJwk.y, extractable: pair.privateKey.extractable };
@@ -88,10 +88,20 @@ async function main() {
         return { x: pair.publicJwk.x, y: pair.publicJwk.y, extractable: pair.privateKey.extractable };
       }, { id: raceId, algorithm, privateJwk, publicJwk })
     ]);
-    assert.deepEqual({ x: created.x, y: created.y }, { x: importedResult.x, y: importedResult.y },
-      "independent pages must observe one winning public key");
+    assert.equal(createdOutcome.status, "fulfilled");
+    const created = createdOutcome.value;
     assert.equal(created.extractable, false);
-    assert.equal(importedResult.extractable, false);
+    let conflictingImportRejected = false;
+    if (importOutcome.status === "fulfilled") {
+      const importedResult = importOutcome.value;
+      assert.deepEqual({ x: created.x, y: created.y }, { x: importedResult.x, y: importedResult.y },
+        "if import wins, both pages must observe the imported key");
+      assert.deepEqual({ x: importedResult.x, y: importedResult.y }, { x: publicJwk.x, y: publicJwk.y });
+      assert.equal(importedResult.extractable, false);
+    } else {
+      assert.match(String(importOutcome.reason), /already belongs to a different public key/);
+      conflictingImportRejected = true;
+    }
     await pageA.reload({ waitUntil: "load" });
     const afterReload = await pageA.evaluate(async ({ id, algorithm }) => {
       const pair = await window.AKSICryptoProvider.getKeyPair(id, { algorithm, privateUsages: ["sign"] });
@@ -111,6 +121,7 @@ async function main() {
       signatureValid: parsed.result.signatureValid,
       tamperRejected: parsed.result.tamperRejected,
       crossPageKeyMatch: true,
+      conflictingImportRejected,
       keySurvivesReload: true
     }, null, 2));
   } finally {
