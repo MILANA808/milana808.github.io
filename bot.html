@@ -91,7 +91,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
     if(meta){var m=document.createElement('div');m.className='meta';m.innerHTML=meta;d.appendChild(m);}
     document.getElementById('msgs').appendChild(d);d.scrollIntoView({block:'end'});
   }
-  add('bot','АКСИ Bot Whole.\nAgent + Organism + Gate + Cortex + Research + ADIA.\n«запомни:» · «исследуй:» · вопрос');
+  add('bot','АКСИ Bot v1.6.0 Math Intelligence.\nAgent + Organism + Gate + Cortex + Research + ADIA + Exact Math + Polynomial Proof.\n«запомни:» · «исследуй:» · вычисление · доказательство тождества');
   async function send(){
     var q=document.getElementById('q').value.trim();if(!q)return;
     document.getElementById('q').value='';add('user',q);
