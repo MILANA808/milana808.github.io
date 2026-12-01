@@ -91,7 +91,7 @@
     var s=String(q||"").toLowerCase();
     return /[0-9]/.test(s) && /[+\-*/^()=]/.test(s) ||
       /^(сколько будет|вычисли|посчитай|реши|calculate|compute)\b/i.test(s) ||
-      /(одну? треть|одну? шестую|одна шестая|одну? пятую|половину|one third|one half)/i.test(s);
+      /(одна треть|одну треть|одна третью|одну третью|одна шестая|одну шестую|одна пятая|одну пятую|одна вторая|одну вторую|половину|one third|one half|one sixth)/i.test(s);
   }
   function solve(q) {
     var p=parse(q), value=fmt(p.value);
