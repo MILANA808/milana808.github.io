@@ -221,3 +221,19 @@ Validation boundary:
 - Added a Playwright Chromium integration test with two independent pages in one browser context (separate JavaScript realms, shared origin-scoped IndexedDB). It races first-use creation against imported-key registration for one id, checks both callers receive the same public-key coordinates, verifies the private key is non-extractable, then reloads a page and checks the winning key persists.
 - This test is now part of the existing AKSI Quality workflow. It still needs a successful CI run on the commit containing the test before it can be counted as passing evidence.
 - Also test transaction abort, quota exhaustion, blocked upgrades, and browser storage eviction.
+
+### A-25 — Interrupted legacy-key cleanup is retryable; partial migration is not success
+
+Observed:
+- Key creation/import persists the new non-extractable CryptoKey in IndexedDB before cleanupLegacy() removes old localStorage private-key material.
+- If any localStorage cleanup operation throws, the API rejects even though the new IndexedDB record may already have committed.
+- The next getKeyPair() call re-reads the persisted record and attempts legacy cleanup again. This behavior should be preserved: silently returning a usable key while plaintext legacy material remains would weaken the migration guarantee.
+
+Validation added:
+- A regression test injects a one-time localStorage.removeItem() failure after the old record has already had its private JWK field removed.
+- It asserts that the first call rejects, the new IndexedDB key remains stored, the old standalone private-key item remains until cleanup succeeds, and a retry completes cleanup without generating/replacing the persisted key.
+- The test also checks that unrelated legacy metadata survives the partial update.
+
+Boundary:
+- This is a deterministic provider-level failure-injection test using the repository's fake IndexedDB. It does not simulate browser process termination, storage quota exhaustion, device loss, or browser-profile migration.
+- A successfully stored key with incomplete legacy cleanup must be treated as a pending migration, not as a completed migration.
