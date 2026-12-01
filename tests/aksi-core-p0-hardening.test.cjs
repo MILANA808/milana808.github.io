@@ -7,6 +7,7 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
 
 (async () => {
   const storage = new Map();
+  let storageBlocked = false;
   const sandbox = {
     crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, Math, Date, JSON,
     Map, Array, Object, String, Number, Promise, Error,
@@ -14,7 +15,14 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
     window: { dispatchEvent() {} },
     localStorage: {
       getItem(key) { return storage.has(key) ? storage.get(key) : null; },
-      setItem(key, value) { storage.set(key, String(value)); },
+      setItem(key, value) {
+        if (storageBlocked) {
+          const error = new Error("Storage quota exceeded");
+          error.name = "QuotaExceededError";
+          throw error;
+        }
+        storage.set(key, String(value));
+      },
       removeItem(key) { storage.delete(key); }
     }
   };
@@ -27,6 +35,21 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
   assert.equal(core.collapse([0, 1], ""), 1, "zero-probability candidates must never be selected for an empty seed");
   assert.equal(core.collapse([0, 1], "seed"), 1, "zero-probability candidates must never be selected");
   assert.throws(() => core.collapse([0, 0], "seed"), /positive finite value/);
+
+  storageBlocked = true;
+  const resilient = await core.run("storage failure", [{
+    text: "Результат сохранён в памяти процесса",
+    evidence: 1,
+    coherence: 1,
+    agreement: 1,
+    freshness: 1,
+    provenance: 1
+  }], { seed: "storage-test" });
+  assert.equal(resilient.result.answer, "Результат сохранён в памяти процесса", "storage failure must not discard a computed answer");
+  assert.equal(resilient.memory.enabled, true);
+  assert.equal(resilient.memory.persisted, false, "failed persistence must be reported honestly");
+  assert.equal(resilient.memory.error.name, "QuotaExceededError");
+  storageBlocked = false;
 
   const kernel = createKernel({ maxConcurrentTasks: 1, maxQueuedTasks: 4, defaultTimeoutMs: 1000 });
   kernel.register({ id: "test.ready", version: "1", init: async () => ({ available: true }) });
