@@ -1,6 +1,6 @@
 # AKSI Proof Engine v0.1 — design and verification contract
 
-**Status:** design baseline; implementation not yet claimed complete  
+**Status:** design baseline plus first proof-receipt hardening implementation; formal proof engine not yet implemented  
 **Branch:** `aksi/proof-engine-v0.1-design`  
 **Scope:** mathematical/scientific claims, reproducible computation, counterexample search, and portable verification records.
 
@@ -149,3 +149,19 @@ These are audit findings from source inspection, not proof of an exploitable rem
 ## 12. Claim discipline
 
 Until the acceptance gates pass, describe this work as a design and prototype. Do not claim a new theorem, scientific discovery, AGI, quantum advantage, post-quantum security, or production readiness without independent evidence.
+
+
+## 13. Implementation update on this branch
+
+The first hardening slice is now implemented in `backend/proof.py` and covered by `backend/test_proof.py`:
+
+- Integrity states now distinguish unsigned hash validity, a self-consistent signature with an untrusted key, and a signature authenticated by an independently configured Ed25519 public-key trust anchor.
+- A public key embedded in the proof record is never accepted as a trust anchor.
+- Malformed configured private keys and malformed trust anchors fail explicitly rather than silently downgrading.
+- Canonical JSON rejects NaN, infinities, non-string keys, unsupported Python values, excessive nesting/item count, and records over 1 MB.
+- Builder input bounds cover question, answer, provider, model, claims and evidence.
+- A dedicated GitHub Actions workflow runs the Python proof tests.
+
+The trust anchor is provisioned as `AKSI_SIGNING_PUBLIC_KEY`, containing base64-encoded raw 32-byte Ed25519 public key material. The signer private key remains server-side.
+
+**Validation status:** source files were fetched back from the branch after writes. GitHub Actions execution is required before describing the tests as passing. This implementation hardens provenance receipts; it is not a formal mathematical proof checker.
