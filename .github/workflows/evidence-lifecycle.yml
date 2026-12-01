@@ -8,6 +8,7 @@ on:
       - 'tools/evidence-lifecycle-verifier.mjs'
       - 'tools/evidence_lifecycle_verify.py'
       - 'tests/test_evidence_lifecycle.py'
+      - 'tests/test_evidence_lifecycle_jsonschema.py'
       - '.github/workflows/evidence-lifecycle.yml'
   pull_request:
     paths:
@@ -31,3 +32,7 @@ jobs:
         run: node tests/evidence-lifecycle.test.js
       - name: Python conformance
         run: python tests/test_evidence_lifecycle.py
+      - name: Install independent JSON Schema reference validator
+        run: python -m pip install jsonschema==4.23.0
+      - name: Draft 2020-12 differential conformance
+        run: python tests/test_evidence_lifecycle_jsonschema.py
