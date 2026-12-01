@@ -18,7 +18,7 @@ require('../aksi-system-adapters.js');
   assert.equal(math.model_used, false);
 
   const proof = await runtime.run('Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2');
-  assert.equal(proof.status, 'COMPLETED');
+  assert.equal(proof.status, 'COMPLETED', JSON.stringify(proof));
   assert.equal(proof.decision, 'ALGEBRAIC_IDENTITY_REPLAY_VERIFIED');
   assert.equal(proof.output.verification.ok, true);
 
