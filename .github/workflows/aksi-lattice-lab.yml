@@ -33,4 +33,4 @@ jobs:
       - name: Show sweep results
         run: cat /tmp/aksi-lattice-sweep.csv
       - name: Run exact LLL and LWE embedding tests
-        run: python -m unittest research.lattice-lab.tests.test_lattice_03 -v
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_03.py' -v
