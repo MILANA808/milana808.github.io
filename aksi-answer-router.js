@@ -42,6 +42,36 @@
       return { status: "insufficient", reason: "Не удалось подготовить карточки источников.", candidates: [] };
     }
   }
+  function networkDecision(options, purpose) {
+    const firewall = options && options.policyFirewall || root.AKSIPolicyFirewall;
+    if (!firewall || typeof firewall.decide !== "function") {
+      return { allowed: false, reason: "policy_firewall_unavailable" };
+    }
+    try {
+      const decision = firewall.decide(
+        String((firewall && typeof firewall.getActivePolicy === "function" && firewall.getActivePolicy()) || options && options.policyName || "sovereign"),
+        "network",
+        { source: "answer-router", purpose: purpose }
+      );
+      return decision && decision.allowed === true
+        ? decision
+        : { allowed: false, reason: decision && decision.reason || "policy_denied" };
+    } catch (error) {
+      return { allowed: false, reason: "policy_decision_error" };
+    }
+  }
+
+  function networkBlocked(route, decision) {
+    return {
+      handled: true,
+      version: VERSION,
+      route: route + "-blocked",
+      statusText: "Сетевой доступ запрещён политикой AKSI.",
+      text: "Не выполняла сетевой запрос: политика sovereign запрещает доступ к интернету. Измени политику доступа явно, если нужен онлайн-поиск или актуальная погода.",
+      policy: { capability: "network", allowed: false, reason: decision.reason }
+    };
+  }
+
   async function answer(query, options) {
     options = options || {};
     const raw = String(query == null ? "" : query).trim();
@@ -49,6 +79,11 @@
     if (!q) return { handled: false, version: VERSION };
     const weather = root.AKSIWeather;
     if (weather && typeof weather.detect === "function" && weather.detect(raw)) {
+      const weatherIntent = weather.detect(raw);
+      if (weatherIntent && weatherIntent.city) {
+        const decision = networkDecision(options, "weather");
+        if (!decision.allowed) return networkBlocked("weather", decision);
+      }
       try {
         const result = await weather.answer(raw);
         return Object.assign({ version: VERSION, route: "weather", handled: true }, result, {
@@ -142,6 +177,8 @@
     let evidence = [];
     let searchError = null;
     if (useWeb) {
+      const decision = networkDecision(options, "web-search");
+      if (!decision.allowed) return networkBlocked("web-search", decision);
       if (!webApi || typeof webApi.gather !== "function") {
         searchError = "Модуль веб-поиска не загружен.";
       } else {

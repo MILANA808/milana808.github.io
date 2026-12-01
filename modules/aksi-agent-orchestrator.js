@@ -15,11 +15,56 @@
     };
   }
 
+  function snapshotInput(value, seen) {
+    if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) throw new TypeError("Action input numbers must be finite");
+      return value;
+    }
+    if (typeof value !== "object") throw new TypeError("Action input must contain only JSON-like data");
+    const visited = seen || new Set();
+    if (visited.has(value)) throw new TypeError("Action input must not contain circular references");
+    const isArray = Array.isArray(value);
+    const prototype = Object.getPrototypeOf(value);
+    if (!isArray && prototype !== Object.prototype && prototype !== null) {
+      throw new TypeError("Action input must contain only plain objects and arrays");
+    }
+    visited.add(value);
+    const copy = isArray ? [] : Object.create(null);
+    const keys = Reflect.ownKeys(value);
+    if (keys.some(key => typeof key !== "string")) {
+      throw new TypeError("Action input must not contain symbol properties");
+    }
+    if (isArray) {
+      for (let index = 0; index < value.length; index += 1) {
+        if (!Object.prototype.hasOwnProperty.call(value, index)) {
+          throw new TypeError("Action input arrays must not contain holes");
+        }
+      }
+    }
+    for (const key of keys) {
+      if (isArray && key === "length") continue;
+      if (isArray && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length)) {
+        throw new TypeError("Action input arrays must not contain custom properties");
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, "value")) {
+        throw new TypeError("Action input must contain only enumerable data properties");
+      }
+      copy[key] = snapshotInput(descriptor.value, visited);
+    }
+    visited.delete(value);
+    return Object.freeze(copy);
+  }
+
   function create(options) {
     const config = options || {};
     const kernel = config.kernel;
     const reflection = config.reflection && typeof config.reflection.decide === "function"
       ? config.reflection : null;
+    const policyFirewall = config.policyFirewall && typeof config.policyFirewall.decide === "function"
+      ? config.policyFirewall : null;
+    const policyName = String(config.policyName || "sovereign");
     const maxSteps = Number.isInteger(config.maxSteps) ? config.maxSteps : 12;
     if (!kernel || typeof kernel.runTask !== "function") throw new TypeError("A running AKSI kernel is required");
     if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 50) throw new TypeError("maxSteps must be an integer from 1 to 50");
@@ -40,10 +85,11 @@
         requiresApproval: descriptor.requiresApproval === true,
         sideEffect: descriptor.sideEffect === true,
         fallbackSafe: descriptor.fallbackSafe === true,
-        fallbackAction: typeof descriptor.fallbackAction === "string" ? descriptor.fallbackAction : null
+        fallbackAction: typeof descriptor.fallbackAction === "string" ? descriptor.fallbackAction : null,
+        capability: typeof descriptor.capability === "string" ? descriptor.capability : null
       });
       actions.set(key, action);
-      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify) };
+      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify), capability: action.capability };
     }
 
     function validatePlan(plan) {
@@ -58,7 +104,7 @@
         if (!/^[a-zA-Z0-9._-]{1,64}$/.test(id) || ids.has(id)) throw new TypeError("Invalid or duplicate step id: " + id);
         if (!actions.has(action)) throw new Error("Unknown action: " + action);
         ids.add(id);
-        return Object.freeze({ id, action, input: step.input });
+        return Object.freeze({ id, action, input: snapshotInput(step.input === undefined ? null : step.input) });
       });
     }
 
@@ -88,8 +134,29 @@
             break;
           }
           const action = actions.get(step.action);
+          if (action.capability) {
+            let policyDecision = null;
+            try {
+              if (policyFirewall) {
+                policyDecision = policyFirewall.decide(policyName, action.capability, {
+                  action: action.id, plan_id: runId, step_id: step.id
+                });
+              }
+            } catch (error) {
+              policyDecision = { allowed: false, reason: "policy_evaluation_failed" };
+            }
+            if (!policyDecision || policyDecision.allowed !== true) {
+              results.push({
+                id: step.id, action: action.id, status: "blocked",
+                reason: "policy_denied", capability: action.capability,
+                policy: policyName, policy_reason: policyDecision && policyDecision.reason || "policy_unavailable"
+              });
+              state = "blocked";
+              break;
+            }
+          }
           taskContext.emit("step.started", { plan_id: runId, step_id: step.id, action: action.id });
-          if (action.requiresApproval) {
+          if (action.requiresApproval || action.sideEffect) {
             if (typeof opts.approve !== "function") {
               results.push({ id: step.id, action: action.id, status: "blocked", reason: "explicit_approval_required" });
               state = "blocked";
@@ -136,6 +203,33 @@
                 ? reflection.decide({ failureCode, action, fallback, fallbackAttempted: false })
                 : { allowed: false, reason: "reflection_unavailable" };
               if (decision.allowed && fallback) {
+                if (fallback.capability) {
+                  let fallbackPolicy = null;
+                  try {
+                    if (policyFirewall) {
+                      fallbackPolicy = policyFirewall.decide(policyName, fallback.capability, {
+                        action: fallback.id, fallback_for: action.id, plan_id: runId, step_id: step.id
+                      });
+                    }
+                  } catch (error) {
+                    fallbackPolicy = { allowed: false, reason: "policy_evaluation_failed" };
+                  }
+                  if (!fallbackPolicy || fallbackPolicy.allowed !== true) {
+                    results.push({
+                      id: step.id, action: action.id, status: outcome.status,
+                      value: outcome.value, error: outcome.error || null,
+                      verification: outcome.verification || null,
+                      reflection: {
+                        failure_code: failureCode, fallback_attempted: false,
+                        fallback_reason: "fallback_policy_denied",
+                        fallback_capability: fallback.capability,
+                        policy_reason: fallbackPolicy && fallbackPolicy.reason || "policy_unavailable"
+                      }
+                    });
+                    state = outcome.status;
+                    break;
+                  }
+                }
                 taskContext.emit("step.reflection", { plan_id: runId, step_id: step.id, failure_code: failureCode, fallback_action: fallback.id });
                 try {
                   const fallbackOutcome = await invoke(fallback, step.input, context);
@@ -209,6 +303,7 @@
           requires_approval: action.requiresApproval,
           verifiable: Boolean(action.verify),
           side_effect: action.sideEffect,
+          capability: action.capability,
           fallback_action: action.fallbackAction
         })),
         recent_plans: history.slice(-10).map(item => ({

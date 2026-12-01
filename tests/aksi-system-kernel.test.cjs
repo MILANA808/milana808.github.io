@@ -42,10 +42,24 @@ const { createKernel, version } = require("../modules/aksi-system-kernel.js");
     context.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
   }), null, { timeoutMs: 10 }), error => error.code === "TASK_TIMEOUT");
 
-  const ignoredSignal = kernel.runTask("ignores-abort", () => new Promise(() => {}), null, { timeoutMs: 10 });
+  let releaseIgnored;
+  let ignoredStarted = false;
+  const ignoredSignal = kernel.runTask("ignores-abort", () => {
+    ignoredStarted = true;
+    return new Promise(resolve => { releaseIgnored = resolve; });
+  }, null, { timeoutMs: 10 });
   await assert.rejects(ignoredSignal, error => error.code === "TASK_TIMEOUT");
-  const afterTimeout = await kernel.runTask("after-timeout", async () => "slot-released");
-  assert.equal(afterTimeout, "slot-released", "timed-out handler must not permanently occupy a task slot");
+  assert.equal(ignoredStarted, true);
+  let afterTimeoutStarted = false;
+  const afterTimeout = kernel.runTask("after-timeout", async () => {
+    afterTimeoutStarted = true;
+    return "slot-released-after-handler-settled";
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(afterTimeoutStarted, false, "an uncooperative timed-out handler must retain its concurrency slot");
+  releaseIgnored("late completion");
+  assert.equal(await afterTimeout, "slot-released-after-handler-settled");
+  assert.equal(afterTimeoutStarted, true, "queued work starts after the timed-out handler actually settles");
 
   // A completed task must release exactly one slot, not two.
   const parallel = createKernel({ maxConcurrentTasks: 2, maxQueuedTasks: 4, defaultTimeoutMs: 1000 });
@@ -113,5 +127,30 @@ const { createKernel, version } = require("../modules/aksi-system-kernel.js");
   assert.equal(disposed, true);
   assert.equal(disposable.status().kernel.state, "stopped");
 
+  const delayedShutdown = createKernel({ maxConcurrentTasks: 1, maxQueuedTasks: 2, defaultTimeoutMs: 1000 });
+  let releaseShutdownHandler;
+  let disposedAfterHandler = false;
+  delayedShutdown.register({
+    id: "test.delayed-dispose", version: "1",
+    init: async () => ({ available: true }),
+    dispose: async () => { disposedAfterHandler = true; }
+  });
+  await delayedShutdown.boot();
+  const stoppedEvent = new Promise(resolve => delayedShutdown.subscribe(event => {
+    if (event.type === "kernel.stopped") resolve();
+  }));
+  const pendingAtShutdown = delayedShutdown.runTask("uncooperative-shutdown", () =>
+    new Promise(resolve => { releaseShutdownHandler = resolve; })
+  );
+  await new Promise(resolve => setImmediate(resolve));
+  const pendingCancellation = assert.rejects(pendingAtShutdown, error => error.code === "TASK_CANCELLED");
+  const shutdownStatus = await delayedShutdown.shutdown();
+  assert.equal(shutdownStatus.kernel.state, "shutting_down", "kernel must not claim stopped while handler is still running");
+  await pendingCancellation;
+  assert.equal(disposedAfterHandler, false, "modules must not be disposed underneath an active handler");
+  releaseShutdownHandler("late result");
+  await stoppedEvent;
+  assert.equal(delayedShutdown.status().kernel.state, "stopped");
+  assert.equal(disposedAfterHandler, true);
   console.log("AKSI system kernel tests: OK");
 })().catch(error => { console.error(error); process.exitCode = 1; });

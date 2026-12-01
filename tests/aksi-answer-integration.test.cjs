@@ -3,6 +3,9 @@ const assert = require("node:assert/strict");
 const previous = {};
 for (const key of ["AKSIWeather", "AKSIAnswerRouter", "AKSI_WEBLLM", "AKSISemanticReasoning", "AKSIKnowledgeBase", "AKSICalculator", "AKSISymbolicInference", "AKSI_INTERNET"]) previous[key] = globalThis[key];
 const previousFetch = globalThis.fetch;
+const previousFirewall = globalThis.AKSIPolicyFirewall;
+let networkAllowed = true;
+globalThis.AKSIPolicyFirewall = { decide: (policy, capability) => ({ allowed: policy === "sovereign" && capability === "network" && networkAllowed, reason: networkAllowed ? "explicitly_allowed" : "denied_by_default" }) };
 
 const weather = require("../aksi-weather.js");
 const router = require("../aksi-answer-router.js");
@@ -85,6 +88,8 @@ function response(ok, data, status = 200) {
     }
     if (previousFetch === undefined) delete globalThis.fetch;
     else globalThis.fetch = previousFetch;
+    if (previousFirewall === undefined) delete globalThis.AKSIPolicyFirewall;
+    else globalThis.AKSIPolicyFirewall = previousFirewall;
   }
 })().catch(error => {
   console.error(error);

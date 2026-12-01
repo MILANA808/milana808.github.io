@@ -155,28 +155,69 @@
       return w;
     }).join(" ").trim() || String(q || "").trim();
   }
+  function researchNetworkPolicy() {
+    var firewall = G.AKSIPolicyFirewall;
+    if (!firewall || typeof firewall.decide !== "function") {
+      return { allowed: false, reason: "policy_firewall_unavailable" };
+    }
+    try {
+      var policyName = typeof firewall.getActivePolicy === "function" ? firewall.getActivePolicy() : "sovereign";
+      var decision = firewall.decide(policyName, "network", {
+        source: "aksi-bot", purpose: "wikipedia-research"
+      });
+      return decision && decision.allowed === true
+        ? decision
+        : { allowed: false, reason: decision && decision.reason || "policy_denied" };
+    } catch (error) {
+      return { allowed: false, reason: "policy_decision_error" };
+    }
+  }
+
   async function localResearch(topic) {
+    var policy = researchNetworkPolicy();
+    if (!policy.allowed) {
+      return {
+        text: "Сетевое исследование не выполнено: политика sovereign не разрешила доступ к интернету. Причина: " + policy.reason + ".",
+        sources: [], provider: "wikipedia", status: "blocked",
+        network: false, offline: true, errors: [],
+        policy: { capability: "network", allowed: false, reason: policy.reason }
+      };
+    }
     topic = normalizeQuery(topic);
     var lang = /[а-яё]/i.test(topic) ? "ru" : "en";
     var api = "https://" + lang + ".wikipedia.org/w/api.php?action=opensearch&search=" +
       encodeURIComponent(topic) + "&limit=4&namespace=0&format=json&origin=*";
-    var a = await fetch(api, { cache: "no-store" }).then(function (r) { return r.json(); });
-    var titles = a[1] || [], urls = a[3] || [], sources = [];
-    for (var i = 0; i < titles.length; i++) {
-      try {
-        var p = await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titles[i]), { cache: "no-store" }).then(function (r) { return r.json(); });
-        if (p && (p.extract || p.description))
-          sources.push({ title: p.title || titles[i], url: urls[i], text: p.extract || p.description });
-      } catch (e) {}
+    var sources = [], errors = [];
+    var response;
+    try {
+      response = await fetch(api, { cache: "no-store" });
+      if (!response || !response.ok) throw new Error("Wikipedia search HTTP " + (response ? response.status : "unavailable"));
+      var a = await response.json();
+      var titles = a[1] || [], urls = a[3] || [];
+      for (var i = 0; i < titles.length; i++) {
+        try {
+          var summaryResponse = await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titles[i]), { cache: "no-store" });
+          if (!summaryResponse || !summaryResponse.ok) throw new Error("Summary HTTP " + (summaryResponse ? summaryResponse.status : "unavailable"));
+          var p = await summaryResponse.json();
+          if (p && (p.extract || p.description))
+            sources.push({ title: p.title || titles[i], url: urls[i], text: p.extract || p.description });
+        } catch (error) {
+          errors.push({ title: titles[i], message: String(error && error.message || error).slice(0, 240) });
+        }
+      }
+    } catch (error) {
+      errors.push({ provider: "wikipedia", message: String(error && error.message || error).slice(0, 240) });
     }
-    var lines = ["Исследование: " + topic, "Источников: " + sources.length, ""];
-    if (!sources.length) lines.push("Источники не получены (сеть). Попробуйте позже.");
+    var status = sources.length ? (errors.length ? "partial" : "ok") : (errors.length ? "unavailable" : "no_results");
+    var lines = ["Исследование: " + topic, "Источник: Wikipedia (" + lang + ")", "Статус: " + status, "Источников: " + sources.length, ""];
+    if (!sources.length) lines.push(status === "no_results" ? "По запросу не найдено подходящих страниц." : "Не удалось получить данные из сети. Проверьте подключение и повторите попытку.");
     else sources.forEach(function (s, i) {
       lines.push((i + 1) + ". " + s.title + " — " + (s.text || "").slice(0, 220));
       if (s.url) lines.push("   " + s.url);
     });
-    lines.push("", "Это выдержки из открытых источников, не окончательная истина.");
-    return { text: lines.join("\n"), sources: sources };
+    if (errors.length) lines.push("", "Ошибок получения данных: " + errors.length);
+    lines.push("", "Запрос выполнялся через сеть; выдержки из источников не являются независимой проверкой истинности.");
+    return { text: lines.join("\n"), sources: sources, provider: "wikipedia", status: status, network: true, offline: false, errors: errors };
   }
 
   async function status() {
@@ -313,6 +354,14 @@
     }
 
     if (/^(исследуй|изучи|research)\s*[:：]?\s+/i.test(q) || /^исследуй\s+/i.test(q)) {
+      var researchPolicy = researchNetworkPolicy();
+      if (!researchPolicy.allowed) {
+        return {
+          text: "Сетевое исследование не выполнено: политика sovereign не разрешила доступ к интернету. Причина: " + researchPolicy.reason + ".",
+          source: "research", offline: true, network: false, sources: [],
+          policy: { capability: "network", allowed: false, reason: researchPolicy.reason }
+        };
+      }
       var topic = q.replace(/^(исследуй|изучи|research)\s*[:：]?\s*/i, "").trim() || q;
       if (G.AKSI_AGENT_RUNTIME && G.AKSI_AGENT_RUNTIME.run) {
         try {
