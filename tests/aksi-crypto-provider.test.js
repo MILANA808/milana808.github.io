@@ -66,15 +66,16 @@ function fakeIndexedDB(initialRecords) {
   }};
 }
 
-function loadProvider(storage, indexedDB) {
+function loadProvider(storage, indexedDB, storageOverrides) {
+  const localStorage = Object.assign({
+    getItem: (key) => storage.has(key) ? storage.get(key) : null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: (key) => storage.delete(key)
+  }, storageOverrides || {});
   const sandbox = {
     crypto: webcrypto, indexedDB, TextEncoder, Promise, Date, Object, Array, String, Error,
     JSON, Math, setTimeout, clearTimeout,
-    localStorage: {
-      getItem: (key) => storage.has(key) ? storage.get(key) : null,
-      setItem: (key, value) => storage.set(key, String(value)),
-      removeItem: (key) => storage.delete(key)
-    }
+    localStorage
   };
   sandbox.window = sandbox;
   vm.runInNewContext(source, sandbox, { filename: 'aksi-crypto-provider.js' });
@@ -359,4 +360,53 @@ test('status inspects persisted keys instead of unconditionally claiming non-ext
   assert.equal(status.storedKeys, 1);
   assert.equal(status.unsafeStoredKeys, 1);
   assert.equal(status.nonExtractable, false);
+});
+
+
+test('legacy migration fails closed on cleanup error and succeeds on retry without losing the new key', async () => {
+  const oldPair = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
+  );
+  const oldPrivate = await webcrypto.subtle.exportKey('jwk', oldPair.privateKey);
+  const oldPublic = await webcrypto.subtle.exportKey('jwk', oldPair.publicKey);
+  const storage = new Map([
+    ['legacy-main', JSON.stringify({ privateJwk: oldPrivate, publicJwk: oldPublic, note: 'preserve-me' })],
+    ['legacy-private', JSON.stringify(oldPrivate)]
+  ]);
+  let failOnce = true;
+  const localStorageOverrides = {
+    removeItem(key) {
+      if (key === 'legacy-private' && failOnce) {
+        failOnce = false;
+        throw new Error('simulated storage write failure');
+      }
+      storage.delete(key);
+    }
+  };
+  const idb = fakeIndexedDB();
+  const provider = loadProvider(storage, idb, localStorageOverrides);
+  const opts = {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateUsages: ['sign'],
+    legacy: {
+      storageKey: 'legacy-main',
+      privateField: 'privateJwk',
+      publicField: 'publicJwk',
+      privateStorageKey: 'legacy-private'
+    }
+  };
+  await assert.rejects(provider.getKeyPair('migration-retry', opts), /Cannot remove plaintext legacy key material/);
+  const persisted = await provider.status();
+  assert.equal(persisted.storedKeys, 1);
+  assert.equal(storage.has('legacy-private'), true);
+  assert.equal(Object.hasOwn(JSON.parse(storage.get('legacy-main')), 'privateJwk'), false);
+
+  const pair = await provider.getKeyPair('migration-retry', opts);
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(storage.has('legacy-private'), false);
+  assert.equal(Object.hasOwn(JSON.parse(storage.get('legacy-main')), 'privateJwk'), false);
+  assert.equal(JSON.parse(storage.get('legacy-main')).note, 'preserve-me');
+  const again = await provider.getKeyPair('migration-retry', opts);
+  assert.equal(again.publicJwk.x, pair.publicJwk.x);
+  assert.equal((await provider.status()).storedKeys, 1);
 });
