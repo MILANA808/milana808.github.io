@@ -26,6 +26,12 @@ jobs:
           node-version: 20
       - name: Install quality tools
         run: npm install --no-audit --no-fund
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser PQ primitive self-test
+        run: node tests/browser/aksi-pq-playwright.test.cjs
       - name: Test evidence passport and progress manager
         run: node tests/evidence-passport.test.cjs && node tests/progress-manager.test.cjs && node tests/main-ui-contract.test.cjs
       - name: Test adapter and deterministic calculator
