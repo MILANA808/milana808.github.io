@@ -49,7 +49,7 @@
     }
     try {
       const decision = firewall.decide(
-        String(options && options.policyName || "sovereign"),
+        String((firewall && typeof firewall.getActivePolicy === "function" && firewall.getActivePolicy()) || options && options.policyName || "sovereign"),
         "network",
         { source: "answer-router", purpose: purpose }
       );
