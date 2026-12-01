@@ -42,7 +42,7 @@
     return rat(num,den);
   }
   function normalizeWords(s) {
-    s=s.toLowerCase().replace(/ё/g,"е").replace(/[,:?]/g," ").replace(/[.!;]\\s*$/,"").replace(/^\s*(сколько\s+будет|вычисли|посчитай|реши|calculate|compute)\s*/i,"");
+    s=s.toLowerCase().replace(/ё/g,"е").replace(/[,:?]/g," ").replace(/[.!;]\s*$/,"").replace(/^\s*(сколько\s+будет|вычисли|посчитай|реши|calculate|compute)\s*/i,"");
     var fractions=[
       [/\bодну?\s+третью?\b/g," 1/3 "],[/\bодну?\s+треть\b/g," 1/3 "],
       [/\bодну?\s+шестую?\b/g," 1/6 "],[/\bодна\s+шестая\b/g," 1/6 "],[/\bодну?\s+пятую?\b/g," 1/5 "],
