@@ -35,6 +35,19 @@ def _resolve_ref(root, ref):
 
 
 def validate_against_schema(value, schema, root=None, location="$", issues=None):
+    supported_keywords = {
+        "$ref", "const", "enum", "type", "minLength", "maxLength", "pattern", "format",
+        "minItems", "maxItems", "uniqueItems", "items", "required", "properties",
+        "additionalProperties", "$defs",
+    }
+    annotation_keywords = {"$schema", "$id", "title", "description"}
+    for keyword in schema:
+        if keyword not in supported_keywords and keyword not in annotation_keywords:
+            issues.append({"code":"UNSUPPORTED_SCHEMA_KEYWORD","path":location,"message":"Unsupported JSON Schema keyword: "+keyword})
+    if "additionalProperties" in schema and not isinstance(schema["additionalProperties"], bool):
+        issues.append({"code":"UNSUPPORTED_SCHEMA_KEYWORD","path":location,"message":"Schema-valued additionalProperties is not supported by this validator"})
+    if isinstance(schema.get("items"), list):
+        issues.append({"code":"UNSUPPORTED_SCHEMA_KEYWORD","path":location,"message":"Tuple-form items is not supported by this validator"})
     """Validate the subset of JSON Schema keywords used in the current AKSI v1 schema."""
     if root is None: root = schema
     if issues is None: issues = []
