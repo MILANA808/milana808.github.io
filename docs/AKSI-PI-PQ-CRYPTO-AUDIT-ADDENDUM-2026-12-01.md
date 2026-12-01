@@ -187,3 +187,18 @@ Change:
 
 Boundary:
 - The lock is in-memory and coordinates callers in one JavaScript realm only. It does not provide a cross-tab distributed lock; IndexedDB transaction-level coordination across tabs still needs dedicated testing.
+
+
+### A-23 — Imported public and private keys were not checked as a matching pair (FIXED IN AUDIT BRANCH)
+
+Observed:
+- `importKeyPair()` imported the supplied private JWK and public JWK independently and persisted them without proving that they belonged to the same key pair.
+- Both JWKs could be individually valid while representing unrelated keys. Signatures created with the stored private key would then fail verification with the stored public key; callers could mistakenly treat the imported identity as valid.
+
+Change:
+- Before persistence, the provider now signs a fixed domain-specific consistency challenge with the imported private key and verifies it with the imported public key.
+- The signing algorithm is selected from the key algorithm (`Ed25519` or ECDSA/SHA-256) unless explicitly supplied in options.
+- Added a regression test that supplies a valid private key and an unrelated valid public key and expects import to fail.
+
+Boundary:
+- This check proves correspondence of the imported pair, not ownership of a real-world identity, trust in the key source, or secure recovery/rotation. It is not a substitute for sender-key authentication.
