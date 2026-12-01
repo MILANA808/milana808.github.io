@@ -38,5 +38,22 @@ require("../aksi-bot.js");
   assert.equal(unsupported.classification,"UNVERIFIED");
   assert.match(unsupported.text,/не поддерживается/i);
 
-  console.log("AKSI Bot math integration: 4 end-to-end routing cases passed");
+  global.fetch=async url=>String(url).includes("opensearch")
+    ? {ok:true,status:200,json:async()=>["AKSI",["AKSI"],[],["https://ru.wikipedia.org/wiki/AKSI"]]}
+    : {ok:true,status:200,json:async()=>({title:"AKSI",extract:"Тестовая выдержка"})};
+  const research=await B.research("AKSI");
+  assert.equal(research.provider,"wikipedia");
+  assert.equal(research.status,"ok");
+  assert.equal(research.network,true);
+  assert.equal(research.offline,false,"Wikipedia research must not be mislabeled as offline");
+  assert.equal(research.sources.length,1);
+
+  global.fetch=async()=>{throw new Error("network unavailable");};
+  const unavailable=await B.research("AKSI");
+  assert.equal(unavailable.status,"unavailable");
+  assert.equal(unavailable.offline,false,"a failed network attempt is not offline research");
+  assert.equal(unavailable.errors.length,1);
+  assert.match(unavailable.text,/не удалось получить данные из сети/i);
+
+  console.log("AKSI Bot math integration: 4 math routes + 2 network-status cases passed");
 })().catch(error=>{console.error(error);process.exitCode=1;});
