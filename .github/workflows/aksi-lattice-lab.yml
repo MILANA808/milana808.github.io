@@ -58,6 +58,8 @@ jobs:
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m6.json
       - name: Run dimension-3 m=7 dual-oracle stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m7.json
+      - name: Run exact module-lattice determinant identity tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_14.py' -v
       - name: Run tiny Module-LWE recovery and exhaustive-oracle tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_13.py' -v
       - name: Run deterministic Module-LWE LLL versus exhaustive sweep
