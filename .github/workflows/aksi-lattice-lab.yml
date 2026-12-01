@@ -58,6 +58,20 @@ jobs:
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m6.json
       - name: Run dimension-3 m=7 dual-oracle stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m7.json
+      - name: Run exact module-lattice determinant identity tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_14.py' -v
+      - name: Run tiny Module-LWE recovery and exhaustive-oracle tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_13.py' -v
+      - name: Run deterministic Module-LWE LLL versus exhaustive sweep
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 700 --instances 8 | tee /tmp/aksi-module-lwe-sweep.json
+      - name: Run 100-instance Module-LWE recovery sensitivity sweep
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 800 --instances 100 | tee /tmp/aksi-module-lwe-sweep-100.json
+      - name: Module-LWE sweep q=11 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 900 --instances 20 --q 11 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q11.json
+      - name: Module-LWE sweep q=17 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 920 --instances 20 --q 17 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q17.json
+      - name: Module-LWE sweep q=31 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 940 --instances 20 --q 31 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q31.json
       - name: Run dimension-4 m=7 multi-scale stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 8 --q 11 --n 4 --m 7 --scales 1 2 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
       - name: Run secret-magnitude sensitivity tests
@@ -70,16 +84,21 @@ jobs:
           set -e
           find research/lattice-lab -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum > /tmp/aksi-lattice-SHA256SUMS.txt
           sha256sum .github/workflows/aksi-lattice-lab.yml >> /tmp/aksi-lattice-SHA256SUMS.txt
-          find /tmp -maxdepth 1 -type f -name 'aksi-lattice-*.json' -print0 | sort -z | xargs -0 -r sha256sum >> /tmp/aksi-lattice-SHA256SUMS.txt
+          find /tmp -maxdepth 1 -type f -name 'aksi-*.json' -print0 | sort -z | xargs -0 -r sha256sum >> /tmp/aksi-lattice-SHA256SUMS.txt
       - name: Create signed build provenance attestation
         if: success()
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: /tmp/aksi-lattice-SHA256SUMS.txt
+      - name: Verify signed build provenance attestation
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify /tmp/aksi-lattice-SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --format json
       - name: Upload reproducible experiment results and hash manifest
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aksi-lattice-lab-1.1-results
-          path: /tmp/aksi-lattice-*
+          name: aksi-lattice-lab-1.2-module-lwe-results
+          path: /tmp/aksi-*
           if-no-files-found: warn
