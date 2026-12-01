@@ -49,7 +49,7 @@ Pending GitHub Actions for the commit containing this log. No numerical outcome 
 
 - Tested commit: `dcfc75e8a1b0a7dfe4a8d5db4f03c86b25e698e8`.
 - [AKSI Lattice Lab run #153](https://github.com/MILANA808/milana808.github.io/actions/runs/46759702974) — success; full workflow completed.
-- [AKSI Research Lab run #124](https://github.com/MILANA808/milana808.github.io/actions/runs/46759716944) — status to be checked independently before claiming a pass.
+- [AKSI Research Lab run #124](https://github.com/MILANA808/milana808.github.io/actions/runs/46759716944) — success.
 - Reproducible JSON outputs are attached to the workflow as artifact `aksi-lattice-lab-1.0-results` (artifact ID `15547870944`).
 
 ### m=6 baseline rerun (seeds 300–307)
