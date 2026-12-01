@@ -1,6 +1,6 @@
 import AKSI.Rational
 
-/-!
+/-
 # AKSI rational reduction — gcd invariants
 
 This module formalizes the greatest-common-divisor facts needed by a
@@ -30,5 +30,17 @@ theorem commonDivisor_dvd_commonFactor (x : Fraction) (d : ℕ)
     (hnum : d ∣ x.num.natAbs) (hden : d ∣ x.den) :
     d ∣ commonFactor x := by
   exact Nat.dvd_gcd hnum hden
+
+/-- The selected common factor is strictly positive because the
+    denominator of every Fraction is strictly positive. -/
+theorem commonFactor_pos (x : Fraction) :
+    0 < commonFactor x := by
+  exact Nat.gcd_pos_of_pos_right _ x.den_pos
+
+/-- If the numerator is zero, the greatest common divisor is the
+    entire denominator. This covers the zero-fraction reduction edge case. -/
+theorem commonFactor_of_num_zero (x : Fraction) (h : x.num = 0) :
+    commonFactor x = x.den := by
+  simp [commonFactor, h]
 
 end AKSI.Formal
