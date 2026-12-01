@@ -70,19 +70,21 @@ def extract_embedding_candidates_pruned(
     visited_nodes = 0
     pruned_prefixes = 0
     matching_leaves = 0
+    coefficient_tuples_tested = 0
 
     def can_reach_target(partial: int, remaining_capacity: int) -> bool:
         low, high = partial - remaining_capacity, partial + remaining_capacity
         return (low <= embedding_scale <= high) or (low <= -embedding_scale <= high)
 
     def visit(index: int, partial_last: int) -> None:
-        nonlocal visited_nodes, pruned_prefixes, matching_leaves
+        nonlocal visited_nodes, pruned_prefixes, matching_leaves, coefficient_tuples_tested
         visited_nodes += 1
         capacity = suffix_capacity[index]
         if not can_reach_target(partial_last, capacity):
             pruned_prefixes += 1
             return
         if index == dimension:
+            coefficient_tuples_tested += 1
             if abs(partial_last) != embedding_scale or not any(coefficients):
                 return
             matching_leaves += 1
@@ -107,6 +109,7 @@ def extract_embedding_candidates_pruned(
         "raw_candidates": tuple(sorted(candidates)),
         "combinations_including_zero": total,
         "matching_embedding_vectors": matching_leaves,
+        "coefficient_tuples_tested": coefficient_tuples_tested,
         "coefficient_prefixes_visited": visited_nodes,
         "coefficient_prefixes_pruned": pruned_prefixes,
         "enumeration_complete_within_box": True,

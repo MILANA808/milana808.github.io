@@ -51,8 +51,16 @@ class ExactPrunedCoefficientSearchTests(unittest.TestCase):
                 self.assertEqual(set(pruned["raw_candidates"]), set(flat["raw_candidates"]))
                 self.assertTrue(pruned["enumeration_complete_within_box"])
                 self.assertLessEqual(
-                    pruned["matching_embedding_vectors"],
+                    pruned["coefficient_tuples_tested"],
                     flat["combinations_tested"],
+                )
+                self.assertEqual(
+                    result["combinations_tested"],
+                    pruned["coefficient_tuples_tested"],
+                )
+                self.assertEqual(
+                    result["matching_embedding_vectors"],
+                    pruned["matching_embedding_vectors"],
                 )
                 self.assertEqual(
                     result["candidates"],
