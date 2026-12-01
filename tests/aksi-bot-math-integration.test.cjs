@@ -21,7 +21,7 @@ require("../aksi-bot.js");
   assert.match(arithmetic.text,/1\/2/);
   assert.equal(global.AKSI_MATH_INTELLIGENCE.verify(arithmetic.certificate).ok,true);
 
-  const identity=await B.think("(x+y)^2 = x^2 + 2*x*y + y^2");
+  const identity=await B.think("Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2");
   assert.equal(identity.source,"polynomial-proof");
   assert.equal(identity.offline,true);
   assert.equal(identity.identity,true);
