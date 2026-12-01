@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aksi-bot-browser-e2e
+  group: aksi-bot-browser-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
