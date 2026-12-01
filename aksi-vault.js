@@ -1,7 +1,7 @@
 /**
- * AKSI Vault v1 — IndexedDB memory encrypted with PiFractalCrypto
+ * AKSI Vault v1 — IndexedDB memory; entries are encrypted only when a password is supplied
  * Local-first · Offline · Zero server · password never leaves browser
- * Depends: pi-crypto.js (PiFractalCrypto) — graceful degrade without it
+ * Depends: pi-crypto.js (PiFractalCrypto) for password-protected entries
  * © AKSI · aksilove@internet.ru
  */
 (function (G) {
@@ -149,18 +149,21 @@
   }
 
   async function status() {
-    var n = 0;
-    try {
-      var items = await list(500);
-      n = items.length;
-    } catch (e) {}
+    var items = [];
+    try { items = await list(500); } catch (e) {}
+    var encrypted = items.filter(function (item) { return item.enc; }).length;
     return {
       version: VER,
       db: DB_NAME,
-      entries: n,
+      entries: items.length,
+      encryptedEntries: encrypted,
+      plaintextEntries: items.length - encrypted,
       pi: !!getCrypto(),
       ciphersuite: !!(G.AKSI_CRYPTO && G.AKSI_CRYPTO.status),
-      pq: !!(G.AKSI_PQ || (G.AKSI_CRYPTO && G.AKSI_CRYPTO.status && G.AKSI_CRYPTO.status().pq))
+      // Presence of a PQ JavaScript module is not proof of PQ-enabled vault storage.
+      pq: false,
+      pqRuntimeAvailable: !!G.AKSI_PQ,
+      note: "Entries are plaintext unless put()/learn() receives a non-empty password."
     };
   }
 
