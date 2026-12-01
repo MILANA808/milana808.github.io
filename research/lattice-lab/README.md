@@ -26,6 +26,8 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/RUN_LOG_2026-12-02_AUDIT_0_8.md: 40-test CI result and corrected 0.8 sensitivity-sweep outcomes.
 - research/lattice-lab/lwe_kannan_demo.py: end-to-end toy recovery compared with exhaustive enumeration.
 - research/lattice-lab/lwe_secret_bound_sweep.py: measures how toy recovery changes as the signed-secret range grows, including the full residue range for q=17.
+- research/lattice-lab/lwe_dimension_sweep.py: dimension-3 uniform-secret stress test, cross-checked against exhaustive enumeration, plus independently sampled null controls.
+- research/lattice-lab/tests/test_lattice_09.py: higher-dimensional exact-reference and null-control regression tests.
 
 ## Run
 
@@ -39,10 +41,23 @@ python research/lattice-lab/kannan_embedding_demo.py
 python research/lattice-lab/kannan_parameter_sweep.py --seed 20261202 --samples-per-dimension 8 --max-dimension 3
 python research/lattice-lab/lwe_kannan_demo.py --seed 20261202
 python research/lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
+python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.9 audit adds
+
+- Requires LLL's Lovasz parameter and the independent verifier's parameter to be an exact `Fraction`; floating-point delta values are rejected.
+- Makes the public Gram-Schmidt entry point reject non-integer basis entries instead of silently constructing rational approximations from floats.
+- Adds exact determinant identities: the q-ary basis determinant is q^m and the Kannan-extended determinant is M q^m.
+- Adds a witness-level identity check linking the public LWE samples, centered error, q-ary lattice vector, and Kannan embedding.
+- Adds a dimension-3 uniform-residue experiment (q=11, n=3, m=6) with 1,331-secret exhaustive reference and an explicit budget of 59,049 reduced-basis combinations per scale.
+- Adds independent random A,b null controls and checks that every LLL candidate is present in the exhaustive reference set. The extractor may miss valid candidates; it must not invent invalid ones.
+- Tightens integer validation for toy LWE parameters, seeds, and secret bounds.
+
+The 0.9 sweep is still a small educational experiment. It does not model production parameters or prove a general LWE attack.
 
 ## What 0.8 audit adds
 
@@ -69,7 +84,7 @@ This is a deliberately small parameter study, not a standard security benchmark.
 
 - Connects the q-ary LWE lattice from 0.3 to Kannan embedding and LLL.
 - Uses a deliberately small signed-secret distribution in a tiny synthetic LWE generator.
-- Extracts secret candidates from reduced basis rows without passing the planted secret or error vector to the recovery routine.
+- Extracts candidate secrets from bounded integer combinations of reduced basis rows without passing the planted secret or error vector to the recovery routine.
 - Validates candidates against all public samples and compares them with exhaustive enumeration on tiny instances.
 
 This demonstrates recovery only for weak, tiny, small-secret toy instances. It is not representative of standard LWE distributions or ML-KEM parameters and is not a production attack.
