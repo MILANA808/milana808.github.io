@@ -15,7 +15,19 @@ Date: 2026-12-02
 
 ## Results
 
-Pending CI. No numerical outcome is claimed until the workflow completes.
+Verified on the latest implementation head before this log-only update; AKSI Lattice Lab and Research Lab workflows both completed successfully.
+
+- Four planted instances (seeds 500–503): both exhaustive references agreed on all 4; planted secret was present in all 4 exhaustive feasible sets.
+- Bounded LLL candidate sets matched the exhaustive feasible sets exactly in 4/4 cases.
+- No valid candidates were missed and no false candidates were emitted.
+- Unique-and-correct recovery occurred in 2/4 cases (50%); the other two instances remained ambiguous under the stated noisy-sample constraints.
+- Four independently sampled non-empty A,b controls: exact candidate-set agreement in 4/4; zero false candidates and zero missed feasible candidates.
+- Mean attempts to obtain a non-empty control: 1.25.
+- The emitted experiment label correctly identifies this as dimension 4, m=7.
+
+The CI run tested 531,441 coefficient combinations per scale (radius 1), with an exhaustive secret space of 14,641. The workflow output is reproducible for the recorded deterministic seeds and parameters.
+
+
 
 ## Limits
 
