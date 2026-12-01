@@ -6,8 +6,8 @@ const { webcrypto, createHash } = require('node:crypto');
 
 const source = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
 
-function fakeIndexedDB() {
-  const records = new Map();
+function fakeIndexedDB(initialRecords) {
+  const records = new Map(initialRecords || []);
   const names = new Set();
   const db = {
     objectStoreNames: { contains: (name) => names.has(name) },
