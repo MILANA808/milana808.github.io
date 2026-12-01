@@ -43,7 +43,10 @@
         return { available: false, reason: "Модуль безопасной рефлексии агента не загружен." };
       }
       const reflection = root.AKSIAgentReflection.create();
-      const agent = root.AKSIAgentOrchestrator.create({ kernel: kernel, maxSteps: 12, reflection: reflection });
+      const agent = root.AKSIAgentOrchestrator.create({
+        kernel: kernel, maxSteps: 12, reflection: reflection,
+        policyFirewall: root.AKSIPolicyFirewall, policyName: "sovereign"
+      });
       agent.registerAction("answer.respond", {
         run: async function (input) {
           return root.AKSIAnswerRouter.answer(String(input && input.prompt || ""), input && input.options || {});
@@ -77,6 +80,7 @@
         }
       });
       agent.registerAction("knowledge.write", {
+        capability: "memory",
         requiresApproval: true,
         run: async function (input) {
           if (!root.AKSIKnowledgeBase || typeof root.AKSIKnowledgeBase.answer !== "function") throw new Error("Локальная база знаний недоступна.");
@@ -88,6 +92,7 @@
         }
       });
       agent.registerAction("knowledge.read", {
+        capability: "memory",
         fallbackAction: "answer.respond",
         fallbackSafe: true,
         run: async function (input) {
