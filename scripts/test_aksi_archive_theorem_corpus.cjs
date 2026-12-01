@@ -14,7 +14,7 @@ assert.ok(d.entries.some(e=>e.id==="archive-2025-11-03-ed25519"&&e.caveat.includ
 assert.ok(d.entries.some(e=>e.id==="integrity-not-truth"));
 const corpus=d.entries.map(e=>e.text+" "+(e.caveat||"")).join("\n");
 const groups=Lab.groupIdsFromSources(d.entries);
-const split=Lab.splitLines(corpus,14021995,.8,groups);
+const split=Lab.splitLines(corpus,314159265,.8,groups);
 assert.equal(split.strategy,"source-group");
 assert.equal(split.train.length+split.test.length,d.entries.length);
 assert.equal(split.trainIndices.length,split.train.length);
