@@ -1,6 +1,7 @@
 name: Anthropic lattice upstream audit
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "research/upstream/anthropic-lattices/**"
