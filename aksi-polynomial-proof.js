@@ -136,7 +136,7 @@
   }
   function normalizeEquation(input){
     return String(input||"").trim()
-      .replace(/^(докажи(?:те)?\s*,?\s*(?:что\s*)?|проверь(?:те)?\s*(?:тождество\s*)?|проверьте\s*,?\s*что\s*)/i,"")
+      .replace(/^(?:докажи(?:те)?|проверь(?:те)?)(?:\s*,?\s*(?:что|тождество))?\s*/i,"")
       .replace(/\s+равно\s+/i,"=");
   }
   function prove(input){
@@ -151,10 +151,10 @@
     if(!c||c.protocol!=="AKSI-POLY-ID/0.1"||typeof c.input!=="string")return {ok:false,reason:"Некорректный сертификат."};
     try{
       var r=prove(c.input),x=r.certificate;
-      var ok=r.identity&&JSON.stringify(x.lhs)===JSON.stringify(c.lhs)&&JSON.stringify(x.rhs)===JSON.stringify(c.rhs)&&JSON.stringify(x.difference)===JSON.stringify(c.difference);
+      var ok=r.identity&&x.normalizedInput===c.normalizedInput&&JSON.stringify(x.lhs)===JSON.stringify(c.lhs)&&JSON.stringify(x.rhs)===JSON.stringify(c.rhs)&&JSON.stringify(x.difference)===JSON.stringify(c.difference);
       return {ok:ok,status:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     }catch(e){return {ok:false,reason:String(e.message||e)};}
   }
-  function isIdentityIntent(s){s=String(s||"");return (s.indexOf("=")>=0||/\\sравно\\s/i.test(s))&&/[A-Za-z0-9]/.test(s)&&/^(\\s*(докажи|докажите|проверь|проверьте))|[=]/i.test(s);}
+  function isIdentityIntent(s){s=String(s||"");return /[=]|\\sравно\\s/i.test(s)&&/[A-Za-z0-9]/.test(s)&&(/^[\\s]*(докажи(?:те)?|проверь(?:те)?)/i.test(s)||s.indexOf("=")>=0);}
   G.AKSI_POLYNOMIAL_PROOF={version:VERSION,prove:prove,verify:verify,isIdentityIntent:isIdentityIntent,limits:{input:MAX_INPUT,terms:MAX_TERMS,degree:MAX_DEGREE,power:MAX_POWER,coefficientBits:MAX_BITS}};
 })(typeof window!=="undefined"?window:globalThis);
