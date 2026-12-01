@@ -22,7 +22,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/lwe_small_secret.py: synthetic LWE generator with a deliberately small signed-secret distribution.
 - research/lattice-lab/module_lwe_lattice.py: expands negacyclic module multiplication to an integer matrix and constructs the q-ary module lattice and Kannan witness identity.
 - research/lattice-lab/tests/test_lattice_12.py: checks expanded-matrix equivalence, q-ary basis shape, exact lattice/Kannan witness identities, and invalid inputs.
-- research/lattice-lab/module_lwe_ring.py: exact integer arithmetic for the negacyclic module ring Z_q[X]/(X^n + 1), module matrix-vector products, and sample generation.
+- research/lattice-lab/module_lwe_experiment.py: runs classical LLL/Kannan candidate extraction against a full exhaustive oracle over a declared tiny signed-secret box; reports candidate-set agreement, planted-secret recovery, and search diagnostics.\n- research/lattice-lab/tests/test_lattice_13.py: tests public-data validation, exhaustive oracle coverage, and candidate soundness against the oracle.\n- research/lattice-lab/module_lwe_ring.py: exact integer arithmetic for the negacyclic module ring Z_q[X]/(X^n + 1), module matrix-vector products, and sample generation.
 - research/lattice-lab/tests/test_lattice_11.py: exhaustive tiny ring-law tests, module sample identity checks, and invalid-input tests.
 - research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, searches a bounded coefficient box in the reduced basis, then validates secret candidates using public samples.
 - research/lattice-lab/tests/test_lattice_08.py: algebraic invariant tests, non-integer input rejection, and a fixture where the embedded candidate is a combination of reduced basis rows rather than a single row.
@@ -52,7 +52,18 @@ python -m unittest discover -s research/lattice-lab/tests -v
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
 
-## What 0.9 audit adds
+
+## First Module-LWE recovery experiment
+
+- Uses tiny negacyclic ring instances over `Z_17[X]/(X^2+1)), with module secret rank 1 and sample rank 2.
+- The lattice path receives only public `A,b,q` and declared secret/error bounds. It constructs the q-ary module lattice, Kannan embedding, exact-rational LLL reduction, independently verifies the LLL receipt, then searches a finite coefficient box in the reduced basis.
+- An exhaustive oracle independently enumerates every secret coefficient tuple in the declared signed box and checks the public residual error coefficientwise.
+- Both candidate sets are compared. The experiment reports soundness relative to the declared oracle domain, exact set agreement, and planted-secret recovery separately.
+- The lattice coefficient box and secret search box are different finite domains; the secret-bound filter is applied explicitly before candidate-set comparison.
+- CI runs eight deterministic instances starting at seed 700.
+
+This is a first tiny classical experiment, not an implementation of Anthropic's quantum algorithm, not a proof of their asymptotic theorem, and not a production Module-LWE attack. A failure to recover the planted secret is an experimental negative result, not evidence that Module-LWE is insecure or secure.
+\n## What 0.9 audit adds
 
 - Requires LLL's Lovasz parameter and the independent verifier's parameter to be an exact `Fraction`; floating-point delta values are rejected.
 - Makes the public Gram-Schmidt entry point reject non-integer basis entries instead of silently constructing rational approximations from floats.
