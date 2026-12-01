@@ -48,6 +48,8 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_06.py' -v
       - name: Run end-to-end toy LWE Kannan recovery demo
         run: python research/lattice-lab/lwe_kannan_demo.py --seed 20261202
+      - name: Run mathematical invariant and extraction audit tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_08.py' -v
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
       - name: Run toy LWE secret-bound sweep

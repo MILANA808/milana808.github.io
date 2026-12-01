@@ -10,8 +10,39 @@ from itertools import product
 from fractions import Fraction
 
 
+def _integer_rows(rows):
+    result = []
+    for row in rows:
+        converted = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError("basis entries must be integers")
+            converted.append(value)
+        result.append(tuple(converted))
+    return tuple(result)
+
+
+def _integer_vector(values, label):
+    result = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{label} entries must be integers")
+        result.append(value)
+    return tuple(result)
+
+
+def _positive_int(value, label, allow_zero=False):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{label} must be an integer")
+    minimum = 0 if allow_zero else 1
+    if value < minimum:
+        qualifier = "non-negative" if allow_zero else "positive"
+        raise ValueError(f"{label} must be a {qualifier} integer")
+    return value
+
+
 def _validate_basis(basis):
-    rows = tuple(tuple(map(int, row)) for row in basis)
+    rows = _integer_rows(basis)
     if not rows or not rows[0]:
         raise ValueError("basis must be non-empty")
     width = len(rows[0])
@@ -50,11 +81,13 @@ def _vector(coefficients, basis):
 def bounded_cvp(basis, target, coefficient_bound=4, max_candidates=1_000_000):
     """Return the closest lattice vector found in [-bound,bound]^rank."""
     rows = _validate_basis(basis)
-    target = tuple(map(int, target))
+    target = _integer_vector(target, "target")
     if len(target) != len(rows[0]):
         raise ValueError("target dimension mismatch")
-    if not isinstance(coefficient_bound, int) or coefficient_bound < 0:
-        raise ValueError("coefficient_bound must be a non-negative integer")
+    coefficient_bound = _positive_int(
+        coefficient_bound, "coefficient_bound", allow_zero=True
+    )
+    max_candidates = _positive_int(max_candidates, "max_candidates")
     count = (2 * coefficient_bound + 1) ** len(rows)
     if count > max_candidates:
         raise ValueError("candidate budget exceeded")
@@ -83,8 +116,8 @@ def bounded_cvp(basis, target, coefficient_bound=4, max_candidates=1_000_000):
 def bounded_svp(basis, coefficient_bound=3, max_candidates=1_000_000):
     """Return shortest nonzero vector found in a bounded coefficient box."""
     rows = _validate_basis(basis)
-    if not isinstance(coefficient_bound, int) or coefficient_bound < 1:
-        raise ValueError("coefficient_bound must be a positive integer")
+    coefficient_bound = _positive_int(coefficient_bound, "coefficient_bound")
+    max_candidates = _positive_int(max_candidates, "max_candidates")
     count = (2 * coefficient_bound + 1) ** len(rows) - 1
     if count > max_candidates:
         raise ValueError("candidate budget exceeded")

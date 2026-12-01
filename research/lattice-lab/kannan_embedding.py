@@ -11,17 +11,25 @@ are needed by the constructor.
 from __future__ import annotations
 
 
+def _integer_vector(values, label):
+    result = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{label} entries must be integers")
+        result.append(value)
+    return tuple(result)
+
+
 def build_kannan_embedding(basis, target, scale: int = 1):
-    if not isinstance(scale, int) or scale <= 0:
+    if isinstance(scale, bool) or not isinstance(scale, int) or scale <= 0:
         raise ValueError("embedding scale must be a positive integer")
-    rows = tuple(tuple(map(int, row)) for row in basis)
-    target = tuple(map(int, target))
+    rows = tuple(_integer_vector(row, "basis") for row in basis)
+    target = _integer_vector(target, "target")
     n = len(rows)
     if n == 0 or len(target) != n:
         raise ValueError("basis must be non-empty and target dimension must match")
     if any(len(row) != n for row in rows):
         raise ValueError("Kannan embedding currently requires a square basis")
-    # Reject singular bases by exact rational elimination.
     from fractions import Fraction
     a = [[Fraction(x) for x in row] for row in rows]
     for col in range(n):
@@ -39,4 +47,5 @@ def build_kannan_embedding(basis, target, scale: int = 1):
 
 
 def squared_norm(vector) -> int:
-    return sum(int(x) * int(x) for x in vector)
+    values = _integer_vector(vector, "vector")
+    return sum(x * x for x in values)

@@ -14,6 +14,18 @@ Vector = tuple[int, ...]
 Matrix = tuple[tuple[int, ...], ...]
 
 
+def _integer_rows(rows: Sequence[Sequence[int]]) -> list[list[int]]:
+    result = []
+    for row in rows:
+        converted = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError("basis entries must be integers")
+            converted.append(value)
+        result.append(converted)
+    return result
+
+
 def nearest_integer(value: Fraction) -> int:
     """Nearest integer; exact half ties are rounded toward zero."""
     sign = -1 if value < 0 else 1
@@ -50,7 +62,7 @@ def gram_schmidt(
 
 def determinant(matrix: Sequence[Sequence[int]]) -> int:
     """Exact determinant using fraction-free Bareiss elimination."""
-    a = [list(map(int, row)) for row in matrix]
+    a = _integer_rows(matrix)
     n = len(a)
     if n == 0 or any(len(row) != n for row in a):
         raise ValueError("determinant requires a non-empty square matrix")
@@ -85,17 +97,17 @@ def lll_reduce(
     The basis is represented by independent integer row vectors. The
     transform satisfies reduced[i] = sum(transform[i][j] * rows[j]).
     """
-    if not rows or not rows[0]:
+    basis = _integer_rows(rows)
+    if not basis or not basis[0]:
         raise ValueError("basis must be non-empty")
-    width = len(rows[0])
-    if any(len(row) != width for row in rows):
+    width = len(basis[0])
+    if any(len(row) != width for row in basis):
         raise ValueError("basis rows must have equal dimensions")
     if not Fraction(1, 4) < delta < 1:
         raise ValueError("delta must satisfy 1/4 < delta < 1")
-    if max_iterations < 1:
-        raise ValueError("max_iterations must be positive")
+    if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
+        raise ValueError("max_iterations must be a positive integer")
 
-    basis = [list(map(int, row)) for row in rows]
     count = len(basis)
     transform = [[int(i == j) for j in range(count)] for i in range(count)]
     mu, norms = gram_schmidt(basis)

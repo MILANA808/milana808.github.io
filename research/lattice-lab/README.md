@@ -20,7 +20,10 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/kannan_parameter_sweep.py: deterministic 2D/3D scale sweep comparing whether LLL basis rows contain the CVP-derived embedded candidate, with bounded CVP/SVP reference checks.
 - research/lattice-lab/RUN_LOG_2026-12-02.md: recorded 16-case CI experiment, per-scale outcomes, workflow links, and limitations.
 - research/lattice-lab/lwe_small_secret.py: synthetic LWE generator with a deliberately small signed-secret distribution.
-- research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, then validates extracted secret candidates using public samples.
+- research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, searches a bounded coefficient box in the reduced basis, then validates secret candidates using public samples.
+- research/lattice-lab/tests/test_lattice_08.py: algebraic invariant tests, non-integer input rejection, and a fixture where the embedded candidate is a combination of reduced basis rows rather than a single row.
+- research/lattice-lab/LWE_LATTICE_AUDIT_0_8.md: derivation, identified extraction limitation, regression fixture, and explicit search-cost limits.
+- research/lattice-lab/RUN_LOG_2026-12-02_AUDIT_0_8.md: 40-test CI result and corrected 0.8 sensitivity-sweep outcomes.
 - research/lattice-lab/lwe_kannan_demo.py: end-to-end toy recovery compared with exhaustive enumeration.
 - research/lattice-lab/lwe_secret_bound_sweep.py: measures how toy recovery changes as the signed-secret range grows, including the full residue range for q=17.
 
@@ -40,6 +43,18 @@ python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.8 audit adds
+
+- Fixes a methodological limitation: candidate extraction no longer assumes the useful embedded vector must appear as an individual LLL basis row. It searches an explicit coefficient box of combinations of reduced basis rows.
+- The default coefficient radius is 1, so each coefficient is in {-1,0,1}; the total search size is reported and capped by a configurable budget.
+- Adds a regression fixture where no individual basis row has embedding coordinate ±M, but a short combination does.
+- Rejects non-integer values instead of silently truncating them in the LLL reducer, independent verifier, Kannan embedding, known-secret LWE witness, bounded CVP/SVP oracles, and LWE recovery input path.
+- Adds tests for the q-ary basis block structure, Kannan identity, unimodular transforms, candidate-search budget, and input validation.
+
+The bounded combination search is a heuristic with an explicit finite radius. It does not guarantee discovery of every short vector; increasing the radius increases cost exponentially with the embedded dimension.
+
+The 0.7 CI sweep predates this extraction correction. Its numerical rates are historical row-only results and must not be compared directly with 0.8. The 0.8 CI run re-executes the sweep using the corrected extraction method.
 
 ## What 0.7 adds
 

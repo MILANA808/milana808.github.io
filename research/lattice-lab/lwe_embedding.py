@@ -10,7 +10,20 @@ and checks the mathematical relation; it does not solve for an unknown s.
 from __future__ import annotations
 
 
+def _integer_vector(values, label):
+    result = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{label} entries must be integers")
+        result.append(value)
+    return tuple(result)
+
+
 def centered(value: int, modulus: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("value must be an integer")
+    if isinstance(modulus, bool) or not isinstance(modulus, int) or modulus < 2:
+        raise ValueError("modulus must be an integer at least 2")
     residue = value % modulus
     return residue if residue <= modulus // 2 else residue - modulus
 
@@ -21,11 +34,11 @@ def build_lwe_embedding(matrix, samples, modulus: int, secret):
     Result fields are immutable tuples: basis, coefficients, lattice_vector,
     error_vector. Coefficients are in the returned row-basis convention.
     """
-    if modulus < 2:
-        raise ValueError("modulus must be at least 2")
-    matrix = tuple(tuple(map(int, row)) for row in matrix)
-    samples = tuple(map(int, samples))
-    secret = tuple(map(int, secret))
+    if isinstance(modulus, bool) or not isinstance(modulus, int) or modulus < 2:
+        raise ValueError("modulus must be an integer at least 2")
+    matrix = tuple(_integer_vector(row, "matrix") for row in matrix)
+    samples = _integer_vector(samples, "samples")
+    secret = _integer_vector(secret, "secret")
     if not matrix or not matrix[0]:
         raise ValueError("matrix must be non-empty")
     m, n = len(matrix), len(matrix[0])
