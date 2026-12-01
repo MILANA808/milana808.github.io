@@ -65,3 +65,15 @@ The browser module now pins Noble Post-Quantum **0.7.1** and loads the named `ml
 This is a real library/API integration checkpoint, not a production messaging feature. It does not yet solve identity authentication, protected persistence/recovery, envelope transcript binding, replay policy, or browser-to-browser interoperability. PQ messaging remains disabled.
 
 A source-contract regression test was added and included in the repository test command. It verifies pinned version/API names and the session-only non-persistence boundary; it is not a cryptographic known-answer test and does not replace execution tests against the actual library.
+
+
+## Runtime primitive self-test added
+
+Added `AKSI_PQ.selfTestPrimitives()`. When run in a browser with the pinned modules reachable, it performs:
+1. ML-KEM-768 + P-256 hybrid KEM key generation.
+2. Sender encapsulation and recipient decapsulation.
+3. Exact equality check of both derived shared secrets.
+4. ML-DSA-65 key generation and valid-message signature verification.
+5. Tampered-message rejection.
+
+This is a runtime self-test callable by a browser harness; the repository CI currently validates its source contract, not execution of the external CDN modules. Until a real browser run records a successful result, the runtime cryptographic behavior remains **unverified**. The self-test does not enable PQ envelope messaging or persistent keys.
