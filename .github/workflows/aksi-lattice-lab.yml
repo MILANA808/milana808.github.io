@@ -53,9 +53,16 @@ jobs:
       - name: Run dimension-3 dual-oracle and null-control audit tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_09.py' -v
       - name: Run dimension-3 m=6 baseline sweep
-        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2 --max-combinations 250000
+        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m6.json
       - name: Run dimension-3 m=7 dual-oracle stress sweep
-        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000
+        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m7.json
+      - name: Upload reproducible experiment results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aksi-lattice-lab-1.0-results
+          path: /tmp/aksi-lattice-m*.json
+          if-no-files-found: warn
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
       - name: Run toy LWE secret-bound sweep
