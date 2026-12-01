@@ -62,7 +62,7 @@ The determinant test independently evaluates the constructed integer matrices wi
 - An exhaustive oracle independently enumerates every secret coefficient tuple in the declared signed box and checks the public residual error coefficientwise.
 - Both candidate sets are compared. The experiment reports soundness relative to the declared oracle domain, exact set agreement, and planted-secret recovery separately.
 - The lattice coefficient box and secret search box are different finite domains; the secret-bound filter is applied explicitly before candidate-set comparison.
-- CI runs eight initial deterministic instances starting at seed 700 and a 100-instance sensitivity sweep starting at seed 800.
+- CI runs eight initial deterministic instances starting at seed 700, a 100-instance sensitivity sweep starting at seed 800, and three 20-instance parameter batches at q=11,17,31 with secret coefficient bound 2 and error coefficient bound 1.
 
 This is a first tiny classical experiment, not an implementation of Anthropic's quantum algorithm, not a proof of their asymptotic theorem, and not a production Module-LWE attack. A failure to recover the planted secret is an experimental negative result, not evidence that Module-LWE is insecure or secure.
 \n## What 0.9 audit adds
