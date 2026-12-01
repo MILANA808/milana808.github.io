@@ -155,6 +155,6 @@
       return {ok:ok,status:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     }catch(e){return {ok:false,reason:String(e.message||e)};}
   }
-  function isIdentityIntent(s){s=String(s||"");return /[=]|\\sравно\\s/i.test(s)&&/[A-Za-z0-9]/.test(s)&&(/^[\\s]*(докажи(?:те)?|проверь(?:те)?)/i.test(s)||s.indexOf("=")>=0);}
+  function isIdentityIntent(s){s=String(s||"");return (/[=]/.test(s)||/\sравно\s/i.test(s))&&/[A-Za-z0-9]/.test(s)&&(/^\s*(докажи(?:те)?|проверь(?:те)?)/i.test(s)||s.indexOf("=")>=0);}
   G.AKSI_POLYNOMIAL_PROOF={version:VERSION,prove:prove,verify:verify,isIdentityIntent:isIdentityIntent,limits:{input:MAX_INPUT,terms:MAX_TERMS,degree:MAX_DEGREE,power:MAX_POWER,coefficientBits:MAX_BITS}};
 })(typeof window!=="undefined"?window:globalThis);
