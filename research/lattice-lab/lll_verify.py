@@ -10,6 +10,18 @@ from fractions import Fraction
 from typing import Sequence
 
 
+def _integer_rows(rows):
+    result = []
+    for row in rows:
+        converted = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError("basis and transform entries must be integers")
+            converted.append(value)
+        result.append(tuple(converted))
+    return tuple(result)
+
+
 def _determinant(matrix: Sequence[Sequence[int]]) -> Fraction:
     a = [[Fraction(x) for x in row] for row in matrix]
     n = len(a)
@@ -61,9 +73,9 @@ def _independent_gram_schmidt(rows):
 def verify_lll_basis(original, reduced, transform,
                      delta: Fraction = Fraction(3, 4)) -> dict[str, object]:
     """Return a machine-readable verification receipt; never repairs input."""
-    original = tuple(tuple(map(int, row)) for row in original)
-    reduced = tuple(tuple(map(int, row)) for row in reduced)
-    transform = tuple(tuple(map(int, row)) for row in transform)
+    original = _integer_rows(original)
+    reduced = _integer_rows(reduced)
+    transform = _integer_rows(transform)
     failures = []
     count = len(original)
     if not count or len(reduced) != count or len(transform) != count:
