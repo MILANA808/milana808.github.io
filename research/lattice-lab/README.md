@@ -1,4 +1,4 @@
-# AKSI Lattice Lab 0.2
+# AKSI Lattice Lab 0.3
 
 **Status:** educational research prototype; classical CPU; synthetic toy parameters only.
 
@@ -12,6 +12,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/gauss_reduce_2d.py: exact 2D Gauss basis reduction with an integer unimodular transform; includes bounded brute-force comparison for synthetic bases.
 - research/lattice-lab/lll_exact.py: exact-rational LLL reduction for small full-row-rank integer bases, with a unimodular transformation receipt.
 - research/lattice-lab/lwe_embedding.py: exact q-ary lattice embedding for a known toy LWE witness; constructs the lattice relation and exposes the centered error vector.
+- research/lattice-lab/lwe_embedding_demo.py: reproducible JSON report combining a toy LWE embedding with exact LLL basis reduction.
 
 ## Run
 
@@ -20,6 +21,7 @@ Requires Python 3.10+ and the standard library only.
 ```bash
 python research/lattice-lab/lwe_toy.py --seed 20261201
 python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv sweep.csv
+python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
