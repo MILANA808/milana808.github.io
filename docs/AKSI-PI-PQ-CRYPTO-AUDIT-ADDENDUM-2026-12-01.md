@@ -131,3 +131,54 @@ Observed:
 Change:
 - The UI now labels the value `claimedFrom` and exposes `signatureValid`, `senderAuthenticated`, and `verified` separately.
 - Added regression assertions to `tests/aksi-pq-sender-auth-status.test.cjs`.
+
+
+### A-20 — Key lifecycle controls are incomplete (BLOCKER)
+
+Observed in `aksi-crypto-provider.js`:
+- The provider can create, import, retrieve, sign with, and verify using classical ECDSA key pairs.
+- Private CryptoKeys are re-imported as non-extractable and persisted in IndexedDB. This is a useful restriction, but it is not a user-controlled encrypted backup or recovery mechanism; same-origin script execution can still invoke signing.
+- The public API has no explicit key deletion, rotation, revocation, backup, restore, or recovery operation. There is also no key-version history or signed revocation record.
+
+Observed in `aksi-pq.js`:
+- ML-KEM / ML-DSA secret keys are held only in the in-memory session identity created by `createPqSessionIdentity()`.
+- A page reload loses that PQ session identity. It is intentionally not persisted, and the public pack clears/omits PQ public-key advertisement.
+
+Impact:
+- AKSI currently has no complete user-operable key lifecycle. A non-extractable key can become unavailable if browser storage is cleared or the device/profile is lost; there is no supported recovery path.
+- Rotation and revocation cannot be represented or enforced consistently across peers.
+- Do not claim recoverable identity, managed key rotation, revocation, or persistent PQ identity.
+
+Required before enabling persistent identities:
+- Define a threat model and explicit recovery policy (including what happens when the password/device is lost).
+- Add atomic, concurrency-safe key creation/import and key-version metadata.
+- Add authenticated rotation and revocation semantics, including peer notification and rejection of revoked key versions.
+- Design encrypted export/backup and restore with authenticated integrity, anti-rollback considerations, and recovery tests. Never silently fall back to plaintext key export/storage.
+- Test across separate browser profiles, reloads, storage deletion, interrupted writes, and concurrent tabs.
+
+### A-21 — Vault statistics now scan the complete object store (FIXED IN AUDIT BRANCH)
+
+Observed:
+- The prior status implementation called `list(500)`, so its counts described only the newest 500 entries while the status presentation could be interpreted as totals.
+
+Change:
+- `entryStats()` now walks the complete IndexedDB object store with a cursor and separately counts total, encrypted, and plaintext records.
+- If the cursor/transaction fails, status returns null counts and a `statsError` rather than reporting false zeroes.
+- The status note explicitly says that counts scan all stored entries and that records remain plaintext unless a non-empty password is supplied to `put()` / `learn()`.
+
+Boundary:
+- The current regression test checks source-level invariants; it is not a behavior-level IndexedDB integration test with more than 500 records. Add that runtime test before treating the count behavior as fully validated.
+
+### A-22 — Crypto provider has a concurrent import/create race (OPEN; NEEDS FIX)
+
+Observed:
+- `getKeyPair()` serializes concurrent retrieval/creation per key id through its `pending` map.
+- `importKeyPair()` does not use the same per-id lock. It checks for an existing record and then writes; a concurrent `getKeyPair()` can observe no record and generate/store a different key pair for the same id.
+
+Impact:
+- Concurrent import and creation can overwrite one another and return different key material to callers that believe they are using the same stable key id.
+- This is a key-consistency and reliability defect; it can also invalidate signatures or identity continuity. It is not evidence of private-key disclosure.
+
+Required:
+- Serialize import/create/read-modify-write by key id with one shared lock, or use an IndexedDB transaction/uniqueness strategy that makes the operation atomic.
+- Add a deterministic concurrency regression test that races import against first-time creation and asserts one stable key pair remains.
