@@ -75,3 +75,10 @@ Its lattice contains (b-e,s) for a suitable integer quotient vector. With target
 The recovery function receives only A, b, q, the declared error bound, and the embedding scale. It extracts candidates from reduced basis rows and checks them against all public samples. The planted secret is retained by the test harness only for comparison with exhaustive enumeration.
 
 The experiment uses a signed secret in a tiny interval such as {-1,0,1}. This is a deliberately weak distribution. Success on these small instances is not evidence that LLL solves standard LWE, does not imply any ML-KEM/Kyber break, and says nothing about production parameter sets. Exhaustive agreement is feasible only because q^n is tiny.
+
+
+## Secret-magnitude sensitivity (0.7)
+
+The 0.7 experiment holds q=17, n=2, m=4 and error bound 1 fixed, then varies the signed secret interval [-B,B] for B in {1,2,4,8}. With B=8, the interval contains 17 integers and maps bijectively to all residues modulo 17, so this is a toy uniform-secret case. For each of 20 deterministic seeds and each Kannan scale, the program compares LLL-extracted candidates with exhaustive enumeration and reports three separate outcomes: whether the planted secret appears, whether LLL returns exactly one correct candidate, and whether the entire candidate set equals the exhaustive reference set.
+
+This study is specifically intended to reveal the limits of the successful small-secret demo. It remains a tiny 2-dimensional secret space with 289 exhaustive candidates and must not be interpreted as a post-quantum security estimate.
