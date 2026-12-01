@@ -121,3 +121,15 @@ The determinant follows from block triangularity:
 **Status:** these are exact algebraic identities for the stated row/column convention. The Python implementation checks the identities with integer arithmetic on fixtures and tests the negacyclic expansion against direct ring multiplication. The determinant formula follows mathematically from the block-triangular basis; the current tests check the constructed block shape and the reported determinant value, but do not yet include a separate generic determinant verifier.
 
 **What this does not prove:** that the embedded vector is shortest, unique, inside a chosen coefficient box, found by LLL, or useful against a cryptographic parameter set. No recovery algorithm for Module-LWE has been added.
+
+## Exact scope of the upstream key predicate
+
+The upstream key is not defined by an arbitrary named probability distribution. In `proof/QLStatement/P01/Keys/ModuleLWE.lean`, `IsKey` means both:
+1. the ring equation (b\equiv As+e\pmod q) in (R=\mathbb Z[X]/(X^n+1)); and
+2. the explicit norm inequality
+\[
+C^2\,\operatorname{keyNormSq}(s,e)^{D+m}<q^{2m},
+\]
+where `keyNormSq` is the sum of squares of all integer coefficients of the (D) secret polynomials and (m) error polynomials.
+
+Thus the guarantee is for all keys satisfying this deterministic norm predicate, not for arbitrary unbounded secrets/errors. The simplified square-rank theorem in `Cases.lean` further chooses (C=5^D), requires sufficiently large powers-of-two degree, and states its own modulus range and exceptional-matrix fraction. This distinction must be preserved in every comparison with AKSI's small-secret toy distribution.
