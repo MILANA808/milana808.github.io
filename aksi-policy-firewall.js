@@ -1,12 +1,16 @@
 (function(){
   'use strict';
-  const VERSION='1.0';
+  const VERSION='1.1';
   const defaults={network:false,filesystem:false,tools:false,memory:true,remoteInference:false,quantum:true};
   const policies=new Map();
   const audit=[];
   let activePolicy='sovereign';
   const nativeFetch=typeof window.fetch==='function'?window.fetch.bind(window):null;
   const NativeWebSocket=window.WebSocket;
+  const NativeXHR=window.XMLHttpRequest;
+  const NativeEventSource=window.EventSource;
+  const nativeSendBeacon=window.navigator&&typeof window.navigator.sendBeacon==='function'?window.navigator.sendBeacon.bind(window.navigator):null;
+  const NativeRTCPeerConnection=window.RTCPeerConnection;
   const clone=o=>JSON.parse(JSON.stringify(o));
   function setActivePolicy(name){
     if(!policies.has(name)) throw new Error('unknown_policy');
@@ -41,6 +45,39 @@
       construct(target,args){
         const url=args[0];
         if(!networkAllowed(url,'network')) throw blockedError('network',url);
+        return Reflect.construct(target,args,target);
+      }
+    });
+  }
+  if(typeof NativeXHR==='function'&&NativeXHR.prototype){
+    const nativeOpen=NativeXHR.prototype.open;
+    NativeXHR.prototype.open=function(method,url){
+      if(!networkAllowed(url,'network')) throw blockedError('network',url);
+      return nativeOpen.apply(this,arguments);
+    };
+  }
+  if(typeof NativeEventSource==='function'){
+    window.EventSource=new Proxy(NativeEventSource,{
+      construct(target,args){
+        if(!networkAllowed(args[0],'network')) throw blockedError('network',args[0]);
+        return Reflect.construct(target,args,target);
+      }
+    });
+  }
+  if(nativeSendBeacon){
+    window.navigator.sendBeacon=function(url,data){
+      if(!networkAllowed(url,'network')) throw blockedError('network',url);
+      return nativeSendBeacon(url,data);
+    };
+  }
+  if(typeof NativeRTCPeerConnection==='function'){
+    window.RTCPeerConnection=new Proxy(NativeRTCPeerConnection,{
+      construct(target,args){
+        const config=args[0]||{};
+        const urls=[];
+        (config.iceServers||[]).forEach(server=>(Array.isArray(server.urls)?server.urls:[server.urls]).forEach(url=>{if(url)urls.push(url)}));
+        const denied=urls.find(url=>!networkAllowed(url,'network'));
+        if(denied) throw blockedError('network',denied);
         return Reflect.construct(target,args,target);
       }
     });
