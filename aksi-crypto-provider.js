@@ -36,12 +36,23 @@
       req.onerror = function () { reject(req.error || new Error('Cannot read AKSI key')); };
     });
   }
-  async function putEntry(entry) {
+  async function putEntryIfAbsent(entry) {
     var db = await openDb();
     return new Promise(function (resolve, reject) {
       var tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(entry);
-      tx.oncomplete = function () { resolve(entry); };
+      var store = tx.objectStore(STORE);
+      var selected = null;
+      var req = store.get(entry.id);
+      req.onsuccess = function () {
+        if (req.result) {
+          selected = req.result;
+          return;
+        }
+        selected = entry;
+        store.add(entry);
+      };
+      req.onerror = function () { try { tx.abort(); } catch (_) {} };
+      tx.oncomplete = function () { resolve(selected); };
       tx.onerror = function () { reject(tx.error || new Error('Cannot store AKSI key')); };
       tx.onabort = function () { reject(tx.error || new Error('AKSI key storage aborted')); };
     });
@@ -98,7 +109,13 @@
       publicJwk: publicJwk, createdAt: new Date().toISOString(),
       storage: 'indexeddb-nonextractable-v1'
     };
-    await putEntry(entry);
+    var stored = await putEntryIfAbsent(entry);
+    if (stored !== entry) {
+      // Another tab may have committed the same id first. Never overwrite its key.
+      var winner = await readStoredPair(id, opts);
+      if (!winner) throw new Error('AKSI key creation race: winning key could not be read');
+      return winner;
+    }
     cleanupLegacy(opts.legacy, publicJwk);
     return { privateKey: privateKey, publicKey: generated.publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: privateKey.extractable };
   }
@@ -152,7 +169,13 @@
         publicJwk: publicJwk, createdAt: new Date().toISOString(),
         storage: 'indexeddb-nonextractable-v1'
       };
-      await putEntry(entry);
+      var stored = await putEntryIfAbsent(entry);
+      if (stored !== entry) {
+        // A different tab may have imported/created this id first. Return its key.
+        var winner = await readStoredPair(id, opts);
+        if (!winner) throw new Error('AKSI key import race: winning key could not be read');
+        return winner;
+      }
       cleanupLegacy(opts.legacy, publicJwk);
       var pair = { privateKey: privateKey, publicKey: publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
       cache[id] = pair;
