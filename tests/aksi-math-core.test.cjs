@@ -23,6 +23,7 @@ assert.equal(math.evaluate("1 +").ok, false);
 assert.equal(math.evaluate("1) + 2").ok, false);
 assert.equal(math.evaluate("1e3").ok, false);
 assert.equal(math.evaluate("9^10000").ok, false);
+assert.equal(math.evaluate("3^8192").ok, false);
 assert.equal(math.evaluate("2^10000").ok, true);
 assert.equal(math.evaluate("2^8192").ok, true);
 assert.equal(math.evaluate("2^10000").exact.length, 3011);
