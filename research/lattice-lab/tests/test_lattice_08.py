@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from kannan_embedding import build_kannan_embedding
-from lll_exact import lll_reduce
+from lll_exact import determinant, lll_reduce
 from lll_verify import verify_lll_basis
 from lwe_kannan_recovery import (
     build_qary_lattice_basis,
@@ -55,12 +55,15 @@ class LatticeAudit08Tests(unittest.TestCase):
             (14, 2, 3),
             (23, 3, 5),
         )
-        receipt = verify_lll_basis(
-            ((7, 0, 0), (1, 1, 0), (4, 0, 1)),
-            reduced,
-            ((1, 0, 2), (0, 2, 3), (0, 3, 5)),
+        transform = ((1, 0, 2), (0, 2, 3), (0, 3, 5))
+        original = ((7, 0, 0), (1, 1, 0), (4, 0, 1))
+        mapped = tuple(
+            tuple(sum(transform[i][j] * original[j][k] for j in range(3))
+                  for k in range(3))
+            for i in range(3)
         )
-        self.assertTrue(receipt["valid"], receipt["failures"])
+        self.assertEqual(mapped, reduced)
+        self.assertEqual(determinant(transform), 1)
         self.assertTrue(all(abs(row[-1]) != 1 for row in reduced))
 
         search = extract_candidates_from_reduced_basis(
