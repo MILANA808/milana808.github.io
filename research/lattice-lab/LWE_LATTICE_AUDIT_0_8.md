@@ -9,7 +9,7 @@
 3. Kannan's extension adds (t,M), so the embedded lattice contains a vector with coordinates (e,-s,M), up to overall sign.
 4. The earlier recovery code only inspected individual rows of the LLL-reduced basis. LLL preserves the lattice but does not guarantee that every useful lattice vector is itself a basis row. This was an extraction limitation, not an error in the Kannan construction.
 5. The 0.8 recovery path searches combinations of reduced basis rows with coefficients in [-R,R], default R=1. It filters on final coordinate ±M, extracts a candidate, and validates against all public samples.
-6. Exact integer inputs are now enforced in the LLL reducer, independent verifier, Kannan constructor, and LWE recovery path. Previously, several functions used int(...) coercion, which could silently truncate non-integral inputs.
+6. Exact integer inputs are now enforced in the LLL reducer, independent verifier, Kannan constructor and squared-norm helper, known-secret LWE witness constructor, bounded CVP/SVP oracles, and LWE recovery path. Previously, several functions used int(...) coercion, which could silently truncate non-integral inputs.
 
 ## Regression fixture
 
