@@ -1,0 +1,31 @@
+name: AKSI PQ browser runtime
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aksi-pq-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium-pq-primitives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser PQ primitive self-test
+        run: node tests/browser/aksi-pq-playwright.test.cjs
