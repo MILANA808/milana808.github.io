@@ -78,7 +78,7 @@ vm.runInNewContext(code,context,{filename:"aksi-policy-firewall.js"});
   parent.appendChild(localScript);
   assert.equal(parent.lastChild,localScript,"same-origin dynamic scripts remain available");
   const form=new FakeForm();
-  form.setAttribute("action","https://forms.example.test/submit");
+  form.attributes.action="https://forms.example.test/submit";
   assert.throws(()=>form.submit(),e=>e.name==="NotAllowedError");
   assert.equal(formCalls,0,"external form submissions are denied");
   await assert.rejects(()=>window.navigator.serviceWorker.register("https://cdn.example.test/sw.js"),e=>e.name==="NotAllowedError");
