@@ -66,6 +66,12 @@ jobs:
         run: python research/lattice-lab/module_lwe_experiment.py --seed-start 700 --instances 8 | tee /tmp/aksi-module-lwe-sweep.json
       - name: Run 100-instance Module-LWE recovery sensitivity sweep
         run: python research/lattice-lab/module_lwe_experiment.py --seed-start 800 --instances 100 | tee /tmp/aksi-module-lwe-sweep-100.json
+      - name: Module-LWE sweep q=11 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 900 --instances 20 --q 11 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q11.json
+      - name: Module-LWE sweep q=17 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 920 --instances 20 --q 17 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q17.json
+      - name: Module-LWE sweep q=31 secret-bound=2
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 940 --instances 20 --q 31 --secret-bound 2 --error-bound 1 | tee /tmp/aksi-module-lwe-q31.json
       - name: Run dimension-4 m=7 multi-scale stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 8 --q 11 --n 4 --m 7 --scales 1 2 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
       - name: Run secret-magnitude sensitivity tests
