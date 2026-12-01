@@ -104,3 +104,15 @@ For each planted instance, the bounded LLL extractor is compared with a separate
 The exact-rational LLL path now rejects float-valued Lovasz parameters. Its independent verifier applies the same exact Fraction requirement. The public Gram-Schmidt entry point rejects non-integer basis entries. These checks prevent accidental transitions away from the stated exact-arithmetic model.
 
 This experiment tests only q=11,n=3,m=6. It is not a scaling result for practical cryptographic dimensions. The coefficient search remains incomplete and its combinatorial cost grows exponentially with embedded dimension.
+
+
+
+## Dual-oracle and m=7 audit (1.0)
+
+The independent reference enumerator now rejects booleans and non-integer values rather than coercing them through int(). This closes an input-validation weakness: a purported exact reference must not silently truncate fractional values. Its centered-residue convention is documented consistently with the baseline implementation.
+
+The dimension sweep now compares two separately implemented exhaustive candidate-set enumerators for every planted instance and every random control. A disagreement is a hard failure. The m=7 stress case uses q=11, n=3, seven samples, error bound 1, embedded dimension 11, and coefficient radius 1; the bounded reduced-basis search therefore checks 3^11=177,147 coefficient tuples including zero. The explicit budget is 250,000.
+
+Random A,b controls are sampled independently and retained only when the exhaustive feasible-secret set is non-empty. This avoids reporting agreement on empty-versus-empty sets as meaningful positive evidence. Because of this conditioning, these controls are not an unconditional false-positive-rate estimate. False candidates remain a hard failure; missed feasible candidates are reported as extraction incompleteness.
+
+Even a complete match on these finite instances proves only agreement with exhaustive enumeration for those exact inputs. It does not prove that the bounded coefficient search is complete in general, that LLL solves LWE generally, or that any cryptographic parameter set is vulnerable.

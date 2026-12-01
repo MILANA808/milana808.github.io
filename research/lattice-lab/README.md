@@ -141,3 +141,15 @@ No network access, production targets, real secrets, or deployed cryptosystems a
 ## Keywords
 
 AKSI, AKSI-Lattice-Lab, LWE, Learning-With-Errors, lattice-geometry, Gauss-reduction, exact-arithmetic, post-quantum-cryptography, reproducible-research, educational-cryptanalysis, ML-KEM, Kyber, Q#, quantum-computing
+
+
+
+## What 1.0 adds
+
+- Hardens the independent exhaustive reference: rejects booleans and fractional values instead of silently coercing them with int().
+- Compares the baseline exhaustive enumerator and a separately implemented exact reference on every planted and random-control instance; disagreement fails CI.
+- Adds an m=7, n=3, q=11 stress case: embedded dimension 11 and 177,147 bounded coefficient combinations at radius 1.
+- Raises the explicit coefficient-search budget to 250,000 and keeps the budget check before enumeration.
+- Uses independently sampled A,b controls with non-empty exhaustive feasible sets; reports false candidates and missed feasible candidates separately.
+
+The non-empty controls are conditioned random samples, not an unconditional false-positive-rate estimate. All experiments remain tiny educational instances; agreement with exhaustive enumeration on finite cases is not a general LWE-solving result.
