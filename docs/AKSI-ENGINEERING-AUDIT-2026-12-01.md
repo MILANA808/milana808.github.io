@@ -80,6 +80,21 @@ SHA-256 proves byte-level integrity only when compared against a trusted digest.
 
 **Decision:** do not bulk-edit prototype pages without checking their export/import UX and consumers. Migrate persistent PKCS#8 demos to non-extractable CryptoKeys in IndexedDB, add tests, and label any deliberate private-key export as an explicit user-requested backup with a warning and no automatic persistence.
 
+### A-08 — Remaining in-memory signing demos used extractable keys
+
+**Severity:** Medium; these are ephemeral/demo signers, not confirmed durable production identities  
+**Status on audited main:** Confirmed in Exocortex, Unity P0 and VAI receipts.
+
+- `aksi-exocortex.js` generated an extractable ECDSA P-256 pair, retained it in the Exocortex instance and exported only the public JWK.
+- `aksi-unity.p0.js` generated an extractable ECDSA P-256 pair and retained the private CryptoKey in runtime state; no private-key persistence or PKCS#8 export was observed in the inspected code.
+- `aksi-vai-receipts.js` generated an extractable Ed25519 pair for an in-memory receipt chain and exported the public JWK only.
+
+**Change proposed in this audit branch:** all three now call WebCrypto `generateKey` with `extractable=false`. Added a regression test that checks all three source paths and rejects PKCS#8 private-key export.
+
+**Provider integration note:** `aksi-trust.js` delegates durable attestation keys to `aksi-crypto-provider.js`. The provider stores non-extractable CryptoKey objects in IndexedDB and refuses to sign with an extractable stored key; legacy cleanup removes the configured plaintext private field. IndexedDB is not encrypted storage, and same-origin XSS can still invoke signing operations. The provider briefly exports private JWK material during key creation to re-import it as non-extractable; JavaScript cannot guarantee secure zeroization of that transient object.
+
+**Scope limit:** this review did not prove every browser page loads the provider before use, nor did it test real-browser IndexedDB persistence across browser restarts. Those remain E2E tasks.
+
 ## Validation and release discipline
 
 - A green GitHub Actions run proves only that the configured jobs passed for the exact commit tested.
@@ -102,7 +117,7 @@ SHA-256 proves byte-level integrity only when compared against a trusted digest.
 1. Verify every agent action registration, fallback, cancellation path, and approval UI.
 2. Review local memory and RAG encryption, retention, export, and deletion semantics.
 3. Audit evidence/source trust transitions and receipt verification against tampering.
-4. Continue migration of remaining private-key paths (Exocortex, Unity demo, VAI receipts, and any standalone experiments); audit legacy key rotation/revocation.
+4. Continue auditing standalone experiments, key rotation/revocation, provider load order, and browser persistence.
 5. Verify frontend/backend API authorization, CORS, token storage, and server-side secret handling.
 6. Establish route-level browser smoke coverage and reduce test-script fragmentation.
 7. Audit AKSI Q parser/runtime parity, resource limits, and unsupported-feature behavior.
