@@ -19,6 +19,9 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/kannan_embedding_demo.py: reproducible comparison of bounded CVP, Kannan embedding, LLL, and bounded embedded-SVP.
 - research/lattice-lab/kannan_parameter_sweep.py: deterministic 2D/3D scale sweep comparing whether LLL basis rows contain the CVP-derived embedded candidate, with bounded CVP/SVP reference checks.
 - research/lattice-lab/RUN_LOG_2026-12-02.md: recorded 16-case CI experiment, per-scale outcomes, workflow links, and limitations.
+- research/lattice-lab/lwe_small_secret.py: synthetic LWE generator with a deliberately small signed-secret distribution.
+- research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, then validates extracted secret candidates using public samples.
+- research/lattice-lab/lwe_kannan_demo.py: end-to-end toy recovery compared with exhaustive enumeration.
 
 ## Run
 
@@ -30,10 +33,20 @@ python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv sweep.csv
 python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
 python research/lattice-lab/kannan_embedding_demo.py
 python research/lattice-lab/kannan_parameter_sweep.py --seed 20261202 --samples-per-dimension 8 --max-dimension 3
+python research/lattice-lab/lwe_kannan_demo.py --seed 20261202
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.6 adds
+
+- Connects the q-ary LWE lattice from 0.3 to Kannan embedding and LLL.
+- Uses a deliberately small signed-secret distribution in a tiny synthetic LWE generator.
+- Extracts secret candidates from reduced basis rows without passing the planted secret or error vector to the recovery routine.
+- Validates candidates against all public samples and compares them with exhaustive enumeration on tiny instances.
+
+This demonstrates recovery only for weak, tiny, small-secret toy instances. It is not representative of standard LWE distributions or ML-KEM parameters and is not a production attack.
 
 ## What 0.5 adds
 

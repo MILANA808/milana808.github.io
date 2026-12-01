@@ -62,3 +62,16 @@ The fixed demonstration uses B=((4,1),(1,3)), t=(5,5), M=1. The nearest point in
 The 0.5 experiment samples full-rank integer row bases in dimensions 2 and 3, chooses small coefficients and a small integer error to construct a target near a lattice point, and then passes only the basis and target to the bounded CVP oracle and Kannan/LLL pipeline. The generating coefficients are not supplied to those solvers. For each embedding scale, the program checks whether any row of the LLL-reduced basis equals the CVP-derived embedded candidate up to sign, compares the minimum reduced-basis row norm with a bounded SVP oracle, and independently verifies LLL conditions.
 
 The CVP and SVP references search only coefficient tuples in [-2,2]^rank. Thus every rate is conditional on this finite search box and the deterministic sampling distribution. The experiment is useful for detecting scale sensitivity and regressions, not for estimating a universal probability that LLL solves CVP/SVP.
+
+
+## Toy LWE recovery through Kannan embedding (0.6)
+
+For A in Z^(m x n), modulus q, and a small signed secret s, toy samples are b = A s + e (mod q), where e has a small bounded distribution. The q-ary row basis is
+
+B = [ q I_m | 0 ; A^T | I_n ].
+
+Its lattice contains (b-e,s) for a suitable integer quotient vector. With target t=(b,0), the difference t-(b-e,s) is (e,-s). The Kannan extension adds (t,M), so the embedded lattice contains a vector with coordinates (e,-s,M), up to overall sign. When the secret itself is deliberately small, this vector can be short enough for LLL to expose as a reduced basis row.
+
+The recovery function receives only A, b, q, the declared error bound, and the embedding scale. It extracts candidates from reduced basis rows and checks them against all public samples. The planted secret is retained by the test harness only for comparison with exhaustive enumeration.
+
+The experiment uses a signed secret in a tiny interval such as {-1,0,1}. This is a deliberately weak distribution. Success on these small instances is not evidence that LLL solves standard LWE, does not imply any ML-KEM/Kyber break, and says nothing about production parameter sets. Exhaustive agreement is feasible only because q^n is tiny.
