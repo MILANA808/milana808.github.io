@@ -18,6 +18,11 @@ assert.equal(decimal.value, "3/10");
 assert.equal(M.verify(decimal.certificate).ok, true);
 
 assert.throws(() => M.solve("1/0"), /ноль/i);
+assert.throws(() => M.solve("0^-1"), /не определена/i);
+assert.throws(() => M.solve("2^1.5"), /целым числом/i);
+assert.throws(() => M.solve("2^257"), /целым числом/i);
+assert.throws(() => M.solve("2 +"), /Ожидалось число/i);
+assert.throws(() => M.solve("2 + @"), /Не понимаю фрагмент/i);
 
 const identity = P.prove("(x+y)^2 = x^2 + 2*x*y + y^2");
 assert.equal(identity.status, "ALGEBRAIC_IDENTITY_PROVED");
@@ -45,6 +50,13 @@ const vectors = [
   "(1 + 2) * (4 - 7/3)",
   "2^8",
   "(3/2)^-3",
+  "2^3*2",
+  "2*3^2",
+  "-2^2",
+  "(-2)^2",
+  "2^3^2",
+  "2^-2",
+  "0^0",
   "0.0001 + 0.0099",
   "((17/19) * (19/17)) - 1"
 ];
@@ -60,6 +72,6 @@ const oracle = spawnSync("python3", [
 });
 assert.equal(oracle.error, undefined, oracle.error && oracle.error.message);
 assert.equal(oracle.status, 0, oracle.stderr || oracle.stdout);
-assert.match(oracle.stdout, /12 vectors passed/);
+assert.match(oracle.stdout, /19 vectors passed/);
 
-console.log("AKSI Math & Proof Lab: 7 assertions + 12 independent rational oracle vectors passed");
+console.log("AKSI Math & Proof Lab: 13 assertions + 19 independent rational oracle vectors passed");
