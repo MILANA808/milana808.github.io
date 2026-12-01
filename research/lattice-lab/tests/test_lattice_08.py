@@ -1,5 +1,6 @@
 import sys
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 from bounded_lattice_oracles import bounded_cvp, bounded_svp
 from kannan_embedding import build_kannan_embedding, squared_norm
 from lwe_embedding import build_lwe_embedding
-from lll_exact import determinant, lll_reduce
+from lll_exact import determinant, gram_schmidt, lll_reduce
 from lll_verify import verify_lll_basis
 from lwe_kannan_recovery import (
     build_qary_lattice_basis,
@@ -112,6 +113,37 @@ class LatticeAudit08Tests(unittest.TestCase):
             bounded_svp(((1, 0), (0, 1.5)))
         with self.assertRaises(TypeError):
             squared_norm((1, 2.5))
+
+    def test_qary_and_kannan_determinants_and_lwe_witness_identity(self):
+        matrix = ((2, 1), (3, 4), (1, 5))
+        secret = (-1, 2)
+        samples = (1, 4, 9)  # A*s + (1,-1,0) modulo 11
+        q = 11
+        qary = build_qary_lattice_basis(matrix, q)
+        witness = build_lwe_embedding(matrix, samples, q, secret)
+        self.assertEqual(abs(determinant(qary)), q ** len(matrix))
+
+        scale = 3
+        embedded = build_kannan_embedding(qary, samples + (0,) * len(secret), scale)
+        self.assertEqual(abs(determinant(embedded)), scale * q ** len(matrix))
+        coefficients = tuple(-x for x in witness["coefficients"]) + (1,)
+        vector = tuple(
+            sum(coefficients[i] * embedded[i][j] for i in range(len(embedded)))
+            for j in range(len(embedded[0]))
+        )
+        expected = (1, -1, 0, 1, -2, scale)
+        self.assertEqual(vector, expected)
+
+    def test_lll_rejects_float_delta_and_public_gram_schmidt_rejects_float_rows(self):
+        basis = ((4, 1), (1, 3))
+        with self.assertRaises(TypeError):
+            lll_reduce(basis, delta=0.75)
+        with self.assertRaises(TypeError):
+            verify_lll_basis(basis, basis, ((1, 0), (0, 1)), delta=0.75)
+        with self.assertRaises(TypeError):
+            gram_schmidt(((1, 0), (0.5, 1)))
+        reduced, transform, _ = lll_reduce(basis, delta=Fraction(3, 4))
+        self.assertTrue(verify_lll_basis(basis, reduced, transform)["valid"])
 
     def test_lll_output_still_passes_independent_exact_verifier(self):
         original = ((7, 0, 0), (1, 1, 0), (4, 0, 1))

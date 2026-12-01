@@ -93,3 +93,14 @@ The 0.8 implementation searches integer combinations of reduced rows with each c
 This change removes the single-row assumption but does not make extraction complete. A valid vector may require coefficients outside the chosen box, and the number of combinations grows as (2R+1)^d. Results must always report R, dimension, and budget. A regression fixture explicitly constructs a unimodularly transformed basis where the target-bearing vector is a combination and no individual row has final coordinate ±M.
 
 The integer input checks also prevent silent truncation such as converting 1.7 to 1 before exact arithmetic. They strengthen implementation integrity but do not alter the underlying LLL theorem or establish cryptanalytic strength.
+
+
+## Higher-dimensional and null-control audit (0.9)
+
+The 0.9 experiment raises the secret dimension from 2 to 3 while keeping the exhaustive reference feasible: q=11 gives 11^3=1,331 possible secrets. It uses m=6 samples, error bound 1, and the signed interval [-5,5], which maps bijectively to the residues modulo 11. The embedded dimension is m+n+1=10; a coefficient radius of 1 therefore searches 3^10=59,049 combinations, including zero, for each Kannan scale.
+
+For each planted instance, the bounded LLL extractor is compared with a separately executed exhaustive secret enumeration. A second control group samples A and b independently rather than constructing b from a planted secret. Every returned candidate must still belong to the exhaustive set; false candidates are a hard failure. Missing valid candidates are recorded as extraction incompleteness, not hidden.
+
+The exact-rational LLL path now rejects float-valued Lovasz parameters. Its independent verifier applies the same exact Fraction requirement. The public Gram-Schmidt entry point rejects non-integer basis entries. These checks prevent accidental transitions away from the stated exact-arithmetic model.
+
+This experiment tests only q=11,n=3,m=6. It is not a scaling result for practical cryptographic dimensions. The coefficient search remains incomplete and its combinatorial cost grows exponentially with embedded dimension.

@@ -22,6 +22,10 @@ class Parameters:
     error_bound: int = 1
 
     def validate(self) -> None:
+        for name, value in (("q", self.q), ("n", self.n), ("m", self.m),
+                            ("error_bound", self.error_bound)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f"{name} must be an integer")
         if self.q < 3:
             raise ValueError("q must be at least 3")
         if self.n < 1 or self.m < 1:
@@ -49,6 +53,8 @@ def centered(value: int, q: int) -> int:
 
 def generate_instance(params: Parameters, seed: int) -> Instance:
     params.validate()
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise TypeError("seed must be an integer")
     rng = random.Random(seed)
     secret = tuple(rng.randrange(params.q) for _ in range(params.n))
     matrix = tuple(

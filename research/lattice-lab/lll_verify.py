@@ -10,6 +10,14 @@ from fractions import Fraction
 from typing import Sequence
 
 
+def _exact_delta(value) -> Fraction:
+    if isinstance(value, bool) or not isinstance(value, Fraction):
+        raise TypeError("delta must be fractions.Fraction for exact verification")
+    if not Fraction(1, 4) < value < 1:
+        raise ValueError("delta must satisfy 1/4 < delta < 1")
+    return value
+
+
 def _integer_rows(rows):
     result = []
     for row in rows:
@@ -73,6 +81,7 @@ def _independent_gram_schmidt(rows):
 def verify_lll_basis(original, reduced, transform,
                      delta: Fraction = Fraction(3, 4)) -> dict[str, object]:
     """Return a machine-readable verification receipt; never repairs input."""
+    delta = _exact_delta(delta)
     original = _integer_rows(original)
     reduced = _integer_rows(reduced)
     transform = _integer_rows(transform)
