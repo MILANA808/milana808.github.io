@@ -74,4 +74,4 @@ assert.equal(oracle.error, undefined, oracle.error && oracle.error.message);
 assert.equal(oracle.status, 0, oracle.stderr || oracle.stdout);
 assert.match(oracle.stdout, /19 vectors passed/);
 
-console.log("AKSI Math & Proof Lab: 13 assertions + 19 independent rational oracle vectors passed");
+console.log("AKSI Math & Proof Lab: 17 assertions + 19 independent rational oracle vectors passed");
