@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 require("../aksi-math-intelligence.js");
 require("../aksi-polynomial-proof.js");
 
@@ -30,4 +32,34 @@ const tampered = JSON.parse(JSON.stringify(fraction.certificate));
 tampered.result.canonical = "999";
 assert.equal(M.verify(tampered).ok, false);
 
-console.log("AKSI Math & Proof Lab: 7 assertions passed");
+// Differential test: the Python oracle uses a different parser and
+// fractions.Fraction implementation; it does not call AKSI's arithmetic code.
+const vectors = [
+  "1/3 + 1/6",
+  "0.1 + 0.2",
+  "(7/9) * (27/14)",
+  "5 - 11/4",
+  "2.75 + 0.125",
+  "(3/5) / (9/10)",
+  "-2 + 5/3",
+  "(1 + 2) * (4 - 7/3)",
+  "2^8",
+  "(3/2)^-3",
+  "0.0001 + 0.0099",
+  "((17/19) * (19/17)) - 1"
+];
+const oracleCases = vectors.map(expression => ({
+  expression,
+  aksi: M.solve(expression).value
+}));
+const oracle = spawnSync("python3", [
+  path.join(__dirname, "aksi-rational-independent-oracle.py")
+], {
+  input: JSON.stringify(oracleCases),
+  encoding: "utf8"
+});
+assert.equal(oracle.error, undefined, oracle.error && oracle.error.message);
+assert.equal(oracle.status, 0, oracle.stderr || oracle.stdout);
+assert.match(oracle.stdout, /12 vectors passed/);
+
+console.log("AKSI Math & Proof Lab: 7 assertions + 12 independent rational oracle vectors passed");
