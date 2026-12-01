@@ -60,3 +60,17 @@ The current envelope implementation must not be treated as a finished hybrid pro
 6. Obtain independent cryptographic review before production claims.
 
 Current truthful status: pinned library API shape checked against upstream source; browser harness committed; actual browser execution and complete PQ messaging remain unverified/disabled.
+
+
+## Additional fail-closed correction
+
+During a follow-up source audit, an experimental path was found in the envelope code: when a recipient public pack included `pqPub`, the sender combined P-256 ECDH and ML-KEM shared secrets by raw concatenation before HKDF. This was not the selected, independently specified hybrid combiner and therefore must not be used.
+
+Correction committed after the initial browser harness:
+
+- `seal()` now rejects recipient packs advertising `pqPub` until the complete hybrid envelope profile is implemented and reviewed.
+- `open()` now rejects experimental/legacy envelopes carrying `pqCt` or `header.pq`; it will not attempt decryption with the unreviewed combination.
+- Classical-only envelopes continue through the existing P-256/HKDF/AES-GCM path.
+- Added `tests/aksi-pq-no-unreviewed-hybrid.test.cjs` and included it in `npm test`.
+
+This is a deliberate compatibility restriction: experimental hybrid envelopes created by the earlier unreviewed path are not accepted by the corrected implementation. Do not describe this as a completed hybrid messaging feature.
