@@ -1,0 +1,50 @@
+name: Anthropic lattice upstream audit
+
+on:
+  pull_request:
+    paths:
+      - "research/upstream/anthropic-lattices/**"
+      - "research/lattice-lab/ANTHROPIC_LATTICE_RESEARCH_PLAN.md"
+      - ".github/workflows/anthropic-lattice-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anthropic-lattice-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-build:
+    name: Build pinned Anthropic Lean lattice project
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout AKSI
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Anthropic source
+        uses: actions/checkout@v4
+        with:
+          repository: anthropics/formal-math
+          ref: 487d55985d80f85f6b749248c513ec43eae38336
+          path: upstream
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch cached Mathlib dependencies
+        working-directory: upstream/lattices
+        run: lake exe cache get
+
+      - name: Build all upstream Lean declarations and proofs
+        working-directory: upstream/lattices
+        run: lake build
+
+      - name: Print axioms for compared theorems
+        working-directory: upstream/lattices
+        run: lake env lean scripts/PrintAxioms.lean
