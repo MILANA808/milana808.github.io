@@ -136,7 +136,7 @@ def register_origin_routes(app: FastAPI) -> None:
                 "chat_json": "POST /origin",
                 "chat_stream": "POST /origin/chat",
             },
-            "identity": "did:aksi:ed25519:sovereign-1995-alfiya",
+            "identity": None,
             "docs": "/ORIGIN.md",
             "message": "ORIGIN agent готов · отправь POST {\"prompt\": \"...\"}",
         }
@@ -157,7 +157,7 @@ def register_origin_routes(app: FastAPI) -> None:
         result = await _collect_origin_answer(prompt, history, req.mode)
         memory_store.add_message(session_id, "assistant", result.get("answer", "")[:2000])
         result["session_id"] = session_id
-        result["did"] = "did:aksi:ed25519:sovereign-1995-alfiya"
+        result["did"] = None
         return JSONResponse(result)
 
     @app.post("/origin/chat")

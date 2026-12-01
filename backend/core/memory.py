@@ -1,6 +1,5 @@
 """
 AKSI dialogue memory — in-process session store
-Alfiya · 1995
 """
 from __future__ import annotations
 

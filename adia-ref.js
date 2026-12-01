@@ -1,8 +1,7 @@
 /**
  * ADIA — AKSI Decision Integrity Algorithm v1.1
  * Reference implementation. Proprietary — AKSI Project.
- * Author: Alfiya (MILANA808) · 14.02.1995
- * Contact: aksilove@internet.ru
+ * Maintainer: AKSI Project.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -11,7 +10,6 @@
   "use strict";
 
   var VERSION = "1.1.0";
-  var BIRTH = new Date("1995-02-14T08:10:00+03:00");
 
   function shannonH(text) {
     text = String(text || "");
@@ -48,9 +46,14 @@
     return shannonH(text) * (Object.keys(set).length / words.length);
   }
 
-  function ageFactor(now) {
+  // Age is never inferred from an embedded owner profile. Callers may opt in
+  // with an explicit birthDate; otherwise the factor is neutral.
+  function ageFactor(now, birthDate) {
     now = now || new Date();
-    var years = (now - BIRTH) / (365.25 * 24 * 3600 * 1000);
+    if (!birthDate) return 0.5;
+    var birth = birthDate instanceof Date ? birthDate : new Date(birthDate);
+    if (!Number.isFinite(birth.getTime()) || birth.getTime() > now.getTime()) return 0.5;
+    var years = (now - birth) / (365.25 * 24 * 3600 * 1000);
     return 1 / (1 + Math.exp(-(years - 28) / 4.5));
   }
 
@@ -58,7 +61,7 @@
     var H = shannonH(text || "");
     var R = typeof reliability === "number" ? reliability : 0.85;
     var C = typeof coherence === "number" ? coherence : 0.82;
-    var A = typeof customAge === "number" ? customAge : ageFactor();
+    var A = typeof customAge === "number" && Number.isFinite(customAge) ? Math.max(0, Math.min(1, customAge)) : 0.5;
     var score = 0.30 * (H / 5) + 0.35 * R + 0.25 * C + 0.10 * A;
     score = Math.max(0, Math.min(1, score));
     return Math.round(score * 1000) / 10;
@@ -172,7 +175,8 @@
     options = options || {};
     var R = typeof options.reliability === "number" ? options.reliability : 0.85;
     var C = typeof options.coherence === "number" ? options.coherence : 0.82;
-    var eqsVal = eqs(text, R, C);
+    var A = typeof options.ageFactor === "number" && Number.isFinite(options.ageFactor) ? Math.max(0, Math.min(1, options.ageFactor)) : 0.5;
+    var eqsVal = eqs(text, R, C, A);
     var chain = createChain();
     await appendEvent(chain, "decision", { text: String(text).slice(0, 240), ok: true }, eqsVal);
     var v = verifyChain(chain);
@@ -188,7 +192,7 @@
       shannon_h: +shannonH(text).toFixed(4),
       reliability: R,
       coherence: C,
-      age_factor: +ageFactor().toFixed(4),
+      age_factor: +A.toFixed(4),
       chain_events: chain.length,
       chain_status: v.msg,
       chain_head: chain.length ? chain[chain.length - 1].hash : null,

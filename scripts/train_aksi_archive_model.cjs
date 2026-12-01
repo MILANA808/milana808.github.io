@@ -9,7 +9,7 @@ const Lab=require("../aksi-visible-neural-lab.js");
  const dataset=JSON.parse(datasetBytes.toString("utf8"));
  if(dataset.schema!=="AKSI-TRANSPARENT-TRAINING-DATASET/1")throw Error("Unexpected corpus schema");
  const corpus=dataset.entries.map(e=>e.text+" "+(e.caveat||"")).join("\n");
- const seed=14021995,epochs=8,hidden=24,contextSize=4,trainRatio=.8,learningRate=.025;
+ const seed=314159265,epochs=8,hidden=24,contextSize=4,trainRatio=.8,learningRate=.025;
  const groups=Lab.groupIdsFromSources(dataset.entries);
  const result=await Lab.train({corpus,groups,seed,epochs,hidden,contextSize,trainRatio,learningRate});
  const modelJson=Lab.exportModel(result.model);

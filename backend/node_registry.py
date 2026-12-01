@@ -69,7 +69,7 @@ registry = NodeRegistry()
 registry.register(
     name="MATRIX-local",
     endpoint="http://localhost:8000",
-    public_key="did:aksi:ed25519:sovereign-1995-alfiya",
+    public_key="",
     skills=["chat", "identity", "quantum", "origin", "self-mod"],
     node_id="matrix-local",
 )
