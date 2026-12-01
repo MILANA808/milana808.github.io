@@ -37,6 +37,14 @@ assert.equal(P.verify(tamperedField).ok, false);
 const tamperedMethod = JSON.parse(JSON.stringify(identity.certificate));
 tamperedMethod.method = "unverified method";
 assert.equal(P.verify(tamperedMethod).ok, false);
+const missingPolynomialFields = JSON.parse(JSON.stringify(identity.certificate));
+delete missingPolynomialFields.difference;
+assert.equal(P.verify(missingPolynomialFields).ok, false);
+const changedPolynomialInput = JSON.parse(JSON.stringify(identity.certificate));
+changedPolynomialInput.input = "x = y";
+assert.equal(P.verify(changedPolynomialInput).ok, false);
+assert.equal(P.verify({ protocol: "AKSI-POLY-ID/0.1", input: "x=x" }).ok, false);
+assert.throws(() => P.prove("x^9 = x^9"), /от 0 до 8/i);
 
 const nonIdentity = P.prove("x^2 = x^3");
 assert.equal(nonIdentity.status, "NOT_IDENTICAL");
