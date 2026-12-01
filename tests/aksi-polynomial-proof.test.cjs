@@ -19,4 +19,4 @@ assert.throws(()=>P.prove("x+x"),/ровно одно равенство/);
 assert.equal(P.isIdentityIntent("проверь (x+y)^2 = x^2+2*x*y+y^2"),true);
 assert.equal(P.isIdentityIntent("x=2"),true);
 assert.equal(P.prove("x=2").identity,false);
-console.log("AKSI Polynomial Proof: 13 assertions passed");
+console.log("AKSI Polynomial Proof: 14 assertions passed");
