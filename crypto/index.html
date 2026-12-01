@@ -55,15 +55,15 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
 
   <section class="hero">
     <h2>Local-first криптография без сервера</h2>
-    <p>Pi-Entropy vault · Web Crypto Cipher Suite · optional PQ · IndexedDB. Пароль и ключи не уходят с устройства.</p>
+    <p>Local vault · Web Crypto Cipher Suite · экспериментальный PQ-код отключён. π не создаёт постквантовую защиту.</p>
     <div class="checks" id="modChecks"></div>
   </section>
 
   <div class="grid">
-    <div class="card"><h3>Pi Fractal</h3><b>PiFractalCrypto</b><span>PBKDF2 + AES-GCM · соль из Math.PI</span></div>
+    <div class="card"><h3>Pi Fractal</h3><b>PiFractalCrypto</b><span>PBKDF2-HMAC-SHA-256 + AES-GCM · случайная соль; π — метка, не источник энтропии</span></div>
     <div class="card"><h3>Identity</h3><b>ECDSA / Ed25519</b><span>DID + seal decision packets</span></div>
     <div class="card"><h3>Key exchange</h3><b>ECDH P-256</b><span>Classical mode; persistent ML-KEM identity disabled</span></div>
-    <div class="card"><h3>Vault</h3><b>IndexedDB + π</b><span>Encrypted memory entries</span></div>
+    <div class="card"><h3>Vault</h3><b>IndexedDB + AES-GCM</b><span>Encrypted memory entries</span></div>
   </div>
 
   <div class="panel">
@@ -84,7 +84,7 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
     <h3>2 · Vault (IndexedDB + optional π)</h3>
     <label>Факт в память</label>
     <input id="vText" type="text" placeholder="запомни: …">
-    <label>Пароль vault (опционально — тогда запись шифруется π)</label>
+    <label>Пароль vault (обязателен для шифрования записи; пусто = открытый текст)</label>
     <input id="vPass" type="password" placeholder="пусто = открытый текст в IDB" autocomplete="off">
     <div class="row">
       <button type="button" id="btnVPut">Сохранить</button>
@@ -110,8 +110,8 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
     <table class="table">
       <tr><th>Layer</th><th>Status</th></tr>
       <tr><td>Web Crypto ECDSA / ECDH / AES-GCM / SHA-256</td><td class="ok">Production</td></tr>
-      <tr><td>PiFractalCrypto (Pi-Entropy PBKDF2 salt + random IV)</td><td class="ok">Production client</td></tr>
-      <tr><td>Vault IndexedDB</td><td class="ok">Production client</td></tr>
+      <tr><td>PiFractalCrypto v2 (PBKDF2 + random salt + AES-GCM)</td><td class="warn">Browser implementation; not independently audited</td></tr>
+      <tr><td>Vault IndexedDB</td><td class="warn">Storage is not encrypted unless a password is supplied</td></tr>
       <tr><td>Ed25519 Web Crypto</td><td class="ok">Where supported</td></tr>
       <tr><td>ML-KEM-768</td><td class="warn">Persistent local PQ identity disabled; not available in the default runtime</td></tr>
       <tr><td>DID did:aksi:…</td><td class="ok">From public key fingerprint</td></tr>
@@ -168,7 +168,7 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
       var p = document.getElementById("piPass").value;
       if (!p) throw new Error("введите пароль");
       lastCipher = await pi().encrypt(t, p);
-      show(piOut, { ciphertext: lastCipher, note: "IV случайный, соль Pi-детерминированная" });
+      show(piOut, { ciphertext: lastCipher, note: "IV и соль генерируются криптографическим ГСЧ; π не добавляет энтропию" });
     } catch (e) {
       show(piOut, "Ошибка: " + (e.message || e));
     }
