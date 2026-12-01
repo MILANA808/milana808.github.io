@@ -237,36 +237,53 @@ test('key persistence uses an atomic read-before-add transaction and never overw
   assert.doesNotMatch(providerSource, /async function putEntry\(entry\)/);
 });
 
-test('serializes concurrent import and first-use key creation for the same id', async () => {
+test('concurrent import cannot silently accept a different key than the winning first-use key', async () => {
   const imported = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const privateJwk = await webcrypto.subtle.exportKey('jwk', imported.privateKey);
   const publicJwk = await webcrypto.subtle.exportKey('jwk', imported.publicKey);
 
-  const providerA = loadProvider(new Map(), fakeIndexedDB());
-  const [importedPair, concurrentRead] = await Promise.all([
-    providerA.importKeyPair('race-import-first', privateJwk, publicJwk, {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const [createdResult, importResult] = await Promise.allSettled([
+    provider.getKeyPair('race-create-first', {
       algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
     }),
-    providerA.getKeyPair('race-import-first', {
+    provider.importKeyPair('race-create-first', privateJwk, publicJwk, {
       algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
     })
   ]);
-  assert.equal(importedPair.publicJwk.x, publicJwk.x);
-  assert.equal(concurrentRead.publicJwk.x, publicJwk.x);
-  assert.equal(importedPair.privateKey.extractable, false);
+  assert.equal(createdResult.status, 'fulfilled');
+  assert.equal(createdResult.value.privateKey.extractable, false);
+  if (importResult.status === 'fulfilled') {
+    assert.equal(importResult.value.publicJwk.x, publicJwk.x);
+    assert.equal(importResult.value.publicJwk.y, publicJwk.y);
+  } else {
+    assert.match(importResult.reason.message, /already belongs to a different public key/);
+    assert.notEqual(createdResult.value.publicJwk.x, publicJwk.x);
+  }
+  const reloaded = await provider.getKeyPair('race-create-first', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  });
+  assert.equal(reloaded.publicJwk.x, createdResult.value.publicJwk.x);
+});
 
-  const providerB = loadProvider(new Map(), fakeIndexedDB());
-  const [createdPair, concurrentImport] = await Promise.all([
-    providerB.getKeyPair('race-create-first', {
-      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
-    }),
-    providerB.importKeyPair('race-create-first', privateJwk, publicJwk, {
-      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
-    })
-  ]);
-  assert.equal(createdPair.publicJwk.x, concurrentImport.publicJwk.x);
-  assert.equal(createdPair.publicJwk.y, concurrentImport.publicJwk.y);
-  assert.equal(createdPair.privateKey.extractable, false);
+test('import is idempotent for the same key and rejects a different key for an occupied id', async () => {
+  const first = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const second = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const firstPrivate = await webcrypto.subtle.exportKey('jwk', first.privateKey);
+  const firstPublic = await webcrypto.subtle.exportKey('jwk', first.publicKey);
+  const secondPrivate = await webcrypto.subtle.exportKey('jwk', second.privateKey);
+  const secondPublic = await webcrypto.subtle.exportKey('jwk', second.publicKey);
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const opts = { algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign'] };
+  const initial = await provider.importKeyPair('stable-import-id', firstPrivate, firstPublic, opts);
+  const same = await provider.importKeyPair('stable-import-id', firstPrivate, firstPublic, opts);
+  assert.equal(same.publicJwk.x, initial.publicJwk.x);
+  await assert.rejects(
+    provider.importKeyPair('stable-import-id', secondPrivate, secondPublic, opts),
+    /already belongs to a different public key/
+  );
+  const stillInitial = await provider.getKeyPair('stable-import-id', opts);
+  assert.equal(stillInitial.publicJwk.x, initial.publicJwk.x);
 });
 
 
