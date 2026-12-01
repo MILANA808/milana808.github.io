@@ -26,9 +26,9 @@ function expectedRef(n,d){if(d<0n){n=-n;d=-d;}const g=gcdRef(n,d);n/=g;d/=g;retu
 for(let an=-3;an<=3;an++) for(let ad=1;ad<=4;ad++)
 for(let bn=-3;bn<=3;bn++) for(let bd=1;bd<=4;bd++) {
   const a=BigInt(an), da=BigInt(ad), b=BigInt(bn), db=BigInt(bd);
-  assert.equal(M.solve(an+"/"+ad+" + "+bn+"/"+bd).value, expectedRef(a*db+b*da,da*db));
-  assert.equal(M.solve(an+"/"+ad+" - "+bn+"/"+bd).value, expectedRef(a*db-b*da,da*db));
-  assert.equal(M.solve(an+"/"+ad+" * "+bn+"/"+bd).value, expectedRef(a*b,da*db));
-  if (b!==0n) assert.equal(M.solve(an+"/"+ad+" / "+bn+"/"+bd).value, expectedRef(a*db,da*b));
+  assert.equal(M.solve("("+an+"/"+ad+") + ("+bn+"/"+bd+").value, expectedRef(a*db+b*da,da*db));
+  assert.equal(M.solve("("+an+"/"+ad+") - ("+bn+"/"+bd+").value, expectedRef(a*db-b*da,da*db));
+  assert.equal(M.solve("("+an+"/"+ad+") * ("+bn+"/"+bd+").value, expectedRef(a*b,da*db));
+  if (b!==0n) assert.equal(M.solve("("+an+"/"+ad+") / ("+bn+"/"+bd+").value, expectedRef(a*db,da*b));
 }
 console.log("AKSI Math Intelligence: finite rational-domain regression passed");
