@@ -37,7 +37,7 @@ Counts are out of 20. The exhaustive-reference uniqueness count is independent o
 | 4 | 14/20 | 3 | 20/20 | 15/20 | 20/20 |
 | 8 (uniform mod 17) | 14/20 | 1 | 18/20 | 14/20 | 17/20 |
 | 8 (uniform mod 17) | 14/20 | 2 | 19/20 | 15/20 | 17/20 |
-| 8 (uniform mod 17) | 3 | 19/20 | 15/20 | 17/20 |
+| 8 (uniform mod 17) | 14/20 | 3 | 19/20 | 15/20 | 17/20 |
 
 ## Interpretation
 
