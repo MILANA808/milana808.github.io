@@ -252,3 +252,77 @@ test('serializes concurrent import and first-use key creation for the same id', 
   assert.equal(createdPair.publicJwk.y, concurrentImport.publicJwk.y);
   assert.equal(createdPair.privateKey.extractable, false);
 });
+
+
+test('retries IndexedDB open after a transient open error', async () => {
+  const base = fakeIndexedDB();
+  let opens = 0;
+  const flaky = {
+    open() {
+      opens += 1;
+      if (opens === 1) {
+        const request = {};
+        queueMicrotask(() => {
+          request.error = new Error('temporary IndexedDB open failure');
+          if (request.onerror) request.onerror();
+        });
+        return request;
+      }
+      return base.open();
+    }
+  };
+  const provider = loadProvider(new Map(), flaky);
+  await assert.rejects(provider.getKeyPair('retry-open', {}), /temporary IndexedDB open failure/);
+  const pair = await provider.getKeyPair('retry-open', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  });
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(opens, 2);
+});
+
+test('does not accept a key read when its IndexedDB transaction aborts after request success', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']
+  );
+  const publicJwk = await webcrypto.subtle.exportKey('jwk', generated.publicKey);
+  const entry = {
+    id: 'aborted-read', algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.privateKey, publicJwk, createdAt: new Date().toISOString()
+  };
+  const names = new Set([ 'keys' ]);
+  const db = {
+    objectStoreNames: { contains: (name) => names.has(name) },
+    createObjectStore(name) { names.add(name); return {}; },
+    transaction(_store, mode) {
+      assert.equal(mode, 'readonly');
+      const tx = { error: new Error('simulated transaction abort') };
+      tx.objectStore = () => ({
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = entry;
+            if (request.onsuccess) request.onsuccess();
+            setTimeout(() => { if (tx.onabort) tx.onabort(); }, 0);
+          });
+          return request;
+        }
+      });
+      return tx;
+    }
+  };
+  const indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = db;
+        if (request.onupgradeneeded) request.onupgradeneeded();
+        if (request.onsuccess) request.onsuccess();
+      });
+      return request;
+    }
+  };
+  const provider = loadProvider(new Map(), indexedDB);
+  await assert.rejects(provider.getKeyPair('aborted-read', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /simulated transaction abort|transaction aborted/);
+});
