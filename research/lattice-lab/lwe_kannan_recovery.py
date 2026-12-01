@@ -110,11 +110,8 @@ def extract_candidates_from_reduced_basis(
             (-oriented[sample_count + j]) % modulus
             for j in range(secret_dimension)
         )
-        if _candidate_matches_public(
-            candidate, (), (), modulus, error_bound
-        ):
-            # Matrix/sample validation is performed by the caller below.
-            candidates.add(candidate)
+        # The public sample check is performed by the caller below.
+        candidates.add(candidate)
 
     return {
         "raw_candidates": tuple(sorted(candidates)),
