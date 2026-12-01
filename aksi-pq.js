@@ -382,7 +382,7 @@
     var aesKey = await deriveAesKey(mixed, unb64(envelope.salt), "AKSI-HQ1-seal");
     var pt = await aesDecrypt(aesKey, unb64(envelope.iv), ct, aad);
     appendLedger("envelope-open", header.from + "·ok");
-    return { text: fromUtf8(pt), header: header, hybrid: Boolean(envelope.pqCt && sharedPq), verified: true };
+    return { text: fromUtf8(pt), header: header, hybrid: false, signatureValid: true, senderAuthenticated: false, verified: false };
   }
 
   async function status() {
