@@ -82,3 +82,14 @@ The experiment uses a signed secret in a tiny interval such as {-1,0,1}. This is
 The 0.7 experiment holds q=17, n=2, m=4 and error bound 1 fixed, then varies the signed secret interval [-B,B] for B in {1,2,4,8}. With B=8, the interval contains 17 integers and maps bijectively to all residues modulo 17, so this is a toy uniform-secret case. For each of 20 deterministic seeds and each Kannan scale, the program compares LLL-extracted candidates with exhaustive enumeration and reports three separate outcomes: whether the planted secret appears, whether LLL returns exactly one correct candidate, and whether the entire candidate set equals the exhaustive reference set.
 
 This study is specifically intended to reveal the limits of the successful small-secret demo. It remains a tiny 2-dimensional secret space with 289 exhaustive candidates and must not be interpreted as a post-quantum security estimate.
+
+
+## Candidate extraction audit (0.8)
+
+An LLL-reduced basis spans the same embedded lattice, but a particular useful lattice vector need not itself be one of the returned basis rows. The earlier 0.6/0.7 recovery implementation only inspected individual reduced rows with final coordinate ±M. That was a restriction of the extraction procedure, not a defect in the Kannan embedding identity.
+
+The 0.8 implementation searches integer combinations of reduced rows with each coefficient in [-R,R]. It retains vectors whose final coordinate is ±M, extracts the secret coordinates with the fixed row-basis convention, and validates each candidate against all public samples. The default R=1 searches {-1,0,1}^d and reports the exact combination count; a hard budget rejects oversized searches before enumeration.
+
+This change removes the single-row assumption but does not make extraction complete. A valid vector may require coefficients outside the chosen box, and the number of combinations grows as (2R+1)^d. Results must always report R, dimension, and budget. A regression fixture explicitly constructs a unimodularly transformed basis where the target-bearing vector is a combination and no individual row has final coordinate ±M.
+
+The integer input checks also prevent silent truncation such as converting 1.7 to 1 before exact arithmetic. They strengthen implementation integrity but do not alter the underlying LLL theorem or establish cryptanalytic strength.
