@@ -26,6 +26,15 @@ function fakeIndexedDB() {
           });
           return req;
         },
+        getAll() {
+          const req = {};
+          queueMicrotask(() => {
+            req.result = Array.from(records.values());
+            if (req.onsuccess) req.onsuccess();
+            if (mode === 'readonly' && tx.oncomplete) tx.oncomplete();
+          });
+          return req;
+        },
         add(value) {
           queueMicrotask(() => {
             if (records.has(value.id)) {
@@ -331,4 +340,23 @@ test('does not accept a key read when its IndexedDB transaction aborts after req
   await assert.rejects(provider.getKeyPair('aborted-read', {
     algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
   }), /simulated transaction abort|transaction aborted/);
+});
+
+
+test('status inspects persisted keys instead of unconditionally claiming non-extractability', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
+  );
+  const entry = {
+    id: 'legacy-extractable-key',
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.privateKey,
+    publicJwk: await webcrypto.subtle.exportKey('jwk', generated.publicKey),
+    createdAt: new Date().toISOString()
+  };
+  const provider = loadProvider(new Map(), fakeIndexedDB(new Map([[entry.id, entry]])));
+  const status = await provider.status();
+  assert.equal(status.storedKeys, 1);
+  assert.equal(status.unsafeStoredKeys, 1);
+  assert.equal(status.nonExtractable, false);
 });
