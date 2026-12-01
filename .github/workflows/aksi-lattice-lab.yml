@@ -62,8 +62,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aksi-lattice-lab-1.0-results
-          path: /tmp/aksi-lattice-m*.json
+          name: aksi-lattice-lab-1.1-results
+          path: /tmp/aksi-lattice-*.json
           if-no-files-found: warn
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
