@@ -42,8 +42,6 @@ class LatticeAudit08Tests(unittest.TestCase):
         lattice_vector = tuple(
             2 * basis[0][j] - basis[1][j] for j in range(2)
         )
-        self.assertEqual(vector, lattice_vector[0] - target[0],
-                         ) if False else None
         self.assertEqual(vector[:2], tuple(lattice_vector[j] - target[j] for j in range(2)))
         self.assertEqual(vector[2], -scale)
 
