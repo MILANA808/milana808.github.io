@@ -33,7 +33,7 @@
   async function ensureSigner(){
     if(keyPair) return true;
     try{
-      keyPair=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+      keyPair=await crypto.subtle.generateKey({name:'Ed25519'},false,['sign','verify']);
       publicJwk=await crypto.subtle.exportKey('jwk',keyPair.publicKey);
       return true;
     }catch(error){
