@@ -169,16 +169,21 @@ Change:
 Boundary:
 - The current regression test checks source-level invariants; it is not a behavior-level IndexedDB integration test with more than 500 records. Add that runtime test before treating the count behavior as fully validated.
 
-### A-22 — Crypto provider has a concurrent import/create race (OPEN; NEEDS FIX)
+### A-22 — Crypto provider concurrent import/create race (FIXED IN AUDIT BRANCH)
 
 Observed:
 - `getKeyPair()` serializes concurrent retrieval/creation per key id through its `pending` map.
-- `importKeyPair()` does not use the same per-id lock. It checks for an existing record and then writes; a concurrent `getKeyPair()` can observe no record and generate/store a different key pair for the same id.
+- `importKeyPair()` previously did not use the same per-id lock. It checked for an existing record and then wrote; a concurrent `getKeyPair()` could observe no record and generate/store a different key pair for the same id.
 
 Impact:
 - Concurrent import and creation can overwrite one another and return different key material to callers that believe they are using the same stable key id.
 - This is a key-consistency and reliability defect; it can also invalidate signatures or identity continuity. It is not evidence of private-key disclosure.
 
-Required:
-- Serialize import/create/read-modify-write by key id with one shared lock, or use an IndexedDB transaction/uniqueness strategy that makes the operation atomic.
-- Add a deterministic concurrency regression test that races import against first-time creation and asserts one stable key pair remains.
+Change:
+- Both `getKeyPair()` and `importKeyPair()` now use the same per-id pending-operation lock.
+- The first operation for an id wins; concurrent callers await and receive the same stored/cached key pair rather than racing a second write.
+- Existing stored-key loading is factored into one helper so both paths apply the same non-extractable-key check and legacy cleanup.
+- Extended `tests/aksi-crypto-provider.test.js` with concurrent import-first and create-first regression cases. These run through the repository's existing npm test script.
+
+Boundary:
+- The lock is in-memory and coordinates callers in one JavaScript realm only. It does not provide a cross-tab distributed lock; IndexedDB transaction-level coordination across tabs still needs dedicated testing.
