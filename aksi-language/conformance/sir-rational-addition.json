@@ -1,0 +1,43 @@
+{
+  "schema": "AKSI-SIR/0.1",
+  "task_id": "fixture-rational-addition",
+  "source": {
+    "text": "Сложи одну треть и одну шестую.",
+    "language": "ru",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "symbols": [],
+  "assumptions": [],
+  "claim": {
+    "kind": "arithmetic",
+    "id": "11111111111111111111",
+    "source_span": {
+      "start": 0,
+      "end": 36
+    },
+    "operator": "add",
+    "operands": [
+      {
+        "kind": "rational",
+        "id": "22222222222222222222",
+        "source_span": {
+          "start": 10,
+          "end": 20
+        },
+        "numerator": "1",
+        "denominator": "3"
+      },
+      {
+        "kind": "rational",
+        "id": "33333333333333333333",
+        "source_span": {
+          "start": 24,
+          "end": 35
+        },
+        "numerator": "1",
+        "denominator": "6"
+      }
+    ]
+  },
+  "goal": "compute"
+}
