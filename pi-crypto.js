@@ -249,7 +249,7 @@
 
   G.PiFractalCrypto = PiFractalCrypto;
   G.AKSI_PI_CRYPTO = {
-    version: "1.0.1-pi",
+    version: "2.0.0-pi",
     PiFractalCrypto: PiFractalCrypto,
     create: function (opts) {
       return new PiFractalCrypto(opts);
