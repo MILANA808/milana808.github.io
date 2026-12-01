@@ -227,7 +227,25 @@
   }
   async function status() {
     var db = await openDb();
-    return { ok: true, database: DB_NAME, storage: 'IndexedDB', cachedKeys: Object.keys(cache).length, nonExtractable: true, xssBoundary: 'same-origin script execution can still invoke signing' };
+    var entries = await new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE, 'readonly');
+      var result = [];
+      var req = tx.objectStore(STORE).getAll();
+      req.onsuccess = function () { result = req.result || []; };
+      req.onerror = function () { try { tx.abort(); } catch (_) {} };
+      tx.oncomplete = function () { resolve(result); };
+      tx.onerror = function () { reject(tx.error || req.error || new Error('Cannot inspect AKSI key storage')); };
+      tx.onabort = function () { reject(tx.error || req.error || new Error('AKSI key status transaction aborted')); };
+    });
+    var unsafe = entries.filter(function (entry) {
+      return !entry || !entry.privateKey || entry.privateKey.extractable !== false;
+    }).length;
+    return {
+      ok: true, database: DB_NAME, storage: 'IndexedDB',
+      cachedKeys: Object.keys(cache).length, storedKeys: entries.length,
+      unsafeStoredKeys: unsafe, nonExtractable: unsafe === 0,
+      xssBoundary: 'same-origin script execution can still invoke signing'
+    };
   }
   G.AKSICryptoProvider = { version: '1.1.0', getKeyPair: getKeyPair, importKeyPair: importKeyPair, sign: sign, verify: verify, status: status };
 })(typeof window !== 'undefined' ? window : globalThis);
