@@ -11,6 +11,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/parameter_sweep.py: deterministic small-parameter sweep; compares both enumerators and records search-space size and elapsed time.
 - research/lattice-lab/gauss_reduce_2d.py: exact 2D Gauss basis reduction with an integer unimodular transform; includes bounded brute-force comparison for synthetic bases.
 - research/lattice-lab/lll_exact.py: exact-rational LLL reduction for small full-row-rank integer bases, with a unimodular transformation receipt.
+- research/lattice-lab/lll_verify.py: separate exact-arithmetic verifier for the basis map, determinant, size-reduction and Lovasz conditions.
 - research/lattice-lab/lwe_embedding.py: exact q-ary lattice embedding for a known toy LWE witness; constructs the lattice relation and exposes the centered error vector.
 - research/lattice-lab/lwe_embedding_demo.py: reproducible JSON report combining a toy LWE embedding with exact LLL basis reduction.
 
