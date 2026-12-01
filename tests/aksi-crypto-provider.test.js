@@ -188,3 +188,35 @@ test('AKSI recursive core no longer persists PKCS8 private key material', () => 
   assert.doesNotMatch(source, /exportKey\(["']pkcs8["']/);
   assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
 });
+
+test('serializes concurrent import and first-use key creation for the same id', async () => {
+  const imported = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const privateJwk = await webcrypto.subtle.exportKey('jwk', imported.privateKey);
+  const publicJwk = await webcrypto.subtle.exportKey('jwk', imported.publicKey);
+
+  const providerA = loadProvider(new Map(), fakeIndexedDB());
+  const [importedPair, concurrentRead] = await Promise.all([
+    providerA.importKeyPair('race-import-first', privateJwk, publicJwk, {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    }),
+    providerA.getKeyPair('race-import-first', {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    })
+  ]);
+  assert.equal(importedPair.publicJwk.x, publicJwk.x);
+  assert.equal(concurrentRead.publicJwk.x, publicJwk.x);
+  assert.equal(importedPair.privateKey.extractable, false);
+
+  const providerB = loadProvider(new Map(), fakeIndexedDB());
+  const [createdPair, concurrentImport] = await Promise.all([
+    providerB.getKeyPair('race-create-first', {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    }),
+    providerB.importKeyPair('race-create-first', privateJwk, publicJwk, {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    })
+  ]);
+  assert.equal(createdPair.publicJwk.x, concurrentImport.publicJwk.x);
+  assert.equal(createdPair.publicJwk.y, concurrentImport.publicJwk.y);
+  assert.equal(createdPair.privateKey.extractable, false);
+});
