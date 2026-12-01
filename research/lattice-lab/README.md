@@ -18,6 +18,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/bounded_lattice_oracles.py: coefficient-box exhaustive CVP and SVP reference oracles with explicit candidate budgets.
 - research/lattice-lab/kannan_embedding_demo.py: reproducible comparison of bounded CVP, Kannan embedding, LLL, and bounded embedded-SVP.
 - research/lattice-lab/kannan_parameter_sweep.py: deterministic 2D/3D scale sweep comparing whether LLL basis rows contain the CVP-derived embedded candidate, with bounded CVP/SVP reference checks.
+- research/lattice-lab/RUN_LOG_2026-12-02.md: recorded 16-case CI experiment, per-scale outcomes, workflow links, and limitations.
 
 ## Run
 
