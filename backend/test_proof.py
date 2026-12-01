@@ -184,3 +184,24 @@ def test_invalid_trust_store_never_authenticates_valid_signature(monkeypatch):
     assert result["signature_valid"] is True
     assert result["signer_trusted"] is False
     assert result["integrity_status"] == "SIGNATURE_VALID_TRUST_STORE_INVALID"
+
+
+
+def test_non_object_integrity_metadata_is_invalid_record():
+    result = verify_proof({"record": {"x": 1}, "integrity": ["not", "an", "object"]})
+    assert result["integrity_status"] == "INVALID_RECORD"
+    assert result["hash_valid"] is False
+
+
+def test_unsupported_signature_algorithm_is_not_misreported_as_unsigned():
+    from proof import sha256_hex
+    record = {"x": 1}
+    proof = {
+        "record": record,
+        "integrity": {"algorithm": "SHA-256", "hash": sha256_hex(record)},
+        "signature": {"algorithm": "RSA-PSS", "signature": "anything"},
+    }
+    result = verify_proof(proof)
+    assert result["hash_valid"] is True
+    assert result["signature_valid"] is False
+    assert result["integrity_status"] == "SIGNATURE_INVALID"
