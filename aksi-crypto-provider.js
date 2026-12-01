@@ -106,11 +106,17 @@
   function importPublic(publicJwk, algorithm) {
     return G.crypto.subtle.importKey('jwk', publicJwk, algorithm, true, ['verify']);
   }
+  function algorithmFromJwk(jwk, opts) {
+    if (opts && opts.algorithm) return opts.algorithm;
+    if (jwk && jwk.kty === 'OKP' && jwk.crv === 'Ed25519') return { name: 'Ed25519' };
+    if (jwk && jwk.kty === 'EC' && jwk.crv) return { name: 'ECDSA', namedCurve: jwk.crv };
+    throw new Error('Unsupported AKSI public-key algorithm');
+  }
   function signingAlgorithm(algorithm, opts) {
     if (opts && opts.signAlgorithm) return opts.signAlgorithm;
-    return algorithm && algorithm.name === 'Ed25519'
-      ? { name: 'Ed25519' }
-      : { name: 'ECDSA', hash: 'SHA-256' };
+    if (algorithm && algorithm.name === 'Ed25519') return { name: 'Ed25519' };
+    if (algorithm && algorithm.name === 'ECDSA') return { name: 'ECDSA', hash: 'SHA-256' };
+    throw new Error('Unsupported AKSI signing algorithm');
   }
   async function assertMatchingKeyPair(privateKey, publicKey, algorithm, opts) {
     var challenge = new TextEncoder().encode('AKSI keypair consistency check v1');
@@ -212,17 +218,17 @@
     opts = opts || {};
     var pair = await getKeyPair(id, opts);
     var bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-    var alg = opts.signAlgorithm || { name: 'ECDSA', hash: 'SHA-256' };
+    var alg = signingAlgorithm(pair.privateKey.algorithm, opts);
     var signature = await G.crypto.subtle.sign(alg, pair.privateKey, bytes);
     return { signature: signature, publicJwk: pair.publicJwk, algorithm: alg, keyId: id };
   }
   async function verify(data, signature, publicJwk, opts) {
     opts = opts || {};
     try {
-      var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
+      var algorithm = algorithmFromJwk(publicJwk, opts);
       var key = await G.crypto.subtle.importKey('jwk', publicJwk, algorithm, true, ['verify']);
       var bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-      return await G.crypto.subtle.verify(opts.signAlgorithm || { name: 'ECDSA', hash: 'SHA-256' }, key, signature, bytes);
+      return await G.crypto.subtle.verify(signingAlgorithm(key.algorithm, opts), key, signature, bytes);
     } catch (_) { return false; }
   }
   async function status() {
