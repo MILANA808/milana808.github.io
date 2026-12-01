@@ -151,3 +151,37 @@ def run_fixture(seed=1, q=17, secret_bound=1, error_bound=1):
         "prefixes_visited": recovered["prefixes_visited"],
         "prefixes_pruned": recovered["prefixes_pruned"],
     }
+
+def run_sweep(seed_start=1, instances=8):
+    """Run a deterministic batch and aggregate exact-oracle comparisons."""
+    if isinstance(seed_start, bool) or not isinstance(seed_start, int):
+        raise ValueError("seed_start must be an integer")
+    if isinstance(instances, bool) or not isinstance(instances, int) or instances < 1:
+        raise ValueError("instances must be a positive integer")
+    reports = [run_fixture(seed_start + i) for i in range(instances)]
+    return {
+        "experiment": "tiny negacyclic Module-LWE: LLL/Kannan vs exhaustive secret oracle",
+        "seed_start": seed_start,
+        "instances": instances,
+        "all_lll_receipts_valid": all(x["lll_receipt_valid"] for x in reports),
+        "all_lattice_candidate_sets_within_oracle": all(
+            x["lattice_candidates_subset_of_oracle"] for x in reports
+        ),
+        "planted_secret_in_oracle_count": sum(x["planted_secret_in_oracle"] for x in reports),
+        "planted_secret_recovered_count": sum(x["planted_secret_recovered"] for x in reports),
+        "exact_candidate_set_agreement_count": sum(x["candidate_sets_equal"] for x in reports),
+        "total_oracle_candidates": sum(x["oracle_candidate_count"] for x in reports),
+        "total_lattice_candidates": sum(x["lattice_candidate_count"] for x in reports),
+        "cases": reports,
+        "scope": "tiny synthetic instances only; no production cryptanalysis claim",
+    }
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed-start", type=int, default=1)
+    parser.add_argument("--instances", type=int, default=8)
+    args = parser.parse_args()
+    print(json.dumps(run_sweep(args.seed_start, args.instances), indent=2, sort_keys=True))
