@@ -190,7 +190,7 @@
     });
     if (errors.length) lines.push("", "Ошибок получения данных: " + errors.length);
     lines.push("", "Запрос выполнялся через сеть; выдержки из источников не являются независимой проверкой истинности.");
-    return { text: lines.join("\\n"), sources: sources, provider: "wikipedia", status: status, network: true, offline: false, errors: errors };
+    return { text: lines.join("\n"), sources: sources, provider: "wikipedia", status: status, network: true, offline: false, errors: errors };
   }
 
   async function status() {
