@@ -5,7 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kannan_embedding import build_kannan_embedding
+from bounded_lattice_oracles import bounded_cvp, bounded_svp
+from kannan_embedding import build_kannan_embedding, squared_norm
+from lwe_embedding import build_lwe_embedding
 from lll_exact import determinant, lll_reduce
 from lll_verify import verify_lll_basis
 from lwe_kannan_recovery import (
@@ -102,6 +104,14 @@ class LatticeAudit08Tests(unittest.TestCase):
             lll_reduce(((1, 0), (0, 1.5)))
         with self.assertRaises(TypeError):
             recover_small_secret_candidates(((1.5,),), (4,), 7, 1)
+        with self.assertRaises(TypeError):
+            build_lwe_embedding(((1.5,),), (4,), 7, (1,))
+        with self.assertRaises(TypeError):
+            bounded_cvp(((1, 0), (0, 1)), (1.5, 2))
+        with self.assertRaises(TypeError):
+            bounded_svp(((1, 0), (0, 1.5)))
+        with self.assertRaises(TypeError):
+            squared_norm((1, 2.5))
 
     def test_lll_output_still_passes_independent_exact_verifier(self):
         original = ((7, 0, 0), (1, 1, 0), (4, 0, 1))
