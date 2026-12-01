@@ -2,9 +2,9 @@
 
 ## Commit and CI
 
-- Tested commit: `b53477c6642de3faeefd1be976379a4a37123421`
-- [AKSI Lattice Lab run #111](https://github.com/MILANA808/milana808.github.io/actions/runs/46755424916) — passed.
-- [AKSI Research Lab run #112](https://github.com/MILANA808/milana808.github.io/actions/runs/46755425125) — passed.
+- Tested commit: `00cbe8e5324222dba8ce1e8b2359963768383bf3`
+- [AKSI Lattice Lab run #126](https://github.com/MILANA808/milana808.github.io/actions/runs/46756140162) — passed.
+- [AKSI Research Lab run #118](https://github.com/MILANA808/milana808.github.io/actions/runs/46756140244) — passed.
 - Full Python suite: 40 tests passed.
 - Dedicated 0.8 audit group: 6 tests passed.
 - Existing 0.3–0.7 tests, demonstrations, and the updated sensitivity sweep passed.
