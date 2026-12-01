@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const { webcrypto } = require("node:crypto");
 const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "../..");
@@ -57,13 +58,60 @@ async function main() {
     assert.equal(parsed.result.signatureValid, true);
     assert.equal(parsed.result.tamperRejected, true);
     assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join("; ")}`);
+
+    // Exercise two independent page realms sharing one origin-scoped IndexedDB.
+    const raceContext = await browser.newContext();
+    const pageA = await raceContext.newPage();
+    const pageB = await raceContext.newPage();
+    const raceErrors = [];
+    pageA.on("pageerror", (error) => raceErrors.push(error.message));
+    pageB.on("pageerror", (error) => raceErrors.push(error.message));
+    const base = `http://127.0.0.1:${address.port}`;
+    await Promise.all([
+      pageA.goto(`${base}/tests/browser/aksi-key-provider-race.html`, { waitUntil: "load" }),
+      pageB.goto(`${base}/tests/browser/aksi-key-provider-race.html`, { waitUntil: "load" })
+    ]);
+    const imported = await webcrypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+    );
+    const privateJwk = await webcrypto.subtle.exportKey("jwk", imported.privateKey);
+    const publicJwk = await webcrypto.subtle.exportKey("jwk", imported.publicKey);
+    const raceId = "aksi-cross-tab-race-" + Date.now();
+    const algorithm = { name: "ECDSA", namedCurve: "P-256" };
+    const [created, importedResult] = await Promise.all([
+      pageA.evaluate(async ({ id, algorithm }) => {
+        const pair = await window.AKSICryptoProvider.getKeyPair(id, { algorithm, privateUsages: ["sign"] });
+        return { x: pair.publicJwk.x, y: pair.publicJwk.y, extractable: pair.privateKey.extractable };
+      }, { id: raceId, algorithm }),
+      pageB.evaluate(async ({ id, algorithm, privateJwk, publicJwk }) => {
+        const pair = await window.AKSICryptoProvider.importKeyPair(id, privateJwk, publicJwk, { algorithm, privateUsages: ["sign"] });
+        return { x: pair.publicJwk.x, y: pair.publicJwk.y, extractable: pair.privateKey.extractable };
+      }, { id: raceId, algorithm, privateJwk, publicJwk })
+    ]);
+    assert.deepEqual({ x: created.x, y: created.y }, { x: importedResult.x, y: importedResult.y },
+      "independent pages must observe one winning public key");
+    assert.equal(created.extractable, false);
+    assert.equal(importedResult.extractable, false);
+    await pageA.reload({ waitUntil: "load" });
+    const afterReload = await pageA.evaluate(async ({ id, algorithm }) => {
+      const pair = await window.AKSICryptoProvider.getKeyPair(id, { algorithm, privateUsages: ["sign"] });
+      return { x: pair.publicJwk.x, y: pair.publicJwk.y, extractable: pair.privateKey.extractable };
+    }, { id: raceId, algorithm });
+    assert.deepEqual({ x: afterReload.x, y: afterReload.y }, { x: created.x, y: created.y },
+      "the winning key must survive page reload");
+    assert.equal(afterReload.extractable, false);
+    assert.deepEqual(raceErrors, [], `Cross-page errors: ${raceErrors.join("; ")}`);
+    await raceContext.close();
+
     console.log(JSON.stringify({
       ok: true,
       browser: browser.version(),
       profile: parsed.result.profile,
       kemSecretMatch: parsed.result.kemSecretMatch,
       signatureValid: parsed.result.signatureValid,
-      tamperRejected: parsed.result.tamperRejected
+      tamperRejected: parsed.result.tamperRejected,
+      crossPageKeyMatch: true,
+      keySurvivesReload: true
     }, null, 2));
   } finally {
     if (browser) await browser.close();
