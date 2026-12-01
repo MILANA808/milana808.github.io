@@ -1,0 +1,3 @@
+[submodule "research/upstream/anthropic-formal-math"]
+	path = research/upstream/anthropic-formal-math
+	url = https://github.com/anthropics/formal-math.git
