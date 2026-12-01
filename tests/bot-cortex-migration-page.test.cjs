@@ -10,5 +10,7 @@ test('bot page loads the updated Cortex kernel and recognizes migration as a loc
   assert.match(html, /aksi-math-intelligence\.js\?v=1/);
   assert.match(html, /aksi-polynomial-proof\.js\?v=1/);
   assert.match(html, /mathCommand=!!\(window\.AKSI_MATH_INTELLIGENCE/);
-  assert.match(html, /identityCommand=!!\(window\.AKSI_POLYNOMIAL_PROOF/);\n  assert.match(html, /Точная дробь/);\n  assert.match(html, /Доказать тождество/);
+  assert.match(html, /identityCommand=!!\(window\.AKSI_POLYNOMIAL_PROOF/);
+  assert.match(html, /Точная дробь/);
+  assert.match(html, /Доказать тождество/);
 });
