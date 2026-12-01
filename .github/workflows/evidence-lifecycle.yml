@@ -18,6 +18,7 @@ on:
       - 'tools/evidence-lifecycle-verifier.mjs'
       - 'tools/evidence_lifecycle_verify.py'
       - 'tests/test_evidence_lifecycle.py'
+      - 'tests/test_evidence_lifecycle_jsonschema.py'
       - '.github/workflows/evidence-lifecycle.yml'
   workflow_dispatch:
 jobs:
