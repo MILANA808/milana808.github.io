@@ -7,7 +7,7 @@ Phase 0 — repository inventory (read-only discovery followed by inventory arti
 - Added `docs/AKSI-INVENTORY.json` on branch `aksi/phase0-inventory-2026-12-02`.
 - Indexed 1,001 tracked files from `MILANA808/milana808.github.io` at `0da3c92a8f0c50e3c9ad76bdb7cae1516711808d`.
 - Indexed 168 tracked files from `MILANA808/Milana-backend` at `eee3051b03970f0db83d446b610f2fa262611437`.
-- Indexed file paths for accessible public secondary repositories and recorded repository-level provenance for all accessible repositories.
+- Indexed file paths for all 20 accessible public repositories and recorded repository-level provenance for the private repository without inspecting its contents.
 - Private `Aksi-love` was not inspected; only its private status was recorded.
 
 ## Verified observations
@@ -17,6 +17,9 @@ Phase 0 — repository inventory (read-only discovery followed by inventory arti
 - `codex`, `openai-cookbook`, `SuperAGI`, `gpt-oss-safeguard`, `plugins-quickstart`, and `MCP-GitLab-insights-` are upstream forks/reference repositories, not original AKSI core.
 - `AKSI-GROK-HYBRID` README describes a static UI demo with predetermined phrases; `AKSI-GROK-HYBRID-v1` README describes an early FastAPI prototype and explicitly disclaims consciousness and crypto claims.
 - Main branch remained at `0da3c92a8f0c50e3c9ad76bdb7cae1516711808d`; backend main remained at `eee3051b03970f0db83d446b610f2fa262611437`.
+
+- Final inventory currently contains 5,312 unique repository/path entries, including metadata rows; duplicate repository/path keys: 0.
+- Inventory update commit: `54361888c4c05fe6128d235276aec2a075d272a7`.
 
 ## Not yet verified
 - File contents and runtime usage for every indexed path.
