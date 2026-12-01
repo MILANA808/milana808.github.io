@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from lll_exact import determinant, gram_schmidt, lll_reduce, nearest_integer
+from lll_exact import determinant, lll_reduce, nearest_integer
+from lll_verify import verify_lll_basis
 from lwe_embedding import build_lwe_embedding
 from lwe_toy import Parameters, generate_instance
 
@@ -26,7 +27,7 @@ class ExactLLLTests(unittest.TestCase):
         self.assertEqual(abs(determinant(transform)), 1)
         self.assertGreaterEqual(iterations, 1)
 
-    def test_exact_size_reduction_and_lovasz_conditions(self):
+    def test_independent_verifier_checks_size_reduction_and_lovasz(self):
         rng = random.Random(20261202)
         checked = 0
         for _ in range(30):
@@ -36,16 +37,10 @@ class ExactLLLTests(unittest.TestCase):
                 reduced, transform, _ = lll_reduce(rows)
             except ValueError:
                 continue
-            mu, norms = gram_schmidt(reduced)
-            for i in range(len(reduced)):
-                for j in range(i):
-                    self.assertLessEqual(abs(mu[i][j]), Fraction(1, 2))
-            for i in range(1, len(reduced)):
-                self.assertGreaterEqual(
-                    norms[i],
-                    (Fraction(3, 4) - mu[i][i - 1] ** 2) * norms[i - 1],
-                )
-            self.assertEqual(abs(determinant(transform)), 1)
+            receipt = verify_lll_basis(rows, reduced, transform)
+            self.assertTrue(receipt["valid"], receipt["failures"])
+            self.assertTrue(receipt["size_reduced"])
+            self.assertTrue(receipt["lovasz_satisfied"])
             checked += 1
         self.assertGreaterEqual(checked, 20)
 
@@ -96,6 +91,8 @@ class LWEEmbeddingTests(unittest.TestCase):
         )
         self.assertEqual(reduced, mapped)
         self.assertEqual(abs(determinant(transform)), 1)
+        receipt = verify_lll_basis(embedded["basis"], reduced, transform)
+        self.assertTrue(receipt["valid"], receipt["failures"])
 
 
 if __name__ == "__main__":
