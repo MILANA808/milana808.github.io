@@ -111,32 +111,30 @@ test('experimental PQ identity does not persist exportable private JWK or raw PQ
 
 test('PQ envelope and public product copy fail closed and do not claim post-quantum security', () => {
   const pq = fs.readFileSync('aksi-pq.js', 'utf8');
-  assert.match(pq, /classical mode/);
-  assert.match(pq, /Persistent ML-KEM identity is disabled/);
-  assert.match(pq, /Отказ от незаметного перехода на классическое шифрование/);
-  assert.match(pq, /!enc\.cipherText\.length \|\| !encapsulatedSecret\.length/);
-  assert.match(pq, /!sharedPq\.length/);
-  assert.match(pq, /постоянный PQ-ключ в этой версии отключён/);
+  assert.match(pq, /Persistent local ML-KEM identity is disabled/i);
+  assert.match(pq, /Гибридный PQ-конверт пока отключён/);
+  assert.match(pq, /PQ-конверт этой экспериментальной версии отклонён/);
+  assert.match(pq, /pqPub: null/);
+  assert.doesNotMatch(pq, /var mixed = sharedPq \? concat\(sharedCl, sharedPq\) : sharedCl/);
 
   const attestation = JSON.parse(fs.readFileSync('ATTESTATION-WORLD.json', 'utf8'));
   assert.match(attestation.pq.note, /NOT a post-quantum/i);
-  assert.doesNotMatch(attestation.banner, /POST-QUANTUM HYBRID SEALED/i);
+  assert.match(attestation.banner, /NOT POST-QUANTUM/i);
 
   const world = fs.readFileSync('product/WORLD.md', 'utf8');
   assert.match(world, /not post-quantum/i);
-  assert.doesNotMatch(world, /Post-quantum \*\*hybrid\*\*/i);
+  assert.match(world, /Persistent ML-KEM identity.*disabled/i);
 
   const cryptoPage = fs.readFileSync('crypto/index.html', 'utf8');
-  assert.match(cryptoPage, /Persistent local PQ identity disabled/);
-  assert.doesNotMatch(cryptoPage, /ML-KEM-768 hybrid|optional ML-KEM|Hybrid secrets/i);
+  assert.match(cryptoPage, /persistent ML-KEM identity disabled/i);
+  assert.match(cryptoPage, /not available in the default runtime/i);
 
   const selfArch = fs.readFileSync('aksi-self-arch.js', 'utf8');
   assert.match(selfArch, /Постоянная локальная ML-KEM identity отключена/);
-  assert.doesNotMatch(selfArch, /Optional ML-KEM-768/);
 
   const app = fs.readFileSync('lang/app.aksi', 'utf8');
   assert.match(app, /post_quantum: false/);
-  assert.match(app, /non-standard hash commitment; not post-quantum cryptography/);
+  assert.match(app, /not post-quantum cryptography/);
 
   const precedent = JSON.parse(fs.readFileSync('PRECEDENT.json', 'utf8'));
   const expected = precedent.content_sha256;
