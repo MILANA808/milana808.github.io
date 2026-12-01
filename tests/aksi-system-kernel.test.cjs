@@ -127,5 +127,30 @@ const { createKernel, version } = require("../modules/aksi-system-kernel.js");
   assert.equal(disposed, true);
   assert.equal(disposable.status().kernel.state, "stopped");
 
+  const delayedShutdown = createKernel({ maxConcurrentTasks: 1, maxQueuedTasks: 2, defaultTimeoutMs: 1000 });
+  let releaseShutdownHandler;
+  let disposedAfterHandler = false;
+  delayedShutdown.register({
+    id: "test.delayed-dispose", version: "1",
+    init: async () => ({ available: true }),
+    dispose: async () => { disposedAfterHandler = true; }
+  });
+  await delayedShutdown.boot();
+  const stoppedEvent = new Promise(resolve => delayedShutdown.subscribe(event => {
+    if (event.type === "kernel.stopped") resolve();
+  }));
+  const pendingAtShutdown = delayedShutdown.runTask("uncooperative-shutdown", () =>
+    new Promise(resolve => { releaseShutdownHandler = resolve; })
+  );
+  await new Promise(resolve => setImmediate(resolve));
+  await assert.rejects(delayedShutdown.shutdown(), error => error.code === "TASK_CANCELLED");
+  assert.equal(delayedShutdown.status().kernel.state, "shutting_down", "kernel must not claim stopped while handler is still running");
+  assert.equal(disposedAfterHandler, false, "modules must not be disposed underneath an active handler");
+  releaseShutdownHandler("late result");
+  await stoppedEvent;
+  assert.equal(delayedShutdown.status().kernel.state, "stopped");
+  assert.equal(disposedAfterHandler, true);
+  await assert.rejects(pendingAtShutdown, error => error.code === "TASK_CANCELLED");
+
   console.log("AKSI system kernel tests: OK");
 })().catch(error => { console.error(error); process.exitCode = 1; });
