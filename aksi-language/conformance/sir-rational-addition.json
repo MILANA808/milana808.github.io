@@ -13,7 +13,7 @@
     "id": "11111111111111111111",
     "source_span": {
       "start": 0,
-      "end": 36
+      "end": 31
     },
     "operator": "add",
     "operands": [
@@ -32,7 +32,7 @@
         "id": "33333333333333333333",
         "source_span": {
           "start": 24,
-          "end": 35
+          "end": 30
         },
         "numerator": "1",
         "denominator": "6"
