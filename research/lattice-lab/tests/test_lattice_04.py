@@ -52,6 +52,18 @@ class KannanEmbeddingTests(unittest.TestCase):
         # deliberately tiny example; this is not generalized to all inputs.
         self.assertEqual(squared_norm(reduced[0]), 2)
 
+
+    def test_embedding_scale_changes_shortest_vector_tradeoff(self):
+        scale_one = build_kannan_embedding(self.basis, self.target, scale=1)
+        reduced_one, _, _ = lll_reduce(scale_one)
+        self.assertEqual(squared_norm(reduced_one[0]), 2)
+        self.assertNotEqual(reduced_one[0][-1], 0)
+
+        scale_four = build_kannan_embedding(self.basis, self.target, scale=4)
+        reduced_four, _, _ = lll_reduce(scale_four)
+        self.assertEqual(squared_norm(reduced_four[0]), 10)
+        self.assertEqual(reduced_four[0][-1], 0)
+
     def test_invalid_inputs_and_budget(self):
         with self.assertRaises(ValueError):
             build_kannan_embedding(((1, 2), (2, 4)), (1, 1), 1)
