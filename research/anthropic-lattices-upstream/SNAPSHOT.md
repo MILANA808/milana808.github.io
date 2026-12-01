@@ -26,6 +26,16 @@ The files below were fetched from the upstream default branch and copied without
 | `Challenge/Paper1.lean` | `lattices/Challenge/Paper1.lean` | `e70fe3a40e16101e82cbac5ae4cd7d7886e99271` |
 | `docs/departures.md` | `lattices/docs/departures.md` | `43a3b5c9d90554913edcd5c0b5d63a844a79898e` |
 | `docs/INDEX.md` | `lattices/docs/INDEX.md` | `aaca0156fc35f4891a5731c0a5690fd57df6f628` |
+| `proof/QL/P01/Main/ModuleLWE.lean` | `lattices/proof/QL/P01/Main/ModuleLWE.lean` | `009c756734264b5d4208f008418a4ffa0b82682d` |
+| `proof/QLStatement/P01/Keys/ModuleLWE.lean` | `lattices/proof/QLStatement/P01/Keys/ModuleLWE.lean` | `54f09cda3290926ec15bd57deeb297f03f6c7786` |
+| `proof/QL/P01/Witness/ModuleLWE.lean` | `lattices/proof/QL/P01/Witness/ModuleLWE.lean` | `2c947b1bbf7ea2a8bc8d2dc404f74639eac47354` |
+
+## AKSI implementation (original code, not copied from Anthropic)
+
+- `research/lattice-lab/module_lwe_ring.py` implements exact integer addition, negation, subtraction, negacyclic multiplication, module matrix-vector multiplication and sample construction over `Z_q[X]/(X^n + 1)`.
+- `research/lattice-lab/tests/test_lattice_11.py` contains exact ring-law and module-sample tests.
+- This is only the algebraic front-end. It does not yet implement a Module-LWE recovery algorithm, Kannan embedding for module lattices, or reproduce Anthropic's quantum algorithm.
+
 
 For the complete source, papers, build configuration, proofs and scripts, use the upstream repository at the pinned commit. The selected files alone are not a buildable Lean project because their imports and supporting libraries are intentionally not all vendored here.
 
