@@ -211,7 +211,8 @@
                 "name"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -233,7 +234,8 @@
                 "value"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -260,7 +262,8 @@
                 "denominator"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -281,7 +284,8 @@
                 "value"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -317,7 +321,8 @@
                 "operands"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -353,7 +358,8 @@
                 "right"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -389,7 +395,8 @@
                 "body"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -417,7 +424,8 @@
                 "arguments"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         },
         {
           "allOf": [
@@ -451,7 +459,8 @@
                 "dimension"
               ]
             }
-          ]
+          ],
+          "unevaluatedProperties": false
         }
       ]
     }
