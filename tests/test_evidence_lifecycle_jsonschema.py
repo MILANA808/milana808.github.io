@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.evidence_lifecycle_verify import validate_evidence_record
+from tools.evidence_lifecycle_verify import validate_evidence_record, validate_against_schema
 from jsonschema import Draft202012Validator, FormatChecker
 
 SCHEMA = json.loads((ROOT / "schemas/aksi-evidence-lifecycle-v1.schema.json").read_text(encoding="utf-8"))
@@ -53,6 +53,41 @@ class Draft202012DifferentialTests(unittest.TestCase):
         record = copy.deepcopy(FIXTURE)
         record["created_at"] = "2026-12-01T12:00:00"
         self.assert_agrees(record, "date-time format")
+
+    def assert_unique_items_runtime_parity(self, value, label):
+        schema = {"type": "array", "uniqueItems": True}
+        python_issues = validate_against_schema(value, schema)
+        script = """
+import { validateAgainstSchema } from './tools/evidence-lifecycle-verifier.mjs';
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+const { value, schema } = JSON.parse(input);
+process.stdout.write(JSON.stringify(validateAgainstSchema(value, schema)));
+"""
+        node = __import__("subprocess").run(
+            ["node", "--input-type=module", "-e", script],
+            input=json.dumps({"value": value, "schema": schema}),
+            capture_output=True, text=True, check=True,
+        )
+        javascript_issues = json.loads(node.stdout)
+        self.assertEqual(
+            sorted(issue["code"] for issue in python_issues),
+            sorted(issue["code"] for issue in javascript_issues),
+            label,
+        )
+        self.assertTrue(any(issue["code"] == "ARRAY_NOT_UNIQUE" for issue in python_issues), label)
+
+    def test_unique_items_objects_ignore_member_order(self):
+        self.assert_unique_items_runtime_parity(
+            [{"a": 1, "b": 2}, {"b": 2, "a": 1}],
+            "object member order must not affect JSON equality",
+        )
+
+    def test_unique_items_integer_and_float_are_equal(self):
+        self.assert_unique_items_runtime_parity(
+            [1, 1.0],
+            "JSON integer and floating-point representations of the same number are equal",
+        )
 
 
 if __name__ == "__main__":
