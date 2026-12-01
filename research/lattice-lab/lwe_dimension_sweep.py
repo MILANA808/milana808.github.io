@@ -18,7 +18,7 @@ from lwe_small_secret import generate_small_secret_instance
 from lwe_toy import Instance, Parameters, exhaustive_recover
 
 
-DEFAULT_COMBINATION_BUDGET = 250_000
+DEFAULT_COMBINATION_BUDGET = 600_000
 MAX_NULL_CONTROL_ATTEMPTS = 2_000
 
 
