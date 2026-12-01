@@ -25,7 +25,7 @@ class ModuleLatticeTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_qary_basis_block_shape(self):
-        matrix = (((1, 2),), ((3, 4),))
+        matrix = (((1, 2), (3, 4)), ((5, 6), (7, 8)))
         basis = build_module_qary_lattice_basis(matrix, 11)
         self.assertEqual(len(basis), 8)
         self.assertTrue(all(len(row) == 8 for row in basis))
