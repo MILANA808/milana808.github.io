@@ -13,7 +13,18 @@
       "Inventory metadata snapshot; not a content-level audit"
     ],
     "decision": "Canonical source of truth; preserve public URL",
-    "review_status": "snapshot"
+    "review_status": "snapshot",
+    "snapshot": {
+      "date": "2026-12-02",
+      "main_commit": "0da3c92a8f0c50e3c9ad76bdb7cae1516711808d",
+      "backend_commit": "eee3051b03970f0db83d446b610f2fa262611437",
+      "public_repositories_indexed": 20,
+      "private_repositories_metadata_only": 1,
+      "main_tracked_files": 1001,
+      "backend_tracked_files": 168,
+      "total_inventory_entries": 5307,
+      "method": "Git tree path/blob metadata; file content review not yet complete"
+    }
   },
   {
     "repo": "MILANA808/milana808.github.io",
