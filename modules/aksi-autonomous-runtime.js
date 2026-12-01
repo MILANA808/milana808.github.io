@@ -142,7 +142,7 @@
       const opts = runOptions || {};
       const report = await agent.execute(plan.steps, {
         approve: async request => {
-          if (typeof opts.approve === "function") return opts.approve(request) === true;
+          if (typeof opts.approve === "function") return (await opts.approve(request)) === true;
           return false;
         }
       });
