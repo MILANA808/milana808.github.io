@@ -21,8 +21,8 @@
         "kind": "rational",
         "id": "22222222222222222222",
         "source_span": {
-          "start": 10,
-          "end": 20
+          "start": 6,
+          "end": 16
         },
         "numerator": "1",
         "denominator": "3"
@@ -31,8 +31,8 @@
         "kind": "rational",
         "id": "33333333333333333333",
         "source_span": {
-          "start": 24,
-          "end": 30
+          "start": 19,
+          "end": 31
         },
         "numerator": "1",
         "denominator": "6"
