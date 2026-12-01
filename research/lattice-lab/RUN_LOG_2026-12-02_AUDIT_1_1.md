@@ -1,0 +1,22 @@
+# AKSI Lattice Lab 1.1 — dimension-four audit
+
+Date: 2026-12-02
+
+## Design
+
+- q=11, n=4, m=7, error bound 1.
+- Uniform secret residues generated through signed interval [-5,5].
+- Exhaustive secret space: 11^4 = 14,641.
+- Embedded dimension: m+n+1 = 12.
+- Coefficient radius 1: 3^12 = 531,441 combinations including zero.
+- Explicit search budget: 600,000.
+- CI: four deterministic planted instances, scale M=1, and four non-empty independently sampled A,b controls.
+- Both exhaustive references must agree exactly; any LLL false candidate fails, and missed feasible candidates are reported.
+
+## Results
+
+Pending CI. No numerical outcome is claimed until the workflow completes.
+
+## Limits
+
+This remains a small educational instance. Exhaustive agreement on 14,641 possible secrets does not establish scaling to cryptographic dimensions or a general LWE solver. No production cryptosystem is attacked.
