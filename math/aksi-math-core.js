@@ -23,16 +23,29 @@
   function sub(a,b){return rational(a.n*b.d-b.n*a.d,a.d*b.d);}
   function mul(a,b){return rational(a.n*b.n,a.d*b.d);}
   function div(a,b){return rational(a.n*b.d,a.d*b.n);}
+  function boundedPow(base, exponent) {
+    var result = 1n, factor = base, remaining = exponent;
+    while (remaining > 0n) {
+      if ((remaining & 1n) === 1n) {
+        result *= factor;
+        if (bits(result) > MAX_BITS) throw new Error("Степень превысит лимит результата в 16384 бита.");
+      }
+      remaining >>= 1n;
+      if (remaining > 0n) {
+        factor *= factor;
+        if (bits(factor) > MAX_BITS) throw new Error("Степень превысит лимит результата в 16384 бита.");
+      }
+    }
+    return result;
+  }
   function pow(a,e) {
     if(e.d!==1n) throw new Error("В версии 0.1 показатель степени должен быть целым числом.");
     var n=e.n;
     if(n>MAX_EXPONENT||n< -MAX_EXPONENT) throw new Error("Предел степени версии 0.1 — ±10000.");
     if(n<0n && a.n===0n) throw new Error("Ноль не может иметь отрицательную степень.");
     var magnitude=n<0n?-n:n;
-    if (magnitude > 0n && ((bits(a.n)-1)*Number(magnitude)+1>MAX_BITS || (bits(a.d)-1)*Number(magnitude)+1>MAX_BITS))
-      throw new Error("Степень превысит лимит результата в 16384 бита.");
-    if(n<0n)return rational(a.d**magnitude,a.n**magnitude);
-    return rational(a.n**magnitude,a.d**magnitude);
+    if(n<0n)return rational(boundedPow(a.d,magnitude),boundedPow(a.n,magnitude));
+    return rational(boundedPow(a.n,magnitude),boundedPow(a.d,magnitude));
   }
   function format(r) {
     var exact=r.d===1n?r.n.toString():r.n.toString()+"/"+r.d.toString();
