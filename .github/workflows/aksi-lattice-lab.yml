@@ -36,3 +36,7 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_03.py' -v
       - name: Run reproducible LWE embedding and LLL demonstration
         run: python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
+      - name: Run exact Kannan embedding and bounded CVP/SVP tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_04.py' -v
+      - name: Run reproducible Kannan embedding demonstration
+        run: python research/lattice-lab/kannan_embedding_demo.py
