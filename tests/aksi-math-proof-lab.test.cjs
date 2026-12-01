@@ -28,6 +28,16 @@ const identity = P.prove("(x+y)^2 = x^2 + 2*x*y + y^2");
 assert.equal(identity.status, "ALGEBRAIC_IDENTITY_PROVED");
 assert.equal(P.verify(identity.certificate).ok, true);
 
+const tamperedPolynomial = JSON.parse(JSON.stringify(identity.certificate));
+tamperedPolynomial.lhs[0].numerator = "999";
+assert.equal(P.verify(tamperedPolynomial).ok, false);
+const tamperedField = JSON.parse(JSON.stringify(identity.certificate));
+tamperedField.field = "R";
+assert.equal(P.verify(tamperedField).ok, false);
+const tamperedMethod = JSON.parse(JSON.stringify(identity.certificate));
+tamperedMethod.method = "unverified method";
+assert.equal(P.verify(tamperedMethod).ok, false);
+
 const nonIdentity = P.prove("x^2 = x^3");
 assert.equal(nonIdentity.status, "NOT_IDENTICAL");
 assert.equal(P.verify(nonIdentity.certificate).ok, true);
