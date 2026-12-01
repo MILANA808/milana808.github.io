@@ -7,12 +7,13 @@
 **License:** Apache-2.0. Preserve upstream `LICENSE`, `NOTICE`, copyright and SPDX notices when redistributing or modifying files.
 **Lean toolchain:** `leanprover/lean4:v4.34.1`; Mathlib revision is pinned in upstream `lattices/lake-manifest.json`.
 
-## Why a submodule, not a copied snapshot
+## Source snapshot strategy
 
-The full upstream project is large and self-contained. AKSI tracks it as a Git submodule at
-`research/upstream/anthropic-formal-math`, pinned to the exact commit above. This preserves provenance,
-avoids an incomplete or misleading partial mirror, and lets reviewers inspect the original source and history.
-AKSI's own experiments and changes remain outside the upstream tree.
+The full upstream project is large and self-contained. This branch carries a clearly labelled, selected source
+snapshot under `research/upstream/anthropic-lattices/`, pinned to the exact commit above. It includes the
+upstream README, license and notice, Lean toolchain and manifest, departures note, and the four paper entry files.
+It is not a full fork or clone; the upstream repository remains authoritative for all omitted files.
+This avoids presenting a partial copy as the complete project. AKSI's own experiments and changes remain separate.
 
 ## What the four papers claim
 
