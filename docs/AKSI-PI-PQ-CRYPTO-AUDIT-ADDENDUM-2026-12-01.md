@@ -218,5 +218,6 @@ Change:
 
 Validation boundary:
 - The existing Node fake IndexedDB does not model transaction scheduling across independent browser tabs. The source regression test does not prove browser-level cross-tab behavior.
-- Before production use, add a Playwright test with two independent pages/contexts sharing the same origin and IndexedDB database, racing create/import for the same id; assert both callers observe the same public-key fingerprint and that reload preserves the winner.
+- Added a Playwright Chromium integration test with two independent pages in one browser context (separate JavaScript realms, shared origin-scoped IndexedDB). It races first-use creation against imported-key registration for one id, checks both callers receive the same public-key coordinates, verifies the private key is non-extractable, then reloads a page and checks the winning key persists.
+- This test is now part of the existing AKSI Quality workflow. It still needs a successful CI run on the commit containing the test before it can be counted as passing evidence.
 - Also test transaction abort, quota exhaustion, blocked upgrades, and browser storage eviction.
