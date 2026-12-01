@@ -162,7 +162,10 @@ def run_sweep(seed_start=1, instances=8, q=17, secret_bound=1, error_bound=1):
     return {
         "experiment": "tiny negacyclic Module-LWE: LLL/Kannan vs exhaustive secret oracle",
         "seed_start": seed_start,
-        "instances": instances,\n        "q": q,\n        "secret_coefficient_bound": secret_bound,\n        "error_coefficient_bound": error_bound,
+        "instances": instances,
+        "q": q,
+        "secret_coefficient_bound": secret_bound,
+        "error_coefficient_bound": error_bound,
         "all_lll_receipts_valid": all(x["lll_receipt_valid"] for x in reports),
         "all_lattice_candidate_sets_within_oracle": all(
             x["lattice_candidates_subset_of_oracle"] for x in reports
@@ -183,5 +186,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed-start", type=int, default=1)
     parser.add_argument("--instances", type=int, default=8)
+    parser.add_argument("--q", type=int, default=17)
+    parser.add_argument("--secret-bound", type=int, default=1)
+    parser.add_argument("--error-bound", type=int, default=1)
     args = parser.parse_args()
-    print(json.dumps(run_sweep(args.seed_start, args.instances), indent=2, sort_keys=True))
+    print(json.dumps(run_sweep(
+        args.seed_start, args.instances, args.q, args.secret_bound, args.error_bound
+    ), indent=2, sort_keys=True))
