@@ -182,16 +182,20 @@ code.block{display:block;font-size:10px;word-break:break-all;background:#0a0f1c;
       var random = crypto.getRandomValues(new Uint8Array(12));
       var suffix = Array.from(random).map(function (value) { return value.toString(16).padStart(2, "0"); }).join("");
       keyId = "aksi-integrity-rotated-" + suffix;
-      try { localStorage.setItem(LS_ACTIVE_KEY, keyId); }
-      catch (error) { throw new Error("Cannot persist the active key identifier; rotation was not completed"); }
     } else {
       keyId = localStorage.getItem(LS_ACTIVE_KEY) || "aksi-integrity-v1";
     }
+    // Create and persist the replacement key before switching the active
+    // pointer. If key creation fails, the previous identity remains selected.
     var pair = await window.AKSICryptoProvider.getKeyPair(keyId, {
       algorithm: { name: "ECDSA", namedCurve: "P-256" },
       privateUsages: ["sign"],
       legacy: { privateStorageKey: LS_KEY, removeKeys: [LS_KEY] }
     });
+    if (force) {
+      try { localStorage.setItem(LS_ACTIVE_KEY, keyId); }
+      catch (error) { throw new Error("New key exists but active-key switch failed; previous identity remains selected"); }
+    }
     var pubRaw = new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey));
     var fp = hex((await sha256(pubRaw)).slice(0, 16));
     identity = {
