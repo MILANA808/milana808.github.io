@@ -68,4 +68,4 @@ jobs:
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
       - name: Run toy LWE secret-bound sweep
-        run: python research/lattice-lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
+        run: python research/lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
