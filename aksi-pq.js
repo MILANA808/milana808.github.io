@@ -189,6 +189,37 @@
     try { return kemApi().decapsulate(cipherText, secretKey); } catch (e) { return null; }
   }
 
+  // Executable primitive self-test. This tests the actual loaded package, not just source strings.
+  async function selfTestPrimitives() {
+    if (!(await loadNoble())) return { ok: false, stage: "load", error: "Noble PQ modules unavailable" };
+    try {
+      var kemKeys = await pqKeygen();
+      if (!kemKeys) throw new Error("hybrid KEM keygen failed");
+      var enc = await pqEncapsulate(kemKeys.publicKey);
+      if (!enc || !enc.cipherText || !enc.sharedSecret) throw new Error("hybrid KEM encapsulation failed");
+      var dec = await pqDecapsulate(enc.cipherText, kemKeys.secretKey);
+      if (!dec) throw new Error("hybrid KEM decapsulation failed");
+      var a = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
+      var b = dec instanceof Uint8Array ? dec : new Uint8Array(dec);
+      if (a.length !== b.length || a.some(function (v, i) { return v !== b[i]; }))
+        throw new Error("hybrid KEM shared secrets differ");
+      var sigKeys = pqSign.ml_dsa65.keygen();
+      var msg = utf8("AKSI-PQ-SELFTEST-v1");
+      var sig = pqSign.ml_dsa65.sign(msg, sigKeys.secretKey);
+      if (!pqSign.ml_dsa65.verify(sig, msg, sigKeys.publicKey))
+        throw new Error("ML-DSA-65 valid signature rejected");
+      var altered = utf8("AKSI-PQ-SELFTEST-v1-tampered");
+      if (pqSign.ml_dsa65.verify(sig, altered, sigKeys.publicKey))
+        throw new Error("ML-DSA-65 accepted altered message");
+      return {
+        ok: true, profile: "MLKEM768-P256 + ML-DSA-65",
+        kemSecretMatch: true, signatureValid: true, tamperRejected: true
+      };
+    } catch (e) {
+      return { ok: false, stage: "primitive-test", error: String(e && e.message || e) };
+    }
+  }
+
   // Session-only identity: private PQ seed remains in memory and is deliberately
   // not written to IndexedDB/localStorage until the encrypted vault is implemented.
   async function createPqSessionIdentity() {
@@ -436,7 +467,7 @@
   global.AKSI_PQ = {
     version: VER, ensureIdentity: ensureIdentity, publicPack: publicPack,
     seal: seal, open: open, status: status, resonanceSeal: resonanceSeal,
-    loadNoble: loadNoble, createPqSessionIdentity: createPqSessionIdentity,
+    loadNoble: loadNoble, selfTestPrimitives: selfTestPrimitives, createPqSessionIdentity: createPqSessionIdentity,
     signPqSession: signPqSession, verifyPqSession: verifyPqSession, mount: mount,
   };
 })(typeof window !== "undefined" ? window : this);
