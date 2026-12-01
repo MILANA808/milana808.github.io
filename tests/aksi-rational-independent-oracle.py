@@ -32,7 +32,11 @@ def main():
     if not isinstance(cases, list) or not cases:
         raise SystemExit("expected non-empty JSON list")
     for case in cases:
-        expected = canonical(evaluate(ast.parse(case["expression"], mode="eval").body))
+        # AKSI's grammar uses ^ for right-associative exponentiation.
+        # Translate only that operator to Python's ** before parsing so
+        # multiplication/unary precedence matches the AKSI grammar.
+        source = re.sub(r"\\^", "**", case["expression"])
+        expected = canonical(evaluate(ast.parse(source, mode="eval").body))
         if expected != case["aksi"]:
             raise SystemExit(f"oracle mismatch for {case['expression']!r}: AKSI={case['aksi']}, Python={expected}")
     print(f"Independent Python Fraction oracle: {len(cases)} vectors passed")
