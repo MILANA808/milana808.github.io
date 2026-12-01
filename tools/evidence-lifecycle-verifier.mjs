@@ -86,7 +86,7 @@ export function validateAgainstSchema(value, schema, rootSchema = schema, locati
     if (schema.uniqueItems) {
       const hasDuplicate = value.some((item, index) =>
         value.slice(index + 1).some(other => jsonEqual(item, other)));
-      if (hasDuplicate
+      if (hasDuplicate)
         issues.push({ code: 'ARRAY_NOT_UNIQUE', path: location, message: 'Array items must be unique' });
     }
     if (schema.items) value.forEach((item, index) => validateAgainstSchema(item, schema.items, rootSchema, location + '[' + index + ']', issues));
