@@ -47,4 +47,5 @@ def build_kannan_embedding(basis, target, scale: int = 1):
 
 
 def squared_norm(vector) -> int:
-    return sum(int(x) * int(x) for x in vector)
+    values = _integer_vector(vector, "vector")
+    return sum(x * x for x in values)
