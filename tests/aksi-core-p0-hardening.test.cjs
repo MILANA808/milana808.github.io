@@ -33,6 +33,12 @@ const { create: createReflection } = require("../modules/aksi-agent-reflection.j
   const right = JSON.parse('{"claim":"same","__proto__":{"proof":"right"}}');
   assert.notEqual(core.canonical(left), core.canonical(right), "canonicalization must preserve own __proto__ data properties");
   assert.notEqual(await core.sha256(left), await core.sha256(right), "different own __proto__ values must produce different digests");
+  const signingKeys = await core.generateSigningKey();
+  assert.equal(signingKeys.privateKey.extractable, false, "private signing keys must not be exportable by default");
+  const signedPayload = { claim: "AKSI test receipt", value: 42 };
+  const signature = await core.signReceipt(signedPayload, signingKeys.privateKey);
+  assert.equal(await core.verifyReceipt(signedPayload, signature, signingKeys.publicKey), true);
+  await assert.rejects(webcrypto.subtle.exportKey("pkcs8", signingKeys.privateKey));
   assert.equal(core.collapse([0, 1], ""), 1, "zero-probability candidates must never be selected for an empty seed");
   assert.equal(core.collapse([0, 1], "seed"), 1, "zero-probability candidates must never be selected");
   assert.throws(() => core.collapse([0, 0], "seed"), /positive finite value/);
