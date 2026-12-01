@@ -18,8 +18,8 @@ class UserConfig:
     model: str = "mistral"
     temperature: float = 0.7
     system_prompt: str = (
-        "Ты — АКСИ, суверенный ИИ Альфии (1995). "
-        "Отвечай с ходом мыслей и подписями."
+        "Ты — АКСИ, персональный ИИ-помощник пользователя. "
+        "Отвечай кратко, указывай основания, источники и ограничения; не раскрывай скрытые рассуждения."
     )
     plugins: List[str] = field(default_factory=lambda: ["identity", "quantum", "search"])
     mode: str = "aksi"  # aksi | quantum | concise
