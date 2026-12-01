@@ -450,7 +450,7 @@
       catch (e) { return show("envelope JSON invalid"); }
       open(env).then(function (r) {
         document.getElementById("pqMsg").value = r.text;
-        show({ opened: true, hybrid: r.hybrid, from: r.header.from });
+        show({ opened: true, hybrid: r.hybrid, claimedFrom: r.header.from, signatureValid: r.signatureValid, senderAuthenticated: r.senderAuthenticated, verified: r.verified });
       }).catch(function (e) { show(String(e.message || e)); });
     };
     status().then(show).catch(function (e) { show(String(e.message || e)); });
