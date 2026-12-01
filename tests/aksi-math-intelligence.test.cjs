@@ -12,6 +12,7 @@ assert.equal(M.solve("-3/4 + 1/2").value,"-1/4");
 assert.equal(M.verify(M.solve("123456789012345678901234567890/3").certificate).ok,true);
 const c=M.solve("7/9 + 2/9").certificate;
 c.result.canonical="2"; assert.equal(M.verify(c).ok,false);
+const astTamper=M.solve("2+2").certificate; astTamper.ast.op="sub"; assert.equal(M.verify(astTamper).ok,false);
 assert.throws(()=>M.solve("1/0"),/ноль/i);
 assert.throws(()=>M.solve("2^(300)"),/Степень/);
 assert.throws(()=>M.solve("1 + alert(1)"),/Не понимаю/);
