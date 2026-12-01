@@ -52,6 +52,12 @@ class ModuleLWEExperimentTests(unittest.TestCase):
         self.assertTrue(first["lll_receipt_valid"])
         self.assertTrue(first["lattice_candidates_subset_of_oracle"])
 
+    def test_parameterized_modulus_and_secret_bound(self):
+        report = run_fixture(seed=29, q=11, secret_bound=2, error_bound=1)
+        self.assertTrue(report["lll_receipt_valid"])
+        self.assertTrue(report["planted_secret_in_oracle"])
+        self.assertTrue(report["lattice_candidates_subset_of_oracle"])
+
     def test_rejects_empty_or_bad_secret_bound(self):
         with self.assertRaises(ValueError):
             exhaustive_secret_oracle((), (), 17, 1, 1)
