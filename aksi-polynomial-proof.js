@@ -151,7 +151,7 @@
     if(!c||c.protocol!=="AKSI-POLY-ID/0.1"||typeof c.input!=="string")return {ok:false,reason:"Некорректный сертификат."};
     try{
       var r=prove(c.input),x=r.certificate;
-      var ok=r.identity===(c.difference.length===0)&&x.normalizedInput===c.normalizedInput&&JSON.stringify(x.lhs)===JSON.stringify(c.lhs)&&JSON.stringify(x.rhs)===JSON.stringify(c.rhs)&&JSON.stringify(x.difference)===JSON.stringify(c.difference);
+      var ok=c.field==="Q"&&c.method==="exact sparse-polynomial normalization"&&Array.isArray(c.lhs)&&Array.isArray(c.rhs)&&Array.isArray(c.difference)&&r.identity===(c.difference.length===0)&&x.normalizedInput===c.normalizedInput&&JSON.stringify(x.lhs)===JSON.stringify(c.lhs)&&JSON.stringify(x.rhs)===JSON.stringify(c.rhs)&&JSON.stringify(x.difference)===JSON.stringify(c.difference);
       return {ok:ok,identity:r.identity,status:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     }catch(e){return {ok:false,reason:String(e.message||e)};}
   }
