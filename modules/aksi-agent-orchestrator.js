@@ -15,6 +15,28 @@
     };
   }
 
+  function snapshotInput(value, seen) {
+    if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
+    if (typeof value !== "object") throw new TypeError("Action input must contain only JSON-like data");
+    const visited = seen || new Set();
+    if (visited.has(value)) throw new TypeError("Action input must not contain circular references");
+    const prototype = Object.getPrototypeOf(value);
+    if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+      throw new TypeError("Action input must contain only plain objects and arrays");
+    }
+    visited.add(value);
+    const copy = Array.isArray(value) ? [] : Object.create(null);
+    for (const key of Object.keys(value)) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, "value")) {
+        throw new TypeError("Action input must not contain accessor properties");
+      }
+      copy[key] = snapshotInput(descriptor.value, visited);
+    }
+    visited.delete(value);
+    return Object.freeze(copy);
+  }
+
   function create(options) {
     const config = options || {};
     const kernel = config.kernel;
@@ -58,7 +80,7 @@
         if (!/^[a-zA-Z0-9._-]{1,64}$/.test(id) || ids.has(id)) throw new TypeError("Invalid or duplicate step id: " + id);
         if (!actions.has(action)) throw new Error("Unknown action: " + action);
         ids.add(id);
-        return Object.freeze({ id, action, input: step.input });
+        return Object.freeze({ id, action, input: snapshotInput(step.input === undefined ? null : step.input) });
       });
     }
 
@@ -89,7 +111,7 @@
           }
           const action = actions.get(step.action);
           taskContext.emit("step.started", { plan_id: runId, step_id: step.id, action: action.id });
-          if (action.requiresApproval) {
+          if (action.requiresApproval || action.sideEffect) {
             if (typeof opts.approve !== "function") {
               results.push({ id: step.id, action: action.id, status: "blocked", reason: "explicit_approval_required" });
               state = "blocked";
