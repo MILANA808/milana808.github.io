@@ -56,8 +56,8 @@ jobs:
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 300 --instances 8 --q 11 --n 3 --m 6 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m6.json
       - name: Run dimension-3 m=7 dual-oracle stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m7.json
-      - name: Run dimension-4 m=7 exploratory stress sweep
-        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 4 --q 11 --n 4 --m 7 --scales 1 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
+      - name: Run dimension-4 m=7 multi-scale stress sweep
+        run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 8 --q 11 --n 4 --m 7 --scales 1 2 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
       - name: Upload reproducible experiment results
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,4 +68,4 @@ jobs:
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
       - name: Run toy LWE secret-bound sweep
-        run: python research/lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
+        run: python research/lattice-lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
