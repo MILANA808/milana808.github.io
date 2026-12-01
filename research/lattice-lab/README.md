@@ -39,7 +39,7 @@ The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). Th
 - A deterministic example where bounded CVP finds a nearest lattice point and LLL on the embedded basis returns a shortest vector also found by the bounded embedded-SVP oracle.
 - Independent LLL receipt verification for the reduced embedded basis.
 
-This is one deliberately small synthetic instance. LLL is not guaranteed to solve arbitrary CVP/SVP instances; the example is not evidence of a general algorithmic improvement.
+This is one deliberately small synthetic instance. In the fixed example, scales 1 and 2 produce an LLL first vector with a nonzero embedding coordinate; at scale 3 the reduced first vector is instead an original-lattice vector with squared norm 10. This illustrates scale sensitivity, not a universal threshold. LLL is not guaranteed to solve arbitrary CVP/SVP instances; the example is not evidence of a general algorithmic improvement.
 
 ## What 0.3 adds
 
