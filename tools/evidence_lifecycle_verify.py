@@ -76,6 +76,12 @@ def validate_against_schema(value, schema, root=None, location="$", issues=None)
             issues.append({"code":"ARRAY_TOO_LONG","path":location,"message":"Array has more than maxItems"})
         if schema.get("uniqueItems"):
             def json_equal(left, right):
+                # JSON Schema treats integer and floating-point JSON numbers
+                # as the same numeric value, but booleans are not numbers.
+                if isinstance(left, bool) or isinstance(right, bool):
+                    return type(left) is type(right) and left == right
+                if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+                    return left == right
                 if type(left) is not type(right):
                     return False
                 if isinstance(left, dict):
