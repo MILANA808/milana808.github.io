@@ -203,6 +203,33 @@
                 ? reflection.decide({ failureCode, action, fallback, fallbackAttempted: false })
                 : { allowed: false, reason: "reflection_unavailable" };
               if (decision.allowed && fallback) {
+                if (fallback.capability) {
+                  let fallbackPolicy = null;
+                  try {
+                    if (policyFirewall) {
+                      fallbackPolicy = policyFirewall.decide(policyName, fallback.capability, {
+                        action: fallback.id, fallback_for: action.id, plan_id: runId, step_id: step.id
+                      });
+                    }
+                  } catch (error) {
+                    fallbackPolicy = { allowed: false, reason: "policy_evaluation_failed" };
+                  }
+                  if (!fallbackPolicy || fallbackPolicy.allowed !== true) {
+                    results.push({
+                      id: step.id, action: action.id, status: outcome.status,
+                      value: outcome.value, error: outcome.error || null,
+                      verification: outcome.verification || null,
+                      reflection: {
+                        failure_code: failureCode, fallback_attempted: false,
+                        fallback_reason: "fallback_policy_denied",
+                        fallback_capability: fallback.capability,
+                        policy_reason: fallbackPolicy && fallbackPolicy.reason || "policy_unavailable"
+                      }
+                    });
+                    state = outcome.status;
+                    break;
+                  }
+                }
                 taskContext.emit("step.reflection", { plan_id: runId, step_id: step.id, failure_code: failureCode, fallback_action: fallback.id });
                 try {
                   const fallbackOutcome = await invoke(fallback, step.input, context);
