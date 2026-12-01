@@ -189,6 +189,17 @@ test('AKSI recursive core no longer persists PKCS8 private key material', () => 
   assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
 });
 
+test('rejects imported private and public keys that do not form a pair', async () => {
+  const first = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const second = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const privateJwk = await webcrypto.subtle.exportKey('jwk', first.privateKey);
+  const unrelatedPublicJwk = await webcrypto.subtle.exportKey('jwk', second.publicKey);
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  await assert.rejects(provider.importKeyPair('mismatched-pair', privateJwk, unrelatedPublicJwk, {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /do not match/);
+});
+
 test('serializes concurrent import and first-use key creation for the same id', async () => {
   const imported = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const privateJwk = await webcrypto.subtle.exportKey('jwk', imported.privateKey);
