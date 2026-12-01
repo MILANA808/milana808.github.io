@@ -153,3 +153,13 @@ AKSI, AKSI-Lattice-Lab, LWE, Learning-With-Errors, lattice-geometry, Gauss-reduc
 - Uses independently sampled A,b controls with non-empty exhaustive feasible sets; reports false candidates and missed feasible candidates separately.
 
 The non-empty controls are conditioned random samples, not an unconditional false-positive-rate estimate. All experiments remain tiny educational instances; agreement with exhaustive enumeration on finite cases is not a general LWE-solving result.
+
+
+## What 1.1 adds
+
+- Extends the exhaustive-reference audit to secret dimension n=4 with q=11, m=7, and error bound 1.
+- Exhaustive secret space: 11^4 = 14,641; embedded dimension 12; coefficient radius 1 searches 3^12 = 531,441 combinations including zero.
+- Raises the explicit search budget to 600,000 and retains preflight rejection above budget.
+- Runs four deterministic planted instances and non-empty independently sampled controls in CI, with exact dual-oracle agreement required.
+
+This is still a small toy instance. The increased dimension and search count do not establish cryptographic scaling or a general LWE solver.
