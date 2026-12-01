@@ -40,7 +40,9 @@
       storage.setItem(MEMORY_KEY, JSON.stringify(items.slice(-MAX_MEMORY_ITEMS)));
     }
     function memoryQuery(query) {
-      const q = String(query || "").trim().toLocaleLowerCase("ru");
+      const q = String(query || "").trim()
+        .replace(/^\\s*(?:что ты знаешь о|покажи факты о|факты о|что известно о)\\s*/i, "")
+        .toLocaleLowerCase("ru");
       const items = readMemory();
       if (!q) return items;
       return items.filter(item => String(item.text || "").toLocaleLowerCase("ru").includes(q));
