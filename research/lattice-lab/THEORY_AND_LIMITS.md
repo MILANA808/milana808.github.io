@@ -31,7 +31,7 @@ This is a construction using a known planted secret in a synthetic test. It is n
 
 ## Exact-rational LLL (0.3)
 
-The reference reducer uses rational Gram-Schmidt coefficients and squared norms, nearest-integer size reduction with exact half ties rounded toward zero, and the Lovasz condition with delta = 3/4. Every row operation is an integer row subtraction or swap, tracked in a square integer transformation matrix of determinant ±1. Thus the output basis spans exactly the same lattice. CI checks the transformation identity, unimodularity, size-reduction bounds, and Lovasz inequalities on small full-rank bases.
+The reference reducer uses rational Gram-Schmidt coefficients and squared norms, nearest-integer size reduction with exact half ties rounded toward zero, and the Lovasz condition with delta = 3/4. Every row operation is an integer row subtraction or swap, tracked in a square integer transformation matrix of determinant ±1. Thus the output basis spans exactly the same lattice. lll_verify.py independently recomputes the Gram-Schmidt data and checks the transformation identity, unimodularity, size-reduction bounds, and Lovasz inequalities on small full-rank bases. The verifier does not reuse the reducer's Gram-Schmidt implementation.
 
 These implementation checks are not a formal proof of the LLL theorem, not a scalable benchmark, and not evidence of an LWE or ML-KEM break.
 
