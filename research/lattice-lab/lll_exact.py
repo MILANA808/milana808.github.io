@@ -26,8 +26,19 @@ def _integer_rows(rows: Sequence[Sequence[int]]) -> list[list[int]]:
     return result
 
 
+def _exact_delta(value) -> Fraction:
+    if isinstance(value, bool) or not isinstance(value, Fraction):
+        raise TypeError("delta must be fractions.Fraction for exact arithmetic")
+    if not Fraction(1, 4) < value < 1:
+        raise ValueError("delta must satisfy 1/4 < delta < 1")
+    return value
+
+
 def nearest_integer(value: Fraction) -> int:
     """Nearest integer; exact half ties are rounded toward zero."""
+    if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+        raise TypeError("nearest_integer requires an exact integer or Fraction")
+    value = Fraction(value)
     sign = -1 if value < 0 else 1
     numerator, denominator = abs(value.numerator), value.denominator
     quotient, remainder = divmod(numerator, denominator)
@@ -40,6 +51,13 @@ def gram_schmidt(
     basis: Sequence[Vector],
 ) -> tuple[list[list[Fraction]], list[Fraction]]:
     """Return exact Gram-Schmidt coefficients and squared norms."""
+    checked = _integer_rows(basis)
+    if not checked or not checked[0]:
+        raise ValueError("basis must be non-empty")
+    width = len(checked[0])
+    if any(len(row) != width for row in checked):
+        raise ValueError("basis rows must have equal dimensions")
+    basis = tuple(tuple(row) for row in checked)
     count = len(basis)
     mu = [[Fraction(0) for _ in range(count)] for _ in range(count)]
     orthogonal: list[list[Fraction]] = []
@@ -103,8 +121,7 @@ def lll_reduce(
     width = len(basis[0])
     if any(len(row) != width for row in basis):
         raise ValueError("basis rows must have equal dimensions")
-    if not Fraction(1, 4) < delta < 1:
-        raise ValueError("delta must satisfy 1/4 < delta < 1")
+    delta = _exact_delta(delta)
     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
         raise ValueError("max_iterations must be a positive integer")
 
