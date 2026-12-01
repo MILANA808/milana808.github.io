@@ -47,3 +47,37 @@ test('historical training report preserves metrics while clearly redacting its s
   assert.match(report.redaction.reason, /historical run seed/);
   assert.match(report.model.sha256, /^[a-f0-9]{64}$/);
 });
+
+test('tracked public defaults contain no owner-specific identity, birth-date, or derived-seed patterns', () => {
+  const files = [
+    'adia-ref.js',
+    'backend/core/memory.py',
+    'backend/user_profiles.py',
+    'backend/node_registry.py',
+    'backend/origin_api.py',
+    'backend/agent_self_mod.py',
+    'scripts/train_aksi_archive_model.cjs',
+    'scripts/test_aksi_archive_theorem_corpus.cjs',
+    'training-results/latest-report.json',
+    'counterfactual-lab/index.html',
+    'neural-lab/index.html',
+    'quantum-lab/index.html',
+    'aksi-open-training-lab.js',
+    'aksi-visible-neural-lab.js',
+    'frontend/script.js',
+    'aksi-quantum.js',
+    '.env.example'
+  ];
+  const patterns = [
+    /\\bBIRTH\\s*=\\s*new Date/i,
+    /\\bdateOfBirth\\b|\\bbirth_(?:date|time|place)\\b/i,
+    /\\bsovereign-\\d{4}-[a-z]+\\b/i,
+    /\\bseed\\s*=\\s*14\\d{6}\\b/i,
+    /\\b[A-Z][a-z]+_AKSI_DIMAX_v3_\\d{4}\\b/,
+    /\\b[A-Z][a-z]+\\s*[·—]\\s*\\d{4}\\b/
+  ];
+  for (const path of files) {
+    const source = read(path);
+    for (const pattern of patterns) assert.doesNotMatch(source, pattern, path + ' must not embed owner-specific defaults');
+  }
+});
