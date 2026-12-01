@@ -19,6 +19,19 @@ function isType(value, type) {
   return false;
 }
 
+function jsonEqual(left, right) {
+  if (left === right) return true;
+  if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length &&
+      left.every((item, index) => jsonEqual(item, right[index]));
+  }
+  const leftKeys = Object.keys(left).sort();
+  const rightKeys = Object.keys(right).sort();
+  return leftKeys.length === rightKeys.length &&
+    leftKeys.every((key, index) => key === rightKeys[index] && jsonEqual(left[key], right[key]));
+}
+
 function resolveLocalRef(root, ref) {
   if (!ref.startsWith('#/')) throw new Error('Only local JSON Schema refs are supported: ' + ref);
   return ref.slice(2).split('/').reduce((node, part) => {
@@ -53,6 +66,8 @@ export function validateAgainstSchema(value, schema, rootSchema = schema, locati
   if (typeof value === 'string') {
     if (schema.minLength !== undefined && [...value].length < schema.minLength)
       issues.push({ code: 'STRING_TOO_SHORT', path: location, message: 'String is shorter than minLength' });
+    if (schema.maxLength !== undefined && [...value].length > schema.maxLength)
+      issues.push({ code: 'STRING_TOO_LONG', path: location, message: 'String is longer than maxLength' });
     if (schema.pattern && !(new RegExp(schema.pattern)).test(value))
       issues.push({ code: 'PATTERN_MISMATCH', path: location, message: 'String does not match required pattern' });
     if (schema.format === 'date-time' && (!/^\d{4}-\d\d-\d\dT/.test(value) || Number.isNaN(Date.parse(value))))
@@ -66,9 +81,12 @@ export function validateAgainstSchema(value, schema, rootSchema = schema, locati
   if (Array.isArray(value)) {
     if (schema.minItems !== undefined && value.length < schema.minItems)
       issues.push({ code: 'ARRAY_TOO_SHORT', path: location, message: 'Array has fewer than minItems' });
+    if (schema.maxItems !== undefined && value.length > schema.maxItems)
+      issues.push({ code: 'ARRAY_TOO_LONG', path: location, message: 'Array has more than maxItems' });
     if (schema.uniqueItems) {
-      const serialized = value.map(item => JSON.stringify(item));
-      if (new Set(serialized).size !== serialized.length)
+      const hasDuplicate = value.some((item, index) =>
+        value.slice(index + 1).some(other => jsonEqual(item, other)));
+      if (hasDuplicate
         issues.push({ code: 'ARRAY_NOT_UNIQUE', path: location, message: 'Array items must be unique' });
     }
     if (schema.items) value.forEach((item, index) => validateAgainstSchema(item, schema.items, rootSchema, location + '[' + index + ']', issues));
