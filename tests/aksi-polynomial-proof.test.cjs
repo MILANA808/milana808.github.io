@@ -16,5 +16,5 @@ assert.equal(P.verify(bad).ok,false);
 assert.throws(()=>P.prove("x/y=y"),/Деление на переменную/);
 assert.throws(()=>P.prove("x^9=x^9"),/Степень/);
 assert.throws(()=>P.prove("x+x"),/ровно одно равенство/);
-assert.equal(P.isIdentityIntent("проверь (x+y)^2 = x^2+2*x*y+y^2"),true);
+assert.equal(P.isIdentityIntent("проверь (x+y)^2 = x^2+2*x*y+y^2"),true);\nassert.equal(P.isIdentityIntent("x=2"),true);\nassert.equal(P.prove("x=2").identity,false);
 console.log("AKSI Polynomial Proof: 11 assertions passed");
