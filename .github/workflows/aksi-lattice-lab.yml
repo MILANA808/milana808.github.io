@@ -64,6 +64,8 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_13.py' -v
       - name: Run deterministic Module-LWE LLL versus exhaustive sweep
         run: python research/lattice-lab/module_lwe_experiment.py --seed-start 700 --instances 8 | tee /tmp/aksi-module-lwe-sweep.json
+      - name: Run 100-instance Module-LWE recovery sensitivity sweep
+        run: python research/lattice-lab/module_lwe_experiment.py --seed-start 800 --instances 100 | tee /tmp/aksi-module-lwe-sweep-100.json
       - name: Run dimension-4 m=7 multi-scale stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 8 --q 11 --n 4 --m 7 --scales 1 2 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
       - name: Run secret-magnitude sensitivity tests
