@@ -1,0 +1,80 @@
+# AKSI Pi / PQ Crypto Audit — Addendum (2026-12-01)
+
+Scope: follow-up source review of `aksi-pq.js` and `aksi-seal.js` on branch
+`aksi/pi-pq-crypto-audit-0.1`, after the initial audit PR was prepared.
+
+## Additional findings
+
+### A-11 — ML-KEM key lifecycle is not implemented end-to-end (BLOCKER)
+
+Observed:
+- `ensureIdentity()` persists only classical ECDH/ECDSA CryptoKeys.
+- The resulting identity explicitly sets `pq: null`; the public pack publishes `pqPub: null`.
+- `open()` rejects an envelope with `pqCt` because no persistent `me.pq.secretKeyB64` exists.
+- The module contains ML-KEM helper functions and conditional encapsulation code, but no complete persistent recipient ML-KEM identity lifecycle.
+
+Impact:
+- This is not a usable two-party post-quantum messaging implementation.
+- Do not advertise ML-KEM support or hybrid PQ messaging in the UI/product status.
+
+Required before enabling:
+- Generate and persist recipient decapsulation key material using an authenticated encrypted vault with recovery/rotation policy.
+- Verify key lengths and exact ML-KEM-768 API contract; run NIST known-answer/interoperability tests.
+- Test sender encapsulation and receiver decapsulation across separate browser contexts and after reload.
+- Bind recipient public-key fingerprint and identity to an authenticated trust mechanism.
+- Do not treat decapsulation success/failure as sender authentication. ML-KEM implicit rejection can yield a different secret rather than throwing.
+
+### A-12 — Sender identity is self-asserted by the envelope (BLOCKER)
+
+Observed in `open()`:
+- The verifier imports `envelope.fromEcdsa` directly from the same untrusted envelope.
+- It verifies the signature over `JSON.stringify(header)` and ciphertext, but does not compare the supplied public key/fingerprint with a previously trusted sender identity.
+- The signed `header.from` value is not cryptographically bound to a trusted key registry or authenticated key-verification step.
+
+Impact:
+- A valid signature proves only that the holder of the private key corresponding to the embedded public key signed these bytes.
+- It does not prove that the signer is the person/device named by `header.from`.
+- An attacker can create a new keypair, put a victim's claimed DID in the header, and sign using the attacker's own key; a verifier that accepts the embedded key without trust lookup can report a valid signature while misattributing the sender.
+
+Required before claiming authenticated E2E identity:
+- Establish and persist trusted sender-key bindings (out-of-band verification, signed directory, or another explicit trust model).
+- Verify the key fingerprint and DID binding before displaying a verified sender.
+- Separate `signatureValid` from `senderAuthenticated` in the API and UI.
+- Add a spoofed-DID regression test.
+
+### A-13 — Envelope signature does not cover the complete serialized envelope (HARDENING)
+
+Observed:
+- The ECDSA signature covers the serialized header and ciphertext only.
+- It does not directly cover the ephemeral ECDH public key, KDF salt, GCM nonce, AAD bytes, or ML-KEM ciphertext.
+- AES-GCM authentication and key derivation will reject many altered fields during decryption, but the signature is not a canonical signature over the full envelope/transcript.
+
+Required:
+- Define a canonical, versioned transcript that binds protocol/version, sender and recipient key fingerprints, ephemeral classical key, KEM algorithm and ciphertext, KDF parameters/salt, AEAD algorithm/nonce/AAD, and ciphertext.
+- Sign the transcript (or a collision-resistant digest of its canonical encoding).
+- Add mutation tests for every field and reject unknown/duplicate fields and unsupported versions.
+
+### A-14 — Experimental hash commitment is not a PQ signature or a standardized commitment
+
+Observed in `aksi-seal.js`:
+- `pqCommitment()` uses SHA-256/SHA-512 with a random salt and repeated hashing.
+- The manifest and banner explicitly label it as experimental and not post-quantum; the actual signer is ECDSA P-256.
+- The field name `pq` and algorithm label `AKSI-PQ-COMMIT-v1` may still be misread by downstream consumers if they ignore the note.
+
+Required:
+- Rename the field/algorithm to a neutral name such as `experimentalHashCommitment` in a future schema version.
+- Keep the signature algorithm explicitly `ECDSA-P256-SHA256` until ML-DSA or SLH-DSA is actually integrated.
+- Add tests that downstream status and product claims never infer PQ status from the presence of a hash commitment.
+
+## Standards and implementation notes
+
+- NIST FIPS 203 defines ML-KEM as a key-encapsulation mechanism; it establishes a shared secret and does not authenticate the peer identity by itself.
+- The @noble/post-quantum API documentation describes `ml_kem768.keygen()`, `encapsulate(publicKey)`, and `decapsulate(cipherText, secretKey)`; decapsulation can return a different secret for an unrelated ciphertext under implicit rejection. Pin and test the exact dependency version actually shipped by AKSI.
+- A hybrid construction must use a specified combiner and bind relevant transcript/public-key context. Do not invent a concatenation-based hybrid and label it standardized.
+
+## Current disposition
+
+- PQ messaging: **NOT IMPLEMENTED / DO NOT ENABLE**.
+- Authenticated sender identity in `aksi-pq.js`: **NOT ESTABLISHED** by the embedded-key signature alone.
+- `aksi-seal.js`: classical ECDSA signature plus experimental hash commitment; **NOT POST-QUANTUM**.
+- This addendum is a source-level audit finding, not an independent cryptographic certification.
