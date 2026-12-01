@@ -62,6 +62,12 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
     verify: result => result.saved === "original"
   });
   const planInput = { nested: { value: "original" } };
+  const sparseInput = [];
+  sparseInput.length = 1;
+  await assert.rejects(agent.execute([{ action: "memory.write", input: { value: sparseInput } }]), /arrays must not contain holes/);
+  await assert.rejects(agent.execute([{ action: "memory.write", input: { value: NaN } }]), /numbers must be finite/);
+  const symbolInput = { value: "ok", [Symbol("hidden")]: "not serialized" };
+  await assert.rejects(agent.execute([{ action: "memory.write", input: symbolInput }]), /symbol properties/);
   const blocked = await agent.execute([{ action: "memory.write", input: planInput }]);
   assert.equal(blocked.status, "blocked", "sideEffect actions require approval even if requiresApproval was not set");
   assert.equal(seen.length, 0);
