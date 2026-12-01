@@ -125,6 +125,27 @@
     var matches = await G.crypto.subtle.verify(signAlg, publicKey, proof, challenge);
     if (!matches) throw new Error('Imported AKSI public and private keys do not match');
   }
+  function samePublicKeyMaterial(a, b) {
+    if (!a || !b || a.kty !== b.kty || a.crv !== b.crv) return false;
+    var fields = a.kty === 'EC' || a.kty === 'OKP' ? ['x', 'y'] : a.kty === 'RSA' ? ['n', 'e'] : [];
+    if (!fields.length) return false;
+    return fields.every(function (field) {
+      return (a[field] || null) === (b[field] || null);
+    });
+  }
+  async function validateImportMaterial(privateJwk, publicJwk, opts) {
+    var algorithm = opts.algorithm || algorithmFromJwk(publicJwk, opts);
+    var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, opts.privateUsages || ['sign']);
+    var publicKey = await importPublic(publicJwk, algorithm);
+    await assertMatchingKeyPair(privateKey, publicKey, algorithm, opts);
+    return { privateKey: privateKey, publicKey: publicKey, algorithm: algorithm };
+  }
+  async function assertRequestedImportMatches(existing, publicJwk) {
+    if (!samePublicKeyMaterial(existing.publicJwk, publicJwk)) {
+      throw new Error('AKSI key identifier already belongs to a different public key; refusing silent import');
+    }
+    return existing;
+  }
   async function createPair(id, opts) {
     var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
     var usages = opts.privateUsages || ['sign'];
@@ -182,33 +203,28 @@
     opts = opts || {};
     id = String(id || '').trim();
     if (!id || id.length > 160) throw new Error('Invalid AKSI key identifier');
-    if (cache[id]) return cache[id];
-    if (pending[id]) return pending[id];
-    // Import and first-time generation share one per-id lock. First writer wins;
-    // all concurrent callers receive the exact same persisted key pair.
+    // Validate the supplied material even when this id is already cached or
+    // another tab is creating it. Never report a different key as imported.
+    var candidate = await validateImportMaterial(privateJwk, publicJwk, opts);
+    if (cache[id]) return assertRequestedImportMatches(cache[id], publicJwk);
+    if (pending[id]) return assertRequestedImportMatches(await pending[id], publicJwk);
     pending[id] = (async function () {
       var existing = await readStoredPair(id, opts);
-      if (existing) return existing;
-      var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
-      var usages = opts.privateUsages || ['sign'];
-      var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, usages);
-      var publicKey = await importPublic(publicJwk, algorithm);
-      if (privateKey.extractable) throw new Error('Imported AKSI private key must be non-extractable');
-      await assertMatchingKeyPair(privateKey, publicKey, algorithm, opts);
+      if (existing) return assertRequestedImportMatches(existing, publicJwk);
       var entry = {
-        id: id, algorithm: algorithm, privateKey: privateKey,
+        id: id, algorithm: candidate.algorithm, privateKey: candidate.privateKey,
         publicJwk: publicJwk, createdAt: new Date().toISOString(),
         storage: 'indexeddb-nonextractable-v1'
       };
       var stored = await putEntryIfAbsent(entry);
       if (stored !== entry) {
-        // A different tab may have imported/created this id first. Return its key.
+        // A different tab may have committed this id first. Confirm identity.
         var winner = await readStoredPair(id, opts);
         if (!winner) throw new Error('AKSI key import race: winning key could not be read');
-        return winner;
+        return assertRequestedImportMatches(winner, publicJwk);
       }
       cleanupLegacy(opts.legacy, publicJwk);
-      var pair = { privateKey: privateKey, publicKey: publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
+      var pair = { privateKey: candidate.privateKey, publicKey: candidate.publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
       cache[id] = pair;
       return pair;
     })();
