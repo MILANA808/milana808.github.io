@@ -18,7 +18,7 @@ assert.throws(()=>M.solve("2^(300)"),/Степень/);
 assert.throws(()=>M.solve("1 + alert(1)"),/Не понимаю/);
 assert.equal(M.isMathIntent("вычисли 4*5"),true);
 assert.equal(M.isMathIntent("привет, как дела?"),false);
-console.log("AKSI Math Intelligence: 13 assertions passed");
+console.log("AKSI Math Intelligence: 15 direct assertions passed");
 
 // Exhaustive finite regression over a small rational domain.
 // The expected-value oracle below uses a separate implementation in the test.
