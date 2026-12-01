@@ -20,6 +20,8 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/kannan_parameter_sweep.py: deterministic 2D/3D scale sweep comparing whether LLL basis rows contain the CVP-derived embedded candidate, with bounded CVP/SVP reference checks.
 - research/lattice-lab/RUN_LOG_2026-12-02.md: recorded 16-case CI experiment, per-scale outcomes, workflow links, and limitations.
 - research/lattice-lab/lwe_small_secret.py: synthetic LWE generator with a deliberately small signed-secret distribution.
+- research/lattice-lab/module_lwe_ring.py: exact integer arithmetic for the negacyclic module ring Z_q[X]/(X^n + 1), module matrix-vector products, and sample generation.
+- research/lattice-lab/tests/test_lattice_11.py: exhaustive tiny ring-law tests, module sample identity checks, and invalid-input tests.
 - research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, searches a bounded coefficient box in the reduced basis, then validates secret candidates using public samples.
 - research/lattice-lab/tests/test_lattice_08.py: algebraic invariant tests, non-integer input rejection, and a fixture where the embedded candidate is a combination of reduced basis rows rather than a single row.
 - research/lattice-lab/LWE_LATTICE_AUDIT_0_8.md: derivation, identified extraction limitation, regression fixture, and explicit search-cost limits.
