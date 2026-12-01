@@ -71,7 +71,12 @@
       } catch (error) {
         var gatewayError = String(error && error.message || error);
         var fallback = await browserFallback(q, limit);
+        // Keep the failed Internet-search gateway visible alongside browser fallback results.
+        fallback.providers = Object.assign({
+          "DuckDuckGo": { ok: false, error: "GATEWAY_UNAVAILABLE", detail: gatewayError }
+        }, fallback.providers);
         fallback.gateway_error = gatewayError;
+        fallback.claim_boundary = "Backend gateway unavailable; browser fallback is partial. Search snippets are leads, not proof.";
         return fallback;
       }
     }
