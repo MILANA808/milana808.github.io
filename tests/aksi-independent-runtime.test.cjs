@@ -22,6 +22,10 @@ require('../aksi-system-adapters.js');
   assert.equal(proof.decision, 'ALGEBRAIC_IDENTITY_REPLAY_VERIFIED');
   assert.equal(proof.output.verification.ok, true);
 
+  const equivalentPhrase = await runtime.run('Докажи, что x тождественно равно x');
+  assert.equal(equivalentPhrase.status, 'COMPLETED', JSON.stringify(equivalentPhrase));
+  assert.equal(equivalentPhrase.decision, 'ALGEBRAIC_IDENTITY_REPLAY_VERIFIED');
+
   const falseProof = await runtime.run('Докажи, что x^2 равно x^3');
   assert.equal(falseProof.decision, 'NOT_IDENTICAL');
   assert.equal(falseProof.output.identity, false);
