@@ -3,11 +3,12 @@
 ## Purpose
 Build a browser-first calculator whose exact arithmetic results can be reproduced and checked. This is not a claim of a new mathematical discovery or universal computer-algebra capability.
 
-## v0.1 implemented scope
+## v0.1.1 implemented scope
 - Exact rational arithmetic represented by normalized BigInt numerator/denominator pairs.
 - Decimal literals are converted to exact base-10 fractions (0.1 + 0.2 = 3/10).
 - Operators: addition, subtraction, multiplication, division, unary signs, parentheses, integer powers.
-- Integer powers are limited to absolute exponent 10,000.
+- Integer powers are limited to absolute exponent 10,000, with a preflight result-size check.
+- Resource bounds: expression length 500 characters, numeric literal 400 digits, and 16,384 bits per reduced numerator/denominator; oversized computations fail closed.
 - Integer GCD and LCM helpers.
 - No eval, Function, dynamic code generation, or HTML injection in the expression evaluator/UI.
 - Re-evaluation verification compares the canonical exact numerator and denominator.
