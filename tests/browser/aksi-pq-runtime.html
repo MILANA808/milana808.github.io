@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AKSI PQ primitive runtime check</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:#20242a}
+    button{padding:10px 16px;font:inherit;cursor:pointer}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px;border-radius:8px}
+    .note{color:#555}
+  </style>
+</head>
+<body>
+  <h1>AKSI · PQ primitive runtime check</h1>
+  <p>This page runs ephemeral ML-KEM-768 + P-256 and ML-DSA-65 checks using the pinned Noble modules. It does not create, save, export, or transmit an AKSI identity or message.</p>
+  <p class="note">Run from the deployed HTTPS site or another secure context. A successful result validates primitive execution in this browser only; it is not a protocol audit or production-readiness certification.</p>
+  <button id="run" type="button">Run browser self-test</button>
+  <pre id="result" aria-live="polite">Not run.</pre>
+  <script src="../../aksi-pq.js"></script>
+  <script>
+    (function () {
+      var button = document.getElementById("run");
+      var output = document.getElementById("result");
+      button.addEventListener("click", async function () {
+        button.disabled = true;
+        output.textContent = "Loading pinned modules and running ephemeral tests…";
+        try {
+          if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+            throw new Error("WebCrypto requires a secure context (HTTPS or localhost).");
+          }
+          if (!window.AKSI_PQ || typeof window.AKSI_PQ.selfTestPrimitives !== "function") {
+            throw new Error("AKSI_PQ.selfTestPrimitives is unavailable; check the script path.");
+          }
+          var result = await window.AKSI_PQ.selfTestPrimitives();
+          output.textContent = JSON.stringify({
+            timestamp: new Date().toISOString(),
+            userAgent: navigator.userAgent,
+            result: result
+          }, null, 2);
+          output.dataset.result = result && result.ok ? "pass" : "fail";
+        } catch (error) {
+          output.textContent = JSON.stringify({
+            ok: false,
+            error: String(error && error.message || error)
+          }, null, 2);
+          output.dataset.result = "fail";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

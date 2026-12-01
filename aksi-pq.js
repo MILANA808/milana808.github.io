@@ -5,12 +5,13 @@
  */
 (function (global) {
   "use strict";
-  var VER = "1.0.0-pq";
+  var VER = "1.1.0-pq-experimental";
   var DB = "aksi_pq_vault_v1";
   var STORE = "keys";
   var LS_PUB = "aksi:pq:pubpack:v1";
   var LS_LEDGER = "aksi_proof_ledger_v1";
   var noble = null;
+  var pqSign = null;
   var pqReady = false;
   var identity = null;
 
@@ -153,43 +154,103 @@
     if (pqReady) return true;
     if (global.AKSI_PQ_DISABLE_NOBLE) return false;
     try {
-      noble = await import("https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.4.1/ml-kem.js/+esm");
+      // Pin the reviewed API surface exactly; no floating "latest" dependency.
+      var modules = await Promise.all([
+        import("https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.7.1/hybrid.js/+esm"),
+        import("https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.7.1/ml-dsa.js/+esm")
+      ]);
+      noble = modules[0];
+      pqSign = modules[1];
+      if (!noble.ml_kem768_p256 || !pqSign.ml_dsa65) throw new Error("Pinned PQ exports unavailable");
       pqReady = true; return true;
     } catch (e1) {
-      try {
-        noble = await import("https://esm.sh/@noble/post-quantum@0.4.1/ml-kem");
-        pqReady = true; return true;
-      } catch (e2) { pqReady = false; return false; }
+      noble = null; pqSign = null; pqReady = false; return false;
     }
   }
   function kemApi() {
-    if (!noble) return null;
-    if (noble.ml_kem768) return noble.ml_kem768;
-    return noble.mlkem768 || noble.ML_KEM_768 || noble.default || noble;
+    return noble && noble.ml_kem768_p256 ? noble.ml_kem768_p256 : null;
   }
   async function pqKeygen() {
     if (!(await loadNoble())) return null;
-    var api = kemApi();
-    if (!api || typeof api.keygen !== "function") return null;
     try {
-      var keys = api.keygen();
-      return { publicKey: keys.publicKey || keys.pubKey || keys.public, secretKey: keys.secretKey || keys.secKey || keys.secret };
+      var keys = kemApi().keygen();
+      return { publicKey: keys.publicKey, secretKey: keys.secretKey };
     } catch (e) { return null; }
   }
   async function pqEncapsulate(pubKey) {
     if (!(await loadNoble())) return null;
-    var api = kemApi();
-    if (!api || typeof api.encapsulate !== "function") return null;
     try {
-      var r = api.encapsulate(pubKey);
-      return { cipherText: r.cipherText || r.ct, sharedSecret: r.sharedSecret || r.shared };
+      var r = kemApi().encapsulate(pubKey);
+      return { cipherText: r.cipherText, sharedSecret: r.sharedSecret };
     } catch (e) { return null; }
   }
   async function pqDecapsulate(cipherText, secretKey) {
     if (!(await loadNoble())) return null;
-    var api = kemApi();
-    if (!api || typeof api.decapsulate !== "function") return null;
-    try { return api.decapsulate(cipherText, secretKey); } catch (e) { return null; }
+    try { return kemApi().decapsulate(cipherText, secretKey); } catch (e) { return null; }
+  }
+
+  // Executable primitive self-test. This tests the actual loaded package, not just source strings.
+  async function selfTestPrimitives() {
+    if (!(await loadNoble())) return { ok: false, stage: "load", error: "Noble PQ modules unavailable" };
+    try {
+      var kemKeys = await pqKeygen();
+      if (!kemKeys) throw new Error("hybrid KEM keygen failed");
+      var enc = await pqEncapsulate(kemKeys.publicKey);
+      if (!enc || !enc.cipherText || !enc.sharedSecret) throw new Error("hybrid KEM encapsulation failed");
+      var dec = await pqDecapsulate(enc.cipherText, kemKeys.secretKey);
+      if (!dec) throw new Error("hybrid KEM decapsulation failed");
+      var a = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
+      var b = dec instanceof Uint8Array ? dec : new Uint8Array(dec);
+      if (a.length !== b.length || a.some(function (v, i) { return v !== b[i]; }))
+        throw new Error("hybrid KEM shared secrets differ");
+      var sigKeys = pqSign.ml_dsa65.keygen();
+      var msg = utf8("AKSI-PQ-SELFTEST-v1");
+      var sig = pqSign.ml_dsa65.sign(msg, sigKeys.secretKey);
+      if (!pqSign.ml_dsa65.verify(sig, msg, sigKeys.publicKey))
+        throw new Error("ML-DSA-65 valid signature rejected");
+      var altered = utf8("AKSI-PQ-SELFTEST-v1-tampered");
+      if (pqSign.ml_dsa65.verify(sig, altered, sigKeys.publicKey))
+        throw new Error("ML-DSA-65 accepted altered message");
+      return {
+        ok: true, profile: "MLKEM768-P256 + ML-DSA-65",
+        kemSecretMatch: true, signatureValid: true, tamperRejected: true
+      };
+    } catch (e) {
+      return { ok: false, stage: "primitive-test", error: String(e && e.message || e) };
+    }
+  }
+
+  // Session-only identity: private PQ seed remains in memory and is deliberately
+  // not written to IndexedDB/localStorage until the encrypted vault is implemented.
+  async function createPqSessionIdentity() {
+    var me = await ensureIdentity();
+    if (!(await loadNoble())) throw new Error("Pinned PQ library could not be loaded");
+    var kemKeys = await pqKeygen();
+    var sigKeys = pqSign.ml_dsa65.keygen();
+    if (!kemKeys || !kemKeys.publicKey || !kemKeys.secretKey || !sigKeys || !sigKeys.publicKey || !sigKeys.secretKey)
+      throw new Error("PQ key generation failed");
+    me.pq = {
+      kemPublicKey: kemKeys.publicKey,
+      kemSecretKey: kemKeys.secretKey,
+      signaturePublicKey: sigKeys.publicKey,
+      signatureSecretKey: sigKeys.secretKey,
+      createdAt: Date.now()
+    };
+    return {
+      kemPublicKey: b64(kemKeys.publicKey),
+      signaturePublicKey: b64(sigKeys.publicKey),
+      profile: "AKSI-PQ-SESSION-0.1",
+      persistent: false
+    };
+  }
+  async function signPqSession(data) {
+    var me = await ensureIdentity();
+    if (!me.pq || !pqSign) throw new Error("PQ session identity is not initialized");
+    return new Uint8Array(pqSign.ml_dsa65.sign(data instanceof Uint8Array ? data : utf8(data), me.pq.signatureSecretKey));
+  }
+  async function verifyPqSession(data, signature, publicKey) {
+    if (!(await loadNoble())) throw new Error("Pinned PQ library could not be loaded");
+    return pqSign.ml_dsa65.verify(signature, data instanceof Uint8Array ? data : utf8(data), publicKey);
   }
 
   async function ensureIdentity() {
@@ -272,16 +333,13 @@
     var eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
     var ephPubRaw = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
     var sharedCl = await ecdhShared(eph.privateKey, theirEcdh);
-    var pqCtB64 = null, sharedPq = null;
+    // Fail closed until the complete, reviewed hybrid envelope profile is implemented.
+    // The primitive preset must not be combined with an ad-hoc secret concatenation.
     if (recipientPubPack.pqPub) {
-      var enc = await pqEncapsulate(unb64(recipientPubPack.pqPub));
-      if (!enc || !enc.cipherText || !enc.sharedSecret) throw new Error("Получатель объявляет ML-KEM, но PQ-инкапсуляция недоступна. Отказ от незаметного перехода на классическое шифрование.");
-      var encapsulatedSecret = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
-      if (!enc.cipherText.length || !encapsulatedSecret.length) throw new Error("ML-KEM вернул пустой ciphertext или shared secret; отказ от небезопасного продолжения.");
-      pqCtB64 = b64(enc.cipherText);
-      sharedPq = encapsulatedSecret;
+      throw new Error("Гибридный PQ-конверт пока отключён: профиль combiner/transcript не утверждён. Отказ от незаметного перехода на классическое шифрование.");
     }
-    var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
+    var pqCtB64 = null;
+    var mixed = sharedCl;
     var salt = crypto.getRandomValues(new Uint8Array(16));
     var aesKey = await deriveAesKey(mixed, salt, "AKSI-HQ1-seal");
     var aad = await resonanceSeal(eqs, hint);
@@ -315,31 +373,26 @@
     var sigOk = await verifyBytes(unb64(envelope.fromEcdsa), concat(headerBytes, ct), unb64(envelope.sig));
     if (!sigOk) throw new Error("Подпись ECDSA неверна");
     var sharedCl = await ecdhShared(me.ecdh.privateKey, unb64(envelope.ephPub));
-    if (envelope.pqCt && (!me.pq || !me.pq.secretKeyB64)) {
-      throw new Error("Это сообщение использует ML-KEM, но постоянный PQ-ключ в этой версии отключён. Расшифровка невозможна без защищённого хранилища PQ-ключей.");
+    // Reject all legacy/experimental PQ envelopes. They used an unreviewed
+    // application-level combiner and must not be interpreted as approved hybrid crypto.
+    if (envelope.pqCt || (header && header.pq)) {
+      throw new Error("PQ-конверт этой экспериментальной версии отклонён: требуется утверждённый гибридный протокол.");
     }
-    var sharedPq = null;
-    if (envelope.pqCt) {
-      var ss = await pqDecapsulate(unb64(envelope.pqCt), unb64(me.pq.secretKeyB64));
-      if (!ss) throw new Error("Не удалось восстановить ML-KEM shared secret; сообщение не будет расшифровано в классическом режиме.");
-      sharedPq = ss instanceof Uint8Array ? ss : new Uint8Array(ss);
-      if (!sharedPq.length) throw new Error("ML-KEM вернул пустой shared secret; расшифровка остановлена.");
-    }
-    var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
+    var mixed = sharedCl;
     var aesKey = await deriveAesKey(mixed, unb64(envelope.salt), "AKSI-HQ1-seal");
     var pt = await aesDecrypt(aesKey, unb64(envelope.iv), ct, aad);
     appendLedger("envelope-open", header.from + "·ok");
-    return { text: fromUtf8(pt), header: header, hybrid: Boolean(envelope.pqCt && sharedPq), verified: true };
+    return { text: fromUtf8(pt), header: header, hybrid: false, signatureValid: true, senderAuthenticated: false, verified: false };
   }
 
   async function status() {
     var me = await ensureIdentity();
-    var hasPq = Boolean(me.pq && me.pq.publicKeyB64);
+    var hasPq = Boolean(me.pq && me.pq.kemPublicKey && me.pq.signaturePublicKey);
     return {
       version: VER, did: me.did,
       classical: "P-256 ECDH + ECDSA + AES-256-GCM + HKDF",
-      postQuantum: hasPq ? "ML-KEM-768 hybrid" : "disabled: encrypted persistent secret-key vault not implemented",
-      pqKeys: hasPq, noble: false, publicPack: publicPack(),
+      postQuantum: hasPq ? "session-only ML-KEM-768 + P-256 hybrid KEM and ML-DSA-65 identity" : "message PQ mode disabled pending encrypted persistent vault and authenticated key directory",
+      pqKeys: hasPq, noble: Boolean(pqReady), pqPersistent: false, publicPack: publicPack(),
       mission: "E2E · Classical ECDH/ECDSA · server sees ciphertext only; PQ mode disabled",
     };
   }
@@ -397,7 +450,7 @@
       catch (e) { return show("envelope JSON invalid"); }
       open(env).then(function (r) {
         document.getElementById("pqMsg").value = r.text;
-        show({ opened: true, hybrid: r.hybrid, from: r.header.from });
+        show({ opened: true, hybrid: r.hybrid, claimedFrom: r.header.from, signatureValid: r.signatureValid, senderAuthenticated: r.senderAuthenticated, verified: r.verified });
       }).catch(function (e) { show(String(e.message || e)); });
     };
     status().then(show).catch(function (e) { show(String(e.message || e)); });
@@ -406,6 +459,7 @@
   global.AKSI_PQ = {
     version: VER, ensureIdentity: ensureIdentity, publicPack: publicPack,
     seal: seal, open: open, status: status, resonanceSeal: resonanceSeal,
-    loadNoble: loadNoble, mount: mount,
+    loadNoble: loadNoble, selfTestPrimitives: selfTestPrimitives, createPqSessionIdentity: createPqSessionIdentity,
+    signPqSession: signPqSession, verifyPqSession: verifyPqSession, mount: mount,
   };
 })(typeof window !== "undefined" ? window : this);

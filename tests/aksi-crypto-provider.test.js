@@ -6,8 +6,8 @@ const { webcrypto, createHash } = require('node:crypto');
 
 const source = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
 
-function fakeIndexedDB() {
-  const records = new Map();
+function fakeIndexedDB(initialRecords) {
+  const records = new Map(initialRecords || []);
   const names = new Set();
   const db = {
     objectStoreNames: { contains: (name) => names.has(name) },
@@ -17,8 +17,35 @@ function fakeIndexedDB() {
       tx.objectStore = () => ({
         get(id) {
           const req = {};
-          queueMicrotask(() => { req.result = records.get(id) || null; if (req.onsuccess) req.onsuccess(); });
+          queueMicrotask(() => {
+            req.result = records.get(id) || null;
+            if (req.onsuccess) req.onsuccess();
+            // A readonly transaction completes after its final request.
+            // Readwrite completion is driven by add(), below.
+            if (mode === 'readonly' && tx.oncomplete) tx.oncomplete();
+          });
           return req;
+        },
+        getAll() {
+          const req = {};
+          queueMicrotask(() => {
+            req.result = Array.from(records.values());
+            if (req.onsuccess) req.onsuccess();
+            if (mode === 'readonly' && tx.oncomplete) tx.oncomplete();
+          });
+          return req;
+        },
+        add(value) {
+          queueMicrotask(() => {
+            if (records.has(value.id)) {
+              tx.error = new Error('ConstraintError');
+              if (tx.onabort) tx.onabort();
+              return;
+            }
+            records.set(value.id, value);
+            if (tx.oncomplete) tx.oncomplete();
+          });
+          return {};
         },
         put(value) {
           queueMicrotask(() => { records.set(value.id, value); if (tx.oncomplete) tx.oncomplete(); });
@@ -39,15 +66,16 @@ function fakeIndexedDB() {
   }};
 }
 
-function loadProvider(storage, indexedDB) {
+function loadProvider(storage, indexedDB, storageOverrides) {
+  const localStorage = Object.assign({
+    getItem: (key) => storage.has(key) ? storage.get(key) : null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: (key) => storage.delete(key)
+  }, storageOverrides || {});
   const sandbox = {
     crypto: webcrypto, indexedDB, TextEncoder, Promise, Date, Object, Array, String, Error,
     JSON, Math, setTimeout, clearTimeout,
-    localStorage: {
-      getItem: (key) => storage.has(key) ? storage.get(key) : null,
-      setItem: (key, value) => storage.set(key, String(value)),
-      removeItem: (key) => storage.delete(key)
-    }
+    localStorage
   };
   sandbox.window = sandbox;
   vm.runInNewContext(source, sandbox, { filename: 'aksi-crypto-provider.js' });
@@ -111,32 +139,30 @@ test('experimental PQ identity does not persist exportable private JWK or raw PQ
 
 test('PQ envelope and public product copy fail closed and do not claim post-quantum security', () => {
   const pq = fs.readFileSync('aksi-pq.js', 'utf8');
-  assert.match(pq, /classical mode/);
-  assert.match(pq, /Persistent ML-KEM identity is disabled/);
-  assert.match(pq, /Отказ от незаметного перехода на классическое шифрование/);
-  assert.match(pq, /!enc\.cipherText\.length \|\| !encapsulatedSecret\.length/);
-  assert.match(pq, /!sharedPq\.length/);
-  assert.match(pq, /постоянный PQ-ключ в этой версии отключён/);
+  assert.match(pq, /Persistent local ML-KEM identity is disabled/i);
+  assert.match(pq, /Гибридный PQ-конверт пока отключён/);
+  assert.match(pq, /PQ-конверт этой экспериментальной версии отклонён/);
+  assert.match(pq, /pqPub: null/);
+  assert.doesNotMatch(pq, /var mixed = sharedPq \? concat\(sharedCl, sharedPq\) : sharedCl/);
 
   const attestation = JSON.parse(fs.readFileSync('ATTESTATION-WORLD.json', 'utf8'));
   assert.match(attestation.pq.note, /NOT a post-quantum/i);
-  assert.doesNotMatch(attestation.banner, /POST-QUANTUM HYBRID SEALED/i);
+  assert.match(attestation.banner, /NOT POST-QUANTUM/i);
 
   const world = fs.readFileSync('product/WORLD.md', 'utf8');
   assert.match(world, /not post-quantum/i);
-  assert.doesNotMatch(world, /Post-quantum \*\*hybrid\*\*/i);
+  assert.match(world, /Persistent ML-KEM identity.*disabled/i);
 
   const cryptoPage = fs.readFileSync('crypto/index.html', 'utf8');
-  assert.match(cryptoPage, /Persistent local PQ identity disabled/);
-  assert.doesNotMatch(cryptoPage, /ML-KEM-768 hybrid|optional ML-KEM|Hybrid secrets/i);
+  assert.match(cryptoPage, /persistent ML-KEM identity disabled/i);
+  assert.match(cryptoPage, /not available in the default runtime/i);
 
   const selfArch = fs.readFileSync('aksi-self-arch.js', 'utf8');
   assert.match(selfArch, /Постоянная локальная ML-KEM identity отключена/);
-  assert.doesNotMatch(selfArch, /Optional ML-KEM-768/);
 
   const app = fs.readFileSync('lang/app.aksi', 'utf8');
   assert.match(app, /post_quantum: false/);
-  assert.match(app, /non-standard hash commitment; not post-quantum cryptography/);
+  assert.match(app, /not post-quantum cryptography/);
 
   const precedent = JSON.parse(fs.readFileSync('PRECEDENT.json', 'utf8'));
   const expected = precedent.content_sha256;
@@ -189,4 +215,269 @@ test('AKSI recursive core no longer persists PKCS8 private key material', () => 
   assert.match(source, /aksi-rec-core-ed25519-v1/);
   assert.doesNotMatch(source, /exportKey\(["']pkcs8["']/);
   assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
+});
+
+test('rejects imported private and public keys that do not form a pair', async () => {
+  const first = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const second = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const privateJwk = await webcrypto.subtle.exportKey('jwk', first.privateKey);
+  const unrelatedPublicJwk = await webcrypto.subtle.exportKey('jwk', second.publicKey);
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  await assert.rejects(provider.importKeyPair('mismatched-pair', privateJwk, unrelatedPublicJwk, {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /do not match/);
+});
+
+test('key persistence uses an atomic read-before-add transaction and never overwrites an existing id', () => {
+  const providerSource = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
+  assert.match(providerSource, /function putEntryIfAbsent\(entry\)/);
+  assert.match(providerSource, /db\.transaction\(STORE, 'readwrite'\)/);
+  assert.match(providerSource, /store\.get\(entry\.id\)/);
+  assert.match(providerSource, /store\.add\(entry\)/);
+  assert.doesNotMatch(providerSource, /async function putEntry\(entry\)/);
+});
+
+test('concurrent import cannot silently accept a different key than the winning first-use key', async () => {
+  const imported = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const privateJwk = await webcrypto.subtle.exportKey('jwk', imported.privateKey);
+  const publicJwk = await webcrypto.subtle.exportKey('jwk', imported.publicKey);
+
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const [createdResult, importResult] = await Promise.allSettled([
+    provider.getKeyPair('race-create-first', {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    }),
+    provider.importKeyPair('race-create-first', privateJwk, publicJwk, {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+    })
+  ]);
+  assert.equal(createdResult.status, 'fulfilled');
+  assert.equal(createdResult.value.privateKey.extractable, false);
+  if (importResult.status === 'fulfilled') {
+    assert.equal(importResult.value.publicJwk.x, publicJwk.x);
+    assert.equal(importResult.value.publicJwk.y, publicJwk.y);
+  } else {
+    assert.match(importResult.reason.message, /already belongs to a different public key/);
+    assert.notEqual(createdResult.value.publicJwk.x, publicJwk.x);
+  }
+  const reloaded = await provider.getKeyPair('race-create-first', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  });
+  assert.equal(reloaded.publicJwk.x, createdResult.value.publicJwk.x);
+});
+
+test('import is idempotent for the same key and rejects a different key for an occupied id', async () => {
+  const first = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const second = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const firstPrivate = await webcrypto.subtle.exportKey('jwk', first.privateKey);
+  const firstPublic = await webcrypto.subtle.exportKey('jwk', first.publicKey);
+  const secondPrivate = await webcrypto.subtle.exportKey('jwk', second.privateKey);
+  const secondPublic = await webcrypto.subtle.exportKey('jwk', second.publicKey);
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const opts = { algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign'] };
+  const initial = await provider.importKeyPair('stable-import-id', firstPrivate, firstPublic, opts);
+  const same = await provider.importKeyPair('stable-import-id', firstPrivate, firstPublic, opts);
+  assert.equal(same.publicJwk.x, initial.publicJwk.x);
+  await assert.rejects(
+    provider.importKeyPair('stable-import-id', secondPrivate, secondPublic, opts),
+    /already belongs to a different public key/
+  );
+  const stillInitial = await provider.getKeyPair('stable-import-id', opts);
+  assert.equal(stillInitial.publicJwk.x, initial.publicJwk.x);
+});
+
+
+test('retries IndexedDB open after a transient open error', async () => {
+  const base = fakeIndexedDB();
+  let opens = 0;
+  const flaky = {
+    open() {
+      opens += 1;
+      if (opens === 1) {
+        const request = {};
+        queueMicrotask(() => {
+          request.error = new Error('temporary IndexedDB open failure');
+          if (request.onerror) request.onerror();
+        });
+        return request;
+      }
+      return base.open();
+    }
+  };
+  const provider = loadProvider(new Map(), flaky);
+  await assert.rejects(provider.getKeyPair('retry-open', {}), /temporary IndexedDB open failure/);
+  const pair = await provider.getKeyPair('retry-open', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  });
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(opens, 2);
+});
+
+test('does not accept a key read when its IndexedDB transaction aborts after request success', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']
+  );
+  const publicJwk = await webcrypto.subtle.exportKey('jwk', generated.publicKey);
+  const entry = {
+    id: 'aborted-read', algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.privateKey, publicJwk, createdAt: new Date().toISOString()
+  };
+  const names = new Set([ 'keys' ]);
+  const db = {
+    objectStoreNames: { contains: (name) => names.has(name) },
+    createObjectStore(name) { names.add(name); return {}; },
+    transaction(_store, mode) {
+      assert.equal(mode, 'readonly');
+      const tx = { error: new Error('simulated transaction abort') };
+      tx.objectStore = () => ({
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = entry;
+            if (request.onsuccess) request.onsuccess();
+            setTimeout(() => { if (tx.onabort) tx.onabort(); }, 0);
+          });
+          return request;
+        }
+      });
+      return tx;
+    }
+  };
+  const indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = db;
+        if (request.onupgradeneeded) request.onupgradeneeded();
+        if (request.onsuccess) request.onsuccess();
+      });
+      return request;
+    }
+  };
+  const provider = loadProvider(new Map(), indexedDB);
+  await assert.rejects(provider.getKeyPair('aborted-read', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /simulated transaction abort|transaction aborted/);
+});
+
+
+test('status does not claim non-extractability when no keys are stored', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const status = await provider.status();
+  assert.equal(status.storedKeys, 0);
+  assert.equal(status.unsafeStoredKeys, 0);
+  assert.equal(status.nonExtractable, false);
+});
+
+test('status inspects persisted keys instead of unconditionally claiming non-extractability', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
+  );
+  const entry = {
+    id: 'legacy-extractable-key',
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.privateKey,
+    publicJwk: await webcrypto.subtle.exportKey('jwk', generated.publicKey),
+    createdAt: new Date().toISOString()
+  };
+  const provider = loadProvider(new Map(), fakeIndexedDB(new Map([[entry.id, entry]])));
+  const status = await provider.status();
+  assert.equal(status.storedKeys, 1);
+  assert.equal(status.unsafeStoredKeys, 1);
+  assert.equal(status.nonExtractable, false);
+});
+
+
+test('status and retrieval reject a non-extractable key that is not a private signing key', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']
+  );
+  const entry = {
+    id: 'wrong-key-type',
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.publicKey,
+    publicJwk: await webcrypto.subtle.exportKey('jwk', generated.publicKey),
+    createdAt: new Date().toISOString()
+  };
+  const provider = loadProvider(new Map(), fakeIndexedDB(new Map([[entry.id, entry]])));
+  const status = await provider.status();
+  assert.equal(status.unsafeStoredKeys, 1);
+  assert.equal(status.nonExtractable, false);
+  await assert.rejects(provider.getKeyPair(entry.id, {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /invalid or unsafe/);
+});
+
+test('legacy migration fails closed on cleanup error and succeeds on retry without losing the new key', async () => {
+  const oldPair = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
+  );
+  const oldPrivate = await webcrypto.subtle.exportKey('jwk', oldPair.privateKey);
+  const oldPublic = await webcrypto.subtle.exportKey('jwk', oldPair.publicKey);
+  const storage = new Map([
+    ['legacy-main', JSON.stringify({ privateJwk: oldPrivate, publicJwk: oldPublic, note: 'preserve-me' })],
+    ['legacy-private', JSON.stringify(oldPrivate)]
+  ]);
+  let failOnce = true;
+  const localStorageOverrides = {
+    removeItem(key) {
+      if (key === 'legacy-private' && failOnce) {
+        failOnce = false;
+        throw new Error('simulated storage write failure');
+      }
+      storage.delete(key);
+    }
+  };
+  const idb = fakeIndexedDB();
+  const provider = loadProvider(storage, idb, localStorageOverrides);
+  const opts = {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateUsages: ['sign'],
+    legacy: {
+      storageKey: 'legacy-main',
+      privateField: 'privateJwk',
+      publicField: 'publicJwk',
+      privateStorageKey: 'legacy-private'
+    }
+  };
+  await assert.rejects(provider.getKeyPair('migration-retry', opts), /Cannot remove plaintext legacy key material/);
+  const persisted = await provider.status();
+  assert.equal(persisted.storedKeys, 1);
+  assert.equal(storage.has('legacy-private'), true);
+  assert.equal(Object.hasOwn(JSON.parse(storage.get('legacy-main')), 'privateJwk'), false);
+
+  const pair = await provider.getKeyPair('migration-retry', opts);
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(storage.has('legacy-private'), false);
+  assert.equal(Object.hasOwn(JSON.parse(storage.get('legacy-main')), 'privateJwk'), false);
+  assert.equal(JSON.parse(storage.get('legacy-main')).note, 'preserve-me');
+  const again = await provider.getKeyPair('migration-retry', opts);
+  assert.equal(again.publicJwk.x, pair.publicJwk.x);
+  assert.equal((await provider.status()).storedKeys, 1);
+});
+
+test('sign and verify select Ed25519 from the actual key instead of defaulting to ECDSA', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const pair = await provider.getKeyPair('ed25519-auto-algorithm', {
+    algorithm: { name: 'Ed25519' },
+    privateUsages: ['sign']
+  });
+  const payload = 'AKSI Ed25519 algorithm selection';
+  const signed = await provider.sign(pair.id, payload);
+  assert.equal(signed.algorithm.name, 'Ed25519');
+  assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
+  assert.equal(await provider.verify(payload + ' altered', signed.signature, signed.publicJwk), false);
+});
+
+test('sign and verify retain ECDSA-P256 defaults when the stored key is ECDSA', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const pair = await provider.getKeyPair('ecdsa-auto-algorithm', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateUsages: ['sign']
+  });
+  const payload = 'AKSI ECDSA algorithm selection';
+  const signed = await provider.sign(pair.id, payload);
+  assert.equal(signed.algorithm.name, 'ECDSA');
+  assert.equal(signed.algorithm.hash, 'SHA-256');
+  assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
 });
