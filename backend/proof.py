@@ -198,8 +198,16 @@ def verify_proof(proof: Dict[str, Any], trusted_public_key: Optional[bytes] = No
             pass
 
     sig = proof.get("signature")
-    if not isinstance(sig, dict) or sig.get("algorithm") != "Ed25519":
+    if sig is None or (isinstance(sig, dict) and sig.get("status") == "not_configured"):
         result["integrity_status"] = "HASH_VALID_UNSIGNED" if result["hash_valid"] else "INVALID"
+        return result
+    if not isinstance(sig, dict):
+        result["signature_status"] = "MALFORMED_SIGNATURE"
+        result["integrity_status"] = "INVALID"
+        return result
+    if sig.get("algorithm") != "Ed25519":
+        result["signature_status"] = "UNSUPPORTED_SIGNATURE"
+        result["integrity_status"] = "INVALID"
         return result
 
     try:
