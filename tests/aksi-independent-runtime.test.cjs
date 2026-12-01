@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 require('../aksi-math-intelligence.js');
 require('../aksi-polynomial-proof.js');
 const runtime = require('../aksi-independent-runtime.js');
+require('../bridge/aksi-system-bridge.js');
+require('../aksi-system-adapters.js');
 
 (async () => {
   const manifest = runtime.manifest();
@@ -37,11 +39,15 @@ const runtime = require('../aksi-independent-runtime.js');
   const research = await runtime.run('исследуй: актуальные научные публикации');
   assert.equal(research.decision, 'SOURCE_ACCESS_REQUIRED');
 
+  const bridged = await globalThis.AKSI_SYSTEM_API.runIndependent('одна треть плюс одна шестая');
+  assert.equal(bridged.ok, true);
+  assert.equal(bridged.output.output.value, '1/2');
+
   const invalid = await runtime.run(' ');
   assert.equal(invalid.status, 'REJECTED');
 
   const tooLong = await runtime.run('x'.repeat(513));
   assert.equal(tooLong.status, 'REJECTED');
 
-  console.log('AKSI Independent Runtime: 9 test groups passed');
+  console.log('AKSI Independent Runtime: 10 test groups passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
