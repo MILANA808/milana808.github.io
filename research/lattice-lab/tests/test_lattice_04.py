@@ -72,6 +72,8 @@ class KannanEmbeddingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bounded_cvp(self.basis, self.target, coefficient_bound=10,
                         max_candidates=10)
+        with self.assertRaises(ValueError):
+            bounded_svp(((1, 2), (2, 4)), coefficient_bound=2)
 
 
 if __name__ == "__main__":
