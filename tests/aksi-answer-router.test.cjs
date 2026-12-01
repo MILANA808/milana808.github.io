@@ -10,7 +10,7 @@ async function run() {
     root.AKSIPolicyFirewall = { decide: (policy, capability) => ({ allowed: policy === "sovereign" && capability === "network" && networkAllowed, reason: networkAllowed ? "explicitly_allowed" : "denied_by_default" }) };
     root.AKSIClaimEvidence = require("../modules/claim-evidence.js");
     root.AKSIWeather = {
-      detect: q => /погод/i.test(q) ? { handled: true } : null,
+      detect: q => /погод/i.test(q) ? { handled: true, city: "Анапа" } : null,
       answer: async q => ({ handled: true, text: "Погода для теста", data: { city: "Анапа" } })
     };
     root.AKSISemanticReasoning = { answer: q => /^что такое математика/i.test(q) ? { handled: true, status: "defined", text: "Математика изучает структуры.", proof: [{type:"definition"}] } : null };
