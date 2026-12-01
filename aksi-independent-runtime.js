@@ -13,7 +13,7 @@
   function taskId() { sequence += 1; return 'aksi-task-' + sequence; }
   function normalizeProof(q) {
     return text(q)
-      .replace(/^\s*(докажи|доказать|проверь\s+тождество)\s*(что)?\s*/i, '')
+      .replace(/^\s*(докажи|доказать|проверь\s+тождество)\s*,?\s*(что)?\s*/i, '')
       .replace(/\s+равно\s+/gi, ' = ')
       .replace(/\s+тождественно\s+равно\s+/gi, ' = ');
   }
