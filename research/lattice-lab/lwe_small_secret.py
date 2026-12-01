@@ -16,8 +16,12 @@ def generate_small_secret_instance(
     secret_bound: int = 1,
 ) -> Instance:
     params.validate()
-    if not isinstance(secret_bound, int) or secret_bound < 0:
-        raise ValueError("secret_bound must be a non-negative integer")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise TypeError("seed must be an integer")
+    if isinstance(secret_bound, bool) or not isinstance(secret_bound, int):
+        raise TypeError("secret_bound must be an integer")
+    if secret_bound < 0:
+        raise ValueError("secret_bound must be non-negative")
     if 2 * secret_bound >= params.q:
         raise ValueError("secret range must be narrower than the modulus")
 
