@@ -37,7 +37,7 @@ class ModuleLWEExperimentTests(unittest.TestCase):
         error = ((0, 1), (-1, 0))
         samples = sample(matrix, secret, error, 17)
         result = recover_module_lwe_candidates(
-            matrix, samples, 17, 1, coefficient_radius=1,
+            matrix, samples, 17, 1, secret_bound=1, coefficient_radius=1,
             max_combinations=100_000,
         )
         oracle = exhaustive_secret_oracle(matrix, samples, 17, 1, 1)
