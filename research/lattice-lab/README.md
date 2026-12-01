@@ -23,6 +23,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/lwe_kannan_recovery.py: builds the q-ary LWE lattice, applies Kannan embedding and LLL, searches a bounded coefficient box in the reduced basis, then validates secret candidates using public samples.
 - research/lattice-lab/tests/test_lattice_08.py: algebraic invariant tests, non-integer input rejection, and a fixture where the embedded candidate is a combination of reduced basis rows rather than a single row.
 - research/lattice-lab/LWE_LATTICE_AUDIT_0_8.md: derivation, identified extraction limitation, regression fixture, and explicit search-cost limits.
+- research/lattice-lab/RUN_LOG_2026-12-02_AUDIT_0_8.md: 40-test CI result and corrected 0.8 sensitivity-sweep outcomes.
 - research/lattice-lab/lwe_kannan_demo.py: end-to-end toy recovery compared with exhaustive enumeration.
 - research/lattice-lab/lwe_secret_bound_sweep.py: measures how toy recovery changes as the signed-secret range grows, including the full residue range for q=17.
 
