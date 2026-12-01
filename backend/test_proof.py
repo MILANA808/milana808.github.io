@@ -156,3 +156,23 @@ def test_embedded_public_key_is_not_a_trust_anchor(monkeypatch):
     result = verify_proof(proof, trusted_public_key=None)
     assert result["signature_valid"] is True
     assert result["signer_trusted"] is False
+
+
+
+def test_unsupported_signature_algorithm_is_not_downgraded_to_unsigned(monkeypatch):
+    monkeypatch.delenv("AKSI_SIGNING_PRIVATE_KEY", raising=False)
+    proof = build_proof_record(question="Q", answer="A", provider="test", model="m")
+    proof["signature"] = {"algorithm": "made-up", "signature": "abc"}
+    result = verify_proof(proof)
+    assert result["hash_valid"] is True
+    assert result["integrity_status"] == "INVALID"
+    assert result["signature_status"] == "UNSUPPORTED_SIGNATURE"
+
+
+def test_malformed_signature_object_is_invalid(monkeypatch):
+    monkeypatch.delenv("AKSI_SIGNING_PRIVATE_KEY", raising=False)
+    proof = build_proof_record(question="Q", answer="A", provider="test", model="m")
+    proof["signature"] = "not-an-object"
+    result = verify_proof(proof)
+    assert result["integrity_status"] == "INVALID"
+    assert result["signature_status"] == "MALFORMED_SIGNATURE"
