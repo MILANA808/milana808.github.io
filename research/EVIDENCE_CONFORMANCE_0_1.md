@@ -29,6 +29,12 @@ The JavaScript implementation also detected `uniqueItems` by serializing values 
 - Duplicate source references are rejected by both.
 - The JavaScript and Python implementations return the same validity result and issue code/path pairs for each shared fixture.
 
+## Implemented keyword support (v1 schema subset)
+
+The current validators explicitly implement `$ref`, `const`, `enum`, `type`, `minLength`, `maxLength`, `pattern`, `format` (`date`, `date-time`, `uri`), `minItems`, `maxItems`, `uniqueItems`, `items` (single-schema form), `required`, `properties`, and `additionalProperties: false`. Schema annotations `$schema`, `$id`, `title`, and `description`, plus the `$defs` reference container, are accepted as metadata/definitions. Unsupported assertion keywords, schema-valued `additionalProperties`, and tuple-form `items` are reported as `UNSUPPORTED_SCHEMA_KEYWORD` instead of silently ignored. A CI inventory test checks that the active AKSI v1 schema stays within this declared subset.
+
+This support matrix is deliberately narrower than JSON Schema Draft 2020-12. The reference-validator differential tests cover representative fixtures and selected edge cases; they do not prove complete standards conformance.
+
 ## Explicit limits
 
 This is **not** a complete JSON Schema Draft 2020-12 implementation. The validators implement a documented subset used by the current AKSI record schema. They do not claim full JSON Schema conformance, formal verification, factual truth, source authenticity, or mathematical correctness.
