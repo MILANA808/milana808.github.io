@@ -171,12 +171,17 @@
     cleanupLegacy(opts.legacy, publicJwk);
     return { privateKey: privateKey, publicKey: generated.publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: privateKey.extractable };
   }
+  function isSafeSigningKey(key) {
+    return !!key && key.type === 'private' && key.extractable === false &&
+      !!key.algorithm && (key.algorithm.name === 'ECDSA' || key.algorithm.name === 'Ed25519') &&
+      Array.isArray(key.usages) && key.usages.indexOf('sign') !== -1;
+  }
   async function readStoredPair(id, opts) {
     var entry = await getEntry(id);
     if (!entry) return null;
     var pub = await importPublic(entry.publicJwk, entry.algorithm || opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' });
     var pair = { privateKey: entry.privateKey, publicKey: pub, publicJwk: entry.publicJwk, id: id, createdAt: entry.createdAt, extractable: !!entry.privateKey.extractable };
-    if (pair.extractable) throw new Error('Stored AKSI private key is extractable; refusing to sign');
+    if (!isSafeSigningKey(entry.privateKey)) throw new Error('Stored AKSI private key is invalid or unsafe; refusing to sign');
     cleanupLegacy(opts.legacy, pair.publicJwk);
     cache[id] = pair;
     return pair;
@@ -260,7 +265,7 @@
       tx.onabort = function () { reject(tx.error || req.error || new Error('AKSI key status transaction aborted')); };
     });
     var unsafe = entries.filter(function (entry) {
-      return !entry || !entry.privateKey || entry.privateKey.extractable !== false;
+      return !entry || !isSafeSigningKey(entry.privateKey);
     }).length;
     return {
       ok: true, database: DB_NAME, storage: 'IndexedDB',
