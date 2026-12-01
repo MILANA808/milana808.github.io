@@ -1,4 +1,4 @@
-# AKSI Lattice Lab 0.3
+# AKSI Lattice Lab 0.4
 
 **Status:** educational research prototype; classical CPU; synthetic toy parameters only.
 
@@ -14,6 +14,9 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/lll_verify.py: separate exact-arithmetic verifier for the basis map, determinant, size-reduction and Lovasz conditions.
 - research/lattice-lab/lwe_embedding.py: exact q-ary lattice embedding for a known toy LWE witness; constructs the lattice relation and exposes the centered error vector.
 - research/lattice-lab/lwe_embedding_demo.py: reproducible JSON report combining a toy LWE embedding with exact LLL basis reduction.
+- research/lattice-lab/kannan_embedding.py: exact integer Kannan embedding that maps a CVP target to an extended lattice.
+- research/lattice-lab/bounded_lattice_oracles.py: coefficient-box exhaustive CVP and SVP reference oracles with explicit candidate budgets.
+- research/lattice-lab/kannan_embedding_demo.py: reproducible comparison of bounded CVP, Kannan embedding, LLL, and bounded embedded-SVP.
 
 ## Run
 
@@ -23,10 +26,20 @@ Requires Python 3.10+ and the standard library only.
 python research/lattice-lab/lwe_toy.py --seed 20261201
 python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv sweep.csv
 python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
+python research/lattice-lab/kannan_embedding_demo.py
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.4 adds
+
+- Exact Kannan embedding: for row basis B, target t and positive integer M, the extended basis contains (v-t,-M) for every lattice vector v in the original lattice.
+- Exact bounded CVP and SVP coefficient-box oracles, with explicit search budgets and no claim of global optimality outside the box.
+- A deterministic example where bounded CVP finds a nearest lattice point and LLL on the embedded basis returns a shortest vector also found by the bounded embedded-SVP oracle.
+- Independent LLL receipt verification for the reduced embedded basis.
+
+This is one deliberately small synthetic instance. In the fixed example, scales 1 and 2 produce an LLL first vector with a nonzero embedding coordinate; at scale 3 the reduced first vector is instead an original-lattice vector with squared norm 10. This illustrates scale sensitivity, not a universal threshold. LLL is not guaranteed to solve arbitrary CVP/SVP instances; the example is not evidence of a general algorithmic improvement.
 
 ## What 0.3 adds
 
