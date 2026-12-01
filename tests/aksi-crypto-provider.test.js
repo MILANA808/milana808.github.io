@@ -361,6 +361,14 @@ test('does not accept a key read when its IndexedDB transaction aborts after req
 });
 
 
+test('status does not claim non-extractability when no keys are stored', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const status = await provider.status();
+  assert.equal(status.storedKeys, 0);
+  assert.equal(status.unsafeStoredKeys, 0);
+  assert.equal(status.nonExtractable, false);
+});
+
 test('status inspects persisted keys instead of unconditionally claiming non-extractability', async () => {
   const generated = await webcrypto.subtle.generateKey(
     { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
