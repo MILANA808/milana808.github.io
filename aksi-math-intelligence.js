@@ -44,19 +44,19 @@
   function normalizeWords(s) {
     s=s.toLowerCase().replace(/ё/g,"е").replace(/[,:?]/g," ").replace(/[.!;]\s*$/,"").replace(/^\s*(сколько\s+будет|вычисли|посчитай|реши|calculate|compute)\s*/i,"");
     var fractions=[
-      [/\bодну?\s+третью?\b/g," 1/3 "],[/\bодну?\s+треть\b/g," 1/3 "],
-      [/\bодну?\s+шестую?\b/g," 1/6 "],[/\bодна\s+шестая\b/g," 1/6 "],[/\bодну?\s+пятую?\b/g," 1/5 "],
-      [/\bодну?\s+вторую?\b/g," 1/2 "],[/\bполовину\b/g," 1/2 "],
-      [/\bone\s+third\b/g," 1/3 "],[/\bone\s+half\b/g," 1/2 "],
-      [/\bone\s+sixth\b/g," 1/6 "]
+      [/одну?\s+третью?/g," 1/3 "],[/одну?\s+треть/g," 1/3 "],
+      [/одну?\s+шестую?/g," 1/6 "],[/одна\s+шестая/g," 1/6 "],[/одну?\s+пятую?/g," 1/5 "],
+      [/одну?\s+вторую?/g," 1/2 "],[/половину/g," 1/2 "],
+      [/one\s+third/g," 1/3 "],[/one\s+half/g," 1/2 "],
+      [/one\s+sixth/g," 1/6 "]
     ];
     fractions.forEach(function(x){s=s.replace(x[0],x[1]);});
-    return s.replace(/\b(плюс|прибавить|и|plus)\b/g," + ")
-      .replace(/\b(минус|вычесть|minus)\b/g," - ")
-      .replace(/\b(умножить\s+на|умножить|times|multiplied\s+by)\b/g," * ")
-      .replace(/\b(разделить\s+на|делить\s+на|divided\s+by)\b/g," / ")
-      .replace(/\b(скобка\s+открывается)\b/g," ( ")
-      .replace(/\b(скобка\s+закрывается)\b/g," ) ")
+    return s.replace(/(^|\s)(плюс|прибавить|и|plus)(?=\s|$)/g,"$1 + ")
+      .replace(/(^|\s)(минус|вычесть|minus)(?=\s|$)/g,"$1 - ")
+      .replace(/(^|\s)(умножить\s+на|умножить|times|multiplied\s+by)(?=\s|$)/g,"$1 * ")
+      .replace(/(^|\s)(разделить\s+на|делить\s+на|divided\s+by)(?=\s|$)/g,"$1 / ")
+      .replace(/скобка\s+открывается/g," ( ")
+      .replace(/скобка\s+закрывается/g," ) ")
       .replace(/,/g,".");
   }
   function tokenize(s) {
