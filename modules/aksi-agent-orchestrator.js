@@ -42,6 +42,9 @@
     const kernel = config.kernel;
     const reflection = config.reflection && typeof config.reflection.decide === "function"
       ? config.reflection : null;
+    const policyFirewall = config.policyFirewall && typeof config.policyFirewall.decide === "function"
+      ? config.policyFirewall : null;
+    const policyName = String(config.policyName || "sovereign");
     const maxSteps = Number.isInteger(config.maxSteps) ? config.maxSteps : 12;
     if (!kernel || typeof kernel.runTask !== "function") throw new TypeError("A running AKSI kernel is required");
     if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 50) throw new TypeError("maxSteps must be an integer from 1 to 50");
@@ -62,10 +65,11 @@
         requiresApproval: descriptor.requiresApproval === true,
         sideEffect: descriptor.sideEffect === true,
         fallbackSafe: descriptor.fallbackSafe === true,
-        fallbackAction: typeof descriptor.fallbackAction === "string" ? descriptor.fallbackAction : null
+        fallbackAction: typeof descriptor.fallbackAction === "string" ? descriptor.fallbackAction : null,
+        capability: typeof descriptor.capability === "string" ? descriptor.capability : null
       });
       actions.set(key, action);
-      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify) };
+      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify), capability: action.capability };
     }
 
     function validatePlan(plan) {
@@ -110,6 +114,27 @@
             break;
           }
           const action = actions.get(step.action);
+          if (action.capability) {
+            let policyDecision = null;
+            try {
+              if (policyFirewall) {
+                policyDecision = policyFirewall.decide(policyName, action.capability, {
+                  action: action.id, plan_id: runId, step_id: step.id
+                });
+              }
+            } catch (error) {
+              policyDecision = { allowed: false, reason: "policy_evaluation_failed" };
+            }
+            if (!policyDecision || policyDecision.allowed !== true) {
+              results.push({
+                id: step.id, action: action.id, status: "blocked",
+                reason: "policy_denied", capability: action.capability,
+                policy: policyName, policy_reason: policyDecision && policyDecision.reason || "policy_unavailable"
+              });
+              state = "blocked";
+              break;
+            }
+          }
           taskContext.emit("step.started", { plan_id: runId, step_id: step.id, action: action.id });
           if (action.requiresApproval || action.sideEffect) {
             if (typeof opts.approve !== "function") {
@@ -231,6 +256,7 @@
           requires_approval: action.requiresApproval,
           verifiable: Boolean(action.verify),
           side_effect: action.sideEffect,
+          capability: action.capability,
           fallback_action: action.fallbackAction
         })),
         recent_plans: history.slice(-10).map(item => ({
