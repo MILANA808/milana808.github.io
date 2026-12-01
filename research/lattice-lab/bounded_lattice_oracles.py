@@ -7,6 +7,7 @@ the result is not claimed to be globally optimal outside that box.
 from __future__ import annotations
 
 from itertools import product
+from fractions import Fraction
 
 
 def _validate_basis(basis):
@@ -16,6 +17,26 @@ def _validate_basis(basis):
     width = len(rows[0])
     if any(len(row) != width for row in rows):
         raise ValueError("basis rows must have equal dimensions")
+    if len(rows) > width:
+        raise ValueError("basis rows must be linearly independent")
+    matrix = [[Fraction(x) for x in row] for row in rows]
+    rank = 0
+    for col in range(width):
+        pivot = next((r for r in range(rank, len(matrix))
+                      if matrix[r][col] != 0), None)
+        if pivot is None:
+            continue
+        matrix[rank], matrix[pivot] = matrix[pivot], matrix[rank]
+        divisor = matrix[rank][col]
+        for r in range(rank + 1, len(matrix)):
+            factor = matrix[r][col] / divisor
+            for j in range(col, width):
+                matrix[r][j] -= factor * matrix[rank][j]
+        rank += 1
+        if rank == len(rows):
+            break
+    if rank != len(rows):
+        raise ValueError("basis rows must be linearly independent")
     return rows
 
 
