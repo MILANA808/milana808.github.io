@@ -10,6 +10,8 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/exact_reference.py: a separately written integer-arithmetic verifier and exhaustive reference enumerator.
 - research/lattice-lab/parameter_sweep.py: deterministic small-parameter sweep; compares both enumerators and records search-space size and elapsed time.
 - research/lattice-lab/gauss_reduce_2d.py: exact 2D Gauss basis reduction with an integer unimodular transform; includes bounded brute-force comparison for synthetic bases.
+- research/lattice-lab/lll_exact.py: exact-rational LLL reduction for small full-row-rank integer bases, with a unimodular transformation receipt.
+- research/lattice-lab/lwe_embedding.py: exact q-ary lattice embedding for a known toy LWE witness; constructs the lattice relation and exposes the centered error vector.
 
 ## Run
 
@@ -22,6 +24,15 @@ python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.3 adds
+
+- Exact-rational Gram-Schmidt arithmetic and LLL size-reduction/Lovasz checks.
+- An integer unimodular transform mapping the original basis to the reduced basis.
+- An exact LWE-to-q-ary-lattice embedding: for a known synthetic secret, the sample vector differs from a lattice vector by the centered error vector.
+- CI tests for the embedding identity, error bound, LLL conditions, and lattice preservation.
+
+This connects the LWE equation to lattice geometry, but does not recover an unknown secret. LLL is a basis-reduction algorithm, not a universal SVP solver; its practical output and runtime depend on dimension and input basis.
 
 ## What 0.2 verifies
 
@@ -40,7 +51,9 @@ No network access, production targets, real secrets, or deployed cryptosystems a
 
 1. Keep the toy baseline and independent arithmetic cross-check.
 2. Expand parameter sweeps only while exhaustive reference costs remain transparent.
-3. Study higher-dimensional reduction separately, with explicit algorithms, complexity, and limitations.
+3. Extend exact-rational LLL and validate basis transformations and reducedness on small instances.
+4. Study the LWE embedding separately from secret recovery; compare LLL output with exact bounded oracles only where the search domain is exhaustive.
+5. Analyze any public primary cryptanalysis paper independently; do not infer its algorithm from press reporting.
 4. Analyze any public primary cryptanalysis paper independently; do not infer its method from press reporting.
 
 ## Keywords
