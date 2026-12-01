@@ -12,7 +12,8 @@
   var AES_KEY_BITS = 256;
   var AES_IV_BYTES = 12;
   var SALT_BYTES = 16;
-  var VERSION = 1;
+  var LEGACY_VERSION = 1;
+  var VERSION = 2;
 
   function getSubtle() {
     var c = G.crypto || null;
@@ -77,7 +78,13 @@
     this.version = VERSION;
   }
 
-  PiFractalCrypto.prototype._generatePiSalt = function (password) {
+  // Version 2 uses a fresh CSPRNG salt for every encryption.
+  // π is a product/domain label only; it is not entropy and adds no PQ security.
+  PiFractalCrypto.prototype._generateSalt = function () {
+    return getRandom(SALT_BYTES);
+  };
+
+  PiFractalCrypto.prototype._generateLegacyPiSalt = function (password) {
     var subtle = getSubtle();
     var passBytes = teEncode(password);
     return subtle.digest("SHA-256", passBytes).then(function (dig) {
@@ -103,6 +110,7 @@
       return salt;
     });
   };
+
 
   PiFractalCrypto.prototype._deriveKey = function (password, salt) {
     var subtle = getSubtle();
@@ -137,10 +145,9 @@
     var salt = null;
     var iv = null;
     var plainU8 = null;
-    return self
-      ._generatePiSalt(String(password))
-      .then(function (s) {
-        salt = s;
+    return Promise.resolve()
+      .then(function () {
+        salt = self._generateSalt();
         return self._deriveKey(String(password), salt);
       })
       .then(function (key) {
@@ -150,7 +157,7 @@
       })
       .then(function (cipherBuf) {
         var cipherU8 = new Uint8Array(cipherBuf);
-        var packed = concatU8([new Uint8Array([self.version]), iv, cipherU8]);
+        var packed = concatU8([new Uint8Array([self.version]), salt, iv, cipherU8]);
         if (format === "arraybuffer") {
           return packed.buffer.slice(
             packed.byteOffset,
@@ -187,17 +194,27 @@
       return Promise.reject(new Error("ciphertext too short"));
     }
     var version = packed[0];
-    if (version !== VERSION) {
+    if (version !== VERSION && version !== LEGACY_VERSION) {
       return Promise.reject(new Error("unsupported pi-crypto version: " + version));
     }
-    var iv = packed.subarray(1, 1 + AES_IV_BYTES);
-    var ciphertext = packed.subarray(1 + AES_IV_BYTES);
+    var iv, ciphertext, salt = null;
+    if (version === VERSION) {
+      if (packed.length < 1 + SALT_BYTES + AES_IV_BYTES + 16) {
+        return Promise.reject(new Error("version 2 ciphertext too short"));
+      }
+      salt = packed.slice(1, 1 + SALT_BYTES);
+      iv = packed.subarray(1 + SALT_BYTES, 1 + SALT_BYTES + AES_IV_BYTES);
+      ciphertext = packed.subarray(1 + SALT_BYTES + AES_IV_BYTES);
+    } else {
+      iv = packed.subarray(1, 1 + AES_IV_BYTES);
+      ciphertext = packed.subarray(1 + AES_IV_BYTES);
+    }
     var self = this;
-    var salt = null;
-    return self
-      ._generatePiSalt(String(password))
-      .then(function (s) {
-        salt = s;
+    var saltPromise = version === VERSION
+      ? Promise.resolve(salt)
+      : self._generateLegacyPiSalt(String(password));
+    return saltPromise.then(function (s) {
+        if (version === LEGACY_VERSION) salt = s;
         return self._deriveKey(String(password), salt);
       })
       .then(function (key) {
