@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lwe_dimension_sweep import run_dimension_sweep
+from lwe_small_secret import generate_small_secret_instance
+from lwe_toy import Parameters
 
 
 class LatticeIndependentAudit09Tests(unittest.TestCase):
@@ -27,6 +29,16 @@ class LatticeIndependentAudit09Tests(unittest.TestCase):
         self.assertGreaterEqual(
             result["null_control_summary"]["exact_agreements"], 0
         )
+
+    def test_toy_parameters_and_secret_bounds_reject_non_integer_types(self):
+        with self.assertRaises(TypeError):
+            Parameters(q=11, n=3.0, m=6, error_bound=1).validate()
+        with self.assertRaises(TypeError):
+            generate_small_secret_instance(
+                Parameters(q=11, n=3, m=6, error_bound=1),
+                seed=1,
+                secret_bound=True,
+            )
 
     def test_dimension_search_budget_rejects_exponential_overflow(self):
         with self.assertRaises(ValueError):
