@@ -1,7 +1,7 @@
 // AKSI MATRIX Frontend — Resonance Field + Voice + Signatures
 // Объединено из всех личных репозиториев MILANA808
 
-const RESONANCE_SEED = 'Alfiya_AKSI_DIMAX_v3_2026';
+const RESONANCE_SEED = 'AKSI_RESONANCE_DEFAULT_V1';
 const chatWindow = document.getElementById('chat-window') || document.getElementById('chat');
 const input = document.getElementById('user-input');
 const sendBtn = document.getElementById('send-btn');
