@@ -84,7 +84,7 @@ jobs:
           set -e
           find research/lattice-lab -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum > /tmp/aksi-lattice-SHA256SUMS.txt
           sha256sum .github/workflows/aksi-lattice-lab.yml >> /tmp/aksi-lattice-SHA256SUMS.txt
-          find /tmp -maxdepth 1 -type f -name 'aksi-lattice-*.json' -print0 | sort -z | xargs -0 -r sha256sum >> /tmp/aksi-lattice-SHA256SUMS.txt
+          find /tmp -maxdepth 1 -type f -name 'aksi-*.json' -print0 | sort -z | xargs -0 -r sha256sum >> /tmp/aksi-lattice-SHA256SUMS.txt
       - name: Create signed build provenance attestation
         if: success()
         uses: actions/attest-build-provenance@v2
@@ -94,6 +94,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aksi-lattice-lab-1.1-results
-          path: /tmp/aksi-lattice-*
+          name: aksi-lattice-lab-1.2-module-lwe-results
+          path: /tmp/aksi-*
           if-no-files-found: warn
