@@ -103,7 +103,8 @@
     if(!c||c.protocol!=="AKSI-EXACT-RATIONAL/1"||typeof c.input!=="string") return {ok:false,reason:"Некорректный сертификат."};
     try {
       var r=solve(c.input);
-      var ok=r.value===c.result.canonical && r.certificate.normalized===c.normalized &&
+      var ok=!!c.result && r.value===c.result.canonical && r.certificate.normalized===c.normalized &&
+        JSON.stringify(r.certificate.ast)===JSON.stringify(c.ast) &&
         r.certificate.result.numerator===c.result.numerator && r.certificate.result.denominator===c.result.denominator;
       return {ok:ok,classification:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     } catch(e) {return {ok:false,reason:String(e.message||e)};}
