@@ -32,6 +32,11 @@ async function run() {
     assert.equal(result.knowledge.status, "contradiction");
     assert.match(result.text, /противоречие/i);
     knowledgeBase.clear();
+    const configuredFirewall = root.AKSIPolicyFirewall;
+    delete root.AKSIPolicyFirewall;
+    result = await router.answer("Команда - узнай погоду в Анапе");
+    assert.equal(result.route, "weather-blocked", "network requests must fail closed when the firewall is unavailable");
+    root.AKSIPolicyFirewall = configuredFirewall;
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
     networkAllowed = false;
     result = await router.answer("Команда - узнай погоду в Анапе");
