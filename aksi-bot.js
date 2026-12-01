@@ -161,7 +161,8 @@
       return { allowed: false, reason: "policy_firewall_unavailable" };
     }
     try {
-      var decision = firewall.decide("sovereign", "network", {
+      var policyName = typeof firewall.getActivePolicy === "function" ? firewall.getActivePolicy() : "sovereign";
+      var decision = firewall.decide(policyName, "network", {
         source: "aksi-bot", purpose: "wikipedia-research"
       });
       return decision && decision.allowed === true
