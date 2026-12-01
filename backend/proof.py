@@ -133,7 +133,15 @@ def verify_proof(
         }
 
     record = proof["record"]
-    expected = ((proof.get("integrity") or {}).get("hash") or "")
+    integrity = proof.get("integrity")
+    if not isinstance(integrity, dict):
+        return {
+            "hash_valid": False,
+            "signature_valid": None,
+            "signer_trusted": False,
+            "integrity_status": "INVALID_RECORD",
+        }
+    expected = integrity.get("hash") or ""
     try:
         actual = sha256_hex(record)
     except (TypeError, ValueError, UnicodeError):
@@ -153,7 +161,14 @@ def verify_proof(
             "integrity_status": "HASH_INVALID",
         }
 
-    signature = proof.get("signature") or {}
+    signature = proof.get("signature")
+    if signature is None or signature == {"status": "not_configured"}:
+        return {
+            "hash_valid": True,
+            "signature_valid": None,
+            "signer_trusted": False,
+            "integrity_status": "HASH_VALID_UNSIGNED",
+        }
     if not isinstance(signature, dict):
         return {
             "hash_valid": True,
@@ -164,9 +179,9 @@ def verify_proof(
     if signature.get("algorithm") != "Ed25519":
         return {
             "hash_valid": True,
-            "signature_valid": None,
+            "signature_valid": False,
             "signer_trusted": False,
-            "integrity_status": "HASH_VALID_UNSIGNED",
+            "integrity_status": "SIGNATURE_INVALID",
         }
 
     try:
