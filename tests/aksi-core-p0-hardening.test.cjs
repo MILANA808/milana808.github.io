@@ -1,0 +1,60 @@
+const assert = require("node:assert/strict");
+const { webcrypto } = require("node:crypto");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const { createKernel } = require("../modules/aksi-system-kernel.js");
+const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js");
+
+(async () => {
+  const storage = new Map();
+  const sandbox = {
+    crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, Math, Date, JSON,
+    Map, Array, Object, String, Number, Promise, Error,
+    CustomEvent: class CustomEvent { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } },
+    window: { dispatchEvent() {} },
+    localStorage: {
+      getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+      setItem(key, value) { storage.set(key, String(value)); },
+      removeItem(key) { storage.delete(key); }
+    }
+  };
+  vm.runInNewContext(fs.readFileSync("aksi-core-v3.js", "utf8"), sandbox, { filename: "aksi-core-v3.js" });
+  const core = sandbox.window.AKSICoreV3;
+  const left = JSON.parse('{"claim":"same","__proto__":{"proof":"left"}}');
+  const right = JSON.parse('{"claim":"same","__proto__":{"proof":"right"}}');
+  assert.notEqual(core.canonical(left), core.canonical(right), "canonicalization must preserve own __proto__ data properties");
+  assert.notEqual(await core.sha256(left), await core.sha256(right), "different own __proto__ values must produce different digests");
+  assert.equal(core.collapse([0, 1], ""), 1, "zero-probability candidates must never be selected for an empty seed");
+  assert.equal(core.collapse([0, 1], "seed"), 1, "zero-probability candidates must never be selected");
+  assert.throws(() => core.collapse([0, 0], "seed"), /positive finite value/);
+
+  const kernel = createKernel({ maxConcurrentTasks: 1, maxQueuedTasks: 4, defaultTimeoutMs: 1000 });
+  kernel.register({ id: "test.ready", version: "1", init: async () => ({ available: true }) });
+  await kernel.boot();
+  const agent = createAgent({ kernel, maxSteps: 3 });
+  const seen = [];
+  agent.registerAction("memory.write", {
+    sideEffect: true,
+    run: async input => { seen.push(input.nested.value); return { saved: input.nested.value }; },
+    verify: result => result.saved === "original"
+  });
+  const planInput = { nested: { value: "original" } };
+  const blocked = await agent.execute([{ action: "memory.write", input: planInput }]);
+  assert.equal(blocked.status, "blocked", "sideEffect actions require approval even if requiresApproval was not set");
+  assert.equal(seen.length, 0);
+
+  const approved = await agent.execute([{ action: "memory.write", input: planInput }], {
+    approve: async request => {
+      assert.equal(Object.isFrozen(request.input), true);
+      assert.equal(Object.isFrozen(request.input.nested), true);
+      request.input.nested.value = "tampered";
+      planInput.nested.value = "mutated-after-plan";
+      return true;
+    }
+  });
+  assert.equal(approved.status, "completed");
+  assert.deepEqual(seen, ["original"], "the action must receive the exact immutable input approved by the callback");
+  assert.equal(approved.results[0].value.saved, "original");
+
+  console.log("AKSI P0 hardening regression tests: OK");
+})().catch(error => { console.error(error); process.exitCode = 1; });
