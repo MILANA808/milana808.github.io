@@ -101,3 +101,13 @@ Evidence:
 Boundary:
 - This is a primitive smoke test in one headless Chromium context. It is not a two-party browser messaging test, persistence/reload test, interoperability test, independent cryptographic audit, constant-time assessment, or production-readiness certification.
 - The new vault regression tests were added after this successful browser run and must pass in the next CI run.
+### A-17 — `open()` previously conflated signature validity with sender authentication (FIXED IN AUDIT BRANCH)
+
+Observed:
+- After verifying a signature using the public key embedded in the same envelope, `open()` returned `verified: true`.
+- Because no trusted sender-key directory/binding is checked, this proves only that the envelope signature verifies under the included key. It does not authenticate the claimed sender DID.
+
+Change:
+- Successful classical decryption now returns `signatureValid: true`, `senderAuthenticated: false`, `verified: false`, and `hybrid: false`.
+- Added tests/aksi-pq-sender-auth-status.test.cjs and included it in npm test.
+- Sender authentication remains unimplemented; do not display a verified-person/verified-sender claim based on this signature alone.
