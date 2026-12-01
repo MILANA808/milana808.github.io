@@ -188,7 +188,8 @@
       agent: !!(G.AKSIAgent && G.AKSIAgent.ask),
       flyGate: !!G.AKSI_FLY_GATE, flyBrain: !!G.AKSI_FLY_BRAIN, receipt: !!G.AKSI_RECEIPT,
       cortex: !!(cx && cx.resonantQuery), cortexDocs: cx ? cx.size : 0,
-      mathIntelligence: !!(G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.solve),\n      polynomialProof: !!(G.AKSI_POLYNOMIAL_PROOF && G.AKSI_POLYNOMIAL_PROOF.prove),
+      mathIntelligence: !!(G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.solve),
+      polynomialProof: !!(G.AKSI_POLYNOMIAL_PROOF && G.AKSI_POLYNOMIAL_PROOF.prove),
       adia: !!(G.AKSI_ALGORITHM && G.AKSI_ALGORITHM.evaluate),
       selfGithub: !!(G.AKSI_SELF_GITHUB && G.AKSI_SELF_GITHUB.token && G.AKSI_SELF_GITHUB.token()),
       product: "AKSI"
