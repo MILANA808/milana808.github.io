@@ -77,3 +77,16 @@ Added `AKSI_PQ.selfTestPrimitives()`. When run in a browser with the pinned modu
 5. Tampered-message rejection.
 
 This is a runtime self-test callable by a browser harness; the repository CI currently validates its source contract, not execution of the external CDN modules. Until a real browser run records a successful result, the runtime cryptographic behavior remains **unverified**. The self-test does not enable PQ envelope messaging or persistent keys.
+
+
+## Threat-intelligence update — structured lattice cryptanalysis (2026-12-01)
+
+Anthropic has released AI-assisted research describing a quantum quasi-polynomial-time algorithm for certain structured module-lattice problems, including some Ring-LWE and Module-LWE instances. The result is asymptotic and exploits algebraic structure over power-of-two cyclotomic rings. The Cryptography Incident Review Group's initial assessment says that for current ML-KEM and ML-DSA parameter sets the estimated resource cost is vastly beyond practical reach; the asymptotic speedup is in the component degree n, while standardized ML-KEM/ML-DSA keep n=256 fixed and increase rank k.
+
+**Decision:** retain the current named-standard implementation direction, but explicitly treat structured-lattice security as a monitored long-term risk. Do not disable or downgrade ML-KEM on the basis of this result, and do not claim unconditional quantum security. Do not substitute an unspecified "generic LWE" scheme. Add algorithm agility and mathematical diversity to the roadmap. Keep PQ messaging disabled until the existing lifecycle, trust, transcript, interoperability and independent-review gates pass.
+
+A classical X25519 component in a hybrid profile is not post-quantum and remains independently vulnerable to a sufficiently capable Shor quantum computer. Hybrid security depends on the exact specified combiner and protocol; it is not achieved by simply concatenating secrets. PQ signatures require a separate ML-DSA/SLH-DSA lifecycle and trust model.
+
+Full assessment: [AKSI-POSTQUANTUM-THREAT-UPDATE-ANTHROPIC-2026-12-01.md](AKSI-POSTQUANTUM-THREAT-UPDATE-ANTHROPIC-2026-12-01.md).
+
+Primary external assessment: https://cirg.org/statements/1/
