@@ -5,6 +5,8 @@ on:
       - 'aksi-independent-runtime.js'
       - 'aksi-math-intelligence.js'
       - 'aksi-polynomial-proof.js'
+      - 'aksi-system-adapters.js'
+      - 'bot.html'
       - 'tests/aksi-independent-runtime.test.cjs'
       - '.github/workflows/aksi-independent-runtime.yml'
   push:
