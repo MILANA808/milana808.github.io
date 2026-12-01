@@ -18,7 +18,7 @@ from lwe_small_secret import generate_small_secret_instance
 from lwe_toy import Instance, Parameters, exhaustive_recover
 
 
-DEFAULT_COMBINATION_BUDGET = 250_000
+DEFAULT_COMBINATION_BUDGET = 600_000
 MAX_NULL_CONTROL_ATTEMPTS = 2_000
 
 
@@ -168,7 +168,7 @@ def run_dimension_sweep(
         })
 
     return {
-        "experiment": "AKSI dimension-3 m=7 dual-oracle and non-empty null-control audit",
+        "experiment": f"AKSI dimension-{n} m={m} dual-oracle and non-empty null-control audit",
         "parameters": {
             "q": q, "n": n, "m": m, "error_bound": error_bound,
             "secret_distribution": f"uniform residues via signed interval [-{q // 2},{q // 2}]",

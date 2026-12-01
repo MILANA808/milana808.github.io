@@ -59,5 +59,21 @@ class LatticeIndependentAudit09Tests(unittest.TestCase):
         self.assertIn(tuple(x % params.q for x in instance.secret), reference)
 
 
+    def test_dimension_four_m7_budget_and_dual_oracle(self):
+        result = run_dimension_sweep(
+            seed_start=410, instances=1, q=11, n=4, m=7,
+            error_bound=1, scales=(1,), coefficient_radius=1,
+            max_combinations=600000,
+        )
+        self.assertEqual(result["experiment"], "AKSI dimension-4 m=7 dual-oracle and non-empty null-control audit")
+        self.assertEqual(result["parameters"]["exhaustive_secret_space"], 14641)
+        self.assertEqual(result["parameters"]["embedded_dimension"], 12)
+        self.assertEqual(result["parameters"]["combinations_including_zero"], 531441)
+        self.assertEqual(result["dual_exhaustive_oracle_agreements"], 1)
+        self.assertEqual(result["planted_secret_in_exhaustive_reference"], 1)
+        self.assertTrue(result["null_control_summary"]["all_non_empty"])
+        self.assertEqual(result["null_control_summary"]["false_candidates_total"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
