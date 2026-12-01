@@ -20,7 +20,7 @@ test("Integrity no longer exports, imports, or persists private JWK material", (
 
 test("shared provider persists a non-extractable private CryptoKey and fails closed", () => {
   assert.match(provider, /importKey\('jwk',\s*privateJwk,\s*algorithm,\s*false,\s*usages\)/);
-  assert.match(provider, /if \(pair\.extractable\) throw new Error/);
+  assert.match(provider, /if \(!isSafeSigningKey\(entry\.privateKey\)\) throw new Error/);
   assert.match(provider, /IndexedDB unavailable; refusing plaintext key fallback/);
 });
 
