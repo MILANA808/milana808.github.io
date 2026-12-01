@@ -16,20 +16,40 @@
   }
 
   function snapshotInput(value, seen) {
-    if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
+    if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) throw new TypeError("Action input numbers must be finite");
+      return value;
+    }
     if (typeof value !== "object") throw new TypeError("Action input must contain only JSON-like data");
     const visited = seen || new Set();
     if (visited.has(value)) throw new TypeError("Action input must not contain circular references");
+    const isArray = Array.isArray(value);
     const prototype = Object.getPrototypeOf(value);
-    if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+    if (!isArray && prototype !== Object.prototype && prototype !== null) {
       throw new TypeError("Action input must contain only plain objects and arrays");
     }
     visited.add(value);
-    const copy = Array.isArray(value) ? [] : Object.create(null);
-    for (const key of Object.keys(value)) {
+    const copy = isArray ? [] : Object.create(null);
+    const keys = Reflect.ownKeys(value);
+    if (keys.some(key => typeof key !== "string")) {
+      throw new TypeError("Action input must not contain symbol properties");
+    }
+    if (isArray) {
+      for (let index = 0; index < value.length; index += 1) {
+        if (!Object.prototype.hasOwnProperty.call(value, index)) {
+          throw new TypeError("Action input arrays must not contain holes");
+        }
+      }
+    }
+    for (const key of keys) {
+      if (isArray && key === "length") continue;
+      if (isArray && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length)) {
+        throw new TypeError("Action input arrays must not contain custom properties");
+      }
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, "value")) {
-        throw new TypeError("Action input must not contain accessor properties");
+      if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, "value")) {
+        throw new TypeError("Action input must contain only enumerable data properties");
       }
       copy[key] = snapshotInput(descriptor.value, visited);
     }
