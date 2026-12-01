@@ -333,16 +333,13 @@
     var eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
     var ephPubRaw = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
     var sharedCl = await ecdhShared(eph.privateKey, theirEcdh);
-    var pqCtB64 = null, sharedPq = null;
+    // Fail closed until the complete, reviewed hybrid envelope profile is implemented.
+    // The primitive preset must not be combined with an ad-hoc secret concatenation.
     if (recipientPubPack.pqPub) {
-      var enc = await pqEncapsulate(unb64(recipientPubPack.pqPub));
-      if (!enc || !enc.cipherText || !enc.sharedSecret) throw new Error("Получатель объявляет ML-KEM, но PQ-инкапсуляция недоступна. Отказ от незаметного перехода на классическое шифрование.");
-      var encapsulatedSecret = enc.sharedSecret instanceof Uint8Array ? enc.sharedSecret : new Uint8Array(enc.sharedSecret);
-      if (!enc.cipherText.length || !encapsulatedSecret.length) throw new Error("ML-KEM вернул пустой ciphertext или shared secret; отказ от небезопасного продолжения.");
-      pqCtB64 = b64(enc.cipherText);
-      sharedPq = encapsulatedSecret;
+      throw new Error("Гибридный PQ-конверт пока отключён: профиль combiner/transcript не утверждён.");
     }
-    var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
+    var pqCtB64 = null;
+    var mixed = sharedCl;
     var salt = crypto.getRandomValues(new Uint8Array(16));
     var aesKey = await deriveAesKey(mixed, salt, "AKSI-HQ1-seal");
     var aad = await resonanceSeal(eqs, hint);
@@ -376,17 +373,12 @@
     var sigOk = await verifyBytes(unb64(envelope.fromEcdsa), concat(headerBytes, ct), unb64(envelope.sig));
     if (!sigOk) throw new Error("Подпись ECDSA неверна");
     var sharedCl = await ecdhShared(me.ecdh.privateKey, unb64(envelope.ephPub));
-    if (envelope.pqCt && (!me.pq || !me.pq.secretKeyB64)) {
-      throw new Error("Это сообщение использует ML-KEM, но постоянный PQ-ключ в этой версии отключён. Расшифровка невозможна без защищённого хранилища PQ-ключей.");
+    // Reject all legacy/experimental PQ envelopes. They used an unreviewed
+    // application-level combiner and must not be interpreted as approved hybrid crypto.
+    if (envelope.pqCt || (header && header.pq)) {
+      throw new Error("PQ-конверт этой экспериментальной версии отклонён: требуется утверждённый гибридный протокол.");
     }
-    var sharedPq = null;
-    if (envelope.pqCt) {
-      var ss = await pqDecapsulate(unb64(envelope.pqCt), unb64(me.pq.secretKeyB64));
-      if (!ss) throw new Error("Не удалось восстановить ML-KEM shared secret; сообщение не будет расшифровано в классическом режиме.");
-      sharedPq = ss instanceof Uint8Array ? ss : new Uint8Array(ss);
-      if (!sharedPq.length) throw new Error("ML-KEM вернул пустой shared secret; расшифровка остановлена.");
-    }
-    var mixed = sharedPq ? concat(sharedCl, sharedPq) : sharedCl;
+    var mixed = sharedCl;
     var aesKey = await deriveAesKey(mixed, unb64(envelope.salt), "AKSI-HQ1-seal");
     var pt = await aesDecrypt(aesKey, unb64(envelope.iv), ct, aad);
     appendLedger("envelope-open", header.from + "·ok");
