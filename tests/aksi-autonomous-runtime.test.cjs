@@ -10,7 +10,7 @@ const math = {
   version: "test-math",
   isMathIntent: q => /[0-9].*[+*/-]/.test(q),
   solve: expression => ({ ok: true, exact: true, value: "4", certificate: { input: expression } }),
-  verify: certificate => ({ ok: certificate.input === "2+2" })
+  verify: certificate => ({ ok: certificate.input === "посчитай 2+2" })
 };
 const proof = {
   version: "test-proof",
