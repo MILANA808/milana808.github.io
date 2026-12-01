@@ -64,3 +64,33 @@ The proposed correspondence is rejected or narrowed if any of the following occu
 **Not proved here:** equivalence of algorithms, a new attack, a break of ML-KEM/ML-DSA, or any novel theorem about general LWE.
 
 Next deliverable: a line-by-line formal correspondence table for the Module-LWE definitions and the first theorem, followed by a minimal negacyclic-ring implementation and exact test vectors in AKSI.
+
+## Closer reading of the Module-LWE proof path
+
+The first theorem is not just a bare statement copied into Lean. The source path is:
+
+- `PaperDefs/P01/Cases.lean`: minimal theorem statement.
+- `proof/QL/Minimal/Secret.lean`: defines `ReturnsSecrets`; proves a single program returns the secrets for all admissible keys at a good matrix, then bounds the fraction of bad matrices.
+- `proof/QL/Minimal/ModuleLWE.lean`: derives the stated Module-LWE guarantee from `exists_returnsSecrets`; the proof checks the relation between the public sample, the negacyclic module product and the bounded secret/error pair.
+- `proof/QL/P01/Main/ModuleLWE.lean`: defines the input interpretation and the lattice-list-decoding/key-filtering program.
+- `proof/QLStatement/P01/Keys/ModuleLWE.lean` and `proof/QL/P01/Witness/ModuleLWE.lean`: key/sample predicates and the explicit witness-side statement.
+
+A particularly important distinction: the Lean theorem quantifies over matrices (A) except for a stated small fraction; for those good matrices it guarantees success on every admissible bounded key/sample covered by the formal predicate. It is not a claim that every matrix is solved, nor that the algorithm works at practical standardized parameter sizes.
+
+The proof's geometric route is based on module-lattice decoding/listing and a normalized-minimum-determinant condition (`GoodMatrix` in the upstream source). It is not the AKSI Kannan-embedding + classical LLL pipeline. That is a concrete algorithmic difference, not merely a different programming language.
+
+## First AKSI module-ring prototype
+
+AKSI now has an original, integer-only implementation of:
+- coefficientwise ring addition, negation and subtraction;
+- negacyclic multiplication using (X^n=-1);
+- matrix-vector multiplication over the ring;
+- generation of samples (b=A s+e pmod q).
+
+A separate scratch execution of the same arithmetic checked:
+- (X^2=-1) for degree 2;
+- associativity and distributivity exhaustively for all degree-2 ring elements at (q=3) (729 triples);
+- associativity exhaustively for degree 1 at (q=5) (125 triples);
+- one explicit matrix/module sample equation with signed error coefficients.
+
+This is a finite test of the arithmetic implementation, not a proof for all (n,q). The committed unittest file has not yet been run in GitHub CI, and no module-LWE recovery or lattice embedding has been implemented yet.
