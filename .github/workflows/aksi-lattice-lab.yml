@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 jobs:
   toy-lwe:
@@ -58,12 +60,22 @@ jobs:
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 400 --instances 8 --q 11 --n 3 --m 7 --scales 1 2 --max-combinations 250000 | tee /tmp/aksi-lattice-m7.json
       - name: Run dimension-4 m=7 multi-scale stress sweep
         run: python research/lattice-lab/lwe_dimension_sweep.py --seed-start 500 --instances 8 --q 11 --n 4 --m 7 --scales 1 2 --max-combinations 600000 | tee /tmp/aksi-lattice-n4.json
-      - name: Upload reproducible experiment results
+      - name: Generate SHA-256 research manifest
+        if: always()
+        run: |
+          set -e
+          sha256sum research/lattice-lab/*.py research/lattice-lab/tests/*.py .github/workflows/aksi-lattice-lab.yml /tmp/aksi-lattice-*.json > /tmp/aksi-lattice-SHA256SUMS.txt
+      - name: Create signed build provenance attestation
+        if: success()
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: /tmp/aksi-lattice-SHA256SUMS.txt
+      - name: Upload reproducible experiment results and hash manifest
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aksi-lattice-lab-1.1-results
-          path: /tmp/aksi-lattice-*.json
+          path: /tmp/aksi-lattice-*
           if-no-files-found: warn
       - name: Run secret-magnitude sensitivity tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
