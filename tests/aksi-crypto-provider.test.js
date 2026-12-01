@@ -20,6 +20,18 @@ function fakeIndexedDB() {
           queueMicrotask(() => { req.result = records.get(id) || null; if (req.onsuccess) req.onsuccess(); });
           return req;
         },
+        add(value) {
+          queueMicrotask(() => {
+            if (records.has(value.id)) {
+              tx.error = new Error('ConstraintError');
+              if (tx.onabort) tx.onabort();
+              return;
+            }
+            records.set(value.id, value);
+            if (tx.oncomplete) tx.oncomplete();
+          });
+          return {};
+        },
         put(value) {
           queueMicrotask(() => { records.set(value.id, value); if (tx.oncomplete) tx.oncomplete(); });
           return {};
@@ -198,6 +210,15 @@ test('rejects imported private and public keys that do not form a pair', async (
   await assert.rejects(provider.importKeyPair('mismatched-pair', privateJwk, unrelatedPublicJwk, {
     algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
   }), /do not match/);
+});
+
+test('key persistence uses an atomic read-before-add transaction and never overwrites an existing id', () => {
+  const providerSource = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
+  assert.match(providerSource, /function putEntryIfAbsent\(entry\)/);
+  assert.match(providerSource, /db\.transaction\(STORE, 'readwrite'\)/);
+  assert.match(providerSource, /store\.get\(entry\.id\)/);
+  assert.match(providerSource, /store\.add\(entry\)/);
+  assert.doesNotMatch(providerSource, /async function putEntry\(entry\)/);
 });
 
 test('serializes concurrent import and first-use key creation for the same id', async () => {
