@@ -152,17 +152,17 @@ def run_fixture(seed=1, q=17, secret_bound=1, error_bound=1):
         "prefixes_pruned": recovered["prefixes_pruned"],
     }
 
-def run_sweep(seed_start=1, instances=8):
+def run_sweep(seed_start=1, instances=8, q=17, secret_bound=1, error_bound=1):
     """Run a deterministic batch and aggregate exact-oracle comparisons."""
     if isinstance(seed_start, bool) or not isinstance(seed_start, int):
         raise ValueError("seed_start must be an integer")
     if isinstance(instances, bool) or not isinstance(instances, int) or instances < 1:
         raise ValueError("instances must be a positive integer")
-    reports = [run_fixture(seed_start + i) for i in range(instances)]
+    reports = [run_fixture(seed_start + i, q, secret_bound, error_bound) for i in range(instances)]
     return {
         "experiment": "tiny negacyclic Module-LWE: LLL/Kannan vs exhaustive secret oracle",
         "seed_start": seed_start,
-        "instances": instances,
+        "instances": instances,\n        "q": q,\n        "secret_coefficient_bound": secret_bound,\n        "error_coefficient_bound": error_bound,
         "all_lll_receipts_valid": all(x["lll_receipt_valid"] for x in reports),
         "all_lattice_candidate_sets_within_oracle": all(
             x["lattice_candidates_subset_of_oracle"] for x in reports
