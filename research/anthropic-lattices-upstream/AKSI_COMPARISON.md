@@ -125,11 +125,8 @@ The determinant follows from block triangularity:
 ## Exact scope of the upstream key predicate
 
 The upstream key is not defined by an arbitrary named probability distribution. In `proof/QLStatement/P01/Keys/ModuleLWE.lean`, `IsKey` means both:
-1. the ring equation (b\equiv As+e\pmod q) in (R=\mathbb Z[X]/(X^n+1)); and
-2. the explicit norm inequality
-\[
-C^2\,\operatorname{keyNormSq}(s,e)^{D+m}<q^{2m},
-\]
-where `keyNormSq` is the sum of squares of all integer coefficients of the (D) secret polynomials and (m) error polynomials.
 
-Thus the guarantee is for all keys satisfying this deterministic norm predicate, not for arbitrary unbounded secrets/errors. The simplified square-rank theorem in `Cases.lean` further chooses (C=5^D), requires sufficiently large powers-of-two degree, and states its own modulus range and exceptional-matrix fraction. This distinction must be preserved in every comparison with AKSI's small-secret toy distribution.
+1. The ring equation `b = A*s + e (mod q)` in `R = Z[X]/(X^n + 1)`.
+2. The explicit norm inequality `C^2 * keyNormSq(s,e)^(D+m) < q^(2m)`, where `keyNormSq` is the sum of squares of all integer coefficients of the `D` secret polynomials and `m` error polynomials.
+
+Thus the guarantee is for all keys satisfying this deterministic norm predicate, not for arbitrary unbounded secrets/errors. The simplified square-rank theorem in `Cases.lean` further chooses `C = 5^D`, requires sufficiently large powers-of-two degree, and states its own modulus range and exceptional-matrix fraction. This distinction must be preserved in every comparison with AKSI's small-secret toy distribution.
