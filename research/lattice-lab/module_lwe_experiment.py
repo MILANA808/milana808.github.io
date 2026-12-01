@@ -57,7 +57,7 @@ def exhaustive_secret_oracle(matrix, samples, q, secret_bound, error_bound):
 
 
 def recover_module_lwe_candidates(
-    matrix, samples, q, error_bound, embedding_scale=1,
+    matrix, samples, q, error_bound, secret_bound=None, embedding_scale=1,
     coefficient_radius=1, max_combinations=100_000,
 ):
     """Recover candidates from public module samples only."""
@@ -83,12 +83,18 @@ def recover_module_lwe_candidates(
         coefficient_radius=coefficient_radius,
         max_combinations=max_combinations,
     )
+    if secret_bound is not None:
+        _signed_values(secret_bound)
     candidates = []
     for flat in search["raw_candidates"]:
         secret = tuple(
             tuple(flat[j * n:(j + 1) * n]) for j in range(d)
         )
-        if validate_public_candidate(matrix, samples, secret, q, error_bound):
+        in_secret_box = (secret_bound is None or all(
+            abs(c if c <= q // 2 else c - q) <= secret_bound
+            for c in flat
+        ))
+        if in_secret_box and validate_public_candidate(matrix, samples, secret, q, error_bound):
             candidates.append(flat)
     return {
         "candidates": tuple(sorted(set(candidates))),
@@ -119,7 +125,7 @@ def run_fixture(seed=1, q=17, secret_bound=1, error_bound=1):
     )
     samples = sample(matrix, secret, error, q)
     recovered = recover_module_lwe_candidates(
-        matrix, samples, q, error_bound,
+        matrix, samples, q, error_bound, secret_bound=secret_bound,
         coefficient_radius=1, max_combinations=100_000,
     )
     oracle = exhaustive_secret_oracle(
