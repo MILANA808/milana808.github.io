@@ -1,6 +1,6 @@
 # AKSI Evidence Conformance 0.1
 
-**Status:** implementation prototype; awaiting CI and independent review.  
+**Status:** implementation prototype; initial CI passed on commit `cfd5a804701fe1e6043896b5d39ec89e92d3dd7b`; follow-up conformance hardening is in progress and requires a fresh CI run.  
 **Scope:** parity between the dependency-free JavaScript and Python validators for the existing AKSI Evidence Lifecycle v1 schema.
 
 ## Problem found
@@ -40,5 +40,7 @@ A valid record means only that it passed the implemented structural and semantic
 - Run CI on this branch and fix any failures.
 - Expand conformance vectors from the exact schema keyword inventory.
 - Compare both implementations against a mature Draft 2020-12 validator on the same fixtures.
+- Keep pull-request path filters aligned with every conformance test so relevant changes cannot silently skip CI.
+- Test JSON Schema `uniqueItems` equality for object member-order independence and equivalent integer/float JSON numbers.
 - Publish a machine-readable support matrix and reject unsupported schema keywords rather than silently ignoring them.
 - Obtain review from an independent maintainer before calling this a reusable standard.
