@@ -15,8 +15,8 @@ const math = {
 const proof = {
   version: "test-proof",
   isIdentityIntent: q => /докажи/i.test(q),
-  prove: identity => ({ ok: true, identity }),
-  verify: () => ({ ok: true })
+  prove: identity => ({ ok: true, identity, certificate: { identity } }),
+  verify: certificate => ({ ok: certificate.identity === "докажи тождество x=x" })
 };
 const bot = { version: "test-bot", think: async prompt => ({ text: "Ответ: " + prompt, source: "test" }) };
 (async () => {
@@ -31,7 +31,8 @@ const bot = { version: "test-bot", think: async prompt => ({ text: "Ответ: 
   assert.equal(answer.report.status, "completed");
   assert.match(answer.report.results[0].value.text, /математика/);
   const identity = await runtime.run("докажи тождество x=x");
-  assert.equal(identity.report.status, "verification_failed");
+  assert.equal(identity.report.status, "completed");
+  assert.equal(identity.report.results[0].verification.status, "passed");
   const save = await runtime.run("запомни факт: AKSI — проект");
   assert.equal(save.report.status, "blocked");
   const approved = await runtime.run("запомни факт: AKSI — проект", { approve: async () => true });
