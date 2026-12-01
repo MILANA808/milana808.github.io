@@ -251,7 +251,10 @@
         task.reject(Object.assign(new Error(value.message || state), { code: value.code || state.toUpperCase(), taskId: task.id }));
       }
       emit("task." + state, { id: task.id, type: task.type, error: task.error });
-      releaseSlot(task);
+      // A timeout/cancel requests cooperative abort; it does not prove the handler stopped.
+      // Keep the concurrency slot until the underlying handler promise actually settles.
+      if (state !== "timed_out" && state !== "cancelled") releaseSlot(task);
+      else if (!task.startedAt) releaseSlot(task);
       trimTaskHistory();
     }
 
@@ -291,8 +294,9 @@
           result => finish(task, "completed", result),
           error => finish(task, "failed", safeError(error))
         ).finally(() => {
-          // finish() may already have released this slot on timeout/cancel.
-          // Release exactly once so parallel tasks cannot oversubscribe the limit.
+          // A terminal timeout/cancel may be reported before an uncooperative handler settles.
+          // Release the occupied slot only here, when the underlying promise has settled.
+          task.handlerSettled = true;
           if (!task.slotReleased) {
             task.slotReleased = true;
             activeCount = Math.max(0, activeCount - 1);
