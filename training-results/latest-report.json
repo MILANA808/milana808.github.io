@@ -5,7 +5,7 @@
   "trainedAt": "2026-11-30T19:36:44.330Z",
   "algorithm": "character-level one-hidden-layer tanh MLP + softmax; SGD + backpropagation",
   "parameters": {
-    "seed": 14021995,
+    "seed": null,
     "epochs": 8,
     "hidden": 24,
     "contextSize": 4,
@@ -100,7 +100,7 @@
     "total": 23,
     "train": 18,
     "test": 5,
-    "seed": 14021995,
+    "seed": null,
     "trainRatio": 0.8,
     "strategy": "source-group",
     "groupCount": 12,
@@ -165,7 +165,7 @@
       "total": 23,
       "train": 18,
       "test": 5,
-      "seed": 14021995,
+      "seed": null,
       "trainRatio": 0.8,
       "strategy": "source-group",
       "groupCount": 12,
@@ -271,5 +271,14 @@
     "artifactId": 15414827153,
     "artifactUrl": "https://github.com/MILANA808/milana808.github.io/actions/runs/46497081930/artifacts/15414827153",
     "modelHashVerifiedAgainstExactArtifactBytes": true
+  },
+  "redaction": {
+    "appliedAt": "2026-12-02",
+    "fieldsRedacted": [
+      "parameters.seed",
+      "split.seed",
+      "metrics.split.seed"
+    ],
+    "reason": "The historical run seed encoded personal profile data. The report and model metrics are retained, but exact reproduction from this redacted report is no longer possible. New training runs use a neutral deterministic seed."
   }
 }
