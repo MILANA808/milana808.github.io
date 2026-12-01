@@ -72,8 +72,8 @@ SHA-256 proves byte-level integrity only when compared against a trusted digest.
 **Severity:** High if reused for production identity; prototype scope must be clearly disclosed  
 **Status on audited main:** Confirmed source patterns; not yet changed in this branch.
 
-- `aksi-playground/index.html` stores Ed25519 PKCS#8 private-key bytes in IndexedDB and re-imports them as extractable.
-- `quantum-playground/index.html` stores Ed25519 PKCS#8 private-key bytes in IndexedDB and re-imports them as extractable.
+- `aksi-playground/index.html` stored Ed25519 PKCS#8 private-key bytes in IndexedDB and re-imported them as extractable. This branch migrates legacy PKCS#8 values to non-extractable CryptoKeys and stores CryptoKey objects directly.
+- `quantum-playground/index.html` had the same pattern and receives the same migration.
 - `aksi-exocortex.js` creates an extractable ECDSA private key and retains it in an object instance; this is in-memory, not durable storage.
 - `aksi-unity.p0.js` creates an extractable ECDSA key in memory; no persistent private-key write was observed in the inspected source.
 - `seal/index.html` stores only a key identifier in localStorage; the actual signer is delegated to the shared provider path. The key identifier itself is not private material.
@@ -92,15 +92,17 @@ SHA-256 proves byte-level integrity only when compared against a trusted digest.
 
 1. Remove silent plaintext localStorage fallback from conversation memory; fail explicitly when IndexedDB is unavailable.
 2. Bound and validate imported RAG documents and vectors.
-3. Add regression tests for both controls.
-4. Include those tests in `npm test`.
+3. Remove PKCS#8 private-key return from the receipt API; generated and imported receipt signing keys are non-extractable.
+4. Migrate both playgrounds from stored PKCS#8 strings to non-extractable CryptoKey objects, including one-way migration of legacy records.
+5. Add regression tests for memory privacy, RAG import validation, receipt key handling, and playground key storage.
+6. Include those tests in `npm test`.
 
 ## Next audit queue
 
 1. Verify every agent action registration, fallback, cancellation path, and approval UI.
 2. Review local memory and RAG encryption, retention, export, and deletion semantics.
 3. Audit evidence/source trust transitions and receipt verification against tampering.
-4. Finish migration of prototype PKCS#8 stores and audit all private-key paths, legacy migration and key rotation.
+4. Continue migration of remaining private-key paths (Exocortex, Unity demo, VAI receipts, and any standalone experiments); audit legacy key rotation/revocation.
 5. Verify frontend/backend API authorization, CORS, token storage, and server-side secret handling.
 6. Establish route-level browser smoke coverage and reduce test-script fragmentation.
 7. Audit AKSI Q parser/runtime parity, resource limits, and unsupported-feature behavior.
