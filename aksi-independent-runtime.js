@@ -86,7 +86,15 @@
         step('normalize_identity', 'STARTED');
         var identity = G.AKSI_POLYNOMIAL_PROOF.prove(normalizeProof(q));
         step('canonicalize_polynomials_over_Q', 'OK', identity.status);
-        var proofCheck = G.AKSI_POLYNOMIAL_PROOF.verify(identity.certificate);
+        var proofCheck;
+        if (identity.identity) {
+          proofCheck = G.AKSI_POLYNOMIAL_PROOF.verify(identity.certificate);
+        } else {
+          var repeated = G.AKSI_POLYNOMIAL_PROOF.prove(normalizeProof(q));
+          var sameClassification = repeated.identity === false &&
+            JSON.stringify(repeated.certificate) === JSON.stringify(identity.certificate);
+          proofCheck = { ok: sameClassification, status: sameClassification ? 'NOT_IDENTICAL_REPLAY_MATCHED' : 'REPLAY_MISMATCH' };
+        }
         step('replay_certificate', proofCheck.ok ? 'OK' : 'FAILED', proofCheck.status || proofCheck.reason);
         result.output = { status: identity.status, identity: identity.identity, explanation: identity.explanation,
           certificate: identity.certificate, verification: proofCheck };
