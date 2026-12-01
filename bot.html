@@ -70,6 +70,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
 <script src="/aksi-unified-runtime.js?v=1"></script>
 <script src="/aksi-agent-runtime.js?v=2"></script>
 <script src="/aksi-webllm.js?v=5"></script>
+<script src="/aksi-polynomial-proof.js?v=1"></script>
 <script src="/aksi-math-intelligence.js?v=1"></script>
 <script src="/aksi-bot.js?v=10"></script>
 <script>
@@ -98,6 +99,8 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
       var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|кортекс миграция|cortex pass(word)?)\s*[:：]?/i.test(q);
           var mathCommand=!!(window.AKSI_MATH_INTELLIGENCE&&AKSI_MATH_INTELLIGENCE.isMathIntent(q));
           command=command||mathCommand;
+          var identityCommand=!!(window.AKSI_POLYNOMIAL_PROOF&&AKSI_POLYNOMIAL_PROOF.isIdentityIntent(q));
+          command=command||identityCommand;
       if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()&&!command){out=await AKSI_WEBLLM.complete(q,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(!out||!out.text)out=await B.think(q);else out.offline=true;}
       else out=await B.think(q);
       var meta='<span class="badge">'+(out.source||'')+'</span>';
