@@ -14,4 +14,4 @@ The full project, proofs, PDFs, scripts, Mathlib dependency graph and Comparator
 Use the upstream URL for files not included here.
 
 **Important:** this snapshot is for research comparison only. AKSI has not yet independently built or reproduced the
-upstream results. See `../ANTHROPIC_LATTICE_RESEARCH_PLAN.md` for the audit plan and claim boundaries.
+upstream results. See `../../lattice-lab/ANTHROPIC_LATTICE_RESEARCH_PLAN.md` for the audit plan and claim boundaries.
