@@ -18,8 +18,10 @@ Phase 0 — repository inventory (read-only discovery followed by inventory arti
 - `AKSI-GROK-HYBRID` README describes a static UI demo with predetermined phrases; `AKSI-GROK-HYBRID-v1` README describes an early FastAPI prototype and explicitly disclaims consciousness and crypto claims.
 - Main branch remained at `0da3c92a8f0c50e3c9ad76bdb7cae1516711808d`; backend main remained at `eee3051b03970f0db83d446b610f2fa262611437`.
 
-- Final inventory currently contains 5,312 unique repository/path entries, including metadata rows; duplicate repository/path keys: 0.
-- Inventory update commit: `54361888c4c05fe6128d235276aec2a075d272a7`.
+- Final inventory contains 5,312 unique repository/path entries, including metadata rows; duplicate repository/path keys: 0.
+- Final inventory update commit: `8a495423144b305f01127edc4f7d72c1bc5177e4`.
+- Inventory is compact JSON (one object per line) to keep GitHub review manageable.
+- Phase 0 PR: https://github.com/MILANA808/milana808.github.io/pull/331 (open, draft, not merged).
 
 ## Not yet verified
 - File contents and runtime usage for every indexed path.
