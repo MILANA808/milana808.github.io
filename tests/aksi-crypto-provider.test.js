@@ -388,6 +388,26 @@ test('status inspects persisted keys instead of unconditionally claiming non-ext
 });
 
 
+test('status and retrieval reject a non-extractable key that is not a private signing key', async () => {
+  const generated = await webcrypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']
+  );
+  const entry = {
+    id: 'wrong-key-type',
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateKey: generated.publicKey,
+    publicJwk: await webcrypto.subtle.exportKey('jwk', generated.publicKey),
+    createdAt: new Date().toISOString()
+  };
+  const provider = loadProvider(new Map(), fakeIndexedDB(new Map([[entry.id, entry]])));
+  const status = await provider.status();
+  assert.equal(status.unsafeStoredKeys, 1);
+  assert.equal(status.nonExtractable, false);
+  await assert.rejects(provider.getKeyPair(entry.id, {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, privateUsages: ['sign']
+  }), /invalid or unsafe/);
+});
+
 test('legacy migration fails closed on cleanup error and succeeds on retry without losing the new key', async () => {
   const oldPair = await webcrypto.subtle.generateKey(
     { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
