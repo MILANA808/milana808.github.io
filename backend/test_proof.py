@@ -149,3 +149,38 @@ def test_embedded_public_key_alone_never_establishes_trust(monkeypatch):
     result = verify_proof(proof, trusted_public_keys=[])
     assert result["signature_valid"] is True
     assert result["signer_trusted"] is False
+
+
+def test_record_tampering_with_recomputed_hash_still_fails_signature(monkeypatch):
+    _configured_signer(monkeypatch)
+    proof = build_proof_record(
+        question="Q", answer="A", provider="test", model="test-model"
+    )
+    proof["record"]["answer"] = "altered"
+    from proof import sha256_hex
+    proof["integrity"]["hash"] = sha256_hex(proof["record"])
+    result = verify_proof(proof)
+    assert result["hash_valid"] is True
+    assert result["signature_valid"] is False
+    assert result["integrity_status"] == "SIGNATURE_INVALID"
+
+
+def test_malformed_signature_object_fails_closed():
+    proof = {
+        "record": {"x": 1},
+        "integrity": {"hash": "5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22"},
+        "signature": ["not", "an", "object"],
+    }
+    result = verify_proof(proof)
+    assert result["integrity_status"] == "SIGNATURE_INVALID"
+
+
+def test_invalid_trust_store_never_authenticates_valid_signature(monkeypatch):
+    _configured_signer(monkeypatch)
+    proof = build_proof_record(
+        question="Q", answer="A", provider="test", model="test-model"
+    )
+    result = verify_proof(proof, trusted_public_keys=["malformed"])
+    assert result["signature_valid"] is True
+    assert result["signer_trusted"] is False
+    assert result["integrity_status"] == "SIGNATURE_VALID_TRUST_STORE_INVALID"
