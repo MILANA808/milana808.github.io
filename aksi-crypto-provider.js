@@ -70,6 +70,19 @@
   function importPublic(publicJwk, algorithm) {
     return G.crypto.subtle.importKey('jwk', publicJwk, algorithm, true, ['verify']);
   }
+  function signingAlgorithm(algorithm, opts) {
+    if (opts && opts.signAlgorithm) return opts.signAlgorithm;
+    return algorithm && algorithm.name === 'Ed25519'
+      ? { name: 'Ed25519' }
+      : { name: 'ECDSA', hash: 'SHA-256' };
+  }
+  async function assertMatchingKeyPair(privateKey, publicKey, algorithm, opts) {
+    var challenge = new TextEncoder().encode('AKSI keypair consistency check v1');
+    var signAlg = signingAlgorithm(algorithm, opts);
+    var proof = await G.crypto.subtle.sign(signAlg, privateKey, challenge);
+    var matches = await G.crypto.subtle.verify(signAlg, publicKey, proof, challenge);
+    if (!matches) throw new Error('Imported AKSI public and private keys do not match');
+  }
   async function createPair(id, opts) {
     var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
     var usages = opts.privateUsages || ['sign'];
@@ -133,6 +146,7 @@
       var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, usages);
       var publicKey = await importPublic(publicJwk, algorithm);
       if (privateKey.extractable) throw new Error('Imported AKSI private key must be non-extractable');
+      await assertMatchingKeyPair(privateKey, publicKey, algorithm, opts);
       var entry = {
         id: id, algorithm: algorithm, privateKey: privateKey,
         publicJwk: publicJwk, createdAt: new Date().toISOString(),
