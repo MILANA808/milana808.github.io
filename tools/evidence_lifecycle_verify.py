@@ -56,6 +56,8 @@ def validate_against_schema(value, schema, root=None, location="$", issues=None)
     if isinstance(value, str):
         if "minLength" in schema and len(value) < schema["minLength"]:
             issues.append({"code":"STRING_TOO_SHORT","path":location,"message":"String is shorter than minLength"})
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            issues.append({"code":"STRING_TOO_LONG","path":location,"message":"String is longer than maxLength"})
         if "pattern" in schema and not re.search(schema["pattern"], value):
             issues.append({"code":"PATTERN_MISMATCH","path":location,"message":"String does not match required pattern"})
         if schema.get("format") == "date-time":
@@ -70,9 +72,18 @@ def validate_against_schema(value, schema, root=None, location="$", issues=None)
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
             issues.append({"code":"ARRAY_TOO_SHORT","path":location,"message":"Array has fewer than minItems"})
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            issues.append({"code":"ARRAY_TOO_LONG","path":location,"message":"Array has more than maxItems"})
         if schema.get("uniqueItems"):
-            serialized = [json.dumps(item, sort_keys=True, separators=(",", ":")) for item in value]
-            if len(set(serialized)) != len(serialized):
+            def json_equal(left, right):
+                if type(left) is not type(right):
+                    return False
+                if isinstance(left, dict):
+                    return left.keys() == right.keys() and all(json_equal(left[k], right[k]) for k in left)
+                if isinstance(left, list):
+                    return len(left) == len(right) and all(json_equal(a, b) for a, b in zip(left, right))
+                return left == right
+            if any(json_equal(value[i], value[j]) for i in range(len(value)) for j in range(i + 1, len(value))):
                 issues.append({"code":"ARRAY_NOT_UNIQUE","path":location,"message":"Array items must be unique"})
         if "items" in schema:
             for index, item in enumerate(value):
