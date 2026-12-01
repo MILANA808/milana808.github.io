@@ -82,7 +82,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   localLoad.addEventListener('click',async function(){if(!window.AKSI_WEBLLM){localStatus.textContent='Модуль WebLLM не загружен.';return;}localLoad.disabled=true;localStatus.textContent='Проверяю поддержку WebGPU…';try{var s=await AKSI_WEBLLM.load();paintLocal(s);}catch(e){paintLocal(AKSI_WEBLLM.status());localStatus.textContent=(e&&e.message)||'Локальная модель недоступна; базовый AKSI Bot продолжит работать.';localLoad.disabled=false;}});
   if(!B){document.getElementById('st').textContent='Bot module missing';return;}
   B.status().then(function(s){
-    document.getElementById('st').textContent='v'+s.version+' · seed '+s.seed+' · cortex='+(s.cortexDocs||0)+' · gate='+!!s.flyGate+' · adia='+!!s.adia+' · org='+!!s.organism;
+    document.getElementById('st').textContent='v'+s.version+' · seed '+s.seed+' · cortex='+(s.cortexDocs||0)+' · gate='+!!s.flyGate+' · adia='+!!s.adia+' · org='+!!s.organism+' · math='+!!s.mathIntelligence+' · poly='+!!s.polynomialProof;
   });
   function add(role,text,meta){
     var d=document.createElement('div');d.className='msg '+role;d.textContent=text;
