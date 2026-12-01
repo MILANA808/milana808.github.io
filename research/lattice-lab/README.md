@@ -54,7 +54,6 @@ No network access, production targets, real secrets, or deployed cryptosystems a
 3. Extend exact-rational LLL and validate basis transformations and reducedness on small instances.
 4. Study the LWE embedding separately from secret recovery; compare LLL output with exact bounded oracles only where the search domain is exhaustive.
 5. Analyze any public primary cryptanalysis paper independently; do not infer its algorithm from press reporting.
-4. Analyze any public primary cryptanalysis paper independently; do not infer its method from press reporting.
 
 ## Keywords
 
