@@ -52,3 +52,16 @@ References:
 ## Release gate
 
 PQ messaging remains **disabled** until the full sender/receiver lifecycle, authenticated identity binding, persistence/recovery, test vectors, browser interoperability, and independent review are complete. A passing CI suite is necessary but does not constitute a cryptographic audit or certification.
+
+
+## Implementation checkpoint — session adapters (2026-12-01)
+
+The browser module now pins Noble Post-Quantum **0.7.1** and loads the named `ml_kem768_p256` hybrid KEM plus `ml_dsa65` signature API. It exposes explicit session-only operations:
+- `createPqSessionIdentity()` generates a hybrid KEM identity and an ML-DSA-65 signing identity in memory.
+- `signPqSession()` and `verifyPqSession()` exercise the ML-DSA-65 API.
+- The private PQ material is deliberately not written to IndexedDB or localStorage. It is lost on reload.
+- Status reports `pqPersistent: false`; the existing envelope `seal/open` flow has **not** been switched to this new hybrid API.
+
+This is a real library/API integration checkpoint, not a production messaging feature. It does not yet solve identity authentication, protected persistence/recovery, envelope transcript binding, replay policy, or browser-to-browser interoperability. PQ messaging remains disabled.
+
+A source-contract regression test was added and included in the repository test command. It verifies pinned version/API names and the session-only non-persistence boundary; it is not a cryptographic known-answer test and does not replace execution tests against the actual library.
