@@ -20,7 +20,7 @@ def evaluate(node):
         left, right = evaluate(node.left), evaluate(node.right)
         if type(node.op) in BINARY:
             return BINARY[type(node.op)](left, right)
-        if isinstance(node.op, ast.Pow) and right.denominator == 1 and abs(right.numerator) <= 256:
+        if isinstance(node.op, (ast.Pow, ast.BitXor)) and right.denominator == 1 and abs(right.numerator) <= 256:
             return left ** right.numerator
     raise ValueError("unsupported syntax in oracle input")
 
