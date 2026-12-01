@@ -26,6 +26,10 @@ const {chromium}=require("playwright");
     await page.locator(".msg.bot").filter({hasText:"ALGEBRAIC_IDENTITY_PROVED"}).waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"polynomial-proof"}).waitFor();
 
+    await page.locator("button[data-action='diagnostics']").click();
+    await page.locator(".msg.bot").filter({hasText:"ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ"}).waitFor();
+    await page.locator(".msg.bot .badge").filter({hasText:"11/11 checks"}).waitFor();
+
     await page.reload({waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_POLYNOMIAL_PROOF);
     assert.deepEqual(errors,[]);

@@ -55,6 +55,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   <button type="button" data-q="исследуй: искусственный интеллект">Research</button>
   <button type="button" data-q="Сколько будет одна треть плюс одна шестая?">Точная дробь</button>
   <button type="button" data-q="Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2">Доказать тождество</button>
+  <button type="button" data-action="diagnostics">Самопроверка системы</button>
 </div>
 <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
 <div class="bar">
@@ -75,6 +76,7 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
 <script src="/aksi-polynomial-proof.js?v=1"></script>
 <script src="/aksi-math-intelligence.js?v=1"></script>
 <script src="/aksi-bot.js?v=10"></script>
+<script src="/aksi-bot-diagnostics.js?v=1"></script>
 <script>
 (function(){
   var B=window.AKSI_BOT;
@@ -119,7 +121,22 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   document.getElementById('go').onclick=send;
   document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
   document.querySelectorAll('.chips button').forEach(function(b){
-    b.onclick=function(){document.getElementById('q').value=b.getAttribute('data-q');send();};
+    b.onclick=function(){
+      if(b.getAttribute('data-action')==='diagnostics'){
+        add('user','Запусти самопроверку всей системы');
+        var go=document.getElementById('go');go.disabled=true;
+        if(!window.AKSI_BOT_DIAGNOSTICS||!window.AKSI_BOT_DIAGNOSTICS.run){
+          add('bot','Ошибка: модуль самопроверки не загрузился. Обновите страницу и проверьте доступность aksi-bot-diagnostics.js.');
+          go.disabled=false;return;
+        }
+        window.AKSI_BOT_DIAGNOSTICS.run().then(function(r){
+          add('bot',r.text,'<span class="badge '+(r.ok?'ok':'no')+'">'+r.passed+'/'+r.total+' checks</span>');
+        }).catch(function(e){add('bot','Самопроверка аварийно завершилась: '+String(e&&e.message||e));})
+          .finally(function(){go.disabled=false;});
+        return;
+      }
+      document.getElementById('q').value=b.getAttribute('data-q');send();
+    };
   });
 })();
 </script>
