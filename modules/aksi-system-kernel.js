@@ -302,6 +302,9 @@
             activeCount = Math.max(0, activeCount - 1);
           }
           pump();
+          if (kernelState === "shutting_down" && activeCount === 0) {
+            void finalizeShutdown();
+          }
         });
       }
     }
@@ -322,11 +325,11 @@
       return true;
     }
 
-    async function shutdown() {
-      kernelState = "shutting_down";
-      for (const task of tasks.values()) {
-        if (["queued", "running"].includes(task.state)) cancelTask(task.id, "Kernel shutdown");
-      }
+    let shutdownFinalizing = false;
+
+    async function finalizeShutdown() {
+      if (shutdownFinalizing || kernelState !== "shutting_down" || activeCount > 0) return status();
+      shutdownFinalizing = true;
       const records = [...modules.values()].reverse();
       for (const record of records) {
         if (record.state === "available" || record.state === "degraded") {
@@ -336,6 +339,18 @@
       }
       kernelState = "stopped";
       emit("kernel.stopped", null);
+      return status();
+    }
+
+    async function shutdown() {
+      if (kernelState === "stopped") return status();
+      kernelState = "shutting_down";
+      for (const task of tasks.values()) {
+        if (["queued", "running"].includes(task.state)) cancelTask(task.id, "Kernel shutdown");
+      }
+      // Do not report a stopped kernel or dispose modules while an uncooperative
+      // handler may still be running. Its finally block completes shutdown later.
+      if (activeCount === 0) await finalizeShutdown();
       return status();
     }
 
