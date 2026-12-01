@@ -155,7 +155,33 @@
       return w;
     }).join(" ").trim() || String(q || "").trim();
   }
+  function researchNetworkPolicy() {
+    var firewall = G.AKSIPolicyFirewall;
+    if (!firewall || typeof firewall.decide !== "function") {
+      return { allowed: false, reason: "policy_firewall_unavailable" };
+    }
+    try {
+      var decision = firewall.decide("sovereign", "network", {
+        source: "aksi-bot", purpose: "wikipedia-research"
+      });
+      return decision && decision.allowed === true
+        ? decision
+        : { allowed: false, reason: decision && decision.reason || "policy_denied" };
+    } catch (error) {
+      return { allowed: false, reason: "policy_decision_error" };
+    }
+  }
+
   async function localResearch(topic) {
+    var policy = researchNetworkPolicy();
+    if (!policy.allowed) {
+      return {
+        text: "Сетевое исследование не выполнено: политика sovereign не разрешила доступ к интернету. Причина: " + policy.reason + ".",
+        sources: [], provider: "wikipedia", status: "blocked",
+        network: false, offline: true, errors: [],
+        policy: { capability: "network", allowed: false, reason: policy.reason }
+      };
+    }
     topic = normalizeQuery(topic);
     var lang = /[а-яё]/i.test(topic) ? "ru" : "en";
     var api = "https://" + lang + ".wikipedia.org/w/api.php?action=opensearch&search=" +
@@ -327,6 +353,14 @@
     }
 
     if (/^(исследуй|изучи|research)\s*[:：]?\s+/i.test(q) || /^исследуй\s+/i.test(q)) {
+      var researchPolicy = researchNetworkPolicy();
+      if (!researchPolicy.allowed) {
+        return {
+          text: "Сетевое исследование не выполнено: политика sovereign не разрешила доступ к интернету. Причина: " + researchPolicy.reason + ".",
+          source: "research", offline: true, network: false, sources: [],
+          policy: { capability: "network", allowed: false, reason: researchPolicy.reason }
+        };
+      }
       var topic = q.replace(/^(исследуй|изучи|research)\s*[:：]?\s*/i, "").trim() || q;
       if (G.AKSI_AGENT_RUNTIME && G.AKSI_AGENT_RUNTIME.run) {
         try {
