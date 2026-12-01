@@ -42,10 +42,24 @@ const { createKernel, version } = require("../modules/aksi-system-kernel.js");
     context.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
   }), null, { timeoutMs: 10 }), error => error.code === "TASK_TIMEOUT");
 
-  const ignoredSignal = kernel.runTask("ignores-abort", () => new Promise(() => {}), null, { timeoutMs: 10 });
+  let releaseIgnored;
+  let ignoredStarted = false;
+  const ignoredSignal = kernel.runTask("ignores-abort", () => {
+    ignoredStarted = true;
+    return new Promise(resolve => { releaseIgnored = resolve; });
+  }, null, { timeoutMs: 10 });
   await assert.rejects(ignoredSignal, error => error.code === "TASK_TIMEOUT");
-  const afterTimeout = await kernel.runTask("after-timeout", async () => "slot-released");
-  assert.equal(afterTimeout, "slot-released", "timed-out handler must not permanently occupy a task slot");
+  assert.equal(ignoredStarted, true);
+  let afterTimeoutStarted = false;
+  const afterTimeout = kernel.runTask("after-timeout", async () => {
+    afterTimeoutStarted = true;
+    return "slot-released-after-handler-settled";
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(afterTimeoutStarted, false, "an uncooperative timed-out handler must retain its concurrency slot");
+  releaseIgnored("late completion");
+  assert.equal(await afterTimeout, "slot-released-after-handler-settled");
+  assert.equal(afterTimeoutStarted, true, "queued work starts after the timed-out handler actually settles");
 
   // A completed task must release exactly one slot, not two.
   const parallel = createKernel({ maxConcurrentTasks: 2, maxQueuedTasks: 4, defaultTimeoutMs: 1000 });
