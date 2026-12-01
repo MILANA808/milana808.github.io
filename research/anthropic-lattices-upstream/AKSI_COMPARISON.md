@@ -94,3 +94,30 @@ A separate scratch execution of the same arithmetic checked:
 - one explicit matrix/module sample equation with signed error coefficients.
 
 This is a finite test of the arithmetic implementation, not a proof for all (n,q). The committed unittest file has not yet been run in GitHub CI, and no module-LWE recovery or lattice embedding has been implemented yet.
+
+## Exact module q-ary lattice transfer (AKSI result)
+
+AKSI now expands each negacyclic ring multiplication into an integer matrix \(\widehat A\). With (m) sample polynomials, (d) secret polynomials and ring degree (n), the expanded matrix has shape (mn\times dn). The implemented row basis is
+
+\[
+B=\begin{pmatrix}qI_{mn}&0\\ \widehat A^{\mathsf T}&I_{dn}\end{pmatrix}.
+\]
+
+For row coefficients \((z,u)\in\mathbb Z^{mn}\times\mathbb Z^{dn}\), the lattice vector is
+\[
+(z,u)B=(qz+u\widehat A^{\mathsf T},u).
+\]
+Because the public sample satisfies \(b=A s+e\pmod q\), the integer vector
+\[
+z=(b-e-\widehat A s)/q
+\]
+exists coefficientwise. Therefore \((b-e,s)\in\Lambda_q(\widehat A)\), and its difference from target \((b,0)\) is \((-e,s)\). In the Kannan extension with final row \(((b,0),M)\), the coefficient vector \((z,s,-1)\) gives exactly \((-e,s,-M)\).
+
+The determinant follows from block triangularity:
+\[
+\det B=q^{mn},\qquad \det B_{\rm Kannan}=M q^{mn}.
+\]
+
+**Status:** these are exact algebraic identities for the stated row/column convention. The Python implementation checks the identities with integer arithmetic on fixtures and tests the negacyclic expansion against direct ring multiplication. The determinant formula follows mathematically from the block-triangular basis; the current tests check the constructed block shape and the reported determinant value, but do not yet include a separate generic determinant verifier.
+
+**What this does not prove:** that the embedded vector is shortest, unique, inside a chosen coefficient box, found by LLL, or useful against a cryptographic parameter set. No recovery algorithm for Module-LWE has been added.
