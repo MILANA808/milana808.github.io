@@ -6,7 +6,6 @@ AKSI Self-Modification module (SAFE)
 - Writes ONLY under backend/sandbox/ (never arbitrary paths)
 - No secrets, no auto-deploy to production without human confirm
 
-Alfiya · 1995 · MILANA808
 """
 from __future__ import annotations
 
@@ -62,7 +61,7 @@ class AgentSelfMod:
         self.history: List[Dict[str, Any]] = []
 
     def _sign(self, text: str) -> str:
-        seed = os.getenv("RESONANCE_SEED", "Alfiya_AKSI_DIMAX_v3_2026")
+        seed = os.getenv("RESONANCE_SEED", "AKSI_RESONANCE_DEFAULT_V1")
         data = (text + seed + _utcnow()).encode("utf-8")
         return hashlib.sha256(data).hexdigest()[:16].upper()
 
