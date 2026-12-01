@@ -150,6 +150,6 @@
       return {ok:ok,status:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     }catch(e){return {ok:false,reason:String(e.message||e)};}
   }
-  function isIdentityIntent(s){s=String(s||"");return s.indexOf("=")>=0&&/[+\-*/^()]/.test(s);}
+  function isIdentityIntent(s){s=String(s||"");return s.indexOf("=")>=0&&/[A-Za-z0-9]/.test(s);}
   G.AKSI_POLYNOMIAL_PROOF={version:VERSION,prove:prove,verify:verify,isIdentityIntent:isIdentityIntent,limits:{input:MAX_INPUT,terms:MAX_TERMS,degree:MAX_DEGREE,power:MAX_POWER,coefficientBits:MAX_BITS}};
 })(typeof window!=="undefined"?window:globalThis);
