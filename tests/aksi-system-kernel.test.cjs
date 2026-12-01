@@ -143,14 +143,13 @@ const { createKernel, version } = require("../modules/aksi-system-kernel.js");
     new Promise(resolve => { releaseShutdownHandler = resolve; })
   );
   await new Promise(resolve => setImmediate(resolve));
-  await assert.rejects(delayedShutdown.shutdown(), error => error.code === "TASK_CANCELLED");
-  assert.equal(delayedShutdown.status().kernel.state, "shutting_down", "kernel must not claim stopped while handler is still running");
+  const shutdownStatus = await delayedShutdown.shutdown();
+  assert.equal(shutdownStatus.kernel.state, "shutting_down", "kernel must not claim stopped while handler is still running");
+  await assert.rejects(pendingAtShutdown, error => error.code === "TASK_CANCELLED");
   assert.equal(disposedAfterHandler, false, "modules must not be disposed underneath an active handler");
   releaseShutdownHandler("late result");
   await stoppedEvent;
   assert.equal(delayedShutdown.status().kernel.state, "stopped");
   assert.equal(disposedAfterHandler, true);
-  await assert.rejects(pendingAtShutdown, error => error.code === "TASK_CANCELLED");
-
   console.log("AKSI system kernel tests: OK");
 })().catch(error => { console.error(error); process.exitCode = 1; });
