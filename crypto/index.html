@@ -63,7 +63,7 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
     <div class="card"><h3>Pi Fractal</h3><b>PiFractalCrypto</b><span>PBKDF2-HMAC-SHA-256 + AES-GCM · случайная соль; π — метка, не источник энтропии</span></div>
     <div class="card"><h3>Identity</h3><b>ECDSA / Ed25519</b><span>DID + seal decision packets</span></div>
     <div class="card"><h3>Key exchange</h3><b>ECDH P-256</b><span>Classical mode; persistent ML-KEM identity disabled</span></div>
-    <div class="card"><h3>Vault</h3><b>IndexedDB + AES-GCM</b><span>Encrypted memory entries</span></div>
+    <div class="card"><h3>Vault</h3><b>IndexedDB + AES-GCM</b><span>Encrypted only when a password is supplied</span></div>
   </div>
 
   <div class="panel">
@@ -81,11 +81,11 @@ pre{background:#0a0e14;border:1px solid var(--line);border-radius:10px;padding:1
   </div>
 
   <div class="panel">
-    <h3>2 · Vault (IndexedDB + optional π)</h3>
+    <h3>2 · Vault (IndexedDB + optional password encryption)</h3>
     <label>Факт в память</label>
     <input id="vText" type="text" placeholder="запомни: …">
     <label>Пароль vault (обязателен для шифрования записи; пусто = открытый текст)</label>
-    <input id="vPass" type="password" placeholder="пусто = открытый текст в IDB" autocomplete="off">
+    <input id="vPass" type="password" placeholder="без пароля запись хранится открытым текстом в IDB" autocomplete="off">
     <div class="row">
       <button type="button" id="btnVPut">Сохранить</button>
       <button type="button" class="ghost" id="btnVList">Список</button>
