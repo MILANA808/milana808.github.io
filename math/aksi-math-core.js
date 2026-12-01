@@ -29,7 +29,7 @@
     if(n>MAX_EXPONENT||n< -MAX_EXPONENT) throw new Error("Предел степени версии 0.1 — ±10000.");
     if(n<0n && a.n===0n) throw new Error("Ноль не может иметь отрицательную степень.");
     var magnitude=n<0n?-n:n;
-    if (magnitude > 0n && (bits(a.n)*Number(magnitude)>MAX_BITS+1 || bits(a.d)*Number(magnitude)>MAX_BITS+1))
+    if (magnitude > 0n && ((bits(a.n)-1)*Number(magnitude)+1>MAX_BITS || (bits(a.d)-1)*Number(magnitude)+1>MAX_BITS))
       throw new Error("Степень превысит лимит результата в 16384 бита.");
     if(n<0n)return rational(a.d**magnitude,a.n**magnitude);
     return rational(a.n**magnitude,a.d**magnitude);
