@@ -28,4 +28,6 @@ const naturalUpper=P.prove("Докажи, что (x+y)^2 равно x^2 + 2*x*y 
 assert.equal(naturalUpper.identity,true);
 assert.equal(P.verify(naturalUpper.certificate).ok,true);
 assert.equal(P.isIdentityIntent("Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2"),true);
-console.log("AKSI Polynomial Proof: 20 assertions passed");
+assert.equal(P.isIdentityIntent("x равно y"),true);
+assert.equal(P.prove("x равно y").identity,false);
+console.log("AKSI Polynomial Proof: 22 assertions passed");
