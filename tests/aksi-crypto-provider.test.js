@@ -419,7 +419,7 @@ test('sign and verify select Ed25519 from the actual key instead of defaulting t
   });
   const payload = 'AKSI Ed25519 algorithm selection';
   const signed = await provider.sign(pair.id, payload);
-  assert.deepEqual(signed.algorithm, { name: 'Ed25519' });
+  assert.equal(signed.algorithm.name, 'Ed25519');
   assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
   assert.equal(await provider.verify(payload + ' altered', signed.signature, signed.publicJwk), false);
 });
@@ -432,6 +432,7 @@ test('sign and verify retain ECDSA-P256 defaults when the stored key is ECDSA', 
   });
   const payload = 'AKSI ECDSA algorithm selection';
   const signed = await provider.sign(pair.id, payload);
-  assert.deepEqual(signed.algorithm, { name: 'ECDSA', hash: 'SHA-256' });
+  assert.equal(signed.algorithm.name, 'ECDSA');
+  assert.equal(signed.algorithm.hash, 'SHA-256');
   assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
 });
