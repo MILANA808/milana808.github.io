@@ -77,6 +77,7 @@
         }
       });
       agent.registerAction("knowledge.write", {
+        sideEffect: true,
         requiresApproval: true,
         run: async function (input) {
           if (!root.AKSIKnowledgeBase || typeof root.AKSIKnowledgeBase.answer !== "function") throw new Error("Локальная база знаний недоступна.");

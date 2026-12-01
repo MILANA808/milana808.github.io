@@ -5,8 +5,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const VERSION = "0.1.0";
-  const TERMINAL = new Set(["completed", "failed", "blocked", "verification_failed", "cancelled"]);
+  const VERSION = "0.2.0";
 
   function safeError(error) {
     return {
@@ -33,17 +32,18 @@
       if (!/^[a-z][a-z0-9.-]{1,63}$/.test(key)) throw new TypeError("Invalid action id");
       if (!descriptor || typeof descriptor.run !== "function") throw new TypeError("Action run() is required");
       if (actions.has(key)) throw new Error("Action already registered: " + key);
+      const sideEffect = descriptor.sideEffect === true;
       const action = Object.freeze({
         id: key,
         run: descriptor.run,
         verify: typeof descriptor.verify === "function" ? descriptor.verify : null,
-        requiresApproval: descriptor.requiresApproval === true,
-        sideEffect: descriptor.sideEffect === true,
+        requiresApproval: descriptor.requiresApproval === true || sideEffect,
+        sideEffect,
         fallbackSafe: descriptor.fallbackSafe === true,
         fallbackAction: typeof descriptor.fallbackAction === "string" ? descriptor.fallbackAction : null
       });
       actions.set(key, action);
-      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify) };
+      return { id: key, requires_approval: action.requiresApproval, verifiable: Boolean(action.verify), side_effect: action.sideEffect };
     }
 
     function validatePlan(plan) {
@@ -96,7 +96,7 @@
               break;
             }
             let approved = false;
-            try { approved = (await opts.approve({ planId: runId, stepId: step.id, action: action.id, input: step.input })) === true; }
+            try { approved = (await opts.approve({ planId: runId, stepId: step.id, action: action.id, input: step.input, sideEffect: action.sideEffect })) === true; }
             catch (error) {
               results.push({ id: step.id, action: action.id, status: "blocked", reason: "approval_callback_failed", error: safeError(error) });
               state = "blocked";
@@ -135,7 +135,7 @@
               const decision = reflection
                 ? reflection.decide({ failureCode, action, fallback, fallbackAttempted: false })
                 : { allowed: false, reason: "reflection_unavailable" };
-              if (decision.allowed && fallback) {
+              if (decision.allowed && fallback && !fallback.requiresApproval) {
                 taskContext.emit("step.reflection", { plan_id: runId, step_id: step.id, failure_code: failureCode, fallback_action: fallback.id });
                 try {
                   const fallbackOutcome = await invoke(fallback, step.input, context);

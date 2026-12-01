@@ -48,7 +48,7 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
     run: async () => { unsafeFallbackCalls += 1; return { handled: true, text: "should not run" }; },
     verify: value => Boolean(value && value.handled)
   });
-  const blockedRecovery = await unsafe.execute([{ action: "memory.write" }]);
+  const blockedRecovery = await unsafe.execute([{ action: "memory.write" }], { approve: async () => true });
   assert.equal(blockedRecovery.status, "failed");
   assert.equal(unsafeFallbackCalls, 0);
   assert.equal(blockedRecovery.results[0].reflection.fallback_reason, "primary_action_may_have_side_effects");
