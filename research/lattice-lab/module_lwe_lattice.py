@@ -132,3 +132,69 @@ def verify_module_lwe_witness(matrix, secret, error, q):
         "public_samples": public_samples,
         "identity_valid": True,
     }
+
+def determinant_integer(matrix):
+    """Compute an exact integer determinant with fraction-free Bareiss elimination."""
+    rows = []
+    for row in matrix:
+        converted = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError("determinant matrix entries must be integers")
+            converted.append(value)
+        rows.append(converted)
+    n = len(rows)
+    if n == 0 or any(len(row) != n for row in rows):
+        raise ValueError("determinant requires a non-empty square matrix")
+    if n == 1:
+        return rows[0][0]
+    sign, previous_pivot = 1, 1
+    for pivot_index in range(n - 1):
+        pivot_row = next(
+            (r for r in range(pivot_index, n) if rows[r][pivot_index] != 0),
+            None,
+        )
+        if pivot_row is None:
+            return 0
+        if pivot_row != pivot_index:
+            rows[pivot_index], rows[pivot_row] = rows[pivot_row], rows[pivot_index]
+            sign = -sign
+        pivot = rows[pivot_index][pivot_index]
+        for i in range(pivot_index + 1, n):
+            for j in range(pivot_index + 1, n):
+                numerator = (
+                    rows[i][j] * pivot
+                    - rows[i][pivot_index] * rows[pivot_index][j]
+                )
+                if numerator % previous_pivot:
+                    raise ArithmeticError("Bareiss division was not exact")
+                rows[i][j] = numerator // previous_pivot
+        for i in range(pivot_index + 1, n):
+            rows[i][pivot_index] = 0
+        previous_pivot = pivot
+    return sign * rows[-1][-1]
+
+
+def verify_module_lattice_determinants(matrix, q, embedding_scale=1):
+    """Numerically verify the block-triangular determinant identities exactly."""
+    q = _modulus(q)
+    if isinstance(embedding_scale, bool) or not isinstance(embedding_scale, int) or embedding_scale < 1:
+        raise ValueError("embedding_scale must be a positive integer")
+    basis = build_module_qary_lattice_basis(matrix, q)
+    dimension = len(basis)
+    embedded = build_kannan_embedding(
+        basis, (0,) * dimension, embedding_scale
+    )
+    qary_det = determinant_integer(basis)
+    embedded_det = determinant_integer(embedded)
+    expected_qary = q ** (len(matrix) * len(matrix[0][0]))
+    expected_embedded = embedding_scale * expected_qary
+    return {
+        "qary_determinant": qary_det,
+        "expected_qary_determinant": expected_qary,
+        "kannan_determinant": embedded_det,
+        "expected_kannan_determinant": expected_embedded,
+        "identities_valid": (
+            qary_det == expected_qary and embedded_det == expected_embedded
+        ),
+    }
