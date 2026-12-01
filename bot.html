@@ -53,6 +53,8 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   <button type="button" data-q="статус">Статус</button>
   <button type="button" data-q="запомни: АКСИ Bot Whole — Agent+Organism+Gate+ADIA">Научить</button>
   <button type="button" data-q="исследуй: искусственный интеллект">Research</button>
+  <button type="button" data-q="Сколько будет одна треть плюс одна шестая?">Точная дробь</button>
+  <button type="button" data-q="Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2">Доказать тождество</button>
 </div>
 <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
 <div class="bar">
@@ -70,7 +72,9 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
 <script src="/aksi-unified-runtime.js?v=1"></script>
 <script src="/aksi-agent-runtime.js?v=2"></script>
 <script src="/aksi-webllm.js?v=5"></script>
-<script src="/aksi-bot.js?v=9"></script>
+<script src="/aksi-polynomial-proof.js?v=1"></script>
+<script src="/aksi-math-intelligence.js?v=1"></script>
+<script src="/aksi-bot.js?v=10"></script>
 <script>
 (function(){
   var B=window.AKSI_BOT;
@@ -80,14 +84,14 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   localLoad.addEventListener('click',async function(){if(!window.AKSI_WEBLLM){localStatus.textContent='Модуль WebLLM не загружен.';return;}localLoad.disabled=true;localStatus.textContent='Проверяю поддержку WebGPU…';try{var s=await AKSI_WEBLLM.load();paintLocal(s);}catch(e){paintLocal(AKSI_WEBLLM.status());localStatus.textContent=(e&&e.message)||'Локальная модель недоступна; базовый AKSI Bot продолжит работать.';localLoad.disabled=false;}});
   if(!B){document.getElementById('st').textContent='Bot module missing';return;}
   B.status().then(function(s){
-    document.getElementById('st').textContent='v'+s.version+' · seed '+s.seed+' · cortex='+(s.cortexDocs||0)+' · gate='+!!s.flyGate+' · adia='+!!s.adia+' · org='+!!s.organism;
+    document.getElementById('st').textContent='v'+s.version+' · seed '+s.seed+' · cortex='+(s.cortexDocs||0)+' · gate='+!!s.flyGate+' · adia='+!!s.adia+' · org='+!!s.organism+' · math='+!!s.mathIntelligence+' · poly='+!!s.polynomialProof;
   });
   function add(role,text,meta){
     var d=document.createElement('div');d.className='msg '+role;d.textContent=text;
     if(meta){var m=document.createElement('div');m.className='meta';m.innerHTML=meta;d.appendChild(m);}
     document.getElementById('msgs').appendChild(d);d.scrollIntoView({block:'end'});
   }
-  add('bot','АКСИ Bot Whole.\nAgent + Organism + Gate + Cortex + Research + ADIA.\n«запомни:» · «исследуй:» · вопрос');
+  add('bot','АКСИ Bot v1.6.0 Math Intelligence.\nAgent + Organism + Gate + Cortex + Research + ADIA + Exact Math + Polynomial Proof.\n«запомни:» · «исследуй:» · вычисление · доказательство тождества');
   async function send(){
     var q=document.getElementById('q').value.trim();if(!q)return;
     document.getElementById('q').value='';add('user',q);
@@ -95,6 +99,10 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
     try{
       var out;
       var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|кортекс миграция|cortex pass(word)?)\s*[:：]?/i.test(q);
+          var mathCommand=!!(window.AKSI_MATH_INTELLIGENCE&&AKSI_MATH_INTELLIGENCE.isMathIntent(q));
+          command=command||mathCommand;
+          var identityCommand=!!(window.AKSI_POLYNOMIAL_PROOF&&AKSI_POLYNOMIAL_PROOF.isIdentityIntent(q));
+          command=command||identityCommand;
       if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()&&!command){out=await AKSI_WEBLLM.complete(q,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(!out||!out.text)out=await B.think(q);else out.offline=true;}
       else out=await B.think(q);
       var meta='<span class="badge">'+(out.source||'')+'</span>';

@@ -1,0 +1,36 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {chromium}=require("playwright");
+
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  const context=await browser.newContext();
+  const page=await context.newPage();
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.route("**/*",route=>{
+    const url=route.request().url();
+    if(url.startsWith("http://127.0.0.1:4173/")) return route.continue();
+    return route.abort();
+  });
+  try {
+    await page.goto("http://127.0.0.1:4173/bot.html",{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_MATH_INTELLIGENCE&&window.AKSI_POLYNOMIAL_PROOF);
+    await page.waitForFunction(()=>document.querySelector("#st")?.textContent.includes("poly=true"));
+    await page.locator("#q").fill("Сколько будет одна треть плюс одна шестая?");
+    await page.locator("#go").click();
+    await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).waitFor();
+    await page.locator(".msg.bot .badge").filter({hasText:"math-core"}).waitFor();
+
+    await page.locator("button[data-q='Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2']").click();
+    await page.locator(".msg.bot").filter({hasText:"ALGEBRAIC_IDENTITY_PROVED"}).waitFor();
+    await page.locator(".msg.bot .badge").filter({hasText:"polynomial-proof"}).waitFor();
+
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_POLYNOMIAL_PROOF);
+    assert.deepEqual(errors,[]);
+    console.log("AKSI browser E2E: offline load, Russian arithmetic, polynomial proof, reload — passed");
+  } finally {
+    await browser.close();
+  }
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,42 @@
+name: AKSI Bot Browser E2E
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aksi-bot-browser-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bot-browser-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --directory . >/tmp/aksi-bot-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/bot.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/aksi-bot-http.log
+          exit 1
+      - name: Test offline bot arithmetic and polynomial proof flows
+        run: node tests/aksi-bot-browser-e2e.test.cjs

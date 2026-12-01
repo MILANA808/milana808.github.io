@@ -4,7 +4,7 @@
  */
 (function (G) {
   "use strict";
-  var VER = "1.5.1-clear";
+  var VER = "1.6.0-math";
   var seed = [];
   var CORTEX_MIN_SCORE = 0.002;
 
@@ -188,6 +188,8 @@
       agent: !!(G.AKSIAgent && G.AKSIAgent.ask),
       flyGate: !!G.AKSI_FLY_GATE, flyBrain: !!G.AKSI_FLY_BRAIN, receipt: !!G.AKSI_RECEIPT,
       cortex: !!(cx && cx.resonantQuery), cortexDocs: cx ? cx.size : 0,
+      mathIntelligence: !!(G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.solve),
+      polynomialProof: !!(G.AKSI_POLYNOMIAL_PROOF && G.AKSI_POLYNOMIAL_PROOF.prove),
       adia: !!(G.AKSI_ALGORITHM && G.AKSI_ALGORITHM.evaluate),
       selfGithub: !!(G.AKSI_SELF_GITHUB && G.AKSI_SELF_GITHUB.token && G.AKSI_SELF_GITHUB.token()),
       product: "AKSI"
@@ -198,6 +200,35 @@
     opts = opts || {};
     q = String(q || "").trim();
     if (!q) return { text: "Пустой запрос", source: "empty", offline: true };
+
+    /* Exact symbolic polynomial identity checking precedes numeric evaluation. */
+    if (G.AKSI_POLYNOMIAL_PROOF && G.AKSI_POLYNOMIAL_PROOF.isIdentityIntent(q)) {
+      try {
+        var polynomialResult = G.AKSI_POLYNOMIAL_PROOF.prove(q);
+        return {
+          text: polynomialResult.explanation + "\n\nСтатус: " + polynomialResult.status + "\nСертификат: " + polynomialResult.certificate.protocol + "\nПовторная проверка: AKSI_POLYNOMIAL_PROOF.verify(certificate).",
+          source: "polynomial-proof", offline: true,
+          identity: polynomialResult.identity, classification: polynomialResult.status,
+          certificate: polynomialResult.certificate
+        };
+      } catch (polynomialError) {
+        return { text: "Символьное доказательство остановлено: " + String(polynomialError.message || polynomialError), source: "polynomial-proof", offline: true, identity: false, classification: "UNVERIFIED" };
+      }
+    }
+
+    /* Deterministic exact-math path runs before memory/model generation. */
+    if (G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.isMathIntent(q)) {
+      try {
+        var mathResult = G.AKSI_MATH_INTELLIGENCE.solve(q);
+        return {
+          text: mathResult.explanation + "\n\nКласс результата: точное вычисление рационального выражения.\nСертификат: " + mathResult.certificate.protocol + "\nПроверить повторно: AKSI_MATH_INTELLIGENCE.verify(certificate).",
+          source: "math-core", offline: true, exact: true,
+          classification: mathResult.classification, certificate: mathResult.certificate
+        };
+      } catch (mathError) {
+        return { text: "Математический разбор остановлен: " + String(mathError.message || mathError), source: "math-core", offline: true, exact: false, classification: "UNVERIFIED" };
+      }
+    }
 
     if (/^(статус|status)$/i.test(q) || /^покажи\s+статус/i.test(q)) {
       var st = await status();
