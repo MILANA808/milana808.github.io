@@ -88,7 +88,7 @@ def verify_module_lwe_witness(matrix, secret, error, q):
     q = _modulus(q)
     public_samples = sample(matrix, secret, error, q)
     expanded = expand_module_matrix(matrix, q)
-    secret_flat = _flatten(tuple(_poly(x, q, "secret entry") for x in secret))
+    secret_flat = _flatten(tuple(tuple(_integer(c, "secret coefficient") for c in x) for x in secret))
     error_flat = _flatten(tuple(_integer(c, "error coefficient") for x in error for c in x))
     sample_flat = _flatten(public_samples)
     product_flat = _mat_vec(expanded, secret_flat)
