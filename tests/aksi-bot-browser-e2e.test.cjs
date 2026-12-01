@@ -33,8 +33,8 @@ const {chromium}=require("playwright");
     // Exercise the real UI route into the model-free runtime, not only its Node API.
     await page.locator("#q").fill("автономно: одна треть плюс одна шестая");
     await page.locator("#go").click();
-    await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).waitFor();
-    await page.locator(".msg.bot").filter({hasText:"Повторная проверка: пройдена"}).waitFor();
+    await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).last().waitFor();
+    await page.locator(".msg.bot").filter({hasText:"Повторная проверка: пройдена"}).last().waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"independent-runtime"}).waitFor();
 
     // With all external requests blocked, source retrieval must fail closed and invent no results.
