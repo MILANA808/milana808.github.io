@@ -17,7 +17,13 @@ function fakeIndexedDB() {
       tx.objectStore = () => ({
         get(id) {
           const req = {};
-          queueMicrotask(() => { req.result = records.get(id) || null; if (req.onsuccess) req.onsuccess(); });
+          queueMicrotask(() => {
+            req.result = records.get(id) || null;
+            if (req.onsuccess) req.onsuccess();
+            // A readonly transaction completes after its final request.
+            // Readwrite completion is driven by add(), below.
+            if (mode === 'readonly' && tx.oncomplete) tx.oncomplete();
+          });
           return req;
         },
         add(value) {
