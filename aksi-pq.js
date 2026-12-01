@@ -436,6 +436,7 @@
   global.AKSI_PQ = {
     version: VER, ensureIdentity: ensureIdentity, publicPack: publicPack,
     seal: seal, open: open, status: status, resonanceSeal: resonanceSeal,
-    loadNoble: loadNoble, createPqSessionIdentity: createPqSessionIdentity,\n    signPqSession: signPqSession, verifyPqSession: verifyPqSession, mount: mount,
+    loadNoble: loadNoble, createPqSessionIdentity: createPqSessionIdentity,
+    signPqSession: signPqSession, verifyPqSession: verifyPqSession, mount: mount,
   };
 })(typeof window !== "undefined" ? window : this);
