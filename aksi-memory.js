@@ -128,32 +128,15 @@
     return lines.join("\n");
   }
 
-  /** Fallback localStorage bridge if IDB fails */
-  var LS_KEY = "AKSI_MEM_FALLBACK";
-  function lsAdd(role, content) {
-    try {
-      var arr = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
-      arr.push({ role: role, content: String(content).slice(0, 8000), ts: Date.now() });
-      if (arr.length > 500) arr = arr.slice(-500);
-      localStorage.setItem(LS_KEY, JSON.stringify(arr));
-    } catch (e) {}
-  }
-  function lsAll(limit) {
-    try {
-      var arr = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
-      if (limit) arr = arr.slice(-limit);
-      return arr;
-    } catch (e) {
-      return [];
-    }
-  }
+  // Privacy boundary: conversation memory is never downgraded to plaintext localStorage.
+  // If IndexedDB is unavailable, operations fail explicitly instead of silently storing content
+  // in a less protected origin-wide key/value store.
 
   async function remember(role, content, extra) {
     try {
       return await addMessage(role, content, extra);
     } catch (e) {
-      lsAdd(role, content);
-      return { role: role, content: content, ts: Date.now() };
+      throw new Error("Локальная память недоступна: IndexedDB не поддерживается или заблокирован. Данные не записаны в localStorage.");
     }
   }
 
@@ -161,7 +144,7 @@
     try {
       return await getAll(limit || 200);
     } catch (e) {
-      return lsAll(limit || 200);
+      throw new Error("История памяти недоступна: IndexedDB не поддерживается или заблокирован.");
     }
   }
 
@@ -169,30 +152,16 @@
     remember: remember,
     history: history,
     count: async function () {
-      try {
-        return await count();
-      } catch (e) {
-        return lsAll().length;
-      }
+      try { return await count(); }
+      catch (e) { throw new Error("Счётчик локальной памяти недоступен: IndexedDB не поддерживается или заблокирован."); }
     },
     clear: async function () {
-      try {
-        await clear();
-      } catch (e) {}
-      try {
-        localStorage.removeItem(LS_KEY);
-      } catch (e2) {}
+      try { await clear(); }
+      catch (e) { throw new Error("Очистка локальной памяти недоступна: IndexedDB не поддерживается или заблокирован."); }
     },
     contextBlock: async function (m, c) {
-      try {
-        return await contextBlock(m, c);
-      } catch (e) {
-        return lsAll(40)
-          .map(function (r) {
-            return (r.role === "user" ? "User: " : "AKSI: ") + r.content;
-          })
-          .join("\n");
-      }
+      try { return await contextBlock(m, c); }
+      catch (e) { throw new Error("Контекст локальной памяти недоступен: IndexedDB не поддерживается или заблокирован."); }
     },
   };
 })(typeof window !== "undefined" ? window : globalThis);

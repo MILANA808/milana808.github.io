@@ -154,7 +154,7 @@
   Exocortex.prototype.initKeys = async function () {
     var pair = await crypto.subtle.generateKey(
       { name: "ECDSA", namedCurve: "P-256" },
-      true,
+      false,
       ["sign", "verify"]
     );
     this.keys = pair;

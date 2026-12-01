@@ -169,19 +169,25 @@ let keyPair=null, pubHex="—", sealedN=0, prevReceiptHash=null, lastReceipt=nul
 async function ensureKeys() {
   try {
     const stored = await idbGet("ed25519");
-    if (stored && stored.pub && stored.priv) {
-      keyPair = {
-        publicKey: await crypto.subtle.importKey("raw", hexToBuf(stored.pub), { name:"Ed25519" }, true, ["verify"]),
-        privateKey: await crypto.subtle.importKey("pkcs8", hexToBuf(stored.priv), { name:"Ed25519" }, true, ["sign"])
-      };
-      pubHex = stored.pub; return;
+    if (stored && stored.pub) {
+      const publicKey = await crypto.subtle.importKey("raw", hexToBuf(stored.pub), { name:"Ed25519" }, true, ["verify"]);
+      let privateKey = stored.privateKey || null;
+      if (!privateKey && stored.priv) {
+        privateKey = await crypto.subtle.importKey("pkcs8", hexToBuf(stored.priv), { name:"Ed25519" }, false, ["sign"]);
+        await idbSet("ed25519", { pub: stored.pub, privateKey });
+      }
+      if (privateKey && privateKey.extractable === false) {
+        keyPair = { publicKey, privateKey }; pubHex = stored.pub; return;
+      }
     }
   } catch (e) {}
   try {
-    keyPair = await crypto.subtle.generateKey({ name:"Ed25519" }, true, ["sign","verify"]);
-    pubHex = bufToHex(await crypto.subtle.exportKey("raw", keyPair.publicKey));
-    const pkcs8 = bufToHex(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey));
-    await idbSet("ed25519", { pub: pubHex, priv: pkcs8 });
+    const generated = await crypto.subtle.generateKey({ name:"Ed25519" }, true, ["sign","verify"]);
+    pubHex = bufToHex(await crypto.subtle.exportKey("raw", generated.publicKey));
+    const privateJwk = await crypto.subtle.exportKey("jwk", generated.privateKey);
+    const privateKey = await crypto.subtle.importKey("jwk", privateJwk, { name:"Ed25519" }, false, ["sign"]);
+    keyPair = { publicKey: generated.publicKey, privateKey };
+    await idbSet("ed25519", { pub: pubHex, privateKey });
   } catch (e) {
     pubHex = "Ed25519 unsupported — Chrome/Edge 113+";
     keyPair = null;
