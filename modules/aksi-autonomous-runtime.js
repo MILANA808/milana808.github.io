@@ -41,7 +41,7 @@
     }
     function memoryQuery(query) {
       const q = String(query || "").trim()
-        .replace(/^\\s*(?:что ты знаешь о|покажи факты о|факты о|что известно о)\\s*/i, "")
+        .replace(/^\s*(?:что ты знаешь о|покажи факты о|факты о|что известно о)\s*/i, "")
         .toLocaleLowerCase("ru");
       const items = readMemory();
       if (!q) return items;
