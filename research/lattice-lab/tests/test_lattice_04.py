@@ -59,6 +59,16 @@ class KannanEmbeddingTests(unittest.TestCase):
         self.assertEqual(squared_norm(reduced_one[0]), 2)
         self.assertNotEqual(reduced_one[0][-1], 0)
 
+        scale_two = build_kannan_embedding(self.basis, self.target, scale=2)
+        reduced_two, _, _ = lll_reduce(scale_two)
+        self.assertEqual(squared_norm(reduced_two[0]), 5)
+        self.assertNotEqual(reduced_two[0][-1], 0)
+
+        scale_three = build_kannan_embedding(self.basis, self.target, scale=3)
+        reduced_three, _, _ = lll_reduce(scale_three)
+        self.assertEqual(squared_norm(reduced_three[0]), 10)
+        self.assertEqual(reduced_three[0][-1], 0)
+
         scale_four = build_kannan_embedding(self.basis, self.target, scale=4)
         reduced_four, _, _ = lll_reduce(scale_four)
         self.assertEqual(squared_norm(reduced_four[0]), 10)
