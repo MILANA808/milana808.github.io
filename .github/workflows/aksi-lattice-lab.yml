@@ -32,3 +32,5 @@ jobs:
         run: python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv /tmp/aksi-lattice-sweep.csv
       - name: Show sweep results
         run: cat /tmp/aksi-lattice-sweep.csv
+      - name: Run exact LLL and LWE embedding tests
+        run: python -m unittest research.lattice-lab.tests.test_lattice_03 -v
