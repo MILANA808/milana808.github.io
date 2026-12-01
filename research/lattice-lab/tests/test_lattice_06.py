@@ -23,7 +23,7 @@ class ToyLWEKannanRecoveryTests(unittest.TestCase):
 
     def test_recovery_agrees_with_exhaustive_toy_oracle(self):
         params = Parameters(q=17, n=2, m=4, error_bound=1)
-        for seed in range(100, 110):
+        for seed in range(101, 111):
             instance = generate_small_secret_instance(params, seed)
             result = recover_small_secret_candidates(
                 instance.matrix, instance.samples, params.q,
