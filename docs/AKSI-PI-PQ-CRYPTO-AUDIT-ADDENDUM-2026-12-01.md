@@ -213,13 +213,13 @@ Observed:
 Change:
 - Replaced unconditional put() with putEntryIfAbsent().
 - The helper performs a read followed by add() in one IndexedDB readwrite transaction. IndexedDB serializes overlapping readwrite transactions on the same object store across connections, so a later transaction observes the first committed record rather than replacing it.
-- If a record already exists, the losing caller loads and returns the persisted winner's key pair.
+- If a record already exists, the losing caller loads the persisted winner. The importing caller must also prove that the requested public-key material matches the winner; a different key is rejected rather than silently treated as imported.
 - Added a source regression test asserting the readwrite/get/add contract and that unconditional provider writes are absent.
 
 Validation boundary:
 - The existing Node fake IndexedDB does not model transaction scheduling across independent browser tabs. The source regression test does not prove browser-level cross-tab behavior.
-- Added a Playwright Chromium integration test with two independent pages in one browser context (separate JavaScript realms, shared origin-scoped IndexedDB). It races first-use creation against imported-key registration for one id, checks both callers receive the same public-key coordinates, verifies the private key is non-extractable, then reloads a page and checks the winning key persists.
-- This test is now part of the existing AKSI Quality workflow. It still needs a successful CI run on the commit containing the test before it can be counted as passing evidence.
+- Added a Playwright Chromium integration test with two independent pages in one browser context (separate JavaScript realms, shared origin-scoped IndexedDB). It races first-use creation against imported-key registration for one id, checks that the winner persists and that a conflicting import is rejected (or, if import wins, that both pages observe exactly that imported key), verifies non-extractability, then reloads a page and checks persistence.
+- A prior CI run on commit `4712289...` passed the earlier cross-page scenario. The strengthened conflict-rejection assertion added in the current follow-up commit still requires a successful CI run before it can be counted as passing evidence.
 - Also test transaction abort, quota exhaustion, blocked upgrades, and browser storage eviction.
 
 ### A-25 — Interrupted legacy-key cleanup is retryable; partial migration is not success
@@ -269,3 +269,21 @@ Change:
 Boundary:
 - Explicit caller-provided signAlgorithm and algorithm overrides remain supported; callers must ensure these overrides match their key material.
 - This fixes provider defaults for Ed25519 and ECDSA. It does not establish key ownership, sender identity, certificate trust, or post-quantum signatures.
+
+
+### A-28 — Importing a different key under an occupied key id was silently accepted (FIXED IN FOLLOW-UP AUDIT COMMIT; CI PENDING)
+
+Observed:
+- `importKeyPair(id, privateJwk, publicJwk)` returned a cached, pending, or already-persisted pair for `id` without checking whether the caller's supplied key was the same key.
+- A caller could therefore believe a replacement/recovery key had been imported while AKSI continued using the previous key. This was especially ambiguous during concurrent first-use creation in another tab.
+
+Change:
+- The supplied private/public JWK pair is now validated before consulting the cache or pending operation.
+- The provider compares public-key material (key type/curve and public coordinates or RSA modulus/exponent) with the key already bound to the identifier.
+- Re-importing the same key is idempotent. Importing a different key under an occupied identifier fails closed with an explicit conflict error.
+- The cross-tab Playwright test now accepts only two safe outcomes: the imported key wins and both pages observe it, or creation wins and the conflicting import rejects. It no longer treats silent substitution as success.
+- Added regression tests for same-key idempotence, conflicting-key rejection, and concurrent create/import behavior.
+
+Boundary:
+- This does not implement key replacement, rotation, backup, or recovery. A new key requires a new identifier and a separately designed authenticated rotation/migration procedure. Existing callers that expected import to overwrite or silently reuse an occupied identifier must be reviewed.
+- This change is source-reviewed but its new tests have not yet been confirmed by CI at the time of this addendum update.
