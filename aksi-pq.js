@@ -336,7 +336,7 @@
     // Fail closed until the complete, reviewed hybrid envelope profile is implemented.
     // The primitive preset must not be combined with an ad-hoc secret concatenation.
     if (recipientPubPack.pqPub) {
-      throw new Error("Гибридный PQ-конверт пока отключён: профиль combiner/transcript не утверждён.");
+      throw new Error("Гибридный PQ-конверт пока отключён: профиль combiner/transcript не утверждён. Отказ от незаметного перехода на классическое шифрование.");
     }
     var pqCtB64 = null;
     var mixed = sharedCl;
