@@ -17,6 +17,7 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/kannan_embedding.py: exact integer Kannan embedding that maps a CVP target to an extended lattice.
 - research/lattice-lab/bounded_lattice_oracles.py: coefficient-box exhaustive CVP and SVP reference oracles with explicit candidate budgets.
 - research/lattice-lab/kannan_embedding_demo.py: reproducible comparison of bounded CVP, Kannan embedding, LLL, and bounded embedded-SVP.
+- research/lattice-lab/kannan_parameter_sweep.py: deterministic 2D/3D scale sweep comparing whether LLL basis rows contain the CVP-derived embedded candidate, with bounded CVP/SVP reference checks.
 
 ## Run
 
@@ -27,10 +28,20 @@ python research/lattice-lab/lwe_toy.py --seed 20261201
 python research/lattice-lab/parameter_sweep.py --seed 20261201 --csv sweep.csv
 python research/lattice-lab/lwe_embedding_demo.py --seed 20261202
 python research/lattice-lab/kannan_embedding_demo.py
+python research/lattice-lab/kannan_parameter_sweep.py --seed 20261202 --samples-per-dimension 8 --max-dimension 3
 python -m unittest discover -s research/lattice-lab/tests -v
 ```
 
 The sweep cases are deliberately small (dimensions 2 or 3, small odd moduli). The default LWE instance q=31,n=2 contains only 961 candidate secrets. These values are not secure and do not model a production ML-KEM parameter set.
+
+## What 0.5 adds
+
+- A deterministic multi-instance experiment over dimensions 2 and 3.
+- For each synthetic target, a bounded CVP oracle finds a nearest lattice point inside an explicit coefficient box; the planted coefficients are used only to generate the target and are not passed to CVP or LLL.
+- Across Kannan scales, the experiment checks whether the LLL-reduced basis contains the CVP-derived embedded candidate and compares the shortest LLL basis-row norm with a bounded SVP oracle.
+- Every reduced basis is checked by the independent exact LLL verifier; CI also checks deterministic replay.
+
+The reported rates are specific to the seed, sampled basis/error distribution, dimensions, and coefficient bounds. They are not general success probabilities or complexity claims.
 
 ## What 0.4 adds
 
