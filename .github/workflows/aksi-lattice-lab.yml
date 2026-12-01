@@ -90,6 +90,11 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: /tmp/aksi-lattice-SHA256SUMS.txt
+      - name: Verify signed build provenance attestation
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify /tmp/aksi-lattice-SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --format json
       - name: Upload reproducible experiment results and hash manifest
         if: always()
         uses: actions/upload-artifact@v4
