@@ -35,7 +35,7 @@ def main():
         # AKSI's grammar uses ^ for right-associative exponentiation.
         # Translate only that operator to Python's ** before parsing so
         # multiplication/unary precedence matches the AKSI grammar.
-        source = re.sub(r"\\^", "**", case["expression"])
+        source = case["expression"].replace("^", "**")
         expected = canonical(evaluate(ast.parse(source, mode="eval").body))
         if expected != case["aksi"]:
             raise SystemExit(f"oracle mismatch for {case['expression']!r}: AKSI={case['aksi']}, Python={expected}")
