@@ -89,6 +89,16 @@
     cleanupLegacy(opts.legacy, publicJwk);
     return { privateKey: privateKey, publicKey: generated.publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: privateKey.extractable };
   }
+  async function readStoredPair(id, opts) {
+    var entry = await getEntry(id);
+    if (!entry) return null;
+    var pub = await importPublic(entry.publicJwk, entry.algorithm || opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' });
+    var pair = { privateKey: entry.privateKey, publicKey: pub, publicJwk: entry.publicJwk, id: id, createdAt: entry.createdAt, extractable: !!entry.privateKey.extractable };
+    if (pair.extractable) throw new Error('Stored AKSI private key is extractable; refusing to sign');
+    cleanupLegacy(opts.legacy, pair.publicJwk);
+    cache[id] = pair;
+    return pair;
+  }
   async function getKeyPair(id, opts) {
     opts = opts || {};
     id = String(id || '').trim();
@@ -99,18 +109,11 @@
     }
     if (pending[id]) return pending[id];
     pending[id] = (async function () {
-      var entry = await getEntry(id);
-      if (!entry) {
-        var created = await createPair(id, opts);
-        cache[id] = created;
-        return created;
-      }
-      var pub = await importPublic(entry.publicJwk, entry.algorithm || opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' });
-      var pair = { privateKey: entry.privateKey, publicKey: pub, publicJwk: entry.publicJwk, id: id, createdAt: entry.createdAt, extractable: !!entry.privateKey.extractable };
-      if (pair.extractable) throw new Error('Stored AKSI private key is extractable; refusing to sign');
-      cleanupLegacy(opts.legacy, pair.publicJwk);
-      cache[id] = pair;
-      return pair;
+      var existing = await readStoredPair(id, opts);
+      if (existing) return existing;
+      var created = await createPair(id, opts);
+      cache[id] = created;
+      return created;
     })();
     try { return await pending[id]; } finally { delete pending[id]; }
   }
@@ -118,23 +121,30 @@
     opts = opts || {};
     id = String(id || '').trim();
     if (!id || id.length > 160) throw new Error('Invalid AKSI key identifier');
-    var existing = await getEntry(id);
-    if (existing) return getKeyPair(id, opts);
-    var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
-    var usages = opts.privateUsages || ['sign'];
-    var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, usages);
-    var publicKey = await importPublic(publicJwk, algorithm);
-    if (privateKey.extractable) throw new Error('Imported AKSI private key must be non-extractable');
-    var entry = {
-      id: id, algorithm: algorithm, privateKey: privateKey,
-      publicJwk: publicJwk, createdAt: new Date().toISOString(),
-      storage: 'indexeddb-nonextractable-v1'
-    };
-    await putEntry(entry);
-    cleanupLegacy(opts.legacy, publicJwk);
-    var pair = { privateKey: privateKey, publicKey: publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
-    cache[id] = pair;
-    return pair;
+    if (cache[id]) return cache[id];
+    if (pending[id]) return pending[id];
+    // Import and first-time generation share one per-id lock. First writer wins;
+    // all concurrent callers receive the exact same persisted key pair.
+    pending[id] = (async function () {
+      var existing = await readStoredPair(id, opts);
+      if (existing) return existing;
+      var algorithm = opts.algorithm || { name: 'ECDSA', namedCurve: 'P-256' };
+      var usages = opts.privateUsages || ['sign'];
+      var privateKey = await G.crypto.subtle.importKey('jwk', privateJwk, algorithm, false, usages);
+      var publicKey = await importPublic(publicJwk, algorithm);
+      if (privateKey.extractable) throw new Error('Imported AKSI private key must be non-extractable');
+      var entry = {
+        id: id, algorithm: algorithm, privateKey: privateKey,
+        publicJwk: publicJwk, createdAt: new Date().toISOString(),
+        storage: 'indexeddb-nonextractable-v1'
+      };
+      await putEntry(entry);
+      cleanupLegacy(opts.legacy, publicJwk);
+      var pair = { privateKey: privateKey, publicKey: publicKey, publicJwk: publicJwk, id: id, createdAt: entry.createdAt, extractable: false };
+      cache[id] = pair;
+      return pair;
+    })();
+    try { return await pending[id]; } finally { delete pending[id]; }
   }
   async function sign(id, data, opts) {
     opts = opts || {};
