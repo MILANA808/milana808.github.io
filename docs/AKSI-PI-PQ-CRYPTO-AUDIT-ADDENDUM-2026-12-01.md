@@ -78,3 +78,26 @@ Required:
 - Authenticated sender identity in `aksi-pq.js`: **NOT ESTABLISHED** by the embedded-key signature alone.
 - `aksi-seal.js`: classical ECDSA signature plus experimental hash commitment; **NOT POST-QUANTUM**.
 - This addendum is a source-level audit finding, not an independent cryptographic certification.
+
+### A-15 — Vault status could falsely report PQ enabled (FIXED IN AUDIT BRANCH)
+
+Observed:
+- The old aksi-vault.js status expression treated the mere presence of the AKSI_PQ JavaScript object as proof that the vault was PQ-enabled.
+- The vault stores records as plaintext when put() / learn() is called without a non-empty password. IndexedDB does not encrypt these records automatically.
+
+Change:
+- pq is now hard-coded false in vault capability status until an actual PQ-enabled storage/message path exists.
+- pqRuntimeAvailable separately reports only that the PQ JavaScript module is present.
+- Status now reports encryptedEntries and plaintextEntries among the most recent 500 listed entries, and states the password requirement.
+- Added tests/aksi-vault-status.test.cjs to npm test.
+
+### A-16 — Real-browser primitive execution (PASSED IN CI; NARROW SCOPE)
+
+Evidence:
+- GitHub Actions AKSI Quality job on commit e7ad848e961f0668046838519a171ff18b09bbd6 ran Playwright Chromium 145.0.7632.6.
+- Output: ok: true, kemSecretMatch: true, signatureValid: true, tamperRejected: true.
+- The test loads the pinned Noble 0.7.1 modules, performs ephemeral ML-KEM-768 + P-256 hybrid KEM key generation/encapsulation/decapsulation, and exercises ML-DSA-65 sign/verify plus altered-message rejection.
+
+Boundary:
+- This is a primitive smoke test in one headless Chromium context. It is not a two-party browser messaging test, persistence/reload test, interoperability test, independent cryptographic audit, constant-time assessment, or production-readiness certification.
+- The new vault regression tests were added after this successful browser run and must pass in the next CI run.
