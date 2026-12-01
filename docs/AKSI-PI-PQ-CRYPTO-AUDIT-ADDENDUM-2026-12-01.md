@@ -237,3 +237,19 @@ Validation added:
 Boundary:
 - This is a deterministic provider-level failure-injection test using the repository's fake IndexedDB. It does not simulate browser process termination, storage quota exhaustion, device loss, or browser-profile migration.
 - A successfully stored key with incomplete legacy cleanup must be treated as a pending migration, not as a completed migration.
+
+### A-26 — Integrity rotation previously switched the active-key pointer before key persistence (FIXED IN AUDIT BRANCH)
+
+Observed:
+- integrity/index.html wrote the new key identifier to localStorage before calling the shared provider to create or retrieve the replacement CryptoKey.
+- If IndexedDB key creation failed, the active pointer had already moved away from the previous identity. The old key record remained, but the application no longer selected it by default.
+
+Change:
+- Rotation now creates/persists the replacement key first and only then updates the active-key pointer.
+- If key creation fails, the old pointer is untouched.
+- If pointer persistence fails after key creation, the replacement key may remain as an unused orphan, but the previous pointer remains selected. The app reports that the key exists but activation did not complete.
+- Added a regression assertion that the provider call occurs before the active-pointer write.
+
+Boundary:
+- The new regression is source-order based. It verifies the dangerous ordering is absent, but it is not yet a full browser fault-injection test of IndexedDB failure and localStorage quota failure during rotation.
+- Rotation here is local identity selection only. It does not publish authenticated key-rotation statements, notify peers, revoke old keys, or provide recovery/backup.
