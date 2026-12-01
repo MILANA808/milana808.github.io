@@ -26,10 +26,11 @@
       return { kind: 'remember', goal: q, steps: ['validate_memory_entry', 'store_session_memory'] };
     if (/^(вспомни|recall|покажи память)\s*[:：]?/i.test(q))
       return { kind: 'recall', goal: q, steps: ['query_session_memory'] };
-    if (G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.isMathIntent(q))
-      return { kind: 'math', goal: q, steps: ['parse_exact_rational_expression', 'compute', 'replay_certificate'] };
+    // An equality containing arithmetic operators is a proof request, not a calculator prompt.
     if (G.AKSI_POLYNOMIAL_PROOF && G.AKSI_POLYNOMIAL_PROOF.isIdentityIntent(q))
       return { kind: 'polynomial', goal: q, steps: ['normalize_identity', 'canonicalize_polynomials_over_Q', 'replay_certificate'] };
+    if (G.AKSI_MATH_INTELLIGENCE && G.AKSI_MATH_INTELLIGENCE.isMathIntent(q))
+      return { kind: 'math', goal: q, steps: ['parse_exact_rational_expression', 'compute', 'replay_certificate'] };
     if (/^(исследуй|найди|проверь источник|research)\s*[:：]?/i.test(q))
       return { kind: 'research_unavailable', goal: q, steps: ['check_available_capabilities', 'abstain_without_source_access'] };
     return { kind: 'unsupported', goal: q, steps: ['classify_request', 'abstain_without_supported_tool'] };
