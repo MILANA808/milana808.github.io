@@ -32,7 +32,7 @@
     var source=String(expression==null?"":expression).trim();
     if(!source||source.length>500)return {ok:false,error:"Введите выражение длиной от 1 до 500 символов.",version:VERSION};
     var i=0;
-    function ws(){while(/\\s/.test(source[i]||""))i++;}
+    function ws(){while(/\s/.test(source[i]||""))i++;}
     function eat(ch){ws();if(source[i]===ch){i++;return true;}return false;}
     function expr(){var v=term();for(;;){if(eat("+"))v=add(v,term());else if(eat("-"))v=sub(v,term());else return v;}}
     function term(){var v=unary();for(;;){if(eat("*"))v=mul(v,unary());else if(eat("/"))v=div(v,unary());else return v;}}
