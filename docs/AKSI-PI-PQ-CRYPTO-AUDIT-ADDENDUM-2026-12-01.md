@@ -287,3 +287,16 @@ Change:
 Boundary:
 - This does not implement key replacement, rotation, backup, or recovery. A new key requires a new identifier and a separately designed authenticated rotation/migration procedure. Existing callers that expected import to overwrite or silently reuse an occupied identifier must be reviewed.
 - This change is source-reviewed but its new tests have not yet been confirmed by CI at the time of this addendum update.
+
+
+### A-29 — Empty key store was reported as non-extractable (FIXED IN FOLLOW-UP AUDIT COMMIT; CI PENDING)
+
+Observed:
+- `status()` calculated `nonExtractable` as `unsafeStoredKeys === 0`. That made an empty IndexedDB key store report `nonExtractable: true`, although no key had been inspected.
+
+Change:
+- `nonExtractable` is now true only when at least one key is stored and every stored key passes the extractability check.
+- Added a regression test for the empty-store state.
+
+Boundary:
+- This status field reports the extractability property observed on stored private-key entries. It is not a general security score, proof of key authenticity, protection from same-origin XSS, or certification of the storage implementation.
