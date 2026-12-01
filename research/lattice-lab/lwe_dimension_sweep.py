@@ -168,7 +168,7 @@ def run_dimension_sweep(
         })
 
     return {
-        "experiment": "AKSI dimension-3 m=7 dual-oracle and non-empty null-control audit",
+        "experiment": f"AKSI dimension-{n} m={m} dual-oracle and non-empty null-control audit",
         "parameters": {
             "q": q, "n": n, "m": m, "error_bound": error_bound,
             "secret_distribution": f"uniform residues via signed interval [-{q // 2},{q // 2}]",
