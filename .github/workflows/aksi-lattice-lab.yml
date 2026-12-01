@@ -44,3 +44,7 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_05.py' -v
       - name: Run multidimensional Kannan scale sweep
         run: python research/lattice-lab/kannan_parameter_sweep.py --seed 20261202 --samples-per-dimension 8 --max-dimension 3
+      - name: Run toy LWE Kannan recovery tests
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_06.py' -v
+      - name: Run end-to-end toy LWE Kannan recovery demo
+        run: python research/lattice-lab/lwe_kannan_demo.py --seed 20261202
