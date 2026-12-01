@@ -12,4 +12,8 @@ test("embedded-key signature verification is not reported as sender authenticati
   assert.doesNotMatch(source, /verified: true/);
 });
 
-test("Open UI labels the sender as claimed and exposes unauthenticated status", () => {\n  assert.match(source, /claimedFrom: r\\.header\\.from/);\n  assert.match(source, /senderAuthenticated: r\\.senderAuthenticated/);\n  assert.match(source, /verified: r\\.verified/);\n});\n
+test("Open UI labels the sender as claimed and exposes unauthenticated status", () => {
+  assert.match(source, /claimedFrom: r\\.header\\.from/);
+  assert.match(source, /senderAuthenticated: r\\.senderAuthenticated/);
+  assert.match(source, /verified: r\\.verified/);
+});
