@@ -38,6 +38,15 @@ require("../aksi-bot.js");
   assert.equal(unsupported.classification,"UNVERIFIED");
   assert.match(unsupported.text,/не поддерживается/i);
 
+  let networkCalls = 0;
+  global.fetch=async()=>{networkCalls++;throw new Error("network must not be called without approval");};
+  const blockedResearch=await B.research("AKSI");
+  assert.equal(blockedResearch.status,"blocked");
+  assert.equal(blockedResearch.network,false);
+  assert.equal(blockedResearch.offline,true);
+  assert.equal(networkCalls,0,"research must fail closed before any network request");
+  global.AKSIPolicyFirewall={decide:(policy,capability)=>({allowed:policy==="sovereign"&&capability==="network",reason:"explicitly_allowed"})};
+
   global.fetch=async url=>String(url).includes("opensearch")
     ? {ok:true,status:200,json:async()=>["AKSI",["AKSI"],[],["https://ru.wikipedia.org/wiki/AKSI"]]}
     : {ok:true,status:200,json:async()=>({title:"AKSI",extract:"Тестовая выдержка"})};
