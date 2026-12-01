@@ -2,7 +2,7 @@
 (function (G) {
   "use strict";
   var VER = "3.0.0-ideal";
-  var RESONANCE_SEED = "Alfiya_AKSI_DIMAX_v3_2026";
+  var RESONANCE_SEED = "AKSI_RESONANCE_DEFAULT_V1";
   var MAX_QUBITS = 10;
   var SQRT2_INV = 1 / Math.SQRT2;
   function C(re, im) { return { re: re || 0, im: im || 0 }; }
