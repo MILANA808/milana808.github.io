@@ -41,7 +41,7 @@
     function primary(){
       ws();
       if(eat("(")){var v=expr();if(!eat(")"))throw new Error("Не хватает закрывающей скобки.");return v;}
-      var m=source.slice(i).match(/^(?:\\d+(?:\\.\\d*)?|\\.\\d+)/);
+      var m=source.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
       if(!m)throw new Error("Ожидалось число или скобка около позиции "+(i+1)+".");
       i+=m[0].length;return fromDecimal(m[0]);
     }
@@ -57,7 +57,7 @@
     var fresh=evaluate(result.expression);
     return !!(fresh.ok&&fresh.numerator===result.numerator&&fresh.denominator===result.denominator&&fresh.exact===result.exact);
   }
-  function integer(v){var s=String(v);if(!/^-?\\d+$/.test(s))throw new Error("Ожидается целое число.");return BigInt(s);}
+  function integer(v){var s=String(v);if(!/^-?\d+$/.test(s))throw new Error("Ожидается целое число.");return BigInt(s);}
   function gcdInteger(a,b){return gcd(integer(a),integer(b)).toString();}
   function lcmInteger(a,b){var x=integer(a),y=integer(b);if(x===0n||y===0n)return "0";return abs((x/gcd(x,y))*y).toString();}
   root.AKSIMath={version:VERSION,evaluate:evaluate,verify:verify,gcd:gcdInteger,lcm:lcmInteger};
