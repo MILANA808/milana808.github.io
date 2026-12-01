@@ -77,7 +77,7 @@ class ExactPrunedCoefficientSearchTests(unittest.TestCase):
             )
 
     def test_zero_radius_is_valid_but_cannot_find_nonzero_embedding_vector(self):
-        basis = ((1, 0), (0, 1))
+        basis = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
         result = extract_embedding_candidates_pruned(
             basis, 1, 1, 11, 1, coefficient_radius=0, max_combinations=1,
         )
