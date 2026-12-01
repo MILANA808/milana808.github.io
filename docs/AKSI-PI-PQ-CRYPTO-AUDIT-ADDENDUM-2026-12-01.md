@@ -253,3 +253,19 @@ Change:
 Boundary:
 - The new regression is source-order based. It verifies the dangerous ordering is absent, but it is not yet a full browser fault-injection test of IndexedDB failure and localStorage quota failure during rotation.
 - Rotation here is local identity selection only. It does not publish authenticated key-rotation statements, notify peers, revoke old keys, or provide recovery/backup.
+
+### A-27 — Provider signing defaults did not follow Ed25519 keys (FIXED IN AUDIT BRANCH)
+
+Observed:
+- sign() defaulted to ECDSA/SHA-256 even when the stored private CryptoKey was Ed25519. Callers could avoid the mismatch only by passing signAlgorithm explicitly.
+- verify() also defaulted to ECDSA and required callers to supply the matching import/sign algorithms for Ed25519 public JWKs.
+
+Change:
+- Signing parameters are now derived from the actual CryptoKey algorithm unless the caller explicitly supplies signAlgorithm.
+- Verification import parameters are inferred from the public JWK type/curve when opts.algorithm is absent: OKP/Ed25519 or EC with its named curve.
+- Unsupported key types fail closed rather than silently falling back to ECDSA.
+- Added regression tests for default Ed25519 sign/verify, tamper rejection, and ECDSA-P256 default behavior.
+
+Boundary:
+- Explicit caller-provided signAlgorithm and algorithm overrides remain supported; callers must ensure these overrides match their key material.
+- This fixes provider defaults for Ed25519 and ECDSA. It does not establish key ownership, sender identity, certificate trust, or post-quantum signatures.
