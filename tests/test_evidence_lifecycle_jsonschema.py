@@ -89,6 +89,47 @@ process.stdout.write(JSON.stringify(validateAgainstSchema(value, schema)));
             "JSON integer and floating-point representations of the same number are equal",
         )
 
+    def test_unknown_schema_keyword_is_rejected_in_both_runtimes(self):
+        schema = {"type": "string", "minContains": 1}
+        python_issues = validate_against_schema("value", schema)
+        script = """
+import { validateAgainstSchema } from './tools/evidence-lifecycle-verifier.mjs';
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+const { value, schema } = JSON.parse(input);
+process.stdout.write(JSON.stringify(validateAgainstSchema(value, schema)));
+"""
+        node = __import__("subprocess").run(
+            ["node", "--input-type=module", "-e", script],
+            input=json.dumps({"value": "value", "schema": schema}),
+            capture_output=True, text=True, check=True,
+        )
+        javascript_issues = json.loads(node.stdout)
+        self.assertEqual(
+            sorted(issue["code"] for issue in python_issues),
+            sorted(issue["code"] for issue in javascript_issues),
+        )
+        self.assertTrue(any(issue["code"] == "UNSUPPORTED_SCHEMA_KEYWORD" for issue in python_issues))
+
+    def test_active_schema_uses_only_declared_keywords(self):
+        supported = {
+            "$ref", "$schema", "$id", "title", "description", "$defs", "const", "enum",
+            "type", "minLength", "maxLength", "pattern", "format", "minItems", "maxItems",
+            "uniqueItems", "items", "required", "properties", "additionalProperties",
+        }
+        unknown = set()
+        def visit(node):
+            for key, value in node.items():
+                if key not in supported:
+                    unknown.add(key)
+                if key in ("properties", "$defs") and isinstance(value, dict):
+                    for child in value.values():
+                        visit(child)
+                elif key == "items" and isinstance(value, dict):
+                    visit(value)
+        visit(SCHEMA)
+        self.assertEqual(unknown, set(), "Active schema contains keywords outside the declared validator support matrix")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
