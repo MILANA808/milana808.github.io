@@ -38,7 +38,7 @@ class ModuleLatticeTests(unittest.TestCase):
             ((1, 2), (3, 4)),
             ((5, 6), (7, 8)),
         )
-        secret = ((2, 1), (4, 3))
+        secret = ((-2, 1), (4, -3))
         error = ((1, -1), (-2, 0))
         result = verify_module_lwe_witness(matrix, secret, error, 17)
         self.assertTrue(result["identity_valid"])
