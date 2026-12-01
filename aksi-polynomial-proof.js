@@ -134,11 +134,16 @@
     var p=expr();if(at!==ts.length)throw Error("Лишний фрагмент формулы.");
     return p;
   }
+  function normalizeEquation(input){
+    return String(input||"").trim()
+      .replace(/^(докажи(?:те)?\s*,?\s*(?:что\s*)?|проверь(?:те)?\s*(?:тождество\s*)?|проверьте\s*,?\s*что\s*)/i,"")
+      .replace(/\s+равно\s+/i,"=");
+  }
   function prove(input){
-    var s=String(input||"").trim(),parts=s.split("=");
+    var original=String(input||"").trim(),s=normalizeEquation(original),parts=s.split("=");
     if(parts.length!==2||!parts[0].trim()||!parts[1].trim())throw Error("Нужно ровно одно равенство вида левая_часть = правая_часть.");
     var lhs=parsePoly(parts[0]),rhs=parsePoly(parts[1]),diff=polyAdd(lhs,rhs,-1n);
-    var cert={protocol:"AKSI-POLY-ID/0.1",input:s,field:"Q",lhs:canonical(lhs),rhs:canonical(rhs),difference:canonical(diff),method:"exact sparse-polynomial normalization"};
+    var cert={protocol:"AKSI-POLY-ID/0.1",input:original,normalizedInput:s,field:"Q",lhs:canonical(lhs),rhs:canonical(rhs),difference:canonical(diff),method:"exact sparse-polynomial normalization"};
     return {ok:true,identity:isZero(diff),status:isZero(diff)?"ALGEBRAIC_IDENTITY_PROVED":"NOT_IDENTICAL",certificate:cert,
       explanation:isZero(diff)?"Тождество доказано точной нормализацией многочленов над Q. Оно верно для всех вещественных значений переменных.":"Левая и правая части — разные многочлены. Контрпример автоматически не утверждается."};
   }
@@ -150,6 +155,6 @@
       return {ok:ok,status:ok?"REPLAY_VERIFIED":"CERTIFICATE_MISMATCH"};
     }catch(e){return {ok:false,reason:String(e.message||e)};}
   }
-  function isIdentityIntent(s){s=String(s||"");return s.indexOf("=")>=0&&/[A-Za-z0-9]/.test(s);}
+  function isIdentityIntent(s){s=String(s||"");return (s.indexOf("=")>=0||/\\sравно\\s/i.test(s))&&/[A-Za-z0-9]/.test(s)&&/^(\\s*(докажи|докажите|проверь|проверьте))|[=]/i.test(s);}
   G.AKSI_POLYNOMIAL_PROOF={version:VERSION,prove:prove,verify:verify,isIdentityIntent:isIdentityIntent,limits:{input:MAX_INPUT,terms:MAX_TERMS,degree:MAX_DEGREE,power:MAX_POWER,coefficientBits:MAX_BITS}};
 })(typeof window!=="undefined"?window:globalThis);
