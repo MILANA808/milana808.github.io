@@ -265,7 +265,7 @@
     return {
       ok: true, database: DB_NAME, storage: 'IndexedDB',
       cachedKeys: Object.keys(cache).length, storedKeys: entries.length,
-      unsafeStoredKeys: unsafe, nonExtractable: unsafe === 0,
+      unsafeStoredKeys: unsafe, nonExtractable: entries.length > 0 && unsafe === 0,
       xssBoundary: 'same-origin script execution can still invoke signing'
     };
   }
