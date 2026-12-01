@@ -116,3 +116,10 @@ The dimension sweep now compares two separately implemented exhaustive candidate
 Random A,b controls are sampled independently and retained only when the exhaustive feasible-secret set is non-empty. This avoids reporting agreement on empty-versus-empty sets as meaningful positive evidence. Because of this conditioning, these controls are not an unconditional false-positive-rate estimate. False candidates remain a hard failure; missed feasible candidates are reported as extraction incompleteness.
 
 Even a complete match on these finite instances proves only agreement with exhaustive enumeration for those exact inputs. It does not prove that the bounded coefficient search is complete in general, that LLL solves LWE generally, or that any cryptographic parameter set is vulnerable.
+
+
+## Secret dimension four audit design (1.1)
+
+The 1.1 extension raises n from 3 to 4 while keeping exhaustive enumeration feasible: q=11 gives 11^4=14,641 possible secrets. With m=7, the Kannan-embedded dimension is 12. Radius 1 therefore requires 3^12=531,441 coefficient combinations including zero; the explicit budget is 600,000. CI uses four deterministic planted instances and independently sampled A,b controls conditioned on a non-empty exhaustive feasible-secret set. Both exhaustive implementations must agree on every instance; LLL candidates must be a subset of the exact feasible set, while missed feasible candidates are reported.
+
+This is a finite toy audit, not a practical cryptanalytic benchmark. The bounded coefficient search remains incomplete outside radius 1, and no claim about standard LWE or ML-KEM security follows.
