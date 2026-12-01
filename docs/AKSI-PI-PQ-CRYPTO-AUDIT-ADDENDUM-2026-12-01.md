@@ -111,3 +111,23 @@ Change:
 - Successful classical decryption now returns `signatureValid: true`, `senderAuthenticated: false`, `verified: false`, and `hybrid: false`.
 - Added tests/aksi-pq-sender-auth-status.test.cjs and included it in npm test.
 - Sender authentication remains unimplemented; do not display a verified-person/verified-sender claim based on this signature alone.
+
+### A-18 — Crypto dashboard marked a disabled PQ module as active (FIXED IN AUDIT BRANCH)
+
+Observed:
+- The dashboard's module indicator used `!!window.AKSI_PQ`, which only proves that the JavaScript object was loaded. It does not prove that PQ messaging, persistent keys, or hybrid encryption are enabled.
+- The Web Crypto row used the label “Production”, which overstated the assurance level of this application implementation.
+
+Change:
+- The dashboard now renders the PQ layer as disabled rather than green merely because the module object exists.
+- The Web Crypto row now identifies the algorithms as standard primitives while explicitly stating that the application has not been independently audited.
+
+### A-19 — Open UI displayed an unauthenticated sender claim without qualification (FIXED IN AUDIT BRANCH)
+
+Observed:
+- The Open action displayed `from: r.header.from` after verifying a signature against the public key embedded in the same envelope.
+- Without a trusted key binding, this is a claimed sender identifier, not an authenticated identity.
+
+Change:
+- The UI now labels the value `claimedFrom` and exposes `signatureValid`, `senderAuthenticated`, and `verified` separately.
+- Added regression assertions to `tests/aksi-pq-sender-auth-status.test.cjs`.
