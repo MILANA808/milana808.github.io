@@ -4,8 +4,10 @@ const router = require("../aksi-answer-router.js");
 async function run() {
   const root = globalThis;
   const previous = {};
-  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
+  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM","AKSIPolicyFirewall"]) previous[name] = root[name];
+  let networkAllowed = true;
   try {
+    root.AKSIPolicyFirewall = { decide: (policy, capability) => ({ allowed: policy === "sovereign" && capability === "network" && networkAllowed, reason: networkAllowed ? "explicitly_allowed" : "denied_by_default" }) };
     root.AKSIClaimEvidence = require("../modules/claim-evidence.js");
     root.AKSIWeather = {
       detect: q => /погод/i.test(q) ? { handled: true } : null,
@@ -31,6 +33,10 @@ async function run() {
     assert.match(result.text, /противоречие/i);
     knowledgeBase.clear();
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
+    networkAllowed = false;
+    result = await router.answer("Команда - узнай погоду в Анапе");
+    assert.equal(result.route, "weather-blocked");
+    networkAllowed = true;
     result = await router.answer("Команда - узнай погоду в Анапе");
     assert.equal(result.route, "weather");
     assert.match(result.text, /Погода для теста/);
@@ -49,8 +55,12 @@ async function run() {
     result = await router.answer("sqrt(81)");
     assert.equal(result.route, "calculator");
     assert.match(result.text, /9/);
+    networkAllowed = false;
     result = await router.answer("Команда - найди в интернете причины приливов");
+    assert.equal(result.route, "web-search-blocked");
     assert.equal(router.isExplicitSearch("Команда - найди в интернете причины приливов"), true);
+    networkAllowed = true;
+    result = await router.answer("Команда - найди в интернете причины приливов");
     assert.equal(result.route, "web-evidence");
     assert.match(result.text, /не удалось|источников|материалов/i);
     root.AKSI_INTERNET = { gather: async () => ({ ok: true, evidence: [{ title: "Test source", text: "Evidence snippet", url: "https://example.org" }], errors: [] }) };
