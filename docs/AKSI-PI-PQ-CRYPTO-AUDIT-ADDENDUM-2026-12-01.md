@@ -202,3 +202,21 @@ Change:
 
 Boundary:
 - This check proves correspondence of the imported pair, not ownership of a real-world identity, trust in the key source, or secure recovery/rotation. It is not a substitute for sender-key authentication.
+
+
+### A-24 — IndexedDB key creation could overwrite an existing key from another tab (FIXED IN AUDIT BRANCH; MULTI-TAB RUNTIME TEST PENDING)
+
+Observed:
+- The provider's per-id pending map coordinates operations only within one JavaScript realm.
+- Both creation and import previously persisted with put(), which replaces an existing record. Two tabs with independent in-memory locks could therefore race and overwrite the same key id.
+
+Change:
+- Replaced unconditional put() with putEntryIfAbsent().
+- The helper performs a read followed by add() in one IndexedDB readwrite transaction. IndexedDB serializes overlapping readwrite transactions on the same object store across connections, so a later transaction observes the first committed record rather than replacing it.
+- If a record already exists, the losing caller loads and returns the persisted winner's key pair.
+- Added a source regression test asserting the readwrite/get/add contract and that unconditional provider writes are absent.
+
+Validation boundary:
+- The existing Node fake IndexedDB does not model transaction scheduling across independent browser tabs. The source regression test does not prove browser-level cross-tab behavior.
+- Before production use, add a Playwright test with two independent pages/contexts sharing the same origin and IndexedDB database, racing create/import for the same id; assert both callers observe the same public-key fingerprint and that reload preserves the winner.
+- Also test transaction abort, quota exhaustion, blocked upgrades, and browser storage eviction.
