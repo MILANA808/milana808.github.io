@@ -76,21 +76,26 @@
     });
   }
   if(nativeSendBeacon){
-    window.navigator.sendBeacon=function(url,data){
+    const guardedSendBeacon=function(url,data){
       if(!networkAllowed(url,'network')) throw blockedError('network',url);
       return nativeSendBeacon(url,data);
     };
+    try{Object.defineProperty(window.navigator,'sendBeacon',{configurable:true,writable:true,value:guardedSendBeacon});}
+    catch(_){try{window.navigator.sendBeacon=guardedSendBeacon;}catch(__){}}
   }
   function resourceAttribute(tag,attr){
-    return (attr==='src'&&['SCRIPT','IFRAME','IMG','AUDIO','VIDEO','SOURCE','TRACK'].includes(tag)) ||
+    return (attr==='src'&&['SCRIPT','IFRAME','IMG','AUDIO','VIDEO','SOURCE','TRACK','EMBED'].includes(tag)) ||
       (attr==='href'&&tag==='LINK') || (attr==='action'&&tag==='FORM') ||
-      (attr==='formaction'&&tag==='BUTTON');
+      (attr==='formaction'&&['BUTTON','INPUT'].includes(tag)) ||
+      (attr==='poster'&&tag==='VIDEO') || (attr==='data'&&tag==='OBJECT') ||
+      (attr==='srcset'&&['IMG','SOURCE'].includes(tag));
   }
   function guardResourceValue(element,name,value){
     const tag=String(element&&element.tagName||'').toUpperCase();
     const attr=String(name||'').toLowerCase();
     if(!value||!resourceAttribute(tag,attr)) return;
-    if(!networkAllowed(value,'network')) throw blockedError('network',value);
+    const urls=attr==='srcset'?String(value).split(',').map(part=>part.trim().split(/\\s+/)[0]).filter(Boolean):[String(value)];
+    urls.forEach(url=>{if(!networkAllowed(url,'network')) throw blockedError('network',url);});
   }
   function guardResourceElement(element){
     const tag=String(element&&element.tagName||'').toUpperCase();
@@ -143,11 +148,13 @@
   const swContainer=window.navigator&&window.navigator.serviceWorker;
   if(swContainer&&typeof swContainer.register==='function'){
     const nativeRegister=swContainer.register.bind(swContainer);
-    swContainer.register=function(scriptURL,options){
+    const guardedRegister=function(scriptURL,options){
       if(!networkAllowed(scriptURL,'network')) return Promise.reject(blockedError('network',scriptURL));
       if(options&&options.scope&&!networkAllowed(options.scope,'network')) return Promise.reject(blockedError('network',options.scope));
       return nativeRegister(scriptURL,options);
     };
+    try{Object.defineProperty(swContainer,'register',{configurable:true,writable:true,value:guardedRegister});}
+    catch(_){try{swContainer.register=guardedRegister;}catch(__){}}
   }
   if(typeof NativeRTCPeerConnection==='function'){
     window.RTCPeerConnection=new Proxy(NativeRTCPeerConnection,{
