@@ -410,3 +410,28 @@ test('legacy migration fails closed on cleanup error and succeeds on retry witho
   assert.equal(again.publicJwk.x, pair.publicJwk.x);
   assert.equal((await provider.status()).storedKeys, 1);
 });
+
+test('sign and verify select Ed25519 from the actual key instead of defaulting to ECDSA', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const pair = await provider.getKeyPair('ed25519-auto-algorithm', {
+    algorithm: { name: 'Ed25519' },
+    privateUsages: ['sign']
+  });
+  const payload = 'AKSI Ed25519 algorithm selection';
+  const signed = await provider.sign(pair.id, payload);
+  assert.deepEqual(signed.algorithm, { name: 'Ed25519' });
+  assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
+  assert.equal(await provider.verify(payload + ' altered', signed.signature, signed.publicJwk), false);
+});
+
+test('sign and verify retain ECDSA-P256 defaults when the stored key is ECDSA', async () => {
+  const provider = loadProvider(new Map(), fakeIndexedDB());
+  const pair = await provider.getKeyPair('ecdsa-auto-algorithm', {
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+    privateUsages: ['sign']
+  });
+  const payload = 'AKSI ECDSA algorithm selection';
+  const signed = await provider.sign(pair.id, payload);
+  assert.deepEqual(signed.algorithm, { name: 'ECDSA', hash: 'SHA-256' });
+  assert.equal(await provider.verify(payload, signed.signature, signed.publicJwk), true);
+});
