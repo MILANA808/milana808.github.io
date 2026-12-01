@@ -25,3 +25,12 @@ test('ML-DSA session signatures use the pinned FIPS 204 API', () => {
   assert.match(source, /pqSign\.ml_dsa65\.sign/);
   assert.match(source, /pqSign\.ml_dsa65\.verify/);
 });
+
+test('runtime self-test checks both hybrid KEM parties and ML-DSA tamper rejection', () => {
+  assert.match(source, /async function selfTestPrimitives\(\)/);
+  assert.match(source, /kemApi\(\)\.encapsulate\(pubKey\)/);
+  assert.match(source, /kemApi\(\)\.decapsulate\(cipherText, secretKey\)/);
+  assert.match(source, /hybrid KEM shared secrets differ/);
+  assert.match(source, /ML-DSA-65 accepted altered message/);
+  assert.match(source, /selfTestPrimitives: selfTestPrimitives/);
+});
