@@ -4,6 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const { createKernel } = require("../modules/aksi-system-kernel.js");
 const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js");
+const { create: createReflection } = require("../modules/aksi-agent-reflection.js");
 
 (async () => {
   const storage = new Map();
@@ -118,6 +119,28 @@ const { create: createAgent } = require("../modules/aksi-agent-orchestrator.js")
   const noFirewall = await noFirewallAgent.execute([{ action: "network.without-firewall" }]);
   assert.equal(noFirewall.status, "blocked", "capability-bearing actions must fail closed if the firewall is absent");
   assert.equal(networkCalls, 1);
+
+  const fallbackAgent = createAgent({
+    kernel,
+    reflection: createReflection(),
+    policyFirewall: { decide: () => ({ allowed: false, reason: "denied_by_default" }) }
+  });
+  let fallbackNetworkCalls = 0;
+  fallbackAgent.registerAction("network.fallback", {
+    capability: "network",
+    run: async () => { fallbackNetworkCalls += 1; return { ok: true }; },
+    verify: result => result.ok === true
+  });
+  fallbackAgent.registerAction("local.primary", {
+    fallbackSafe: true,
+    fallbackAction: "network.fallback",
+    run: async () => { throw new Error("primary failed"); },
+    verify: () => true
+  });
+  const deniedFallback = await fallbackAgent.execute([{ action: "local.primary" }]);
+  assert.equal(deniedFallback.status, "failed");
+  assert.equal(deniedFallback.results[0].reflection.fallback_reason, "fallback_policy_denied");
+  assert.equal(fallbackNetworkCalls, 0, "reflection fallback must not bypass capability policy");
 
   console.log("AKSI P0 hardening regression tests: OK");
 })().catch(error => { console.error(error); process.exitCode = 1; });
