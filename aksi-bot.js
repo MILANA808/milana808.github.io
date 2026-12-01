@@ -205,7 +205,7 @@
       try {
         var mathResult = G.AKSI_MATH_INTELLIGENCE.solve(q);
         return {
-          text: mathResult.explanation + "\\n\\nКласс результата: точное вычисление рационального выражения.\\nСертификат: " + mathResult.certificate.protocol + "\\nПроверить повторно: AKSI_MATH_INTELLIGENCE.verify(certificate).",
+          text: mathResult.explanation + "\n\nКласс результата: точное вычисление рационального выражения.\\nСертификат: " + mathResult.certificate.protocol + "\nПроверить повторно: AKSI_MATH_INTELLIGENCE.verify(certificate).",
           source: "math-core", offline: true, exact: true,
           classification: mathResult.classification, certificate: mathResult.certificate
         };
