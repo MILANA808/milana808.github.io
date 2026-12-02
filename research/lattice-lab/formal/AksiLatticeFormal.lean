@@ -669,13 +669,10 @@ theorem rejected_python_state_has_no_signed_completion
     (hsuffixUpper : suffix ≤ capacity)
     (hreject : ¬ canReachSignedTarget partial capacity scale) :
     partial + suffix ≠ scale ∧ partial + suffix ≠ -scale := by
-  have hnot := (canReachSignedTarget_iff_not_both_outside
-    partial capacity scale).mp
-  have houtside : (scale < partial - capacity ∨ partial + capacity < scale) ∧
+  have houtside :
+      (scale < partial - capacity ∨ partial + capacity < scale) ∧
       (-scale < partial - capacity ∨ partial + capacity < -scale) := by
-    have := (canReachSignedTarget_iff_not_both_outside
-      partial capacity scale).mpr
-    simp [canReachSignedTarget] at hrejected
+    simp [canReachSignedTarget] at hreject
     omega
   exact signed_target_pruning_is_sound partial capacity scale suffix
     hcapacity hsuffixLower hsuffixUpper houtside.1 houtside.2
