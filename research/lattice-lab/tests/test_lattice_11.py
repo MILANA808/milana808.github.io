@@ -168,7 +168,7 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
         # Broader deterministic differential check for the interval + GCD +
         # modular-residue filters, including the coherent-sign condition.
         rng = random.Random(2026120201)
-        for case in range(250):
+        for case in range(1000):
             dimension = 3 + (case % 3)
             rows = tuple(
                 tuple(rng.randint(-15, 15) for _ in range(dimension))
