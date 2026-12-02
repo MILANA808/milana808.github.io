@@ -1,0 +1,98 @@
+"""Independent exhaustive checks for bounded coefficient branch-and-bound."""
+
+from itertools import product
+import random
+import unittest
+
+from bounded_coefficient_search import extract_embedding_candidates_pruned
+
+
+def flat_reference(rows, sample_count, secret_dimension, modulus, scale, radius):
+    """Deliberately simple full-box oracle; does not use prefix pruning."""
+    dimension = len(rows)
+    candidates = set()
+    matching_vectors = 0
+    for coefficients in product(range(-radius, radius + 1), repeat=dimension):
+        last = sum(coefficients[i] * rows[i][-1] for i in range(dimension))
+        if abs(last) != scale or not any(coefficients):
+            continue
+        matching_vectors += 1
+        vector = tuple(
+            sum(coefficients[i] * rows[i][j] for i in range(dimension))
+            for j in range(dimension)
+        )
+        oriented = vector if vector[-1] > 0 else tuple(-x for x in vector)
+        candidates.add(tuple(
+            (-oriented[sample_count + j]) % modulus
+            for j in range(secret_dimension)
+        ))
+    return tuple(sorted(candidates)), matching_vectors
+
+
+class TestBoundedPrunedEnumeration(unittest.TestCase):
+    def assert_matches_flat_oracle(self, rows, sample_count, secret_dimension,
+                                   modulus, scale, radius):
+        expected_candidates, expected_matches = flat_reference(
+            rows, sample_count, secret_dimension, modulus, scale, radius
+        )
+        actual = extract_embedding_candidates_pruned(
+            rows,
+            sample_count=sample_count,
+            secret_dimension=secret_dimension,
+            modulus=modulus,
+            embedding_scale=scale,
+            coefficient_radius=radius,
+            max_combinations=(2 * radius + 1) ** len(rows),
+        )
+        self.assertEqual(actual["raw_candidates"], expected_candidates)
+        self.assertEqual(actual["matching_embedding_vectors"], expected_matches)
+        self.assertTrue(actual["enumeration_complete_within_box"])
+
+    def test_negative_zero_and_positive_last_column_weights(self):
+        rows = (
+            (1, 2, -3),
+            (0, -1, 0),
+            (2, 4, 5),
+        )
+        for radius in (0, 1, 2):
+            for scale in (1, 2, 3, 5, 8):
+                with self.subTest(radius=radius, scale=scale):
+                    self.assert_matches_flat_oracle(rows, 1, 1, 11, scale, radius)
+
+    def test_zero_weights_and_boundary_targets(self):
+        rows = (
+            (1, 3, 0),
+            (2, 5, 0),
+            (-1, 4, 2),
+        )
+        for radius in (0, 1, 2):
+            for scale in (1, 2, 4):
+                with self.subTest(radius=radius, scale=scale):
+                    self.assert_matches_flat_oracle(rows, 1, 1, 17, scale, radius)
+
+    def test_deterministic_randomized_boxes_match_flat_oracle(self):
+        rng = random.Random(20261202)
+        for case in range(40):
+            dimension = 3 + (case % 2)
+            rows = tuple(
+                tuple(rng.randint(-5, 5) for _ in range(dimension))
+                for _ in range(dimension)
+            )
+            radius = case % 3
+            scale = 1 + (case % 7)
+            with self.subTest(case=case, radius=radius, scale=scale):
+                self.assert_matches_flat_oracle(
+                    rows, 1, dimension - 2, 19, scale, radius
+                )
+
+    def test_budget_is_checked_against_full_box_before_pruning(self):
+        rows = ((1, 0, 1), (0, 1, -1), (1, 1, 2))
+        with self.assertRaisesRegex(ValueError, "requires 27 combinations"):
+            extract_embedding_candidates_pruned(
+                rows, sample_count=1, secret_dimension=1, modulus=11,
+                embedding_scale=1, coefficient_radius=1, max_combinations=26
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
