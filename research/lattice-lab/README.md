@@ -4,6 +4,10 @@
 
 AKSI Lattice Lab studies small, reproducible examples related to Learning With Errors (LWE) and lattice geometry. It is not a cryptographic attack.
 
+## Verification entry point
+
+Start with the **[public verification guide](VERIFICATION_GUIDE.md)**. It links the exact source files, formal ledger, Python/Lean correspondence, reproducible commands, CI run, and the limitations of each claim. The guide records the tested commit SHA and distinguishes pending CI from completed checks.
+
 ## Components
 
 - research/lattice-lab/lwe_toy.py: generates tiny LWE samples and performs exhaustive secret enumeration.
