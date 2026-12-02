@@ -1,8 +1,13 @@
 """Independent exhaustive checks for bounded coefficient branch-and-bound."""
 
+import sys
 from itertools import product
 import random
 import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from bounded_coefficient_search import extract_embedding_candidates_pruned
 
