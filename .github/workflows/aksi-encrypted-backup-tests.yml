@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "aksi-backup.js"
+      - "aksi-idb-backup.js"
       - "backup/index.html"
       - "tests/aksi-backup.test.cjs"
       - ".github/workflows/aksi-encrypted-backup-tests.yml"
