@@ -159,3 +159,22 @@ The official upstream README says the per-size lower bound `ceil(n^(9/4)/2)` on 
 - No independent clean-room Lean build or kernel replay by AKSI yet.
 - No independent full mathematical proof audit yet.
 - No new theorem or counterexample discovered in this pass.
+
+
+## Installability theorem producer (2026-12-02)
+
+Further source inspection at pinned upstream revision:
+
+- `lean/OAI/LinearAlgebra/MatrixExponent/Rounds/Installation.lean`
+- Git blob SHA-1: `0e8e5b5bb9743626f2c83e3dcb3cf98a28d39ec5`
+
+The theorem `Rounds.installable` is not an unproved axiom or a supplied hypothesis at the top level. It is constructed from:
+1. `Rounds.installable_of_controller F h`, using a shared-price hypothesis over the algebraic closure;
+2. `Rounds.SphereScale.controlled K s hs p l b`, supplying the finite-field controller estimate.
+
+The companion `compression_of_square_saving` shows the contrapositive role: assuming `omega F < 9/4` yields a compression result via `shared_of_saving`; the network/processor hardness then excludes the simultaneous compression. This makes the proof's central contradiction architecture explicit:
+- cheap matrix multiplication would imply a shared spectral price;
+- shared price yields sorting and a uniform installable compression;
+- compression conflicts with the independently derived tagged-permutation/list-distinctness hardness.
+
+This is still a source-level dependency audit. The controller and sphere-scale estimates have not yet been independently reconstructed outside Lean or clean-room rebuilt by AKSI.
