@@ -2,7 +2,7 @@
 
 **Purpose:** one entry point for readers who want to understand, reproduce, inspect, and challenge the bounded signed-coefficient enumeration research.
 
-**Current snapshot:** PR [#346](https://github.com/MILANA808/milana808.github.io/pull/346), branch `aksi/bounded-enumeration-completeness-theorem`, head `7a110e3f712702e46d3aea8b6c8dd0cb8e1cf0ff`. The PR is public, open, draft, and not merged. The default branch has not been changed by this research branch.
+**Code snapshot checked by CI run #431:** `7a110e3f712702e46d3aea8b6c8dd0cb8e1cf0ff`. The public documentation entry point was added in later documentation-only commits; current branch head at publication is `881e4d6ce6dd719ef143c7cdce10edee7f387473`. PR [#346](https://github.com/MILANA808/milana808.github.io/pull/346) is public, open, draft, and not merged. The default branch has not been changed by this research branch.
 
 > **Current verification state:** GitHub Actions run [#431](https://github.com/MILANA808/milana808.github.io/actions/runs/46953938373) for this exact head was observed in progress on 2026-12-02. Do not treat it as a pass until its Python and Lean jobs and relevant steps finish successfully. Earlier CI runs cover earlier commits only.
 
