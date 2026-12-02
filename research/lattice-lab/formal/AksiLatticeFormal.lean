@@ -936,7 +936,6 @@ theorem all_prefix_pruning_equals_signed_target_assignments
         suffixCoordinates n n = ∅ := by
       ext i
       simp [suffixCoordinates]
-      omega
     have hterminal' :
         canReachSignedTarget
           (∑ i : Fin n, centeredCoefficient r c i * w i) 0 scale := by
