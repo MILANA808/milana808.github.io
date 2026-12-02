@@ -237,4 +237,58 @@ theorem signed_valid_completion_is_not_pruned
   · exact valid_completion_is_not_pruned s r partial scale w hpositive hr
   · exact valid_completion_is_not_pruned s r partial (-scale) w hnegative hr
 
+
+/--
+Contrapositive pruning theorem: when the target is outside the suffix
+reachable interval, no coefficient assignment in the declared box can
+complete the partial sum to that target.
+-/
+theorem outside_interval_has_no_bounded_completion
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial target : ℤ)
+    (w : α → ℤ)
+    (hr : 0 ≤ r)
+    (houtside :
+      target < partial - (r * (∑ i ∈ s, |w i|)) ∨
+        partial + (r * (∑ i ∈ s, |w i|)) < target) :
+    ¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = target := by
+  intro hcompletion
+  have hinside :=
+    valid_completion_is_not_pruned s r partial target w hcompletion hr
+  omega
+
+/--
+For signed Kannan targets, if both +M and -M are outside the suffix
+reachable interval, neither target has a bounded completion.
+-/
+theorem outside_interval_has_no_signed_completion
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial scale : ℤ)
+    (w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hpositive_outside :
+      scale < partial - (r * (∑ i ∈ s, |w i|)) ∨
+        partial + (r * (∑ i ∈ s, |w i|)) < scale)
+    (hnegative_outside :
+      -scale < partial - (r * (∑ i ∈ s, |w i|)) ∨
+        partial + (r * (∑ i ∈ s, |w i|)) < -scale) :
+    (¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = scale) ∧
+    (¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = -scale) := by
+  constructor
+  · exact outside_interval_has_no_bounded_completion s r partial scale w
+      hr hpositive_outside
+  · exact outside_interval_has_no_bounded_completion s r partial (-scale) w
+      hr hnegative_outside
+
 end AksiLatticeFormal
