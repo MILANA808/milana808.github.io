@@ -343,4 +343,73 @@ theorem no_valid_assignment_prefix_is_pruned
       c w hr hc_lower hc_upper hpartial hfull
   omega
 
+
+/-- Convert a finite index in [0,2r] to its centered coefficient in [-r,r]. -/
+def centeredCoefficient (r : ℕ) {n : ℕ}
+    (c : Fin n → Fin (2 * r + 1)) (i : Fin n) : ℤ :=
+  (c i).val - (r : ℤ)
+
+/-- Every value in the finite coefficient alphabet is inside [-r,r]. -/
+theorem centered_coefficient_bounds
+    (r : ℕ) {n : ℕ}
+    (c : Fin n → Fin (2 * r + 1)) (i : Fin n) :
+    -(r : ℤ) ≤ centeredCoefficient r c i ∧
+      centeredCoefficient r c i ≤ (r : ℤ) := by
+  have hi := (c i).isLt
+  simp [centeredCoefficient]
+  omega
+
+/-- The complete finite Cartesian coefficient box. -/
+def boundedCoefficientBox (n r : ℕ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  Finset.univ
+
+/-- All assignments in the finite box whose exact weighted sum is target. -/
+def exactTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (target : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter
+    (fun c => (∑ i : Fin n, centeredCoefficient r c i * w i) = target)
+
+/-- Every finite coefficient tuple occurs in the exhaustive Cartesian box. -/
+theorem every_tuple_is_in_bounded_box
+    (n r : ℕ) (c : Fin n → Fin (2 * r + 1)) :
+    c ∈ boundedCoefficientBox n r := by
+  simp [boundedCoefficientBox]
+
+/-- Every tuple that reaches the exact target occurs in the exhaustive
+finite solution set; this is the unpruned finite-enumeration baseline. -/
+theorem every_target_tuple_is_enumerated
+    (n r : ℕ) (w : Fin n → ℤ) (target : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (h : (∑ i : Fin n, centeredCoefficient r c i * w i) = target) :
+    c ∈ exactTargetAssignments n r w target := by
+  simp [exactTargetAssignments, boundedCoefficientBox, h]
+
+/-- A tuple in the finite coefficient alphabet cannot be pruned at a
+prefix/suffix split if its complete weighted sum is the target. -/
+theorem finite_box_tuple_survives_prefix_pruning
+    (n : ℕ)
+    (prefix suffix : Finset (Fin n))
+    (r : ℕ)
+    (partial target : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partial =
+      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = target) :
+    partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+  apply full_assignment_survives_prefix_pruning
+    prefix suffix (r : ℤ) partial target
+    (centeredCoefficient r c) w (by omega)
+  · intro i hi
+    exact (centered_coefficient_bounds r c i).1
+  · intro i hi
+    exact (centered_coefficient_bounds r c i).2
+  · exact hpartial
+  · exact hfull
+
 end AksiLatticeFormal
