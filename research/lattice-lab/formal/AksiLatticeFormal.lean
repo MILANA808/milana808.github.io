@@ -844,6 +844,7 @@ theorem signed_target_survives_finite_family_of_partitions
       canReachSignedTarget
         (∑ i ∈ p.1, centeredCoefficient r c i * w i)
         ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale := by
+  classical
   intro p hp
   have hpartition := hvalid p hp
   have hsurvives :=
@@ -933,12 +934,15 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       simp [prefixCoordinates]
     have hsuffix :
         suffixCoordinates n n = ∅ := by
-      ext i
-      simp [suffixCoordinates]
+      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      intro i hi
+      have hge := (Finset.mem_filter.mp hi).2
+      exact (Nat.not_le_of_lt i.isLt) hge
     have hterminal' :
         canReachSignedTarget
           (∑ i : Fin n, centeredCoefficient r c i * w i) 0 scale := by
-      simpa [hprefix, hsuffix, prefixCoordinates, suffixCoordinates] using hterminal
+      rw [hprefix, hsuffix] at hterminal
+      simpa using hterminal
     have htarget :
         (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
         (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale := by
