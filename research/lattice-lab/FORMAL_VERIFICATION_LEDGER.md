@@ -246,3 +246,16 @@ Both jobs completed successfully:
 This CI result now covers the coherent-sign modular pruning implementation, the finite Lean modular-residue reference theorem, the one-step Lean DP transition lemma, and the 1,000-case differential test because they are present in the checked-out head. The run does not establish a proof that the full iterative DP table equals the Lean exhaustive residue set, nor Python-to-Lean operational refinement. Those remain explicit open obligations.
 
 PR #346 remains open, draft, and unmerged. Its base is `aksi/lattice-lab-1.2-exact-pruned-enumeration`; `main` was not changed.
+
+
+## Follow-up — recursive suffix-residue DP formalization attempt
+
+Commit `819709bc87badb1d1b5893e51992268d3c27baaf` adds:
+- a finite Cartesian-product generator for centered coefficient lists;
+- a separate exhaustive residue oracle over complete coefficient lists;
+- a recursive suffix-residue DP based on the one-step transition;
+- a list-length invariant and a proposed equality theorem between the DP and exhaustive oracle.
+
+GitHub Actions run `46935629230` was observed in progress on this exact code commit. At the time of this ledger update, Python unit tests had passed and the Lean job was still resolving dependencies; the Lean compilation result was not yet available. Therefore the proposed equality theorem is **not yet counted as formally verified**. Inspect the exact Lean build result and repair any proof errors before claiming the recurrence theorem.
+
+This list-based recurrence is a separate finite model. A further refinement is still required to connect it to the Python implementation's suffix tables over the actual basis-coordinate array, and then to the original `boundedSuffixResidues` Finset reference model.
