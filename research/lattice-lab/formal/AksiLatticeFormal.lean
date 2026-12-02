@@ -9,7 +9,7 @@ the suffix-capacity pruning rule.
 -/
 theorem coefficient_contribution_bounds
     (r c w : ℤ)
-    (hr : 0 ≤ r)
+    (_hr : 0 ≤ r)
     (hc_lower : -r ≤ c)
     (hc_upper : c ≤ r) :
     -r * |w| ≤ c * w ∧ c * w ≤ r * |w| := by
@@ -32,7 +32,7 @@ target outside the interval [partialSum-C, partialSum+C].
 -/
 theorem interval_pruning_is_sound
     (partialSum capacity target suffix : ℤ)
-    (hcapacity : 0 ≤ capacity)
+    (_hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (houtside :
