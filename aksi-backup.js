@@ -86,11 +86,13 @@ window.AksiBackup = (function () {
         return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
       });
     }).then(function (ciphertext) {
-      return JSON.stringify({
+      var serialized = JSON.stringify({
         format: FORMAT, version: VERSION, kdf: "PBKDF2-SHA256",
         iterations: ITERATIONS, cipher: "AES-256-GCM",
         salt: b64(salt), iv: b64(iv), ciphertext: b64(new Uint8Array(ciphertext))
       }, null, 2);
+      if (new TextEncoder().encode(serialized).length > MAX_FILE_BYTES) throw new Error("Зашифрованный архив превышает лимит 8 МБ");
+      return serialized;
     });
   }
   function validatePayload(data) {
