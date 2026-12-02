@@ -1368,4 +1368,37 @@ theorem suffix_residue_table_get_eq_dp_drop
           have hi' : i ≤ weights.length := by simpa using hi
           simpa [suffixResidueTable, List.drop] using ih i hi'
 
+
+/-!
+## Reverse-order fold model of the table-building loop
+
+The Python implementation starts with the empty-suffix state and visits
+weights from right to left. At each iteration it prepends the newly computed
+state to the table. This fold model captures that execution order without
+claiming to execute Python or to verify Python's runtime.
+-/
+
+/-- One reverse-loop iteration: compute the state for the next weight and
+prepend it to the already-built suffix table. -/
+def suffixResidueTableReverseFold (p r : ℕ) (weights : List ℤ) :
+    List (Finset (ZMod p)) :=
+  weights.reverse.foldl
+    (fun table weight =>
+      suffixResidueStep p r weight (table.head?.getD {0}) :: table)
+    [{0}]
+
+/-- The right-to-left fold produces exactly the same ordered suffix table
+as the recursive specification. This proves the reverse iteration order
+and table-state invariant at the mathematical list level. -/
+theorem suffix_residue_table_reverse_fold_eq
+    (p r : ℕ) (weights : List ℤ) :
+    suffixResidueTableReverseFold p r weights =
+      suffixResidueTable p r weights := by
+  induction weights with
+  | nil =>
+      simp [suffixResidueTableReverseFold, suffixResidueTable]
+  | cons weight weights ih =>
+      simp [suffixResidueTableReverseFold, List.reverse_cons,
+        List.foldl_append, ih, suffixResidueTable]
+
 end AksiLatticeFormal
