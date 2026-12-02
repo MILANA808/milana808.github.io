@@ -61,4 +61,30 @@ theorem signed_target_pruning_is_sound
   · exact interval_pruning_is_sound partial capacity (-scale) suffix
       hcapacity hsuffix_lower hsuffix_upper hnegative_outside
 
+
+/--
+Finite-sum monotonicity specialized to the coefficient bounds: summing
+coordinate-wise bounds gives a bound for the complete remaining suffix.
+This is the finite triangle-inequality step used by the pruning capacity.
+-/
+theorem coefficient_suffix_sum_bounds
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r) :
+    (∑ i ∈ s, -r * |w i|) ≤ (∑ i ∈ s, c i * w i) ∧
+      (∑ i ∈ s, c i * w i) ≤ (∑ i ∈ s, r * |w i|) := by
+  constructor
+  · apply Finset.sum_le_sum
+    intro i hi
+    exact (coefficient_contribution_bounds r (c i) (w i) hr
+      (hc_lower i hi) (hc_upper i hi)).1
+  · apply Finset.sum_le_sum
+    intro i hi
+    exact (coefficient_contribution_bounds r (c i) (w i) hr
+      (hc_lower i hi) (hc_upper i hi)).2
+
 end AksiLatticeFormal
