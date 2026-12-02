@@ -183,4 +183,58 @@ theorem bounded_suffix_signed_targets_in_interval
   · exact bounded_suffix_target_in_interval s r partial (-scale) cNegative w
       hr hcNegative_lower hcNegative_upper hnegative
 
+
+/--
+Existential form of the completeness invariant: if at least one bounded
+suffix assignment reaches a target, the target cannot be excluded by
+the suffix interval test. This is the formal statement that a valid
+completion is never removed by this pruning predicate.
+-/
+theorem valid_completion_is_not_pruned
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial target : ℤ)
+    (w : α → ℤ)
+    (hcompletion :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = target)
+    (hr : 0 ≤ r) :
+    partial - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partial + (r * (∑ i ∈ s, |w i|)) := by
+  obtain ⟨c, hc_lower, hc_upper, htarget⟩ := hcompletion
+  exact bounded_suffix_target_in_interval s r partial target c w
+    hr hc_lower hc_upper htarget
+
+/--
+A bounded completion for either signed embedding target independently
+implies that the corresponding target is inside the suffix interval.
+The two witnesses are intentionally separate: their coefficient
+vectors need not be equal.
+-/
+theorem signed_valid_completion_is_not_pruned
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial scale : ℤ)
+    (w : α → ℤ)
+    (hpositive :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = scale)
+    (hnegative :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partial + (∑ i ∈ s, c i * w i) = -scale)
+    (hr : 0 ≤ r) :
+    (partial - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partial + (r * (∑ i ∈ s, |w i|))) ∧
+    (partial - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partial + (r * (∑ i ∈ s, |w i|))) := by
+  constructor
+  · exact valid_completion_is_not_pruned s r partial scale w hpositive hr
+  · exact valid_completion_is_not_pruned s r partial (-scale) w hnegative hr
+
 end AksiLatticeFormal
