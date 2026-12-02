@@ -72,9 +72,9 @@ The second theorem proves that if both signed target differences are absent from
 ## Verification status
 
 - Tests compare modularly-pruned enumeration with the independent Cartesian-product oracle, including a case where interval and GCD checks pass but a residue filter rejects, and a cross-modulus sign-coherence regression case.
-- A separate local model check compared the combined interval/GCD/residue predicate against exhaustive enumeration on 1,000 deterministic randomized bounded instances; no mismatch was found. This is exploratory validation of the mathematical predicate, not a substitute for the repository CI run.
+- A local reconstructed copy of the current enumerator and test_lattice_11.py passed all 8 tests. An additional 1,000 deterministic randomized bounded instances (dimensions 3–5, radii 0–2) matched an independent exhaustive Cartesian-product oracle with zero mismatches. These are local checks, not a substitute for repository CI.
 - A local microbenchmark on deterministic random weight vectors (40 cases each at dimensions 8, 10, and 12; radius 1; five small moduli) showed about 18% fewer visited nodes at the median in this sample. Wall-clock differences were small and mixed; this is not evidence of a universal speedup or a cryptographic attack.
-- The GitHub Actions run for the latest branch commit must complete before this implementation is described as CI-verified.
+- GitHub Actions run 46920563716 succeeded for parent commit b8aa8e8, but the latest implementation commits are newer. No CI run has yet been observed for the current branch head; the latest algorithm and Lean theorem must not be described as CI-verified.
 - The Lean finite-residue reference-set soundness theorem has been added; its CI compilation on the newest commit and the DP-to-reference refinement proof remain outstanding.
 
 ## Literature caution
