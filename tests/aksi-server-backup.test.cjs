@@ -79,3 +79,32 @@ test("dialogue restore validates target session before making any request", asyn
   }), /session_id/);
   assert.equal(calls, 0);
 });
+
+test("server dialogue merge preserves target messages and deduplicates archive entries", async () => {
+  const calls = [];
+  const api = loadAdapter(async (url, options) => {
+    calls.push({ url, options });
+    let payload;
+    if (url.endsWith("/api/login")) payload = { ok: true, token: "temporary-bearer-token-123456789" };
+    else if (url.endsWith("/api/core/tasks/backup/restore")) payload = { ok: true, restored: 0, skipped_existing: 0 };
+    else if (url.endsWith("/api/chat/history/backup/export")) payload = {
+      format: "AKSI_DIALOGUE_BACKUP", version: 1, session_id: "not-archived",
+      messages: [message, { role: "assistant", content: "Ответ", ts: "2026-12-01T10:01:00+00:00" }]
+    };
+    else if (url.endsWith("/api/chat/history/backup/restore")) payload = { ok: true, restored_messages: JSON.parse(options.body).messages.length };
+    else throw new Error("unexpected URL");
+    return { ok: true, status: 200, text: async () => JSON.stringify(payload) };
+  });
+  const { owner_id, approval_token, ...safeTask } = task;
+  const archive = {
+    format: "AKSI_SERVER_BACKUP", version: 1,
+    tasks: { format: "AKSI_TASK_BACKUP", version: 1, tasks: [safeTask] },
+    dialogue: { format: "AKSI_DIALOGUE_BACKUP", version: 1, messages: [message, { role: "assistant", content: "Новый ответ", ts: "2026-12-01T10:02:00+00:00" }] }
+  };
+  const result = await api.restoreServer(archive, {
+    baseUrl: "https://backend.example", username: "test-user",
+    password: "temporary-password", sessionId: "t".repeat(32), mode: "merge"
+  });
+  assert.equal(result.dialogue.restored_messages, 3);
+  assert.equal(calls.some(x => x.url.endsWith("/api/chat/history/backup/export")), true);
+});
