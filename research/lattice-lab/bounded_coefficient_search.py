@@ -120,13 +120,22 @@ def extract_embedding_candidates_pruned(
         )
 
     def residue_can_reach_target(index: int, partial: int) -> bool:
+        # Keep the sign consistent across every modulus. The weaker
+        # per-modulus OR can accept a prefix where +M is possible only
+        # modulo one prime and -M only modulo another, even though no
+        # single signed target survives the complete modular filter.
+        positive_possible = True
+        negative_possible = True
         for prime, reachable in active_residue_checks[index]:
-            if (
-                (embedding_scale - partial) % prime not in reachable
-                and (-embedding_scale - partial) % prime not in reachable
-            ):
+            positive_possible = positive_possible and (
+                (embedding_scale - partial) % prime in reachable
+            )
+            negative_possible = negative_possible and (
+                (-embedding_scale - partial) % prime in reachable
+            )
+            if not positive_possible and not negative_possible:
                 return False
-        return True
+        return positive_possible or negative_possible
 
     def visit(index: int, partial_last: int) -> None:
         nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes
