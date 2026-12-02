@@ -1354,18 +1354,17 @@ theorem suffix_residue_table_get_eq_dp_drop
       some (suffixResiduesDP p r (weights.drop i)) := by
   induction weights generalizing i with
   | nil =>
-      have hzero : i = 0 := by omega
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
       subst i
       simp [suffixResidueTable, suffixResiduesDP]
   | cons weight weights ih =>
       cases i with
       | zero =>
-          simp [suffixResidueTable, suffixResiduesDP,
-            suffix_residue_table_head_eq_dp]
+          simp [suffixResidueTable, suffixResiduesDP]
+          rw [suffix_residue_table_head_eq_dp]
       | succ i =>
-          have hlen : (weight :: weights).length = weights.length + 1 := by
-            simp
-          rw [hlen] at hi
           have hi' : i ≤ weights.length := by omega
           simpa [suffixResidueTable, List.drop] using ih i hi'
 
