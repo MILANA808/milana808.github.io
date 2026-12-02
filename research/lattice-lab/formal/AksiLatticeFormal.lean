@@ -315,7 +315,7 @@ theorem full_assignment_survives_prefix_pruning
       target ≤ partialSum + (r * (∑ i ∈ suffix, |w i|)) := by
   apply bounded_suffix_target_in_interval suffix r partialSum target c w
     hr hc_lower hc_upper
-  rw [← hpartial]
+  rw [hpartial]
   exact hfull
 
 /--
