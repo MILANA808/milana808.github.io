@@ -934,10 +934,9 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       simp [prefixCoordinates]
     have hsuffix :
         suffixCoordinates n n = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro i hi
-      have hge := (Finset.mem_filter.mp hi).2
-      exact (Nat.not_le_of_lt i.isLt) hge
+      ext i
+      simp [suffixCoordinates]
+      omega
     have hterminal' :
         canReachSignedTarget
           (∑ i : Fin n, centeredCoefficient r c i * w i) 0 scale := by
