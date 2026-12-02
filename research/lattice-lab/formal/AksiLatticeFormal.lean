@@ -638,10 +638,12 @@ noncomputable def partitionPrunedSignedTargetAssignments
     (w : Fin n → ℤ)
     (scale : ℤ) :
     Finset (Fin n → Fin (2 * r + 1)) :=
-  (boundedCoefficientBox n r).filter (fun c =>
-    canReachSignedTarget
-      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
-      ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale)
+  (by
+    classical
+    exact (boundedCoefficientBox n r).filter (fun c =>
+      canReachSignedTarget
+        (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale))
 
 /-- Completeness of a single pruning step: no assignment in the exact
 signed-target solution set is removed by a valid prefix/suffix partition.
@@ -877,13 +879,15 @@ def suffixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
 noncomputable def allPrefixPrunedSignedTargetAssignments
     (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
     Finset (Fin n → Fin (2 * r + 1)) :=
-  (boundedCoefficientBox n r).filter (fun c =>
-    ∀ k : Fin (n + 1),
-      canReachSignedTarget
-        (∑ i ∈ prefixCoordinates n k.val,
-          centeredCoefficient r c i * w i)
-        ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
-        scale)
+  (by
+    classical
+    exact (boundedCoefficientBox n r).filter (fun c =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r c i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale))
 
 /-- At every depth, prefix and suffix coordinates form a disjoint
 cover of the complete finite coordinate set. -/
