@@ -79,3 +79,26 @@ is not claimed to have a real completion.
 - These are bounded executable differential tests, not a proof for all inputs and not a proof that Python execution refines Lean.
 - A formal source-to-model refinement still requires either a verified extraction route or a formal specification of the Python transition semantics together with a proof that the implementation follows it.
 - No CI success is claimed for the latest changes until a workflow run for the current branch head is observed and its relevant steps are inspected.
+
+## Reverse-filled table invariant (additional formal model)
+
+The production helper allocates `n+1` entries, sets entry `n` to `{0}`, then
+fills entries from `n-1` down to `0` using the next entry. The Lean declaration
+`suffixResidueTable` now models that exact **table layout**: entry `i` is the
+reachable-residue set for the suffix beginning at `i`, and the final entry is
+the empty suffix. Its formal lemmas state:
+
+- the table has exactly `n+1` entries;
+- entry `i` equals the recursive `suffixResiduesDP` state for `weights.drop i`;
+- therefore the head/full-suffix entry is the same state whose equality with
+  the exhaustive coefficient-list oracle is proved by
+  `suffix_residues_dp_eq_exhaustive`.
+
+This narrows the representation gap between Python's reverse-filled array and
+the Lean recurrence. It is still **not a proof of Python source execution**:
+Python type checks, integer/list/set operations, loop execution, and the
+conversion of Lean `ZMod` values to Python's canonical integer residues have
+not been verified by a verified compiler or proof-producing extraction.
+The direct differential tests remain necessary evidence for the concrete
+Python implementation. The new Lean lemmas count as proved only after the
+exact-head Lean CI job succeeds.
