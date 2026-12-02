@@ -1,0 +1,29 @@
+name: AKSI Lattice Formal Proof
+
+on:
+  pull_request:
+    paths:
+      - "research/lattice-lab/formal/**"
+      - ".github/workflows/aksi-lattice-formal.yml"
+  push:
+    paths:
+      - "research/lattice-lab/formal/**"
+      - ".github/workflows/aksi-lattice-formal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Lean formalization
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      - name: Verify proof target
+        run: lake build AksiLatticeFormal
+        working-directory: research/lattice-lab/formal
