@@ -291,4 +291,56 @@ theorem outside_interval_has_no_signed_completion
   · exact outside_interval_has_no_bounded_completion s r partial (-scale) w
       hr hnegative_outside
 
+
+/--
+Prefix/suffix form of the completeness invariant. If a full bounded
+coefficient assignment reaches the target, then at any split into a
+fixed prefix contribution and a remaining suffix, the target lies in
+the interval computed from the suffix coefficient box. This is the
+mathematical invariant required at every recursive search depth.
+-/
+theorem full_assignment_survives_prefix_pruning
+    {α : Type} [DecidableEq α]
+    (prefix suffix : Finset α)
+    (r partial target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
+    (hc_upper : ∀ i ∈ suffix, c i ≤ r)
+    (hpartial : partial = ∑ i ∈ prefix, c i * w i)
+    (hfull :
+      (∑ i ∈ prefix, c i * w i) +
+        (∑ i ∈ suffix, c i * w i) = target) :
+    partial - (r * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partial + (r * (∑ i ∈ suffix, |w i|)) := by
+  apply bounded_suffix_target_in_interval suffix r partial target c w
+    hr hc_lower hc_upper
+  rw [← hpartial]
+  exact hfull
+
+/--
+No prefix of a valid bounded assignment can be rejected by the
+outside-interval pruning predicate. The theorem is quantified over an
+arbitrary prefix/suffix split, so it applies at every depth of a
+finite recursive enumeration.
+-/
+theorem no_valid_assignment_prefix_is_pruned
+    {α : Type} [DecidableEq α]
+    (prefix suffix : Finset α)
+    (r partial target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
+    (hc_upper : ∀ i ∈ suffix, c i ≤ r)
+    (hpartial : partial = ∑ i ∈ prefix, c i * w i)
+    (hfull :
+      (∑ i ∈ prefix, c i * w i) +
+        (∑ i ∈ suffix, c i * w i) = target) :
+    ¬ (target < partial - (r * (∑ i ∈ suffix, |w i|)) ∨
+      partial + (r * (∑ i ∈ suffix, |w i|)) < target) := by
+  obtain ⟨hlower, hupper⟩ :=
+    full_assignment_survives_prefix_pruning prefix suffix r partial target
+      c w hr hc_lower hc_upper hpartial hfull
+  omega
+
 end AksiLatticeFormal
