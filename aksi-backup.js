@@ -22,8 +22,7 @@ window.AksiBackup = (function () {
       format: FORMAT, version: VERSION, app: "AKSI",
       exported_at: new Date().toISOString(),
       net: parse(KEYS.net, []), dreams: parse(KEYS.dreams, []),
-      awake: parse(KEYS.awake, null)
-    };
+      awake: parse(KEYS.awake, null),\n      memory_fallback: parse("AKSI_MEM_FALLBACK", [])\n    };
   }
   function collectAsync() {
     var base = collect();
@@ -90,7 +89,7 @@ window.AksiBackup = (function () {
         !Array.isArray(data.net) || !Array.isArray(data.dreams)) {
       throw new Error("Формат содержимого резервной копии не поддерживается");
     }
-    if (data.net.length > 10000 || data.dreams.length > 10000) throw new Error("Слишком много записей");
+    if (data.net.length > 10000 || data.dreams.length > 10000 || (data.memory_fallback !== undefined && (!Array.isArray(data.memory_fallback) || data.memory_fallback.length > 500))) throw new Error("Слишком много записей или некорректная резервная история");
     if (data.exported_at && (typeof data.exported_at !== "string" || isNaN(Date.parse(data.exported_at)))) {
       throw new Error("Некорректная дата резервной копии");
     }
@@ -151,7 +150,7 @@ window.AksiBackup = (function () {
       [KEYS.net, JSON.stringify(nextNet)],
       [KEYS.dreams, JSON.stringify(nextDreams)]
     ];
-    if (data.awake !== null && data.awake !== undefined) writes.push([KEYS.awake, JSON.stringify(data.awake)]);
+    if (data.awake !== null && data.awake !== undefined) writes.push([KEYS.awake, JSON.stringify(data.awake)]);\n    if (Array.isArray(data.memory_fallback)) {\n      var fallback = data.memory_fallback;\n      if (mode === "merge") {\n        var existingFallback = parse("AKSI_MEM_FALLBACK", []);\n        var seenFallback = new Set(existingFallback.map(function (x) { return JSON.stringify([x && x.role, x && x.content, x && x.ts]); }));\n        fallback = existingFallback.concat(fallback.filter(function (x) { var key = JSON.stringify([x && x.role, x && x.content, x && x.ts]); if (seenFallback.has(key)) return false; seenFallback.add(key); return true; }));\n      }\n      writes.push(["AKSI_MEM_FALLBACK", JSON.stringify(fallback)]);\n    }
     // Authentication tokens are deliberately never exported or restored.
     // Ignore any legacy "session" field in older archives.
     var previous = writes.map(function (entry) { return [entry[0], localStorage.getItem(entry[0])]; });
