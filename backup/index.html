@@ -52,7 +52,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     <label for="backendUser">Backend handle</label>
     <input id="backendUser" type="text" autocomplete="username" placeholder="Учётная запись backend"/>
     <label for="backendPassword">Backend пароль</label>
-    <input id="backendPassword" type="password" autocomplete="current-password" placeholder="Используется только на время запроса"/>
+    <input id="backendPassword" type="password" autocomplete="off" placeholder="Используется только на время запроса"/>
     <label for="serverSession">Session ID диалога (необязательно при экспорте; обязателен для восстановления диалога)</label>
     <input id="serverSession" type="password" autocomplete="off" placeholder="Секрет сессии, 32–128 символов"/>
     <p class="small">Токен входа и пароль не записываются в файл и не сохраняются в браузере. Session ID используется только в запросе к backend и также не попадает в архив. Локальный демо-вход AKSI не является серверной учётной записью.</p>
@@ -63,7 +63,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     <input type="file" id="file" accept="application/json,.json"/>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="merge"/> Объединить записи, не заменяя существующие</label>
     <button type="button" class="aksi-btn aksi-btn-primary" id="imp">Проверить, расшифровать и восстановить</button>
-    <p class="small">При неверном пароле или повреждённом файле текущие данные не изменяются. При замене сначала будет предложено подтверждение. Базы IndexedDB восстанавливаются отдельными транзакциями: если браузер прервёт процесс между базами, восстановление может быть частичным.</p>
+    <p class="small">При неверном пароле или повреждённом файле текущие данные не изменяются. При замене сначала будет предложено подтверждение. Базы IndexedDB восстанавливаются отдельными транзакциями; серверные задачи и история диалога восстанавливаются отдельными API-запросами. При сбое между этапами возможен частичный перенос. Для серверной части нужны действующая backend-учётная запись и целевой session_id, если архив содержит диалог.</p>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
