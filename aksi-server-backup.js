@@ -132,6 +132,14 @@
     }
     return data;
   }
+  function mergeMessages(existing, incoming) {
+    var map = new Map();
+    (existing || []).concat(incoming || []).forEach(function (item) {
+      var key = JSON.stringify([item.role, item.content, item.ts]);
+      if (!map.has(key)) map.set(key, item);
+    });
+    return Array.from(map.values()).sort(function (a, b) { return Date.parse(a.ts) - Date.parse(b.ts); }).slice(-200);
+  }
   function restoreServer(data, options) {
     options = options || {};
     try { validate(data); } catch (error) { return Promise.reject(error); }
@@ -146,13 +154,27 @@
       }).then(function (taskResult) {
         token = "";
         if (!data.dialogue) return { tasks: taskResult, dialogue: null };
-        return request(base, "/api/chat/history/backup/restore", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            format: data.dialogue.format, version: data.dialogue.version,
-            session_id: options.sessionId.trim(), messages: data.dialogue.messages
-          })
+        var targetMessages = Promise.resolve([]);
+        if (options.mode === "merge") {
+          targetMessages = request(base, "/api/chat/history/backup/export", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ session_id: options.sessionId.trim() })
+          }).then(function (current) {
+            if (!current || current.format !== "AKSI_DIALOGUE_BACKUP" || current.version !== 1 || !Array.isArray(current.messages)) throw new Error("Backend вернул некорректную текущую историю");
+            return current.messages;
+          });
+        }
+        return targetMessages.then(function (currentMessages) {
+          var messages = options.mode === "merge" ? mergeMessages(currentMessages, data.dialogue.messages) : data.dialogue.messages;
+          return request(base, "/api/chat/history/backup/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              format: data.dialogue.format, version: data.dialogue.version,
+              session_id: options.sessionId.trim(), messages: messages
+            })
+          });
         }).then(function (dialogueResult) {
           return { tasks: taskResult, dialogue: dialogueResult };
         });
