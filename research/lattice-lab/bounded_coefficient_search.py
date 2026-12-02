@@ -62,6 +62,28 @@ def build_suffix_residue_tables(weights, coefficient_radius, moduli):
     return result
 
 
+
+def residue_can_reach_signed_target(index, partial, embedding_scale,
+                                    active_residue_checks):
+    """Return whether either one consistent signed target survives all moduli.
+
+    This is a necessary-condition filter: False proves that neither signed
+    target has a completion in the bounded suffix; True is not a witness.
+    """
+    positive_possible = True
+    negative_possible = True
+    for prime, reachable in active_residue_checks[index]:
+        positive_possible = positive_possible and (
+            (embedding_scale - partial) % prime in reachable
+        )
+        negative_possible = negative_possible and (
+            (-embedding_scale - partial) % prime in reachable
+        )
+        if not positive_possible and not negative_possible:
+            return False
+    return positive_possible or negative_possible
+
+
 def extract_embedding_candidates_pruned(
     reduced_basis,
     sample_count: int,
@@ -142,24 +164,6 @@ def extract_embedding_candidates_pruned(
             or (-embedding_scale - partial) % remaining_gcd == 0
         )
 
-    def residue_can_reach_target(index: int, partial: int) -> bool:
-        # Keep the sign consistent across every modulus. The weaker
-        # per-modulus OR can accept a prefix where +M is possible only
-        # modulo one prime and -M only modulo another, even though no
-        # single signed target survives the complete modular filter.
-        positive_possible = True
-        negative_possible = True
-        for prime, reachable in active_residue_checks[index]:
-            positive_possible = positive_possible and (
-                (embedding_scale - partial) % prime in reachable
-            )
-            negative_possible = negative_possible and (
-                (-embedding_scale - partial) % prime in reachable
-            )
-            if not positive_possible and not negative_possible:
-                return False
-        return positive_possible or negative_possible
-
     def visit(index: int, partial_last: int) -> None:
         nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes
         nonlocal residue_pruned_prefixes, matching_leaves
@@ -172,7 +176,9 @@ def extract_embedding_candidates_pruned(
             pruned_prefixes += 1
             gcd_pruned_prefixes += 1
             return
-        if not residue_can_reach_target(index, partial_last):
+        if not residue_can_reach_signed_target(
+            index, partial_last, embedding_scale, active_residue_checks
+        ):
             pruned_prefixes += 1
             residue_pruned_prefixes += 1
             return
