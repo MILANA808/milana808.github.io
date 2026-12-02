@@ -1,6 +1,6 @@
 # Completeness theorem for bounded Kannan-coordinate enumeration
 
-Status: mathematical specification and paper proof, with a corresponding Lean 4 formalization under `research/lattice-lab/formal/`. The latest Lean build is pending; this document does **not** claim a successful machine check until CI reports the build step as successful.
+Status: mathematical specification and paper proof, with a corresponding Lean 4 formalization under `research/lattice-lab/formal/`. Lean 4 successfully compiled this formalization on PR head `ea66df134d329b62ad507c22a5afbe9291c4767d` in GitHub Actions run `46873474929`. This verifies the Lean proof terms against the configured Lean/Mathlib toolchain; it does not yet verify the Python implementation.
 
 ## 1. Scope
 
@@ -143,9 +143,11 @@ The Lean 4 source in `formal/AksiLatticeFormal.lean` now states the following:
 6. A finite coefficient alphabet `Fin (2*r+1)`, centered into ([-r,r]), the
    exhaustive Cartesian box, exact target-filtered assignments, and both signed
    targets (+M) and (-M).
+7. An integer-to-finite-alphabet encoder and decoder theorem showing that every legal
+   integer coefficient tuple has an exact representation in the finite model.
 
-These are formal proof scripts, not yet a verified result until the Lean build step
-succeeds on the current commit. Even after successful compilation, they formalize the
+The Lean build succeeded on the PR head recorded above. The proof terms are therefore
+machine-checked by Lean 4 and the configured Mathlib dependency. They formalize the
 mathematical finite model; they do not prove source-code correspondence with the Python
 implementation.
 
@@ -155,14 +157,23 @@ implementation.
   flat Cartesian-product oracle, checking both projected candidate sets and the count
   of matching embedding vectors. It covers zero/negative weights, zero radius,
   boundaries, deterministic randomized cases, and projection collisions.
-- The full Python Lattice Lab job passed on commit `6e7bd66b`, including unit tests,
-  dimension-3 and dimension-4 stress sweeps, sensitivity tests, manifest generation,
-  provenance attestation, and artifact upload. The current newer commit is being
-  re-tested.
-- A line-by-line correspondence review between the Lean model and the Python recursion
-  remains necessary. The independent oracle is finite test evidence, not a universal
-  program-correctness proof.
+- On PR head `ea66df134d329b62ad507c22a5afbe9291c4767d`, the full Python Lattice Lab
+  workflow and the Lean 4 formal-build job both completed successfully in run
+  `46873474929`. The run included unit tests, deterministic experiments, exact-reference
+  sweeps, dimension-3 and dimension-4 stress sweeps, sensitivity tests, SHA-256 manifest
+  generation, Sigstore provenance attestation, and artifact upload.
+- The current Python implementation was inspected for correspondence. Its suffix-capacity
+  recurrence, interval test for both signs, recursive coefficient loop, and leaf target
+  test match the mathematical definitions in Sections 2–4. This is a source-level review,
+  not yet a formal refinement proof: Lean does not currently execute or prove the Python
+  function `extract_embedding_candidates_pruned` line by line.
+- The implementation also excludes the all-zero coefficient tuple at a matching leaf.
+  Since the configured embedding scale is strictly positive, the zero tuple has last
+  coordinate zero and cannot satisfy either target; this exclusion therefore does not
+  change the target solution set.
+- The independent oracle is finite executable evidence, not a universal proof of program
+  correctness.
 
-Until Lean CI succeeds and the implementation correspondence is reviewed, this is a
-formalized mathematical model awaiting machine-check confirmation, not a machine-checked
-proof of the Python program.
+The mathematical finite-box theorem is machine-checked in Lean. The connection from
+that abstract theorem to the concrete Python recursive function has been reviewed at
+source level but remains to be formalized as a refinement/correspondence proof.
