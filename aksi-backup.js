@@ -4,7 +4,6 @@ window.AksiBackup = (function () {
     net: "AKSI_NET_V1",
     dreams: "AKSI_DREAMS_V1",
     awake: "AKSI_AWAKE_V1",
-    session: "AKSI_SESSION_V1",
     last: "AKSI_BACKUP_LAST"
   };
   var FORMAT = "AKSI_LOCAL_BACKUP";
@@ -23,7 +22,7 @@ window.AksiBackup = (function () {
       format: FORMAT, version: VERSION, app: "AKSI",
       exported_at: new Date().toISOString(),
       net: parse(KEYS.net, []), dreams: parse(KEYS.dreams, []),
-      awake: parse(KEYS.awake, null), session: parse(KEYS.session, null)
+      awake: parse(KEYS.awake, null)
     };
   }
   function stats() {
@@ -139,7 +138,8 @@ window.AksiBackup = (function () {
       [KEYS.dreams, JSON.stringify(nextDreams)]
     ];
     if (data.awake !== null && data.awake !== undefined) writes.push([KEYS.awake, JSON.stringify(data.awake)]);
-    if (data.session !== null && data.session !== undefined) writes.push([KEYS.session, JSON.stringify(data.session)]);
+    // Authentication tokens are deliberately never exported or restored.
+    // Ignore any legacy "session" field in older archives.
     var previous = writes.map(function (entry) { return [entry[0], localStorage.getItem(entry[0])]; });
     try { writes.forEach(function (entry) { localStorage.setItem(entry[0], entry[1]); }); }
     catch (error) {
