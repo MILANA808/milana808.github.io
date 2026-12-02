@@ -89,6 +89,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
   exp.addEventListener("click",async function(){
     exp.disabled=true;msg("Шифруем локальные данные…");
     try{
+      if(pass.value.length<12)throw new Error("Пароль резервной копии должен содержать не менее 12 символов");
       var extra=null;
       if(document.getElementById("includeServer").checked){
         msg("Входим в backend и собираем серверные данные…");
