@@ -178,3 +178,34 @@ The companion `compression_of_square_saving` shows the contrapositive role: assu
 - compression conflicts with the independently derived tagged-permutation/list-distinctness hardness.
 
 This is still a source-level dependency audit. The controller and sphere-scale estimates have not yet been independently reconstructed outside Lean or clean-room rebuilt by AKSI.
+
+
+## Third-pass audit: the combinatorial lower-bound interface (2026-12-02)
+
+Pinned source files inspected at upstream commit `92b516ef8e2abf66c3db7aa31438d3010bc7956f`:
+
+- `Tagged/Tags.lean` (blob `215a345a1a192a5d7223898bcfcaea68bb1b6fb2`)
+- `Tagged/Hard.lean` (blob `ad98f152c5b239ef71f5c4eecb42ab1c9b720048`)
+- `Tagged/Reduction.lean` (blob `a669b05dd3d2429014e5f7e407edf946fffd8137`)
+- `Diagonal/Bounds.lean` (blob `c87323a9c2e733ccc2df831edc3a381ca6274cb5`)
+- `Diagonal/Broadcast.lean` (blob `d861e326f33b29e4b2ed28b0877f37072f8e76e8`)
+
+### What the formal definitions say
+
+`Tagged.Hard F` asserts that for some positive exponent σ and all sufficiently large w, every network computing the tagged permutation predicate on (2^w) records has cost at least (2^w · w · w^σ). This is a superlinear-in-(w) factor over the (2^w w) input-size scale.
+
+The tagged predicate encodes a permutation test by attaching each proposed row to its binary address. The proof uses independent Boolean flags with signs (+1) and (-1), then sums over all flag assignments. The `sum_term` and `cancel` lemmas show that this signed sum tests inclusion/distinctness and, under the first-list nodup invariant, permutation. The construction is stated over an arbitrary field; in characteristic two the signs coincide, so cancellation must be checked through the field identities, not by informal real-number intuition.
+
+`Tagged.Reduction` transfers a many-list element-distinctness realization into a batch of tagged permutation verifiers, with an explicit additive cost for preparing the tags. It then lifts and truncates batches to obtain the asymptotic `ManyList` lower bound from `Tagged.Hard`.
+
+`Diagonal.Resists` states that a cheap family of tensors can resist simultaneous small implementations. `Diagonal.Descent` says that failure of tagged hardness would yield a uniform descent step. The contradiction between these two properties is what produces `Tagged.Hard`. The finite-field processor controller supplies the resistance estimate.
+
+### Audit priority
+
+The first high-value human-audit target is now precise: verify that the signed-flag cancellation in `Tagged/Reduction.lean` correctly characterizes permutation in every characteristic, including characteristic two, and that all reductions preserve the exact network cost model and batch quantifiers. Next audit the combinatorial many-list lower bound and the transfer from network cost to the exponent obstruction.
+
+No defect is asserted. This is a prioritization based on proof dependency and the mathematical leverage of these lemmas, not evidence that a flaw exists. The source inspection alone cannot certify the proof.
+
+### Current result
+
+This pass has narrowed the audit to concrete theorem statements and a checkable finite-field edge case. It has not produced a counterexample, a formal replay, a peer-reviewed conclusion, or a new theorem.
