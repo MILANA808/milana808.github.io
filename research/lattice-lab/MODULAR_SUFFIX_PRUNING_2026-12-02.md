@@ -41,13 +41,41 @@ Multiple moduli may be checked together. Each individual rejection is sound, so 
 
 The Python implementation uses small moduli 2, 3, 5, 7, and 11. For each suffix it precomputes the reachable residue set. A modulus is skipped at a depth if every residue is reachable there, because it cannot reject any branch at that depth. This avoids spending time on saturated filters. The existing interval and GCD tests remain in place and run first.
 
+
+## Same-sign consistency across moduli
+
+The first implementation used a safe but weaker condition: for every modulus, at least one of the two signed target residues had to be reachable. That can mix signs between moduli. For example, modulo 5 only the negative target may survive, while modulo 7 only the positive target survives. The branch then passes every per-modulus OR even though neither single signed target survives all filters.
+
+The implementation now tracks the two possibilities separately:
+[
+P_i=igwedge_{pinmathcal P}ig((M-s)mod pin R_{i,p}ig),
+qquad
+N_i=igwedge_{pinmathcal P}ig((-M-s)mod pin R_{i,p}ig).
+]
+The branch is retained exactly when (P_ilor N_i). A real (+M) completion must satisfy every positive residue test; a real (-M) completion must satisfy every negative residue test. Therefore rejecting when both conjunctions fail is sound, and it is strictly stronger than allowing the sign to vary with the modulus.
+
+A deterministic regression case uses suffix weights ([1,35]), radius (1), prefix sum (-19), and target magnitude (3). The interval capacity is (36), the suffix gcd is (1), and both target values remain inside the interval. Yet:
+- modulo 5, only the negative target residue is reachable;
+- modulo 7 and 11, only the positive target residue is reachable;
+- neither integer suffix sum (22) nor (16) is attainable.
+
+The coherent-sign filter rejects this prefix. The local exact model visits 4 nodes total (root plus three first-coordinate branches), prunes all 3 child branches by residue, and finds zero matching vectors; exhaustive Cartesian enumeration also finds zero.
+
+## Lean reference theorem
+
+The formal Lean file now defines boundedSuffixResidues as the exact finite-box set of suffix residues and adds:
+- bounded_suffix_sum_residue_mem
+- modular_residue_pruning_is_sound
+
+The second theorem proves that if both signed target differences are absent from the exact finite residue set, no coefficient assignment in the declared finite box can complete the prefix to either signed target. This is a formal soundness contract for modular pruning. It is not yet a proof that the Python dynamic-programming tables equal this Lean reference set; that implementation-refinement theorem remains open.
+
 ## Verification status
 
-- A new test compares modularly-pruned enumeration with the independent Cartesian-product oracle on a constructed case where the interval test and GCD test both pass but the modulus-5 residue test rejects the root.
+- Tests compare modularly-pruned enumeration with the independent Cartesian-product oracle, including a case where interval and GCD checks pass but a residue filter rejects, and a cross-modulus sign-coherence regression case.
 - A separate local model check compared the combined interval/GCD/residue predicate against exhaustive enumeration on 1,000 deterministic randomized bounded instances; no mismatch was found. This is exploratory validation of the mathematical predicate, not a substitute for the repository CI run.
 - A local microbenchmark on deterministic random weight vectors (40 cases each at dimensions 8, 10, and 12; radius 1; five small moduli) showed about 18% fewer visited nodes at the median in this sample. Wall-clock differences were small and mixed; this is not evidence of a universal speedup or a cryptographic attack.
 - The GitHub Actions run for the latest branch commit must complete before this implementation is described as CI-verified.
-- A Lean formalization of the residue-set recurrence and its soundness theorem remains outstanding.
+- The Lean finite-residue reference-set soundness theorem has been added; its CI compilation on the newest commit and the DP-to-reference refinement proof remain outstanding.
 
 ## Literature caution
 
