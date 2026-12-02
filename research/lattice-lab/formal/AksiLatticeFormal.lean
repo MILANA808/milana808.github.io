@@ -1338,7 +1338,11 @@ theorem suffix_residue_table_head_eq_dp
   induction weights with
   | nil => simp [suffixResidueTable, suffixResiduesDP]
   | cons weight weights ih =>
-      simp [suffixResidueTable, suffixResiduesDP, ih]
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTable p r weights).headD {0}) =
+        suffixResidueStep p r weight (suffixResiduesDP p r weights)
+      rw [ih]
 
 /-- Every table entry is a reachable residue set for the corresponding
 suffix. The recursive table layout is therefore a sequence of the same
@@ -1356,10 +1360,13 @@ theorem suffix_residue_table_get_eq_dp_drop
   | cons weight weights ih =>
       cases i with
       | zero =>
-          simp [suffixResidueTable, suffixResiduesDP]
+          simp [suffixResidueTable, suffixResiduesDP,
+            suffix_residue_table_head_eq_dp]
       | succ i =>
+          have hlen : (weight :: weights).length = weights.length + 1 := by
+            simp
+          rw [hlen] at hi
           have hi' : i ≤ weights.length := by omega
-          simpa [suffixResidueTable, List.drop, suffix_residue_table_head_eq_dp]
-            using ih i hi'
+          simpa [suffixResidueTable, List.drop] using ih i hi'
 
 end AksiLatticeFormal
