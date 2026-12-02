@@ -31,7 +31,8 @@ test("encrypted backup round-trips local content but never exports authenticatio
     AKSI_SESSION_V1: JSON.stringify({ token: "must-not-leak" })
   });
   const collected = source.api.collect();
-  assert.equal(Object.hasOwn(collected, "session"), false);\n  assert.deepEqual(collected.memory_fallback, []);
+  assert.equal(Object.hasOwn(collected, "session"), false);
+  assert.deepEqual(collected.memory_fallback, []);
   const archive = await source.api.exportEncrypted("correct horse battery");
   assert.equal(archive.includes("must-not-leak"), false);
   const target = createHarness({ AKSI_SESSION_V1: JSON.stringify({ token: "existing-local-session" }) });
