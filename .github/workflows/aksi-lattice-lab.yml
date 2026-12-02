@@ -1,5 +1,9 @@
 name: AKSI Lattice Lab
 
+concurrency:
+  group: aksi-lattice-lab-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
