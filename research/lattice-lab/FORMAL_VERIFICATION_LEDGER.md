@@ -143,3 +143,56 @@ The workflow concurrency setting was changed to `cancel-in-progress: false` in c
 Status correction for run `46906468669` (checked again after the previous snapshot):
 - Python job `143550011071`: completed successfully, including the complete deterministic experiment suite, ML-DSA-65 smoke test, build provenance attestation, and artifact upload.
 - Lean job `143550010433`: still in progress at dependency resolution when checked. No success claim is made yet for the newly added Lean shard lemmas.
+
+
+## Verification update — 2026-12-02 modular suffix residues and evidence audit
+
+This section supersedes earlier pending-status statements where newer run evidence is available. Earlier run history is retained above.
+
+### Latest completed CI run before the newest commits
+
+- Run: 46920563716 — AKSI Lattice Lab, run 401.
+- Tested commit: b8aa8e8eed55e20ffcdc3a26f3558fd6ae3e21b8.
+- Both jobs completed successfully: toy-lwe and lean-formal-proof.
+- The Lean job log confirms the Lean build completed (8925 jobs), leanchecker executed successfully, and axiom-audit audited 90 declarations under AksiLatticeFormal. All audited declarations were within the allowlist: propext, Classical.choice, Quot.sound.
+- The Python job completed the unit tests, deterministic toy experiments, exact sweeps, LLL/LWE and Kannan checks, stress/audit checks, SHA-256 manifest, ML-DSA-65 smoke test, provenance attestation creation, and artifact upload.
+- Important scope: this run predates the later commits that add the Lean modular-residue theorem and strengthen Python sign consistency across moduli. It does not validate those later changes.
+
+### Independent cryptographic evidence check
+
+Artifact: aksi-lattice-lab-1.2-verification-evidence, ID 15628126575.
+
+- GitHub artifact digest and independently recomputed ZIP SHA-256 both equal: f504f78aded79417a91dd52fb32560e6827aa23bf966657a0bdeb988c47ab200.
+- Root checksum verified against the extracted manifest: c7e000f9d470eb84b045cb4e90aed5b2159c19f7de3ecab3d50f613272c1308b.
+- OpenSSL 3.5.5 independently verified the ML-DSA-65 signature over the manifest with context AKSI-LATTICE-EVIDENCE-v1.
+- A modified manifest was rejected.
+- The public key and signature fingerprints are recorded in INDEPENDENT_CRYPTO_EVIDENCE_CHECK_2026-12-02.md.
+- The ML-DSA key was ephemeral CI material. This does not establish a durable AKSI signing identity.
+- The Sigstore/SLSA provenance certificate, Rekor inclusion proof, and source-to-build attestation have not yet been independently verified. The artifact manifest's 56 source-file digests have not all been independently recomputed from a clean checkout.
+
+### New exact modular pruning work
+
+The Python bounded enumerator now combines:
+1. suffix interval capacity;
+2. suffix GCD divisibility;
+3. exact suffix residue tables modulo 2, 3, 5, 7, and 11;
+4. same-sign consistency across all active moduli.
+
+The sign-consistency refinement avoids a false-positive *retention* caused by mixing +M reachability under one modulus with -M reachability under another. It rejects a prefix only if the positive target fails at least one active modulus and the negative target also fails at least one active modulus. This remains a necessary-condition filter, so rejection is sound.
+
+A regression case with weights (19, 1, 35), radius 1, prefix -19, and M=3 has interval capacity 36 and suffix GCD 1. Modulo 5 only the negative target survives; modulo 7 and 11 only the positive target survives. Neither signed integer completion exists. The coherent-sign filter rejects all three first-coordinate branches. The local mirror of the current enumerator and test_lattice_11.py passed all 8 tests. An additional 1,000 deterministic randomized cases (dimensions 3–5, radii 0–2) matched an independent exhaustive Cartesian-product oracle with zero mismatches. These are local checks, not repository CI.
+
+### New Lean residue contract — not yet CI-verified
+
+The Lean source now includes:
+- boundedSuffixResidues
+- bounded_suffix_sum_residue_mem
+- modular_residue_pruning_is_sound
+
+This is a finite exhaustive reference-set specification: every bounded suffix assignment has a residue in the set, and if both signed target differences are absent, no bounded completion can reach either signed target. It is not yet a proof that the Python dynamic-programming recurrence equals this Lean reference set.
+
+The latest branch head is f3dd162d532334de84899891cde27edaf44b9f85. The latest observed successful CI run still tested b8aa8e8eed55e20ffcdc3a26f3558fd6ae3e21b8, so the latest Python sign-coherence changes and Lean theorem are pending a fresh CI run. Do not mark them CI-verified until the exact latest head has successful logs.
+
+### Current pull request state
+
+PR #346 remains open, draft, and unmerged. Its base branch is aksi/lattice-lab-1.2-exact-pruned-enumeration, not main. Main remains untouched. Do not merge without explicit user approval.
