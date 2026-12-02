@@ -658,6 +658,7 @@ theorem signed_target_assignments_survive_partition_pruning
     (scale : ℤ) :
     signedTargetAssignments n r w scale ⊆
       partitionPrunedSignedTargetAssignments n r prefixSet suffix w scale := by
+  classical
   intro c hc
   change c ∈ (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).filter
     (fun c =>
@@ -913,6 +914,7 @@ theorem all_prefix_pruning_equals_signed_target_assignments
     (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
     allPrefixPrunedSignedTargetAssignments n r w scale =
       signedTargetAssignments n r w scale := by
+  classical
   ext c
   constructor
   · intro hc
