@@ -5,7 +5,7 @@ const vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 const { TextEncoder, TextDecoder } = require("node:util");
 
-function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {
+function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {\n  const idbRestores = [];
   const values = new Map(Object.entries(initial));
   const localStorage = {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
@@ -20,7 +20,7 @@ function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {
   };
   context.globalThis = context;
   vm.runInNewContext(fs.readFileSync("aksi-backup.js", "utf8"), context);
-  return { api: context.window.AksiBackup, values };
+  return { api: context.window.AksiBackup, values, idbRestores };
 }
 
 test("encrypted backup round-trips local content but never exports authentication session", async () => {
@@ -32,7 +32,7 @@ test("encrypted backup round-trips local content but never exports authenticatio
   });
   const collected = source.api.collect();
   assert.equal(Object.hasOwn(collected, "session"), false);
-  assert.deepEqual(collected.memory_fallback, []);
+  assert.equal(collected.memory_fallback.length, 0);
   const archive = await source.api.exportEncrypted("correct horse battery");
   assert.equal(archive.includes("must-not-leak"), false);
   const target = createHarness({ AKSI_SESSION_V1: JSON.stringify({ token: "existing-local-session" }) });
@@ -89,5 +89,5 @@ test("encrypted archive includes the documented IndexedDB export block", async (
   const archive = await source.api.exportEncrypted("correct horse battery");
   const target = createHarness();
   await target.api.importEncrypted(archive, "correct horse battery", "replace");
-  assert.deepEqual(target.values.get("AKSI_MEM_FALLBACK"), undefined);
+  assert.equal(target.idbRestores.length, 1);\n  assert.equal(target.idbRestores[0].data.databases[0].name, "aksi_memory_db");\n  assert.equal(target.idbRestores[0].mode, "replace");\n  assert.deepEqual(JSON.parse(target.values.get("AKSI_MEM_FALLBACK")), []);
 });
