@@ -1363,10 +1363,6 @@ theorem suffix_residue_table_get_eq_dp_drop
       cases i with
       | zero =>
           simp [suffixResidueTable, suffixResiduesDP]
-          change
-            suffixResidueStep p r weight
-              ((suffixResidueTable p r weights).head?.getD {0}) =
-            suffixResidueStep p r weight (suffixResiduesDP p r weights)
           rw [suffix_residue_table_head_eq_dp]
       | succ i =>
           have hi' : i ≤ weights.length := by simpa using hi
