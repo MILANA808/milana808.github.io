@@ -71,11 +71,27 @@ def extract_embedding_candidates_pruned(
     for index in range(dimension - 1, -1, -1):
         suffix_gcd[index] = gcd(suffix_gcd[index + 1], abs(weights[index]))
 
+    # Exact suffix-residue dynamic programs. A completion can only produce
+    # residues represented in these sets; absent residues are safe to prune.
+    residue_moduli = (2, 3, 5, 7, 11)
+    suffix_residues = {}
+    for prime in residue_moduli:
+        table = [set() for _ in range(dimension + 1)]
+        table[dimension] = {0}
+        for index in range(dimension - 1, -1, -1):
+            table[index] = {
+                (residue + coefficient * weights[index]) % prime
+                for residue in table[index + 1]
+                for coefficient in range(-radius, radius + 1)
+            }
+        suffix_residues[prime] = table
+
     coefficients = [0] * dimension
     candidates = set()
     visited_nodes = 0
     pruned_prefixes = 0
     gcd_pruned_prefixes = 0
+    residue_pruned_prefixes = 0
     matching_leaves = 0
 
     def interval_can_reach_target(partial: int, remaining_capacity: int) -> bool:
@@ -93,8 +109,19 @@ def extract_embedding_candidates_pruned(
             or (-embedding_scale - partial) % remaining_gcd == 0
         )
 
+    def residue_can_reach_target(index: int, partial: int) -> bool:
+        for prime, table in suffix_residues.items():
+            reachable = table[index]
+            if (
+                (embedding_scale - partial) % prime not in reachable
+                and (-embedding_scale - partial) % prime not in reachable
+            ):
+                return False
+        return True
+
     def visit(index: int, partial_last: int) -> None:
-        nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes, matching_leaves
+        nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes
+        nonlocal residue_pruned_prefixes, matching_leaves
         visited_nodes += 1
         capacity = suffix_capacity[index]
         if not interval_can_reach_target(partial_last, capacity):
@@ -103,6 +130,10 @@ def extract_embedding_candidates_pruned(
         if not gcd_can_reach_target(partial_last, suffix_gcd[index]):
             pruned_prefixes += 1
             gcd_pruned_prefixes += 1
+            return
+        if not residue_can_reach_target(index, partial_last):
+            pruned_prefixes += 1
+            residue_pruned_prefixes += 1
             return
         if index == dimension:
             if abs(partial_last) != embedding_scale or not any(coefficients):
@@ -132,5 +163,7 @@ def extract_embedding_candidates_pruned(
         "coefficient_prefixes_visited": visited_nodes,
         "coefficient_prefixes_pruned": pruned_prefixes,
         "coefficient_prefixes_pruned_by_gcd": gcd_pruned_prefixes,
+        "coefficient_prefixes_pruned_by_residue": residue_pruned_prefixes,
+        "residue_moduli": residue_moduli,
         "enumeration_complete_within_box": True,
     }
