@@ -95,3 +95,23 @@ Post-quantum signing smoke-test script: research/lattice-lab/pqc_signing_smokete
 Long-term identity requires a private key generated and controlled offline by the repository owner, a pinned public-key fingerprint, and documented rotation/revocation. Never commit a private key.
 
 SHA-256 remains the standard digest algorithm for snapshot identity. No custom hash function is claimed or invented.
+
+## Verification update — GitHub Actions run 46905162621
+
+Inspected the actual job and step logs on 2026-12-02.
+
+- Run: https://github.com/MILANA808/milana808.github.io/actions/runs/46905162621
+- Tested merge ref: `63cdf28e94a076b616c08b3633f698ba50097180`, merging head `f810c6f21371bab333d14d6b15d02b1430407732`.
+- Python job `143545235627`: completed successfully. Unit tests, deterministic toy experiments, exact-reference sweeps, LLL/LWE and Kannan demonstrations, stress/audit tests, manifest creation, ML-DSA-65 signing/tamper test, build provenance attestation, and artifact upload all completed successfully.
+- Lean job `143545236914`: completed successfully. Lean build completed (8925 jobs); `leanchecker` executed; `axiom-audit` audited 69 declarations under `AksiLatticeFormal` and reported all within allowlist `propext, Classical.choice, Quot.sound`.
+- Important qualification: the action log reported `lake check-test failed -> will not run lake test` and `lake check-lint failed -> will not run lake lint`. Those subchecks were not run. This did not prevent the build, leanchecker, or axiom-audit steps from succeeding.
+- SHA-256 manifest digest: `e88386f56f55a60f41cb21afd763f6480fa3d7db910fd9dcf38a057e8f98fe61`.
+- ML-DSA-65 signature verification succeeded; tampered-manifest rejection passed. The key was ephemeral and deleted; this is not a persistent AKSI identity.
+- GitHub build provenance attestation: https://github.com/MILANA808/milana808.github.io/attestations/75256433
+- Artifact: `aksi-lattice-lab-1.2-verification-evidence`, ID `15616472454`, digest `sha256:ff0797e454300472231e932d9252135b031af6dc4152b354bebc8fd7492d0335`.
+
+The exact recursive enumerator output-set theorem and Python-to-Lean operational refinement remain unproved. The successful checker/audit results validate the current compiled Lean declarations, not those not-yet-written theorems.
+
+## 2025 SHA-256 history
+
+See `research/lattice-lab/AKSI_2025_SHA256_PROVENANCE.md`. The 2025 workflow and timestamped proof-file commits are located, but the inspected 2025 proof-file versions contain no digest lines. Do not claim a successfully recorded source digest until an actual historical digest or artifact is recovered and independently recomputed.
