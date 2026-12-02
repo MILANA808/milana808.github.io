@@ -85,6 +85,16 @@ def extract_embedding_candidates_pruned(
                 for coefficient in range(-radius, radius + 1)
             }
         suffix_residues[prime] = table
+    # Skip a modulus at a depth once every residue is reachable: it cannot
+    # prune any branch there, so checking it would only add overhead.
+    active_residue_checks = {
+        index: tuple(
+            (prime, table[index])
+            for prime, table in suffix_residues.items()
+            if len(table[index]) < prime
+        )
+        for index in range(dimension + 1)
+    }
 
     coefficients = [0] * dimension
     candidates = set()
@@ -110,8 +120,7 @@ def extract_embedding_candidates_pruned(
         )
 
     def residue_can_reach_target(index: int, partial: int) -> bool:
-        for prime, table in suffix_residues.items():
-            reachable = table[index]
+        for prime, reachable in active_residue_checks[index]:
             if (
                 (embedding_scale - partial) % prime not in reachable
                 and (-embedding_scale - partial) % prime not in reachable
