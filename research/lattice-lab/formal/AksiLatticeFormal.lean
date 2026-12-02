@@ -1081,4 +1081,96 @@ theorem suffix_residue_step_mem
     ⟨Finset.mem_univ coefficient, hresidue⟩, rfl⟩
 
 
+
+/-!
+## Recursive suffix-residue DP against an explicit coefficient-list oracle
+
+The finite coefficient lists are generated independently as a Cartesian
+product. The exhaustive residue set maps those complete assignments to
+their weighted sums. The DP table is then defined by the one-coordinate
+transition. The intended theorem identifies both constructions exactly.
+-/
+
+/-- All centered coefficient lists of the length of the supplied weights. -/
+def boundedCoefficientLists (r : ℕ) : List ℤ → Finset (List ℤ)
+  | [] => {[]}
+  | _ :: weights =>
+      ((Finset.univ : Finset (Fin (2 * r + 1))).product
+        (boundedCoefficientLists r weights)).image
+        (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2))
+
+/-- Dot product of two lists, with zero for a length mismatch. -/
+def listWeightedSum : List ℤ → List ℤ → ℤ
+  | [], _ => 0
+  | _ :: _, [] => 0
+  | weight :: weights, coefficient :: coefficients =>
+      coefficient * weight + listWeightedSum weights coefficients
+
+/-- Exhaustive residue oracle: enumerate complete coefficient lists first. -/
+def exhaustiveSuffixResidues (p r : ℕ) (weights : List ℤ) :
+    Finset (ZMod p) :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>
+      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
+
+/-- Iterative suffix-residue table, starting from the empty suffix {0}. -/
+def suffixResiduesDP (p r : ℕ) : List ℤ → Finset (ZMod p)
+  | [] => {0}
+  | weight :: weights =>
+      suffixResidueStep p r weight (suffixResiduesDP p r weights)
+
+/-- Every generated coefficient list has exactly the length of its weights. -/
+theorem bounded_coefficient_lists_length
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      coefficients.length = weights.length := by
+  induction weights with
+  | nil =>
+      intro coefficients hcoeff
+      simp [boundedCoefficientLists] at hcoeff
+      simp [hcoeff]
+  | cons weight weights ih =>
+      intro coefficients hcoeff
+      simp only [boundedCoefficientLists, Finset.mem_image,
+        Finset.mem_product, Finset.mem_univ, true_and] at hcoeff
+      rcases hcoeff with ⟨pair, htail, rfl⟩
+      simp [ih _ htail]
+
+/-- The suffix DP and the independent full coefficient-list oracle agree. -/
+theorem suffix_residues_dp_eq_exhaustive
+    (p r : ℕ) (weights : List ℤ) :
+    suffixResiduesDP p r weights =
+      exhaustiveSuffixResidues p r weights := by
+  induction weights with
+  | nil =>
+      simp [suffixResiduesDP, exhaustiveSuffixResidues,
+        boundedCoefficientLists, listWeightedSum]
+  | cons weight weights ih =>
+      classical
+      ext residue
+      simp only [suffixResiduesDP, suffixResidueStep,
+        exhaustiveSuffixResidues, boundedCoefficientLists,
+        Finset.mem_image, Finset.mem_product, Finset.mem_univ,
+        true_and]
+      constructor
+      · rintro ⟨pair, htail, rfl⟩
+        rcases Finset.mem_image.mp htail with ⟨coefficients, hcoeff, rfl⟩
+        refine ⟨(pair.1.val : ℤ) - (r : ℤ) :: coefficients, ?_, ?_⟩
+        · simp only [boundedCoefficientLists, Finset.mem_image,
+            Finset.mem_product, Finset.mem_univ, true_and]
+          exact ⟨(pair.1, coefficients), hcoeff, rfl⟩
+        · have hlen := bounded_coefficient_lists_length r weights coefficients hcoeff
+          simp [listWeightedSum, hlen]
+      · rintro ⟨coefficients, hcoeff, hres⟩
+        simp only [boundedCoefficientLists, Finset.mem_image,
+          Finset.mem_product, Finset.mem_univ, true_and] at hcoeff
+        rcases hcoeff with ⟨pair, htail, hcoeffEq⟩
+        subst coefficients
+        refine ⟨(pair.1, ?_), ?_, ?_⟩
+        · exact ((boundedCoefficientLists r weights).image
+            (fun cs => ((listWeightedSum weights cs : ℤ) : ZMod p)))
+        · exact htail
+        · simp [listWeightedSum, hcoeffEq] at hres
+          simpa [suffixResiduesDP, suffixResidueStep] using hres
+
 end AksiLatticeFormal
