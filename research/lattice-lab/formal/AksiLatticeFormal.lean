@@ -815,4 +815,42 @@ theorem finite_shard_target_filter_recombines
   rw [← hcover]
   exact target_filter_distributes_over_finite_shards shards fiber predicate
 
+
+/-!
+## Composition of a finite family of pruning checks
+
+The single-partition preservation theorem can be composed: a valid
+signed-target assignment survives every member of any finite family of
+valid prefix/suffix partitions. This is still a preservation theorem for
+the exact solution set, not yet an equality theorem for the recursive
+program's output.
+-/
+
+/-- Every exact signed-target assignment survives all pruning checks in
+a finite family of valid coordinate partitions. -/
+theorem signed_target_survives_finite_family_of_partitions
+    (n r : ℕ)
+    (partitions : Finset (Finset (Fin n) × Finset (Fin n)))
+    (hvalid : ∀ p ∈ partitions,
+      Disjoint p.1 p.2 ∧ p.1 ∪ p.2 = Finset.univ)
+    (w : Fin n → ℤ)
+    (scale : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hc : c ∈ signedTargetAssignments n r w scale) :
+    ∀ p ∈ partitions,
+      canReachSignedTarget
+        (∑ i ∈ p.1, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale := by
+  intro p hp
+  have hpartition := hvalid p hp
+  have hsurvives :=
+    signed_target_assignments_survive_partition_pruning
+      n r p.1 p.2 hpartition.1 hpartition.2 w scale c hc
+  change c ∈ (boundedCoefficientBox n r).filter
+    (fun x =>
+      canReachSignedTarget
+        (∑ i ∈ p.1, centeredCoefficient r x i * w i)
+        ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale) at hsurvives
+  exact (Finset.mem_filter.mp hsurvives).2
+
 end AksiLatticeFormal
