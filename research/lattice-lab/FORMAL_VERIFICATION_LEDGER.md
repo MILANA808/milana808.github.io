@@ -352,3 +352,28 @@ The latest edits are committed on the research branch. The current commit
 has not yet been observed in a GitHub Actions run; do not treat the new Lean
 declarations or Python tests as CI-verified until their logs are inspected.
 PR #346 remains open/draft/unmerged; `main` is unchanged.
+
+
+## Verification update — PR #346 merged and exact-head CI confirmed (2026-12-02)
+
+PR [#346](https://github.com/MILANA808/milana808.github.io/pull/346) was marked ready and squash-merged after all relevant checks for head `b4cf5a6336285dc0ef3cafcce91d78853d7e45f4` completed successfully.
+
+- Merge commit: `9a18f05b108e82d5b5902b6c1c5542c7a89801e8`.
+- Destination branch: `aksi/lattice-lab-1.2-exact-pruned-enumeration`.
+- PR state: closed/merged; base branch head equals the merge commit.
+- The repository `main` branch was separately inspected and remained at `0da3c92a8f0c50e3c9ad76bdb7cae1516711808d` at the time of verification.
+- Exact-head push workflow [46959157168](https://github.com/MILANA808/milana808.github.io/actions/runs/46959157168): completed successfully.
+- Exact-head PR workflow [46959168583](https://github.com/MILANA808/milana808.github.io/actions/runs/46959168583): completed successfully.
+- Exact-head Research Lab PR workflow [46959168692](https://github.com/MILANA808/milana808.github.io/actions/runs/46959168692): completed successfully.
+- Lean log: Lean 4.34.1 build completed successfully (8,925 jobs); leanchecker completed; axiom audit checked 135 declarations under `AksiLatticeFormal`, all within allowlist `propext`, `Classical.choice`, `Quot.sound`.
+- Python log: configured unit tests, deterministic bounded experiments and LWE/Kannan demonstration checks completed successfully. ML-DSA-65 smoke test, SHA-256 manifest generation, provenance attestation, and evidence artifact upload steps completed successfully.
+- Workflow warnings: Node.js 20 deprecation warnings were emitted by GitHub Actions dependencies. They did not fail the run.
+- Qualification: `lake check-test` and `lake check-lint` were not completed successfully as separate subchecks; do not claim Lean's own test/lint targets passed.
+
+### Exact mathematical scope
+
+The checked Lean declarations prove finite-model properties, including equality of the recursive suffix-residue DP and an independent exhaustive coefficient-list oracle, and soundness of sign-coherent multi-modulus pruning against that DP. The Python helper and production predicate are checked by bounded differential tests against exhaustive references. The full operational refinement from the Python implementation to the Lean semantics is still unproved. A complete formal verification of the production enumerator and candidate projection is also not claimed. No result here establishes global CVP/SVP completeness, a practical attack on LWE/ML-KEM/ML-DSA, quantum advantage, physical GPU execution, or a universal runtime speedup.
+
+### Next proof obligation
+
+Formalize the Python helper's state transition as a small typed mathematical specification, prove that the recurrence preserves the suffix-residue invariant, and then connect the production pruning predicate to the Lean sign-coherent theorem. In parallel, retain independent differential tests for the actual Python source and benchmark visited nodes/runtime against an unpruned exhaustive oracle. Until that bridge exists, report Python tests and Lean proofs as complementary evidence, not as a proof of Python execution.
