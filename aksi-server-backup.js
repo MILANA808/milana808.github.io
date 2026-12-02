@@ -69,6 +69,7 @@
   }
   function exportServer(options) {
     options = options || {};
+    if (options.sessionId && !validSessionId(options.sessionId)) return Promise.reject(new Error("session_id должен содержать 32–128 допустимых символов"));
     var base;
     try { base = baseUrl(options.baseUrl); } catch (error) { return Promise.reject(error); }
     return login(base, options.username, options.password).then(function (token) {
