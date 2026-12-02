@@ -115,3 +115,26 @@ The exact recursive enumerator output-set theorem and Python-to-Lean operational
 ## 2025 SHA-256 history
 
 See `research/lattice-lab/AKSI_2025_SHA256_PROVENANCE.md`. The 2025 workflow and timestamped proof-file commits are located, but the inspected 2025 proof-file versions contain no digest lines. Do not claim a successfully recorded source digest until an actual historical digest or artifact is recovered and independently recomputed.
+
+
+## Virtual-cluster sharding prototype
+
+Added:
+- `research/lattice-lab/sharded_bounded_search.py`
+- `research/lattice-lab/tests/test_lattice_12.py`
+- `research/lattice-lab/VIRTUAL_CLUSTER_SHARDING.md`
+
+The first coefficient partitions the finite box into disjoint shards; each shard is assigned round-robin to logical lanes. Default topology is 12 × 4 = 48 logical lanes, matching the historical simulator's virtual topology. The implementation is explicitly sequential host-CPU simulation; no physical GPU is accessed or claimed.
+
+The new test suite compares the sharded output to a full Cartesian-product oracle and checks lane-count invariance over deterministic randomized boxes. In run `46906468669`, the `Run unit tests` step completed successfully after the new test file was committed. The broader experiment job was still running when this ledger snapshot was written.
+
+The Lean module now adds `target_filter_distributes_over_shards` and `partitioned_target_filter_recombines`. These formalize filtering/merge correctness for two finite shards. They are not yet a proof of the actual first-coordinate shard family, arbitrary finite lane aggregation, recursive enumeration completeness, or Python-to-Lean operational refinement.
+
+## Latest formal verification attempt
+
+Run `46906468669` includes the new Lean shard recombination lemmas. At the time of this ledger update:
+- Python unit-test step: completed successfully.
+- Python stress/experiment job: still running.
+- Lean dependency resolution: still running; Lean build, leanchecker, and axiom-audit for the new lemmas are not yet confirmed.
+
+The workflow concurrency setting was changed to `cancel-in-progress: false` in commit `a8eadf4953b9e0943a721ef6c9f01783aaaa6b45` so later commits queue verification rather than cancelling an active proof run. A subsequent queued run should be inspected independently; do not infer success from a queued state.
