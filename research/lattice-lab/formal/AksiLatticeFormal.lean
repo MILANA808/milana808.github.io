@@ -412,4 +412,55 @@ theorem finite_box_tuple_survives_prefix_pruning
   · exact hpartial
   · exact hfull
 
+
+/-- The finite exhaustive set for either signed Kannan embedding target. -/
+def signedTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter
+    (fun c =>
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale)
+
+/-- Every finite coefficient tuple reaching either signed target is
+present in the exhaustive signed-target set. -/
+theorem every_signed_target_tuple_is_enumerated
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (h :
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) :
+    c ∈ signedTargetAssignments n r w scale := by
+  simp [signedTargetAssignments, boundedCoefficientBox, h]
+
+/-- At every prefix/suffix split, a finite-box assignment reaching
+either signed embedding target remains inside that target's reachable
+interval. The disjunction permits the two target signs to have
+different coefficient witnesses. -/
+theorem finite_box_signed_tuple_survives_prefix_pruning
+    (n : ℕ)
+    (prefix suffix : Finset (Fin n))
+    (r : ℕ)
+    (partial scale : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partial =
+      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) :
+    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+  rcases hfull with hpos | hneg
+  · left
+    exact finite_box_tuple_survives_prefix_pruning n prefix suffix r
+      partial scale w c hpartial hpos
+  · right
+    exact finite_box_tuple_survives_prefix_pruning n prefix suffix r
+      partial (-scale) w c hpartial hneg
+
 end AksiLatticeFormal
