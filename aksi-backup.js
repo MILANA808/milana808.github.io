@@ -151,7 +151,7 @@ window.AksiBackup = (function () {
           result.server_restore = { ok: false, skipped: true, reason: "Для серверных данных нужны backend URL и учётные данные" };
           return result;
         }
-        return window.AksiServerBackup.restoreServer(data.server, serverOptions).then(function (serverResult) {
+        return window.AksiServerBackup.restoreServer(data.server, Object.assign({}, serverOptions, { mode: selectedMode })).then(function (serverResult) {
           result.server_restore = { ok: true, result: serverResult }; return result;
         }).catch(function (error) {
           result.server_restore = { ok: false, error: String(error && error.message || error) }; return result;
