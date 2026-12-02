@@ -79,6 +79,26 @@
   function restoreDatabase(payload, mode) {
     return new Promise(function (resolve, reject) {
       var request = g.indexedDB.open(payload.name);
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (payload.name === "aksi_chats_v1") {
+          if (!db.objectStoreNames.contains("chats")) {
+            var chats = db.createObjectStore("chats", { keyPath: "id" });
+            chats.createIndex("updated", "updated", { unique: false });
+          }
+          if (!db.objectStoreNames.contains("messages")) {
+            var chatMessages = db.createObjectStore("messages", { keyPath: "id", autoIncrement: true });
+            chatMessages.createIndex("chatId", "chatId", { unique: false });
+          }
+        } else if (payload.name === "aksi_memory_db") {
+          if (!db.objectStoreNames.contains("messages")) {
+            var memoryMessages = db.createObjectStore("messages", { keyPath: "id", autoIncrement: true });
+            memoryMessages.createIndex("ts", "ts", { unique: false });
+            memoryMessages.createIndex("role", "role", { unique: false });
+          }
+          if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
+        }
+      };
       request.onerror = function () { reject(request.error || new Error("Не удалось открыть " + payload.name)); };
       request.onsuccess = function () {
         var db = request.result, stores = Object.keys(payload.stores);
@@ -115,13 +135,9 @@
   function restoreAll(data, mode) {
     validate(data);
     if (mode !== "replace" && mode !== "merge") return Promise.reject(new Error("Неизвестный режим восстановления"));
-    return listExisting().then(function (existing) {
-      var names = new Set(existing.map(function (d) { return d.name; }));
-      return data.databases.reduce(function (chain, db) {
-        if (!names.has(db.name)) return chain;
-        return chain.then(function () { return restoreDatabase(db, mode); });
-      }, Promise.resolve());
-    });
+    return data.databases.reduce(function (chain, db) {
+      return chain.then(function () { return restoreDatabase(db, mode); });
+    }, Promise.resolve());
   }
   g.AksiIDBBackup = { exportAll: exportAll, restoreAll: restoreAll, validate: validate };
 })(typeof window !== "undefined" ? window : globalThis);
