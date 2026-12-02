@@ -853,4 +853,106 @@ theorem signed_target_survives_finite_family_of_partitions
         ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale) at hsurvives
   exact (Finset.mem_filter.mp hsurvives).2
 
+
+/-!
+## Exact finite model of all-prefix interval pruning
+
+We now define the mathematical result of checking the interval predicate
+at every prefix depth of a coefficient tuple. Unlike a single pruning
+step, this model has a terminal check with an empty suffix. At that final
+depth the interval has zero width, so survival forces the exact signed
+target equation. The theorem below identifies this all-prefix model
+extensionally with the exhaustive signed-target set.
+-/
+
+/-- Coordinates strictly before depth k. -/
+def prefixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => i.val < k)
+
+/-- Coordinates at or after depth k. -/
+def suffixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => k ≤ i.val)
+
+/-- A finite-box assignment survives the interval test at every depth. -/
+def allPrefixPrunedSignedTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter (fun c =>
+    ∀ k : Fin (n + 1),
+      canReachSignedTarget
+        (∑ i ∈ prefixCoordinates n k.val,
+          centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+        scale)
+
+/-- At every depth, prefix and suffix coordinates form a disjoint
+cover of the complete finite coordinate set. -/
+theorem prefix_suffix_coordinates_partition
+    (n : ℕ) (k : ℕ) :
+    Disjoint (prefixCoordinates n k) (suffixCoordinates n k) ∧
+      prefixCoordinates n k ∪ suffixCoordinates n k = Finset.univ := by
+  constructor
+  · apply Finset.disjoint_left.mpr
+    intro i hprefix hsuffix
+    have hp := (Finset.mem_filter.mp hprefix).2
+    have hs := (Finset.mem_filter.mp hsuffix).2
+    omega
+  · ext i
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+    omega
+
+/-- The all-prefix interval-pruned finite model is exactly the exhaustive
+set of assignments reaching either signed target. The terminal-depth
+check gives the reverse inclusion; the soundness invariant gives the
+forward inclusion. -/
+theorem all_prefix_pruning_equals_signed_target_assignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    allPrefixPrunedSignedTargetAssignments n r w scale =
+      signedTargetAssignments n r w scale := by
+  ext c
+  constructor
+  · intro hc
+    have hchecks := (Finset.mem_filter.mp hc).2
+    have hterminal := hchecks ⟨n, Nat.lt_succ_self n⟩
+    have hprefix :
+        prefixCoordinates n n = Finset.univ := by
+      ext i
+      simp [prefixCoordinates]
+    have hsuffix :
+        suffixCoordinates n n = ∅ := by
+      ext i
+      simp [suffixCoordinates]
+    have hterminal' :
+        canReachSignedTarget
+          (∑ i : Fin n, centeredCoefficient r c i * w i) 0 scale := by
+      simpa [hprefix, hsuffix, prefixCoordinates, suffixCoordinates] using hterminal
+    have htarget :
+        (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+        (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale := by
+      simp [canReachSignedTarget] at hterminal'
+      omega
+    change c ∈ (boundedCoefficientBox n r).filter
+      (fun x =>
+        (∑ i : Fin n, centeredCoefficient r x i * w i) = scale ∨
+        (∑ i : Fin n, centeredCoefficient r x i * w i) = -scale)
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_univ c, htarget⟩
+  · intro hc
+    have htarget := (Finset.mem_filter.mp hc).2
+    apply Finset.mem_filter.mpr
+    constructor
+    · simp [boundedCoefficientBox]
+    · intro k
+      have hpart := prefix_suffix_coordinates_partition n k.val
+      have hsurvive :=
+        finite_box_signed_assignment_survives_partition_pruning
+          n (prefixCoordinates n k.val) (suffixCoordinates n k.val)
+          hpart.1 hpart.2 r
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r c i * w i)
+          scale w c rfl htarget
+      rcases hsurvive with hpos | hneg
+      · exact Or.inl hpos
+      · exact Or.inr hneg
+
 end AksiLatticeFormal
