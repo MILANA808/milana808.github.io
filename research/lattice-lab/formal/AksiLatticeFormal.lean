@@ -805,7 +805,8 @@ merging the independently filtered shard outputs gives exactly the
 globally filtered domain. -/
 theorem finite_shard_target_filter_recombines
     {α β : Type} [DecidableEq α] [DecidableEq β]
-    (domain shards : Finset β)
+    (domain : Finset α)
+    (shards : Finset β)
     (fiber : β → Finset α)
     (hcover : shards.biUnion fiber = domain)
     (predicate : α → Prop) [DecidablePred predicate] :
