@@ -96,3 +96,5 @@ jobs:
           lake-package-directory: research/lattice-lab/formal
           use-mathlib-cache: true
           build: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
