@@ -1,0 +1,30 @@
+name: AKSI Encrypted Backup Tests
+
+on:
+  pull_request:
+    paths:
+      - "aksi-backup.js"
+      - "backup/index.html"
+      - "tests/aksi-backup.test.cjs"
+      - ".github/workflows/aksi-encrypted-backup-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "aksi-backup.js"
+      - "backup/index.html"
+      - "tests/aksi-backup.test.cjs"
+
+permissions:
+  contents: read
+
+jobs:
+  encrypted-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run encrypted backup regression tests
+        run: node --test tests/aksi-backup.test.cjs
