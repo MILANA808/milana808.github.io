@@ -28,16 +28,16 @@ theorem coefficient_contribution_bounds
 
 /--
 A completion whose suffix contribution is bounded by C cannot reach a
-target outside the interval [partial-C, partial+C].
+target outside the interval [partialSum-C, partialSum+C].
 -/
 theorem interval_pruning_is_sound
-    (partial capacity target suffix : ℤ)
+    (partialSum capacity target suffix : ℤ)
     (hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (houtside :
-      target < partial - capacity ∨ partial + capacity < target) :
-    partial + suffix ≠ target := by
+      target < partialSum - capacity ∨ partialSum + capacity < target) :
+    partialSum + suffix ≠ target := by
   omega
 
 /--
@@ -46,19 +46,19 @@ embedding target. A branch is safe to prune only after proving that
 both targets are outside the reachable interval.
 -/
 theorem signed_target_pruning_is_sound
-    (partial capacity scale suffix : ℤ)
+    (partialSum capacity scale suffix : ℤ)
     (hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (hpositive_outside :
-      scale < partial - capacity ∨ partial + capacity < scale)
+      scale < partialSum - capacity ∨ partialSum + capacity < scale)
     (hnegative_outside :
-      -scale < partial - capacity ∨ partial + capacity < -scale) :
-    partial + suffix ≠ scale ∧ partial + suffix ≠ -scale := by
+      -scale < partialSum - capacity ∨ partialSum + capacity < -scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale := by
   constructor
-  · exact interval_pruning_is_sound partial capacity scale suffix
+  · exact interval_pruning_is_sound partialSum capacity scale suffix
       hcapacity hsuffix_lower hsuffix_upper hpositive_outside
-  · exact interval_pruning_is_sound partial capacity (-scale) suffix
+  · exact interval_pruning_is_sound partialSum capacity (-scale) suffix
       hcapacity hsuffix_lower hsuffix_upper hnegative_outside
 
 
@@ -122,22 +122,22 @@ A suffix bounded by the coefficient capacity cannot hit either signed
 target when both targets lie strictly outside the reachable interval.
 -/
 theorem suffix_capacity_pruning_is_sound
-    (partial capacity scale suffix : ℤ)
+    (partialSum capacity scale suffix : ℤ)
     (hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (hpositive_outside :
-      scale < partial - capacity ∨ partial + capacity < scale)
+      scale < partialSum - capacity ∨ partialSum + capacity < scale)
     (hnegative_outside :
-      -scale < partial - capacity ∨ partial + capacity < -scale) :
-    partial + suffix ≠ scale ∧ partial + suffix ≠ -scale :=
-  signed_target_pruning_is_sound partial capacity scale suffix
+      -scale < partialSum - capacity ∨ partialSum + capacity < -scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale :=
+  signed_target_pruning_is_sound partialSum capacity scale suffix
     hcapacity hsuffix_lower hsuffix_upper
     hpositive_outside hnegative_outside
 
 
 /--
-If a bounded coefficient suffix actually completes a partial sum to a
+If a bounded coefficient suffix actually completes a partialSum sum to a
 target, that target must lie in the exact reachable interval determined
 by the suffix capacity. This is the key contrapositive used to justify
 pruning: a target outside the interval has no bounded completion.
@@ -145,14 +145,14 @@ pruning: a target outside the interval has no bounded completion.
 theorem bounded_suffix_target_in_interval
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial target : ℤ)
+    (r partialSum target : ℤ)
     (c w : α → ℤ)
     (hr : 0 ≤ r)
     (hc_lower : ∀ i ∈ s, -r ≤ c i)
     (hc_upper : ∀ i ∈ s, c i ≤ r)
-    (htarget : partial + (∑ i ∈ s, c i * w i) = target) :
-    partial - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
-      target ≤ partial + (r * (∑ i ∈ s, |w i|)) := by
+    (htarget : partialSum + (∑ i ∈ s, c i * w i) = target) :
+    partialSum - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ s, |w i|)) := by
   obtain ⟨hsuffix_lower, hsuffix_upper⟩ :=
     suffix_capacity_bounds s r c w hr hc_lower hc_upper
   constructor <;> omega
@@ -164,23 +164,23 @@ must keep both target values inside the same suffix-reachable interval.
 theorem bounded_suffix_signed_targets_in_interval
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial scale : ℤ)
+    (r partialSum scale : ℤ)
     (cPositive cNegative w : α → ℤ)
     (hr : 0 ≤ r)
     (hcPositive_lower : ∀ i ∈ s, -r ≤ cPositive i)
     (hcPositive_upper : ∀ i ∈ s, cPositive i ≤ r)
     (hcNegative_lower : ∀ i ∈ s, -r ≤ cNegative i)
     (hcNegative_upper : ∀ i ∈ s, cNegative i ≤ r)
-    (hpositive : partial + (∑ i ∈ s, cPositive i * w i) = scale)
-    (hnegative : partial + (∑ i ∈ s, cNegative i * w i) = -scale) :
-    (partial - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
-      scale ≤ partial + (r * (∑ i ∈ s, |w i|))) ∧
-    (partial - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
-      -scale ≤ partial + (r * (∑ i ∈ s, |w i|))) := by
+    (hpositive : partialSum + (∑ i ∈ s, cPositive i * w i) = scale)
+    (hnegative : partialSum + (∑ i ∈ s, cNegative i * w i) = -scale) :
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) ∧
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) := by
   constructor
-  · exact bounded_suffix_target_in_interval s r partial scale cPositive w
+  · exact bounded_suffix_target_in_interval s r partialSum scale cPositive w
       hr hcPositive_lower hcPositive_upper hpositive
-  · exact bounded_suffix_target_in_interval s r partial (-scale) cNegative w
+  · exact bounded_suffix_target_in_interval s r partialSum (-scale) cNegative w
       hr hcNegative_lower hcNegative_upper hnegative
 
 
@@ -193,18 +193,18 @@ completion is never removed by this pruning predicate.
 theorem valid_completion_is_not_pruned
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial target : ℤ)
+    (r partialSum target : ℤ)
     (w : α → ℤ)
     (hcompletion :
       ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = target)
+        partialSum + (∑ i ∈ s, c i * w i) = target)
     (hr : 0 ≤ r) :
-    partial - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
-      target ≤ partial + (r * (∑ i ∈ s, |w i|)) := by
+    partialSum - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ s, |w i|)) := by
   obtain ⟨c, hc_lower, hc_upper, htarget⟩ := hcompletion
-  exact bounded_suffix_target_in_interval s r partial target c w
+  exact bounded_suffix_target_in_interval s r partialSum target c w
     hr hc_lower hc_upper htarget
 
 /--
@@ -216,49 +216,49 @@ vectors need not be equal.
 theorem signed_valid_completion_is_not_pruned
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial scale : ℤ)
+    (r partialSum scale : ℤ)
     (w : α → ℤ)
     (hpositive :
       ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = scale)
+        partialSum + (∑ i ∈ s, c i * w i) = scale)
     (hnegative :
       ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = -scale)
+        partialSum + (∑ i ∈ s, c i * w i) = -scale)
     (hr : 0 ≤ r) :
-    (partial - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
-      scale ≤ partial + (r * (∑ i ∈ s, |w i|))) ∧
-    (partial - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
-      -scale ≤ partial + (r * (∑ i ∈ s, |w i|))) := by
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) ∧
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) := by
   constructor
-  · exact valid_completion_is_not_pruned s r partial scale w hpositive hr
-  · exact valid_completion_is_not_pruned s r partial (-scale) w hnegative hr
+  · exact valid_completion_is_not_pruned s r partialSum scale w hpositive hr
+  · exact valid_completion_is_not_pruned s r partialSum (-scale) w hnegative hr
 
 
 /--
 Contrapositive pruning theorem: when the target is outside the suffix
 reachable interval, no coefficient assignment in the declared box can
-complete the partial sum to that target.
+complete the partialSum sum to that target.
 -/
 theorem outside_interval_has_no_bounded_completion
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial target : ℤ)
+    (r partialSum target : ℤ)
     (w : α → ℤ)
     (hr : 0 ≤ r)
     (houtside :
-      target < partial - (r * (∑ i ∈ s, |w i|)) ∨
-        partial + (r * (∑ i ∈ s, |w i|)) < target) :
+      target < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < target) :
     ¬ ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = target := by
+        partialSum + (∑ i ∈ s, c i * w i) = target := by
   intro hcompletion
   have hinside :=
-    valid_completion_is_not_pruned s r partial target w hcompletion hr
+    valid_completion_is_not_pruned s r partialSum target w hcompletion hr
   omega
 
 /--
@@ -268,78 +268,78 @@ reachable interval, neither target has a bounded completion.
 theorem outside_interval_has_no_signed_completion
     {α : Type} [DecidableEq α]
     (s : Finset α)
-    (r partial scale : ℤ)
+    (r partialSum scale : ℤ)
     (w : α → ℤ)
     (hr : 0 ≤ r)
     (hpositive_outside :
-      scale < partial - (r * (∑ i ∈ s, |w i|)) ∨
-        partial + (r * (∑ i ∈ s, |w i|)) < scale)
+      scale < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < scale)
     (hnegative_outside :
-      -scale < partial - (r * (∑ i ∈ s, |w i|)) ∨
-        partial + (r * (∑ i ∈ s, |w i|)) < -scale) :
+      -scale < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < -scale) :
     (¬ ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = scale) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = scale) ∧
     (¬ ∃ c : α → ℤ,
         (∀ i ∈ s, -r ≤ c i) ∧
         (∀ i ∈ s, c i ≤ r) ∧
-        partial + (∑ i ∈ s, c i * w i) = -scale) := by
+        partialSum + (∑ i ∈ s, c i * w i) = -scale) := by
   constructor
-  · exact outside_interval_has_no_bounded_completion s r partial scale w
+  · exact outside_interval_has_no_bounded_completion s r partialSum scale w
       hr hpositive_outside
-  · exact outside_interval_has_no_bounded_completion s r partial (-scale) w
+  · exact outside_interval_has_no_bounded_completion s r partialSum (-scale) w
       hr hnegative_outside
 
 
 /--
 Prefix/suffix form of the completeness invariant. If a full bounded
 coefficient assignment reaches the target, then at any split into a
-fixed prefix contribution and a remaining suffix, the target lies in
+fixed prefixSet contribution and a remaining suffix, the target lies in
 the interval computed from the suffix coefficient box. This is the
 mathematical invariant required at every recursive search depth.
 -/
 theorem full_assignment_survives_prefix_pruning
     {α : Type} [DecidableEq α]
-    (prefix suffix : Finset α)
-    (r partial target : ℤ)
+    (prefixSet suffix : Finset α)
+    (r partialSum target : ℤ)
     (c w : α → ℤ)
     (hr : 0 ≤ r)
     (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
     (hc_upper : ∀ i ∈ suffix, c i ≤ r)
-    (hpartial : partial = ∑ i ∈ prefix, c i * w i)
+    (hpartial : partialSum = ∑ i ∈ prefixSet, c i * w i)
     (hfull :
-      (∑ i ∈ prefix, c i * w i) +
+      (∑ i ∈ prefixSet, c i * w i) +
         (∑ i ∈ suffix, c i * w i) = target) :
-    partial - (r * (∑ i ∈ suffix, |w i|)) ≤ target ∧
-      target ≤ partial + (r * (∑ i ∈ suffix, |w i|)) := by
-  apply bounded_suffix_target_in_interval suffix r partial target c w
+    partialSum - (r * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ suffix, |w i|)) := by
+  apply bounded_suffix_target_in_interval suffix r partialSum target c w
     hr hc_lower hc_upper
   rw [← hpartial]
   exact hfull
 
 /--
-No prefix of a valid bounded assignment can be rejected by the
+No prefixSet of a valid bounded assignment can be rejected by the
 outside-interval pruning predicate. The theorem is quantified over an
-arbitrary prefix/suffix split, so it applies at every depth of a
+arbitrary prefixSet/suffix split, so it applies at every depth of a
 finite recursive enumeration.
 -/
 theorem no_valid_assignment_prefix_is_pruned
     {α : Type} [DecidableEq α]
-    (prefix suffix : Finset α)
-    (r partial target : ℤ)
+    (prefixSet suffix : Finset α)
+    (r partialSum target : ℤ)
     (c w : α → ℤ)
     (hr : 0 ≤ r)
     (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
     (hc_upper : ∀ i ∈ suffix, c i ≤ r)
-    (hpartial : partial = ∑ i ∈ prefix, c i * w i)
+    (hpartial : partialSum = ∑ i ∈ prefixSet, c i * w i)
     (hfull :
-      (∑ i ∈ prefix, c i * w i) +
+      (∑ i ∈ prefixSet, c i * w i) +
         (∑ i ∈ suffix, c i * w i) = target) :
-    ¬ (target < partial - (r * (∑ i ∈ suffix, |w i|)) ∨
-      partial + (r * (∑ i ∈ suffix, |w i|)) < target) := by
+    ¬ (target < partialSum - (r * (∑ i ∈ suffix, |w i|)) ∨
+      partialSum + (r * (∑ i ∈ suffix, |w i|)) < target) := by
   obtain ⟨hlower, hupper⟩ :=
-    full_assignment_survives_prefix_pruning prefix suffix r partial target
+    full_assignment_survives_prefix_pruning prefixSet suffix r partialSum target
       c w hr hc_lower hc_upper hpartial hfull
   omega
 
@@ -387,23 +387,23 @@ theorem every_target_tuple_is_enumerated
   simp [exactTargetAssignments, boundedCoefficientBox, h]
 
 /-- A tuple in the finite coefficient alphabet cannot be pruned at a
-prefix/suffix split if its complete weighted sum is the target. -/
+prefixSet/suffix split if its complete weighted sum is the target. -/
 theorem finite_box_tuple_survives_prefix_pruning
     (n : ℕ)
-    (prefix suffix : Finset (Fin n))
+    (prefixSet suffix : Finset (Fin n))
     (r : ℕ)
-    (partial target : ℤ)
+    (partialSum target : ℤ)
     (w : Fin n → ℤ)
     (c : Fin n → Fin (2 * r + 1))
-    (hpartial : partial =
-      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
     (hfull :
-      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
         (∑ i ∈ suffix, centeredCoefficient r c i * w i) = target) :
-    partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
-      target ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+    partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
   apply full_assignment_survives_prefix_pruning
-    prefix suffix (r : ℤ) partial target
+    prefixSet suffix (r : ℤ) partialSum target
     (centeredCoefficient r c) w (by omega)
   · intro i hi
     exact (centered_coefficient_bounds r c i).1
@@ -433,100 +433,100 @@ theorem every_signed_target_tuple_is_enumerated
     c ∈ signedTargetAssignments n r w scale := by
   simp [signedTargetAssignments, boundedCoefficientBox, h]
 
-/-- At every prefix/suffix split, a finite-box assignment reaching
+/-- At every prefixSet/suffix split, a finite-box assignment reaching
 either signed embedding target remains inside that target's reachable
 interval. The disjunction permits the two target signs to have
 different coefficient witnesses. -/
 theorem finite_box_signed_tuple_survives_prefix_pruning
     (n : ℕ)
-    (prefix suffix : Finset (Fin n))
+    (prefixSet suffix : Finset (Fin n))
     (r : ℕ)
-    (partial scale : ℤ)
+    (partialSum scale : ℤ)
     (w : Fin n → ℤ)
     (c : Fin n → Fin (2 * r + 1))
-    (hpartial : partial =
-      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
     (hfull :
-      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
         (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale ∨
-      (∑ i ∈ prefix, centeredCoefficient r c i * w i) +
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
         (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) :
-    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
-      scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
-    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
-      -scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
   rcases hfull with hpos | hneg
   · left
-    exact finite_box_tuple_survives_prefix_pruning n prefix suffix r
-      partial scale w c hpartial hpos
+    exact finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+      partialSum scale w c hpartial hpos
   · right
-    exact finite_box_tuple_survives_prefix_pruning n prefix suffix r
-      partial (-scale) w c hpartial hneg
+    exact finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+      partialSum (-scale) w c hpartial hneg
 
 
 /-- A finite sum over a disjoint cover is the sum of its two parts. -/
 theorem finite_sum_decomposes_over_partition
     {α : Type} [DecidableEq α]
-    (domain prefix suffix : Finset α)
-    (hdisjoint : Disjoint prefix suffix)
-    (hcover : prefix ∪ suffix = domain)
+    (domain prefixSet suffix : Finset α)
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = domain)
     (f : α → ℤ) :
-    (∑ i ∈ prefix, f i) + (∑ i ∈ suffix, f i) =
+    (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
       ∑ i ∈ domain, f i := by
   calc
-    (∑ i ∈ prefix, f i) + (∑ i ∈ suffix, f i) =
-        ∑ i ∈ prefix ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
+    (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
+        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
     _ = ∑ i ∈ domain, f i := by rw [hcover]
 
-/-- The prefix-survival theorem specialized to a genuine disjoint
+/-- The prefixSet-survival theorem specialized to a genuine disjoint
 partition of all coordinates, rather than an assumed sum decomposition. -/
 theorem finite_box_assignment_survives_partition_pruning
     (n : ℕ)
-    (prefix suffix : Finset (Fin n))
-    (hdisjoint : Disjoint prefix suffix)
-    (hcover : prefix ∪ suffix = Finset.univ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
     (r : ℕ)
-    (partial target : ℤ)
+    (partialSum target : ℤ)
     (w : Fin n → ℤ)
     (c : Fin n → Fin (2 * r + 1))
-    (hpartial : partial =
-      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
     (hfull : (∑ i : Fin n, centeredCoefficient r c i * w i) = target) :
-    partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
-      target ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
-  apply finite_box_tuple_survives_prefix_pruning n prefix suffix r
-    partial target w c hpartial
+    partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+  apply finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+    partialSum target w c hpartial
   · have hsplit := finite_sum_decomposes_over_partition
-      Finset.univ prefix suffix hdisjoint hcover
+      Finset.univ prefixSet suffix hdisjoint hcover
       (fun i => centeredCoefficient r c i * w i)
     exact hsplit.trans hfull
 
 /-- Same partition-level result for either signed embedding target. -/
 theorem finite_box_signed_assignment_survives_partition_pruning
     (n : ℕ)
-    (prefix suffix : Finset (Fin n))
-    (hdisjoint : Disjoint prefix suffix)
-    (hcover : prefix ∪ suffix = Finset.univ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
     (r : ℕ)
-    (partial scale : ℤ)
+    (partialSum scale : ℤ)
     (w : Fin n → ℤ)
     (c : Fin n → Fin (2 * r + 1))
-    (hpartial : partial =
-      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
     (hfull :
       (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
       (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) :
-    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
-      scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
-    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
-      -scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
   rcases hfull with hpos | hneg
   · left
-    exact finite_box_assignment_survives_partition_pruning n prefix suffix
-      hdisjoint hcover r partial scale w c hpartial hpos
+    exact finite_box_assignment_survives_partition_pruning n prefixSet suffix
+      hdisjoint hcover r partialSum scale w c hpartial hpos
   · right
-    exact finite_box_assignment_survives_partition_pruning n prefix suffix
-      hdisjoint hcover r partial (-scale) w c hpartial hneg
+    exact finite_box_assignment_survives_partition_pruning n prefixSet suffix
+      hdisjoint hcover r partialSum (-scale) w c hpartial hneg
 
 
 /-- Encode any integer coefficient in [-r,r] as its unique centered
@@ -625,30 +625,30 @@ theorem listSuffixCapacity_eq_sum_abs (r : ℤ) (ws : List ℤ) :
       ring
 
 /-- Exact interval predicate used by the Python `can_reach_target`. -/
-def canReachSignedTarget (partial capacity scale : ℤ) : Prop :=
-  (partial - capacity ≤ scale ∧ scale ≤ partial + capacity) ∨
-  (partial - capacity ≤ -scale ∧ -scale ≤ partial + capacity)
+def canReachSignedTarget (partialSum capacity scale : ℤ) : Prop :=
+  (partialSum - capacity ≤ scale ∧ scale ≤ partialSum + capacity) ∨
+  (partialSum - capacity ≤ -scale ∧ -scale ≤ partialSum + capacity)
 
 /-- The Python branch is retained exactly when at least one signed target
 lies in the interval computed from the remaining suffix. -/
 theorem canReachSignedTarget_iff_not_both_outside
-    (partial capacity scale : ℤ) :
-    canReachSignedTarget partial capacity scale ↔
-      ¬ ((scale < partial - capacity ∨ partial + capacity < scale) ∧
-         (-scale < partial - capacity ∨ partial + capacity < -scale)) := by
+    (partialSum capacity scale : ℤ) :
+    canReachSignedTarget partialSum capacity scale ↔
+      ¬ ((scale < partialSum - capacity ∨ partialSum + capacity < scale) ∧
+         (-scale < partialSum - capacity ∨ partialSum + capacity < -scale)) := by
   simp [canReachSignedTarget]
   omega
 
-/-- One Python loop iteration updates the partial last coordinate by c*w.
+/-- One Python loop iteration updates the partialSum last coordinate by c*w.
 This is the exact state transition performed before the recursive call. -/
-def branchPartial (partial coefficient weight : ℤ) : ℤ :=
-  partial + coefficient * weight
+def branchPartial (partialSum coefficient weight : ℤ) : ℤ :=
+  partialSum + coefficient * weight
 
-/-- The state transition preserves the prefix weighted-sum invariant. -/
+/-- The state transition preserves the prefixSet weighted-sum invariant. -/
 theorem branchPartial_preserves_prefix_sum
-    (partial prefixSum coefficient weight : ℤ)
-    (hinvariant : partial = prefixSum) :
-    branchPartial partial coefficient weight =
+    (partialSum prefixSum coefficient weight : ℤ)
+    (hinvariant : partialSum = prefixSum) :
+    branchPartial partialSum coefficient weight =
       prefixSum + coefficient * weight := by
   simp [branchPartial, hinvariant]
 
@@ -663,18 +663,18 @@ theorem python_range_coefficient_bounds
 /-- If the Python interval predicate rejects a recursive state, then no
 completion over the remaining suffix can reach either signed target. -/
 theorem rejected_python_state_has_no_signed_completion
-    (partial capacity scale suffix : ℤ)
+    (partialSum capacity scale suffix : ℤ)
     (hcapacity : 0 ≤ capacity)
     (hsuffixLower : -capacity ≤ suffix)
     (hsuffixUpper : suffix ≤ capacity)
-    (hreject : ¬ canReachSignedTarget partial capacity scale) :
-    partial + suffix ≠ scale ∧ partial + suffix ≠ -scale := by
+    (hreject : ¬ canReachSignedTarget partialSum capacity scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale := by
   have houtside :
-      (scale < partial - capacity ∨ partial + capacity < scale) ∧
-      (-scale < partial - capacity ∨ partial + capacity < -scale) := by
+      (scale < partialSum - capacity ∨ partialSum + capacity < scale) ∧
+      (-scale < partialSum - capacity ∨ partialSum + capacity < -scale) := by
     simp [canReachSignedTarget] at hreject
     omega
-  exact signed_target_pruning_is_sound partial capacity scale suffix
+  exact signed_target_pruning_is_sound partialSum capacity scale suffix
     hcapacity hsuffixLower hsuffixUpper houtside.1 houtside.2
 
 end AksiLatticeFormal
