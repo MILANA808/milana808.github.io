@@ -90,6 +90,20 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
                     rows, 1, dimension - 2, 19, scale, radius
                 )
 
+    def test_distinct_vectors_may_project_to_one_secret_candidate(self):
+        rows = (
+            (0, 0, 1),
+            (0, 11, 0),
+            (1, 0, 0),
+        )
+        self.assert_matches_flat_oracle(rows, 1, 1, 11, 1, 1)
+        result = extract_embedding_candidates_pruned(
+            rows, sample_count=1, secret_dimension=1, modulus=11,
+            embedding_scale=1, coefficient_radius=1, max_combinations=27,
+        )
+        self.assertGreater(result["matching_embedding_vectors"], 1)
+        self.assertEqual(len(result["raw_candidates"]), 1)
+
     def test_budget_is_checked_against_full_box_before_pruning(self):
         rows = ((1, 0, 1), (0, 1, -1), (1, 1, 2))
         with self.assertRaisesRegex(ValueError, "requires 27 combinations"):
