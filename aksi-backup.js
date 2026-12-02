@@ -1,124 +1,166 @@
-/* AKSI local backup helpers — no server */
+/* AKSI encrypted local backup — browser-only, no server storage. */
 window.AksiBackup = (function () {
   var KEYS = {
     net: "AKSI_NET_V1",
     dreams: "AKSI_DREAMS_V1",
     awake: "AKSI_AWAKE_V1",
-    session: "AKSI_SESSION_V1",
-    last: "AKSI_BACKUP_LAST",
-    snap: "AKSI_BACKUP_SNAP"
+    last: "AKSI_BACKUP_LAST"
   };
+  var FORMAT = "AKSI_LOCAL_BACKUP";
+  var VERSION = 1;
+  var ITERATIONS = 310000;
+  var MAX_FILE_BYTES = 8 * 1024 * 1024;
 
   function parse(key, fallback) {
     try {
-      var v = JSON.parse(localStorage.getItem(key) || "null");
-      return v == null ? fallback : v;
-    } catch (e) {
-      return fallback;
-    }
+      var value = JSON.parse(localStorage.getItem(key) || "null");
+      return value == null ? fallback : value;
+    } catch (_) { return fallback; }
   }
-
   function collect() {
     return {
-      version: 2,
-      app: "AKSI",
-      did: "did:aksi:ed25519:sovereign-2026",
+      format: FORMAT, version: VERSION, app: "AKSI",
       exported_at: new Date().toISOString(),
-      net: parse(KEYS.net, []),
-      dreams: parse(KEYS.dreams, []),
-      awake: parse(KEYS.awake, null),
-      session: parse(KEYS.session, null)
+      net: parse(KEYS.net, []), dreams: parse(KEYS.dreams, []),
+      awake: parse(KEYS.awake, null)
     };
   }
-
   function stats() {
-    var c = collect();
+    var data = collect();
     return {
-      net: Array.isArray(c.net) ? c.net.length : 0,
-      dreams: Array.isArray(c.dreams) ? c.dreams.length : 0,
-      awake: !!c.awake,
-      last: localStorage.getItem(KEYS.last) || null
+      net: Array.isArray(data.net) ? data.net.length : 0,
+      dreams: Array.isArray(data.dreams) ? data.dreams.length : 0,
+      awake: !!data.awake, last: localStorage.getItem(KEYS.last) || null
     };
   }
-
-  function download() {
-    var data = collect();
-    var json = JSON.stringify(data, null, 2);
-    var blob = new Blob([json], { type: "application/json" });
-    var a = document.createElement("a");
-    var name = "aksi-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () {
-      URL.revokeObjectURL(a.href);
-      a.remove();
-    }, 500);
-    localStorage.setItem(KEYS.last, data.exported_at);
-    localStorage.setItem(KEYS.snap, json);
-    return data;
-  }
-
-  function snapshot() {
-    var data = collect();
-    var json = JSON.stringify(data);
-    localStorage.setItem(KEYS.snap, json);
-    localStorage.setItem(KEYS.last, data.exported_at);
-    return data;
-  }
-
-  function apply(data, mode) {
-    if (!data || typeof data !== "object") throw new Error("Пустой бэкап");
-    mode = mode || "replace";
-    if (mode === "replace") {
-      if (Array.isArray(data.net)) localStorage.setItem(KEYS.net, JSON.stringify(data.net));
-      if (Array.isArray(data.dreams)) localStorage.setItem(KEYS.dreams, JSON.stringify(data.dreams));
-    } else {
-      // merge by id
-      var net = parse(KEYS.net, []);
-      var dreams = parse(KEYS.dreams, []);
-      var ids = {};
-      net.forEach(function (p) {
-        if (p && p.id) ids[p.id] = 1;
-      });
-      (data.net || []).forEach(function (p) {
-        if (p && p.id && !ids[p.id]) {
-          net.unshift(p);
-          ids[p.id] = 1;
-        }
-      });
-      var dids = {};
-      dreams.forEach(function (d) {
-        if (d && d.id) dids[d.id] = 1;
-      });
-      (data.dreams || []).forEach(function (d) {
-        if (d && d.id && !dids[d.id]) {
-          dreams.unshift(d);
-          dids[d.id] = 1;
-        }
-      });
-      localStorage.setItem(KEYS.net, JSON.stringify(net));
-      localStorage.setItem(KEYS.dreams, JSON.stringify(dreams));
+  function cryptoAPI() {
+    if (!globalThis.crypto || !crypto.subtle || !crypto.getRandomValues) {
+      throw new Error("Web Crypto недоступен. Откройте AKSI через HTTPS в современном браузере.");
     }
-    if (data.awake) localStorage.setItem(KEYS.awake, JSON.stringify(data.awake));
-    if (data.session) localStorage.setItem(KEYS.session, JSON.stringify(data.session));
+    return crypto;
+  }
+  function b64(bytes) {
+    var binary = "";
+    bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+    return btoa(binary);
+  }
+  function unb64(value, maxLength) {
+    if (typeof value !== "string" || value.length > maxLength) throw new Error("Повреждённое поле резервной копии");
+    var binary;
+    try { binary = atob(value); } catch (_) { throw new Error("Некорректный Base64"); }
+    return Uint8Array.from(binary, function (ch) { return ch.charCodeAt(0); });
+  }
+  function deriveKey(passphrase, salt) {
+    if (typeof passphrase !== "string" || passphrase.length < 12) {
+      throw new Error("Пароль должен содержать не менее 12 символов");
+    }
+    var api = cryptoAPI();
+    return api.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"])
+      .then(function (material) {
+        return api.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: ITERATIONS, hash: "SHA-256" },
+          material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+        );
+      });
+  }
+  function exportEncrypted(passphrase) {
+    var api = cryptoAPI();
+    var salt = api.getRandomValues(new Uint8Array(16));
+    var iv = api.getRandomValues(new Uint8Array(12));
+    var payload = JSON.stringify(collect());
+    return deriveKey(passphrase, salt).then(function (key) {
+      return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
+    }).then(function (ciphertext) {
+      return JSON.stringify({
+        format: FORMAT, version: VERSION, kdf: "PBKDF2-SHA256",
+        iterations: ITERATIONS, cipher: "AES-256-GCM",
+        salt: b64(salt), iv: b64(iv), ciphertext: b64(new Uint8Array(ciphertext))
+      }, null, 2);
+    });
+  }
+  function validatePayload(data) {
+    if (!data || typeof data !== "object" || data.format !== FORMAT || data.version !== VERSION ||
+        !Array.isArray(data.net) || !Array.isArray(data.dreams)) {
+      throw new Error("Формат содержимого резервной копии не поддерживается");
+    }
+    if (data.net.length > 10000 || data.dreams.length > 10000) throw new Error("Слишком много записей");
+    if (data.exported_at && (typeof data.exported_at !== "string" || isNaN(Date.parse(data.exported_at)))) {
+      throw new Error("Некорректная дата резервной копии");
+    }
+    return data;
+  }
+  function importEncrypted(serialized, passphrase, mode) {
+    if (typeof serialized !== "string" || new TextEncoder().encode(serialized).length > MAX_FILE_BYTES) {
+      return Promise.reject(new Error("Файл пуст или превышает лимит 8 МБ"));
+    }
+    var envelope;
+    try { envelope = JSON.parse(serialized); } catch (_) {
+      return Promise.reject(new Error("Файл не является корректным JSON"));
+    }
+    if (!envelope || envelope.format !== FORMAT || envelope.version !== VERSION ||
+        envelope.kdf !== "PBKDF2-SHA256" || envelope.iterations !== ITERATIONS ||
+        envelope.cipher !== "AES-256-GCM") {
+      return Promise.reject(new Error("Неизвестный формат или версия шифрования"));
+    }
+    var salt, iv, ciphertext;
+    try {
+      salt = unb64(envelope.salt, 128); iv = unb64(envelope.iv, 128);
+      ciphertext = unb64(envelope.ciphertext, MAX_FILE_BYTES * 2);
+      if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error("Некорректные размеры");
+    } catch (error) { return Promise.reject(error); }
+    return deriveKey(passphrase, salt).then(function (key) {
+      return cryptoAPI().subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ciphertext);
+    }).catch(function () {
+      throw new Error("Не удалось расшифровать файл: неверный пароль или повреждение");
+    }).then(function (plain) {
+      var data;
+      try { data = validatePayload(JSON.parse(new TextDecoder().decode(plain))); }
+      catch (error) { throw error instanceof Error ? error : new Error("Некорректные данные"); }
+      apply(data, mode || "replace");
+      return stats();
+    });
+  }
+  function apply(data, mode) {
+    data = validatePayload(data);
+    var nextNet = data.net, nextDreams = data.dreams;
+    if (mode === "merge") {
+      var net = parse(KEYS.net, []), dreams = parse(KEYS.dreams, []);
+      var netIds = new Set(net.filter(function (x) { return x && x.id; }).map(function (x) { return String(x.id); }));
+      var dreamIds = new Set(dreams.filter(function (x) { return x && x.id; }).map(function (x) { return String(x.id); }));
+      nextNet = net.concat(data.net.filter(function (x) { if (!x || !x.id || netIds.has(String(x.id))) return false; netIds.add(String(x.id)); return true; }));
+      nextDreams = dreams.concat(data.dreams.filter(function (x) { if (!x || !x.id || dreamIds.has(String(x.id))) return false; dreamIds.add(String(x.id)); return true; }));
+    } else if (mode !== "replace") {
+      throw new Error("Неизвестный режим восстановления");
+    }
+    // Validate and prepare all values before mutating storage.
+    var writes = [
+      [KEYS.net, JSON.stringify(nextNet)],
+      [KEYS.dreams, JSON.stringify(nextDreams)]
+    ];
+    if (data.awake !== null && data.awake !== undefined) writes.push([KEYS.awake, JSON.stringify(data.awake)]);
+    // Authentication tokens are deliberately never exported or restored.
+    // Ignore any legacy "session" field in older archives.
+    var previous = writes.map(function (entry) { return [entry[0], localStorage.getItem(entry[0])]; });
+    try { writes.forEach(function (entry) { localStorage.setItem(entry[0], entry[1]); }); }
+    catch (error) {
+      previous.forEach(function (entry) {
+        try { if (entry[1] === null) localStorage.removeItem(entry[0]); else localStorage.setItem(entry[0], entry[1]); } catch (_) {}
+      });
+      throw new Error("Не удалось записать данные. Изменения отменены.");
+    }
     return stats();
   }
-
-  function restoreSnap() {
-    var raw = localStorage.getItem(KEYS.snap);
-    if (!raw) throw new Error("Нет автоснимка");
-    return apply(JSON.parse(raw), "replace");
+  function download(passphrase) {
+    return exportEncrypted(passphrase).then(function (serialized) {
+      var blob = new Blob([serialized], { type: "application/json" });
+      var url = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = url;
+      link.download = "aksi-encrypted-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      localStorage.setItem(KEYS.last, new Date().toISOString());
+      return stats();
+    });
   }
-
-  return {
-    KEYS: KEYS,
-    collect: collect,
-    stats: stats,
-    download: download,
-    snapshot: snapshot,
-    apply: apply,
-    restoreSnap: restoreSnap
-  };
+  return { KEYS: KEYS, collect: collect, stats: stats, download: download, exportEncrypted: exportEncrypted, importEncrypted: importEncrypted, apply: apply };
 })();
