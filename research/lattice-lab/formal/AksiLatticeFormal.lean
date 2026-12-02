@@ -1207,7 +1207,6 @@ theorem suffix_residues_dp_eq_exhaustive
         simp [suffixResiduesDP, suffixResidueStep, listWeightedSum,
           tailResidue] at hvalue ⊢
 
-end AksiLatticeFormal
 
 /--
 Multi-modulus signed pruning is sound even when the two signs are
@@ -1253,3 +1252,52 @@ theorem multi_modular_signed_target_pruning_is_sound
       omega
     apply hAbsent
     simpa [hsum] using hres
+
+/-- A bounded coefficient list is represented by the recursive suffix DP. -/
+theorem suffix_residue_dp_sum_mem
+    (p r : ℕ) (weights coefficients : List ℤ)
+    (hcoefficients : coefficients ∈ boundedCoefficientLists r weights) :
+    ((listWeightedSum weights coefficients : ℤ) : ZMod p) ∈
+      suffixResiduesDP p r weights := by
+  rw [suffix_residues_dp_eq_exhaustive]
+  exact Finset.mem_image.mpr ⟨coefficients, hcoefficients, rfl⟩
+
+/--
+Multi-modulus signed pruning is sound directly for the recursive list DP.
+The positive and negative targets may be excluded by different moduli.
+This is the same sign-coherent condition used by the Python predicate.
+-/
+theorem multi_modular_signed_target_pruning_is_sound_for_dp
+    (moduli : Finset ℕ)
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ∃ p ∈ moduli,
+        ((scale - partialSum : ℤ) : ZMod p) ∉
+          suffixResiduesDP p r weights)
+    (hnegative_absent :
+      ∃ p ∈ moduli,
+        ((-scale - partialSum : ℤ) : ZMod p) ∉
+          suffixResiduesDP p r weights) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  rintro ⟨coefficients, hcoefficients, htargets⟩
+  rcases htargets with hpositive | hnegative
+  · rcases hpositive_absent with ⟨p, _hp, hAbsent⟩
+    have hres := suffix_residue_dp_sum_mem p r weights coefficients hcoefficients
+    have hsum :
+        listWeightedSum weights coefficients = scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+  · rcases hnegative_absent with ⟨p, _hp, hAbsent⟩
+    have hres := suffix_residue_dp_sum_mem p r weights coefficients hcoefficients
+    have hsum :
+        listWeightedSum weights coefficients = -scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+
+end AksiLatticeFormal
