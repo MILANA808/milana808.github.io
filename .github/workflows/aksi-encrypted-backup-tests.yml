@@ -5,6 +5,8 @@ on:
     paths:
       - "aksi-backup.js"
       - "aksi-idb-backup.js"
+      - "aksi-server-backup.js"
+      - "tests/aksi-server-backup.test.cjs"
       - "backup/index.html"
       - "tests/aksi-backup.test.cjs"
       - ".github/workflows/aksi-encrypted-backup-tests.yml"
@@ -29,4 +31,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run encrypted backup regression tests
-        run: node --test tests/aksi-backup.test.cjs
+        run: node --test tests/aksi-backup.test.cjs tests/aksi-server-backup.test.cjs
