@@ -1,6 +1,6 @@
 # Completeness theorem for bounded Kannan-coordinate enumeration
 
-Status: mathematical specification and paper proof; **not yet a Lean-checked theorem**.
+Status: mathematical specification and paper proof, with a corresponding Lean 4 formalization under `research/lattice-lab/formal/`. The latest Lean build is pending; this document does **not** claim a successful machine check until CI reports the build step as successful.
 
 ## 1. Scope
 
