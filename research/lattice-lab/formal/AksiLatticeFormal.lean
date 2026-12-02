@@ -1048,4 +1048,37 @@ theorem modular_residue_pruning_is_sound
     simpa [hsum] using hres
 
 
+
+
+/-!
+## One-step modular dynamic-programming transition
+
+This is the exact finite-set transition used by the suffix-residue DP:
+combine every legal next coefficient with every residue already reachable
+from the shorter suffix. The theorem below records the transition's
+membership contract. A full induction identifying all iterated Python
+tables with the exhaustive reference set is still a separate obligation.
+-/
+
+/-- Extend a suffix residue set by one coefficient coordinate. -/
+def suffixResidueStep
+    (p r : ℕ) (weight : ℤ) (next : Finset (ZMod p)) :
+    Finset (ZMod p) :=
+  ((Finset.univ : Finset (Fin (2 * r + 1))).product next).image
+    (fun pair =>
+      (((((pair.1.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) + pair.2))
+
+/-- Every legal coefficient combined with an already reachable suffix
+residue is included by the one-step DP transition. -/
+theorem suffix_residue_step_mem
+    (p r : ℕ) (weight : ℤ) (next : Finset (ZMod p))
+    (coefficient : Fin (2 * r + 1)) (residue : ZMod p)
+    (hresidue : residue ∈ next) :
+    (((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) +
+      residue) ∈ suffixResidueStep p r weight next := by
+  apply Finset.mem_image.mpr
+  refine ⟨(coefficient, residue), Finset.mem_product.mpr
+    ⟨Finset.mem_univ coefficient, hresidue⟩, rfl⟩
+
+
 end AksiLatticeFormal
