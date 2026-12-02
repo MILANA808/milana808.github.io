@@ -58,17 +58,22 @@
   }
   function validate(data) {
     if (!data || !Array.isArray(data.databases)) throw new Error("Некорректный блок IndexedDB в архиве");
-    var total = 0, allowed = new Map(DEFINITIONS.map(function (d) { return [d.name, new Set(d.stores)]; }));
+    var total = 0, seenDatabases = new Set(), allowed = new Map(DEFINITIONS.map(function (d) { return [d.name, new Set(d.stores)]; }));
     data.databases.forEach(function (db) {
-      if (!db || !allowed.has(db.name) || !db.stores || typeof db.stores !== "object" || Array.isArray(db.stores)) {
-        throw new Error("В архиве обнаружена неизвестная база данных");
+      if (!db || !allowed.has(db.name) || seenDatabases.has(db.name) || !db.stores || typeof db.stores !== "object" || Array.isArray(db.stores)) {
+        throw new Error("В архиве обнаружена неизвестная или повторяющаяся база данных");
       }
+      seenDatabases.add(db.name);
       Object.keys(db.stores).forEach(function (store) {
         if (!allowed.get(db.name).has(store) || !Array.isArray(db.stores[store])) throw new Error("Недопустимое хранилище IndexedDB");
         total += db.stores[store].length;
         if (db.stores[store].length > MAX_RECORDS) throw new Error("Слишком много записей в IndexedDB");
         db.stores[store].forEach(function (row) {
           if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error("Некорректная запись IndexedDB");
+          if (db.name === "aksi_chats_v1" && store === "chats" && (typeof row.id !== "string" || !row.id)) throw new Error("У диалога отсутствует идентификатор");
+          if (db.name === "aksi_chats_v1" && store === "messages" && (typeof row.chatId !== "string" || !row.chatId)) throw new Error("У сообщения отсутствует идентификатор диалога");
+          if (db.name === "aksi_memory_db" && store === "meta" && (typeof row.key !== "string" || !row.key)) throw new Error("У метаданных отсутствует ключ");
+          if (db.name === "aksi_memory_db" && store === "messages" && (typeof row.role !== "string" || typeof row.content !== "string")) throw new Error("Некорректная запись истории памяти");
           JSON.stringify(row);
         });
       });
