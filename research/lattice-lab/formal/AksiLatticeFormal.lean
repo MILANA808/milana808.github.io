@@ -1204,7 +1204,7 @@ theorem suffix_residues_dp_eq_exhaustive
         apply Finset.mem_image.mpr
         refine ⟨(head, tailResidue),
           Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDP⟩, ?_⟩
-        exact hvalue
+        simpa [tailResidue, listWeightedSum] using hvalue
 
 
 /--
