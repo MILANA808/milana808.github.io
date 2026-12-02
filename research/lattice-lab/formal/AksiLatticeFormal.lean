@@ -1317,7 +1317,7 @@ def suffixResidueTable (p r : ℕ) : List ℤ → List (Finset (ZMod p))
   | [] => [{0}]
   | weight :: weights =>
       let tailTable := suffixResidueTable p r weights
-      suffixResidueStep p r weight (tailTable.headD {0}) :: tailTable
+      suffixResidueStep p r weight (tailTable.head?.getD {0}) :: tailTable
 
 /-- The reverse-filled table always has one entry for every suffix,
 including the empty suffix. -/
@@ -1340,7 +1340,7 @@ theorem suffix_residue_table_head_eq_dp
   | cons weight weights ih =>
       change
         suffixResidueStep p r weight
-          ((suffixResidueTable p r weights).headD {0}) =
+          ((suffixResidueTable p r weights).head?.getD {0}) =
         suffixResidueStep p r weight (suffixResiduesDP p r weights)
       rw [ih]
 
@@ -1365,7 +1365,7 @@ theorem suffix_residue_table_get_eq_dp_drop
           simp [suffixResidueTable, suffixResiduesDP]
           change
             suffixResidueStep p r weight
-              ((suffixResidueTable p r weights).headD {0}) =
+              ((suffixResidueTable p r weights).head?.getD {0}) =
             suffixResidueStep p r weight (suffixResiduesDP p r weights)
           rw [suffix_residue_table_head_eq_dp]
       | succ i =>
