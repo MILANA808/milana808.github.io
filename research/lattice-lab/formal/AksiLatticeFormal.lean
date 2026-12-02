@@ -697,7 +697,15 @@ theorem target_filter_distributes_over_shards
     (predicate : α → Prop) [DecidablePred predicate] :
     (left ∪ right).filter predicate =
       left.filter predicate ∪ right.filter predicate := by
-  simp
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_union]
+  constructor
+  · rintro ⟨hleft | hright, hp⟩
+    · exact Or.inl ⟨hleft, hp⟩
+    · exact Or.inr ⟨hright, hp⟩
+  · rintro (⟨hleft, hp⟩ | ⟨hright, hp⟩)
+    · exact ⟨Or.inl hleft, hp⟩
+    · exact ⟨Or.inr hright, hp⟩
 
 /-- If two finite shards cover the domain, merging their independently
 filtered outputs returns exactly the globally filtered domain. -/
