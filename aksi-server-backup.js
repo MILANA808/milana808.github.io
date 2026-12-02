@@ -1,0 +1,139 @@
+/* Optional backend backup adapter. Credentials are used only for the current request
+ * and are never persisted or serialized into the encrypted archive.
+ */
+(function (g) {
+  "use strict";
+  var FORMAT = "AKSI_SERVER_BACKUP";
+  var VERSION = 1;
+  function baseUrl(value) {
+    var u;
+    try { u = new URL(String(value || "").trim()); }
+    catch (_) { throw new Error("Укажите корректный URL backend"); }
+    var local = u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "[::1]";
+    if ((u.protocol !== "https:" && !(local && u.protocol === "http:")) || u.username || u.password || u.search || u.hash) {
+      throw new Error("Backend должен использовать HTTPS (HTTP разрешён только для localhost)");
+    }
+    return u.href.replace(/\/$/, "");
+  }
+  function request(base, path, options) {
+    options = options || {};
+    return fetch(base + path, {
+      method: options.method || "GET",
+      headers: options.headers || { Accept: "application/json" },
+      body: options.body,
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error"
+    }).then(function (response) {
+      return response.text().then(function (raw) {
+        var data;
+        try { data = raw ? JSON.parse(raw) : {}; } catch (_) { throw new Error("Backend вернул некорректный JSON (HTTP " + response.status + ")"); }
+        if (!response.ok) {
+          var detail = data && (data.detail || data.error);
+          throw new Error(String(detail || ("HTTP " + response.status)).slice(0, 300));
+        }
+        return data;
+      });
+    });
+  }
+  function login(base, username, password) {
+    if (!String(username || "").trim() || !String(password || "")) return Promise.reject(new Error("Для серверных задач нужен backend handle и пароль"));
+    return request(base, "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ username: String(username).trim(), password: String(password) })
+    }).then(function (data) {
+      if (!data || !data.ok || typeof data.token !== "string" || data.token.length < 20) throw new Error("Backend не выдал действующую сессию");
+      return data.token;
+    });
+  }
+  function sensitiveKey(key) {
+    return /^(owner_id|_started_epoch|session_id|.*token.*|.*secret.*|.*password.*|.*authorization.*|.*cookie.*|api_key|.*credential.*)$/i.test(key);
+  }
+  function sanitize(value) {
+    if (Array.isArray(value)) return value.map(sanitize);
+    if (!value || typeof value !== "object") return value;
+    var out = {};
+    Object.keys(value).forEach(function (key) {
+      if (!sensitiveKey(key)) out[key] = sanitize(value[key]);
+    });
+    return out;
+  }
+  function validSessionId(value) {
+    return typeof value === "string" && /^[A-Za-z0-9_.:-]{32,128}$/.test(value.trim());
+  }
+  function exportServer(options) {
+    options = options || {};
+    var base;
+    try { base = baseUrl(options.baseUrl); } catch (error) { return Promise.reject(error); }
+    return login(base, options.username, options.password).then(function (token) {
+      return request(base, "/api/core/tasks/backup/export", {
+        headers: { Accept: "application/json", Authorization: "Bearer " + token }
+      }).then(function (tasks) {
+        if (!tasks || tasks.format !== "AKSI_TASK_BACKUP" || tasks.version !== 1 || !Array.isArray(tasks.tasks)) {
+          throw new Error("Backend вернул неизвестный формат архива задач");
+        }
+        var result = { format: FORMAT, version: VERSION, tasks: { format: tasks.format, version: tasks.version, tasks: sanitize(tasks.tasks) } };
+        if (options.sessionId) {
+          if (!validSessionId(options.sessionId)) throw new Error("session_id должен содержать 32–128 допустимых символов");
+          return request(base, "/api/chat/history/backup/export", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ session_id: options.sessionId.trim() })
+          }).then(function (dialogue) {
+            if (!dialogue || dialogue.format !== "AKSI_DIALOGUE_BACKUP" || dialogue.version !== 1 || !Array.isArray(dialogue.messages)) {
+              throw new Error("Backend вернул неизвестный формат истории диалога");
+            }
+            // The session ID is a bearer secret. Keep only the messages in the archive.
+            result.dialogue = { format: dialogue.format, version: dialogue.version, messages: dialogue.messages };
+            return result;
+          });
+        }
+        return result;
+      }).finally(function () { token = ""; });
+    });
+  }
+  function validate(data) {
+    if (!data || data.format !== FORMAT || data.version !== VERSION ||
+        !data.tasks || data.tasks.format !== "AKSI_TASK_BACKUP" || data.tasks.version !== 1 ||
+        !Array.isArray(data.tasks.tasks) || data.tasks.tasks.length > 500) {
+      throw new Error("Некорректный блок серверных задач");
+    }
+    if (data.dialogue !== undefined) {
+      if (!data.dialogue || data.dialogue.format !== "AKSI_DIALOGUE_BACKUP" ||
+          data.dialogue.version !== 1 || !Array.isArray(data.dialogue.messages) ||
+          data.dialogue.messages.length > 200 || Object.prototype.hasOwnProperty.call(data.dialogue, "session_id")) {
+        throw new Error("Некорректный блок серверной истории");
+      }
+    }
+    return data;
+  }
+  function restoreServer(data, options) {
+    options = options || {};
+    try { validate(data); } catch (error) { return Promise.reject(error); }
+    var base;
+    try { base = baseUrl(options.baseUrl); } catch (error) { return Promise.reject(error); }
+    return login(base, options.username, options.password).then(function (token) {
+      return request(base, "/api/core/tasks/backup/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, Accept: "application/json" },
+        body: JSON.stringify(data.tasks)
+      }).then(function (taskResult) {
+        token = "";
+        if (!data.dialogue) return { tasks: taskResult, dialogue: null };
+        if (!validSessionId(options.sessionId)) throw new Error("Для восстановления истории диалога укажите целевой session_id (32–128 символов)");
+        return request(base, "/api/chat/history/backup/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            format: data.dialogue.format, version: data.dialogue.version,
+            session_id: options.sessionId.trim(), messages: data.dialogue.messages
+          })
+        }).then(function (dialogueResult) {
+          return { tasks: taskResult, dialogue: dialogueResult };
+        });
+      }).finally(function () { token = ""; });
+    });
+  }
+  g.AksiServerBackup = { exportServer: exportServer, restoreServer: restoreServer, validate: validate };
+})(typeof window !== "undefined" ? window : globalThis);
