@@ -164,5 +164,24 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
             )
 
 
+    def test_extended_deterministic_randomized_boxes_match_flat_oracle(self):
+        # Broader deterministic differential check for the interval + GCD +
+        # modular-residue filters, including the coherent-sign condition.
+        rng = random.Random(2026120201)
+        for case in range(250):
+            dimension = 3 + (case % 3)
+            rows = tuple(
+                tuple(rng.randint(-15, 15) for _ in range(dimension))
+                for _ in range(dimension)
+            )
+            radius = case % 3
+            scale = 1 + (case % 25)
+            with self.subTest(case=case, dimension=dimension,
+                              radius=radius, scale=scale):
+                self.assert_matches_flat_oracle(
+                    rows, 1, dimension - 2, 23, scale, radius
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
