@@ -1299,4 +1299,67 @@ theorem multi_modular_signed_target_pruning_is_sound_for_dp
     apply hAbsent
     simpa [hsum] using hres
 
+
+
+/-!
+## Reverse-filled suffix table model
+
+The Python helper stores the recursive suffix sets in an array of length
+n+1, with the empty suffix at index n. Its descending loop computes each
+earlier entry from the next entry. The list below uses the same layout:
+the head is the full suffix (index 0), and the final element is {0}
+(the empty suffix). This makes the array recurrence explicit in Lean.
+-/
+
+/-- The complete suffix table in Python's index order: entry i describes
+the suffix beginning at i; the final entry describes the empty suffix. -/
+def suffixResidueTable (p r : ℕ) : List ℤ → List (Finset (ZMod p))
+  | [] => [{0}]
+  | weight :: weights =>
+      let tailTable := suffixResidueTable p r weights
+      suffixResidueStep p r weight (tailTable.headD {0}) :: tailTable
+
+/-- The reverse-filled table always has one entry for every suffix,
+including the empty suffix. -/
+theorem suffix_residue_table_length
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).length = weights.length + 1 := by
+  induction weights with
+  | nil => simp [suffixResidueTable]
+  | cons weight weights ih =>
+      simp [suffixResidueTable, ih]
+
+/-- Entry zero of the reverse-filled table is exactly the recursive DP
+state. This is the invariant maintained by each descending array update. -/
+theorem suffix_residue_table_head_eq_dp
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).headD {0} =
+      suffixResiduesDP p r weights := by
+  induction weights with
+  | nil => simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      simp [suffixResidueTable, suffixResiduesDP, ih]
+
+/-- Every table entry is a reachable residue set for the corresponding
+suffix. The recursive table layout is therefore a sequence of the same
+DP states, not a second or approximate algorithm. -/
+theorem suffix_residue_table_get_eq_dp_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (suffixResiduesDP p r (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by omega
+      subst i
+      simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          simp [suffixResidueTable, suffixResiduesDP]
+      | succ i =>
+          have hi' : i ≤ weights.length := by omega
+          simpa [suffixResidueTable, List.drop, suffix_residue_table_head_eq_dp]
+            using ih i hi'
+
 end AksiLatticeFormal
