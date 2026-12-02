@@ -32,9 +32,10 @@ test("server archive validation rejects owner IDs and session bearer secrets", (
     tasks: { format: "AKSI_TASK_BACKUP", version: 1, tasks: [{ ...task, owner_id: undefined }] },
     dialogue: { format: "AKSI_DIALOGUE_BACKUP", version: 1, session_id: "x".repeat(32), messages: [message] }
   }));
+  const { owner_id, approval_token, ...safeTask } = task;
   assert.doesNotThrow(() => api.validate({
     format: "AKSI_SERVER_BACKUP", version: 1,
-    tasks: { format: "AKSI_TASK_BACKUP", version: 1, tasks: [{ ...task, owner_id: undefined, approval_token: undefined }] },
+    tasks: { format: "AKSI_TASK_BACKUP", version: 1, tasks: [safeTask] },
     dialogue: { format: "AKSI_DIALOGUE_BACKUP", version: 1, messages: [message] }
   }));
 });
