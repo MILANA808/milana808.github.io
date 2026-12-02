@@ -1131,10 +1131,16 @@ theorem bounded_coefficient_lists_length
       simp [hcoeff]
   | cons weight weights ih =>
       intro coefficients hcoeff
-      simp only [boundedCoefficientLists, Finset.mem_image,
-        Finset.mem_product, Finset.mem_univ, true_and] at hcoeff
-      rcases hcoeff with ⟨pair, htail, rfl⟩
-      simp [ih _ htail]
+      change coefficients ∈
+        (((Finset.univ : Finset (Fin (2 * r + 1))).product
+          (boundedCoefficientLists r weights)).image
+          (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) at hcoeff
+      rcases Finset.mem_image.mp hcoeff with ⟨pair, hp, hEq⟩
+      rcases pair with ⟨head, tail⟩
+      have htail : tail ∈ boundedCoefficientLists r weights :=
+        (Finset.mem_product.mp hp).2
+      subst coefficients
+      simp [ih tail htail]
 
 /-- The suffix DP and the independent full coefficient-list oracle agree. -/
 theorem suffix_residues_dp_eq_exhaustive
@@ -1148,29 +1154,48 @@ theorem suffix_residues_dp_eq_exhaustive
   | cons weight weights ih =>
       classical
       ext residue
-      simp only [suffixResiduesDP, suffixResidueStep,
-        exhaustiveSuffixResidues, boundedCoefficientLists,
-        Finset.mem_image, Finset.mem_product, Finset.mem_univ,
-        true_and]
       constructor
-      · rintro ⟨pair, htail, rfl⟩
-        rcases Finset.mem_image.mp htail with ⟨coefficients, hcoeff, rfl⟩
-        refine ⟨(pair.1.val : ℤ) - (r : ℤ) :: coefficients, ?_, ?_⟩
-        · simp only [boundedCoefficientLists, Finset.mem_image,
-            Finset.mem_product, Finset.mem_univ, true_and]
-          exact ⟨(pair.1, coefficients), hcoeff, rfl⟩
-        · have hlen := bounded_coefficient_lists_length r weights coefficients hcoeff
-          simp [listWeightedSum, hlen]
-      · rintro ⟨coefficients, hcoeff, hres⟩
-        simp only [boundedCoefficientLists, Finset.mem_image,
-          Finset.mem_product, Finset.mem_univ, true_and] at hcoeff
-        rcases hcoeff with ⟨pair, htail, hcoeffEq⟩
-        subst coefficients
-        refine ⟨(pair.1, ?_), ?_, ?_⟩
-        · exact ((boundedCoefficientLists r weights).image
-            (fun cs => ((listWeightedSum weights cs : ℤ) : ZMod p)))
-        · exact htail
-        · simp [listWeightedSum, hcoeffEq] at hres
-          simpa [suffixResiduesDP, suffixResidueStep] using hres
+      · intro h
+        rcases Finset.mem_image.mp h with
+          ⟨⟨head, tailResidue⟩, hp, rfl⟩
+        have htailDP : tailResidue ∈ suffixResiduesDP p r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailEx : tailResidue ∈ exhaustiveSuffixResidues p r weights := by
+          rw [← ih]
+          exact htailDP
+        rcases Finset.mem_image.mp htailEx with
+          ⟨tailCoeffs, htailCoeffs, htailValue⟩
+        apply Finset.mem_image.mpr
+        refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoeffs, ?_, ?_⟩
+        · apply Finset.mem_image.mpr
+          refine ⟨(head, tailCoeffs),
+            Finset.mem_product.mpr ⟨Finset.mem_univ _, htailCoeffs⟩, rfl⟩
+        · simp [listWeightedSum, htailValue]
+      · intro h
+        rcases Finset.mem_image.mp h with
+          ⟨coeffs, hcoeffs, hvalue⟩
+        change coeffs ∈
+          (((Finset.univ : Finset (Fin (2 * r + 1))).product
+            (boundedCoefficientLists r weights)).image
+            (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) at hcoeffs
+        rcases Finset.mem_image.mp hcoeffs with
+          ⟨pair, hp, hcoeffEq⟩
+        rcases pair with ⟨head, tailCoeffs⟩
+        have htailCoeffs : tailCoeffs ∈ boundedCoefficientLists r weights :=
+          (Finset.mem_product.mp hp).2
+        subst coeffs
+        let tailResidue : ZMod p :=
+          ((listWeightedSum weights tailCoeffs : ℤ) : ZMod p)
+        have htailEx : tailResidue ∈ exhaustiveSuffixResidues p r weights := by
+          apply Finset.mem_image.mpr
+          exact ⟨tailCoeffs, htailCoeffs, rfl⟩
+        have htailDP : tailResidue ∈ suffixResiduesDP p r weights := by
+          rw [ih]
+          exact htailEx
+        apply Finset.mem_image.mpr
+        refine ⟨(head, tailResidue),
+          Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDP⟩, ?_⟩
+        simp [suffixResiduesDP, suffixResidueStep, listWeightedSum,
+          tailResidue] at hvalue ⊢
 
 end AksiLatticeFormal
