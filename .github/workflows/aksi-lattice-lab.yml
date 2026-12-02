@@ -2,7 +2,7 @@ name: AKSI Lattice Lab
 
 concurrency:
   group: aksi-lattice-lab-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   push:
