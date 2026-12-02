@@ -45,7 +45,20 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     <button type="button" class="aksi-btn aksi-btn-primary" id="exp">Создать и скачать зашифрованный файл</button>
   </div>
   <div class="box">
-    <h2>3. Восстановить</h2>
+    <h2>3. Серверные данные (необязательно)</h2>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="includeServer"/> Включить серверные задачи и историю диалога в новый архив</label>
+    <label for="backendUrl">URL AKSI backend</label>
+    <input id="backendUrl" type="url" autocomplete="url" placeholder="https://ваш-backend.example"/>
+    <label for="backendUser">Backend handle</label>
+    <input id="backendUser" type="text" autocomplete="username" placeholder="Учётная запись backend"/>
+    <label for="backendPassword">Backend пароль</label>
+    <input id="backendPassword" type="password" autocomplete="current-password" placeholder="Используется только на время запроса"/>
+    <label for="serverSession">Session ID диалога (необязательно при экспорте; обязателен для восстановления диалога)</label>
+    <input id="serverSession" type="password" autocomplete="off" placeholder="Секрет сессии, 32–128 символов"/>
+    <p class="small">Токен входа и пароль не записываются в файл и не сохраняются в браузере. Session ID используется только в запросе к backend и также не попадает в архив. Локальный демо-вход AKSI не является серверной учётной записью.</p>
+  </div>
+  <div class="box">
+    <h2>4. Восстановить</h2>
     <label for="file">Зашифрованный файл AKSI</label>
     <input type="file" id="file" accept="application/json,.json"/>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="merge"/> Объединить записи, не заменяя существующие</label>
@@ -55,11 +68,14 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
 <script src="/aksi-idb-backup.js"></script>
+<script src="/aksi-server-backup.js"></script>
 <script src="/aksi-backup.js"></script>
 <script src="/nav.js"></script>
 <script>
 (function(){
   var pass=document.getElementById("passphrase"), file=document.getElementById("file");
+  var serverUrl=document.getElementById("backendUrl"), serverUser=document.getElementById("backendUser"), serverPassword=document.getElementById("backendPassword"), serverSession=document.getElementById("serverSession");
+  try{serverUrl.value=localStorage.getItem("AKSI_API")||"";}catch(e){}
   var exp=document.getElementById("exp"), imp=document.getElementById("imp"), status=document.getElementById("msg");
   function msg(value){status.textContent=value;}
   function refresh(){
@@ -72,20 +88,34 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
   refresh();
   exp.addEventListener("click",async function(){
     exp.disabled=true;msg("Шифруем локальные данные…");
-    try{await AksiBackup.download(pass.value);msg("Зашифрованный файл скачан. Храните его отдельно от пароля.");refresh();}
+    try{
+      var extra=null;
+      if(document.getElementById("includeServer").checked){
+        msg("Входим в backend и собираем серверные данные…");
+        var server=await AksiServerBackup.exportServer({baseUrl:serverUrl.value,username:serverUser.value,password:serverPassword.value,sessionId:serverSession.value});
+        extra={server:server};
+        document.getElementById("backendPassword").value="";
+      }
+      await AksiBackup.download(pass.value,extra);
+      msg("Зашифрованный файл скачан. "+(extra?"Серверные задачи"+(extra.server.dialogue?" и история диалога включены.":" включены; история диалога не запрошена."):"Серверные данные не включались.")+" Храните файл отдельно от пароля.");refresh();
+    }
     catch(error){msg(error&&error.message?error.message:"Не удалось создать резервную копию.");}
-    finally{exp.disabled=false;}
+    finally{document.getElementById("backendPassword").value="";exp.disabled=false;}
   });
   imp.addEventListener("click",async function(){
     var selected=file.files&&file.files[0];
     if(!selected){msg("Сначала выберите файл.");return;}
     if(selected.size>8*1024*1024){msg("Файл превышает лимит 8 МБ.");return;}
     var mode=document.getElementById("merge").checked?"merge":"replace";
-    if(mode==="replace"&&!confirm("Заменить текущие локальные данные и содержимое включённых баз IndexedDB данными из резервной копии?"))return;
+    if(mode==="replace"&&!confirm("Заменить текущие локальные данные и содержимое включённых баз IndexedDB данными из резервной копии? Серверные данные архива также будут восстановлены, если указаны учётные данные."))return;
     imp.disabled=true;msg("Проверяем файл и пароль…");
     try{
-      var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode);
-      msg("Локальные данные и доступные базы IndexedDB восстановлены · узлы: "+result.net+" · сны: "+result.dreams);
+      var serverOptions=(serverUser.value&&serverPassword.value)?{baseUrl:serverUrl.value,username:serverUser.value,password:serverPassword.value,sessionId:serverSession.value}:null;
+      var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode,serverOptions);
+      document.getElementById("backendPassword").value="";
+      var note="Локальные данные и доступные базы IndexedDB восстановлены · узлы: "+result.net+" · сны: "+result.dreams;
+      if(result.server_restore){note+=result.server_restore.ok?" · серверные данные восстановлены":result.server_restore.skipped?" · серверная часть пропущена: укажите backend и учётные данные":" · ошибка серверного восстановления: "+result.server_restore.error;}
+      msg(note);
       refresh();
     }catch(error){msg(error&&error.message?error.message:"Не удалось восстановить резервную копию.");}
     finally{imp.disabled=false;}
