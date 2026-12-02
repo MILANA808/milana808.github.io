@@ -496,8 +496,10 @@ theorem finite_box_assignment_survives_partition_pruning
       target ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
   apply finite_box_tuple_survives_prefix_pruning n prefix suffix r
     partial target w c hpartial
-  · exact finite_sum_decomposes_over_partition Finset.univ prefix suffix
-      hdisjoint hcover (fun i => centeredCoefficient r c i * w i) ▸ hfull
+  · have hsplit := finite_sum_decomposes_over_partition
+      Finset.univ prefix suffix hdisjoint hcover
+      (fun i => centeredCoefficient r c i * w i)
+    exact hsplit.trans hfull
 
 /-- Same partition-level result for either signed embedding target. -/
 theorem finite_box_signed_assignment_survives_partition_pruning
