@@ -7,6 +7,8 @@ CVP/SVP solver and does not search outside the box.
 """
 from __future__ import annotations
 
+from math import gcd
+
 
 def _integer_rows(rows):
     result = []
@@ -65,22 +67,42 @@ def extract_embedding_candidates_pruned(
     for index in range(dimension - 1, -1, -1):
         suffix_capacity[index] = suffix_capacity[index + 1] + radius * abs(weights[index])
 
+    suffix_gcd = [0] * (dimension + 1)
+    for index in range(dimension - 1, -1, -1):
+        suffix_gcd[index] = gcd(suffix_gcd[index + 1], abs(weights[index]))
+
     coefficients = [0] * dimension
     candidates = set()
     visited_nodes = 0
     pruned_prefixes = 0
+    gcd_pruned_prefixes = 0
     matching_leaves = 0
 
-    def can_reach_target(partial: int, remaining_capacity: int) -> bool:
+    def interval_can_reach_target(partial: int, remaining_capacity: int) -> bool:
         low, high = partial - remaining_capacity, partial + remaining_capacity
         return (low <= embedding_scale <= high) or (low <= -embedding_scale <= high)
 
+    def gcd_can_reach_target(partial: int, remaining_gcd: int) -> bool:
+        # Every remaining contribution is a multiple of this gcd.
+        # gcd == 0 means every remaining weight is zero, so the suffix
+        # contribution must be exactly zero.
+        if remaining_gcd == 0:
+            return partial == embedding_scale or partial == -embedding_scale
+        return (
+            (embedding_scale - partial) % remaining_gcd == 0
+            or (-embedding_scale - partial) % remaining_gcd == 0
+        )
+
     def visit(index: int, partial_last: int) -> None:
-        nonlocal visited_nodes, pruned_prefixes, matching_leaves
+        nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes, matching_leaves
         visited_nodes += 1
         capacity = suffix_capacity[index]
-        if not can_reach_target(partial_last, capacity):
+        if not interval_can_reach_target(partial_last, capacity):
             pruned_prefixes += 1
+            return
+        if not gcd_can_reach_target(partial_last, suffix_gcd[index]):
+            pruned_prefixes += 1
+            gcd_pruned_prefixes += 1
             return
         if index == dimension:
             if abs(partial_last) != embedding_scale or not any(coefficients):
@@ -109,5 +131,6 @@ def extract_embedding_candidates_pruned(
         "matching_embedding_vectors": matching_leaves,
         "coefficient_prefixes_visited": visited_nodes,
         "coefficient_prefixes_pruned": pruned_prefixes,
+        "coefficient_prefixes_pruned_by_gcd": gcd_pruned_prefixes,
         "enumeration_complete_within_box": True,
     }
