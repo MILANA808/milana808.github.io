@@ -90,6 +90,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install elan and resolve Lake dependencies
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd research/lattice-lab/formal
+          lake update
       - name: Build Lean formalization
         uses: leanprover/lean-action@v1
         with:
