@@ -1,6 +1,6 @@
 # AKSI Evidence Conformance 0.1
 
-**Status:** implementation prototype; latest Evidence Lifecycle CI run #49 passed on code commit `061222260ee9284acf488651263178e99df55d3a`; 12 Python tests and 10 differential tests passed. Broader repository CI is 9/10 complete, with browser E2E still running at the time of this update.  
+**Status:** implementation prototype; latest Evidence Lifecycle CI run #49 passed on code commit `061222260ee9284acf488651263178e99df55d3a`; 12 Python tests and 10 differential tests passed. All 10 associated repository workflows have now completed successfully, including browser E2E.  
 **Scope:** parity between the dependency-free JavaScript and Python validators for the existing AKSI Evidence Lifecycle v1 schema.
 
 ## Problem found
