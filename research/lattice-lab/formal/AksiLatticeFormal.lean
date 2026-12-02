@@ -87,4 +87,52 @@ theorem coefficient_suffix_sum_bounds
     exact (coefficient_contribution_bounds r (c i) (w i) hr
       (hc_lower i hi) (hc_upper i hi)).2
 
+
+/--
+The total suffix contribution is bounded by the usual capacity
+r * sum |w_i|. This connects the coordinate-wise finite-sum lemma
+directly to the interval used by bounded enumeration.
+-/
+theorem suffix_capacity_bounds
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r) :
+    -(r * (∑ i ∈ s, |w i|)) ≤ (∑ i ∈ s, c i * w i) ∧
+      (∑ i ∈ s, c i * w i) ≤ r * (∑ i ∈ s, |w i|) := by
+  obtain ⟨hlower, hupper⟩ :=
+    coefficient_suffix_sum_bounds s r c w hr hc_lower hc_upper
+  constructor
+  · have hsum : (∑ i ∈ s, -r * |w i|) =
+        -(r * (∑ i ∈ s, |w i|)) := by
+      simp [Finset.mul_sum]
+    rw [← hsum]
+    exact hlower
+  · have hsum : (∑ i ∈ s, r * |w i|) =
+        r * (∑ i ∈ s, |w i|) := by
+      simp [Finset.mul_sum]
+    rw [← hsum]
+    exact hupper
+
+/--
+A suffix bounded by the coefficient capacity cannot hit either signed
+target when both targets lie strictly outside the reachable interval.
+-/
+theorem suffix_capacity_pruning_is_sound
+    (partial capacity scale suffix : ℤ)
+    (hcapacity : 0 ≤ capacity)
+    (hsuffix_lower : -capacity ≤ suffix)
+    (hsuffix_upper : suffix ≤ capacity)
+    (hpositive_outside :
+      scale < partial - capacity ∨ partial + capacity < scale)
+    (hnegative_outside :
+      -scale < partial - capacity ∨ partial + capacity < -scale) :
+    partial + suffix ≠ scale ∧ partial + suffix ≠ -scale :=
+  signed_target_pruning_is_sound partial capacity scale suffix
+    hcapacity hsuffix_lower hsuffix_upper
+    hpositive_outside hnegative_outside
+
 end AksiLatticeFormal
