@@ -207,3 +207,28 @@ Added to AksiLatticeFormal.lean:
 This makes the dynamic-programming transition explicit in Lean, but it is only a one-step membership lemma. The full induction connecting all suffix steps to boundedSuffixResidues, and the proof that the optimized Python implementation refines this recurrence, remain open.
 
 Latest branch head at this update: affa8012c7bb919a7806867013472cc5bd9343a9. The latest observed CI run still targets b8aa8e8eed55e20ffcdc3a26f3558fd6ae3e21b8. The new Lean additions and the newer Python sign-consistency fix are not CI-verified. PR #346 remains draft/open/unmerged.
+
+
+## Follow-up — expanded differential-test coverage
+
+Commit `f7b5527c0ab725b3a25082e900dff127b18ea925` adds
+`test_extended_deterministic_randomized_boxes_match_flat_oracle` to
+`research/lattice-lab/tests/test_lattice_11.py`.
+
+The new test adds 250 deterministic randomized instances (dimensions 3–5,
+coefficient radii 0–2, weights in [-15,15], and target magnitudes 1–25).
+Each case compares the optimized enumerator's candidate set and matching
+embedding-vector count against the independent full Cartesian-product oracle.
+This expands the committed test coverage; it is not itself a test result.
+
+Verification status at the time of this ledger update:
+- The commit and changed test file were fetched back from GitHub and confirmed.
+- The commit's combined status endpoint returned no status checks.
+- Workflow-run lookup for both `push` and `pull_request` events returned no
+  runs for this commit. Therefore the added 250-case test and the latest Lean
+  declarations remain pending repository CI; no CI success is claimed.
+- The local mirror's earlier 8-test run is not a substitute for repository CI
+  and its files do not have the same Git blob hashes as the fetched branch files.
+
+The exact recursive enumerator equality theorem and Python-to-Lean operational
+refinement remain open. PR #346 remains draft/open/unmerged; `main` is untouched.
