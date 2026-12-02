@@ -81,7 +81,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     if(!selected){msg("Сначала выберите файл.");return;}
     if(selected.size>8*1024*1024){msg("Файл превышает лимит 8 МБ.");return;}
     var mode=document.getElementById("merge").checked?"merge":"replace";
-    if(mode==="replace"&&!confirm("Заменить текущие узлы сети и сны данными из резервной копии?"))return;
+    if(mode==="replace"&&!confirm("Заменить текущие локальные данные и содержимое включённых баз IndexedDB данными из резервной копии?"))return;
     imp.disabled=true;msg("Проверяем файл и пароль…");
     try{
       var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode);
