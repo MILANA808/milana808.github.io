@@ -1401,7 +1401,12 @@ theorem suffix_residue_table_reverse_fold_eq
       simp only [suffixResidueTableReverseFold, List.reverse_cons]
       rw [List.foldl_append]
       simp only [List.foldl_cons, List.foldl_nil]
-      rw [← ih, suffix_residue_table_head_eq_dp]
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTableReverseFold p r weights).head?.getD {0}) ::
+          suffixResidueTableReverseFold p r weights =
+        suffixResidueTable p r (weight :: weights)
+      rw [ih, suffix_residue_table_head_eq_dp]
       rfl
 
 end AksiLatticeFormal
