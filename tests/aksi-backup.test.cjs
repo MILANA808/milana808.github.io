@@ -84,6 +84,15 @@ test("IndexedDB adapter validates only the documented AKSI stores", () => {
   assert.throws(() => context.AksiIDBBackup.validate({
     databases: [{ name: "aksi_memory_db", stores: { credentials: [] } }]
   }));
+  assert.throws(() => context.AksiIDBBackup.validate({
+    databases: [{ name: "aksi_chats_v1", stores: { chats: [{ title: "missing id" }] } }]
+  }));
+  assert.throws(() => context.AksiIDBBackup.validate({
+    databases: [
+      { name: "aksi_chats_v1", stores: { chats: [] } },
+      { name: "aksi_chats_v1", stores: { chats: [] } }
+    ]
+  }));
 });
 
 test("encrypted archive includes the documented IndexedDB export block", async () => {
