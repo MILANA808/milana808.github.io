@@ -22,8 +22,14 @@ window.AksiBackup = (function () {
       format: FORMAT, version: VERSION, app: "AKSI",
       exported_at: new Date().toISOString(),
       net: parse(KEYS.net, []), dreams: parse(KEYS.dreams, []),
-      awake: parse(KEYS.awake, null)
+      awake: parse(KEYS.awake, null),
+      memory_fallback: parse("AKSI_MEM_FALLBACK", [])
     };
+  }
+  function collectAsync() {
+    var base = collect();
+    if (!window.AksiIDBBackup) return Promise.reject(new Error("Модуль резервного копирования IndexedDB не загружен"));
+    return window.AksiIDBBackup.exportAll().then(function (idb) { base.indexeddb = idb; return base; });
   }
   function stats() {
     var data = collect();
@@ -67,9 +73,11 @@ window.AksiBackup = (function () {
     var api = cryptoAPI();
     var salt = api.getRandomValues(new Uint8Array(16));
     var iv = api.getRandomValues(new Uint8Array(12));
-    var payload = JSON.stringify(collect());
-    return deriveKey(passphrase, salt).then(function (key) {
-      return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
+    return collectAsync().then(function (data) {
+      var payload = JSON.stringify(data);
+      return deriveKey(passphrase, salt).then(function (key) {
+        return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
+      });
     }).then(function (ciphertext) {
       return JSON.stringify({
         format: FORMAT, version: VERSION, kdf: "PBKDF2-SHA256",
@@ -83,9 +91,13 @@ window.AksiBackup = (function () {
         !Array.isArray(data.net) || !Array.isArray(data.dreams)) {
       throw new Error("Формат содержимого резервной копии не поддерживается");
     }
-    if (data.net.length > 10000 || data.dreams.length > 10000) throw new Error("Слишком много записей");
+    if (data.net.length > 10000 || data.dreams.length > 10000 || (data.memory_fallback !== undefined && (!Array.isArray(data.memory_fallback) || data.memory_fallback.length > 500))) throw new Error("Слишком много записей или некорректная резервная история");
     if (data.exported_at && (typeof data.exported_at !== "string" || isNaN(Date.parse(data.exported_at)))) {
       throw new Error("Некорректная дата резервной копии");
+    }
+    if (data.indexeddb !== undefined) {
+      if (!window.AksiIDBBackup) throw new Error("Модуль IndexedDB не загружен");
+      window.AksiIDBBackup.validate(data.indexeddb);
     }
     return data;
   }
@@ -116,8 +128,11 @@ window.AksiBackup = (function () {
       var data;
       try { data = validatePayload(JSON.parse(new TextDecoder().decode(plain))); }
       catch (error) { throw error instanceof Error ? error : new Error("Некорректные данные"); }
-      apply(data, mode || "replace");
-      return stats();
+      var selectedMode = mode || "replace";
+      var restore = data.indexeddb && window.AksiIDBBackup
+        ? window.AksiIDBBackup.restoreAll(data.indexeddb, selectedMode)
+        : Promise.resolve();
+      return restore.then(function () { apply(data, selectedMode); return stats(); });
     });
   }
   function apply(data, mode) {
@@ -138,6 +153,15 @@ window.AksiBackup = (function () {
       [KEYS.dreams, JSON.stringify(nextDreams)]
     ];
     if (data.awake !== null && data.awake !== undefined) writes.push([KEYS.awake, JSON.stringify(data.awake)]);
+    if (Array.isArray(data.memory_fallback)) {
+      var fallback = data.memory_fallback;
+      if (mode === "merge") {
+        var existingFallback = parse("AKSI_MEM_FALLBACK", []);
+        var seenFallback = new Set(existingFallback.map(function (x) { return JSON.stringify([x && x.role, x && x.content, x && x.ts]); }));
+        fallback = existingFallback.concat(fallback.filter(function (x) { var key = JSON.stringify([x && x.role, x && x.content, x && x.ts]); if (seenFallback.has(key)) return false; seenFallback.add(key); return true; }));
+      }
+      writes.push(["AKSI_MEM_FALLBACK", JSON.stringify(fallback)]);
+    }
     // Authentication tokens are deliberately never exported or restored.
     // Ignore any legacy "session" field in older archives.
     var previous = writes.map(function (entry) { return [entry[0], localStorage.getItem(entry[0])]; });
@@ -162,5 +186,5 @@ window.AksiBackup = (function () {
       return stats();
     });
   }
-  return { KEYS: KEYS, collect: collect, stats: stats, download: download, exportEncrypted: exportEncrypted, importEncrypted: importEncrypted, apply: apply };
+  return { KEYS: KEYS, collect: collect, collectAsync: collectAsync, stats: stats, download: download, exportEncrypted: exportEncrypted, importEncrypted: importEncrypted, apply: apply };
 })();

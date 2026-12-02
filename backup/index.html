@@ -41,7 +41,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
   </div>
   <div class="box">
     <h2>2. Скачать копию</h2>
-    <p>В копию входят локальные данные этой страницы: сеть, сны и статус. Токены и сессии авторизации намеренно не экспортируются. История чата в IndexedDB и серверные задачи пока не включены.</p>
+    <p>В копию входят локальные данные страницы и уже существующие базы IndexedDB: диалоги и сообщения (aksi_chats_v1), общая история и метаданные памяти (aksi_memory_db), а также резервная история AKSI_MEM_FALLBACK. Токены авторизации и серверные секреты не экспортируются. Серверные задачи и серверная история диалогов пока не включены.</p>
     <button type="button" class="aksi-btn aksi-btn-primary" id="exp">Создать и скачать зашифрованный файл</button>
   </div>
   <div class="box">
@@ -50,10 +50,11 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     <input type="file" id="file" accept="application/json,.json"/>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="merge"/> Объединить записи, не заменяя существующие</label>
     <button type="button" class="aksi-btn aksi-btn-primary" id="imp">Проверить, расшифровать и восстановить</button>
-    <p class="small">При неверном пароле или повреждённом файле текущие данные не изменяются. При замене сначала будет предложено подтверждение.</p>
+    <p class="small">При неверном пароле или повреждённом файле текущие данные не изменяются. При замене сначала будет предложено подтверждение. Базы IndexedDB восстанавливаются отдельными транзакциями: если браузер прервёт процесс между базами, восстановление может быть частичным.</p>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
+<script src="/aksi-idb-backup.js"></script>
 <script src="/aksi-backup.js"></script>
 <script src="/nav.js"></script>
 <script>
@@ -80,11 +81,11 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
     if(!selected){msg("Сначала выберите файл.");return;}
     if(selected.size>8*1024*1024){msg("Файл превышает лимит 8 МБ.");return;}
     var mode=document.getElementById("merge").checked?"merge":"replace";
-    if(mode==="replace"&&!confirm("Заменить текущие узлы сети и сны данными из резервной копии?"))return;
+    if(mode==="replace"&&!confirm("Заменить текущие локальные данные и содержимое включённых баз IndexedDB данными из резервной копии?"))return;
     imp.disabled=true;msg("Проверяем файл и пароль…");
     try{
       var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode);
-      msg("Восстановление завершено · узлы: "+result.net+" · сны: "+result.dreams);
+      msg("Локальные данные и доступные базы IndexedDB восстановлены · узлы: "+result.net+" · сны: "+result.dreams);
       refresh();
     }catch(error){msg(error&&error.message?error.message:"Не удалось восстановить резервную копию.");}
     finally{imp.disabled=false;}
