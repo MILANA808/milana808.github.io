@@ -977,4 +977,75 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       · exact Or.inl hpos
       · exact Or.inr hneg
 
+
+/-!
+## Exact modular-residue pruning reference model
+
+The Python search builds suffix residue tables modulo small moduli. The
+following finite reference model states the mathematical contract those
+tables must satisfy: every legal suffix assignment contributes a residue
+in the reachable set. If neither signed target difference is in that
+set, no bounded completion can hit either target.
+
+This is an exhaustive finite-set specification, not yet a proof that a
+particular optimized dynamic-programming implementation refines it.
+-/
+
+/-- All residues of suffix sums induced by the finite coefficient box. -/
+def boundedSuffixResidues
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ) : Finset (ZMod p) :=
+  (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).image
+    (fun c =>
+      ((∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) : ZMod p))
+
+/-- Every legal finite-box assignment contributes a member of the exact
+reachable suffix-residue set. -/
+theorem bounded_suffix_sum_residue_mem
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1)) :
+    ((∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) : ZMod p) ∈
+      boundedSuffixResidues p n r suffix w := by
+  exact Finset.mem_image.mpr ⟨c, Finset.mem_univ c, rfl⟩
+
+/-- Modular pruning is sound relative to the exact finite residue set:
+if neither signed target difference is reachable modulo p, no legal
+coefficient assignment in the declared finite box can complete the
+partial sum to either +scale or -scale. -/
+theorem modular_residue_pruning_is_sound
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ((scale - partialSum : ℤ) : ZMod p) ∉
+        boundedSuffixResidues p n r suffix w)
+    (hnegative_absent :
+      ((-scale - partialSum : ℤ) : ZMod p) ∉
+        boundedSuffixResidues p n r suffix w) :
+    ¬ ∃ c : Fin n → Fin (2 * r + 1),
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale) ∨
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+  rcases htargets with hpositive | hnegative
+  · have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hres
+  · have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hres
+
+
 end AksiLatticeFormal
