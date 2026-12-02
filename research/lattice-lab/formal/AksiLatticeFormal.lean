@@ -719,4 +719,47 @@ theorem partitioned_target_filter_recombines
   rw [← hcover]
   exact target_filter_distributes_over_shards left right predicate
 
+
+
+/-!
+## Arbitrary finite-shard recombination
+
+The two-shard identity above extends to any finite family of shards.
+This is the set-level map/reduce law needed when the virtual cluster has
+more than two logical lanes. The theorem is independent of the number of
+workers and does not assume that shards are disjoint; coverage is supplied
+separately by the caller.
+-/
+
+/-- Filtering a finite union of shards is equivalent to filtering each
+shard independently and then taking their finite union. -/
+theorem target_filter_distributes_over_finite_shards
+    {α β : Type} [DecidableEq α] [DecidableEq β]
+    (shards : Finset β)
+    (fiber : β → Finset α)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    (shards.biUnion fiber).filter predicate =
+      shards.biUnion (fun b => (fiber b).filter predicate) := by
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_biUnion]
+  constructor
+  · rintro ⟨⟨b, hb, hxb⟩, hp⟩
+    exact ⟨b, hb, hxb, hp⟩
+  · rintro ⟨b, hb, hxb, hp⟩
+    exact ⟨⟨b, hb, hxb⟩, hp⟩
+
+/-- If an arbitrary finite family of shards covers the full domain,
+merging the independently filtered shard outputs gives exactly the
+globally filtered domain. -/
+theorem finite_shard_target_filter_recombines
+    {α β : Type} [DecidableEq α] [DecidableEq β]
+    (domain shards : Finset β)
+    (fiber : β → Finset α)
+    (hcover : shards.biUnion fiber = domain)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    domain.filter predicate =
+      shards.biUnion (fun b => (fiber b).filter predicate) := by
+  rw [← hcover]
+  exact target_filter_distributes_over_finite_shards shards fiber predicate
+
 end AksiLatticeFormal
