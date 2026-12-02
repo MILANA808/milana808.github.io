@@ -632,7 +632,7 @@ def canReachSignedTarget (partialSum capacity scale : ℤ) : Prop :=
 /-- The finite-box assignments retained by one prefix/suffix
 interval-pruning check. The prefix contributes the current partial sum;
 the suffix contributes the conservative remaining capacity. -/
-def partitionPrunedSignedTargetAssignments
+noncomputable def partitionPrunedSignedTargetAssignments
     (n r : ℕ)
     (prefixSet suffix : Finset (Fin n))
     (w : Fin n → ℤ)
@@ -845,7 +845,7 @@ theorem signed_target_survives_finite_family_of_partitions
   have hpartition := hvalid p hp
   have hsurvives :=
     signed_target_assignments_survive_partition_pruning
-      n r p.1 p.2 hpartition.1 hpartition.2 w scale c hc
+      n r p.1 p.2 hpartition.1 hpartition.2 w scale hc
   change c ∈ (boundedCoefficientBox n r).filter
     (fun x =>
       canReachSignedTarget
@@ -874,7 +874,7 @@ def suffixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
   Finset.univ.filter (fun i => k ≤ i.val)
 
 /-- A finite-box assignment survives the interval test at every depth. -/
-def allPrefixPrunedSignedTargetAssignments
+noncomputable def allPrefixPrunedSignedTargetAssignments
     (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
     Finset (Fin n → Fin (2 * r + 1)) :=
   (boundedCoefficientBox n r).filter (fun c =>
@@ -898,7 +898,7 @@ theorem prefix_suffix_coordinates_partition
     have hs := (Finset.mem_filter.mp hsuffix).2
     omega
   · ext i
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp [prefixCoordinates, suffixCoordinates]
     omega
 
 /-- The all-prefix interval-pruned finite model is exactly the exhaustive
@@ -912,6 +912,13 @@ theorem all_prefix_pruning_equals_signed_target_assignments
   ext c
   constructor
   · intro hc
+    change c ∈ (boundedCoefficientBox n r).filter (fun x =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r x i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale) at hc
     have hchecks := (Finset.mem_filter.mp hc).2
     have hterminal := hchecks ⟨n, Nat.lt_succ_self n⟩
     have hprefix :
@@ -939,6 +946,13 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       ⟨Finset.mem_univ c, htarget⟩
   · intro hc
     have htarget := (Finset.mem_filter.mp hc).2
+    change c ∈ (boundedCoefficientBox n r).filter (fun x =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r x i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale)
     apply Finset.mem_filter.mpr
     constructor
     · simp [boundedCoefficientBox]
