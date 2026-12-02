@@ -30,6 +30,38 @@ def _require_int(value, label, minimum=None):
     return value
 
 
+def build_suffix_residue_tables(weights, coefficient_radius, moduli):
+    """Build exact reachable-residue sets for every suffix and modulus.
+
+    table[i] is exactly the set of residues of
+    sum(coeff[j] * weights[j] for j >= i), with each coefficient in
+    [-coefficient_radius, coefficient_radius].  The recurrence is the
+    executable counterpart of suffixResiduesDP / suffix_residues_dp_eq_exhaustive
+    in formal/AksiLatticeFormal.lean.
+    """
+    raw_weights = tuple(weights)
+    if any(isinstance(w, bool) or not isinstance(w, int) for w in raw_weights):
+        raise TypeError("weights must contain only integers")
+    radius = _require_int(coefficient_radius, "coefficient_radius", 0)
+    normalized_moduli = tuple(moduli)
+    if any(isinstance(p, bool) or not isinstance(p, int) or p < 2
+           for p in normalized_moduli):
+        raise ValueError("moduli must be integers >= 2")
+
+    result = {}
+    for modulus in normalized_moduli:
+        table = [set() for _ in range(len(raw_weights) + 1)]
+        table[len(raw_weights)] = {0}
+        for index in range(len(raw_weights) - 1, -1, -1):
+            table[index] = {
+                (residue + coefficient * raw_weights[index]) % modulus
+                for residue in table[index + 1]
+                for coefficient in range(-radius, radius + 1)
+            }
+        result[modulus] = table
+    return result
+
+
 def extract_embedding_candidates_pruned(
     reduced_basis,
     sample_count: int,
@@ -71,20 +103,11 @@ def extract_embedding_candidates_pruned(
     for index in range(dimension - 1, -1, -1):
         suffix_gcd[index] = gcd(suffix_gcd[index + 1], abs(weights[index]))
 
-    # Exact suffix-residue dynamic programs. A completion can only produce
-    # residues represented in these sets; absent residues are safe to prune.
+    # Exact suffix-residue dynamic programs; see the separately tested helper.
     residue_moduli = (2, 3, 5, 7, 11)
-    suffix_residues = {}
-    for prime in residue_moduli:
-        table = [set() for _ in range(dimension + 1)]
-        table[dimension] = {0}
-        for index in range(dimension - 1, -1, -1):
-            table[index] = {
-                (residue + coefficient * weights[index]) % prime
-                for residue in table[index + 1]
-                for coefficient in range(-radius, radius + 1)
-            }
-        suffix_residues[prime] = table
+    suffix_residues = build_suffix_residue_tables(
+        weights, radius, residue_moduli
+    )
     # Skip a modulus at a depth once every residue is reachable: it cannot
     # prune any branch there, so checking it would only add overhead.
     active_residue_checks = {
