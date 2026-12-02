@@ -1333,7 +1333,7 @@ theorem suffix_residue_table_length
 state. This is the invariant maintained by each descending array update. -/
 theorem suffix_residue_table_head_eq_dp
     (p r : ℕ) (weights : List ℤ) :
-    (suffixResidueTable p r weights).headD {0} =
+    (suffixResidueTable p r weights).head?.getD {0} =
       suffixResiduesDP p r weights := by
   induction weights with
   | nil => simp [suffixResidueTable, suffixResiduesDP]
