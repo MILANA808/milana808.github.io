@@ -23,7 +23,6 @@ jobs:
       - name: Build Lean formalization
         uses: leanprover/lean-action@v1
         with:
+          lake-package-directory: research/lattice-lab/formal
           use-mathlib-cache: true
-      - name: Verify proof target
-        run: lake build AksiLatticeFormal
-        working-directory: research/lattice-lab/formal
+          build: true
