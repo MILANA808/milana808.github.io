@@ -135,4 +135,50 @@ theorem suffix_capacity_pruning_is_sound
     hcapacity hsuffix_lower hsuffix_upper
     hpositive_outside hnegative_outside
 
+
+/--
+If a bounded coefficient suffix actually completes a partial sum to a
+target, that target must lie in the exact reachable interval determined
+by the suffix capacity. This is the key contrapositive used to justify
+pruning: a target outside the interval has no bounded completion.
+-/
+theorem bounded_suffix_target_in_interval
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r)
+    (htarget : partial + (∑ i ∈ s, c i * w i) = target) :
+    partial - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partial + (r * (∑ i ∈ s, |w i|)) := by
+  obtain ⟨hsuffix_lower, hsuffix_upper⟩ :=
+    suffix_capacity_bounds s r c w hr hc_lower hc_upper
+  constructor <;> omega
+
+/--
+For the two signed Kannan-embedding targets, any bounded completion
+must keep both target values inside the same suffix-reachable interval.
+-/
+theorem bounded_suffix_signed_targets_in_interval
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partial scale : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r)
+    (hpositive : partial + (∑ i ∈ s, c i * w i) = scale)
+    (hnegative : partial + (∑ i ∈ s, c i * w i) = -scale) :
+    (partial - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partial + (r * (∑ i ∈ s, |w i|))) ∧
+    (partial - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partial + (r * (∑ i ∈ s, |w i|))) := by
+  constructor
+  · exact bounded_suffix_target_in_interval s r partial scale c w
+      hr hc_lower hc_upper hpositive
+  · exact bounded_suffix_target_in_interval s r partial (-scale) c w
+      hr hc_lower hc_upper hnegative
+
 end AksiLatticeFormal
