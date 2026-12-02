@@ -92,6 +92,41 @@ class SignedResiduePruningSoundnessTests(unittest.TestCase):
             with self.subTest(case=case, weights=weights, radius=radius):
                 self.assert_rejections_are_sound(weights, radius, scales)
 
+    def test_exhaustive_small_weight_spaces(self):
+        # Exhaust every weight vector in [-3, 3]^d for d <= 3,
+        # every radius in {0, 1, 2}, every prefix, and targets 1..4.
+        for dimension in range(4):
+            for weights in itertools.product(range(-3, 4), repeat=dimension):
+                for radius in range(3):
+                    tables = build_suffix_residue_tables(weights, radius, MODULI)
+                    active = make_active_checks(tables, MODULI, dimension)
+                    for depth in range(dimension + 1):
+                        suffix_weights = weights[depth:]
+                        prefix_weights = weights[:depth]
+                        for prefix_coefficients in itertools.product(
+                            range(-radius, radius + 1), repeat=depth
+                        ):
+                            partial = sum(
+                                coefficient * weight
+                                for coefficient, weight in zip(
+                                    prefix_coefficients, prefix_weights
+                                )
+                            )
+                            for scale in range(1, 5):
+                                survives = residue_can_reach_signed_target(
+                                    depth, partial, scale, active
+                                )
+                                if not survives:
+                                    self.assertFalse(
+                                        exact_signed_completion_exists(
+                                            partial, suffix_weights, radius, scale
+                                        ),
+                                        msg=(
+                                            weights, radius, depth,
+                                            prefix_coefficients, scale
+                                        ),
+                                    )
+
 
 if __name__ == "__main__":
     unittest.main()
