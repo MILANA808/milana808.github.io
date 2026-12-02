@@ -44,6 +44,23 @@ The implementation tracks the two signs independently across all moduli. It prun
 
 A modulus is skipped at a depth when its reachable set contains all p residues; that check cannot reject either sign and is redundant.
 
+## Multi-modulus signed-pruning theorem
+
+The Lean declaration
+`multi_modular_signed_target_pruning_is_sound` in
+`formal/AksiLatticeFormal.lean` lifts the single-modulus soundness result
+to the implementation's actual sign-coherent rule. It allows the witness
+modulus excluding +M to differ from the witness modulus excluding -M.
+Thus, if each sign is absent in at least one checked modulus, no bounded
+suffix assignment can complete the prefix to either signed target.
+
+This theorem is about the exact finite residue reference sets
+`boundedSuffixResidues`. The separate theorem
+`suffix_residues_dp_eq_exhaustive` proves the recursive Lean DP equals its
+exhaustive coefficient-list oracle. The Python helper is still connected
+to these Lean models by representation reasoning and differential tests,
+not by a formal source-code refinement theorem.
+
 ## Evidence and remaining gap
 
 - tests/test_lattice_13.py compares every Python suffix table against an independent Cartesian-product oracle on edge cases and 250 deterministic random cases.
