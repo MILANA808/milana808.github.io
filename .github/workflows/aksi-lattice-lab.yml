@@ -83,3 +83,16 @@ jobs:
           name: aksi-lattice-lab-1.1-results
           path: /tmp/aksi-lattice-*
           if-no-files-found: warn
+
+
+  lean-formal-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Lean formalization
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
