@@ -59,6 +59,11 @@
     });
     return out;
   }
+  function containsSensitive(value) {
+    if (Array.isArray(value)) return value.some(containsSensitive);
+    if (!value || typeof value !== "object") return false;
+    return Object.keys(value).some(function (key) { return sensitiveKey(key) || containsSensitive(value[key]); });
+  }
   function validSessionId(value) {
     return typeof value === "string" && /^[A-Za-z0-9_.:-]{32,128}$/.test(value.trim());
   }
@@ -99,6 +104,7 @@
         !Array.isArray(data.tasks.tasks) || data.tasks.tasks.length > 500) {
       throw new Error("Некорректный блок серверных задач");
     }
+    if (containsSensitive(data)) throw new Error("Серверный архив содержит секрет или внутренний идентификатор; экспортируйте его заново");
     var ids = new Set();
     data.tasks.tasks.forEach(function (task) {
       if (!task || typeof task !== "object" || typeof task.id !== "string" || !/^aksi-task-[0-9a-f]{16}$/.test(task.id) || ids.has(task.id) ||
