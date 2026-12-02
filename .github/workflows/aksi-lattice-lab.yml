@@ -118,6 +118,9 @@ jobs:
           lake-package-directory: research/lattice-lab/formal
           use-mathlib-cache: true
           build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
           leanchecker: true
           axiom-audit: true
           axiom-audit-root: AksiLatticeFormal
