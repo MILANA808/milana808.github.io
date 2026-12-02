@@ -138,3 +138,8 @@ Run `46906468669` includes the new Lean shard recombination lemmas. At the time 
 - Lean dependency resolution: still running; Lean build, leanchecker, and axiom-audit for the new lemmas are not yet confirmed.
 
 The workflow concurrency setting was changed to `cancel-in-progress: false` in commit `a8eadf4953b9e0943a721ef6c9f01783aaaa6b45` so later commits queue verification rather than cancelling an active proof run. A subsequent queued run should be inspected independently; do not infer success from a queued state.
+
+
+Status correction for run `46906468669` (checked again after the previous snapshot):
+- Python job `143550011071`: completed successfully, including the complete deterministic experiment suite, ML-DSA-65 smoke test, build provenance attestation, and artifact upload.
+- Lean job `143550010433`: still in progress at dependency resolution when checked. No success claim is made yet for the newly added Lean shard lemmas.
