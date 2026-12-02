@@ -288,3 +288,37 @@ The Lean theorem `suffix_residues_dp_eq_exhaustive` proves that its recursive fi
 - The Python-to-Lean source-level operational refinement remains unproved. In particular, Lean's theorem proves equality of formal finite-set models; it does not formally execute or certify the Python program.
 
 PR #346 remains open, draft, and unmerged. Its base branch is `aksi/lattice-lab-1.2-exact-pruned-enumeration`; do not merge without explicit user approval.
+
+
+## Verification update — multi-modulus signed-pruning theorem
+
+Commit `3dbfaa786c043d119647a63d5bfb3a22d3e06886` adds
+`multi_modular_signed_target_pruning_is_sound` to
+`research/lattice-lab/formal/AksiLatticeFormal.lean`.
+
+The theorem matches the Python filter's key quantifier structure: there
+exists a checked modulus excluding the +scale residue, and (independently)
+there exists a checked modulus excluding the -scale residue. The two
+witness moduli are allowed to differ. From these two absences it proves
+that no single bounded suffix assignment can reach either signed target.
+This closes the gap between the previous single-modulus Lean lemma and
+the multi-modulus, sign-coherent pruning decision at the level of the
+exact finite residue reference model.
+
+The commit was fetched back from GitHub and its diff confirms that only
+the Lean formalization file changed. Workflow-run lookup for both
+`push` and `pull_request`, and the combined commit-status lookup,
+returned no checks at the time of inspection. Therefore the new theorem
+is **not yet CI-verified**. The earlier Lean recursive-DP theorem remains
+covered by its earlier successful run, but that run does not cover this
+new theorem.
+
+Remaining gaps:
+- prove or machine-check the Python-to-Lean operational refinement;
+- run the repository workflow on the new commit and inspect the Lean,
+  leanchecker, axiom-audit, and Python-test results;
+- retain the distinction between bounded coefficient-box completeness
+  and any global lattice/CVP/SVP or cryptographic claim.
+
+PR #346 remains open, draft, and unmerged; no merge or change to `main`
+was made.
