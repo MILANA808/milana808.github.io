@@ -232,3 +232,17 @@ Verification status at the time of this ledger update:
 
 The exact recursive enumerator equality theorem and Python-to-Lean operational
 refinement remain open. PR #346 remains draft/open/unmerged; `main` is untouched.
+
+
+## Verification update — 2026-12-02 latest head CI
+
+Latest branch head checked: `543ed113292e12e4c42a78dd4ce24f64fd6a15c3`.
+Successful GitHub Actions run: [46925922028](https://github.com/MILANA808/milana808.github.io/actions/runs/46925922028), workflow run 410, triggered by push on that exact head.
+
+Both jobs completed successfully:
+- `lean-formal-proof`: dependency resolution and the Lean formalization action completed successfully. The workflow invokes Lean build with `--wfail`, leanchecker, and axiom-audit; the action step completed with success.
+- `toy-lwe`: all configured steps completed successfully, including the complete Python unit-test discovery. This includes the committed deterministic differential test with 1,000 randomized bounded boxes compared against the independent flat Cartesian-product oracle, plus the experiment sweeps, signature smoke test, provenance attestation, and evidence artifact upload.
+
+This CI result now covers the coherent-sign modular pruning implementation, the finite Lean modular-residue reference theorem, the one-step Lean DP transition lemma, and the 1,000-case differential test because they are present in the checked-out head. The run does not establish a proof that the full iterative DP table equals the Lean exhaustive residue set, nor Python-to-Lean operational refinement. Those remain explicit open obligations.
+
+PR #346 remains open, draft, and unmerged. Its base is `aksi/lattice-lab-1.2-exact-pruned-enumeration`; `main` was not changed.
