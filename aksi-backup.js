@@ -25,7 +25,7 @@ window.AksiBackup = (function () {
       awake: parse(KEYS.awake, null)
     };
   }
-  function stats() {
+  function collectAsync() {\n    var base = collect();\n    if (!window.AksiIDBBackup) return Promise.reject(new Error("Модуль резервного копирования IndexedDB не загружен"));\n    return window.AksiIDBBackup.exportAll().then(function (idb) { base.indexeddb = idb; return base; });\n  }\n  function stats() {
     var data = collect();
     return {
       net: Array.isArray(data.net) ? data.net.length : 0,
@@ -162,5 +162,5 @@ window.AksiBackup = (function () {
       return stats();
     });
   }
-  return { KEYS: KEYS, collect: collect, stats: stats, download: download, exportEncrypted: exportEncrypted, importEncrypted: importEncrypted, apply: apply };
+  return { KEYS: KEYS, collect: collect, collectAsync: collectAsync, stats: stats, download: download, exportEncrypted: exportEncrypted, importEncrypted: importEncrypted, apply: apply };
 })();
