@@ -120,6 +120,22 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
         self.assertGreater(result["coefficient_prefixes_pruned_by_gcd"], 0)
         self.assertEqual(result["coefficient_prefixes_visited"], 1)
 
+    def test_modular_residue_pruning_adds_information_beyond_gcd(self):
+        # The interval contains +/-2 and the suffix gcd is 1, but modulo 5
+        # the reachable suffix residues are only {0, 1, 4}.
+        rows = (
+            (1, 0, 10),
+            (0, 1, 1),
+            (1, 1, 0),
+        )
+        self.assert_matches_flat_oracle(rows, 1, 1, 11, 2, 1)
+        result = extract_embedding_candidates_pruned(
+            rows, sample_count=1, secret_dimension=1, modulus=11,
+            embedding_scale=2, coefficient_radius=1, max_combinations=27,
+        )
+        self.assertGreater(result["coefficient_prefixes_pruned_by_residue"], 0)
+        self.assertEqual(result["coefficient_prefixes_visited"], 1)
+
     def test_budget_is_checked_against_full_box_before_pruning(self):
         rows = ((1, 0, 1), (0, 1, -1), (1, 1, 2))
         with self.assertRaisesRegex(ValueError, "requires 27 combinations"):
