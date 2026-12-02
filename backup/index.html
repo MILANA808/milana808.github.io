@@ -41,7 +41,7 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
   </div>
   <div class="box">
     <h2>2. Скачать копию</h2>
-    <p>В копию входят локальные данные страницы и уже существующие базы IndexedDB: диалоги и сообщения (aksi_chats_v1), общая история и метаданные памяти (aksi_memory_db), а также резервная история AKSI_MEM_FALLBACK. Токены авторизации и серверные секреты не экспортируются. Серверные задачи и серверная история диалогов пока не включены.</p>
+    <p>В копию входят локальные данные страницы и уже существующие базы IndexedDB: диалоги и сообщения (aksi_chats_v1), общая история и метаданные памяти (aksi_memory_db), а также резервная история AKSI_MEM_FALLBACK. Токены авторизации и серверные секреты не экспортируются. Серверные задачи и история диалога включаются отдельно по желанию в следующем блоке.</p>
     <button type="button" class="aksi-btn aksi-btn-primary" id="exp">Создать и скачать зашифрованный файл</button>
   </div>
   <div class="box">
@@ -114,11 +114,11 @@ input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:borde
       var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode,serverOptions);
       document.getElementById("backendPassword").value="";
       var note="Локальные данные и доступные базы IndexedDB восстановлены · узлы: "+result.net+" · сны: "+result.dreams;
-      if(result.server_restore){note+=result.server_restore.ok?" · серверные данные восстановлены":result.server_restore.skipped?" · серверная часть пропущена: укажите backend и учётные данные":" · ошибка серверного восстановления: "+result.server_restore.error;}
+      if(result.server_restore){if(result.server_restore.ok){var sr=result.server_restore.result;note+=" · серверные задачи: "+((sr.tasks&&sr.tasks.restored)||0)+" восстановлено";if(sr.dialogue)note+=" · сообщений диалога: "+(sr.dialogue.restored_messages||0);}else{note+=result.server_restore.skipped?" · серверная часть пропущена: укажите backend и учётные данные":" · ошибка серверного восстановления: "+result.server_restore.error;}}
       msg(note);
       refresh();
     }catch(error){msg(error&&error.message?error.message:"Не удалось восстановить резервную копию.");}
-    finally{imp.disabled=false;}
+    finally{document.getElementById("backendPassword").value="";imp.disabled=false;}
   });
 })();
 </script>
