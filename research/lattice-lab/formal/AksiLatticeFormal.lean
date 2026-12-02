@@ -677,4 +677,38 @@ theorem rejected_python_state_has_no_signed_completion
   exact signed_target_pruning_is_sound partialSum capacity scale suffix
     hcapacity hsuffixLower hsuffixUpper houtside.1 houtside.2
 
+
+/-!
+## Shard recombination theorem for virtual-cluster execution
+
+A logical worker may receive any shard of the finite coefficient box. If
+the shards form a partition, filtering each shard by the exact target
+predicate and unioning the results is extensionally identical to filtering
+the complete box once. This is the set-theoretic correctness condition
+behind deterministic map/reduce execution. It says nothing about physical
+GPU hardware or speedup; those are separate implementation and benchmark
+questions.
+-/
+
+/-- Filtering distributes over the union of two finite shards. -/
+theorem target_filter_distributes_over_shards
+    {α : Type} [DecidableEq α]
+    (left right : Finset α)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    (left ∪ right).filter predicate =
+      left.filter predicate ∪ right.filter predicate := by
+  simp
+
+/-- If two finite shards cover the domain, merging their independently
+filtered outputs returns exactly the globally filtered domain. -/
+theorem partitioned_target_filter_recombines
+    {α : Type} [DecidableEq α]
+    (domain left right : Finset α)
+    (hcover : left ∪ right = domain)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    domain.filter predicate =
+      left.filter predicate ∪ right.filter predicate := by
+  rw [← hcover]
+  exact target_filter_distributes_over_shards left right predicate
+
 end AksiLatticeFormal
