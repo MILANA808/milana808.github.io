@@ -1,0 +1,88 @@
+# Formal verification ledger — bounded pruned coefficient enumeration
+
+Status: active research record. This document distinguishes mathematical claims, Lean kernel compilation, independent checking, executable tests, and unverified refinement assumptions.
+
+## Scope of the claim
+
+For integer weights w[0..n-1], coefficient radius r >= 0, and coefficients c_i in [-r,r], define z(c) = sum_i c_i * w_i.
+
+At a recursion state with fixed prefix contribution p and remaining suffix weights w[k..n-1], define C_k = r * sum_{i=k}^{n-1} |w_i|.
+
+Every legal suffix contribution s satisfies -C_k <= s <= C_k; therefore every completion lies in [p-C_k,p+C_k]. If neither target +M nor -M lies in this interval, no legal completion can reach either target. Pruning that state is sound.
+
+The completeness claim is strictly relative to the finite coefficient box [-r,r]^n. It does not claim coverage outside that box, global CVP/SVP solution, LLL optimality, uniqueness, or a cryptographic break.
+
+## Source implementation inspected
+
+Python source: research/lattice-lab/bounded_coefficient_search.py.
+
+Observed behavior:
+- validates integer matrix entries and integer parameters; rejects booleans as integers;
+- requires a square embedded basis of dimension sample_count + secret_dimension + 1;
+- preflights the full Cartesian box size (2r+1)^n against max_combinations before pruning;
+- computes suffix capacities right-to-left as r * abs(weight);
+- recursive state is visit(index, partial_last);
+- at each state it tests whether either signed target is in the closed reachable interval;
+- if neither target is reachable, it prunes;
+- otherwise it enumerates every coefficient in the inclusive range [-r,r], updates the partial sum by coefficient * weight[index], and recurses;
+- at leaves it accepts exactly abs(partial_last) == embedding_scale, excluding the all-zero coefficient tuple;
+- projects accepted vectors to a set of secret candidates, so distinct embedding vectors may collapse to one candidate.
+
+The zero tuple cannot satisfy the leaf target when embedding_scale >= 1, but the explicit exclusion remains part of the Python behavior.
+
+## Lean formalization currently present
+
+Lean source: research/lattice-lab/formal/AksiLatticeFormal.lean; toolchain Lean 4.34.1; Mathlib v4.34.1.
+
+The file contains kernel-checked declarations for:
+- one-coordinate coefficient contribution bounds;
+- finite-sum suffix capacity bounds;
+- soundness of interval pruning for one and both signed targets;
+- the contrapositive: an outside-interval target has no bounded completion;
+- survival of a valid assignment at an arbitrary prefix/suffix split;
+- finite coefficient alphabet encoding and decoding between Fin (2*r+1) and integer coefficients in [-r,r];
+- the finite-box coverage direction from a bounded integer assignment to the finite Lean alphabet;
+- a Lean model of the Python suffix-capacity recurrence, signed interval predicate, and one-step partial-sum transition.
+
+Important limitation: the current Lean source does not yet define and prove the exact recursive enumerator's output equal to the full target-filtered Cartesian product. Nor does it prove operational equivalence to Python execution. Those are explicit remaining refinement obligations.
+
+## Executable test evidence
+
+Python test file: research/lattice-lab/tests/test_lattice_11.py.
+
+It compares the pruned implementation with a deliberately unpruned Cartesian-product oracle, checking candidate sets and matching-vector counts. Cases include negative/zero/positive last-column weights; zero weights and boundary targets; 40 deterministic randomized boxes (dimensions 3 or 4; radii 0, 1, 2); distinct matching vectors projecting to one candidate; and preflight budget rejection against the full box.
+
+The GitHub Actions run 46900501537 completed the toy-lwe job successfully, including the repository unit-test step and experiment/manifest/artifact steps. The Lean build step also reported Built AksiLatticeFormal and Build completed successfully (8925 jobs).
+
+## Independent checker status and CI correction
+
+The same run's nanoda step failed with invalid digit found in string after Lean export. The axiom-audit step was skipped as a consequence; therefore neither independent nanoda checking nor axiom auditing passed in that run.
+
+This failure matches upstream leanprover/lean-action issue #169: the action's nanoda integration was using a stale nanoda parser against the newer NDJSON export format. This is a tooling compatibility failure, not evidence that the theorem is false or that the Lean kernel build failed.
+
+References:
+- https://github.com/leanprover/lean-action/issues/169
+- https://github.com/leanprover/lean-action/blob/main/scripts/run_nanoda.sh
+
+CI was changed in commit dd501e4f9b779dc4f2b9015f7f92b236428309ae to use the action's leanchecker: true path and retain axiom-audit: true. This is a new pending verification attempt, not yet a passed audit. The next report must inspect its actual logs and confirm that both checks executed and succeeded.
+
+## Evidence classification
+
+| Item | Status | What it establishes |
+|---|---|---|
+| Interval-pruning mathematics | Proved in the stated integer model | No valid bounded completion is removed by the outside-interval rule |
+| Lean module | Compiled by Lean 4.34.1 in run 46900501537 | The declarations elaborate and Lean's kernel accepts the generated proof terms |
+| Python differential tests | Passed in run 46900501537 | Tested finite instances agree with the unpruned reference implementation |
+| Independent Lean checker | Pending after CI correction | Must be confirmed from the new run log |
+| Axiom audit | Pending after CI correction | Must be confirmed from the new run log |
+| Exact recursive algorithm completeness theorem | Not yet formalized | Need prove equality between recursive pruned result and finite target-filtered Cartesian set |
+| Python-to-Lean operational refinement | Not proved | Need explicit semantic correspondence; Lean model alone does not certify Python bytecode |
+| Cryptographic relevance | Not established | Toy finite-box results are not a practical attack claim |
+
+## Rules for future updates
+
+1. Never call a job successful based only on the overall workflow badge; inspect job and step logs.
+2. Never call source grep an axiom audit; only report the compiled-environment axiom-audit result.
+3. Record failed attempts and the exact failure mode instead of overwriting history.
+4. Hashes and attestations establish artifact identity/provenance, not mathematical truth.
+5. Keep PR #346 draft/open and do not merge it without explicit user approval.
