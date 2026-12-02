@@ -7,7 +7,6 @@ const { TextEncoder, TextDecoder } = require("node:util");
 
 function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {
   const idbRestores = [];
-  const idbRestores = [];
   const values = new Map(Object.entries(initial));
   const localStorage = {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
