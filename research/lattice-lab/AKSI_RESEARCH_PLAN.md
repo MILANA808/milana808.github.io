@@ -103,6 +103,12 @@ It will not by itself establish a new universal algorithm, a cryptographic break
 4. Add Python trace/refinement tests and adversarial performance benchmarks.
 5. Run the ML-DSA-65 signing smoke test; then design a separately user-controlled persistent signing key.
 
+## WP8 — Virtual-cluster sharding bridge
+
+Use the earlier AKSI virtual-cluster simulator as a deterministic logical-lane model, not as evidence of physical GPU compute. The prototype in `research/lattice-lab/sharded_bounded_search.py` partitions the coefficient box by its first coordinate, assigns disjoint shards round-robin to logical lanes (default 12 × 4 = 48), and merges exact coefficient-tuple outputs. It runs sequentially on host CPU.
+
+Formal and test obligations are recorded in `research/lattice-lab/VIRTUAL_CLUSTER_SHARDING.md`: prove first-coordinate fibers partition the box, generalize finite-shard recombination, prove recursive enumerator output-set equality, and establish trace-level Python correspondence. The current two-shard Lean filtering lemma is a base identity, not the completed multi-lane theorem.
+
 ## Governance
 
 - Work remains on branch aksi/bounded-enumeration-completeness-theorem and PR #346.
