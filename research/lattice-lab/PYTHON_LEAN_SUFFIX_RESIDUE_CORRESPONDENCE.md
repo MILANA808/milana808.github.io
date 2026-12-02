@@ -61,6 +61,17 @@ exhaustive coefficient-list oracle. The Python helper is still connected
 to these Lean models by representation reasoning and differential tests,
 not by a formal source-code refinement theorem.
 
+## Direct signed-pruning predicate tests
+
+The production sign-coherent predicate is exposed as
+`residue_can_reach_signed_target` so it can be tested independently of
+the recursive enumerator. The new `tests/test_lattice_14.py` checks every
+prefix in deterministic bounded instances against exhaustive enumeration
+of all suffix coefficient assignments. Its assertion is one-way, as it
+must be: whenever the modular filter rejects a prefix, the exact suffix
+oracle must find no completion to either signed target. A surviving prefix
+is not claimed to have a real completion.
+
 ## Evidence and remaining gap
 
 - tests/test_lattice_13.py compares every Python suffix table against an independent Cartesian-product oracle on edge cases and 250 deterministic random cases.
