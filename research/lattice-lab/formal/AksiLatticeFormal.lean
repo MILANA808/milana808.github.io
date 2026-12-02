@@ -629,6 +629,58 @@ def canReachSignedTarget (partialSum capacity scale : ℤ) : Prop :=
   (partialSum - capacity ≤ scale ∧ scale ≤ partialSum + capacity) ∨
   (partialSum - capacity ≤ -scale ∧ -scale ≤ partialSum + capacity)
 
+/-- The finite-box assignments retained by one prefix/suffix
+interval-pruning check. The prefix contributes the current partial sum;
+the suffix contributes the conservative remaining capacity. -/
+def partitionPrunedSignedTargetAssignments
+    (n r : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter (fun c =>
+    canReachSignedTarget
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+      ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale)
+
+/-- Completeness of a single pruning step: no assignment in the exact
+signed-target solution set is removed by a valid prefix/suffix partition.
+This proves the no-false-negative direction; it does not claim that every
+assignment retained by the interval test is a true solution. -/
+theorem signed_target_assignments_survive_partition_pruning
+    (n r : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
+    (w : Fin n → ℤ)
+    (scale : ℤ) :
+    signedTargetAssignments n r w scale ⊆
+      partitionPrunedSignedTargetAssignments n r prefixSet suffix w scale := by
+  intro c hc
+  change c ∈ (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).filter
+    (fun c =>
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) at hc
+  rcases Finset.mem_filter.mp hc with ⟨_, hfull⟩
+  have hinterval :=
+    finite_box_signed_assignment_survives_partition_pruning
+      n prefixSet suffix hdisjoint hcover r
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+      scale w c rfl hfull
+  have hreach : canReachSignedTarget
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+      ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale := by
+    rcases hinterval with hpos | hneg
+    · exact Or.inl hpos
+    · exact Or.inr hneg
+  change c ∈ (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).filter
+    (fun c =>
+      canReachSignedTarget
+        (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale)
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ c, hreach⟩
+
+
 /-- The Python branch is retained exactly when at least one signed target
 lies in the interval computed from the remaining suffix. -/
 theorem canReachSignedTarget_iff_not_both_outside
