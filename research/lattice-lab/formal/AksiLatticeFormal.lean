@@ -1056,8 +1056,13 @@ theorem modular_residue_pruning_is_sound
 This is the exact finite-set transition used by the suffix-residue DP:
 combine every legal next coefficient with every residue already reachable
 from the shorter suffix. The theorem below records the transition's
-membership contract. A full induction identifying all iterated Python
-tables with the exhaustive reference set is still a separate obligation.
+membership contract. The recursive Lean DP is then proved equal to the
+independent exhaustive coefficient-list oracle in
+`suffix_residues_dp_eq_exhaustive` below.
+
+That theorem formalizes the mathematical recurrence. It does not, by itself,
+formally verify the execution of the separate Python source code; the Python
+implementation is checked against an independent exhaustive oracle by tests.
 -/
 
 /-- Extend a suffix residue set by one coefficient coordinate. -/
