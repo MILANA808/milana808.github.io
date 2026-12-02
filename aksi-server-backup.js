@@ -99,18 +99,37 @@
         !Array.isArray(data.tasks.tasks) || data.tasks.tasks.length > 500) {
       throw new Error("Некорректный блок серверных задач");
     }
+    var ids = new Set();
+    data.tasks.tasks.forEach(function (task) {
+      if (!task || typeof task !== "object" || typeof task.id !== "string" || !/^aksi-task-[0-9a-f]{16}$/.test(task.id) || ids.has(task.id) ||
+          typeof task.goal !== "string" || task.goal.length < 3 || task.goal.length > 10000 ||
+          typeof task.created_at !== "string" || typeof task.updated_at !== "string" ||
+          !["CREATED","PLANNING","RESEARCHING","ANALYZING","VERIFYING","RUNNING","COMPLETED","FAILED","STOPPED","NEEDS_PERMISSION","RECOVERABLE"].includes(task.status)) {
+        throw new Error("В серверном архиве найдена некорректная или повторяющаяся задача");
+      }
+      ids.add(task.id);
+      if (Object.prototype.hasOwnProperty.call(task, "owner_id") || Object.prototype.hasOwnProperty.call(task, "_started_epoch")) throw new Error("Серверный архив содержит внутренний идентификатор владельца или runtime-состояние");
+    });
     if (data.dialogue !== undefined) {
       if (!data.dialogue || data.dialogue.format !== "AKSI_DIALOGUE_BACKUP" ||
           data.dialogue.version !== 1 || !Array.isArray(data.dialogue.messages) ||
           data.dialogue.messages.length > 200 || Object.prototype.hasOwnProperty.call(data.dialogue, "session_id")) {
         throw new Error("Некорректный блок серверной истории");
       }
+      data.dialogue.messages.forEach(function (message) {
+        if (!message || typeof message !== "object" || !["user","assistant"].includes(message.role) ||
+            typeof message.content !== "string" || !message.content || message.content.length > 100000 ||
+            typeof message.ts !== "string" || !Number.isFinite(Date.parse(message.ts))) {
+          throw new Error("В серверном архиве найдена некорректная запись диалога");
+        }
+      });
     }
     return data;
   }
   function restoreServer(data, options) {
     options = options || {};
     try { validate(data); } catch (error) { return Promise.reject(error); }
+    if (data.dialogue && !validSessionId(options.sessionId)) return Promise.reject(new Error("Для восстановления истории диалога укажите целевой session_id (32–128 символов)"));
     var base;
     try { base = baseUrl(options.baseUrl); } catch (error) { return Promise.reject(error); }
     return login(base, options.username, options.password).then(function (token) {
@@ -121,7 +140,6 @@
       }).then(function (taskResult) {
         token = "";
         if (!data.dialogue) return { tasks: taskResult, dialogue: null };
-        if (!validSessionId(options.sessionId)) throw new Error("Для восстановления истории диалога укажите целевой session_id (32–128 символов)");
         return request(base, "/api/chat/history/backup/restore", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
