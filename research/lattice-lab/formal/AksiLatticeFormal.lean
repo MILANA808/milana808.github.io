@@ -1171,8 +1171,13 @@ theorem suffix_residues_dp_eq_exhaustive
       · intro h
         rcases Finset.mem_image.mp h with
           ⟨coeffs, hcoeffs, hvalue⟩
-        simp only [boundedCoefficientLists] at hcoeffs
-        rcases Finset.mem_image.mp hcoeffs with
+        have hcoeffs' :
+            coeffs ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedCoefficientLists r weights)).image
+                (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+          simpa only [boundedCoefficientLists] using hcoeffs
+        rcases Finset.mem_image.mp hcoeffs' with
           ⟨pair, hp, hcoeffEq⟩
         rcases pair with ⟨head, tailCoeffs⟩
         have htailCoeffs : tailCoeffs ∈ boundedCoefficientLists r weights :=
