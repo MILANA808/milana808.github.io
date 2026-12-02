@@ -397,8 +397,7 @@ theorem finite_box_tuple_survives_prefix_pruning
     (c : Fin n → Fin (2 * r + 1))
     (hpartial : partialSum =
       ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
-    (hfull :
-      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
+    (hfull :      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
         (∑ i ∈ suffix, centeredCoefficient r c i * w i) = target) :
     partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
       target ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
@@ -797,8 +796,7 @@ theorem target_filter_distributes_over_finite_shards
       shards.biUnion (fun b => (fiber b).filter predicate) := by
   ext x
   simp only [Finset.mem_filter, Finset.mem_biUnion]
-  constructor
-  · rintro ⟨⟨b, hb, hxb⟩, hp⟩
+  constructor  · rintro ⟨⟨b, hb, hxb⟩, hp⟩
     exact ⟨b, hb, hxb, hp⟩
   · rintro ⟨b, hb, hxb, hp⟩
     exact ⟨⟨b, hb, hxb⟩, hp⟩
@@ -1097,8 +1095,7 @@ transition. The intended theorem identifies both constructions exactly.
 -/
 
 /-- All centered coefficient lists of the length of the supplied weights. -/
-def boundedCoefficientLists (r : ℕ) : List ℤ → Finset (List ℤ)
-  | [] => {[]}
+def boundedCoefficientLists (r : ℕ) : List ℤ → Finset (List ℤ)  | [] => {[]}
   | _ :: weights =>
       ((Finset.univ : Finset (Fin (2 * r + 1))).product
         (boundedCoefficientLists r weights)).image
@@ -1406,7 +1403,7 @@ theorem suffix_residue_table_reverse_fold_eq
           ((suffixResidueTableReverseFold p r weights).head?.getD {0}) ::
           suffixResidueTableReverseFold p r weights =
         suffixResidueTable p r (weight :: weights)
-      rw [ih, suffix_residue_table_head_eq_dp]
+      rw [ih]
       rfl
 
 end AksiLatticeFormal
