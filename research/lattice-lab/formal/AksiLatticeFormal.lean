@@ -528,4 +528,73 @@ theorem finite_box_signed_assignment_survives_partition_pruning
     exact finite_box_assignment_survives_partition_pruning n prefix suffix
       hdisjoint hcover r partial (-scale) w c hpartial hneg
 
+
+/-- Encode any integer coefficient in [-r,r] as its unique centered
+index in the finite alphabet Fin (2*r+1). -/
+def encodeCenteredCoefficient
+    (r : ℕ) (z : ℤ)
+    (hlo : -(r : ℤ) ≤ z)
+    (hhi : z ≤ (r : ℤ)) : Fin (2 * r + 1) :=
+  ⟨(z + (r : ℤ)).toNat, by
+    have hn : 0 ≤ z + (r : ℤ) := by omega
+    have hcast : ((z + (r : ℤ)).toNat : ℤ) = z + (r : ℤ) :=
+      Int.toNat_of_nonneg hn
+    have hbound : ((z + (r : ℤ)).toNat : ℤ) < (2 * r + 1 : ℤ) := by
+      rw [hcast]
+      omega
+    exact_mod_cast hbound⟩
+
+/-- Decoding the centered finite index recovers the original bounded integer. -/
+theorem decode_encode_centered_coefficient
+    (r : ℕ) (z : ℤ)
+    (hlo : -(r : ℤ) ≤ z)
+    (hhi : z ≤ (r : ℤ)) :
+    ((encodeCenteredCoefficient r z hlo hhi).val : ℤ) - (r : ℤ) = z := by
+  have hn : 0 ≤ z + (r : ℤ) := by omega
+  change ((z + (r : ℤ)).toNat : ℤ) - (r : ℤ) = z
+  rw [Int.toNat_of_nonneg hn]
+  omega
+
+/-- Encode a complete legal integer coefficient vector into the finite box. -/
+def encodeCenteredAssignment
+    (n r : ℕ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ)) :
+    Fin n → Fin (2 * r + 1) :=
+  fun i => encodeCenteredCoefficient r (c i) (hlo i) (hhi i)
+
+/-- The finite encoding decodes coordinatewise to the original integer vector. -/
+theorem decode_encode_centered_assignment
+    (n r : ℕ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ)) :
+    ∀ i, centeredCoefficient r (encodeCenteredAssignment n r c hlo hhi) i = c i := by
+  intro i
+  exact decode_encode_centered_coefficient r (c i) (hlo i) (hhi i)
+
+/-- Every legal integer coefficient vector reaching a target has an
+encoding in the finite exhaustive target set. This closes the coverage
+direction from the original integer box to the finite Lean model. -/
+theorem every_bounded_integer_target_tuple_is_enumerated
+    (n r : ℕ)
+    (w : Fin n → ℤ)
+    (target : ℤ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ))
+    (htarget : (∑ i : Fin n, c i * w i) = target) :
+    encodeCenteredAssignment n r c hlo hhi ∈
+      exactTargetAssignments n r w target := by
+  apply every_target_tuple_is_enumerated n r w target
+  calc
+    (∑ i : Fin n,
+      centeredCoefficient r (encodeCenteredAssignment n r c hlo hhi) i * w i)
+        = ∑ i : Fin n, c i * w i := by
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [decode_encode_centered_assignment n r c hlo hhi i]
+    _ = target := htarget
+
 end AksiLatticeFormal
