@@ -1,0 +1,81 @@
+# Python / Lean suffix-residue correspondence
+
+Status: implementation contract and bounded differential tests; not a formal verification of Python execution.
+
+## Mathematical object
+
+For integer weights w = (w_0, ..., w_(n-1)), radius r >= 0, modulus p >= 2, and suffix start i, define
+
+R(p,r,w,i) = { (sum_{j=i}^{n-1} c_j w_j) mod p : each c_j in [-r,r] }.
+
+The empty suffix has the exact reachable set {0}.
+
+## Lean representation
+
+In formal/AksiLatticeFormal.lean:
+
+- centeredCoefficient r c = c.val - r maps Fin (2*r+1) onto the integer interval [-r,r].
+- suffixResidueStep prepends one coefficient contribution to every residue reachable from the shorter suffix.
+- suffixResiduesDP p r weights recursively applies that transition.
+- exhaustiveSuffixResidues p r weights first enumerates complete bounded coefficient lists and then maps their weighted sums into ZMod p.
+- suffix_residues_dp_eq_exhaustive proves equality of the recursive DP and the independent exhaustive oracle for every natural p, radius, and finite weight list.
+
+The Lean theorem is a theorem about the mathematical finite-set models. It does not claim to execute or verify Python source code.
+
+## Python representation
+
+In bounded_coefficient_search.py, build_suffix_residue_tables(weights, coefficient_radius, moduli) returns tables[p][i].
+
+Its base case is tables[p][n] = {0}. Its transition is exactly
+
+tables[p][i] = { (s + c*weights[i]) % p : s in tables[p][i+1], c in [-r,r] }.
+
+Therefore the intended representation relation is:
+
+tables[p][i] = integer representatives of R(p,r,weights,i).
+
+The conversion from Lean's ZMod p to Python's canonical integer representatives is reduction modulo the same positive integer p. The correspondence between Lean's Fin (2*r+1) and Python's integer range is c = Fin.val - r.
+
+## Pruning contract
+
+At a search node with prefix sum s, remaining suffix beginning at i, and target magnitude M, a positive completion must satisfy (M-s) mod p in tables[p][i] for every checked modulus. A negative completion must satisfy (-M-s) mod p in tables[p][i] for every checked modulus.
+
+The implementation tracks the two signs independently across all moduli. It prunes only if both signs fail at least one modular test. This is a necessary-condition filter: passing the modular tests does not prove that an integer completion exists, but failing them proves that no such completion exists.
+
+A modulus is skipped at a depth when its reachable set contains all p residues; that check cannot reject either sign and is redundant.
+
+## Multi-modulus signed-pruning theorem
+
+The Lean declaration
+`multi_modular_signed_target_pruning_is_sound` in
+`formal/AksiLatticeFormal.lean` lifts the single-modulus soundness result
+to the implementation's actual sign-coherent rule. It allows the witness
+modulus excluding +M to differ from the witness modulus excluding -M.
+Thus, if each sign is absent in at least one checked modulus, no bounded
+suffix assignment can complete the prefix to either signed target.
+
+This theorem is about the exact finite residue reference sets
+`boundedSuffixResidues`. The separate theorem
+`suffix_residues_dp_eq_exhaustive` proves the recursive Lean DP equals its
+exhaustive coefficient-list oracle. The Python helper is still connected
+to these Lean models by representation reasoning and differential tests,
+not by a formal source-code refinement theorem.
+
+## Direct signed-pruning predicate tests
+
+The production sign-coherent predicate is exposed as
+`residue_can_reach_signed_target` so it can be tested independently of
+the recursive enumerator. The new `tests/test_lattice_14.py` checks every
+prefix in deterministic bounded instances against exhaustive enumeration
+of all suffix coefficient assignments. Its assertion is one-way, as it
+must be: whenever the modular filter rejects a prefix, the exact suffix
+oracle must find no completion to either signed target. A surviving prefix
+is not claimed to have a real completion.
+
+## Evidence and remaining gap
+
+- tests/test_lattice_13.py compares every Python suffix table against an independent Cartesian-product oracle on edge cases and 250 deterministic random cases.
+- Existing tests/test_lattice_11.py compares the complete pruned enumerator against a flat exhaustive coefficient-box oracle, including randomized cases and signed-target coherence.
+- These are bounded executable differential tests, not a proof for all inputs and not a proof that Python execution refines Lean.
+- A formal source-to-model refinement still requires either a verified extraction route or a formal specification of the Python transition semantics together with a proof that the implementation follows it.
+- No CI success is claimed for the latest changes until a workflow run for the current branch head is observed and its relevant steps are inspected.

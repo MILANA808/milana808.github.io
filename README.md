@@ -82,6 +82,10 @@ intent → plan → hypotheses → experiment → tool/action → observation
 **Статус:** главный репозиторий AKSI.
 **Лицензия:** proprietary — см. LICENSE.
 
+## Publicly reproducible research
+
+- **[AKSI Lattice Lab — public verification guide](research/lattice-lab/VERIFICATION_GUIDE.md)** — one entry point to the bounded signed-coefficient enumeration research: mathematical scope, Lean/Python sources, reproducible commands, current CI state, evidence classification, and explicit non-claims. Current work is tracked in [PR #346](https://github.com/MILANA808/milana808.github.io/pull/346); it remains draft/unmerged until review.
+
 ## Scientific research and simulation
 
 - **[AKSI Open Research Record 0.1](research/AKSI_OPEN_RESEARCH_RECORD_0_1.md)** — dated public record of research scope, reproducibility evidence, limitations, privacy rules, next verification gates, and preservation plan.
