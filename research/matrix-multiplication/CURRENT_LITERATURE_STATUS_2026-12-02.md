@@ -94,6 +94,6 @@ The upstream formalization catalogue at the pinned revision says `review.status:
 - Clean-room build of the full upstream Lean project by AKSI: **not yet performed**.
 - Independent proof-kernel replay by AKSI: **not yet performed**.
 - Human mathematical audit of the critical lower-bound argument: **not yet completed**.
-- AKSI verifier CI: no workflow run or status check was returned for current PR head `7a4295ffaf325d6d82ba02d837cbe2409db7308d`; the workflow's tests must not be described as CI-passing yet.
+- AKSI verifier CI: no workflow run or status check was returned for current PR head `a59b9e4531979f5233b2b5011307698c08f52402`; the workflow's tests must not be described as CI-passing yet.
 
 Next work should follow the critical proof route in dependency order, beginning with `Rounds.Installable` and `BatchDescent.hard`, then trace the reduction into `omega_eq`. Record every theorem statement, imported axiom, field/characteristic assumption, and any unformalized bridge. Do not edit or merge `main` as part of this audit.
