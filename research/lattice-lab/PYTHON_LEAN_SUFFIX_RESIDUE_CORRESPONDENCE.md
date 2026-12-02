@@ -102,3 +102,20 @@ not been verified by a verified compiler or proof-producing extraction.
 The direct differential tests remain necessary evidence for the concrete
 Python implementation. The new Lean lemmas count as proved only after the
 exact-head Lean CI job succeeds.
+
+
+## Reverse-order operational fold model
+
+The Lean declaration `suffixResidueTableReverseFold` starts with the
+empty-suffix table `[{0}]`, visits the weights in reverse order, and
+prepends one newly computed suffix state at each iteration. The theorem
+`suffix_residue_table_reverse_fold_eq` proves that this right-to-left fold
+produces exactly the same ordered table as `suffixResidueTable`.
+
+This is a formal proof of the reverse iteration and list-state recurrence.
+It is closer to the Python loop than the recursive DP alone, but it does not
+model Python's mutable list assignment, dictionary/set implementation,
+runtime type checks, or exception behavior. In particular, prepending in Lean
+is a representation of the descending table construction, not a proof that
+Python's `table[index] = ...` instruction executes correctly. The existing
+differential tests remain the concrete implementation evidence.
