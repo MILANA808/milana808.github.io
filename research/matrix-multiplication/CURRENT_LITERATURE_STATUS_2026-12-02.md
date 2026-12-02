@@ -209,3 +209,21 @@ No defect is asserted. This is a prioritization based on proof dependency and th
 ### Current result
 
 This pass has narrowed the audit to concrete theorem statements and a checkable finite-field edge case. It has not produced a counterexample, a formal replay, a peer-reviewed conclusion, or a new theorem.
+
+
+## Fourth-pass result: independent finite-field regression audit
+
+Added `research/matrix-multiplication/tests/test_signed_permutation_audit.py` to this AKSI branch. It is an independently written, bounded exhaustive model of the signed-flag permutation identity used in the upstream `Tagged/Reduction.lean` argument.
+
+The local independent run checked 31,552 cases:
+- prime fields of characteristics 2, 3, 5, and 7;
+- list lengths 1 through 4;
+- every first list without repetition over a four-symbol alphabet;
+- every second list of the same length over that alphabet;
+- all (2^n) flag assignments for each pair.
+
+All cases matched the exact permutation/multiset predicate. In particular, the characteristic-two negative control behaved as expected: a missing element gives (1+1=0) in (mathbb F_2), while a matching singleton gives (1).
+
+This is useful evidence for the finite signed-cancellation identity in small instances. It does **not** prove the general Lean lemma, verify all possible fields or list lengths, or validate the surrounding network reductions. The Python test is included in the existing unittest discovery path, but GitHub Actions has not returned a run for the current PR head; this is a local check, not a CI pass.
+
+Current PR remains open, draft, and unmerged. No change was made to `main`.
