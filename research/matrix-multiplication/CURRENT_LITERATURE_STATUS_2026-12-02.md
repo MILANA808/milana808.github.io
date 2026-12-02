@@ -97,3 +97,65 @@ The upstream formalization catalogue at the pinned revision says `review.status:
 - AKSI verifier CI: no workflow run or status check was returned for current PR head `a59b9e4531979f5233b2b5011307698c08f52402`; the workflow's tests must not be described as CI-passing yet.
 
 Next work should follow the critical proof route in dependency order, beginning with `Rounds.Installable` and `BatchDescent.hard`, then trace the reduction into `omega_eq`. Record every theorem statement, imported axiom, field/characteristic assumption, and any unformalized bridge. Do not edit or merge `main` as part of this audit.
+
+
+## Critical-node audit: tagged hardness and processor resistance (2026-12-02)
+
+Pinned to the same upstream revision `92b516ef8e2abf66c3db7aa31438d3010bc7956f`.
+
+Additional exact source files inspected:
+
+| File | Blob SHA-1 |
+|---|---|
+| `lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean` | `ad98f152c5b239ef71f5c4eecb42ab1c9b720048` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean` | `215a345a1a192a5d7223898bcfcaea68bb1b6fb2` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Reduction.lean` | `a669b05dd3d2429014e5f7e407edf946fffd8137` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Processor/Resistance.lean` | `f52a2f5ef223a721bc357260fcd4b65bd9377950` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Processor/Handle.lean` | `9dc0d0d3c06ea6e34dca3b92bafd11659dcc069a` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Processor/WindowSize.lean` | `ff3e50f514926598b66ebdb8d16a13401a6ee193` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Processor/LocalBank.lean` | `580364b7ccada19b67d20a2476a8c3df9af04aa7` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Diagonal/Replay.lean` | `099625c9588c4821645e1a4ce735d94ce7c30f6` |
+
+### What the hard lemma actually says
+
+`Tagged.Hard F` is an eventual lower bound: there exists `σ > 0) such that, for all sufficiently large widths `w`, every network computing the tagged permutation predicate needs at least
+
+`2^w * w * w^σ`
+
+network cost. The tag is a permutation predicate: the proposed rows must be a permutation of the input rows after the inputs are labeled by their binary positions.
+
+`Tagged.tag_of_distinct` reduces a network for independent-list distinctness to a batch of independent tagged-permutation checks, with an explicit additive overhead `3 * t * listBits (w + 1)`. The signed dummy-flag identity is proved algebraically over an arbitrary field in the source; it is not restricted to characteristic zero.
+
+### Processor-resistance route
+
+The source theorem chain is explicit:
+
+- `Processor.control` constructs a controller for a finite field.
+- `Processor.resists` obtains `Diagonal.Resists F (Cheap F K q)` from that controller.
+- `Processor.hard_of_descent` converts any assumed cheap diagonal descent into a contradiction with resistance, yielding `Tagged.Hard F`.
+- `BatchDescent.Hard.hard` supplies the descent assumption by contradiction from `compilation_of_encoded (encoded bad)`.
+
+This makes the lower-bound mechanism more concrete: an assumed cheaper network is transformed into a structured processor implementation; the controller/resistance theorem says such implementations cannot exist at the required cost; hence tagged permutation networks must be expensive. The reduction from list-distinctness then supplies the combinatorial hardness used by the matrix-exponent obstruction.
+
+### Installability route and remaining audit boundary
+
+`Rounds.Installable F` is a uniform quantified construction, not a single numerical estimate. It ranges over small positive parameters `δ, β`, chooses a design and a finite field extension, and requires installations uniformly over all permitted working fields, diagrams, label budgets, arities, and sufficiently large input sizes. `Installable.reduction` turns it into `ArityReduction F`; `Obstruction.contact_of_network_estimates` combines this with tagged hardness to exclude a smaller exponent.
+
+This inspection confirms the formal dependency architecture, but it does **not** independently validate every combinatorial and asymptotic lemma inside the processor controller, batch compiler, sphere/spectral pricing, assembly, shaving, and network installation. Those are the remaining mathematical audit surface. No counterexample or proof gap has been found in this pass; absence of a found gap is not a proof of correctness.
+
+### Evidence and scope clarification
+
+A public independent audit report by Carlos Toledo describes a sealed-rule machine-checking result for the formal claim and explicitly says that it certifies the formal statement, not human mathematical peer review. Its report says the critical lower-bound argument was read but not fully human-verified, and points to the list-distinctness lower bound as the first mathematical place to challenge. This is a separate external audit, not an AKSI-run verification.
+
+Primary source: https://carlostoledo.co/omega/
+
+The official upstream README says the per-size lower bound `ceil(n^(9/4)/2)` on multiplication/division gates is in the manuscript, while the Lean scope is the asymptotic square exponent for division-free formal polynomial circuits (with a separate theorem that division does not change the square exponent). Do not report the per-size bound as Lean-formalized.
+
+### Current AKSI status after this pass
+
+- Exact upstream source revision pinned.
+- The two main branches of the lower-bound proof mapped down to `Tagged.Hard` and `Rounds.Installable`.
+- The tagged-permutation reduction and processor-resistance chain inspected at source level.
+- No independent clean-room Lean build or kernel replay by AKSI yet.
+- No independent full mathematical proof audit yet.
+- No new theorem or counterexample discovered in this pass.
