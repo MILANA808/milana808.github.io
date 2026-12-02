@@ -259,3 +259,32 @@ Commit `819709bc87badb1d1b5893e51992268d3c27baaf` adds:
 GitHub Actions run `46935629230` was observed in progress on this exact code commit. At the time of this ledger update, Python unit tests had passed and the Lean job was still resolving dependencies; the Lean compilation result was not yet available. Therefore the proposed equality theorem is **not yet counted as formally verified**. Inspect the exact Lean build result and repair any proof errors before claiming the recurrence theorem.
 
 This list-based recurrence is a separate finite model. A further refinement is still required to connect it to the Python implementation's suffix tables over the actual basis-coordinate array, and then to the original `boundedSuffixResidues` Finset reference model.
+
+
+## Verification update — Python suffix-residue helper and Lean correspondence contract
+
+Commits after the successful recursive-DP formalization run add an explicit, independently testable Python helper and document the representation relation.
+
+### Current implementation changes
+
+- `bounded_coefficient_search.py` now exposes `build_suffix_residue_tables(weights, coefficient_radius, moduli)`.
+- The production enumerator calls this helper to build the same suffix residue tables used by its pruning filter.
+- New test `tests/test_lattice_13.py` compares every suffix entry for every tested modulus against a separate Cartesian-product oracle. It includes empty, zero, negative, radius-zero, and boundary cases, plus 250 deterministic randomized weight/radius cases.
+- `PYTHON_LEAN_SUFFIX_RESIDUE_CORRESPONDENCE.md` records the mapping between Python's integer residues and Lean's `ZMod p`, Python coefficients in `[-r,r]` and Lean's `Fin (2*r+1)`, and the two independent signed-target checks.
+- The stale Lean comment claiming the full recursive DP equality was still outstanding has been corrected. The text now accurately distinguishes the proved Lean mathematical recurrence from the unproved source-code refinement.
+
+### Mathematical relation
+
+For every suffix start i, modulus p, and radius r, the Python table entry is intended to represent exactly the residues of all sums
+`sum_{j >= i} c_j * w_j mod p`, where each coefficient lies in `[-r,r]`.
+
+The Lean theorem `suffix_residues_dp_eq_exhaustive` proves that its recursive finite-set DP equals an independently defined exhaustive coefficient-list oracle. The Python helper implements the same recurrence using canonical integer residues. The new differential test checks all suffix entries against another exhaustive oracle on a finite sample.
+
+### Verification status at this update
+
+- The recursive Lean equality theorem was included in the successful PR workflow run `46905162621` on the earlier branch head `270f5d448a8b66c1df2ec89e33fd194999e4079a`. That run completed the Lean build, leanchecker, and axiom-audit (69 declarations; allowlist `propext`, `Classical.choice`, `Quot.sound`). The configured `lake test` and `lake lint` subchecks did not run.
+- The Python helper extraction, new `test_lattice_13.py`, documentation, and comment correction are later commits. No workflow run has been returned for the latest branch head at the time of this update. They are therefore **not CI-verified**.
+- The new Python test is bounded differential evidence, not a proof for all possible inputs.
+- The Python-to-Lean source-level operational refinement remains unproved. In particular, Lean's theorem proves equality of formal finite-set models; it does not formally execute or certify the Python program.
+
+PR #346 remains open, draft, and unmerged. Its base branch is `aksi/lattice-lab-1.2-exact-pruned-enumeration`; do not merge without explicit user approval.
