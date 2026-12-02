@@ -165,20 +165,22 @@ theorem bounded_suffix_signed_targets_in_interval
     {α : Type} [DecidableEq α]
     (s : Finset α)
     (r partial scale : ℤ)
-    (c w : α → ℤ)
+    (cPositive cNegative w : α → ℤ)
     (hr : 0 ≤ r)
-    (hc_lower : ∀ i ∈ s, -r ≤ c i)
-    (hc_upper : ∀ i ∈ s, c i ≤ r)
-    (hpositive : partial + (∑ i ∈ s, c i * w i) = scale)
-    (hnegative : partial + (∑ i ∈ s, c i * w i) = -scale) :
+    (hcPositive_lower : ∀ i ∈ s, -r ≤ cPositive i)
+    (hcPositive_upper : ∀ i ∈ s, cPositive i ≤ r)
+    (hcNegative_lower : ∀ i ∈ s, -r ≤ cNegative i)
+    (hcNegative_upper : ∀ i ∈ s, cNegative i ≤ r)
+    (hpositive : partial + (∑ i ∈ s, cPositive i * w i) = scale)
+    (hnegative : partial + (∑ i ∈ s, cNegative i * w i) = -scale) :
     (partial - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
       scale ≤ partial + (r * (∑ i ∈ s, |w i|))) ∧
     (partial - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
       -scale ≤ partial + (r * (∑ i ∈ s, |w i|))) := by
   constructor
-  · exact bounded_suffix_target_in_interval s r partial scale c w
-      hr hc_lower hc_upper hpositive
-  · exact bounded_suffix_target_in_interval s r partial (-scale) c w
-      hr hc_lower hc_upper hnegative
+  · exact bounded_suffix_target_in_interval s r partial scale cPositive w
+      hr hcPositive_lower hcPositive_upper hpositive
+  · exact bounded_suffix_target_in_interval s r partial (-scale) cNegative w
+      hr hcNegative_lower hcNegative_upper hnegative
 
 end AksiLatticeFormal
