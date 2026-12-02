@@ -107,7 +107,6 @@ jobs:
           lake-package-directory: research/lattice-lab/formal
           use-mathlib-cache: true
           build: true
-          nanoda: true
-          nanoda-allow-sorry: false
+          leanchecker: true
           axiom-audit: true
           axiom-audit-allow: propext,Classical.choice,Quot.sound
