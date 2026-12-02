@@ -136,6 +136,25 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
         self.assertGreater(result["coefficient_prefixes_pruned_by_residue"], 0)
         self.assertEqual(result["coefficient_prefixes_visited"], 1)
 
+    def test_modular_filters_keep_signed_target_coherent_across_moduli(self):
+        # At the prefix partial=-19, the +3 target is reachable modulo 7
+        # and 11 but not 5; the -3 target is reachable modulo 5 but not
+        # 7 or 11. A per-modulus OR mixes signs and misses this prune.
+        # No bounded suffix combination actually reaches either target.
+        rows = (
+            (1, 0, 19),
+            (0, 1, 1),
+            (1, 1, 35),
+        )
+        self.assert_matches_flat_oracle(rows, 1, 1, 11, 3, 1)
+        result = extract_embedding_candidates_pruned(
+            rows, sample_count=1, secret_dimension=1, modulus=11,
+            embedding_scale=3, coefficient_radius=1, max_combinations=27,
+        )
+        self.assertEqual(result["matching_embedding_vectors"], 0)
+        self.assertEqual(result["coefficient_prefixes_visited"], 4)
+        self.assertEqual(result["coefficient_prefixes_pruned_by_residue"], 3)
+
     def test_budget_is_checked_against_full_box_before_pruning(self):
         rows = ((1, 0, 1), (0, 1, -1), (1, 1, 2))
         with self.assertRaisesRegex(ValueError, "requires 27 combinations"):
