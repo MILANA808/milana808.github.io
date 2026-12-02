@@ -104,6 +104,22 @@ class TestBoundedPrunedEnumeration(unittest.TestCase):
         self.assertGreater(result["matching_embedding_vectors"], 1)
         self.assertEqual(len(result["raw_candidates"]), 1)
 
+    def test_gcd_pruning_rejects_unreachable_residue_inside_interval(self):
+        # The root interval contains +/-5, but every suffix contribution
+        # is a multiple of gcd(6, 12, 18) = 6.
+        rows = (
+            (1, 0, 6),
+            (0, 1, 12),
+            (1, 1, 18),
+        )
+        self.assert_matches_flat_oracle(rows, 1, 1, 11, 5, 1)
+        result = extract_embedding_candidates_pruned(
+            rows, sample_count=1, secret_dimension=1, modulus=11,
+            embedding_scale=5, coefficient_radius=1, max_combinations=27,
+        )
+        self.assertGreater(result["coefficient_prefixes_pruned_by_gcd"], 0)
+        self.assertEqual(result["coefficient_prefixes_visited"], 1)
+
     def test_budget_is_checked_against_full_box_before_pruning(self):
         rows = ((1, 0, 1), (0, 1, -1), (1, 1, 2))
         with self.assertRaisesRegex(ValueError, "requires 27 combinations"):
