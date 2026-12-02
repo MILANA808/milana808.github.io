@@ -129,15 +129,40 @@ Not established:
 - uniqueness of a candidate;
 - a general LWE, Module-LWE, SVP, or CVP solver.
 
-## 7. Implementation obligations still to verify
+## 7. Lean formalization status and coverage
 
-1. A Lean 4 development formalizes the lemma and traversal theorem.
-2. A small independent checker compares the pruned traversal with a flat exhaustive
-   enumeration over the same box.
-3. Boundary tests cover zero radius, zero row weights, negative weights, exact target
-   boundaries, and multiple coefficient tuples mapping to one projected candidate.
-4. The CI artifact records source commit, parameters, test results, and digest.
-5. The proof statement and executable implementation are reviewed for correspondence.
+The Lean 4 source in `formal/AksiLatticeFormal.lean` now states the following:
 
-Until those items are complete, this note is a paper proof of the mathematical pruning
-argument, not a machine-checked proof of the Python program.
+1. Coordinate-wise coefficient contribution bounds.
+2. Finite-sum suffix bounds and the exact capacity (r\sum |w_i|).
+3. The interval invariant: every bounded completion that reaches a target lies inside
+   the suffix-reachable interval.
+4. The contrapositive: a target outside that interval has no bounded completion.
+5. Prefix/suffix survival for any split, and a disjoint-cover sum identity connecting
+   this invariant to a genuine partition of the coordinate set.
+6. A finite coefficient alphabet `Fin (2*r+1)`, centered into ([-r,r]), the
+   exhaustive Cartesian box, exact target-filtered assignments, and both signed
+   targets (+M) and (-M).
+
+These are formal proof scripts, not yet a verified result until the Lean build step
+succeeds on the current commit. Even after successful compilation, they formalize the
+mathematical finite model; they do not prove source-code correspondence with the Python
+implementation.
+
+## 8. Independent executable checks and remaining obligations
+
+- `tests/test_lattice_11.py` compares the Python pruned enumerator against a separate
+  flat Cartesian-product oracle, checking both projected candidate sets and the count
+  of matching embedding vectors. It covers zero/negative weights, zero radius,
+  boundaries, deterministic randomized cases, and projection collisions.
+- The full Python Lattice Lab job passed on commit `6e7bd66b`, including unit tests,
+  dimension-3 and dimension-4 stress sweeps, sensitivity tests, manifest generation,
+  provenance attestation, and artifact upload. The current newer commit is being
+  re-tested.
+- A line-by-line correspondence review between the Lean model and the Python recursion
+  remains necessary. The independent oracle is finite test evidence, not a universal
+  program-correctness proof.
+
+Until Lean CI succeeds and the implementation correspondence is reviewed, this is a
+formalized mathematical model awaiting machine-check confirmation, not a machine-checked
+proof of the Python program.
