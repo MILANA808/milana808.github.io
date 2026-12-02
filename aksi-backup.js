@@ -77,6 +77,7 @@ window.AksiBackup = (function () {
       });
   }
   function exportEncrypted(passphrase, extra) {
+    if (typeof passphrase !== "string" || passphrase.length < 12) throw new Error("Пароль должен содержать не менее 12 символов");
     var api = cryptoAPI();
     var salt = api.getRandomValues(new Uint8Array(16));
     var iv = api.getRandomValues(new Uint8Array(12));
