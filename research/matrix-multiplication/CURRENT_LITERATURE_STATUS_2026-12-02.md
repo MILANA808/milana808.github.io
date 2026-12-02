@@ -41,3 +41,59 @@ The open engineering/research task is no longer “discover whether omega is 9/4
 5. Produce a separate AKSI verifier/report that records what was reproduced, what was independently checked, and what remains unverified.
 
 Any AKSI contribution must be described as a reproduction, audit, simplification, or genuinely new result — never as the discovery of an already published theorem.
+
+
+## AKSI first-pass source audit (2026-12-02)
+
+### Pinned upstream snapshot
+
+The audit is pinned to OpenAI/math commit `92b516ef8e2abf66c3db7aa31438d3010bc7956f` (do not silently follow the moving default branch).
+
+Relevant source files and Git blob SHA-1 values at that exact commit:
+
+| File | Blob SHA-1 |
+|---|---|
+| `lean/ComparatorChallenges/MatrixExponent.lean` | `3dad39587df3a08b3904bf258eae27b863553e4b` |
+| `lean/OAI/LinearAlgebra/MatrixExponent.lean` | `64cb92f8d36ab9b76c0c30d1cd373bb55e09e73a` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/FieldFormula.lean` | `0c58274aa1d0aa00a57628af9e87e0f39bc097c5` |
+| `lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean` | `c0a1bc6519c86e87e9672b3cdf7b8e766acd3a37` |
+| `lean/OAI/LinearAlgebra/SpectralBooks/SquareRankModel.lean` | `8dc111e7644c6a5c015091d1fb53332ee1762f05` |
+| `lean/OAI/LinearAlgebra/SpectralBooks/RectangularCircuitModel.lean` | `b1b1b13a09aaa3d0bfce54a984b65d63a13b1f83` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Realization.lean` | `92e7a7d713e59eabbf39d01f5ed5077c0f378330` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean` | `745016a2a83accfb4a1ea5f8a0984c4488848c11` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Rounds/Install.lean` | `6e537db6eec8017fdd39cac32a261b6b3bf2fd2c` |
+| `lean/OAI/LinearAlgebra/MatrixExponent/Obstruction.lean` | `fd1ac07623df80ae1d7dc26cb2a4408cb17ba22e` |
+| `lean/lean-toolchain` | `ba8ebf2dbaf6a668cd2a0e086186d6d569b69ff5` |
+| `lean/lakefile.lean` | `8c6abf3b2d83b7f9240b97fa5c0354150d2896c5` |
+
+The toolchain file specifies Lean 4.34.1. The Lake file pins Mathlib to `d13f23b723b8a846827a245b89c10fc7d3f11612` and contains custom dependency compatibility-patching logic. A clean-room build must therefore record the complete dependency checkout and patch state, not just the top-level Git commit.
+
+### Formal theorem chain observed in source
+
+The comparator-facing file `lean/ComparatorChallenges/MatrixExponent.lean` defines the formal arithmetic-program model and the target exponent, but its displayed theorem declarations are stubs with `sorry`. They are comparator statement interfaces, **not** the implementation proof.
+
+The actual proof route visible in the pinned source is:
+
+1. `SpectralBooks.ExactExponent.square_exponent` composes `formalOmega_square_eq_omega` with `MatrixExponent.omega_eq`.
+2. `SpectralBooks.SquareRankModel.formalOmega_square_eq_omega` translates between the register-program model and the integral polynomial-circuit/tensor-rank model.
+3. `MatrixExponent.FieldFormula.omega_eq` obtains `omega = 9/4` from `omega_eq_and_rigidity`.
+4. `MatrixExponent.Realization.contact_of_installations` reduces the equality to two finite-prime-field ingredients: `BatchDescent.hard` and `Rounds.Installable`.
+5. `Obstruction.contact_of_network_estimates` combines the tagged-hardness result with the installation/reduction result and transfers the conclusion from prime fields to every field.
+
+This is a dependency map from reading source, not yet a line-by-line proof audit. In particular, the critical mathematical burden is concentrated in the finite-field tagged-hardness and network-installation/compression chain, together with the prime-field transfer. The top-level theorem alone is not an adequate audit target.
+
+### Scope boundary confirmed from upstream documentation
+
+The formal scope note says the asymptotic square exponent is 9/4 and that allowing division preserves that square exponent. It separately says the manuscript's per-size lower bound `ceil(n^(9/4)/2)` on nonscalar multiplication/division gates for every `n >= 2` remains unformalized. We must keep these two claims separate.
+
+The upstream formalization catalogue at the pinned revision says `review.status: unchecked` and `automation.method: agent`. An external machine-checking report exists, but it explicitly distinguishes successful checking of the formal statement from human mathematical peer review. Therefore neither “the mathematics is peer-reviewed” nor “every headline finite-size claim is machine-checked” is supported.
+
+### AKSI verification status
+
+- Source revision and the theorem chain above: inspected through GitHub source retrieval.
+- Clean-room build of the full upstream Lean project by AKSI: **not yet performed**.
+- Independent proof-kernel replay by AKSI: **not yet performed**.
+- Human mathematical audit of the critical lower-bound argument: **not yet completed**.
+- AKSI verifier CI: no workflow run or status check was returned for current PR head `7a4295ffaf325d6d82ba02d837cbe2409db7308d`; the workflow's tests must not be described as CI-passing yet.
+
+Next work should follow the critical proof route in dependency order, beginning with `Rounds.Installable` and `BatchDescent.hard`, then trace the reduction into `omega_eq`. Record every theorem statement, imported axiom, field/characteristic assumption, and any unformalized bridge. Do not edit or merge `main` as part of this audit.
