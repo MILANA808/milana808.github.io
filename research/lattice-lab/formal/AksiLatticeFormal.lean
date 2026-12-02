@@ -1208,3 +1208,48 @@ theorem suffix_residues_dp_eq_exhaustive
           tailResidue] at hvalue ⊢
 
 end AksiLatticeFormal
+
+/--
+Multi-modulus signed pruning is sound even when the two signs are
+excluded by different moduli. This is the exact logical shape used by
+the Python filter: +scale must be absent for at least one checked
+modulus, and -scale must be absent for at least one checked modulus.
+The witnesses pPositive and pNegative need not be equal.
+-/
+theorem multi_modular_signed_target_pruning_is_sound
+    (moduli : Finset ℕ)
+    (n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ∃ p ∈ moduli,
+        ((scale - partialSum : ℤ) : ZMod p) ∉
+          boundedSuffixResidues p n r suffix w)
+    (hnegative_absent :
+      ∃ p ∈ moduli,
+        ((-scale - partialSum : ℤ) : ZMod p) ∉
+          boundedSuffixResidues p n r suffix w) :
+    ¬ ∃ c : Fin n → Fin (2 * r + 1),
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale) ∨
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  rcases htargets with hpositive | hnegative
+  · rcases hpositive_absent with ⟨p, _hp, hAbsent⟩
+    have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+    have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+  · rcases hnegative_absent with ⟨p, _hp, hAbsent⟩
+    have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+    have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          -scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
