@@ -1131,10 +1131,7 @@ theorem bounded_coefficient_lists_length
       simp [hcoeff]
   | cons weight weights ih =>
       intro coefficients hcoeff
-      change coefficients ∈
-        (((Finset.univ : Finset (Fin (2 * r + 1))).product
-          (boundedCoefficientLists r weights)).image
-          (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) at hcoeff
+      simp only [boundedCoefficientLists] at hcoeff
       rcases Finset.mem_image.mp hcoeff with ⟨pair, hp, hEq⟩
       rcases pair with ⟨head, tail⟩
       have htail : tail ∈ boundedCoefficientLists r weights :=
@@ -1174,10 +1171,7 @@ theorem suffix_residues_dp_eq_exhaustive
       · intro h
         rcases Finset.mem_image.mp h with
           ⟨coeffs, hcoeffs, hvalue⟩
-        change coeffs ∈
-          (((Finset.univ : Finset (Fin (2 * r + 1))).product
-            (boundedCoefficientLists r weights)).image
-            (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) at hcoeffs
+        simp only [boundedCoefficientLists] at hcoeffs
         rcases Finset.mem_image.mp hcoeffs with
           ⟨pair, hp, hcoeffEq⟩
         rcases pair with ⟨head, tailCoeffs⟩
