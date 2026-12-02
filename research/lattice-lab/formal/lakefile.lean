@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-package aksiLatticeFormal
+package AksiLatticeFormal
 
 require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.34.1"
 
