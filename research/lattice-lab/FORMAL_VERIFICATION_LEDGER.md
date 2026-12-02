@@ -86,3 +86,12 @@ CI was changed in commit dd501e4f9b779dc4f2b9015f7f92b236428309ae to use the act
 3. Record failed attempts and the exact failure mode instead of overwriting history.
 4. Hashes and attestations establish artifact identity/provenance, not mathematical truth.
 5. Keep PR #346 draft/open and do not merge it without explicit user approval.
+## Research plan and post-quantum evidence
+
+Full staged plan: research/lattice-lab/AKSI_RESEARCH_PLAN.md.
+
+Post-quantum signing smoke-test script: research/lattice-lab/pqc_signing_smoketest.sh. It is designed to generate an ephemeral ML-DSA-65 key in CI, sign the exact SHA-256 manifest bytes, verify the signature, and confirm a tampered manifest is rejected. The ephemeral private key is deleted on exit. This demonstrates algorithm availability and correct sign/verify wiring only; it does not establish a persistent AKSI signing identity or a durable signer attribution.
+
+Long-term identity requires a private key generated and controlled offline by the repository owner, a pinned public-key fingerprint, and documented rotation/revocation. Never commit a private key.
+
+SHA-256 remains the standard digest algorithm for snapshot identity. No custom hash function is claimed or invented.
