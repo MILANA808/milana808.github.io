@@ -26,10 +26,17 @@ window.AksiBackup = (function () {
       memory_fallback: parse("AKSI_MEM_FALLBACK", [])
     };
   }
-  function collectAsync() {
+  function collectAsync(extra) {
     var base = collect();
     if (!window.AksiIDBBackup) return Promise.reject(new Error("Модуль резервного копирования IndexedDB не загружен"));
-    return window.AksiIDBBackup.exportAll().then(function (idb) { base.indexeddb = idb; return base; });
+    return window.AksiIDBBackup.exportAll().then(function (idb) {
+      base.indexeddb = idb;
+      if (extra && extra.server) {
+        if (!window.AksiServerBackup) throw new Error("Модуль серверного архива не загружен");
+        base.server = window.AksiServerBackup.validate(extra.server);
+      }
+      return base;
+    });
   }
   function stats() {
     var data = collect();
@@ -69,11 +76,11 @@ window.AksiBackup = (function () {
         );
       });
   }
-  function exportEncrypted(passphrase) {
+  function exportEncrypted(passphrase, extra) {
     var api = cryptoAPI();
     var salt = api.getRandomValues(new Uint8Array(16));
     var iv = api.getRandomValues(new Uint8Array(12));
-    return collectAsync().then(function (data) {
+    return collectAsync(extra).then(function (data) {
       var payload = JSON.stringify(data);
       return deriveKey(passphrase, salt).then(function (key) {
         return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
@@ -99,9 +106,13 @@ window.AksiBackup = (function () {
       if (!window.AksiIDBBackup) throw new Error("Модуль IndexedDB не загружен");
       window.AksiIDBBackup.validate(data.indexeddb);
     }
+    if (data.server !== undefined) {
+      if (!window.AksiServerBackup) throw new Error("Модуль серверного архива не загружен");
+      window.AksiServerBackup.validate(data.server);
+    }
     return data;
   }
-  function importEncrypted(serialized, passphrase, mode) {
+  function importEncrypted(serialized, passphrase, mode, serverOptions) {
     if (typeof serialized !== "string" || new TextEncoder().encode(serialized).length > MAX_FILE_BYTES) {
       return Promise.reject(new Error("Файл пуст или превышает лимит 8 МБ"));
     }
@@ -132,7 +143,18 @@ window.AksiBackup = (function () {
       var restore = data.indexeddb && window.AksiIDBBackup
         ? window.AksiIDBBackup.restoreAll(data.indexeddb, selectedMode)
         : Promise.resolve();
-      return restore.then(function () { apply(data, selectedMode); return stats(); });
+      return restore.then(function () { apply(data, selectedMode); return stats(); }).then(function (result) {
+        if (!data.server) return result;
+        if (!serverOptions || !window.AksiServerBackup) {
+          result.server_restore = { ok: false, skipped: true, reason: "Для серверных данных нужны backend URL и учётные данные" };
+          return result;
+        }
+        return window.AksiServerBackup.restoreServer(data.server, serverOptions).then(function (serverResult) {
+          result.server_restore = { ok: true, result: serverResult }; return result;
+        }).catch(function (error) {
+          result.server_restore = { ok: false, error: String(error && error.message || error) }; return result;
+        });
+      });
     });
   }
   function apply(data, mode) {
@@ -174,8 +196,8 @@ window.AksiBackup = (function () {
     }
     return stats();
   }
-  function download(passphrase) {
-    return exportEncrypted(passphrase).then(function (serialized) {
+  function download(passphrase, extra) {
+    return exportEncrypted(passphrase, extra).then(function (serialized) {
       var blob = new Blob([serialized], { type: "application/json" });
       var url = URL.createObjectURL(blob), link = document.createElement("a");
       link.href = url;
