@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>АКСИ · Локальный бэкап</title>
+<title>АКСИ · Зашифрованная резервная копия</title>
 <meta name="theme-color" content="#f6f3ff">
 <link rel="stylesheet" href="/assets/aksi.css">
 <style>
@@ -17,47 +17,50 @@
 .msg{font-size:14px;margin-top:10px;color:var(--aksi-violet);font-weight:600;min-height:1.3em}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row .aksi-btn{flex:1;min-width:120px}
-label.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;color:var(--aksi-ink)}
-input[type=file]{font-size:14px;width:100%}
+label{display:block;font-size:14px;margin:10px 0 6px;color:var(--aksi-ink)}
+input[type=password],input[type=file]{font-size:14px;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--aksi-line);border-radius:10px}
+.small{font-size:12px!important}
 </style>
 </head>
 <body class="aksi-candy">
 <div class="aksi-wrap">
   <a href="/" style="color:var(--aksi-violet);font-weight:600;text-decoration:none;font-size:14px">← Домой</a>
-  <h1 class="aksi-h1" style="margin-top:14px">Локальный бэкап</h1>
-  <p class="aksi-lead">Данные только на этом устройстве. Файл сохраняйте себе — сервер АКСИ не используется.</p>
-
+  <h1 class="aksi-h1" style="margin-top:14px">Зашифрованная резервная копия AKSI</h1>
+  <p class="aksi-lead">Файл создаётся и шифруется в этом браузере. Сервер не получает пароль или содержимое копии.</p>
   <div class="stats">
     <div><b id="s-net">0</b><span>узлов сети</span></div>
     <div><b id="s-dreams">0</b><span>снов</span></div>
     <div><b id="s-awake">—</b><span>пробуждение</span></div>
   </div>
-  <p style="font-size:13px;color:var(--aksi-muted);margin:-8px 0 16px">Последний бэкап: <span id="s-last">ещё не было</span></p>
-
+  <p class="small" style="color:var(--aksi-muted)">Последний экспорт: <span id="s-last">ещё не было</span></p>
   <div class="box">
-    <h2>1. Скачать</h2>
-    <p>Сеть + сны + статус пробуждения → JSON-файл.</p>
-    <div class="row">
-      <button type="button" class="aksi-btn aksi-btn-primary" id="exp">Скачать файл</button>
-      <button type="button" class="aksi-btn aksi-btn-ghost" id="snap">Снимок в память</button>
-    </div>
+    <h2>1. Пароль шифрования</h2>
+    <label for="passphrase">Пароль резервной копии (минимум 12 символов)</label>
+    <input id="passphrase" type="password" minlength="12" autocomplete="new-password" placeholder="Придумайте длинный пароль"/>
+    <p class="small">Используется PBKDF2-SHA-256 (310 000 итераций) и AES-256-GCM. Пароль нигде не сохраняется. Потеря пароля означает невозможность восстановления.</p>
   </div>
-
   <div class="box">
-    <h2>2. Восстановить</h2>
-    <p>Выберите файл бэкапа. Можно заменить всё или слить с текущим.</p>
+    <h2>2. Скачать копию</h2>
+    <p>В копию входят локальные данные этой страницы: сеть, сны, статус и локальная сессия. История чата в IndexedDB и серверные задачи пока не включены.</p>
+    <button type="button" class="aksi-btn aksi-btn-primary" id="exp">Создать и скачать зашифрованный файл</button>
+  </div>
+  <div class="box">
+    <h2>3. Восстановить</h2>
+    <label for="file">Зашифрованный файл AKSI</label>
     <input type="file" id="file" accept="application/json,.json"/>
-    <label class="chk"><input type="checkbox" id="merge"/> Слить (не затирать старое)</label>
-    <button type="button" class="aksi-btn aksi-btn-primary" id="imp">Импорт из файла</button>
-    <button type="button" class="aksi-btn aksi-btn-ghost" id="imp-snap" style="margin-top:8px">Вернуть автоснимок</button>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="merge"/> Объединить записи, не заменяя существующие</label>
+    <button type="button" class="aksi-btn aksi-btn-primary" id="imp">Проверить, расшифровать и восстановить</button>
+    <p class="small">При неверном пароле или повреждённом файле текущие данные не изменяются. При замене сначала будет предложено подтверждение.</p>
   </div>
-
-  <div class="msg" id="msg"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
 <script src="/aksi-backup.js"></script>
 <script src="/nav.js"></script>
 <script>
 (function(){
+  var pass=document.getElementById("passphrase"), file=document.getElementById("file");
+  var exp=document.getElementById("exp"), imp=document.getElementById("imp"), status=document.getElementById("msg");
+  function msg(value){status.textContent=value;}
   function refresh(){
     var s=AksiBackup.stats();
     document.getElementById("s-net").textContent=s.net;
@@ -65,45 +68,27 @@ input[type=file]{font-size:14px;width:100%}
     document.getElementById("s-awake").textContent=s.awake?"да":"нет";
     document.getElementById("s-last").textContent=s.last?new Date(s.last).toLocaleString("ru-RU"):"ещё не было";
   }
-  function msg(t){document.getElementById("msg").textContent=t;}
   refresh();
-  // soft auto-snapshot once per day open
-  try{
-    var last=localStorage.getItem("AKSI_BACKUP_LAST");
-    var day=new Date().toISOString().slice(0,10);
-    if(!last||last.slice(0,10)!==day){AksiBackup.snapshot();refresh();}
-  }catch(e){}
-
-  document.getElementById("exp").onclick=function(){
-    try{AksiBackup.download();msg("Файл бэкапа скачан");refresh();}catch(e){msg("Ошибка: "+e.message);}
-  };
-  document.getElementById("snap").onclick=function(){
-    try{AksiBackup.snapshot();msg("Снимок сохранён в памяти браузера");refresh();}catch(e){msg("Ошибка");}
-  };
-  document.getElementById("imp").onclick=function(){
-    var f=document.getElementById("file").files[0];
-    if(!f){msg("Сначала выберите файл");return;}
+  exp.addEventListener("click",async function(){
+    exp.disabled=true;msg("Шифруем локальные данные…");
+    try{await AksiBackup.download(pass.value);msg("Зашифрованный файл скачан. Храните его отдельно от пароля.");refresh();}
+    catch(error){msg(error&&error.message?error.message:"Не удалось создать резервную копию.");}
+    finally{exp.disabled=false;}
+  });
+  imp.addEventListener("click",async function(){
+    var selected=file.files&&file.files[0];
+    if(!selected){msg("Сначала выберите файл.");return;}
+    if(selected.size>8*1024*1024){msg("Файл превышает лимит 8 МБ.");return;}
     var mode=document.getElementById("merge").checked?"merge":"replace";
-    if(mode==="replace"&&!confirm("Заменить текущие сеть и сны данными из файла?"))return;
-    var r=new FileReader();
-    r.onload=function(){
-      try{
-        var j=JSON.parse(r.result);
-        var s=AksiBackup.apply(j,mode);
-        msg((mode==="merge"?"Слияние ок":"Импорт ок")+" · сеть "+s.net+" · сны "+s.dreams);
-        refresh();
-      }catch(e){msg("Не удалось прочитать файл");}
-    };
-    r.readAsText(f);
-  };
-  document.getElementById("imp-snap").onclick=function(){
-    if(!confirm("Вернуть последний автоснимок из памяти?"))return;
+    if(mode==="replace"&&!confirm("Заменить текущие узлы сети и сны данными из резервной копии?"))return;
+    imp.disabled=true;msg("Проверяем файл и пароль…");
     try{
-      var s=AksiBackup.restoreSnap();
-      msg("Снимок восстановлен · сеть "+s.net+" · сны "+s.dreams);
+      var result=await AksiBackup.importEncrypted(await selected.text(),pass.value,mode);
+      msg("Восстановление завершено · узлы: "+result.net+" · сны: "+result.dreams);
       refresh();
-    }catch(e){msg(e.message||"Нет снимка");}
-  };
+    }catch(error){msg(error&&error.message?error.message:"Не удалось восстановить резервную копию.");}
+    finally{imp.disabled=false;}
+  });
 })();
 </script>
 </body>
