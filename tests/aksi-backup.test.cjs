@@ -5,7 +5,9 @@ const vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 const { TextEncoder, TextDecoder } = require("node:util");
 
-function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {\n  const idbRestores = [];
+function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {
+  const idbRestores = [];
+  const idbRestores = [];
   const values = new Map(Object.entries(initial));
   const localStorage = {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
@@ -13,12 +15,13 @@ function createHarness(initial = {}, idbData = { databases: [], records: 0 }) {\
     removeItem(key) { values.delete(key); }
   };
   const context = {
-    window: { AksiIDBBackup: { exportAll: async () => idbData, restoreAll: async () => {}, validate: data => data } }, globalThis: null, localStorage, crypto: webcrypto,
+    window: null, globalThis: null, localStorage, crypto: webcrypto,
     TextEncoder, TextDecoder, Uint8Array, Set, Date, JSON, Promise,
     btoa: value => Buffer.from(value, "binary").toString("base64"),
     atob: value => Buffer.from(value, "base64").toString("binary")
   };
   context.globalThis = context;
+  context.window = { AksiIDBBackup: { exportAll: async () => idbData, restoreAll: async (data, mode) => { idbRestores.push({ data, mode }); }, validate: data => data } };
   vm.runInNewContext(fs.readFileSync("aksi-backup.js", "utf8"), context);
   return { api: context.window.AksiBackup, values, idbRestores };
 }
@@ -69,8 +72,9 @@ test("legacy archive session fields are ignored during restore", () => {
 });
 
 test("IndexedDB adapter validates only the documented AKSI stores", () => {
-  const context = { window: {}, globalThis: null, Set, Map, Promise };
+  const context = { globalThis: null, Set, Map, Promise };
   context.globalThis = context;
+  context.window = context;
   vm.runInNewContext(fs.readFileSync("aksi-idb-backup.js", "utf8"), context);
   assert.doesNotThrow(() => context.AksiIDBBackup.validate({
     databases: [{ name: "aksi_chats_v1", stores: { chats: [{ id: "c1" }], messages: [] } }]
@@ -89,5 +93,8 @@ test("encrypted archive includes the documented IndexedDB export block", async (
   const archive = await source.api.exportEncrypted("correct horse battery");
   const target = createHarness();
   await target.api.importEncrypted(archive, "correct horse battery", "replace");
-  assert.equal(target.idbRestores.length, 1);\n  assert.equal(target.idbRestores[0].data.databases[0].name, "aksi_memory_db");\n  assert.equal(target.idbRestores[0].mode, "replace");\n  assert.deepEqual(JSON.parse(target.values.get("AKSI_MEM_FALLBACK")), []);
+  assert.equal(target.idbRestores.length, 1);
+  assert.equal(target.idbRestores[0].data.databases[0].name, "aksi_memory_db");
+  assert.equal(target.idbRestores[0].mode, "replace");
+  assert.deepEqual(JSON.parse(target.values.get("AKSI_MEM_FALLBACK")), []);
 });
