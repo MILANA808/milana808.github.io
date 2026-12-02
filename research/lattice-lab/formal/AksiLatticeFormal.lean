@@ -463,4 +463,67 @@ theorem finite_box_signed_tuple_survives_prefix_pruning
     exact finite_box_tuple_survives_prefix_pruning n prefix suffix r
       partial (-scale) w c hpartial hneg
 
+
+/-- A finite sum over a disjoint cover is the sum of its two parts. -/
+theorem finite_sum_decomposes_over_partition
+    {α : Type} [DecidableEq α]
+    (domain prefix suffix : Finset α)
+    (hdisjoint : Disjoint prefix suffix)
+    (hcover : prefix ∪ suffix = domain)
+    (f : α → ℤ) :
+    (∑ i ∈ prefix, f i) + (∑ i ∈ suffix, f i) =
+      ∑ i ∈ domain, f i := by
+  calc
+    (∑ i ∈ prefix, f i) + (∑ i ∈ suffix, f i) =
+        ∑ i ∈ prefix ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
+    _ = ∑ i ∈ domain, f i := by rw [hcover]
+
+/-- The prefix-survival theorem specialized to a genuine disjoint
+partition of all coordinates, rather than an assumed sum decomposition. -/
+theorem finite_box_assignment_survives_partition_pruning
+    (n : ℕ)
+    (prefix suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefix suffix)
+    (hcover : prefix ∪ suffix = Finset.univ)
+    (r : ℕ)
+    (partial target : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partial =
+      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hfull : (∑ i : Fin n, centeredCoefficient r c i * w i) = target) :
+    partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+  apply finite_box_tuple_survives_prefix_pruning n prefix suffix r
+    partial target w c hpartial
+  · exact finite_sum_decomposes_over_partition Finset.univ prefix suffix
+      hdisjoint hcover (fun i => centeredCoefficient r c i * w i) ▸ hfull
+
+/-- Same partition-level result for either signed embedding target. -/
+theorem finite_box_signed_assignment_survives_partition_pruning
+    (n : ℕ)
+    (prefix suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefix suffix)
+    (hcover : prefix ∪ suffix = Finset.univ)
+    (r : ℕ)
+    (partial scale : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partial =
+      ∑ i ∈ prefix, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) :
+    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partial - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partial + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+  rcases hfull with hpos | hneg
+  · left
+    exact finite_box_assignment_survives_partition_pruning n prefix suffix
+      hdisjoint hcover r partial scale w c hpartial hpos
+  · right
+    exact finite_box_assignment_survives_partition_pruning n prefix suffix
+      hdisjoint hcover r partial (-scale) w c hpartial hneg
+
 end AksiLatticeFormal
