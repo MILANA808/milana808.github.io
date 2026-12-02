@@ -196,3 +196,14 @@ The latest branch head is f3dd162d532334de84899891cde27edaf44b9f85. The latest o
 ### Current pull request state
 
 PR #346 remains open, draft, and unmerged. Its base branch is aksi/lattice-lab-1.2-exact-pruned-enumeration, not main. Main remains untouched. Do not merge without explicit user approval.
+
+
+## Follow-up — one-step modular DP specification
+
+Added to AksiLatticeFormal.lean:
+- suffixResidueStep: the finite-set transition that combines each coefficient from Fin (2*r+1) with every residue reachable from the shorter suffix;
+- suffix_residue_step_mem: every such legal coefficient/residue pair is included in the transition image.
+
+This makes the dynamic-programming transition explicit in Lean, but it is only a one-step membership lemma. The full induction connecting all suffix steps to boundedSuffixResidues, and the proof that the optimized Python implementation refines this recurrence, remain open.
+
+Latest branch head at this update: affa8012c7bb919a7806867013472cc5bd9343a9. The latest observed CI run still targets b8aa8e8eed55e20ffcdc3a26f3558fd6ae3e21b8. The new Lean additions and the newer Python sign-consistency fix are not CI-verified. PR #346 remains draft/open/unmerged.
