@@ -7,11 +7,15 @@ concurrency:
 on:
   push:
     paths:
-      - "research/lattice-lab/**"
+      - "research/lattice-lab/**/*.py"
+      - "research/lattice-lab/formal/**"
+      - "research/lattice-lab/*.sh"
       - ".github/workflows/aksi-lattice-lab.yml"
   pull_request:
     paths:
-      - "research/lattice-lab/**"
+      - "research/lattice-lab/**/*.py"
+      - "research/lattice-lab/formal/**"
+      - "research/lattice-lab/*.sh"
       - ".github/workflows/aksi-lattice-lab.yml"
   workflow_dispatch:
 
@@ -68,24 +72,29 @@ jobs:
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_lattice_07.py' -v
       - name: Run toy LWE secret-bound sweep
         run: python research/lattice-lab/lwe_secret_bound_sweep.py --seed-start 100 --samples 20
-      - name: Generate SHA-256 research manifest
-        if: always()
+      - name: Generate complete SHA-256 research manifest
+        if: success()
         run: |
-          set -e
-          find research/lattice-lab -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum > /tmp/aksi-lattice-SHA256SUMS.txt
-          sha256sum .github/workflows/aksi-lattice-lab.yml >> /tmp/aksi-lattice-SHA256SUMS.txt
-          find /tmp -maxdepth 1 -type f -name 'aksi-lattice-*.json' -print0 | sort -z | xargs -0 -r sha256sum >> /tmp/aksi-lattice-SHA256SUMS.txt
+          set -euo pipefail
+          git ls-files -z -- research/lattice-lab .github/workflows/aksi-lattice-lab.yml | sort -z | xargs -0 sha256sum > /tmp/aksi-lattice-SHA256SUMS.txt
+          sha256sum /tmp/aksi-lattice-SHA256SUMS.txt > /tmp/aksi-lattice-SHA256SUMS.root.txt
+      - name: ML-DSA-65 post-quantum signature smoke test
+        if: success()
+        run: |
+          bash research/lattice-lab/pqc_signing_smoketest.sh /tmp/aksi-lattice-SHA256SUMS.txt /tmp/aksi-pqc
       - name: Create signed build provenance attestation
         if: success()
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: /tmp/aksi-lattice-SHA256SUMS.txt
-      - name: Upload reproducible experiment results and hash manifest
+      - name: Upload reproducible experiment results and cryptographic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aksi-lattice-lab-1.1-results
-          path: /tmp/aksi-lattice-*
+          name: aksi-lattice-lab-1.2-verification-evidence
+          path: |
+            /tmp/aksi-lattice-*
+            /tmp/aksi-pqc/*
           if-no-files-found: warn
 
 
@@ -109,4 +118,5 @@ jobs:
           build: true
           leanchecker: true
           axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
