@@ -322,3 +322,33 @@ Remaining gaps:
 
 PR #346 remains open, draft, and unmerged; no merge or change to `main`
 was made.
+
+
+## Verification update — direct signed-pruning predicate audit
+
+The Python predicate used by the production enumerator is now exposed as
+`residue_can_reach_signed_target` without changing its decision rule.
+New test `research/lattice-lab/tests/test_lattice_14.py` enumerates
+bounded prefixes and their remaining suffixes independently. It checks
+the critical soundness implication: if the modular predicate rejects a
+prefix, exhaustive integer enumeration must find no completion to either
++M or -M. It also retains the explicit cross-modulus sign-coherence
+counterexample.
+
+The Lean file now keeps the multi-modulus theorem inside the
+`AksiLatticeFormal` namespace and adds:
+- `suffix_residue_dp_sum_mem`, connecting every legal bounded coefficient
+  list to the recursive Lean suffix DP;
+- `multi_modular_signed_target_pruning_is_sound_for_dp`, proving the
+  sign-coherent multi-modulus rejection rule directly against that DP.
+
+These declarations use the previously proved equality between the
+recursive Lean DP and its independent exhaustive coefficient-list oracle.
+This is a stronger bridge than the earlier theorem stated only against
+`boundedSuffixResidues`, although a full refinement proof for the Python
+runtime itself remains open.
+
+The latest edits are committed on the research branch. The current commit
+has not yet been observed in a GitHub Actions run; do not treat the new Lean
+declarations or Python tests as CI-verified until their logs are inspected.
+PR #346 remains open/draft/unmerged; `main` is unchanged.
