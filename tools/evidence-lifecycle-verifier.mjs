@@ -41,7 +41,25 @@ function resolveLocalRef(root, ref) {
 }
 
 /** Dependency-free validator for the JSON Schema keywords used by the AKSI v1 contract. */
-export function validateAgainstSchema(value, schema, rootSchema = schema, location = '  if (schema.$ref) {
+export function validateAgainstSchema(value, schema, rootSchema = schema, location = '$', issues = []) {
+  const supportedKeywords = new Set([
+    '$ref', 'const', 'enum', 'type', 'minLength', 'maxLength', 'pattern', 'format',
+    'minItems', 'maxItems', 'uniqueItems', 'items', 'required', 'properties',
+    'additionalProperties', '$defs'
+  ]);
+  const annotationKeywords = new Set(['$schema', '$id', 'title', 'description']);
+  for (const keyword of Object.keys(schema)) {
+    if (!supportedKeywords.has(keyword) && !annotationKeywords.has(keyword)) {
+      issues.push({ code: 'UNSUPPORTED_SCHEMA_KEYWORD', path: location, message: 'Unsupported JSON Schema keyword: ' + keyword });
+    }
+  }
+  if (schema.additionalProperties !== undefined && typeof schema.additionalProperties !== 'boolean') {
+    issues.push({ code: 'UNSUPPORTED_SCHEMA_KEYWORD', path: location, message: 'Schema-valued additionalProperties is not supported by this validator' });
+  }
+  if (Array.isArray(schema.items)) {
+    issues.push({ code: 'UNSUPPORTED_SCHEMA_KEYWORD', path: location, message: 'Tuple-form items is not supported by this validator' });
+  }
+  if (schema.$ref) {
     const target = resolveLocalRef(rootSchema, schema.$ref);
     if (!target) {
       issues.push({ code: 'SCHEMA_REF_UNRESOLVED', path: location, message: 'Unresolved schema reference: ' + schema.$ref });
@@ -88,7 +106,8 @@ export function validateAgainstSchema(value, schema, rootSchema = schema, locati
       if (hasDuplicate)
         issues.push({ code: 'ARRAY_NOT_UNIQUE', path: location, message: 'Array items must be unique' });
     }
-    if (schema.items) value.forEach((item, index) => validateAgainstSchema(item, schema.items, rootSchema, location + '[' + index + ']', issues));
+    if (schema.items && !Array.isArray(schema.items))
+      value.forEach((item, index) => validateAgainstSchema(item, schema.items, rootSchema, location + '[' + index + ']', issues));
   }
   if (isType(value, 'object')) {
     for (const key of schema.required || []) {
