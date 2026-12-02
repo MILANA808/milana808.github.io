@@ -25,7 +25,12 @@ window.AksiBackup = (function () {
       awake: parse(KEYS.awake, null)
     };
   }
-  function collectAsync() {\n    var base = collect();\n    if (!window.AksiIDBBackup) return Promise.reject(new Error("Модуль резервного копирования IndexedDB не загружен"));\n    return window.AksiIDBBackup.exportAll().then(function (idb) { base.indexeddb = idb; return base; });\n  }\n  function stats() {
+  function collectAsync() {
+    var base = collect();
+    if (!window.AksiIDBBackup) return Promise.reject(new Error("Модуль резервного копирования IndexedDB не загружен"));
+    return window.AksiIDBBackup.exportAll().then(function (idb) { base.indexeddb = idb; return base; });
+  }
+  function stats() {
     var data = collect();
     return {
       net: Array.isArray(data.net) ? data.net.length : 0,
@@ -67,9 +72,11 @@ window.AksiBackup = (function () {
     var api = cryptoAPI();
     var salt = api.getRandomValues(new Uint8Array(16));
     var iv = api.getRandomValues(new Uint8Array(12));
-    var payload = JSON.stringify(collect());
-    return deriveKey(passphrase, salt).then(function (key) {
-      return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
+    return collectAsync().then(function (data) {
+      var payload = JSON.stringify(data);
+      return deriveKey(passphrase, salt).then(function (key) {
+        return api.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(payload));
+      });
     }).then(function (ciphertext) {
       return JSON.stringify({
         format: FORMAT, version: VERSION, kdf: "PBKDF2-SHA256",
@@ -86,6 +93,10 @@ window.AksiBackup = (function () {
     if (data.net.length > 10000 || data.dreams.length > 10000) throw new Error("Слишком много записей");
     if (data.exported_at && (typeof data.exported_at !== "string" || isNaN(Date.parse(data.exported_at)))) {
       throw new Error("Некорректная дата резервной копии");
+    }
+    if (data.indexeddb !== undefined) {
+      if (!window.AksiIDBBackup) throw new Error("Модуль IndexedDB не загружен");
+      window.AksiIDBBackup.validate(data.indexeddb);
     }
     return data;
   }
@@ -116,8 +127,11 @@ window.AksiBackup = (function () {
       var data;
       try { data = validatePayload(JSON.parse(new TextDecoder().decode(plain))); }
       catch (error) { throw error instanceof Error ? error : new Error("Некорректные данные"); }
-      apply(data, mode || "replace");
-      return stats();
+      var selectedMode = mode || "replace";
+      var restore = data.indexeddb && window.AksiIDBBackup
+        ? window.AksiIDBBackup.restoreAll(data.indexeddb, selectedMode)
+        : Promise.resolve();
+      return restore.then(function () { apply(data, selectedMode); return stats(); });
     });
   }
   function apply(data, mode) {
