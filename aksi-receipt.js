@@ -178,10 +178,12 @@
   async function verifyChain(receipts, expectedFingerprint) {
     if (!Array.isArray(receipts) || !receipts.length)
       return { ok: false, reason: "empty chain" };
+    const results = [];
     for (let i = 0; i < receipts.length; i++) {
       const r = receipts[i];
       const v = await verify(r, null, expectedFingerprint);
       if (!v.ok) return { ok: false, reason: "receipt " + i + ": " + v.reason, index: i };
+      results.push(v);
       if (i === 0) {
         if (r.prev_receipt_hash && r.prev_receipt_hash !== null)
           return { ok: false, reason: "first receipt should have null prev", index: 0 };
