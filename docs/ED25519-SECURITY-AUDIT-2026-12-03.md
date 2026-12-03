@@ -134,3 +134,9 @@ Result: **PASS for this single known-answer vector and local library build.** Th
 - “The browser key store is protected against XSS or device compromise.”
 - “Ed25519 is post-quantum.”
 - “The full product has been independently audited or formally verified.”
+
+## Follow-up remediation after the audited snapshot
+
+After this audit snapshot, PR [#361](https://github.com/MILANA808/milana808.github.io/pull/361) was merged to `main` at commit `561b82e4fe035b16e4ddb6703182f83f24446cc7`. It fixes the Decision Receipt verifier's trust-labeling issue: verification now distinguishes mathematical signature validity from signer trust, requires an independently supplied SHA-256 fingerprint for a trusted-signer result, updates the offline verifier UI, makes generated/imported Decision Receipt private keys non-extractable, hardens hex parsing, and adds RFC 8032 / trust-anchor regression tests. All eight workflows on the exact PR head passed before merge.
+
+This remediation applies to the Decision Receipt path only. The separate AKSI-VAI receipt path, backend key registry, backend deployment key continuity, canonicalization profile, and broader key lifecycle remain open audit items. The findings above describe the source snapshot identified at the top of this document; use the follow-up note when assessing current `main`.
