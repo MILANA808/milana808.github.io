@@ -47,7 +47,8 @@ theorem optimal_of_attaining_upper_bound
   constructor
   · exact hFeasible
   · intro alternative hAlternative
-    rw [← hAttains]
-    exact hUpper alternative hAlternative
+    calc
+      totalValue alternative <= upperBound := hUpper alternative hAlternative
+      _ = totalValue candidate := hAttains.symm
 
 end AKSI.DPCertificate
