@@ -56,6 +56,58 @@ test('vendored libsodium strict Ed25519 passes SpecCheck and RFC 8032 in browser
       ];
     });
     assert.deepEqual(rfc,[true,false,false]);
+
+    await page.addScriptTag({url:'http://127.0.0.1:' + port + '/aksi-receipt.js'});
+    const receiptResult = await page.evaluate(async () => {
+      const pair = await window.AKSI_RECEIPT.generateKeyPair();
+      const receipt = await window.AKSI_RECEIPT.seal(
+        { query: 'strict verifier integration', decision: 'ALLOWED', final_answer: 'verified' },
+        pair.privateKey,
+        pair.pubHex
+      );
+      const fingerprint = await window.AKSI_RECEIPT.fingerprintHex(pair.pubHex);
+      const valid = await window.AKSI_RECEIPT.verify(receipt, null, fingerprint);
+      const alteredSignature = receipt.signature.slice(0, 2) === '00'
+        ? '01' + receipt.signature.slice(2)
+        : '00' + receipt.signature.slice(2);
+      const invalid = await window.AKSI_RECEIPT.verify(
+        { ...receipt, signature: alteredSignature },
+        null,
+        fingerprint
+      );
+      return {
+        valid: valid.ok && valid.signature_valid && valid.signer_trusted,
+        invalidRejected: !invalid.ok && !invalid.signature_valid,
+        privateKeyNonExtractable: pair.privateKey.extractable === false
+      };
+    });
+    assert.deepEqual(receiptResult, {valid:true,invalidRejected:true,privateKeyNonExtractable:true});
+
+    await page.addScriptTag({url:'http://127.0.0.1:' + port + '/aksi-crypto-provider.js'});
+    await page.addScriptTag({url:'http://127.0.0.1:' + port + '/aksi-vai-receipts.js'});
+    const vaiResult = await page.evaluate(async () => {
+      const record = await window.AKSIVAI.create({
+        intent: 'strict verifier integration',
+        result: 'browser test result',
+        status: 'OBSERVATION'
+      });
+      const signer = window.AKSIVAI.signer();
+      const valid = await window.AKSIVAI.verify(record, undefined, signer.fingerprint);
+      const changed = {
+        ...record,
+        signature: { ...record.signature, value: record.signature.value.slice(0, -4) + 'AAAA' }
+      };
+      const invalid = await window.AKSIVAI.verify(changed, undefined, signer.fingerprint);
+      return {
+        valid: valid.valid && valid.signature_valid === true && valid.signer_trusted,
+        invalidRejected: invalid.valid === false && invalid.signature_valid === false,
+        privateKeyNonExtractable: (await window.AKSICryptoProvider.getKeyPair(
+          'aksi-vai-receipts-ed25519-v1',
+          { algorithm: {name:'Ed25519'}, privateUsages: ['sign'] }
+        )).privateKey.extractable === false
+      };
+    });
+    assert.deepEqual(vaiResult, {valid:true,invalidRejected:true,privateKeyNonExtractable:true});
   } finally {
     await browser.close();
     server.close();

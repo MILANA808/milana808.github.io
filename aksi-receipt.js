@@ -4,9 +4,9 @@
  * Spec: DECISION-RECEIPT.md
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.AKSI_RECEIPT = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(globalThis);
+  else root.AKSI_RECEIPT = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
 
   const PROTOCOL = "aksi-decision-receipt";
@@ -113,41 +113,30 @@
       if (!receipt || receipt.protocol !== PROTOCOL)
         return { ok: false, signature_valid: false, signer_trusted: false, reason: "protocol mismatch" };
       if (!receipt.signature) return { ok: false, signature_valid: false, signer_trusted: false, reason: "no signature" };
-      let publicKey = publicKeyOrHex;
       let verificationKeyHex = null;
       if (typeof publicKeyOrHex === "string") {
         verificationKeyHex = publicKeyOrHex;
-        publicKey = await crypto.subtle.importKey(
-          "raw",
-          fromHex(publicKeyOrHex),
-          { name: "Ed25519" },
-          true,
-          ["verify"]
-        );
-      } else if (!publicKey && receipt.public_key) {
+      } else if (publicKeyOrHex) {
+        verificationKeyHex = toHex(await crypto.subtle.exportKey("raw", publicKeyOrHex));
+      } else if (receipt.public_key) {
         verificationKeyHex = receipt.public_key;
-        publicKey = await crypto.subtle.importKey(
-          "raw",
-          fromHex(receipt.public_key),
-          { name: "Ed25519" },
-          true,
-          ["verify"]
-        );
-      } else if (!publicKey) {
+      } else {
         return { ok: false, signature_valid: false, signer_trusted: false, reason: "no public key" };
       }
-      if (!publicKey) return { ok: false, signature_valid: false, signer_trusted: false, reason: "no public key" };
 
       const canon = canonicalJSON(payloadForSign(receipt));
       const id = await sha256Hex(canon);
       if (receipt.receipt_id && receipt.receipt_id !== id)
         return { ok: false, signature_valid: false, signer_trusted: false, reason: "receipt_id mismatch" };
 
-      const valid = await crypto.subtle.verify(
-        { name: "Ed25519" },
-        publicKey,
-        fromHex(receipt.signature),
-        new TextEncoder().encode(canon)
+      const strictVerifier = root.AKSIED25519Strict;
+      if (!strictVerifier || typeof strictVerifier.verify !== "function") {
+        return { ok: false, signature_valid: false, signer_trusted: false, reason: "strict verifier unavailable" };
+      }
+      const valid = await strictVerifier.verify(
+        new TextEncoder().encode(canon),
+        new Uint8Array(fromHex(receipt.signature)),
+        new Uint8Array(fromHex(verificationKeyHex))
       );
       if (!valid) return { ok: false, signature_valid: false, signer_trusted: false, reason: "signature invalid" };
 

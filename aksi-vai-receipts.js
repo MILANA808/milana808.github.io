@@ -112,8 +112,16 @@
     let signerFingerprint=null;
     if(signature&&signature.status==='signed'&&signature.public_key_jwk&&signature.value){
       try{
-        const key=await crypto.subtle.importKey('jwk',signature.public_key_jwk,{name:'Ed25519'},false,['verify']);
-        signatureValid=await crypto.subtle.verify({name:'Ed25519'},key,fromBase64(signature.value),new TextEncoder().encode(id));
+        const strictVerifier=window.AKSIED25519Strict;
+        if(!strictVerifier||typeof strictVerifier.verify!=='function'){
+          signatureValid=false;
+        }else{
+          signatureValid=await strictVerifier.verify(
+            new TextEncoder().encode(id),
+            fromBase64(signature.value),
+            base64UrlBytes(signature.public_key_jwk.x)
+          );
+        }
         signerFingerprint=await fingerprintJwk(signature.public_key_jwk);
       }catch(error){ signatureValid=false; }
     }else if(signature&&signature.status==='unavailable'){
