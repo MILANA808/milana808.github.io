@@ -1,30 +1,42 @@
 import Lean
-import «Knapsack»
 
 /-!
 AKSI DP independent Lean result checker — first executable milestone.
 
-The checker recomputes the mathematical DP value in Lean and compares it
-with the claimed result. Its soundness theorem is proved below.
+This module is self-contained so CI compiles it independently of the research
+model file. It mirrors the Bellman recurrence in Knapsack.lean and checks a
+claimed optimum by recomputing that recurrence in Lean.
 
-Important boundary:
-* this checker does not parse JSON;
-* it does not yet validate the Python table or selected-index witness;
-* it recomputes DP, so it is an independent reference checker, not a
-  faster certificate verifier;
-* its current work is O(n * capacity).
+Soundness and completeness are proved below. This is intentionally a small
+independent reference checker, not yet a verifier for the Python table.
 
-The next step is to verify the serialized table recurrence and witness
-without recomputing the full optimization problem.
+Current limits:
+* no JSON parser;
+* no table-cell or selected-index witness validation;
+* recomputes DP in O(n * capacity), rather than validating a compact proof.
 -/
 
-namespace AKSI.DPCertificate
+namespace AKSI.DPIndependentChecker
 
-/-- Executable check that a claimed optimum equals the Lean DP result. -/
+structure Item where
+  weight : Nat
+  value : Nat
+deriving DecidableEq, Repr
+
+/-- Bellman recurrence mirrored from AKSI.DPCertificate.dp. -/
+def dp : List Item → Nat → Nat
+  | [], _ => 0
+  | item :: rest, capacity =>
+      max (dp rest capacity)
+        (if item.weight <= capacity
+         then item.value + dp rest (capacity - item.weight)
+         else 0)
+
+/-- Executable check of a claimed optimum. -/
 def checkClaim (items : List Item) (capacity claimed : Nat) : Bool :=
   decide (claimed = dp items capacity)
 
-/-- Soundness: acceptance implies the claimed value is the DP optimum. -/
+/-- Acceptance implies that the claimed result is the recurrence optimum. -/
 theorem checkClaim_sound
     (items : List Item)
     (capacity claimed : Nat)
@@ -33,11 +45,11 @@ theorem checkClaim_sound
   simp [checkClaim] at hAccepted
   exact hAccepted
 
-/-- Completeness: the mathematically correct DP value is always accepted. -/
+/-- The correct recurrence value is always accepted. -/
 theorem checkClaim_complete
     (items : List Item)
     (capacity : Nat) :
     checkClaim items capacity (dp items capacity) = true := by
   simp [checkClaim]
 
-end AKSI.DPCertificate
+end AKSI.DPIndependentChecker
