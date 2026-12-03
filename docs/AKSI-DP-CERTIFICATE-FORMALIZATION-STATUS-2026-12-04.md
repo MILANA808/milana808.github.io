@@ -10,7 +10,10 @@ The verifier independently checks every recurrence cell and checks feasibility a
 of the witness. It does not call the solver.
 
 The deterministic differential test now generates **1,000** small instances using seed
-`20261204` and compares each solver result with exhaustive subset enumeration.
+`20261204` and compares each solver result with exhaustive subset enumeration. The six-test
+Python suite was executed locally against the exact source contents fetched from this GitHub
+branch; it passed under Python 3.13.5. The result record is
+`research/dp_certificate/results/knapsack-1000-seeded-tests-2026-12-04.json`.
 
 Run from the repository root:
 
@@ -45,8 +48,10 @@ a compact certificate.
 
 ## Acceptance criteria for the next stage
 
-1. Run the Python unit tests in CI and retain the exact workflow result.
-2. Compile the Lean file using the repository's pinned Lean toolchain.
+1. Add a CI run for the new branch commits; the earlier nine passing PR checks belong to
+   commit `d8da8a4`, before these latest additions, and must not be attributed to this head.
+2. Compile the Lean file using the repository's pinned Lean toolchain. No `lean` or `lake`
+   executable was available in the local execution environment, so compilation is pending.
 3. Define a machine-readable certificate format shared by Python and Lean.
 4. Prove that the Lean checker accepts exactly certificates satisfying the recurrence
    and witness conditions.
