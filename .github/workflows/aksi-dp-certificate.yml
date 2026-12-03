@@ -1,0 +1,39 @@
+name: AKSI DP Certificate Lean and Python
+
+on:
+  push:
+    branches:
+      - research/aksi-ecdlp-2026-12-04
+    paths:
+      - "formal/dp_certificate/**"
+      - "formal/ed25519/lean-toolchain"
+      - "research/dp_certificate/**"
+      - ".github/workflows/aksi-dp-certificate.yml"
+  pull_request:
+    paths:
+      - "formal/dp_certificate/**"
+      - "formal/ed25519/lean-toolchain"
+      - "research/dp_certificate/**"
+      - ".github/workflows/aksi-dp-certificate.yml"
+  workflow_dispatch:
+
+jobs:
+  lean-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+      - name: Compile DP optimality theorem
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Optimality.lean
+
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run certificate tests
+        run: python -m unittest discover -s research/dp_certificate -v
