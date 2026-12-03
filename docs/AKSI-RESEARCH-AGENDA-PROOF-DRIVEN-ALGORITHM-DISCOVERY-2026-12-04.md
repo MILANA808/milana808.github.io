@@ -1,0 +1,102 @@
+# AKSI Research Agenda: Proof-Driven Algorithm Discovery (2026-12-04)
+
+## Decision
+
+AKSI's research direction is proof-driven algorithm discovery: propose algorithmic transformations, test them against adversarial and differential cases, and accept a candidate only when an independent formal checker verifies its semantics and stated resource properties.
+
+This is a research programme, not a claim that AKSI has already discovered a new algorithm.
+
+## Prior-art correction
+
+A broad claim such as "AI discovers a faster algorithm and Lean proves it equivalent" is not novel by itself.
+
+Relevant prior work includes:
+
+1. Tate, Stepp, Lerner, Generating Compiler Optimizations from Proofs, POPL 2010: https://cseweb.ucsd.edu/~lerner/papers/popl10.html
+2. Demirović et al., Pseudo-Boolean Reasoning About States and Transitions to Certify Dynamic Programming and Decision Diagram Algorithms, CP 2024: https://doi.org/10.4230/LIPIcs.CP.2024.9
+3. Ye et al., Agentic Verified Optimization of Real-World Software, arXiv:2610.30188 (2026): https://arxiv.org/abs/2610.30188
+4. Aspinall, Beringer, Momigliano, Optimisation Validation, 2007: https://doi.org/10.1016/j.entcs.2006.06.017
+5. Mugdan, Christen, Eriksson, Optimality Certificates for Classical Planning, ICAPS 2023: https://ai.dmi.unibas.ch/papers/mugdan-et-al-icaps2023.pdf
+
+These works cover proof-guided optimization, certifying dynamic programming, agentic verified optimization in Lean, and formal resource reasoning. AKSI must not present those ideas as its own invention.
+
+## Provisional research question
+
+Can we design a language-independent, compact, independently checkable certificate interface for optimization of dynamic-programming programs, such that:
+
+- the candidate implementation may remain in Python (or another source language);
+- a small Lean 4 checker verifies the mathematical result and the claimed relation to a reference recurrence;
+- resource claims are explicit and separated into a formal cost model and empirical wall-clock measurements;
+- the certificate format is independent of the search/optimization algorithm that produced it;
+- the checker does not need to trust the optimizer, Python runtime, or benchmark harness for the mathematical claim.
+
+This is a provisional gap hypothesis only. It must be revised or abandoned if prior art already covers it.
+
+## First benchmark family
+
+Start with finite 0/1 knapsack and a small family of DAG dynamic programs.
+
+For each instance, record:
+
+1. mathematical input and assumptions;
+2. reference recurrence/specification;
+3. baseline Python implementation;
+4. candidate optimized implementation;
+5. output witness (selected items/path);
+6. independently checkable optimality certificate;
+7. Lean theorem/checker and exact imported axioms;
+8. differential tests against exhaustive search on small instances;
+9. operation counts, memory model, and wall-clock measurements;
+10. failure cases and certificate rejection tests.
+
+Do not claim a speedup unless the candidate is compared under identical inputs, runtime conditions, and measurement protocol. Do not equate a formal operation-count bound with actual wall-clock speed.
+
+## Acceptance gates
+
+### Gate A — Specification
+
+Define the recurrence and its invariants precisely. State all assumptions (integer weights/values, capacity, DAG acyclicity, overflow model, tie-breaking).
+
+### Gate B — Independent checker
+
+The checker accepts valid certificates and rejects deliberately corrupted, incomplete, or inconsistent certificates. It must not import or call the optimizer.
+
+### Gate C — Semantic correctness
+
+Prove that an accepted certificate entails that the returned witness is feasible and optimal for the stated problem instance.
+
+### Gate D — Optimization correctness
+
+Prove the optimized implementation returns the same specified result (or a result satisfying the same optimality relation) as the reference implementation.
+
+### Gate E — Resource claims
+
+Prove only what the formal cost model actually measures. Report empirical runtime and memory separately with reproducible scripts and raw data.
+
+### Gate F — Novelty review
+
+Compare the exact certificate, verifier complexity, language boundary, and optimization workflow against the prior art above and any additional literature found. If there is no defensible difference, record that and choose a narrower question.
+
+## Repository audit as of 2026-12-04
+
+The branch inspected for this agenda contains Lean files for Ed25519 scalar/transcript work, but the recursive file tree did not reveal a Python-DP-to-Lean formalization. Therefore the previously discussed Python DP to Lean correspondence is not yet evidenced by a discoverable module in this repository branch. We must locate the actual external/local artifact or create a clearly named minimal benchmark from scratch; we must not claim it is already implemented.
+
+## First deliverables
+
+- research/dp_certificate/ — benchmark instances, Python baseline/candidate, certificate schema, independent tests.
+- formal/dp_certificate/ — Lean 4 definitions and checker.
+- docs/ — proof boundary, related-work comparison, reproducibility protocol, negative results.
+- CI — run Python tests and Lean build on every change; archive machine-readable results.
+
+## Non-claims
+
+This agenda does not claim:
+- a new algorithm has been discovered;
+- a general solution to algorithm discovery exists;
+- a Python implementation has been formally verified merely because a Lean model exists;
+- cryptographic security, AI truthfulness, or hardware correctness follows from a hash or signature;
+- a performance improvement exists before controlled measurements.
+
+## Decision rule
+
+The project succeeds scientifically if it produces either (a) a demonstrably new and useful certificate/verifier/optimization result with reproducible evidence, or (b) a clear, technically supported negative result showing why the proposed generalization does not work.
