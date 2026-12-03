@@ -219,3 +219,46 @@ Do not claim a Lean proof of the discrete-logarithm assumption or a computationa
 ---
 
 **Research conclusion (2026-12-03):** There are published conditional proofs for important security properties of the standardized Ed25519-IETF variant. AKSI's current work has verified basic interoperability and improved key trust/storage, but has not yet run the decisive adversarial conformance suite across its concrete runtimes, formally checked the paper's reduction in Lean, or established production key continuity. The next technically justified milestone is Phase A, not a claim that Ed25519 has been proven unbreakable.
+
+
+## 10. Initial upstream adversarial-vector experiment (local environment)
+
+**Run date:** 2026-12-03  
+**Vector source:** `novifinancial/ed25519-speccheck`, `cases.json`, upstream file SHA `8686dcb7eef8b6abe36ca8fa9bb10de112e63774`.  
+**Test API:** Python `cryptography` `Ed25519PublicKey.verify`.  
+**Observed local versions:** `cryptography 46.0.4`, `OpenSSL 3.5.5 27 Jan 2026`.  
+**Scope warning:** this is a local environment experiment. It is not evidence that the Render production runtime has these versions or behaves identically.
+
+Observed results for the 12 upstream vectors:
+
+| Vector | Result | Interpretation |
+|---:|---|---|
+| 0 | ACCEPT | small-order public key case |
+| 1 | ACCEPT | small-order public key case |
+| 2 | ACCEPT | small-order R case |
+| 3 | ACCEPT | mixed-order A/R case |
+| 4 | REJECT | cofactorless/cofactored discriminator; behavior is cofactorless |
+| 5 | REJECT | non-reduced hash-scalar edge case |
+| 6 | REJECT | out-of-range S rejected |
+| 7 | REJECT | very large S rejected |
+| 8 | REJECT | non-canonical R encoding rejected |
+| 9 | REJECT | non-canonical R encoding rejected |
+| 10 | REJECT | non-canonical A encoding |
+| 11 | ACCEPT | non-canonical A encoding; A is not reduced before hashing |
+
+The pattern matches the PyCA behavior reported in Table 5 of *Taming the many EdDSAs* for the historical PyCA/OpenSSL versions tested by that paper: cofactorless verification, canonical S enforcement, rejection of non-canonical R, but acceptance of small-order public keys and one non-canonical A representation. This is not a newly discovered break of Ed25519. It is a concrete implementation-profile result that matters if AKSI needs the stronger properties (especially strong binding/SBS) rather than only basic signature verification.
+
+**Security interpretation:**
+- Rejecting vectors 6 and 7 is positive evidence for the strict scalar-bound check required for SUF-CMA in the cited proof.
+- Accepting vectors 0 and 1 means this verifier does not enforce the extra small-order-public-key rejection required for the strongest binding property in the cited Algorithm 2 / W3C guidance.
+- Accepting vector 11 means this verifier's behavior does not match the paper's strongest Algorithm 2, which rejects non-canonical A encodings.
+- The API's cofactorless behavior is not automatically a security failure; it is a policy choice that must be consistent across all AKSI verifiers and protocol participants.
+
+**Immediate follow-up:**
+1. Pin exact backend dependencies and record the OpenSSL version in CI/runtime diagnostics.
+2. Run this exact corpus inside the backend's own CI image and on the live service runtime (without exposing private key material).
+3. Run equivalent vectors through Node/OpenSSL CLI and supported browsers' WebCrypto implementations.
+4. Decide and document the target profile. For high-assurance AKSI receipts, evaluate an audited strict verifier that rejects small-order A and all non-canonical A/R/S encodings, rather than silently relying on whatever the platform API happens to accept.
+5. Keep compatibility verification separate from strict issuance/verification, with explicit protocol versioning if the acceptance set changes.
+
+No runtime behavior was changed by this experiment.
