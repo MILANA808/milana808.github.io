@@ -40,7 +40,7 @@ The capacity-W cell in the first row of the canonical finite table is
 exactly the Bellman optimum for the complete item list.
 -/
 theorem finiteSuffixTable_optimum_cell (items : List Item) (capacity : Nat) :
-    ((finiteSuffixTable items capacity).headD [])[capacity]!'(by
+    ((finiteSuffixTable items capacity).headD [])[capacity]'(by
       simp [finiteSuffixTable, finiteRow]) = dp items capacity := by
   rw [finiteSuffixTable_head]
   have hrow := finiteRow_get capacity
@@ -55,7 +55,7 @@ capacity cell is the mathematical optimum.
 theorem acceptsFiniteTable_optimum (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
     (h : acceptsFiniteTable items capacity candidate = true) :
-    (candidate.headD [])[capacity]!'(by
+    (candidate.headD [])[capacity]'(by
       have heq := acceptsFiniteTable_sound items capacity candidate h
       rw [heq]
       simp [finiteSuffixTable, finiteRow]) = dp items capacity := by
