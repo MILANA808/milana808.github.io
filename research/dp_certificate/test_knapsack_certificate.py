@@ -85,6 +85,13 @@ class KnapsackCertificateTests(unittest.TestCase):
         payload["instance"]["capacity"] = True
         self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
 
+
+    def test_serialized_v0_rejects_boolean_claim(self):
+        instance = KnapsackInstance((1,), (1,), 1)
+        payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
+        payload["claimed_value"] = True
+        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+
     def test_serialized_v0_rejects_unknown_fields(self):
         instance = KnapsackInstance((1,), (2,), 1)
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
