@@ -13,7 +13,7 @@ namespace AKSI.DPCertificate
 
 /-- Restrict a mathematical DP row to capacities 0 through capacity. -/
 def finiteRow (capacity : Nat) (row : DPRow) : List Nat :=
-  List.ofFn (fun c : Fin (capacity + 1) => row c.val)
+  (List.range (capacity + 1)).map row
 
 /-- A finite row contains exactly one cell for every allowed capacity. -/
 theorem finiteRow_length (capacity : Nat) (row : DPRow) :
@@ -54,10 +54,12 @@ Cell-level correspondence: each finite row cell equals the value at the
 same capacity in its corresponding function-indexed suffix row.
 -/
 theorem finiteSuffixTable_cell (items : List Item) (capacity : Nat)
-    (i : Fin (suffixRows items).length) (c : Fin (capacity + 1)) :
+    (i : Fin (finiteSuffixTable items capacity).length)
+    (c : Fin (capacity + 1)) :
     ((finiteSuffixTable items capacity).get i)[c.val]'(by
       simp [finiteSuffixTable, finiteRow]) =
-      ((suffixRows items).get i) c.val := by
+      ((suffixRows items).get
+        ⟨i.val, by simpa [finiteSuffixTable] using i.isLt⟩) c.val := by
   simp [finiteSuffixTable, finiteRow]
 
 end AKSI.DPCertificate
