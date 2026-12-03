@@ -1,0 +1,32 @@
+name: Ed25519 SpecCheck
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/fixtures/ed25519-speccheck.json"
+      - "tests/ed25519-speccheck.test.cjs"
+      - ".github/workflows/ed25519-speccheck.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tests/fixtures/ed25519-speccheck.json"
+      - "tests/ed25519-speccheck.test.cjs"
+      - ".github/workflows/ed25519-speccheck.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node-openssl-speccheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Record cryptographic runtime
+        run: |
+          node --version
+          node -p "process.versions.openssl"
+      - name: Run Ed25519 adversarial vectors
+        run: node --test tests/ed25519-speccheck.test.cjs
