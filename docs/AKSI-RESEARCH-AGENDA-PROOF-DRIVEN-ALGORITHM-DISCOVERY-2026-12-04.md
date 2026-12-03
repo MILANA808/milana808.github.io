@@ -81,6 +81,21 @@ Compare the exact certificate, verifier complexity, language boundary, and optim
 
 The branch inspected for this agenda contains Lean files for Ed25519 scalar/transcript work, but the recursive file tree did not reveal a Python-DP-to-Lean formalization. Therefore the previously discussed Python DP to Lean correspondence is not yet evidenced by a discoverable module in this repository branch. We must locate the actual external/local artifact or create a clearly named minimal benchmark from scratch; we must not claim it is already implemented.
 
+## Verified baseline status (2026-12-04)
+
+The first 0/1-knapsack mathematical baseline is now formalized and compiled in the repository CI:
+
+- `formal/dp_certificate/Knapsack.lean` defines the Bellman recurrence and proves:
+  - `selected_value_le_dp`: every feasible order-preserving selection is bounded by the DP value;
+  - `exists_selection_attaining_dp`: a feasible selection attains the DP value;
+  - `dp_is_exact_optimum`: combines the two directions into an exact optimum characterization;
+  - `verified_certificate_is_optimal`: proves soundness of a proof-carrying Lean certificate interface.
+- `research/dp_certificate/knapsack_certificate.py` now stores suffix-oriented DP rows, so its row recurrence has the same head-recursive shape as Lean's `dp` definition. The Python verifier checks each suffix recurrence cell and the selected witness.
+- GitHub Actions run 33 passed both Lean compilation and all six Python unit tests, including 1,000 deterministic seeded instances checked against exhaustive enumeration: https://github.com/MILANA808/milana808.github.io/actions/runs/47217133228
+- Machine-readable run record: `research/dp_certificate/results/knapsack-1000-seeded-tests-2026-12-04.json`.
+
+Important boundary: this is a complete proof of the abstract 0/1-knapsack recurrence's optimality, plus a Lean proof-carrying certificate interface. It is NOT yet a formal proof that the Python JSON verifier implies or constructs a Lean `VerifiedCertificate`. The table/certificate is still O(nW), and no compactness or performance improvement is claimed.
+
 ## First deliverables
 
 - research/dp_certificate/ — benchmark instances, Python baseline/candidate, certificate schema, independent tests.
