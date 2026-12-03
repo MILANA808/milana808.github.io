@@ -44,7 +44,7 @@ A deliberately false equation such as:
 x^2+1=(x+1)(x-1)
 \]
 
-returns `NOT_IDENTICAL`. This means the normalized polynomials differ; it is not merely a failed numerical sample. Since a nonzero polynomial over the infinite field \(\\mathbb Q\) cannot vanish at every rational point, a rational witness exists. The current API does not yet promise to find or return that witness; any future witness generator must substitute it independently into both original sides before displaying it.
+returns `NOT_IDENTICAL`. This means the normalized polynomials differ; it is not merely a failed numerical sample. Since a nonzero polynomial over the infinite field \(\mathbb Q\) cannot vanish at every rational point, a rational witness exists. The current API does not yet promise to find or return that witness; any future witness generator must substitute it independently into both original sides before displaying it.
 
 ## Evidence and limitations
 
