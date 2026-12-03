@@ -126,7 +126,7 @@ theorem recurrenceTableValid_firstRow_cell
           | nil =>
               have hzero : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
-              simp [dp]
+              simp [List.getD_replicate]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
@@ -139,12 +139,14 @@ theorem recurrenceTableValid_firstRow_cell
               simp [RecurrenceTableValid] at hvalid
           | cons next tail =>
               rcases hvalid with ⟨hcurrent, htail⟩
-              have hnext_c : (next :: tail).headD [].getD c 0 = dp rest c := by
-                exact ih (next :: tail) htail c hc
+              have hnext_c : next.getD c 0 = dp rest c := by
+                simpa using ih (next :: tail) htail c hc
               have hnext_sub :
-                  (next :: tail).headD [].getD (c - item.weight) 0 =
+                  next.getD (c - item.weight) 0 =
                     dp rest (c - item.weight) := by
-                exact ih (next :: tail) htail (c - item.weight) (by omega)
+                simpa using ih (next :: tail) htail
+                  (c - item.weight) (by omega)
+              have hlt : c < capacity + 1 := by omega
               have hcurrent_cell :
                   current.getD c 0 =
                     if item.weight ≤ c then
@@ -152,11 +154,9 @@ theorem recurrenceTableValid_firstRow_cell
                         (item.value + next.getD (c - item.weight) 0)
                     else next.getD c 0 := by
                 rw [hcurrent]
-                simp [expectedRecurrenceRow]
+                simp [expectedRecurrenceRow, List.getD, hlt]
               change current.getD c 0 = dp (item :: rest) c
-              rw [hcurrent_cell]
-              simp only [dp]
-              rw [← hnext_c, ← hnext_sub]
-              simp [List.headD]
+              rw [hcurrent_cell, hnext_c, hnext_sub]
+              simp [dp]
 
 end AKSI.DPCertificate
