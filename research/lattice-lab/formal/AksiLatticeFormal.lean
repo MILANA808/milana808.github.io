@@ -397,8 +397,7 @@ def exactTargetAssignments
 /-- Every finite coefficient tuple occurs in the exhaustive Cartesian box. -/
 theorem every_tuple_is_in_bounded_box
     (n r : ℕ) (c : Fin n → Fin (2 * r + 1)) :
-    c ∈ boundedCoefficientBox n r := by
-  simp [boundedCoefficientBox]
+    c ∈ boundedCoefficientBox n r := by  simp [boundedCoefficientBox]
 
 /-- Every tuple that reaches the exact target occurs in the exhaustive
 finite solution set; this is the unpruned finite-enumeration baseline. -/
@@ -796,7 +795,6 @@ theorem partitioned_target_filter_recombines
       left.filter predicate ∪ right.filter predicate := by
   rw [← hcover]
   exact target_filter_distributes_over_shards left right predicate
-
 
 
 /-!
@@ -1197,8 +1195,7 @@ def listWeightedSum : List ℤ → List ℤ → ℤ
 def exhaustiveSuffixResidues (p r : ℕ) (weights : List ℤ) :
     Finset (ZMod p) :=
   (boundedCoefficientLists r weights).image
-    (fun coefficients =>
-      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
+    (fun coefficients =>      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
 
 /-- Iterative suffix-residue table, starting from the empty suffix {0}. -/
 def suffixResiduesDP (p r : ℕ) : List ℤ → Finset (ZMod p)
@@ -1533,5 +1530,62 @@ theorem suffix_residue_reverse_fold_mem_iff_exists_coefficients
         ((listWeightedSum (weights.drop i) coefficients : ℤ) : ZMod p) = residue := by
   rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
   simp [exhaustiveSuffixResidues]
+
+
+/-!
+## Python's concrete nonnegative-integer residue representation
+
+The Python helper stores each residue as an ordinary integer in
+`[0, p)`.  Lean's `ZMod p` stores the corresponding residue class.
+The definitions and theorems below lift the scalar canonical-representative
+identity to the complete exhaustive suffix-residue set and then to every
+entry of the reverse-fold table.
+-/
+
+/-- The exhaustive suffix oracle represented as Python-style nonnegative
+integer remainders.  The `Int.toNat` makes the nonnegative representative
+explicit; the theorem below uses positivity of `p`. -/
+def pythonSuffixResidues (p r : ℕ) (weights : List ℤ) : Finset ℕ :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>
+      Int.toNat (listWeightedSum weights coefficients % (p : ℤ)))
+
+/-- Mapping every Lean residue in the exhaustive oracle to its canonical
+natural representative gives exactly the integer-remainder oracle used by
+Python, for every positive modulus. -/
+theorem zmod_exhaustive_image_val_eq_python_suffix_residues
+    (p r : ℕ) (weights : List ℤ) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      (exhaustiveSuffixResidues p r weights) =
+        pythonSuffixResidues p r weights := by
+  have : NeZero p := ⟨Nat.ne_of_gt hp⟩
+  unfold exhaustiveSuffixResidues pythonSuffixResidues
+  rw [Finset.image_image]
+  apply Finset.image_congr
+  intro coefficients hcoeff
+  let x := listWeightedSum weights coefficients
+  have hmod_nonneg : 0 ≤ x % (p : ℤ) := by
+    exact Int.emod_nonneg x (by exact_mod_cast (Nat.ne_of_gt hp))
+  have hval : ((x : ZMod p).val : ℤ) = x % (p : ℤ) :=
+    zmod_intCast_canonical_representative p x
+  have hnat := congrArg Int.toNat hval
+  change ((x : ZMod p).val) = Int.toNat (x % (p : ℤ))
+  omega
+
+/-- Every reverse-fold table entry, after conversion to Python's canonical
+natural representatives, is exactly the Python-style exhaustive residue
+set for the corresponding suffix.  This is the complete mathematical
+representation bridge; it does not claim to verify Python interpreter
+execution or mutable set/list operations. -/
+theorem suffix_residue_reverse_fold_get_eq_python_remainders
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      ((suffixResidueTableReverseFold p r weights)[i]?.getD ∅) =
+        pythonSuffixResidues p r (weights.drop i) := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp only [Option.getD_some]
+  exact zmod_exhaustive_image_val_eq_python_suffix_residues
+    p r (weights.drop i) hp
 
 end AksiLatticeFormal
