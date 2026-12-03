@@ -61,12 +61,81 @@ theorem checkClaim_complete
 Resolve zero-based indices to the corresponding input items.
 An out-of-range index causes rejection (none).
 -/
+/-- Order-preserving selection relation, matching the DP formalization. -/
+inductive SelectedFrom : List Item → List Item → Prop
+  | nil : SelectedFrom [] []
+  | skip (item : Item) (rest chosen : List Item) :
+      SelectedFrom rest chosen → SelectedFrom (item :: rest) chosen
+  | take (item : Item) (rest chosen : List Item) :
+      SelectedFrom rest chosen →
+      SelectedFrom (item :: rest) (item :: chosen)
+
+/--
+Resolve absolute zero-based indices while scanning the input exactly once.
+After consuming an input item, decrement all remaining offsets. For a valid
+strictly increasing index list this selects precisely those original positions.
+-/
 def resolveIndices : List Item → List Nat → Option (List Item)
   | _, [] => some []
-  | items, index :: rest =>
-      match items[index]?, resolveIndices items rest with
-      | some item, some chosen => some (item :: chosen)
-      | _, _ => none
+  | [], _ :: _ => none
+  | item :: rest, index :: indices =>
+      if index = 0 then
+        match resolveIndices rest (indices.map (fun i => i - 1)) with
+        | some chosen => some (item :: chosen)
+        | none => none
+      else
+        resolveIndices rest ((index - 1) :: indices.map (fun i => i - 1))
+
+/--
+Any successfully resolved index sequence is an order-preserving selection
+from the input. The checker separately requires strict index ordering, which
+gives the absolute-index interpretation and excludes duplicate positions.
+-/
+theorem resolveIndices_selectedFrom
+    (items : List Item)
+    (indices : List Nat)
+    (chosen : List Item)
+    (hResolved : resolveIndices items indices = some chosen) :
+    SelectedFrom items chosen := by
+  induction items generalizing indices chosen with
+  | nil =>
+      cases indices with
+      | nil =>
+          simp [resolveIndices] at hResolved
+          subst chosen
+          exact SelectedFrom.nil
+      | cons index rest =>
+          simp [resolveIndices] at hResolved
+  | cons item rest ih =>
+      cases indices with
+      | nil =>
+          have hRest : resolveIndices rest [] = some [] := by
+            simp [resolveIndices]
+          simp [resolveIndices] at hResolved
+          subst chosen
+          exact SelectedFrom.skip item rest [] (ih [] [] hRest)
+      | cons index indices =>
+          by_cases hZero : index = 0
+          · subst index
+            simp only [resolveIndices, if_pos rfl] at hResolved
+            cases hTail : resolveIndices rest (indices.map (fun i => i - 1)) with
+            | none =>
+                simp [hTail] at hResolved
+            | some tail =>
+                simp [hTail] at hResolved
+                subst chosen
+                exact SelectedFrom.take item rest tail
+                  (ih (indices.map (fun i => i - 1)) tail hTail)
+          · simp only [resolveIndices, if_neg hZero] at hResolved
+            cases hTail : resolveIndices rest
+                ((index - 1) :: indices.map (fun i => i - 1)) with
+            | none =>
+                simp [hTail] at hResolved
+            | some tail =>
+                simp [hTail] at hResolved
+                subst chosen
+                exact SelectedFrom.skip item rest tail
+                  (ih ((index - 1) :: indices.map (fun i => i - 1)) tail hTail)
 
 /--
 Check the optimum claim and a concrete witness. Pairwise strict ordering
@@ -95,6 +164,7 @@ theorem checkCertificate_sound
     claimed = dp items capacity ∧
       ∃ chosen,
         resolveIndices items indices = some chosen ∧
+        SelectedFrom items chosen ∧
         List.Pairwise (fun left right => left < right) indices ∧
         totalWeight chosen <= capacity ∧
         totalValue chosen = claimed := by
@@ -115,7 +185,9 @@ theorem checkCertificate_sound
       have hWitness' :
           totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
         of_decide_eq_true hWitness
-      exact ⟨hClaim', chosen, rfl, hOrdered',
+      have hSelected := resolveIndices_selectedFrom items indices chosen
+        (by simpa [hResolved] using rfl)
+      exact ⟨hClaim', chosen, hResolved, hSelected, hOrdered',
         hWitness'.1, hWitness'.2⟩
 
 end AKSI.DPIndependentChecker
