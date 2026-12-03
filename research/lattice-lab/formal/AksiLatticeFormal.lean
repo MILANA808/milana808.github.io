@@ -1491,4 +1491,47 @@ theorem suffix_residue_table_reverse_fold_eq
       rw [ih]
       rfl
 
+
+/-!
+## Complete suffix-table to exhaustive-oracle correspondence
+
+The reverse-fold table is the list-level model of the Python descending
+suffix-table construction.  Combining its per-index invariant with the
+DP/exhaustive-oracle theorem identifies every table entry, not only the
+first one, with the exhaustive coefficient-list specification for that
+suffix.
+-/
+
+/-- Every entry of the recursive suffix table equals the independent
+exhaustive coefficient-list residue set for the corresponding suffix. -/
+theorem suffix_residue_table_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_get_eq_dp_drop p r weights i hi]
+  rw [suffix_residues_dp_eq_exhaustive]
+
+/-- The reverse-order fold table has the same exhaustive specification at
+every index.  This composes the operational-order model, the recursive
+table invariant, and the independent exhaustive-oracle theorem. -/
+theorem suffix_residue_reverse_fold_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTableReverseFold p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_reverse_fold_eq]
+  exact suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
+
+/-- Membership in a table entry is equivalent to the existence of a
+bounded coefficient list for that suffix producing the residue. -/
+theorem suffix_residue_reverse_fold_mem_iff_exists_coefficients
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (residue : ZMod p) :
+    residue ∈ (suffixResidueTableReverseFold p r weights)[i]?.getD ∅ ↔
+      ∃ coefficients ∈ boundedCoefficientLists r (weights.drop i),
+        ((listWeightedSum (weights.drop i) coefficients : ℤ) : ZMod p) = residue := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp [exhaustiveSuffixResidues]
+
 end AksiLatticeFormal
