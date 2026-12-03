@@ -8,20 +8,22 @@ const { chromium } = require('playwright');
 const fixture = JSON.parse(fs.readFileSync('tests/fixtures/ed25519-speccheck.json', 'utf8'));
 const STRICT_EXPECTED = [false, false, false, true, false, false, false, false, false, false, false, false];
 
-test('real Chromium: noble-curves strict Ed25519 matches AKSI strict profile and RFC 8032 KAT', async (t) => {
+test('real Chromium: libsodium WASM matches AKSI strict Ed25519 profile and RFC 8032 KAT', async (t) => {
   const bundlePath = '/tmp/aksi-ed25519-strict-browser.js';
   await build({
     stdin: {
       contents: `
         import sodium from 'libsodium-wrappers';
-        await sodium.ready;
-        globalThis.AKSIEd25519Strict = {
-          libraryVersion: 'libsodium-wrappers 0.8.4 (CI-pinned)',
-          verify(signature, message, publicKey) {
-            try { return sodium.crypto_sign_verify_detached(signature, message, publicKey); }
-            catch { return false; }
-          }
-        };
+        globalThis.AKSIEd25519StrictReady = sodium.ready.then(() => {
+          globalThis.AKSIEd25519Strict = {
+            libraryVersion: 'libsodium-wrappers 0.8.4 (CI-pinned)',
+            verify(signature, message, publicKey) {
+              try { return sodium.crypto_sign_verify_detached(signature, message, publicKey); }
+              catch { return false; }
+            }
+          };
+          return true;
+        });
       `,
       resolveDir: process.cwd(),
       sourcefile: 'aksi-ed25519-strict-browser-entry.js',
@@ -39,6 +41,7 @@ test('real Chromium: noble-curves strict Ed25519 matches AKSI strict profile and
     const page = await browser.newPage();
     await page.setContent('<!doctype html><meta charset="utf-8"><title>AKSI Ed25519 strict conformance</title>');
     await page.addScriptTag({ path: bundlePath });
+    await page.waitForFunction(() => globalThis.AKSIEd25519StrictReady);
     const observed = await page.evaluate((vectors) => vectors.map(v =>
       globalThis.AKSIEd25519Strict.verify(
         Uint8Array.from(v.signature.match(/../g), x => parseInt(x, 16)),
