@@ -13,6 +13,7 @@ from kannan_embedding import build_kannan_embedding
 from lll_exact import lll_reduce
 from lll_verify import verify_lll_basis
 from lwe_toy import Instance
+from bounded_coefficient_search import extract_embedding_candidates_pruned
 
 
 def _require_int(value, label, minimum=None):
@@ -164,12 +165,11 @@ def recover_small_secret_candidates(
             f"independent LLL verification failed: {receipt['failures']}"
         )
 
-    search = extract_candidates_from_reduced_basis(
+    search = extract_embedding_candidates_pruned(
         reduced,
         sample_count=m,
         secret_dimension=n,
         modulus=modulus,
-        error_bound=error_bound,
         embedding_scale=embedding_scale,
         coefficient_radius=coefficient_radius,
         max_combinations=max_combinations,
@@ -187,8 +187,11 @@ def recover_small_secret_candidates(
         "independent_lll_receipt": receipt,
         "embedding_scale": embedding_scale,
         "coefficient_radius": coefficient_radius,
-        "combinations_tested": search["combinations_tested"],
+        "combinations_tested": search["matching_embedding_vectors"],
         "combinations_including_zero": search["combinations_including_zero"],
+        "coefficient_prefixes_visited": search["coefficient_prefixes_visited"],
+        "coefficient_prefixes_pruned": search["coefficient_prefixes_pruned"],
+        "enumeration_complete_within_box": search["enumeration_complete_within_box"],
     }
 
 

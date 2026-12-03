@@ -4,6 +4,10 @@
 
 AKSI Lattice Lab studies small, reproducible examples related to Learning With Errors (LWE) and lattice geometry. It is not a cryptographic attack.
 
+## Verification entry point
+
+Start with the **[public verification guide](VERIFICATION_GUIDE.md)**. It links the exact source files, formal ledger, Python/Lean correspondence, reproducible commands, CI run, and the limitations of each claim. The guide records the tested commit SHA and distinguishes pending CI from completed checks.
+
 ## Components
 
 - research/lattice-lab/lwe_toy.py: generates tiny LWE samples and performs exhaustive secret enumeration.
@@ -28,6 +32,9 @@ AKSI Lattice Lab studies small, reproducible examples related to Learning With E
 - research/lattice-lab/lwe_secret_bound_sweep.py: measures how toy recovery changes as the signed-secret range grows, including the full residue range for q=17.
 - research/lattice-lab/lwe_dimension_sweep.py: dimension-3 uniform-secret stress test, cross-checked against exhaustive enumeration, plus independently sampled null controls.
 - research/lattice-lab/tests/test_lattice_09.py: higher-dimensional exact-reference and null-control regression tests.
+- research/lattice-lab/tests/test_lattice_10.py: exact comparison of the pruned Kannan-coordinate search with the existing flat extractor on deterministic toy LWE fixtures.
+- research/lattice-lab/tests/test_lattice_11.py: independent Cartesian-product oracle checks for pruned enumeration, including boundary, sign, zero-weight, projection-collision, and deterministic randomized cases.
+- research/lattice-lab/BOUNDED_ENUMERATION_COMPLETENESS.md: finite completeness theorem for the bounded coefficient box; the Lean 4 source is under formal/ and its build status is tracked in CI.
 - research/lattice-lab/RUN_LOG_2026-12-02_AUDIT_0_9.md: CI run, exact-arithmetic finding, dimension-3 results, and null-control outcomes.
 
 ## Run

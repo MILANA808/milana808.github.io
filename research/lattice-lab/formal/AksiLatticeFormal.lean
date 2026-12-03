@@ -1,0 +1,1591 @@
+import Mathlib
+
+namespace AksiLatticeFormal
+
+/--
+If a coefficient lies in [-r,r], its contribution c*w lies in
+[-r*|w|, r*|w|]. This is the one-coordinate inequality behind
+the suffix-capacity pruning rule.
+-/
+theorem coefficient_contribution_bounds
+    (r c w : ℤ)
+    (_hr : 0 ≤ r)
+    (hc_lower : -r ≤ c)
+    (hc_upper : c ≤ r) :
+    -r * |w| ≤ c * w ∧ c * w ≤ r * |w| := by
+  by_cases hw : 0 ≤ w
+  · rw [abs_of_nonneg hw]
+    constructor
+    · exact mul_le_mul_of_nonneg_right hc_lower hw
+    · exact mul_le_mul_of_nonneg_right hc_upper hw
+  · have hw' : w ≤ 0 := le_of_not_ge hw
+    rw [abs_of_nonpos hw']
+    constructor
+    · have h := mul_le_mul_of_nonpos_right hc_upper hw'
+      nlinarith
+    · have h := mul_le_mul_of_nonpos_right hc_lower hw'
+      nlinarith
+
+/--
+A completion whose suffix contribution is bounded by C cannot reach a
+target outside the interval [partialSum-C, partialSum+C].
+-/
+theorem interval_pruning_is_sound
+    (partialSum capacity target suffix : ℤ)
+    (_hcapacity : 0 ≤ capacity)
+    (hsuffix_lower : -capacity ≤ suffix)
+    (hsuffix_upper : suffix ≤ capacity)
+    (houtside :
+      target < partialSum - capacity ∨ partialSum + capacity < target) :
+    partialSum + suffix ≠ target := by
+  omega
+
+/--
+The same soundness statement applies independently to either signed
+embedding target. A branch is safe to prune only after proving that
+both targets are outside the reachable interval.
+-/
+theorem signed_target_pruning_is_sound
+    (partialSum capacity scale suffix : ℤ)
+    (hcapacity : 0 ≤ capacity)
+    (hsuffix_lower : -capacity ≤ suffix)
+    (hsuffix_upper : suffix ≤ capacity)
+    (hpositive_outside :
+      scale < partialSum - capacity ∨ partialSum + capacity < scale)
+    (hnegative_outside :
+      -scale < partialSum - capacity ∨ partialSum + capacity < -scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale := by
+  constructor
+  · exact interval_pruning_is_sound partialSum capacity scale suffix
+      hcapacity hsuffix_lower hsuffix_upper hpositive_outside
+  · exact interval_pruning_is_sound partialSum capacity (-scale) suffix
+      hcapacity hsuffix_lower hsuffix_upper hnegative_outside
+
+
+/--
+Finite-sum monotonicity specialized to the coefficient bounds: summing
+coordinate-wise bounds gives a bound for the complete remaining suffix.
+This is the finite triangle-inequality step used by the pruning capacity.
+-/
+theorem coefficient_suffix_sum_bounds
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r) :
+    (∑ i ∈ s, -r * |w i|) ≤ (∑ i ∈ s, c i * w i) ∧
+      (∑ i ∈ s, c i * w i) ≤ (∑ i ∈ s, r * |w i|) := by
+  constructor
+  · apply Finset.sum_le_sum
+    intro i hi
+    exact (coefficient_contribution_bounds r (c i) (w i) hr
+      (hc_lower i hi) (hc_upper i hi)).1
+  · apply Finset.sum_le_sum
+    intro i hi
+    exact (coefficient_contribution_bounds r (c i) (w i) hr
+      (hc_lower i hi) (hc_upper i hi)).2
+
+
+/--
+The total suffix contribution is bounded by the usual capacity
+r * sum |w_i|. This connects the coordinate-wise finite-sum lemma
+directly to the interval used by bounded enumeration.
+-/
+theorem suffix_capacity_bounds
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r) :
+    -(r * (∑ i ∈ s, |w i|)) ≤ (∑ i ∈ s, c i * w i) ∧
+      (∑ i ∈ s, c i * w i) ≤ r * (∑ i ∈ s, |w i|) := by
+  obtain ⟨hlower, hupper⟩ :=
+    coefficient_suffix_sum_bounds s r c w hr hc_lower hc_upper
+  constructor
+  · have hsum : (∑ i ∈ s, -r * |w i|) =
+        -(r * (∑ i ∈ s, |w i|)) := by
+      simp [Finset.mul_sum]
+    rw [← hsum]
+    exact hlower
+  · have hsum : (∑ i ∈ s, r * |w i|) =
+        r * (∑ i ∈ s, |w i|) := by
+      simp [Finset.mul_sum]
+    rw [← hsum]
+    exact hupper
+
+/--
+A suffix bounded by the coefficient capacity cannot hit either signed
+target when both targets lie strictly outside the reachable interval.
+-/
+theorem suffix_capacity_pruning_is_sound
+    (partialSum capacity scale suffix : ℤ)
+    (hcapacity : 0 ≤ capacity)
+    (hsuffix_lower : -capacity ≤ suffix)
+    (hsuffix_upper : suffix ≤ capacity)
+    (hpositive_outside :
+      scale < partialSum - capacity ∨ partialSum + capacity < scale)
+    (hnegative_outside :
+      -scale < partialSum - capacity ∨ partialSum + capacity < -scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale :=
+  signed_target_pruning_is_sound partialSum capacity scale suffix
+    hcapacity hsuffix_lower hsuffix_upper
+    hpositive_outside hnegative_outside
+
+
+/--
+If a bounded coefficient suffix actually completes a partialSum sum to a
+target, that target must lie in the exact reachable interval determined
+by the suffix capacity. This is the key contrapositive used to justify
+pruning: a target outside the interval has no bounded completion.
+-/
+theorem bounded_suffix_target_in_interval
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ s, -r ≤ c i)
+    (hc_upper : ∀ i ∈ s, c i ≤ r)
+    (htarget : partialSum + (∑ i ∈ s, c i * w i) = target) :
+    partialSum - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ s, |w i|)) := by
+  obtain ⟨hsuffix_lower, hsuffix_upper⟩ :=
+    suffix_capacity_bounds s r c w hr hc_lower hc_upper
+  constructor <;> omega
+
+/--
+For the two signed Kannan-embedding targets, any bounded completion
+must keep both target values inside the same suffix-reachable interval.
+-/
+theorem bounded_suffix_signed_targets_in_interval
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum scale : ℤ)
+    (cPositive cNegative w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hcPositive_lower : ∀ i ∈ s, -r ≤ cPositive i)
+    (hcPositive_upper : ∀ i ∈ s, cPositive i ≤ r)
+    (hcNegative_lower : ∀ i ∈ s, -r ≤ cNegative i)
+    (hcNegative_upper : ∀ i ∈ s, cNegative i ≤ r)
+    (hpositive : partialSum + (∑ i ∈ s, cPositive i * w i) = scale)
+    (hnegative : partialSum + (∑ i ∈ s, cNegative i * w i) = -scale) :
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) ∧
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) := by
+  constructor
+  · exact bounded_suffix_target_in_interval s r partialSum scale cPositive w
+      hr hcPositive_lower hcPositive_upper hpositive
+  · exact bounded_suffix_target_in_interval s r partialSum (-scale) cNegative w
+      hr hcNegative_lower hcNegative_upper hnegative
+
+
+/--
+Existential form of the completeness invariant: if at least one bounded
+suffix assignment reaches a target, the target cannot be excluded by
+the suffix interval test. This is the formal statement that a valid
+completion is never removed by this pruning predicate.
+-/
+theorem valid_completion_is_not_pruned
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum target : ℤ)
+    (w : α → ℤ)
+    (hcompletion :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = target)
+    (hr : 0 ≤ r) :
+    partialSum - (r * (∑ i ∈ s, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ s, |w i|)) := by
+  obtain ⟨c, hc_lower, hc_upper, htarget⟩ := hcompletion
+  exact bounded_suffix_target_in_interval s r partialSum target c w
+    hr hc_lower hc_upper htarget
+
+/--
+A bounded completion for either signed embedding target independently
+implies that the corresponding target is inside the suffix interval.
+The two witnesses are intentionally separate: their coefficient
+vectors need not be equal.
+-/
+theorem signed_valid_completion_is_not_pruned
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum scale : ℤ)
+    (w : α → ℤ)
+    (hpositive :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = scale)
+    (hnegative :
+      ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = -scale)
+    (hr : 0 ≤ r) :
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) ∧
+    (partialSum - (r * (∑ i ∈ s, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + (r * (∑ i ∈ s, |w i|))) := by
+  constructor
+  · exact valid_completion_is_not_pruned s r partialSum scale w hpositive hr
+  · exact valid_completion_is_not_pruned s r partialSum (-scale) w hnegative hr
+
+
+/--
+Contrapositive pruning theorem: when the target is outside the suffix
+reachable interval, no coefficient assignment in the declared box can
+complete the partialSum sum to that target.
+-/
+theorem outside_interval_has_no_bounded_completion
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum target : ℤ)
+    (w : α → ℤ)
+    (hr : 0 ≤ r)
+    (houtside :
+      target < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < target) :
+    ¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = target := by
+  intro hcompletion
+  have hinside :=
+    valid_completion_is_not_pruned s r partialSum target w hcompletion hr
+  omega
+
+/--
+For signed Kannan targets, if both +M and -M are outside the suffix
+reachable interval, neither target has a bounded completion.
+-/
+theorem outside_interval_has_no_signed_completion
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r partialSum scale : ℤ)
+    (w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hpositive_outside :
+      scale < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < scale)
+    (hnegative_outside :
+      -scale < partialSum - (r * (∑ i ∈ s, |w i|)) ∨
+        partialSum + (r * (∑ i ∈ s, |w i|)) < -scale) :
+    (¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = scale) ∧
+    (¬ ∃ c : α → ℤ,
+        (∀ i ∈ s, -r ≤ c i) ∧
+        (∀ i ∈ s, c i ≤ r) ∧
+        partialSum + (∑ i ∈ s, c i * w i) = -scale) := by
+  constructor
+  · exact outside_interval_has_no_bounded_completion s r partialSum scale w
+      hr hpositive_outside
+  · exact outside_interval_has_no_bounded_completion s r partialSum (-scale) w
+      hr hnegative_outside
+
+
+/--
+Prefix/suffix form of the completeness invariant. If a full bounded
+coefficient assignment reaches the target, then at any split into a
+fixed prefixSet contribution and a remaining suffix, the target lies in
+the interval computed from the suffix coefficient box. This is the
+mathematical invariant required at every recursive search depth.
+-/
+theorem full_assignment_survives_prefix_pruning
+    {α : Type} [DecidableEq α]
+    (prefixSet suffix : Finset α)
+    (r partialSum target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
+    (hc_upper : ∀ i ∈ suffix, c i ≤ r)
+    (hpartial : partialSum = ∑ i ∈ prefixSet, c i * w i)
+    (hfull :
+      (∑ i ∈ prefixSet, c i * w i) +
+        (∑ i ∈ suffix, c i * w i) = target) :
+    partialSum - (r * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + (r * (∑ i ∈ suffix, |w i|)) := by
+  apply bounded_suffix_target_in_interval suffix r partialSum target c w
+    hr hc_lower hc_upper
+  rw [hpartial]
+  exact hfull
+
+/--
+No prefixSet of a valid bounded assignment can be rejected by the
+outside-interval pruning predicate. The theorem is quantified over an
+arbitrary prefixSet/suffix split, so it applies at every depth of a
+finite recursive enumeration.
+-/
+theorem no_valid_assignment_prefix_is_pruned
+    {α : Type} [DecidableEq α]
+    (prefixSet suffix : Finset α)
+    (r partialSum target : ℤ)
+    (c w : α → ℤ)
+    (hr : 0 ≤ r)
+    (hc_lower : ∀ i ∈ suffix, -r ≤ c i)
+    (hc_upper : ∀ i ∈ suffix, c i ≤ r)
+    (hpartial : partialSum = ∑ i ∈ prefixSet, c i * w i)
+    (hfull :
+      (∑ i ∈ prefixSet, c i * w i) +
+        (∑ i ∈ suffix, c i * w i) = target) :
+    ¬ (target < partialSum - (r * (∑ i ∈ suffix, |w i|)) ∨
+      partialSum + (r * (∑ i ∈ suffix, |w i|)) < target) := by
+  obtain ⟨hlower, hupper⟩ :=
+    full_assignment_survives_prefix_pruning prefixSet suffix r partialSum target
+      c w hr hc_lower hc_upper hpartial hfull
+  omega
+
+
+/-- Convert a finite index in [0,2r] to its centered coefficient in [-r,r]. -/
+def centeredCoefficient (r : ℕ) {n : ℕ}
+    (c : Fin n → Fin (2 * r + 1)) (i : Fin n) : ℤ :=
+  (c i).val - (r : ℤ)
+
+/-- Every value in the finite coefficient alphabet is inside [-r,r]. -/
+theorem centered_coefficient_bounds
+    (r : ℕ) {n : ℕ}
+    (c : Fin n → Fin (2 * r + 1)) (i : Fin n) :
+    -(r : ℤ) ≤ centeredCoefficient r c i ∧
+      centeredCoefficient r c i ≤ (r : ℤ) := by
+  have hi := (c i).isLt
+  simp [centeredCoefficient]
+  omega
+
+/-- Every integer in [-r,r] is represented by a centered finite index.
+Together with centered_coefficient_bounds, this establishes exact
+surjectivity of the finite coefficient alphabet onto the integer interval. -/
+theorem centered_coefficient_representation_complete
+    (r : ℕ) (z : ℤ)
+    (hz_lower : -(r : ℤ) ≤ z)
+    (hz_upper : z ≤ (r : ℤ)) :
+    ∃ j : Fin (2 * r + 1), (j.val : ℤ) - (r : ℤ) = z := by
+  let k : ℕ := (z + (r : ℤ)).toNat
+  have hk_nonneg : 0 ≤ z + (r : ℤ) := by omega
+  have hk_val : (k : ℤ) = z + (r : ℤ) := by
+    dsimp [k]
+    exact Int.toNat_of_nonneg hk_nonneg
+  have hk_lt_int : (k : ℤ) < (2 * (r : ℤ) + 1) := by
+    rw [hk_val]
+    omega
+  have hk_lt : k < 2 * r + 1 := by
+    exact_mod_cast hk_lt_int
+  refine ⟨⟨k, hk_lt⟩, ?_⟩
+  change (k : ℤ) - (r : ℤ) = z
+  rw [hk_val]
+  omega
+
+/-- The complete finite Cartesian coefficient box. -/
+def boundedCoefficientBox (n r : ℕ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  Finset.univ
+
+/-- All assignments in the finite box whose exact weighted sum is target. -/
+def exactTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (target : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter
+    (fun c => (∑ i : Fin n, centeredCoefficient r c i * w i) = target)
+
+/-- Every finite coefficient tuple occurs in the exhaustive Cartesian box. -/
+theorem every_tuple_is_in_bounded_box
+    (n r : ℕ) (c : Fin n → Fin (2 * r + 1)) :
+    c ∈ boundedCoefficientBox n r := by  simp [boundedCoefficientBox]
+
+/-- Every tuple that reaches the exact target occurs in the exhaustive
+finite solution set; this is the unpruned finite-enumeration baseline. -/
+theorem every_target_tuple_is_enumerated
+    (n r : ℕ) (w : Fin n → ℤ) (target : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (h : (∑ i : Fin n, centeredCoefficient r c i * w i) = target) :
+    c ∈ exactTargetAssignments n r w target := by
+  simp [exactTargetAssignments, boundedCoefficientBox, h]
+
+/-- A tuple in the finite coefficient alphabet cannot be pruned at a
+prefixSet/suffix split if its complete weighted sum is the target. -/
+theorem finite_box_tuple_survives_prefix_pruning
+    (n : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (r : ℕ)
+    (partialSum target : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = target) :
+    partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+  apply full_assignment_survives_prefix_pruning
+    prefixSet suffix (r : ℤ) partialSum target
+    (centeredCoefficient r c) w (by omega)
+  · intro i hi
+    exact (centered_coefficient_bounds r c i).1
+  · intro i hi
+    exact (centered_coefficient_bounds r c i).2
+  · exact hpartial
+  · exact hfull
+
+
+/-- The finite exhaustive set for either signed Kannan embedding target. -/
+def signedTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (boundedCoefficientBox n r).filter
+    (fun c =>
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale)
+
+/-- Every finite coefficient tuple reaching either signed target is
+present in the exhaustive signed-target set. -/
+theorem every_signed_target_tuple_is_enumerated
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (h :
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) :
+    c ∈ signedTargetAssignments n r w scale := by
+  simp [signedTargetAssignments, boundedCoefficientBox, h]
+
+/-- At every prefixSet/suffix split, a finite-box assignment reaching
+either signed embedding target remains inside that target's reachable
+interval. The disjunction permits the two target signs to have
+different coefficient witnesses. -/
+theorem finite_box_signed_tuple_survives_prefix_pruning
+    (n : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (r : ℕ)
+    (partialSum scale : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i) +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) :
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+  rcases hfull with hpos | hneg
+  · left
+    exact finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+      partialSum scale w c hpartial hpos
+  · right
+    exact finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+      partialSum (-scale) w c hpartial hneg
+
+
+/-- A finite sum over a disjoint cover is the sum of its two parts. -/
+theorem finite_sum_decomposes_over_partition
+    {α : Type} [DecidableEq α]
+    (domain prefixSet suffix : Finset α)
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = domain)
+    (f : α → ℤ) :
+    (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
+      ∑ i ∈ domain, f i := by
+  calc
+    (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
+        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
+    _ = ∑ i ∈ domain, f i := by rw [hcover]
+
+/-- The prefixSet-survival theorem specialized to a genuine disjoint
+partition of all coordinates, rather than an assumed sum decomposition. -/
+theorem finite_box_assignment_survives_partition_pruning
+    (n : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
+    (r : ℕ)
+    (partialSum target : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+    (hfull : (∑ i : Fin n, centeredCoefficient r c i * w i) = target) :
+    partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ target ∧
+      target ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|)) := by
+  apply finite_box_tuple_survives_prefix_pruning n prefixSet suffix r
+    partialSum target w c hpartial
+  · have hsplit := finite_sum_decomposes_over_partition
+      Finset.univ prefixSet suffix hdisjoint hcover
+      (fun i => centeredCoefficient r c i * w i)
+    exact hsplit.trans hfull
+
+/-- Same partition-level result for either signed embedding target. -/
+theorem finite_box_signed_assignment_survives_partition_pruning
+    (n : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
+    (r : ℕ)
+    (partialSum scale : ℤ)
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hpartial : partialSum =
+      ∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+    (hfull :
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) :
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ scale ∧
+      scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) ∨
+    (partialSum - ((r : ℤ) * (∑ i ∈ suffix, |w i|)) ≤ -scale ∧
+      -scale ≤ partialSum + ((r : ℤ) * (∑ i ∈ suffix, |w i|))) := by
+  rcases hfull with hpos | hneg
+  · left
+    exact finite_box_assignment_survives_partition_pruning n prefixSet suffix
+      hdisjoint hcover r partialSum scale w c hpartial hpos
+  · right
+    exact finite_box_assignment_survives_partition_pruning n prefixSet suffix
+      hdisjoint hcover r partialSum (-scale) w c hpartial hneg
+
+
+/-- Encode any integer coefficient in [-r,r] as its unique centered
+index in the finite alphabet Fin (2*r+1). -/
+def encodeCenteredCoefficient
+    (r : ℕ) (z : ℤ)
+    (hlo : -(r : ℤ) ≤ z)
+    (hhi : z ≤ (r : ℤ)) : Fin (2 * r + 1) :=
+  ⟨(z + (r : ℤ)).toNat, by
+    have hn : 0 ≤ z + (r : ℤ) := by omega
+    have hcast : ((z + (r : ℤ)).toNat : ℤ) = z + (r : ℤ) :=
+      Int.toNat_of_nonneg hn
+    have hbound : ((z + (r : ℤ)).toNat : ℤ) < (2 * r + 1 : ℤ) := by
+      rw [hcast]
+      omega
+    exact_mod_cast hbound⟩
+
+/-- Decoding the centered finite index recovers the original bounded integer. -/
+theorem decode_encode_centered_coefficient
+    (r : ℕ) (z : ℤ)
+    (hlo : -(r : ℤ) ≤ z)
+    (hhi : z ≤ (r : ℤ)) :
+    ((encodeCenteredCoefficient r z hlo hhi).val : ℤ) - (r : ℤ) = z := by
+  have hn : 0 ≤ z + (r : ℤ) := by omega
+  change ((z + (r : ℤ)).toNat : ℤ) - (r : ℤ) = z
+  rw [Int.toNat_of_nonneg hn]
+  omega
+
+/-- Encode a complete legal integer coefficient vector into the finite box. -/
+def encodeCenteredAssignment
+    (n r : ℕ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ)) :
+    Fin n → Fin (2 * r + 1) :=
+  fun i => encodeCenteredCoefficient r (c i) (hlo i) (hhi i)
+
+/-- The finite encoding decodes coordinatewise to the original integer vector. -/
+theorem decode_encode_centered_assignment
+    (n r : ℕ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ)) :
+    ∀ i, centeredCoefficient r (encodeCenteredAssignment n r c hlo hhi) i = c i := by
+  intro i
+  exact decode_encode_centered_coefficient r (c i) (hlo i) (hhi i)
+
+/-- Every legal integer coefficient vector reaching a target has an
+encoding in the finite exhaustive target set. This closes the coverage
+direction from the original integer box to the finite Lean model. -/
+theorem every_bounded_integer_target_tuple_is_enumerated
+    (n r : ℕ)
+    (w : Fin n → ℤ)
+    (target : ℤ)
+    (c : Fin n → ℤ)
+    (hlo : ∀ i, -(r : ℤ) ≤ c i)
+    (hhi : ∀ i, c i ≤ (r : ℤ))
+    (htarget : (∑ i : Fin n, c i * w i) = target) :
+    encodeCenteredAssignment n r c hlo hhi ∈
+      exactTargetAssignments n r w target := by
+  apply every_target_tuple_is_enumerated n r w target
+  calc
+    (∑ i : Fin n,
+      centeredCoefficient r (encodeCenteredAssignment n r c hlo hhi) i * w i)
+        = ∑ i : Fin n, c i * w i := by
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [decode_encode_centered_assignment n r c hlo hhi i]
+    _ = target := htarget
+
+
+/-!
+## Refinement-facing model of the Python recursion
+
+The definitions below mirror the concrete Python state:
+`index`, `partial_last`, the suffix-capacity array, and the two-target
+interval predicate. They make the arithmetic used at each recursive call
+explicit in Lean. They do not by themselves prove execution equivalence
+between Python bytecode and Lean; that final refinement boundary is stated
+separately in the audit document.
+-/
+
+/-- Remaining suffix capacity, using the same right-to-left recurrence
+as the Python `suffix_capacity` array. -/
+def listSuffixCapacity (r : ℤ) : List ℤ → ℤ
+  | [] => 0
+  | w :: ws => r * |w| + listSuffixCapacity r ws
+
+/-- Closed form of the suffix-capacity recurrence. -/
+theorem listSuffixCapacity_eq_sum_abs (r : ℤ) (ws : List ℤ) :
+    listSuffixCapacity r ws = r * (ws.map Int.natAbs).sum := by
+  induction ws with
+  | nil => simp [listSuffixCapacity]
+  | cons w ws ih =>
+      simp [listSuffixCapacity, ih]
+      ring
+
+/-- Exact interval predicate used by the Python `can_reach_target`. -/
+def canReachSignedTarget (partialSum capacity scale : ℤ) : Prop :=
+  (partialSum - capacity ≤ scale ∧ scale ≤ partialSum + capacity) ∨
+  (partialSum - capacity ≤ -scale ∧ -scale ≤ partialSum + capacity)
+
+/-- The finite-box assignments retained by one prefix/suffix
+interval-pruning check. The prefix contributes the current partial sum;
+the suffix contributes the conservative remaining capacity. -/
+noncomputable def partitionPrunedSignedTargetAssignments
+    (n r : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (by
+    classical
+    exact (boundedCoefficientBox n r).filter (fun c =>
+      canReachSignedTarget
+        (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale))
+
+/-- Completeness of a single pruning step: no assignment in the exact
+signed-target solution set is removed by a valid prefix/suffix partition.
+This proves the no-false-negative direction; it does not claim that every
+assignment retained by the interval test is a true solution. -/
+theorem signed_target_assignments_survive_partition_pruning
+    (n r : ℕ)
+    (prefixSet suffix : Finset (Fin n))
+    (hdisjoint : Disjoint prefixSet suffix)
+    (hcover : prefixSet ∪ suffix = Finset.univ)
+    (w : Fin n → ℤ)
+    (scale : ℤ) :
+    signedTargetAssignments n r w scale ⊆
+      partitionPrunedSignedTargetAssignments n r prefixSet suffix w scale := by
+  classical
+  intro c hc
+  change c ∈ (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).filter
+    (fun c =>
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+      (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale) at hc
+  rcases Finset.mem_filter.mp hc with ⟨_, hfull⟩
+  have hinterval :=
+    finite_box_signed_assignment_survives_partition_pruning
+      n prefixSet suffix hdisjoint hcover r
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+      scale w c rfl hfull
+  have hreach : canReachSignedTarget
+      (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+      ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale := by
+    rcases hinterval with hpos | hneg
+    · exact Or.inl hpos
+    · exact Or.inr hneg
+  change c ∈ (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).filter
+    (fun c =>
+      canReachSignedTarget
+        (∑ i ∈ prefixSet, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ suffix, |w i|)) scale)
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ c, hreach⟩
+
+
+/-- The Python branch is retained exactly when at least one signed target
+lies in the interval computed from the remaining suffix. -/
+theorem canReachSignedTarget_iff_not_both_outside
+    (partialSum capacity scale : ℤ) :
+    canReachSignedTarget partialSum capacity scale ↔
+      ¬ ((scale < partialSum - capacity ∨ partialSum + capacity < scale) ∧
+         (-scale < partialSum - capacity ∨ partialSum + capacity < -scale)) := by
+  simp [canReachSignedTarget]
+  omega
+
+/-- One Python loop iteration updates the partialSum last coordinate by c*w.
+This is the exact state transition performed before the recursive call. -/
+def branchPartial (partialSum coefficient weight : ℤ) : ℤ :=
+  partialSum + coefficient * weight
+
+/-- The state transition preserves the prefixSet weighted-sum invariant. -/
+theorem branchPartial_preserves_prefix_sum
+    (partialSum prefixSum coefficient weight : ℤ)
+    (hinvariant : partialSum = prefixSum) :
+    branchPartial partialSum coefficient weight =
+      prefixSum + coefficient * weight := by
+  simp [branchPartial, hinvariant]
+
+/-- Every loop coefficient generated by the inclusive Python range
+[-r,r] satisfies the Lean coefficient bounds. -/
+theorem python_range_coefficient_bounds
+    (r coefficient : ℤ)
+    (hlo : -r ≤ coefficient)
+    (hhi : coefficient ≤ r) :
+    -r ≤ coefficient ∧ coefficient ≤ r := ⟨hlo, hhi⟩
+
+/-- If the Python interval predicate rejects a recursive state, then no
+completion over the remaining suffix can reach either signed target. -/
+theorem rejected_python_state_has_no_signed_completion
+    (partialSum capacity scale suffix : ℤ)
+    (hcapacity : 0 ≤ capacity)
+    (hsuffixLower : -capacity ≤ suffix)
+    (hsuffixUpper : suffix ≤ capacity)
+    (hreject : ¬ canReachSignedTarget partialSum capacity scale) :
+    partialSum + suffix ≠ scale ∧ partialSum + suffix ≠ -scale := by
+  have houtside :
+      (scale < partialSum - capacity ∨ partialSum + capacity < scale) ∧
+      (-scale < partialSum - capacity ∨ partialSum + capacity < -scale) := by
+    simp [canReachSignedTarget] at hreject
+    omega
+  exact signed_target_pruning_is_sound partialSum capacity scale suffix
+    hcapacity hsuffixLower hsuffixUpper houtside.1 houtside.2
+
+
+/-!
+## Shard recombination theorem for virtual-cluster execution
+
+A logical worker may receive any shard of the finite coefficient box. If
+the shards form a partition, filtering each shard by the exact target
+predicate and unioning the results is extensionally identical to filtering
+the complete box once. This is the set-theoretic correctness condition
+behind deterministic map/reduce execution. It says nothing about physical
+GPU hardware or speedup; those are separate implementation and benchmark
+questions.
+-/
+
+/-- Filtering distributes over the union of two finite shards. -/
+theorem target_filter_distributes_over_shards
+    {α : Type} [DecidableEq α]
+    (left right : Finset α)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    (left ∪ right).filter predicate =
+      left.filter predicate ∪ right.filter predicate := by
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_union]
+  constructor
+  · rintro ⟨hleft | hright, hp⟩
+    · exact Or.inl ⟨hleft, hp⟩
+    · exact Or.inr ⟨hright, hp⟩
+  · rintro (⟨hleft, hp⟩ | ⟨hright, hp⟩)
+    · exact ⟨Or.inl hleft, hp⟩
+    · exact ⟨Or.inr hright, hp⟩
+
+/-- If two finite shards cover the domain, merging their independently
+filtered outputs returns exactly the globally filtered domain. -/
+theorem partitioned_target_filter_recombines
+    {α : Type} [DecidableEq α]
+    (domain left right : Finset α)
+    (hcover : left ∪ right = domain)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    domain.filter predicate =
+      left.filter predicate ∪ right.filter predicate := by
+  rw [← hcover]
+  exact target_filter_distributes_over_shards left right predicate
+
+
+/-!
+## Arbitrary finite-shard recombination
+
+The two-shard identity above extends to any finite family of shards.
+This is the set-level map/reduce law needed when the virtual cluster has
+more than two logical lanes. The theorem is independent of the number of
+workers and does not assume that shards are disjoint; coverage is supplied
+separately by the caller.
+-/
+
+/-- Filtering a finite union of shards is equivalent to filtering each
+shard independently and then taking their finite union. -/
+theorem target_filter_distributes_over_finite_shards
+    {α β : Type} [DecidableEq α] [DecidableEq β]
+    (shards : Finset β)
+    (fiber : β → Finset α)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    (shards.biUnion fiber).filter predicate =
+      shards.biUnion (fun b => (fiber b).filter predicate) := by
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_biUnion]
+  constructor
+  · rintro ⟨⟨b, hb, hxb⟩, hp⟩
+    exact ⟨b, hb, hxb, hp⟩
+  · rintro ⟨b, hb, hxb, hp⟩
+    exact ⟨⟨b, hb, hxb⟩, hp⟩
+
+/-- If an arbitrary finite family of shards covers the full domain,
+merging the independently filtered shard outputs gives exactly the
+globally filtered domain. -/
+theorem finite_shard_target_filter_recombines
+    {α β : Type} [DecidableEq α] [DecidableEq β]
+    (domain : Finset α)
+    (shards : Finset β)
+    (fiber : β → Finset α)
+    (hcover : shards.biUnion fiber = domain)
+    (predicate : α → Prop) [DecidablePred predicate] :
+    domain.filter predicate =
+      shards.biUnion (fun b => (fiber b).filter predicate) := by
+  rw [← hcover]
+  exact target_filter_distributes_over_finite_shards shards fiber predicate
+
+
+/-!
+## Composition of a finite family of pruning checks
+
+The single-partition preservation theorem can be composed: a valid
+signed-target assignment survives every member of any finite family of
+valid prefix/suffix partitions. This is still a preservation theorem for
+the exact solution set, not yet an equality theorem for the recursive
+program's output.
+-/
+
+/-- Every exact signed-target assignment survives all pruning checks in
+a finite family of valid coordinate partitions. -/
+theorem signed_target_survives_finite_family_of_partitions
+    (n r : ℕ)
+    (partitions : Finset (Finset (Fin n) × Finset (Fin n)))
+    (hvalid : ∀ p ∈ partitions,
+      Disjoint p.1 p.2 ∧ p.1 ∪ p.2 = Finset.univ)
+    (w : Fin n → ℤ)
+    (scale : ℤ)
+    (c : Fin n → Fin (2 * r + 1))
+    (hc : c ∈ signedTargetAssignments n r w scale) :
+    ∀ p ∈ partitions,
+      canReachSignedTarget
+        (∑ i ∈ p.1, centeredCoefficient r c i * w i)
+        ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale := by
+  classical
+  intro p hp
+  have hpartition := hvalid p hp
+  have hsurvives :=
+    signed_target_assignments_survive_partition_pruning
+      n r p.1 p.2 hpartition.1 hpartition.2 w scale hc
+  change c ∈ (boundedCoefficientBox n r).filter
+    (fun x =>
+      canReachSignedTarget
+        (∑ i ∈ p.1, centeredCoefficient r x i * w i)
+        ((r : ℤ) * (∑ i ∈ p.2, |w i|)) scale) at hsurvives
+  exact (Finset.mem_filter.mp hsurvives).2
+
+
+/-!
+## Exact finite model of all-prefix interval pruning
+
+We now define the mathematical result of checking the interval predicate
+at every prefix depth of a coefficient tuple. Unlike a single pruning
+step, this model has a terminal check with an empty suffix. At that final
+depth the interval has zero width, so survival forces the exact signed
+target equation. The theorem below identifies this all-prefix model
+extensionally with the exhaustive signed-target set.
+-/
+
+/-- Coordinates strictly before depth k. -/
+def prefixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => i.val < k)
+
+/-- Coordinates at or after depth k. -/
+def suffixCoordinates (n : ℕ) (k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => k ≤ i.val)
+
+/-- A finite-box assignment survives the interval test at every depth. -/
+noncomputable def allPrefixPrunedSignedTargetAssignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    Finset (Fin n → Fin (2 * r + 1)) :=
+  (by
+    classical
+    exact (boundedCoefficientBox n r).filter (fun c =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r c i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale))
+
+/-- At every depth, prefix and suffix coordinates form a disjoint
+cover of the complete finite coordinate set. -/
+theorem prefix_suffix_coordinates_partition
+    (n : ℕ) (k : ℕ) :
+    Disjoint (prefixCoordinates n k) (suffixCoordinates n k) ∧
+      prefixCoordinates n k ∪ suffixCoordinates n k = Finset.univ := by
+  constructor
+  · apply Finset.disjoint_left.mpr
+    intro i hprefix hsuffix
+    have hp := (Finset.mem_filter.mp hprefix).2
+    have hs := (Finset.mem_filter.mp hsuffix).2
+    omega
+  · ext i
+    simp [prefixCoordinates, suffixCoordinates]
+    omega
+
+/-- The all-prefix interval-pruned finite model is exactly the exhaustive
+set of assignments reaching either signed target. The terminal-depth
+check gives the reverse inclusion; the soundness invariant gives the
+forward inclusion. -/
+theorem all_prefix_pruning_equals_signed_target_assignments
+    (n r : ℕ) (w : Fin n → ℤ) (scale : ℤ) :
+    allPrefixPrunedSignedTargetAssignments n r w scale =
+      signedTargetAssignments n r w scale := by
+  classical
+  ext c
+  constructor
+  · intro hc
+    change c ∈ (boundedCoefficientBox n r).filter (fun x =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r x i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale) at hc
+    have hchecks := (Finset.mem_filter.mp hc).2
+    have hterminal := hchecks ⟨n, Nat.lt_succ_self n⟩
+    have hprefix :
+        prefixCoordinates n n = Finset.univ := by
+      ext i
+      simp [prefixCoordinates]
+    have hsuffix :
+        suffixCoordinates n n = ∅ := by
+      ext i
+      simp [suffixCoordinates]
+    have hterminal' :
+        canReachSignedTarget
+          (∑ i : Fin n, centeredCoefficient r c i * w i) 0 scale := by
+      rw [hprefix, hsuffix] at hterminal
+      simpa using hterminal
+    have htarget :
+        (∑ i : Fin n, centeredCoefficient r c i * w i) = scale ∨
+        (∑ i : Fin n, centeredCoefficient r c i * w i) = -scale := by
+      simp [canReachSignedTarget] at hterminal'
+      omega
+    change c ∈ (boundedCoefficientBox n r).filter
+      (fun x =>
+        (∑ i : Fin n, centeredCoefficient r x i * w i) = scale ∨
+        (∑ i : Fin n, centeredCoefficient r x i * w i) = -scale)
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_univ c, htarget⟩
+  · intro hc
+    have htarget := (Finset.mem_filter.mp hc).2
+    change c ∈ (boundedCoefficientBox n r).filter (fun x =>
+      ∀ k : Fin (n + 1),
+        canReachSignedTarget
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r x i * w i)
+          ((r : ℤ) * (∑ i ∈ suffixCoordinates n k.val, |w i|))
+          scale)
+    apply Finset.mem_filter.mpr
+    constructor
+    · simp [boundedCoefficientBox]
+    · intro k
+      have hpart := prefix_suffix_coordinates_partition n k.val
+      have hsurvive :=
+        finite_box_signed_assignment_survives_partition_pruning
+          n (prefixCoordinates n k.val) (suffixCoordinates n k.val)
+          hpart.1 hpart.2 r
+          (∑ i ∈ prefixCoordinates n k.val,
+            centeredCoefficient r c i * w i)
+          scale w c rfl htarget
+      rcases hsurvive with hpos | hneg
+      · exact Or.inl hpos
+      · exact Or.inr hneg
+
+
+/-!
+## Exact modular-residue pruning reference model
+
+The Python search builds suffix residue tables modulo small moduli. The
+following finite reference model states the mathematical contract those
+tables must satisfy: every legal suffix assignment contributes a residue
+in the reachable set. If neither signed target difference is in that
+set, no bounded completion can hit either target.
+
+This is an exhaustive finite-set specification, not yet a proof that a
+particular optimized dynamic-programming implementation refines it.
+-/
+
+/-- All residues of suffix sums induced by the finite coefficient box. -/
+def boundedSuffixResidues
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ) : Finset (ZMod p) :=
+  (Finset.univ : Finset (Fin n → Fin (2 * r + 1))).image
+    (fun c =>
+      ((∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) : ZMod p))
+
+/-- Every legal finite-box assignment contributes a member of the exact
+reachable suffix-residue set. -/
+theorem bounded_suffix_sum_residue_mem
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (c : Fin n → Fin (2 * r + 1)) :
+    ((∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) : ZMod p) ∈
+      boundedSuffixResidues p n r suffix w := by
+  exact Finset.mem_image.mpr ⟨c, Finset.mem_univ c, rfl⟩
+
+/-- Modular pruning is sound relative to the exact finite residue set:
+if neither signed target difference is reachable modulo p, no legal
+coefficient assignment in the declared finite box can complete the
+partial sum to either +scale or -scale. -/
+theorem modular_residue_pruning_is_sound
+    (p n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ((scale - partialSum : ℤ) : ZMod p) ∉
+        boundedSuffixResidues p n r suffix w)
+    (hnegative_absent :
+      ((-scale - partialSum : ℤ) : ZMod p) ∉
+        boundedSuffixResidues p n r suffix w) :
+    ¬ ∃ c : Fin n → Fin (2 * r + 1),
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale) ∨
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+  rcases htargets with hpositive | hnegative
+  · have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hres
+  · have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hres
+
+
+
+
+/-!
+## One-step modular dynamic-programming transition
+
+This is the exact finite-set transition used by the suffix-residue DP:
+combine every legal next coefficient with every residue already reachable
+from the shorter suffix. The theorem below records the transition's
+membership contract. The recursive Lean DP is then proved equal to the
+independent exhaustive coefficient-list oracle in
+`suffix_residues_dp_eq_exhaustive` below.
+
+That theorem formalizes the mathematical recurrence. It does not, by itself,
+formally verify the execution of the separate Python source code; the Python
+implementation is checked against an independent exhaustive oracle by tests.
+-/
+
+/-- Extend a suffix residue set by one coefficient coordinate. -/
+def suffixResidueStep
+    (p r : ℕ) (weight : ℤ) (next : Finset (ZMod p)) :
+    Finset (ZMod p) :=
+  ((Finset.univ : Finset (Fin (2 * r + 1))).product next).image
+    (fun pair =>
+      (((((pair.1.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) + pair.2))
+
+/-!
+## Integer representation bridge for the Python coefficient and residue domains
+
+The finite coefficient index used by the Lean transition represents exactly
+the centered integer interval used by Python's `range(-radius, radius + 1)`.
+For positive moduli, `ZMod.val` gives the canonical natural representative,
+and `ZMod.val_intCast` identifies it with integer remainder.
+-/
+
+/-- The canonical natural representative of an integer cast to ZMod p,
+when viewed as an integer, is exactly Python's nonnegative remainder. -/
+theorem zmod_intCast_canonical_representative
+    (p : ℕ) [NeZero p] (x : ℤ) :
+    ((↑((x : ZMod p).val) : ℤ)) = x % (p : ℤ) := by
+  exact ZMod.val_intCast x
+
+/-- Every legal coefficient combined with an already reachable suffix
+residue is included by the one-step DP transition. -/
+theorem suffix_residue_step_mem
+    (p r : ℕ) (weight : ℤ) (next : Finset (ZMod p))
+    (coefficient : Fin (2 * r + 1)) (residue : ZMod p)
+    (hresidue : residue ∈ next) :
+    (((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) +
+      residue) ∈ suffixResidueStep p r weight next := by
+  apply Finset.mem_image.mpr
+  refine ⟨(coefficient, residue), Finset.mem_product.mpr
+    ⟨Finset.mem_univ coefficient, hresidue⟩, rfl⟩
+
+
+/-!
+## Canonical-integer update bridge for the Python residue transition
+
+Python stores residues as integers in [0,p), and updates them with
+`(residue + coefficient * weight) % p`.  The Lean transition stores the
+same residue class in `ZMod p`.  The lemmas below connect one update
+directly to the canonical nonnegative integer representative.  This is a
+one-step representation theorem; it does not prove execution of the
+Python function or the whole mutable-table loop.
+-/
+
+/-- Casting a sum into `ZMod p` and taking its canonical representative
+is the same as reducing the integer sum modulo p. -/
+theorem zmod_intCast_add_canonical_representative
+    (p : ℕ) [NeZero p] (x y : ℤ) :
+    (((((x : ZMod p) + (y : ZMod p)).val : ℕ) : ℤ)) =
+      (x + y) % (p : ℤ) := by
+  simpa only [Int.cast_add] using (ZMod.val_intCast (x + y))
+
+/-- A single Lean suffix-residue transition has exactly the integer
+remainder used by Python's `(residue + coefficient * weight) % modulus`.
+The membership conjunct records that this very transition result is
+included in the Lean one-step DP set. -/
+theorem suffix_residue_step_matches_python_remainder
+    (p r : ℕ) [NeZero p]
+    (weight residue : ℤ)
+    (next : Finset (ZMod p))
+    (coefficient : Fin (2 * r + 1))
+    (hresidue : (residue : ZMod p) ∈ next) :
+    (((((residue : ZMod p) +
+      ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)).val : ℕ) : ℤ)) =
+        (residue + ((coefficient.val : ℤ) - (r : ℤ)) * weight) % (p : ℤ) ∧
+      ((residue : ZMod p) +
+        ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)) ∈
+          suffixResidueStep p r weight next := by
+  constructor
+  · exact zmod_intCast_add_canonical_representative p residue
+      (((coefficient.val : ℤ) - (r : ℤ)) * weight)
+  · simpa [add_comm] using
+      (suffix_residue_step_mem p r weight next coefficient
+        (residue : ZMod p) hresidue)
+
+
+
+/-!
+## Recursive suffix-residue DP against an explicit coefficient-list oracle
+
+The finite coefficient lists are generated independently as a Cartesian
+product. The exhaustive residue set maps those complete assignments to
+their weighted sums. The DP table is then defined by the one-coordinate
+transition. The intended theorem identifies both constructions exactly.
+-/
+
+/-- All centered coefficient lists of the length of the supplied weights. -/
+def boundedCoefficientLists (r : ℕ) : List ℤ → Finset (List ℤ)
+  | [] => {[]}
+  | _ :: weights =>
+      ((Finset.univ : Finset (Fin (2 * r + 1))).product
+        (boundedCoefficientLists r weights)).image
+        (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2))
+
+/-- Dot product of two lists, with zero for a length mismatch. -/
+def listWeightedSum : List ℤ → List ℤ → ℤ
+  | [], _ => 0
+  | _ :: _, [] => 0
+  | weight :: weights, coefficient :: coefficients =>
+      coefficient * weight + listWeightedSum weights coefficients
+
+/-- Exhaustive residue oracle: enumerate complete coefficient lists first. -/
+def exhaustiveSuffixResidues (p r : ℕ) (weights : List ℤ) :
+    Finset (ZMod p) :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
+
+/-- Iterative suffix-residue table, starting from the empty suffix {0}. -/
+def suffixResiduesDP (p r : ℕ) : List ℤ → Finset (ZMod p)
+  | [] => {0}
+  | weight :: weights =>
+      suffixResidueStep p r weight (suffixResiduesDP p r weights)
+
+/-- Every generated coefficient list has exactly the length of its weights. -/
+theorem bounded_coefficient_lists_length
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      coefficients.length = weights.length := by
+  induction weights with
+  | nil =>
+      intro coefficients hcoeff
+      simp [boundedCoefficientLists] at hcoeff
+      simp [hcoeff]
+  | cons weight weights ih =>
+      intro coefficients hcoeff
+      have hcoeff' :
+          coefficients ∈
+            ((Finset.univ : Finset (Fin (2 * r + 1))).product
+              (boundedCoefficientLists r weights)).image
+              (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+        simpa only [boundedCoefficientLists] using hcoeff
+      rcases Finset.mem_image.mp hcoeff' with ⟨pair, hp, hEq⟩
+      rcases pair with ⟨head, tail⟩
+      have htail : tail ∈ boundedCoefficientLists r weights :=
+        (Finset.mem_product.mp hp).2
+      subst coefficients
+      simp [ih tail htail]
+
+/-- The suffix DP and the independent full coefficient-list oracle agree. -/
+theorem suffix_residues_dp_eq_exhaustive
+    (p r : ℕ) (weights : List ℤ) :
+    suffixResiduesDP p r weights =
+      exhaustiveSuffixResidues p r weights := by
+  induction weights with
+  | nil =>
+      simp [suffixResiduesDP, exhaustiveSuffixResidues,
+        boundedCoefficientLists, listWeightedSum]
+  | cons weight weights ih =>
+      classical
+      ext residue
+      constructor
+      · intro h
+        rcases Finset.mem_image.mp h with
+          ⟨⟨head, tailResidue⟩, hp, rfl⟩
+        have htailDP : tailResidue ∈ suffixResiduesDP p r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailEx : tailResidue ∈ exhaustiveSuffixResidues p r weights := by
+          rw [← ih]
+          exact htailDP
+        rcases Finset.mem_image.mp htailEx with
+          ⟨tailCoeffs, htailCoeffs, htailValue⟩
+        apply Finset.mem_image.mpr
+        refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoeffs, ?_, ?_⟩
+        · apply Finset.mem_image.mpr
+          refine ⟨(head, tailCoeffs),
+            Finset.mem_product.mpr ⟨Finset.mem_univ _, htailCoeffs⟩, rfl⟩
+        · simp [listWeightedSum, htailValue]
+      · intro h
+        rcases Finset.mem_image.mp h with
+          ⟨coeffs, hcoeffs, hvalue⟩
+        have hcoeffs' :
+            coeffs ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedCoefficientLists r weights)).image
+                (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+          simpa only [boundedCoefficientLists] using hcoeffs
+        rcases Finset.mem_image.mp hcoeffs' with
+          ⟨pair, hp, hcoeffEq⟩
+        rcases pair with ⟨head, tailCoeffs⟩
+        have htailCoeffs : tailCoeffs ∈ boundedCoefficientLists r weights :=
+          (Finset.mem_product.mp hp).2
+        subst coeffs
+        let tailResidue : ZMod p :=
+          ((listWeightedSum weights tailCoeffs : ℤ) : ZMod p)
+        have htailEx : tailResidue ∈ exhaustiveSuffixResidues p r weights := by
+          apply Finset.mem_image.mpr
+          exact ⟨tailCoeffs, htailCoeffs, rfl⟩
+        have htailDP : tailResidue ∈ suffixResiduesDP p r weights := by
+          rw [ih]
+          exact htailEx
+        apply Finset.mem_image.mpr
+        refine ⟨(head, tailResidue),
+          Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDP⟩, ?_⟩
+        simpa [tailResidue, listWeightedSum] using hvalue
+
+
+/--
+Multi-modulus signed pruning is sound even when the two signs are
+excluded by different moduli. This is the exact logical shape used by
+the Python filter: +scale must be absent for at least one checked
+modulus, and -scale must be absent for at least one checked modulus.
+The witnesses pPositive and pNegative need not be equal.
+-/
+theorem multi_modular_signed_target_pruning_is_sound
+    (moduli : Finset ℕ)
+    (n r : ℕ)
+    (suffix : Finset (Fin n))
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ∃ p ∈ moduli,
+        ((scale - partialSum : ℤ) : ZMod p) ∉
+          boundedSuffixResidues p n r suffix w)
+    (hnegative_absent :
+      ∃ p ∈ moduli,
+        ((-scale - partialSum : ℤ) : ZMod p) ∉
+          boundedSuffixResidues p n r suffix w) :
+    ¬ ∃ c : Fin n → Fin (2 * r + 1),
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = scale) ∨
+      (partialSum +
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  rcases htargets with hpositive | hnegative
+  · rcases hpositive_absent with ⟨p, _hp, hAbsent⟩
+    have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+    have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+  · rcases hnegative_absent with ⟨p, _hp, hAbsent⟩
+    have hres := bounded_suffix_sum_residue_mem p n r suffix w c
+    have hsum :
+        (∑ i ∈ suffix, centeredCoefficient r c i * w i : ℤ) =
+          -scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+
+/-- A bounded coefficient list is represented by the recursive suffix DP. -/
+theorem suffix_residue_dp_sum_mem
+    (p r : ℕ) (weights coefficients : List ℤ)
+    (hcoefficients : coefficients ∈ boundedCoefficientLists r weights) :
+    ((listWeightedSum weights coefficients : ℤ) : ZMod p) ∈
+      suffixResiduesDP p r weights := by
+  rw [suffix_residues_dp_eq_exhaustive]
+  exact Finset.mem_image.mpr ⟨coefficients, hcoefficients, rfl⟩
+
+/--
+Multi-modulus signed pruning is sound directly for the recursive list DP.
+The positive and negative targets may be excluded by different moduli.
+This is the same sign-coherent condition used by the Python predicate.
+-/
+theorem multi_modular_signed_target_pruning_is_sound_for_dp
+    (moduli : Finset ℕ)
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ∃ p ∈ moduli,
+        ((scale - partialSum : ℤ) : ZMod p) ∉
+          suffixResiduesDP p r weights)
+    (hnegative_absent :
+      ∃ p ∈ moduli,
+        ((-scale - partialSum : ℤ) : ZMod p) ∉
+          suffixResiduesDP p r weights) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  rintro ⟨coefficients, hcoefficients, htargets⟩
+  rcases htargets with hpositive | hnegative
+  · rcases hpositive_absent with ⟨p, _hp, hAbsent⟩
+    have hres := suffix_residue_dp_sum_mem p r weights coefficients hcoefficients
+    have hsum :
+        listWeightedSum weights coefficients = scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+  · rcases hnegative_absent with ⟨p, _hp, hAbsent⟩
+    have hres := suffix_residue_dp_sum_mem p r weights coefficients hcoefficients
+    have hsum :
+        listWeightedSum weights coefficients = -scale - partialSum := by
+      omega
+    apply hAbsent
+    simpa [hsum] using hres
+
+
+
+/-!
+## Reverse-filled suffix table model
+
+The Python helper stores the recursive suffix sets in an array of length
+n+1, with the empty suffix at index n. Its descending loop computes each
+earlier entry from the next entry. The list below uses the same layout:
+the head is the full suffix (index 0), and the final element is {0}
+(the empty suffix). This makes the array recurrence explicit in Lean.
+-/
+
+/-- The complete suffix table in Python's index order: entry i describes
+the suffix beginning at i; the final entry describes the empty suffix. -/
+def suffixResidueTable (p r : ℕ) : List ℤ → List (Finset (ZMod p))
+  | [] => [{0}]
+  | weight :: weights =>
+      let tailTable := suffixResidueTable p r weights
+      suffixResidueStep p r weight (tailTable.head?.getD {0}) :: tailTable
+
+/-- The reverse-filled table always has one entry for every suffix,
+including the empty suffix. -/
+theorem suffix_residue_table_length
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).length = weights.length + 1 := by
+  induction weights with
+  | nil => simp [suffixResidueTable]
+  | cons weight weights ih =>
+      simp [suffixResidueTable, ih]
+
+/-- Entry zero of the reverse-filled table is exactly the recursive DP
+state. This is the invariant maintained by each descending array update. -/
+theorem suffix_residue_table_head_eq_dp
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).head?.getD {0} =
+      suffixResiduesDP p r weights := by
+  induction weights with
+  | nil => simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTable p r weights).head?.getD {0}) =
+        suffixResidueStep p r weight (suffixResiduesDP p r weights)
+      rw [ih]
+
+/-- Every table entry is a reachable residue set for the corresponding
+suffix. The recursive table layout is therefore a sequence of the same
+DP states, not a second or approximate algorithm. -/
+theorem suffix_residue_table_get_eq_dp_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (suffixResiduesDP p r (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          simp [suffixResidueTable, suffixResiduesDP]
+          rw [suffix_residue_table_head_eq_dp]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [suffixResidueTable, List.drop] using ih i hi'
+
+
+/-!
+## Reverse-order fold model of the table-building loop
+
+The Python implementation starts with the empty-suffix state and visits
+weights from right to left. At each iteration it prepends the newly computed
+state to the table. This fold model captures that execution order without
+claiming to execute Python or to verify Python's runtime.
+-/
+
+/-- One reverse-loop iteration: compute the state for the next weight and
+prepend it to the already-built suffix table. -/
+def suffixResidueTableReverseFold (p r : ℕ) (weights : List ℤ) :
+    List (Finset (ZMod p)) :=
+  weights.reverse.foldl
+    (fun table weight =>
+      suffixResidueStep p r weight (table.head?.getD {0}) :: table)
+    [{0}]
+
+/-- The right-to-left fold produces exactly the same ordered suffix table
+as the recursive specification. This proves the reverse iteration order
+and table-state invariant at the mathematical list level. -/
+theorem suffix_residue_table_reverse_fold_eq
+    (p r : ℕ) (weights : List ℤ) :
+    suffixResidueTableReverseFold p r weights =
+      suffixResidueTable p r weights := by
+  induction weights with
+  | nil =>
+      simp [suffixResidueTableReverseFold, suffixResidueTable]
+  | cons weight weights ih =>
+      simp only [suffixResidueTableReverseFold, List.reverse_cons]
+      rw [List.foldl_append]
+      simp only [List.foldl_cons, List.foldl_nil]
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTableReverseFold p r weights).head?.getD {0}) ::
+          suffixResidueTableReverseFold p r weights =
+        suffixResidueTable p r (weight :: weights)
+      rw [ih]
+      rfl
+
+
+/-!
+## Complete suffix-table to exhaustive-oracle correspondence
+
+The reverse-fold table is the list-level model of the Python descending
+suffix-table construction.  Combining its per-index invariant with the
+DP/exhaustive-oracle theorem identifies every table entry, not only the
+first one, with the exhaustive coefficient-list specification for that
+suffix.
+-/
+
+/-- Every entry of the recursive suffix table equals the independent
+exhaustive coefficient-list residue set for the corresponding suffix. -/
+theorem suffix_residue_table_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_get_eq_dp_drop p r weights i hi]
+  rw [suffix_residues_dp_eq_exhaustive]
+
+/-- The reverse-order fold table has the same exhaustive specification at
+every index.  This composes the operational-order model, the recursive
+table invariant, and the independent exhaustive-oracle theorem. -/
+theorem suffix_residue_reverse_fold_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTableReverseFold p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_reverse_fold_eq]
+  exact suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
+
+/-- Membership in a table entry is equivalent to the existence of a
+bounded coefficient list for that suffix producing the residue. -/
+theorem suffix_residue_reverse_fold_mem_iff_exists_coefficients
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (residue : ZMod p) :
+    residue ∈ (suffixResidueTableReverseFold p r weights)[i]?.getD ∅ ↔
+      ∃ coefficients ∈ boundedCoefficientLists r (weights.drop i),
+        ((listWeightedSum (weights.drop i) coefficients : ℤ) : ZMod p) = residue := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp [exhaustiveSuffixResidues]
+
+
+/-!
+## Python's concrete nonnegative-integer residue representation
+
+The Python helper stores each residue as an ordinary integer in
+`[0, p)`.  Lean's `ZMod p` stores the corresponding residue class.
+The definitions and theorems below lift the scalar canonical-representative
+identity to the complete exhaustive suffix-residue set and then to every
+entry of the reverse-fold table.
+-/
+
+/-- The exhaustive suffix oracle represented as Python-style nonnegative
+integer remainders.  The `Int.toNat` makes the nonnegative representative
+explicit; the theorem below uses positivity of `p`. -/
+def pythonSuffixResidues (p r : ℕ) (weights : List ℤ) : Finset ℕ :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>
+      Int.toNat (listWeightedSum weights coefficients % (p : ℤ)))
+
+/-- Mapping every Lean residue in the exhaustive oracle to its canonical
+natural representative gives exactly the integer-remainder oracle used by
+Python, for every positive modulus. -/
+theorem zmod_exhaustive_image_val_eq_python_suffix_residues
+    (p r : ℕ) (weights : List ℤ) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      (exhaustiveSuffixResidues p r weights) =
+        pythonSuffixResidues p r weights := by
+  have : NeZero p := ⟨Nat.ne_of_gt hp⟩
+  unfold exhaustiveSuffixResidues pythonSuffixResidues
+  rw [Finset.image_image]
+  apply Finset.image_congr
+  intro coefficients hcoeff
+  let x := listWeightedSum weights coefficients
+  have hmod_nonneg : 0 ≤ x % (p : ℤ) := by
+    exact Int.emod_nonneg x (by exact_mod_cast (Nat.ne_of_gt hp))
+  have hval : ((x : ZMod p).val : ℤ) = x % (p : ℤ) :=
+    zmod_intCast_canonical_representative p x
+  have hnat := congrArg Int.toNat hval
+  change ((x : ZMod p).val) = Int.toNat (x % (p : ℤ))
+  omega
+
+/-- Every reverse-fold table entry, after conversion to Python's canonical
+natural representatives, is exactly the Python-style exhaustive residue
+set for the corresponding suffix.  This is the complete mathematical
+representation bridge; it does not claim to verify Python interpreter
+execution or mutable set/list operations. -/
+theorem suffix_residue_reverse_fold_get_eq_python_remainders
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      ((suffixResidueTableReverseFold p r weights)[i]?.getD ∅) =
+        pythonSuffixResidues p r (weights.drop i) := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp only [Option.getD_some]
+  exact zmod_exhaustive_image_val_eq_python_suffix_residues
+    p r (weights.drop i) hp
+
+end AksiLatticeFormal
