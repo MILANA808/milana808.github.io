@@ -23,7 +23,7 @@ Input is an ordered finite list of items and a non-negative capacity. Each item 
 }
 ```
 
-The example is illustrative. The existing Python checker currently receives the instance as a separate object and does not parse this complete serialized envelope. Embedding the instance defines the intended transport format for the next implementation stage.
+The example is illustrative. Python now provides `serialize_certificate` and `verify_serialized_certificate` for this complete envelope. The parser rejects unknown top-level and instance fields, unsupported schema identifiers, malformed values, and booleans where integer values are required.
 
 ## Table semantics
 
@@ -48,7 +48,7 @@ selected_indices must be strictly increasing, distinct integers in [0, n). Its t
 
 ## Current proof boundary
 
-Python currently emits the schema string, full suffix-oriented table, selected-index witness, and claimed value. The checker validates recurrence cells and the witness without calling the solver.
+Python now serializes and parses the complete v0 envelope and validates recurrence cells and the witness without calling the solver. Tests cover round-trip parsing, tampering, unknown fields, and boolean-as-integer rejection.
 
 Lean proves exact optimality of the mathematical recurrence and a proof-carrying certificate interface. It does not yet parse this format or prove that Python's table-checking procedure implies the Lean predicates.
 
