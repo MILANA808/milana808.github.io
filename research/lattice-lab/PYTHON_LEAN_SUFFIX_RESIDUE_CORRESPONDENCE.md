@@ -24,16 +24,14 @@ The Lean theorem is a theorem about the mathematical finite-set models. It does 
 
 ## Integer representation bridge (Lean declarations)
 
-The formal file already contains the generalized theorem `centered_coefficient_bounds`: for every finite coefficient assignment and coordinate, its centered integer lies in `[-r,r]`. This is the sound direction of the centered-index representation used by the DP transition; the converse construction for every integer in the interval remains open.
+The formal file already contains the generalized theorem `centered_coefficient_bounds`: for every finite coefficient assignment and coordinate, its centered integer lies in `[-r,r]`. This direction is paired with `centered_coefficient_representation_complete`, which proves that every integer in `[-r,r]` is represented by a centered finite index.
 
 - `zmod_intCast_canonical_representative`: for `[NeZero p]`, the integer
   view of `ZMod.val` after casting `x` into `ZMod p` equals
   `x % p`. This identifies the Lean canonical residue with Python's
   nonnegative integer remainder.
 
-These lemmas do not yet prove the converse enumeration theorem for every
-integer coefficient in `[-r,r]`, nor do they establish refinement of the
-Python function's execution. They narrow two explicit representation gaps.
+Together, these lemmas close the finite coefficient-alphabet representation gap and identify the canonical `ZMod` representative with Python's nonnegative integer remainder. They do not establish refinement of Python execution.
 They count as compiled Lean results only after exact-head CI succeeds.
 
 ## Python representation
@@ -133,3 +131,16 @@ runtime type checks, or exception behavior. In particular, prepending in Lean
 is a representation of the descending table construction, not a proof that
 Python's `table[index] = ...` instruction executes correctly. The existing
 differential tests remain the concrete implementation evidence.
+
+
+## Complete per-index table theorem (2026-12-03)
+
+The Lean file now contains:
+
+- `suffix_residue_table_get_eq_exhaustive_drop`: for every valid index `i`, the recursive suffix-table entry equals the independent exhaustive coefficient-list residue set for `weights.drop i`.
+- `suffix_residue_reverse_fold_get_eq_exhaustive_drop`: the same statement for the right-to-left fold model of the descending table construction.
+- `suffix_residue_reverse_fold_mem_iff_exists_coefficients`: membership in a reverse-fold table entry is equivalent to existence of a bounded coefficient list for that suffix producing the residue.
+
+These compose the already-proved reverse-fold/table invariant and DP/exhaustive-oracle equality. Together with the one-step canonical-remainder bridge, they establish the complete **mathematical table specification** for every suffix index.
+
+They still do not constitute a formal proof of Python interpreter execution, mutable list/set operations, type checks, or exception behavior. The concrete Python helper remains supported by bounded differential tests against an independent Cartesian-product oracle. Exact-head Lean CI must pass before these new declarations are treated as verified.
