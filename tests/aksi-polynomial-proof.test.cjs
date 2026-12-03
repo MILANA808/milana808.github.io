@@ -31,3 +31,9 @@ assert.equal(P.isIdentityIntent("Докажи, что (x+y)^2 равно x^2 + 2
 assert.equal(P.isIdentityIntent("x равно y"),true);
 assert.equal(P.prove("x равно y").identity,false);
 console.log("AKSI Polynomial Proof: 22 assertions passed");
+
+assert.throws(()=>P.prove("__proto__ = 1"),/Недопустимый символ/,"leading underscore identifiers remain rejected by the lexer");
+assert.throws(()=>P.prove("__proto__ + 1 = 2"),/Недопустимый символ/,"prototype-like leading underscore identifiers are rejected");
+assert.throws(()=>P.prove("__proto__ = __proto__"),/Недопустимый символ/,"special prototype key is outside the identifier grammar");
+assert.equal(P.prove("constructor = 1").identity,false,"constructor must remain a genuine variable");
+console.log("AKSI Polynomial Proof prototype-key regression cases passed");

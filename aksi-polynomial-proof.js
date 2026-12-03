@@ -26,7 +26,7 @@
   }
   function monoKey(vars){return Object.keys(vars).filter(k=>vars[k]>0).sort().map(k=>k+"^"+vars[k]).join("*");}
   function polyConst(v){return new Map([["",{vars:{},c:v}]]);}
-  function polyVar(name){var vars={};vars[name]=1;return new Map([[monoKey(vars),{vars:vars,c:q(1n,1n)}]]);}
+  function polyVar(name){var vars=Object.create(null);vars[name]=1;return new Map([[monoKey(vars),{vars:vars,c:q(1n,1n)}]]);}
   function cleanSet(out,key,vars,c){
     if(c.n===0n)out.delete(key);else out.set(key,{vars:vars,c:c});
     if(out.size>MAX_TERMS)throw Error("Превышен лимит количества членов многочлена.");
@@ -43,7 +43,7 @@
     var out=new Map();
     a.forEach(function(x){
       b.forEach(function(y){
-        var vars=Object.assign({},x.vars);
+        var vars=Object.assign(Object.create(null),x.vars);
         Object.keys(y.vars).forEach(function(k){vars[k]=(vars[k]||0)+y.vars[k];});
         var degree=Object.keys(vars).reduce(function(s,k){return s+vars[k];},0);
         if(degree>MAX_DEGREE)throw Error("Превышена максимальная степень многочлена.");
