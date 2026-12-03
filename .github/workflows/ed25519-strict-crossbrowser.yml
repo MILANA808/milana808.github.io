@@ -9,9 +9,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "tests/ed25519-strict-chromium.test.cjs"
+      - "tests/ed25519-strict-crossbrowser.test.cjs"
       - "tests/fixtures/ed25519-speccheck.json"
-      - ".github/workflows/ed25519-strict-browser.yml"
+      - ".github/workflows/ed25519-strict-crossbrowser.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,4 +35,4 @@ jobs:
       - name: Run strict conformance in ${{ matrix.browser }}
         env:
           AKSI_BROWSER: ${{ matrix.browser }}
-        run: node --test tests/ed25519-strict-chromium.test.cjs
+        run: node --test tests/ed25519-strict-crossbrowser.test.cjs
