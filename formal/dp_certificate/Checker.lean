@@ -1,4 +1,5 @@
 import Lean
+import AKSI.DPCertificate.Core
 
 /-!
 AKSI DP independent Lean certificate checker — witness-validation milestone.
@@ -13,29 +14,9 @@ validate a serialized DP table. The optimum is recomputed in O(n * capacity);
 this is a correctness milestone, not a compact-certificate speedup.
 -/
 
+open AKSI.DPCertificate
+
 namespace AKSI.DPIndependentChecker
-
-structure Item where
-  weight : Nat
-  value : Nat
-deriving DecidableEq, Repr
-
-def totalWeight : List Item → Nat
-  | [] => 0
-  | item :: rest => item.weight + totalWeight rest
-
-def totalValue : List Item → Nat
-  | [] => 0
-  | item :: rest => item.value + totalValue rest
-
-/-- Bellman recurrence mirrored from AKSI.DPCertificate.dp. -/
-def dp : List Item → Nat → Nat
-  | [], _ => 0
-  | item :: rest, capacity =>
-      max (dp rest capacity)
-        (if item.weight <= capacity
-         then item.value + dp rest (capacity - item.weight)
-         else 0)
 
 /-- Executable check of a claimed optimum. -/
 def checkClaim (items : List Item) (capacity claimed : Nat) : Bool :=
@@ -56,15 +37,6 @@ theorem checkClaim_complete
     (capacity : Nat) :
     checkClaim items capacity (dp items capacity) = true := by
   simp [checkClaim]
-
-/-- Order-preserving selection relation, matching the DP formalization. -/
-inductive SelectedFrom : List Item → List Item → Prop
-  | nil : SelectedFrom [] []
-  | skip (item : Item) (rest chosen : List Item) :
-      SelectedFrom rest chosen → SelectedFrom (item :: rest) chosen
-  | take (item : Item) (rest chosen : List Item) :
-      SelectedFrom rest chosen →
-      SelectedFrom (item :: rest) (item :: chosen)
 
 /--
 Resolve absolute zero-based indices while scanning the input exactly once.
