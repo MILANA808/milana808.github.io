@@ -1571,9 +1571,8 @@ theorem zmod_exhaustive_image_val_eq_python_suffix_residues
   have hnat := congrArg Int.toNat hval
   have hval_nonneg : 0 ≤ (((x : ZMod p).val : ℕ) : ℤ) :=
     Int.natCast_nonneg _
-  rw [Int.toNat_of_nonneg hval_nonneg,
-    Int.toNat_of_nonneg hmod_nonneg] at hnat
-  exact hnat
+  change ((x : ZMod p).val) = Int.toNat (x % (p : ℤ))
+  simpa only [Int.toNat_of_nonneg hval_nonneg] using hnat
 
 /-- Every reverse-fold table entry, after conversion to Python's canonical
 natural representatives, is exactly the Python-style exhaustive residue
