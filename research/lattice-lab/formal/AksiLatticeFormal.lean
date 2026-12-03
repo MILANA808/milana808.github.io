@@ -359,6 +359,29 @@ theorem centered_coefficient_bounds
   simp [centeredCoefficient]
   omega
 
+/-- Every integer in [-r,r] is represented by a centered finite index.
+Together with centered_coefficient_bounds, this establishes exact
+surjectivity of the finite coefficient alphabet onto the integer interval. -/
+theorem centered_coefficient_representation_complete
+    (r : ℕ) (z : ℤ)
+    (hz_lower : -(r : ℤ) ≤ z)
+    (hz_upper : z ≤ (r : ℤ)) :
+    ∃ j : Fin (2 * r + 1), (j.val : ℤ) - (r : ℤ) = z := by
+  let k : ℕ := (z + (r : ℤ)).toNat
+  have hk_nonneg : 0 ≤ z + (r : ℤ) := by omega
+  have hk_val : (k : ℤ) = z + (r : ℤ) := by
+    dsimp [k]
+    exact Int.toNat_of_nonneg hk_nonneg
+  have hk_lt_int : (k : ℤ) < (2 * (r : ℤ) + 1) := by
+    rw [hk_val]
+    omega
+  have hk_lt : k < 2 * r + 1 := by
+    exact_mod_cast hk_lt_int
+  refine ⟨⟨k, hk_lt⟩, ?_⟩
+  change (k : ℤ) - (r : ℤ) = z
+  rw [hk_val]
+  omega
+
 /-- The complete finite Cartesian coefficient box. -/
 def boundedCoefficientBox (n r : ℕ) :
     Finset (Fin n → Fin (2 * r + 1)) :=
