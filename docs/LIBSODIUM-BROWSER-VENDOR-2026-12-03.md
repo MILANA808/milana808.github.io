@@ -34,3 +34,14 @@ This is reproducible conformance evidence for the tested vectors and browser bui
 - This does not certify the full browser application against XSS or key misuse, nor does it prove the live service's signing-key custody.
 - Other cryptographic paths (including ECDSA P-256 seals, AES-GCM vaults, backend signing, and legacy verification paths) require separate audits.
 - No claim is made that Ed25519 is post-quantum or unbreakable.
+
+
+## Exact source review and bundle identity
+
+The exact upstream libsodium `1.0.22` verification source was reviewed:
+- `open.c` Git blob: `b5280a7d45af88f6f09a19d6682a242743274773`
+- `ed25519_ref10.c` Git blob: `788781995dd8f59b9590647a8a57cecb37f2c420`
+
+The verifier checks canonical S and public-key encoding, rejects small-order R and A encodings, decodes A, computes the double-scalar multiplication, and compares the computed canonical point encoding with R. The small-order check is backed by the upstream seven-entry encoding blacklist.
+
+The checked-in `vendor/libsodium-0.8.4/sodium.js` file has Git blob SHA-1 `3ec431497855847a470fa48725ed87dd5eef9232`, exactly matching the upstream 0.8.4 distribution blob recorded above. A CI regression test is being added to recompute this Git blob ID from the checked-in bytes. This verifies source-file identity, not the correctness of the upstream implementation or the toolchain that produced it.
