@@ -32,19 +32,21 @@ def solve_knapsack(instance: KnapsackInstance) -> dict[str, Any]:
     instance.validate()
     n, capacity = len(instance.weights), instance.capacity
     table = [[0] * (capacity + 1) for _ in range(n + 1)]
-    for i, (weight, value) in enumerate(zip(instance.weights, instance.values), 1):
+    # Suffix-oriented rows: table[i][cap] is the optimum for items[i:].
+    # This matches the head-recursive Lean definition dp (item :: rest) cap.
+    for i in range(n - 1, -1, -1):
+        weight, value = instance.weights[i], instance.values[i]
         for cap in range(capacity + 1):
-            skip = table[i - 1][cap]
-            take = table[i - 1][cap - weight] + value if weight <= cap else -1
+            skip = table[i + 1][cap]
+            take = table[i + 1][cap - weight] + value if weight <= cap else 0
             table[i][cap] = max(skip, take)
 
     selected: list[int] = []
     cap = capacity
-    for i in range(n, 0, -1):
-        if table[i][cap] != table[i - 1][cap]:
-            selected.append(i - 1)
-            cap -= instance.weights[i - 1]
-    selected.reverse()
+    for i in range(n):
+        if table[i][cap] != table[i + 1][cap]:
+            selected.append(i)
+            cap -= instance.weights[i]
     return {
         "schema": "aksi.knapsack.dp-certificate.v0",
         "table": table,
@@ -70,12 +72,14 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
         if any(x != 0 for x in table[0]):
             return False
 
-        # Verify every Bellman recurrence cell from the preceding row.
-        for i, (weight, value) in enumerate(zip(instance.weights, instance.values), 1):
+        # Verify every suffix Bellman cell from the next row.
+        # This recurrence is structurally identical to Lean's dp definition.
+        for i in range(n - 1, -1, -1):
+            weight, value = instance.weights[i], instance.values[i]
             for cap in range(capacity + 1):
-                expected = table[i - 1][cap]
+                expected = table[i + 1][cap]
                 if weight <= cap:
-                    expected = max(expected, table[i - 1][cap - weight] + value)
+                    expected = max(expected, value + table[i + 1][cap - weight])
                 if table[i][cap] != expected:
                     return False
 
