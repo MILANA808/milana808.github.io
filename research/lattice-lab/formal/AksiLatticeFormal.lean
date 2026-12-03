@@ -1534,4 +1534,57 @@ theorem suffix_residue_reverse_fold_mem_iff_exists_coefficients
   rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
   simp [exhaustiveSuffixResidues]
 
+
+/-!
+## Python's concrete nonnegative-integer residue representation
+
+The Python helper stores each residue as an ordinary integer in
+`[0, p)`.  Lean's `ZMod p` stores the corresponding residue class.
+The definitions and theorems below lift the scalar canonical-representative
+identity to the complete exhaustive suffix-residue set and then to every
+entry of the reverse-fold table.
+-/
+
+/-- The exhaustive suffix oracle represented as Python-style nonnegative
+integer remainders.  The `Int.toNat` makes the nonnegative representative
+explicit; the theorem below uses positivity of `p`. -/
+def pythonSuffixResidues (p r : ℕ) (weights : List ℤ) : Finset ℕ :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>
+      Int.toNat (listWeightedSum weights coefficients % (p : ℤ)))
+
+/-- Mapping every Lean residue in the exhaustive oracle to its canonical
+natural representative gives exactly the integer-remainder oracle used by
+Python, for every positive modulus. -/
+theorem zmod_exhaustive_image_val_eq_python_suffix_residues
+    (p r : ℕ) (weights : List ℤ) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      (exhaustiveSuffixResidues p r weights) =
+        pythonSuffixResidues p r weights := by
+  letI : NeZero p := ⟨Nat.ne_of_gt hp⟩
+  unfold exhaustiveSuffixResidues pythonSuffixResidues
+  rw [Finset.image_image]
+  apply Finset.image_congr
+  intro coefficients hcoeff
+  simpa using
+    congrArg Int.toNat
+      (zmod_intCast_canonical_representative p
+        (listWeightedSum weights coefficients))
+
+/-- Every reverse-fold table entry, after conversion to Python's canonical
+natural representatives, is exactly the Python-style exhaustive residue
+set for the corresponding suffix.  This is the complete mathematical
+representation bridge; it does not claim to verify Python interpreter
+execution or mutable set/list operations. -/
+theorem suffix_residue_reverse_fold_get_eq_python_remainders
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      ((suffixResidueTableReverseFold p r weights)[i]?.getD ∅) =
+        pythonSuffixResidues p r (weights.drop i) := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp only [Option.getD_some]
+  exact zmod_exhaustive_image_val_eq_python_suffix_residues
+    p r (weights.drop i) hp
+
 end AksiLatticeFormal
