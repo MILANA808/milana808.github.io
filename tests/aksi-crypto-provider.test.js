@@ -6,6 +6,19 @@ const { webcrypto, createHash } = require('node:crypto');
 
 const source = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
 
+const testStrictVerifier = {
+  async verify(message, signature, publicKey) {
+    try {
+      if (!(message instanceof Uint8Array) || !(signature instanceof Uint8Array) || !(publicKey instanceof Uint8Array)) return false;
+      if (signature.length !== 64 || publicKey.length !== 32) return false;
+      const key = await webcrypto.subtle.importKey('raw', publicKey, { name: 'Ed25519' }, false, ['verify']);
+      return await webcrypto.subtle.verify({ name: 'Ed25519' }, key, signature, message);
+    } catch {
+      return false;
+    }
+  }
+};
+
 function fakeIndexedDB() {
   const records = new Map();
   const names = new Set();
@@ -191,9 +204,10 @@ test('AKSI recursive core no longer persists PKCS8 private key material', () => 
   assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
 });
 
-function loadReceipt() {
+function loadReceipt(strictVerifier = testStrictVerifier) {
   const receiptSource = fs.readFileSync('aksi-receipt.js', 'utf8');
   const sandbox = { crypto: webcrypto, TextEncoder, Uint8Array, Array, Object, String, Number, Math, Date, JSON, Error, Promise };
+  if (strictVerifier) sandbox.AKSIED25519Strict = strictVerifier;
   sandbox.self = sandbox;
   vm.runInNewContext(receiptSource, sandbox, { filename: 'aksi-receipt.js' });
   return sandbox.AKSI_RECEIPT;
@@ -207,6 +221,16 @@ test('Ed25519 RFC 8032 Test 1 known-answer vector verifies exactly', async () =>
   const changed = Buffer.from(signatureHex, 'hex');
   changed[0] ^= 1;
   assert.equal(await webcrypto.subtle.verify({ name: 'Ed25519' }, publicKey, changed, new Uint8Array()), false);
+});
+
+test('Decision Receipt fails closed when strict verifier is unavailable', async () => {
+  const receiptApi = loadReceipt(null);
+  const pair = await receiptApi.generateKeyPair();
+  const record = await receiptApi.seal({ query: 'strict verifier missing', final_answer: 'must fail closed' }, pair.privateKey, pair.pubHex);
+  const result = await receiptApi.verify(record);
+  assert.equal(result.ok, false);
+  assert.equal(result.signature_valid, false);
+  assert.equal(result.reason, 'strict verifier unavailable');
 });
 
 test('Decision Receipt keeps private key non-extractable and separates signature validity from signer trust', async () => {
@@ -254,7 +278,7 @@ test('Decision Receipt chain reports whether its signer is independently trusted
   assert.equal(pinned.signer_trusted, true);
 });
 
-function loadVai(storage, indexedDB) {
+function loadVai(storage, indexedDB, strictVerifier = testStrictVerifier) {
   const providerSource = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
   const vaiSource = fs.readFileSync('aksi-vai-receipts.js', 'utf8');
   const sandbox = {
@@ -268,6 +292,7 @@ function loadVai(storage, indexedDB) {
       removeItem: (key) => storage.delete(key)
     }
   };
+  if (strictVerifier) sandbox.AKSIED25519Strict = strictVerifier;
   sandbox.window = sandbox;
   sandbox.self = sandbox;
   vm.runInNewContext(providerSource, sandbox, { filename: 'aksi-crypto-provider.js' });
