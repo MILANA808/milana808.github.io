@@ -167,11 +167,15 @@ theorem verified_certificate_is_optimal
       SelectedFrom items alternative →
       totalWeight alternative <= capacity →
       totalValue alternative <= totalValue certificate.chosen := by
+  have hClaim :
+      totalValue certificate.chosen = dp items capacity :=
+    certificate.witness_matches_claim.trans certificate.claim_matches_dp
   constructor
-  · exact certificate.witness_matches_claim.trans certificate.claim_matches_dp
+  · exact hClaim
   · intro alternative hSelected hFeasible
-    exact Nat.le_trans
-      (selected_value_le_dp items alternative capacity hSelected hFeasible)
-      (by rw [← certificate.witness_matches_claim, ← certificate.claim_matches_dp]; exact Nat.le_refl _)
+    calc
+      totalValue alternative <= dp items capacity :=
+        selected_value_le_dp items alternative capacity hSelected hFeasible
+      _ = totalValue certificate.chosen := hClaim.symm
 
 end AKSI.DPCertificate
