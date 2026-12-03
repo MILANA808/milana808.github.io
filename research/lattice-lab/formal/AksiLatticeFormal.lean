@@ -1073,6 +1073,22 @@ def suffixResidueStep
     (fun pair =>
       (((((pair.1.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) + pair.2))
 
+/-!
+## Integer representation bridge for the Python coefficient and residue domains
+
+The finite coefficient index used by the Lean transition represents exactly
+the centered integer interval used by Python's `range(-radius, radius + 1)`.
+For positive moduli, `ZMod.val` gives the canonical natural representative,
+and `ZMod.val_intCast` identifies it with integer remainder.
+-/
+
+/-- The canonical natural representative of an integer cast to ZMod p,
+when viewed as an integer, is exactly Python's nonnegative remainder. -/
+theorem zmod_intCast_canonical_representative
+    (p : ℕ) [NeZero p] (x : ℤ) :
+    ((↑((x : ZMod p).val) : ℤ)) = x % (p : ℤ) := by
+  exact ZMod.val_intCast x
+
 /-- Every legal coefficient combined with an already reachable suffix
 residue is included by the one-step DP transition. -/
 theorem suffix_residue_step_mem
