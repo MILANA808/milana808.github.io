@@ -101,7 +101,6 @@ theorem checkCertificate_sound
   unfold checkCertificate at hAccepted
   simp only [Bool.and_eq_true] at hAccepted
   rcases hAccepted with ⟨hFirst, hWitness⟩
-  simp only [Bool.and_eq_true] at hFirst
   rcases hFirst with ⟨hClaim, hOrdered⟩
   have hClaim' := checkClaim_sound items capacity claimed hClaim
   have hOrdered' :
