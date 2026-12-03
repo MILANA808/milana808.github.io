@@ -55,7 +55,7 @@
     "verified": true
   },
   "all_relations_rechecked": true,
-  "script_sha256": "ba3eacd2f44f050e2698535911b8c8cf19f2a2326460936cd7300e7d05615a5d",
   "script_path": "research/ecdlp_toy_relation_index_calculus.py",
-  "interpretation": "End-to-end toy demonstration only. Relation generation and linear algebra work on this tiny group; the factor base was chosen so the full relation matrix has rank 3. No asymptotic or practical security conclusion follows."
+  "interpretation": "End-to-end toy demonstration only. Relation generation and linear algebra work on this tiny group; the factor base was chosen so the full relation matrix has rank 3. No asymptotic or practical security conclusion follows.",
+  "git_blob_sha1_of_script": "377f99e4ed43fe57bde1eb1ce5d313ae58addde5"
 }
