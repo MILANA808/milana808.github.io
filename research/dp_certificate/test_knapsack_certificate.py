@@ -1,5 +1,5 @@
 import copy
-import itertools
+import json
 import random
 import unittest
 
@@ -7,6 +7,8 @@ from knapsack_certificate import (
     KnapsackInstance,
     solve_knapsack,
     verify_certificate,
+    serialize_certificate,
+    verify_serialized_certificate,
 )
 
 
@@ -63,6 +65,31 @@ class KnapsackCertificateTests(unittest.TestCase):
         broken = copy.deepcopy(certificate)
         broken["selected_indices"] = [0, 1]
         self.assertFalse(verify_certificate(instance, broken))
+
+
+    def test_serialized_v0_round_trip(self):
+        instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
+        certificate = solve_knapsack(instance)
+        payload = serialize_certificate(instance, certificate)
+        document = json.loads(payload)
+        self.assertEqual(document["schema"], "aksi.knapsack.dp-certificate.v0")
+        self.assertEqual(document["instance"]["capacity"], 5)
+        self.assertTrue(verify_serialized_certificate(payload))
+
+    def test_serialized_v0_rejects_tampering_and_boolean_integer(self):
+        instance = KnapsackInstance((1, 2), (3, 4), 3)
+        payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
+        payload["claimed_value"] += 1
+        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+        payload["claimed_value"] -= 1
+        payload["instance"]["capacity"] = True
+        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+
+    def test_serialized_v0_rejects_unknown_fields(self):
+        instance = KnapsackInstance((1,), (2,), 1)
+        payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
+        payload["untrusted_extra"] = "ignored?"
+        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
 
     def test_rejects_bad_instance(self):
         with self.assertRaises(ValueError):
