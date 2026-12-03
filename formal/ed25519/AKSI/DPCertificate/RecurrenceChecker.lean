@@ -2,75 +2,107 @@ import AKSI.DPCertificate.FiniteTable
 
 /-!
 Direct recurrence checker for externally supplied finite 0/1-knapsack DP
-tables. Unlike the baseline TableVerifier, this module does not construct
-`finiteSuffixTable` or compare the candidate against a recomputed table.
-It checks each supplied row against the following row.
+tables. It checks each supplied row against the following supplied row;
+it does not construct the canonical suffix table or recompute the optimum.
 -/
 
 namespace AKSI.DPCertificate
 
-/-- The local Bellman transition between two supplied finite rows. -/
-def RowTransitionHolds (item : Item) (capacity : Nat)
-    (current next : List Nat) : Prop :=
-  current.length = capacity + 1 /\
-  next.length = capacity + 1 /\
-  ∀ c : Fin (capacity + 1),
-    current.getD c.val 0 =
-      if item.weight ≤ c.val then
-        max (next.getD c.val 0)
-          (item.value + next.getD (c.val - item.weight) 0)
-      else
-        next.getD c.val 0
+/-- The expected current row, computed only from the supplied next row. -/
+def expectedRecurrenceRow (item : Item) (capacity : Nat)
+    (next : List Nat) : List Nat :=
+  (List.range (capacity + 1)).map fun c =>
+    if item.weight ≤ c then
+      max (next.getD c 0)
+        (item.value + next.getD (c - item.weight) 0)
+    else
+      next.getD c 0
 
-/--
-A complete table invariant. Rows are consumed in lockstep with items:
-each item has a current row and a following suffix row; the final row is
-all zeroes. Any missing or extra rows make the proposition false.
--/
+/-- The table's mathematical local invariant. -/
 def RecurrenceTableValid : List Item → Nat → List (List Nat) → Prop
   | [], capacity, [last] =>
-      last.length = capacity + 1 ∧
-      ∀ c : Fin (capacity + 1), last.getD c.val 0 = 0
+      last = List.replicate (capacity + 1) 0
   | item :: rest, capacity, current :: next :: tail =>
-      RowTransitionHolds item capacity current next ∧
+      current = expectedRecurrenceRow item capacity next ∧
       RecurrenceTableValid rest capacity (next :: tail)
   | _, _, _ => False
 
 /--
-Executable acceptance predicate. The proposition is decidable because all
-quantification is over the finite type Fin (capacity + 1), and all data are
-natural numbers and finite lists.
+Structural Boolean checker. List equality checks both the exact row width
+and every cell. The recursive shape rejects missing and extra rows.
 -/
+def checkRecurrenceRows : List Item → Nat → List (List Nat) → Bool
+  | [], capacity, [last] =>
+      decide (last = List.replicate (capacity + 1) 0)
+  | item :: rest, capacity, current :: next :: tail =>
+      decide (current = expectedRecurrenceRow item capacity next) &&
+        checkRecurrenceRows rest capacity (next :: tail)
+  | _, _, _ => false
+
+/-- Public acceptance predicate for the supplied finite table. -/
 def acceptsRecurrenceTable (items : List Item) (capacity : Nat)
     (candidate : List (List Nat)) : Bool :=
-  decide (RecurrenceTableValid items capacity candidate)
+  checkRecurrenceRows items capacity candidate
 
-/-- Acceptance by the direct checker implies the complete local invariant. -/
+/-- The direct checker accepts only tables satisfying every local equation. -/
 theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
     (h : acceptsRecurrenceTable items capacity candidate = true) :
     RecurrenceTableValid items capacity candidate := by
-  exact of_decide_eq_true h
+  induction items generalizing candidate with
+  | nil =>
+      cases candidate with
+      | nil =>
+          simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+      | cons last tail =>
+          cases tail with
+          | nil =>
+              simp [acceptsRecurrenceTable, checkRecurrenceRows,
+                RecurrenceTableValid] at h ⊢
+              exact of_decide_eq_true h
+          | cons extra rest =>
+              simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+  | cons item rest ih =>
+      cases candidate with
+      | nil =>
+          simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+      | cons current rows =>
+          cases rows with
+          | nil =>
+              simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+          | cons next tail =>
+              simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+              obtain ⟨hrow, htail⟩ := Bool.and_eq_true.mp h
+              exact ⟨of_decide_eq_true hrow, ih tail htail⟩
 
-/-- Every table satisfying the local invariant is accepted. -/
+/-- Every table satisfying the invariant is accepted by the direct checker. -/
 theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
     (h : RecurrenceTableValid items capacity candidate) :
     acceptsRecurrenceTable items capacity candidate = true := by
-  exact of_decide_eq_true h
-
-/-- A valid terminal row has exactly capacity + 1 zero cells. -/
-theorem valid_terminal_row_zero (capacity : Nat) (last : List Nat)
-    (h : RecurrenceTableValid [] capacity [last]) :
-    last.length = capacity + 1 ∧
-      ∀ c : Fin (capacity + 1), last.getD c.val 0 = 0 := by
-  simpa [RecurrenceTableValid] using h
-
-/-- A valid one-item table satisfies its supplied Bellman transition. -/
-theorem valid_one_item_transition (item : Item) (capacity : Nat)
-    (current next : List Nat)
-    (h : RecurrenceTableValid [item] capacity [current, next]) :
-    RowTransitionHolds item capacity current next := by
-  simpa [RecurrenceTableValid] using h
+  induction items generalizing candidate with
+  | nil =>
+      cases candidate with
+      | nil =>
+          simp [RecurrenceTableValid] at h
+      | cons last tail =>
+          cases tail with
+          | nil =>
+              simpa [acceptsRecurrenceTable, checkRecurrenceRows,
+                RecurrenceTableValid] using (of_decide_eq_true h)
+          | cons extra rest =>
+              simp [RecurrenceTableValid] at h
+  | cons item rest ih =>
+      cases candidate with
+      | nil =>
+          simp [RecurrenceTableValid] at h
+      | cons current rows =>
+          cases rows with
+          | nil =>
+              simp [RecurrenceTableValid] at h
+          | cons next tail =>
+              rcases h with ⟨hrow, htail⟩
+              simp [acceptsRecurrenceTable, checkRecurrenceRows,
+                decide_eq_true_eq, hrow, ih tail htail]
 
 end AKSI.DPCertificate
