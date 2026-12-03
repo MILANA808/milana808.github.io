@@ -2,12 +2,15 @@
   "schema": "aksi-ed25519-speccheck-fixture-v1",
   "source": {
     "repository": "https://github.com/novifinancial/ed25519-speccheck",
-    "commit": "upstream main snapshot retrieved 2026-12-03; pin exact commit before release",
+    "commit": "65519336fda78a3d016e947df6d82848aca0c9da (verified upstream main HEAD at retrieval)",
     "files": [
       "cases.json",
       "README.md",
+      "results.md",
       "LICENSE"
     ],
+    "cases_json_git_blob": "8686dcb7eef8b6abe36ca8fa9bb10de112e63774",
+    "results_md_git_blob": "8b68b340654632d1de780f2657c4f743778bcef7",
     "license": "Apache-2.0",
     "paper": "https://eprint.iacr.org/2020/1244"
   },
