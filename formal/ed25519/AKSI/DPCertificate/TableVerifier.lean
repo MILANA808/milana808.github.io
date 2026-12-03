@@ -19,7 +19,7 @@ def acceptsFiniteTable (items : List Item) (capacity : Nat)
 /-- Acceptance is sound: an accepted table equals the Lean finite DP table. -/
 theorem acceptsFiniteTable_sound (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
-    (h : acceptsFiniteTable items capacity = true) :
+    (h : acceptsFiniteTable items capacity candidate = true) :
     candidate = finiteSuffixTable items capacity := by
   simp [acceptsFiniteTable] at h
   exact h
@@ -33,7 +33,15 @@ theorem acceptsFiniteTable_complete (items : List Item) (capacity : Nat) :
 theorem finiteSuffixTable_head (items : List Item) (capacity : Nat) :
     (finiteSuffixTable items capacity).headD [] =
       finiteRow capacity ((suffixRows items).headD (fun _ => 0)) := by
-  simp [finiteSuffixTable]
+  cases hrows : suffixRows items with
+  | nil => simp [finiteSuffixTable, hrows]
+  | cons row rest => simp [finiteSuffixTable, hrows]
+
+/-- The head row of the canonical finite table has capacity + 1 cells. -/
+theorem finiteSuffixTable_head_length (items : List Item) (capacity : Nat) :
+    ((finiteSuffixTable items capacity).headD []).length = capacity + 1 := by
+  rw [finiteSuffixTable_head]
+  exact finiteRow_length capacity ((suffixRows items).headD (fun _ => 0))
 
 /--
 The capacity-W cell in the first row of the canonical finite table is
@@ -41,7 +49,8 @@ exactly the Bellman optimum for the complete item list.
 -/
 theorem finiteSuffixTable_optimum_cell (items : List Item) (capacity : Nat) :
     ((finiteSuffixTable items capacity).headD [])[capacity]'(by
-      simp [finiteSuffixTable, finiteRow]) = dp items capacity := by
+      have hlen := finiteSuffixTable_head_length items capacity
+      omega) = dp items capacity := by
   rw [finiteSuffixTable_head]
   have hrow := finiteRow_get capacity
     ((suffixRows items).headD (fun _ => 0))
@@ -58,7 +67,8 @@ theorem acceptsFiniteTable_optimum (items : List Item) (capacity : Nat)
     (candidate.headD [])[capacity]'(by
       have heq := acceptsFiniteTable_sound items capacity candidate h
       rw [heq]
-      simp [finiteSuffixTable, finiteRow]) = dp items capacity := by
+      have hlen := finiteSuffixTable_head_length items capacity
+      omega) = dp items capacity := by
   have heq := acceptsFiniteTable_sound items capacity candidate h
   rw [heq]
   exact finiteSuffixTable_optimum_cell items capacity
