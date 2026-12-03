@@ -21,7 +21,6 @@ Input is an ordered finite list of items and a non-negative capacity. Each item 
   "selected_indices": [0, 1],
   "claimed_value": 9
 }
-}
 ```
 
 The example is illustrative. The existing Python checker currently receives the instance as a separate object and does not parse this complete serialized envelope. Embedding the instance defines the intended transport format for the next implementation stage.
