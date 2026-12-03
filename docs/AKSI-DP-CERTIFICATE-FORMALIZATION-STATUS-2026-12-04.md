@@ -56,3 +56,8 @@ a compact certificate.
 4. Prove that the Lean checker accepts exactly certificates satisfying the recurrence
    and witness conditions.
 5. Only then claim a formal link between the Python producer and Lean checker.
+
+
+## Lean CI debugging record
+
+The first dedicated CI attempt failed before compilation because the Lean action was pointed at the repository root, which has no `lean-toolchain`. The action was corrected to use `formal/ed25519`, where the pinned Lean 4.19.0 toolchain lives. The next run installed Lean and built the existing Lake package, then exposed a genuine proof-script error in this file. That proof step has been rewritten as an explicit `calc` chain. The corrected file is committed, but its final CI compilation result is not yet confirmed.
