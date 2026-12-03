@@ -1,0 +1,25 @@
+{
+  "schema": "aksi.dp-certificate.test-result.v1",
+  "date": "2026-12-04",
+  "source_commit": "258e73c8a8566490bbe26f08aab4f52d75717089",
+  "test_file_blob_sha": "24438ca1250b13b6b78b4ea81c95cbcbcb75ecb8",
+  "solver_file_blob_sha": "63a067a15719cf7855b3312386c61e62392080d3",
+  "execution": {
+    "environment": "isolated Python execution using the exact source contents fetched from the GitHub branch",
+    "python_version": "3.13.5",
+    "command": "python -m unittest discover -s research/dp_certificate -v",
+    "unittest_cases": 6,
+    "deterministic_random_instances": 1000,
+    "random_seed": 20261204,
+    "exhaustive_oracle": "all subsets for each generated instance (n < 9)",
+    "return_code": 0,
+    "outcome": "PASS"
+  },
+  "limitations": [
+    "This is finite testing, not a proof for all inputs.",
+    "The execution was not a GitHub Actions run.",
+    "No Lean compiler (lean/lake) was available in the execution environment.",
+    "The Lean theorem has not yet been compiled or connected to the Python certificate checker.",
+    "The current certificate is O(nW) in size and verification work."
+  ]
+}
