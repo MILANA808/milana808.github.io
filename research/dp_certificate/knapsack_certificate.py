@@ -7,6 +7,7 @@ claim. The checker validates recurrence cells without calling solve_knapsack().
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import json
 from typing import Any
 
 
@@ -21,9 +22,9 @@ class KnapsackInstance:
             raise ValueError("weights and values must have equal length")
         if self.capacity < 0:
             raise ValueError("capacity must be non-negative")
-        if any(not isinstance(w, int) or w <= 0 for w in self.weights):
+        if any(type(w) is not int or w <= 0 for w in self.weights):
             raise ValueError("weights must be positive integers")
-        if any(not isinstance(v, int) or v < 0 for v in self.values):
+        if any(type(v) is not int or v < 0 for v in self.values):
             raise ValueError("values must be non-negative integers")
 
 
@@ -67,7 +68,7 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
         n, capacity = len(instance.weights), instance.capacity
         if len(table) != n + 1 or any(len(row) != capacity + 1 for row in table):
             return False
-        if any(not isinstance(x, int) or x < 0 for row in table for x in row):
+        if any(type(x) is not int or x < 0 for row in table for x in row):
             return False
         if any(x != 0 for x in table[n]):
             return False
@@ -84,7 +85,7 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
                     return False
 
         if not isinstance(selected, list) or any(
-            not isinstance(i, int) or i < 0 or i >= n for i in selected
+            type(i) is not int or i < 0 or i >= n for i in selected
         ):
             return False
         if selected != sorted(set(selected)):
@@ -100,3 +101,55 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
 
 def instance_to_json(instance: KnapsackInstance) -> dict[str, Any]:
     return asdict(instance)
+
+
+def serialize_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) -> str:
+    """Serialize the canonical v0 transport envelope with its instance."""
+    instance.validate()
+    if not verify_certificate(instance, certificate):
+        raise ValueError("refusing to serialize an invalid certificate")
+    document = {
+        "schema": "aksi.knapsack.dp-certificate.v0",
+        "instance": instance_to_json(instance),
+        "table": certificate["table"],
+        "selected_indices": certificate["selected_indices"],
+        "claimed_value": certificate["claimed_value"],
+    }
+    return json.dumps(document, sort_keys=True, separators=(",", ":"))
+
+
+def verify_serialized_certificate(payload: str) -> bool:
+    """Parse and verify the complete v0 JSON envelope without calling the solver."""
+    try:
+        if not isinstance(payload, str):
+            return False
+        document = json.loads(payload)
+        if not isinstance(document, dict) or set(document) != {
+            "schema", "instance", "table", "selected_indices", "claimed_value"
+        }:
+            return False
+        if document["schema"] != "aksi.knapsack.dp-certificate.v0":
+            return False
+        raw_instance = document["instance"]
+        if not isinstance(raw_instance, dict) or set(raw_instance) != {
+            "weights", "values", "capacity"
+        }:
+            return False
+        weights, values, capacity = (
+            raw_instance["weights"], raw_instance["values"], raw_instance["capacity"]
+        )
+        if (not isinstance(weights, list) or not isinstance(values, list)
+                or type(capacity) is not int
+                or any(type(x) is not int for x in weights)
+                or any(type(x) is not int for x in values)):
+            return False
+        instance = KnapsackInstance(tuple(weights), tuple(values), capacity)
+        certificate = {
+            "schema": document["schema"],
+            "table": document["table"],
+            "selected_indices": document["selected_indices"],
+            "claimed_value": document["claimed_value"],
+        }
+        return verify_certificate(instance, certificate)
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+        return False
