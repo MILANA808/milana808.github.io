@@ -9,6 +9,7 @@ on:
       - "formal/ed25519/lean-toolchain"
       - "formal/ed25519/AKSI/**"
       - "research/dp_certificate/**"
+      - "docs/AKSI-DP-**"
       - ".github/workflows/aksi-dp-certificate.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "formal/ed25519/lean-toolchain"
       - "formal/ed25519/AKSI/**"
       - "research/dp_certificate/**"
+      - "docs/AKSI-DP-**"
       - ".github/workflows/aksi-dp-certificate.yml"
   workflow_dispatch:
 
