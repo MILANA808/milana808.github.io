@@ -14,6 +14,7 @@ on:
     paths:
       - "formal/dp_certificate/**"
       - "formal/ed25519/lean-toolchain"
+      - "formal/ed25519/AKSI/**"
       - "research/dp_certificate/**"
       - ".github/workflows/aksi-dp-certificate.yml"
   workflow_dispatch:
@@ -34,6 +35,9 @@ jobs:
       - name: Compile suffix DP table correspondence
         working-directory: formal/ed25519
         run: lake env lean AKSI/DPCertificate/Table.lean
+      - name: Compile finite suffix table correspondence
+        working-directory: formal/ed25519
+        run: lake env lean AKSI/DPCertificate/FiniteTable.lean
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
