@@ -3,10 +3,14 @@ import Lean
 /-!
 AKSI DP certificate: first structural formalization of 0/1 knapsack.
 
-This file defines the Bellman recurrence and proves that every feasible
-selection of distinct input items is bounded by the DP value. It does not
-yet prove that the DP value is attained by a selection, nor parse the
-Python JSON certificate.
+This file defines the Bellman recurrence and proves both the upper-bound
+property and attainability: the DP value is exactly the maximum over all
+feasible order-preserving selections of distinct input items.
+
+The proof-carrying VerifiedCertificate structure is a mathematical interface.
+It is NOT a parser for the Python JSON format, and no theorem here currently
+proves that the executable Python checker establishes its fields. That
+cross-language checker-soundness theorem remains future work.
 -/
 
 namespace AKSI.DPCertificate
