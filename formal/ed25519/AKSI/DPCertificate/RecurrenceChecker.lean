@@ -49,7 +49,7 @@ theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
     (h : acceptsRecurrenceTable items capacity candidate = true) :
     RecurrenceTableValid items capacity candidate := by
-  induction items generalizing candidate c with
+  induction items generalizing candidate with
   | nil =>
       cases candidate with
       | nil =>
@@ -116,7 +116,7 @@ theorem recurrenceTableValid_firstRow_cell
     (hvalid : RecurrenceTableValid items capacity candidate)
     (c : Nat) (hc : c ≤ capacity) :
     (candidate.headD []).getD c 0 = dp items c := by
-  induction items generalizing candidate with
+  induction items generalizing candidate c with
   | nil =>
       cases candidate with
       | nil =>
