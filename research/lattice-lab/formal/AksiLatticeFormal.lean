@@ -1163,8 +1163,9 @@ theorem suffix_residue_step_matches_python_remainder
   constructor
   · exact zmod_intCast_add_canonical_representative p residue
       (((coefficient.val : ℤ) - (r : ℤ)) * weight)
-  · exact suffix_residue_step_mem p r weight next coefficient
-      (residue : ZMod p) hresidue
+  · simpa [add_comm] using
+      (suffix_residue_step_mem p r weight next coefficient
+        (residue : ZMod p) hresidue)
 
 
 
