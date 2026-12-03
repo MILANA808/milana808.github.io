@@ -185,8 +185,7 @@ theorem checkCertificate_sound
       have hWitness' :
           totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
         of_decide_eq_true hWitness
-      have hSelected := resolveIndices_selectedFrom items indices chosen
-        (by simpa [hResolved] using rfl)
+      have hSelected := resolveIndices_selectedFrom items indices chosen hResolved
       exact ⟨hClaim', chosen, hResolved, hSelected, hOrdered',
         hWitness'.1, hWitness'.2⟩
 
