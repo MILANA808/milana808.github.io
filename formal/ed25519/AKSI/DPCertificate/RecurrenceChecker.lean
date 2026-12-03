@@ -73,8 +73,9 @@ theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
           | cons next tail =>
               change (decide (current = expectedRecurrenceRow item capacity next) &&
                 checkRecurrenceRows rest capacity (next :: tail)) = true at h
-              obtain ⟨hrow, htail⟩ := Bool.and_eq_true.mp h
-              exact ⟨of_decide_eq_true hrow, ih tail htail⟩
+              simp only [Bool.and_eq_true] at h
+              obtain ⟨hrow, htail⟩ := h
+              exact ⟨of_decide_eq_true hrow, ih (next :: tail) htail⟩
 
 /-- Every table satisfying the invariant is accepted by the direct checker. -/
 theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
