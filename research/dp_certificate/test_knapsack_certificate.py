@@ -33,7 +33,7 @@ class KnapsackCertificateTests(unittest.TestCase):
 
     def test_seeded_small_instances_against_exhaustive_oracle(self):
         rng = random.Random(20261204)
-        for _ in range(100):
+        for _ in range(1000):
             n = rng.randrange(0, 9)
             weights = tuple(rng.randrange(1, 8) for _ in range(n))
             values = tuple(rng.randrange(0, 12) for _ in range(n))
