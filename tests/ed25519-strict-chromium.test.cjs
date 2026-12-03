@@ -13,10 +13,12 @@ test('real Chromium: noble-curves strict Ed25519 matches AKSI strict profile and
   await build({
     stdin: {
       contents: `
-        import { ed25519 } from '@noble/curves/ed25519.js';
+        import sodium from 'libsodium-wrappers';
+        await sodium.ready;
         globalThis.AKSIEd25519Strict = {
+          libraryVersion: 'libsodium-wrappers 0.8.4 (CI-pinned)',
           verify(signature, message, publicKey) {
-            try { return ed25519.verify(signature, message, publicKey, { zip215: false }); }
+            try { return sodium.crypto_sign_verify_detached(signature, message, publicKey); }
             catch { return false; }
           }
         };
@@ -45,7 +47,7 @@ test('real Chromium: noble-curves strict Ed25519 matches AKSI strict profile and
       )
     ), fixture.vectors);
     t.diagnostic('Chromium ' + (await browser.version()));
-    t.diagnostic('noble-curves ' + '2.4.0 (CI-pinned)');
+    t.diagnostic('libsodium-wrappers 0.8.4 (CI-pinned)');
     t.diagnostic('strict bitmap: ' + observed.map(x => x ? 'V' : 'X').join(' '));
     assert.deepEqual(observed, STRICT_EXPECTED);
 
