@@ -57,8 +57,8 @@ theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
       | cons last tail =>
           cases tail with
           | nil =>
-              simp [acceptsRecurrenceTable, checkRecurrenceRows,
-                RecurrenceTableValid] at h ⊢
+              change decide (last = List.replicate (capacity + 1) 0) = true at h
+              change last = List.replicate (capacity + 1) 0
               exact of_decide_eq_true h
           | cons extra rest =>
               simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
@@ -71,7 +71,8 @@ theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
           | nil =>
               simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
           | cons next tail =>
-              simp [acceptsRecurrenceTable, checkRecurrenceRows] at h
+              change (decide (current = expectedRecurrenceRow item capacity next) &&
+                checkRecurrenceRows rest capacity (next :: tail)) = true at h
               obtain ⟨hrow, htail⟩ := Bool.and_eq_true.mp h
               exact ⟨of_decide_eq_true hrow, ih tail htail⟩
 
@@ -89,7 +90,7 @@ theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
           cases tail with
           | nil =>
               simpa [acceptsRecurrenceTable, checkRecurrenceRows,
-                RecurrenceTableValid] using (of_decide_eq_true h)
+                RecurrenceTableValid, h]
           | cons extra rest =>
               simp [RecurrenceTableValid] at h
   | cons item rest ih =>
@@ -103,6 +104,6 @@ theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
           | cons next tail =>
               rcases h with ⟨hrow, htail⟩
               simp [acceptsRecurrenceTable, checkRecurrenceRows,
-                decide_eq_true_eq, hrow, ih tail htail]
+                hrow, ih tail htail]
 
 end AKSI.DPCertificate
