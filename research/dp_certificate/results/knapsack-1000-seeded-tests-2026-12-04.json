@@ -1,25 +1,43 @@
 {
   "schema": "aksi.dp-certificate.test-result.v1",
   "date": "2026-12-04",
-  "source_commit": "258e73c8a8566490bbe26f08aab4f52d75717089",
+  "source_commit": "8a3839e0e140ecb2934ada886af7032b0b967bc1",
   "test_file_blob_sha": "24438ca1250b13b6b78b4ea81c95cbcbcb75ecb8",
-  "solver_file_blob_sha": "63a067a15719cf7855b3312386c61e62392080d3",
+  "solver_file_blob_sha": "b82e4a629d3ca2d5dd25e0b9c24ab62dd1cfda8d",
   "execution": {
-    "environment": "isolated Python execution using the exact source contents fetched from the GitHub branch",
-    "python_version": "3.13.5",
+    "environment": "GitHub Actions ubuntu-latest",
+    "python_version": "3.13",
     "command": "python -m unittest discover -s research/dp_certificate -v",
     "unittest_cases": 6,
     "deterministic_random_instances": 1000,
     "random_seed": 20261204,
     "exhaustive_oracle": "all subsets for each generated instance (n < 9)",
-    "return_code": 0,
+    "workflow_run_id": 47217133228,
+    "workflow_run_url": "https://github.com/MILANA808/milana808.github.io/actions/runs/47217133228",
     "outcome": "PASS"
   },
   "limitations": [
-    "This is finite testing, not a proof for all inputs.",
-    "The execution was not a GitHub Actions run.",
-    "No Lean compiler (lean/lake) was available in the execution environment.",
-    "The Lean theorem has not yet been compiled or connected to the Python certificate checker.",
-    "The current certificate is O(nW) in size and verification work."
-  ]
+    "Finite Python tests are not a proof for all inputs.",
+    "The Lean certificate interface is a proof-carrying mathematical structure; it is not yet a JSON parser.",
+    "No theorem yet proves that the Python verifier's acceptance implies the Lean VerifiedCertificate fields.",
+    "The Python suffix-table recurrence is now structurally aligned with Lean's head-recursive DP, but executable cross-language correspondence remains unproved.",
+    "The certificate remains O(nW) in size and verification work.",
+    "The work is a correctness baseline, not a claim of a novel or faster algorithm."
+  ],
+  "lean_file_blob_sha": "0051b37d89f68431f27bedfbfc0bfd734101dfc0",
+  "lean_verification": {
+    "toolchain": "repository-pinned Lean 4 toolchain",
+    "compiled_files": [
+      "formal/dp_certificate/Optimality.lean",
+      "formal/dp_certificate/Knapsack.lean"
+    ],
+    "workflow_run_id": 47217133228,
+    "outcome": "PASS",
+    "theorems": [
+      "selected_value_le_dp",
+      "exists_selection_attaining_dp",
+      "dp_is_exact_optimum",
+      "verified_certificate_is_optimal"
+    ]
+  }
 }
