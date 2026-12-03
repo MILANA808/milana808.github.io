@@ -1,0 +1,26 @@
+name: Lean Ed25519 Formalization
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "formal/ed25519/**"
+      - ".github/workflows/lean-ed25519.yml"
+  push:
+    branches: [main]
+    paths:
+      - "formal/ed25519/**"
+      - ".github/workflows/lean-ed25519.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/ed25519
+          build: true
+          use-mathlib-cache: false
