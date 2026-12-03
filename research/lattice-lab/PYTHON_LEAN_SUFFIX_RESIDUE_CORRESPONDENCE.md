@@ -22,6 +22,23 @@ In formal/AksiLatticeFormal.lean:
 
 The Lean theorem is a theorem about the mathematical finite-set models. It does not claim to execute or verify Python source code.
 
+## Integer representation bridge (Lean declarations)
+
+The formal file now also contains:
+
+- `centered_coefficient_bounds`: for every `i : Fin (2*r+1)`, the integer
+  `i.val - r` lies in `[-r,r]`. This proves the sound direction of the
+  centered-index representation used by the DP transition.
+- `zmod_intCast_canonical_representative`: for `[NeZero p]`, the integer
+  view of `ZMod.val` after casting `x` into `ZMod p` equals
+  `x % p`. This identifies the Lean canonical residue with Python's
+  nonnegative integer remainder.
+
+These lemmas do not yet prove the converse enumeration theorem for every
+integer coefficient in `[-r,r]`, nor do they establish refinement of the
+Python function's execution. They narrow two explicit representation gaps.
+They count as compiled Lean results only after exact-head CI succeeds.
+
 ## Python representation
 
 In bounded_coefficient_search.py, build_suffix_residue_tables(weights, coefficient_radius, moduli) returns tables[p][i].
