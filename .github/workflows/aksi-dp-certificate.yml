@@ -27,6 +27,9 @@ jobs:
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: formal/ed25519
+      - name: Build shared DP certificate core
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.Core
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
