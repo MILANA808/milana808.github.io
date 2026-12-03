@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalizeJCS } from '../aksi-jcs.js';
+import { canonicalizeJCS } from '../aksi-jcs.mjs';
 
 test('JCS canonical object ordering and array preservation', () => {
   assert.equal(canonicalizeJCS({ z: 1, a: [2, 1] }), '{"a":[2,1],"z":1}');
