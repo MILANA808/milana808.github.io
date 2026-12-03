@@ -126,7 +126,8 @@ theorem recurrenceTableValid_firstRow_cell
           | nil =>
               have hzero : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
-              simp [List.getD, hc]
+              have hlt : c < capacity + 1 := by omega
+              simp [List.getD, hlt]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
