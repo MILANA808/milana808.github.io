@@ -359,6 +359,29 @@ theorem centered_coefficient_bounds
   simp [centeredCoefficient]
   omega
 
+/-- Every integer in [-r,r] is represented by a centered finite index.
+Together with centered_coefficient_bounds, this establishes exact
+surjectivity of the finite coefficient alphabet onto the integer interval. -/
+theorem centered_coefficient_representation_complete
+    (r : ℕ) (z : ℤ)
+    (hz_lower : -(r : ℤ) ≤ z)
+    (hz_upper : z ≤ (r : ℤ)) :
+    ∃ j : Fin (2 * r + 1), (j.val : ℤ) - (r : ℤ) = z := by
+  let k : ℕ := (z + (r : ℤ)).toNat
+  have hk_nonneg : 0 ≤ z + (r : ℤ) := by omega
+  have hk_val : (k : ℤ) = z + (r : ℤ) := by
+    dsimp [k]
+    exact Int.toNat_of_nonneg hk_nonneg
+  have hk_lt_int : (k : ℤ) < (2 * (r : ℤ) + 1) := by
+    rw [hk_val]
+    omega
+  have hk_lt : k < 2 * r + 1 := by
+    exact_mod_cast hk_lt_int
+  refine ⟨⟨k, hk_lt⟩, ?_⟩
+  change (k : ℤ) - (r : ℤ) = z
+  rw [hk_val]
+  omega
+
 /-- The complete finite Cartesian coefficient box. -/
 def boundedCoefficientBox (n r : ℕ) :
     Finset (Fin n → Fin (2 * r + 1)) :=
@@ -374,8 +397,7 @@ def exactTargetAssignments
 /-- Every finite coefficient tuple occurs in the exhaustive Cartesian box. -/
 theorem every_tuple_is_in_bounded_box
     (n r : ℕ) (c : Fin n → Fin (2 * r + 1)) :
-    c ∈ boundedCoefficientBox n r := by
-  simp [boundedCoefficientBox]
+    c ∈ boundedCoefficientBox n r := by  simp [boundedCoefficientBox]
 
 /-- Every tuple that reaches the exact target occurs in the exhaustive
 finite solution set; this is the unpruned finite-enumeration baseline. -/
@@ -775,7 +797,6 @@ theorem partitioned_target_filter_recombines
   exact target_filter_distributes_over_shards left right predicate
 
 
-
 /-!
 ## Arbitrary finite-shard recombination
 
@@ -1073,6 +1094,22 @@ def suffixResidueStep
     (fun pair =>
       (((((pair.1.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p) + pair.2))
 
+/-!
+## Integer representation bridge for the Python coefficient and residue domains
+
+The finite coefficient index used by the Lean transition represents exactly
+the centered integer interval used by Python's `range(-radius, radius + 1)`.
+For positive moduli, `ZMod.val` gives the canonical natural representative,
+and `ZMod.val_intCast` identifies it with integer remainder.
+-/
+
+/-- The canonical natural representative of an integer cast to ZMod p,
+when viewed as an integer, is exactly Python's nonnegative remainder. -/
+theorem zmod_intCast_canonical_representative
+    (p : ℕ) [NeZero p] (x : ℤ) :
+    ((↑((x : ZMod p).val) : ℤ)) = x % (p : ℤ) := by
+  exact ZMod.val_intCast x
+
 /-- Every legal coefficient combined with an already reachable suffix
 residue is included by the one-step DP transition. -/
 theorem suffix_residue_step_mem
@@ -1084,6 +1121,49 @@ theorem suffix_residue_step_mem
   apply Finset.mem_image.mpr
   refine ⟨(coefficient, residue), Finset.mem_product.mpr
     ⟨Finset.mem_univ coefficient, hresidue⟩, rfl⟩
+
+
+/-!
+## Canonical-integer update bridge for the Python residue transition
+
+Python stores residues as integers in [0,p), and updates them with
+`(residue + coefficient * weight) % p`.  The Lean transition stores the
+same residue class in `ZMod p`.  The lemmas below connect one update
+directly to the canonical nonnegative integer representative.  This is a
+one-step representation theorem; it does not prove execution of the
+Python function or the whole mutable-table loop.
+-/
+
+/-- Casting a sum into `ZMod p` and taking its canonical representative
+is the same as reducing the integer sum modulo p. -/
+theorem zmod_intCast_add_canonical_representative
+    (p : ℕ) [NeZero p] (x y : ℤ) :
+    (((((x : ZMod p) + (y : ZMod p)).val : ℕ) : ℤ)) =
+      (x + y) % (p : ℤ) := by
+  simpa only [Int.cast_add] using (ZMod.val_intCast (x + y))
+
+/-- A single Lean suffix-residue transition has exactly the integer
+remainder used by Python's `(residue + coefficient * weight) % modulus`.
+The membership conjunct records that this very transition result is
+included in the Lean one-step DP set. -/
+theorem suffix_residue_step_matches_python_remainder
+    (p r : ℕ) [NeZero p]
+    (weight residue : ℤ)
+    (next : Finset (ZMod p))
+    (coefficient : Fin (2 * r + 1))
+    (hresidue : (residue : ZMod p) ∈ next) :
+    (((((residue : ZMod p) +
+      ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)).val : ℕ) : ℤ)) =
+        (residue + ((coefficient.val : ℤ) - (r : ℤ)) * weight) % (p : ℤ) ∧
+      ((residue : ZMod p) +
+        ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)) ∈
+          suffixResidueStep p r weight next := by
+  constructor
+  · exact zmod_intCast_add_canonical_representative p residue
+      (((coefficient.val : ℤ) - (r : ℤ)) * weight)
+  · simpa [add_comm] using
+      (suffix_residue_step_mem p r weight next coefficient
+        (residue : ZMod p) hresidue)
 
 
 
@@ -1115,8 +1195,7 @@ def listWeightedSum : List ℤ → List ℤ → ℤ
 def exhaustiveSuffixResidues (p r : ℕ) (weights : List ℤ) :
     Finset (ZMod p) :=
   (boundedCoefficientLists r weights).image
-    (fun coefficients =>
-      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
+    (fun coefficients =>      ((listWeightedSum weights coefficients : ℤ) : ZMod p))
 
 /-- Iterative suffix-residue table, starting from the empty suffix {0}. -/
 def suffixResiduesDP (p r : ℕ) : List ℤ → Finset (ZMod p)
@@ -1298,5 +1377,215 @@ theorem multi_modular_signed_target_pruning_is_sound_for_dp
       omega
     apply hAbsent
     simpa [hsum] using hres
+
+
+
+/-!
+## Reverse-filled suffix table model
+
+The Python helper stores the recursive suffix sets in an array of length
+n+1, with the empty suffix at index n. Its descending loop computes each
+earlier entry from the next entry. The list below uses the same layout:
+the head is the full suffix (index 0), and the final element is {0}
+(the empty suffix). This makes the array recurrence explicit in Lean.
+-/
+
+/-- The complete suffix table in Python's index order: entry i describes
+the suffix beginning at i; the final entry describes the empty suffix. -/
+def suffixResidueTable (p r : ℕ) : List ℤ → List (Finset (ZMod p))
+  | [] => [{0}]
+  | weight :: weights =>
+      let tailTable := suffixResidueTable p r weights
+      suffixResidueStep p r weight (tailTable.head?.getD {0}) :: tailTable
+
+/-- The reverse-filled table always has one entry for every suffix,
+including the empty suffix. -/
+theorem suffix_residue_table_length
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).length = weights.length + 1 := by
+  induction weights with
+  | nil => simp [suffixResidueTable]
+  | cons weight weights ih =>
+      simp [suffixResidueTable, ih]
+
+/-- Entry zero of the reverse-filled table is exactly the recursive DP
+state. This is the invariant maintained by each descending array update. -/
+theorem suffix_residue_table_head_eq_dp
+    (p r : ℕ) (weights : List ℤ) :
+    (suffixResidueTable p r weights).head?.getD {0} =
+      suffixResiduesDP p r weights := by
+  induction weights with
+  | nil => simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTable p r weights).head?.getD {0}) =
+        suffixResidueStep p r weight (suffixResiduesDP p r weights)
+      rw [ih]
+
+/-- Every table entry is a reachable residue set for the corresponding
+suffix. The recursive table layout is therefore a sequence of the same
+DP states, not a second or approximate algorithm. -/
+theorem suffix_residue_table_get_eq_dp_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (suffixResiduesDP p r (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [suffixResidueTable, suffixResiduesDP]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          simp [suffixResidueTable, suffixResiduesDP]
+          rw [suffix_residue_table_head_eq_dp]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [suffixResidueTable, List.drop] using ih i hi'
+
+
+/-!
+## Reverse-order fold model of the table-building loop
+
+The Python implementation starts with the empty-suffix state and visits
+weights from right to left. At each iteration it prepends the newly computed
+state to the table. This fold model captures that execution order without
+claiming to execute Python or to verify Python's runtime.
+-/
+
+/-- One reverse-loop iteration: compute the state for the next weight and
+prepend it to the already-built suffix table. -/
+def suffixResidueTableReverseFold (p r : ℕ) (weights : List ℤ) :
+    List (Finset (ZMod p)) :=
+  weights.reverse.foldl
+    (fun table weight =>
+      suffixResidueStep p r weight (table.head?.getD {0}) :: table)
+    [{0}]
+
+/-- The right-to-left fold produces exactly the same ordered suffix table
+as the recursive specification. This proves the reverse iteration order
+and table-state invariant at the mathematical list level. -/
+theorem suffix_residue_table_reverse_fold_eq
+    (p r : ℕ) (weights : List ℤ) :
+    suffixResidueTableReverseFold p r weights =
+      suffixResidueTable p r weights := by
+  induction weights with
+  | nil =>
+      simp [suffixResidueTableReverseFold, suffixResidueTable]
+  | cons weight weights ih =>
+      simp only [suffixResidueTableReverseFold, List.reverse_cons]
+      rw [List.foldl_append]
+      simp only [List.foldl_cons, List.foldl_nil]
+      change
+        suffixResidueStep p r weight
+          ((suffixResidueTableReverseFold p r weights).head?.getD {0}) ::
+          suffixResidueTableReverseFold p r weights =
+        suffixResidueTable p r (weight :: weights)
+      rw [ih]
+      rfl
+
+
+/-!
+## Complete suffix-table to exhaustive-oracle correspondence
+
+The reverse-fold table is the list-level model of the Python descending
+suffix-table construction.  Combining its per-index invariant with the
+DP/exhaustive-oracle theorem identifies every table entry, not only the
+first one, with the exhaustive coefficient-list specification for that
+suffix.
+-/
+
+/-- Every entry of the recursive suffix table equals the independent
+exhaustive coefficient-list residue set for the corresponding suffix. -/
+theorem suffix_residue_table_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTable p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_get_eq_dp_drop p r weights i hi]
+  rw [suffix_residues_dp_eq_exhaustive]
+
+/-- The reverse-order fold table has the same exhaustive specification at
+every index.  This composes the operational-order model, the recursive
+table invariant, and the independent exhaustive-oracle theorem. -/
+theorem suffix_residue_reverse_fold_get_eq_exhaustive_drop
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (suffixResidueTableReverseFold p r weights)[i]? =
+      some (exhaustiveSuffixResidues p r (weights.drop i)) := by
+  rw [suffix_residue_table_reverse_fold_eq]
+  exact suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
+
+/-- Membership in a table entry is equivalent to the existence of a
+bounded coefficient list for that suffix producing the residue. -/
+theorem suffix_residue_reverse_fold_mem_iff_exists_coefficients
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (residue : ZMod p) :
+    residue ∈ (suffixResidueTableReverseFold p r weights)[i]?.getD ∅ ↔
+      ∃ coefficients ∈ boundedCoefficientLists r (weights.drop i),
+        ((listWeightedSum (weights.drop i) coefficients : ℤ) : ZMod p) = residue := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp [exhaustiveSuffixResidues]
+
+
+/-!
+## Python's concrete nonnegative-integer residue representation
+
+The Python helper stores each residue as an ordinary integer in
+`[0, p)`.  Lean's `ZMod p` stores the corresponding residue class.
+The definitions and theorems below lift the scalar canonical-representative
+identity to the complete exhaustive suffix-residue set and then to every
+entry of the reverse-fold table.
+-/
+
+/-- The exhaustive suffix oracle represented as Python-style nonnegative
+integer remainders.  The `Int.toNat` makes the nonnegative representative
+explicit; the theorem below uses positivity of `p`. -/
+def pythonSuffixResidues (p r : ℕ) (weights : List ℤ) : Finset ℕ :=
+  (boundedCoefficientLists r weights).image
+    (fun coefficients =>
+      Int.toNat (listWeightedSum weights coefficients % (p : ℤ)))
+
+/-- Mapping every Lean residue in the exhaustive oracle to its canonical
+natural representative gives exactly the integer-remainder oracle used by
+Python, for every positive modulus. -/
+theorem zmod_exhaustive_image_val_eq_python_suffix_residues
+    (p r : ℕ) (weights : List ℤ) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      (exhaustiveSuffixResidues p r weights) =
+        pythonSuffixResidues p r weights := by
+  have : NeZero p := ⟨Nat.ne_of_gt hp⟩
+  unfold exhaustiveSuffixResidues pythonSuffixResidues
+  rw [Finset.image_image]
+  apply Finset.image_congr
+  intro coefficients hcoeff
+  let x := listWeightedSum weights coefficients
+  have hmod_nonneg : 0 ≤ x % (p : ℤ) := by
+    exact Int.emod_nonneg x (by exact_mod_cast (Nat.ne_of_gt hp))
+  have hval : ((x : ZMod p).val : ℤ) = x % (p : ℤ) :=
+    zmod_intCast_canonical_representative p x
+  have hnat := congrArg Int.toNat hval
+  change ((x : ZMod p).val) = Int.toNat (x % (p : ℤ))
+  omega
+
+/-- Every reverse-fold table entry, after conversion to Python's canonical
+natural representatives, is exactly the Python-style exhaustive residue
+set for the corresponding suffix.  This is the complete mathematical
+representation bridge; it does not claim to verify Python interpreter
+execution or mutable set/list operations. -/
+theorem suffix_residue_reverse_fold_get_eq_python_remainders
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    Finset.image (fun residue : ZMod p => residue.val)
+      ((suffixResidueTableReverseFold p r weights)[i]?.getD ∅) =
+        pythonSuffixResidues p r (weights.drop i) := by
+  rw [suffix_residue_reverse_fold_get_eq_exhaustive_drop p r weights i hi]
+  simp only [Option.getD_some]
+  exact zmod_exhaustive_image_val_eq_python_suffix_residues
+    p r (weights.drop i) hp
 
 end AksiLatticeFormal

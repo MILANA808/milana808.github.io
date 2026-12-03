@@ -22,6 +22,18 @@ In formal/AksiLatticeFormal.lean:
 
 The Lean theorem is a theorem about the mathematical finite-set models. It does not claim to execute or verify Python source code.
 
+## Integer representation bridge (Lean declarations)
+
+The formal file already contains the generalized theorem `centered_coefficient_bounds`: for every finite coefficient assignment and coordinate, its centered integer lies in `[-r,r]`. This direction is paired with `centered_coefficient_representation_complete`, which proves that every integer in `[-r,r]` is represented by a centered finite index.
+
+- `zmod_intCast_canonical_representative`: for `[NeZero p]`, the integer
+  view of `ZMod.val` after casting `x` into `ZMod p` equals
+  `x % p`. This identifies the Lean canonical residue with Python's
+  nonnegative integer remainder.
+
+Together, these lemmas close the finite coefficient-alphabet representation gap and identify the canonical `ZMod` representative with Python's nonnegative integer remainder. They do not establish refinement of Python execution.
+They count as compiled Lean results only after exact-head CI succeeds.
+
 ## Python representation
 
 In bounded_coefficient_search.py, build_suffix_residue_tables(weights, coefficient_radius, moduli) returns tables[p][i].
@@ -79,3 +91,73 @@ is not claimed to have a real completion.
 - These are bounded executable differential tests, not a proof for all inputs and not a proof that Python execution refines Lean.
 - A formal source-to-model refinement still requires either a verified extraction route or a formal specification of the Python transition semantics together with a proof that the implementation follows it.
 - No CI success is claimed for the latest changes until a workflow run for the current branch head is observed and its relevant steps are inspected.
+
+## Reverse-filled table invariant (additional formal model)
+
+The production helper allocates `n+1` entries, sets entry `n` to `{0}`, then
+fills entries from `n-1` down to `0` using the next entry. The Lean declaration
+`suffixResidueTable` now models that exact **table layout**: entry `i` is the
+reachable-residue set for the suffix beginning at `i`, and the final entry is
+the empty suffix. Its formal lemmas state:
+
+- the table has exactly `n+1` entries;
+- entry `i` equals the recursive `suffixResiduesDP` state for `weights.drop i`;
+- therefore the head/full-suffix entry is the same state whose equality with
+  the exhaustive coefficient-list oracle is proved by
+  `suffix_residues_dp_eq_exhaustive`.
+
+This narrows the representation gap between Python's reverse-filled array and
+the Lean recurrence. It is still **not a proof of Python source execution**:
+Python type checks, integer/list/set operations, loop execution, and the
+conversion of Lean `ZMod` values to Python's canonical integer residues have
+not been verified by a verified compiler or proof-producing extraction.
+The direct differential tests remain necessary evidence for the concrete
+Python implementation. The new Lean lemmas count as proved only after the
+exact-head Lean CI job succeeds.
+
+
+## Reverse-order operational fold model
+
+The Lean declaration `suffixResidueTableReverseFold` starts with the
+empty-suffix table `[{0}]`, visits the weights in reverse order, and
+prepends one newly computed suffix state at each iteration. The theorem
+`suffix_residue_table_reverse_fold_eq` proves that this right-to-left fold
+produces exactly the same ordered table as `suffixResidueTable`.
+
+This is a formal proof of the reverse iteration and list-state recurrence.
+It is closer to the Python loop than the recursive DP alone, but it does not
+model Python's mutable list assignment, dictionary/set implementation,
+runtime type checks, or exception behavior. In particular, prepending in Lean
+is a representation of the descending table construction, not a proof that
+Python's `table[index] = ...` instruction executes correctly. The existing
+differential tests remain the concrete implementation evidence.
+
+
+## Complete per-index table theorem (2026-12-03)
+
+The Lean file now contains:
+
+- `suffix_residue_table_get_eq_exhaustive_drop`: for every valid index `i`, the recursive suffix-table entry equals the independent exhaustive coefficient-list residue set for `weights.drop i`.
+- `suffix_residue_reverse_fold_get_eq_exhaustive_drop`: the same statement for the right-to-left fold model of the descending table construction.
+- `suffix_residue_reverse_fold_mem_iff_exists_coefficients`: membership in a reverse-fold table entry is equivalent to existence of a bounded coefficient list for that suffix producing the residue.
+
+These compose the already-proved reverse-fold/table invariant and DP/exhaustive-oracle equality. Together with the one-step canonical-remainder bridge, they establish the complete **mathematical table specification** for every suffix index.
+
+They still do not constitute a formal proof of Python interpreter execution, mutable list/set operations, type checks, or exception behavior. The concrete Python helper remains supported by bounded differential tests against an independent Cartesian-product oracle. Exact-head Lean CI must pass before these new declarations are treated as verified.
+
+
+## Merge-commit verification record (2026-12-03)
+
+The completed reverse-fold / per-index Python-remainder bridge was merged into the research branch and then checked on the exact squash merge commit:
+
+- Research branch: `aksi/python-suffix-table-operational-model`
+- Merge commit: `4d5fa94fd750d24af71842a56a9aa9a4d98cffcc`
+- GitHub Actions run: [AKSI Lattice Lab #510](https://github.com/MILANA808/milana808.github.io/actions/runs/47150399819)
+- Lean toolchain: Lean 4.34.1
+- Lake build: success, 8,925 build jobs; workflow invoked `--wfail`
+- `leanchecker`: success
+- `axiom-audit`: success; 162 declarations audited under `AksiLatticeFormal`, with all axioms within `propext`, `Classical.choice`, and `Quot.sound`
+- `toy-lwe` job: success, including unit tests, deterministic experiments, LWE/Kannan tests, parameter sweeps, ML-DSA-65 smoke test, provenance attestation, and evidence upload
+- Uploaded evidence artifact digest: `sha256:b868306423102d104cf50b353a36bbb717f91b273a905b0ddbf993bf4ad7cdf0`
+
+This upgrades the reverse-fold/table and canonical-remainder declarations from "awaiting exact-head CI" to **compiled and checked on the recorded merge commit**. It still proves the Lean mathematical model, not Python interpreter execution or a source-to-source refinement theorem. The branch is a research branch, not `main`.
