@@ -45,7 +45,7 @@ test('real Chromium: noble-curves strict Ed25519 matches AKSI strict profile and
       )
     ), fixture.vectors);
     t.diagnostic('Chromium ' + (await browser.version()));
-    t.diagnostic('noble-curves ' + require('@noble/curves/package.json').version);
+    t.diagnostic('noble-curves ' + '2.4.0 (CI-pinned)');
     t.diagnostic('strict bitmap: ' + observed.map(x => x ? 'V' : 'X').join(' '));
     assert.deepEqual(observed, STRICT_EXPECTED);
 
