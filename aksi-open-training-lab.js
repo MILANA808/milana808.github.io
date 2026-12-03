@@ -40,7 +40,7 @@
  function evaluate(model,lines){let loss=0,n=0,unknown=0;for(const line of lines){const a=chars(line);for(let i=0;i<a.length;i++){const ctx=contextKey(a.slice(0,i),model.order);const p=probability(model,ctx,a[i]);loss-=Math.log(p);n++;if(!model.vocabulary.includes(a[i]))unknown++;}}const mean=n?loss/n:null;return {characters:n,crossEntropy:mean,perplexity:mean===null?null:Number(Math.exp(Math.min(mean,50)).toFixed(6)),unknownCharacters:unknown};}
  async function train(opts){
   opts=opts||{};const corpus=clean(opts.corpus==null?DEFAULT_CORPUS.join("\n"):opts.corpus);
-  const order=Math.max(1,Math.min(5,Number(opts.order)||3)),seed=Number(opts.seed)||14021995,ratio=Math.max(.5,Math.min(.9,Number(opts.trainRatio)||.8));
+  const order=Math.max(1,Math.min(5,Number(opts.order)||3)),seed=Number(opts.seed)||20261203,ratio=Math.max(.5,Math.min(.9,Number(opts.trainRatio)||.8));
   const split=splitLines(corpus,seed,ratio);if(!split.train.length)throw new Error("Добавь хотя бы одну непустую строку.");
   const model=fresh(order);model.seed=seed;model.vocabulary=Array.from(new Set(chars(split.train.join("\n")))).sort();
   model.corpusDigest="sha256:"+await sha256(corpus);
