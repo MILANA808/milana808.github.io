@@ -105,6 +105,6 @@ theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
           | cons next tail =>
               rcases h with ⟨hrow, htail⟩
               simp [acceptsRecurrenceTable, checkRecurrenceRows,
-                hrow, ih tail htail]
+                hrow, ih (next :: tail) htail]
 
 end AKSI.DPCertificate
