@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseJSONStrict } from '../aksi-jcs.mjs';
-import { canonicalizeJCS } from '../aksi-jcs.mjs';
+import { parseJSONStrict, canonicalizeJCS } from '../aksi-jcs.mjs';
 
 test('shared canonicalization vectors match', () => {
   const vectors = JSON.parse(readFileSync(new URL('./aksi-jcs-vectors.json', import.meta.url), 'utf8'));
