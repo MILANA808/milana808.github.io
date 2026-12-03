@@ -109,4 +109,54 @@ theorem acceptsRecurrenceTable_complete (items : List Item) (capacity : Nat)
                 simpa [acceptsRecurrenceTable] using ih (next :: tail) htail
               simp [acceptsRecurrenceTable, checkRecurrenceRows, hrow, hrest]
 
+/-- A valid supplied table has exactly the canonical Bellman value in every
+represented cell of its first row. -/
+theorem recurrenceTableValid_firstRow_cell
+    (items : List Item) (capacity : Nat) (candidate : List (List Nat))
+    (hvalid : RecurrenceTableValid items capacity candidate)
+    (c : Nat) (hc : c ≤ capacity) :
+    (candidate.headD []).getD c 0 = dp items c := by
+  induction items generalizing candidate with
+  | nil =>
+      cases candidate with
+      | nil =>
+          simp [RecurrenceTableValid] at hvalid
+      | cons last tail =>
+          cases tail with
+          | nil =>
+              have hzero : last = List.replicate (capacity + 1) 0 := hvalid
+              subst last
+              simp [dp]
+          | cons extra rest =>
+              simp [RecurrenceTableValid] at hvalid
+  | cons item rest ih =>
+      cases candidate with
+      | nil =>
+          simp [RecurrenceTableValid] at hvalid
+      | cons current rows =>
+          cases rows with
+          | nil =>
+              simp [RecurrenceTableValid] at hvalid
+          | cons next tail =>
+              rcases hvalid with ⟨hcurrent, htail⟩
+              have hnext_c : (next :: tail).headD [].getD c 0 = dp rest c := by
+                exact ih (next :: tail) htail c hc
+              have hnext_sub :
+                  (next :: tail).headD [].getD (c - item.weight) 0 =
+                    dp rest (c - item.weight) := by
+                exact ih (next :: tail) htail (c - item.weight) (by omega)
+              have hcurrent_cell :
+                  current.getD c 0 =
+                    if item.weight ≤ c then
+                      max (next.getD c 0)
+                        (item.value + next.getD (c - item.weight) 0)
+                    else next.getD c 0 := by
+                rw [hcurrent]
+                simp [expectedRecurrenceRow]
+              change current.getD c 0 = dp (item :: rest) c
+              rw [hcurrent_cell]
+              simp only [dp]
+              rw [← hnext_c, ← hnext_sub]
+              simp [List.headD]
+
 end AKSI.DPCertificate
