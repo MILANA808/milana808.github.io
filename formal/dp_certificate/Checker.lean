@@ -1,19 +1,16 @@
 import Lean
 
 /-!
-AKSI DP independent Lean result checker — first executable milestone.
+AKSI DP independent Lean certificate checker — witness-validation milestone.
 
-This module is self-contained so CI compiles it independently of the research
-model file. It mirrors the Bellman recurrence in Knapsack.lean and checks a
-claimed optimum by recomputing that recurrence in Lean.
+The checker independently recomputes the Bellman optimum, resolves a submitted
+list of zero-based item indices against the input, requires strictly increasing
+indices (therefore no duplicates and preserved input order), and checks the
+resolved witness's feasibility and value.
 
-Soundness and completeness are proved below. This is intentionally a small
-independent reference checker, not yet a verifier for the Python table.
-
-Current limits:
-* no JSON parser;
-* no table-cell or selected-index witness validation;
-* recomputes DP in O(n * capacity), rather than validating a compact proof.
+Soundness is proved below. This is still not a JSON parser and does not yet
+validate a serialized DP table. The optimum is recomputed in O(n * capacity);
+this is a correctness milestone, not a compact-certificate speedup.
 -/
 
 namespace AKSI.DPIndependentChecker
@@ -22,6 +19,14 @@ structure Item where
   weight : Nat
   value : Nat
 deriving DecidableEq, Repr
+
+def totalWeight : List Item → Nat
+  | [] => 0
+  | item :: rest => item.weight + totalWeight rest
+
+def totalValue : List Item → Nat
+  | [] => 0
+  | item :: rest => item.value + totalValue rest
 
 /-- Bellman recurrence mirrored from AKSI.DPCertificate.dp. -/
 def dp : List Item → Nat → Nat
@@ -51,5 +56,66 @@ theorem checkClaim_complete
     (capacity : Nat) :
     checkClaim items capacity (dp items capacity) = true := by
   simp [checkClaim]
+
+/--
+Resolve zero-based indices to the corresponding input items.
+An out-of-range index causes rejection (none).
+-/
+def resolveIndices : List Item → List Nat → Option (List Item)
+  | _, [] => some []
+  | items, index :: rest =>
+      match items[index]?, resolveIndices items rest with
+      | some item, some chosen => some (item :: chosen)
+      | _, _ => none
+
+/--
+Check the optimum claim and a concrete witness. Pairwise strict ordering
+requires every earlier index to be smaller than every later index.
+-/
+def checkCertificate
+    (items : List Item)
+    (capacity claimed : Nat)
+    (indices : List Nat) : Bool :=
+  checkClaim items capacity claimed &&
+    decide (List.Pairwise (fun left right => left < right) indices) &&
+    match resolveIndices items indices with
+    | none => false
+    | some chosen =>
+        decide (totalWeight chosen <= capacity ∧ totalValue chosen = claimed)
+
+/--
+If the checker accepts, the claim equals the Bellman optimum and the indices
+resolve to an ordered, feasible witness whose value equals the claim.
+-/
+theorem checkCertificate_sound
+    (items : List Item)
+    (capacity claimed : Nat)
+    (indices : List Nat)
+    (hAccepted : checkCertificate items capacity claimed indices = true) :
+    claimed = dp items capacity ∧
+      ∃ chosen,
+        resolveIndices items indices = some chosen ∧
+        List.Pairwise (fun left right => left < right) indices ∧
+        totalWeight chosen <= capacity ∧
+        totalValue chosen = claimed := by
+  unfold checkCertificate at hAccepted
+  simp only [Bool.and_eq_true] at hAccepted
+  rcases hAccepted with ⟨hClaim, hRest⟩
+  have hClaim' := checkClaim_sound items capacity claimed hClaim
+  simp only [Bool.and_eq_true] at hRest
+  rcases hRest with ⟨hOrdered, hWitness⟩
+  have hOrdered' :
+      List.Pairwise (fun left right => left < right) indices :=
+    of_decide_eq_true hOrdered
+  cases hResolved : resolveIndices items indices with
+  | none =>
+      simp [hResolved] at hWitness
+  | some chosen =>
+      simp [hResolved] at hWitness
+      have hWitness' :
+          totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
+        of_decide_eq_true hWitness
+      exact ⟨hClaim', chosen, hResolved, hOrdered',
+        hWitness'.1, hWitness'.2⟩
 
 end AKSI.DPIndependentChecker
