@@ -16,7 +16,7 @@ test('real browser: libsodium WASM matches AKSI strict Ed25519 profile and RFC 8
         import sodium from 'libsodium-wrappers';
         globalThis.AKSIEd25519StrictReady = sodium.ready.then(() => {
           globalThis.AKSIEd25519Strict = {
-            libraryVersion: 'libsodium-wrappers 0.8.4 (CI-pinned)',
+            libraryVersion: 'libsodium-wrappers 0.8.4 (CI-pinned)' + (typeof sodium.sodium_version_string === 'function' ? '; libsodium ' + sodium.sodium_version_string() : '; libsodium version API unavailable'),
             verify(signature, message, publicKey) {
               try { return sodium.crypto_sign_verify_detached(signature, message, publicKey); }
               catch { return false; }
@@ -52,8 +52,8 @@ test('real browser: libsodium WASM matches AKSI strict Ed25519 profile and RFC 8
         Uint8Array.from(v.public_key.match(/../g), x => parseInt(x, 16))
       )
     ), fixture.vectors);
-    t.diagnostic('Chromium ' + (await browser.version()));
-    t.diagnostic('libsodium-wrappers 0.8.4 (CI-pinned)');
+    t.diagnostic(browserName + ' ' + (await browser.version()));
+    t.diagnostic(await page.evaluate(() => globalThis.AKSIEd25519Strict.libraryVersion));
     t.diagnostic('strict bitmap: ' + observed.map(x => x ? 'V' : 'X').join(' '));
     assert.deepEqual(observed, STRICT_EXPECTED);
 
