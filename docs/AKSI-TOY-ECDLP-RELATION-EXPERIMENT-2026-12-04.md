@@ -68,8 +68,8 @@ The script uses fixed public parameters and no random seed. Run:
 python3 research/ecdlp_toy_relation_index_calculus.py
 ```
 
-The expected result is recorded in the JSON file. SHA-256 of the committed script source at creation time:
+The expected result is recorded in the JSON file. GitHub blob object ID for the committed script:
 
-`ba3eacd2f44f050e2698535911b8c8cf19f2a2326460936cd7300e7d05615a5d`
+`377f99e4ed43fe57bde1eb1ce5d313ae58addde5`
 
-This hash identifies the exact source bytes; it is not proof of mathematical correctness.
+This is Git's SHA-1 blob identifier, not a SHA-256 digest and not proof of mathematical correctness.
