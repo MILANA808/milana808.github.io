@@ -109,9 +109,8 @@ theorem checkCertificate_sound
     of_decide_eq_true hOrdered
   cases hResolved : resolveIndices items indices with
   | none =>
-      simp [hResolved] at hWitness
+      cases hWitness
   | some chosen =>
-      simp [hResolved] at hWitness
       have hWitness' :
           totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
         of_decide_eq_true hWitness
