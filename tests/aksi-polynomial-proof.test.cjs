@@ -30,7 +30,15 @@ assert.equal(P.verify(naturalUpper.certificate).ok,true);
 assert.equal(P.isIdentityIntent("Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2"),true);
 assert.equal(P.isIdentityIntent("x равно y"),true);
 assert.equal(P.prove("x равно y").identity,false);
-console.log("AKSI Polynomial Proof: 22 assertions passed");
+assert.equal(P.prove("0+x=x").identity,true,"zero constant must not survive polynomial addition");
+assert.equal(P.prove("0=0+0").identity,true,"zero polynomial must have an empty canonical form");
+assert.equal(P.prove("0*x=0").identity,true,"zero products must normalize to the zero polynomial");
+assert.equal(P.prove("x^0=1").identity,true,"zero exponent must produce the multiplicative identity");
+assert.equal(P.prove("0^0=1").identity,true,"this checker defines polynomial exponent zero as the multiplicative identity");
+assert.deepEqual(P.prove("0+x=x").certificate.lhs, P.prove("x=x").certificate.lhs);
+assert.deepEqual(P.prove("0=0+0").certificate.difference, []);
+assert.throws(()=>P.prove("2x=2*x"),/явный знак умножения.*2\*x/);
+console.log("AKSI Polynomial Proof: 30+ assertions passed");
 
 assert.throws(()=>P.prove("__proto__ = 1"),/Недопустимый символ/,"leading underscore identifiers remain rejected by the lexer");
 assert.throws(()=>P.prove("__proto__ + 1 = 2"),/Недопустимый символ/,"prototype-like leading underscore identifiers are rejected");
