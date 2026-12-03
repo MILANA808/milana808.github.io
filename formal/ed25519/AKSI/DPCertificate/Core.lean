@@ -39,4 +39,16 @@ inductive SelectedFrom : List Item → List Item → Prop
       SelectedFrom rest chosen →
       SelectedFrom (item :: rest) (item :: chosen)
 
+/--
+A proof-carrying optimality certificate over the shared core model.
+The checker can construct this value from its accepted result.
+-/
+structure VerifiedCertificate (items : List Item) (capacity : Nat) where
+  chosen : List Item
+  claimedValue : Nat
+  selected : SelectedFrom items chosen
+  feasible : totalWeight chosen <= capacity
+  claim_matches_dp : claimedValue = dp items capacity
+  witness_matches_claim : totalValue chosen = claimedValue
+
 end AKSI.DPCertificate
