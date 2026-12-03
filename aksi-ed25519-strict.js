@@ -3,14 +3,11 @@
 
   const PROFILE = "AKSI-Ed25519-Strict-v1";
   const LIBRARY = "/vendor/libsodium-0.8.4/sodium.js";
+  const EXPECTED_LIBSODIUM_VERSION = "1.0.22";
   let readyPromise = null;
 
   function loadSodium() {
     if (readyPromise) return readyPromise;
-    if (root.sodium && root.sodium.ready) {
-      readyPromise = Promise.resolve(root.sodium.ready).then(function () { return root.sodium; });
-      return readyPromise;
-    }
     if (!root.document || !root.document.createElement) {
       return Promise.reject(new Error("strict Ed25519 verifier requires a browser document"));
     }
@@ -21,6 +18,13 @@
       existing.onload = function (instance) {
         if (previousOnload) {
           try { previousOnload(instance); } catch (_) {}
+        }
+        const version = instance && typeof instance.sodium_version_string === "function"
+          ? instance.sodium_version_string()
+          : null;
+        if (version !== EXPECTED_LIBSODIUM_VERSION) {
+          reject(new Error("unexpected libsodium version: " + String(version)));
+          return;
         }
         resolve(instance);
       };
