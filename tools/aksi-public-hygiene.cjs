@@ -33,7 +33,7 @@ function scanClaims(text) {
       !/(?:not|no|не|нет|disabled|отключ[её]н|экспериментальн)/i.test(source)) {
     findings.push("unqualified post-quantum wording");
   }
-  if (/\bAGI\b/i.test(source) && !/(?:не заявляем|не является|not an? AGI|non-claim|ограничени)/i.test(source)) {
+  if (/\bAGI\b/i.test(source) && !/(?:не заявляем|нет заявлен|не является|not an? AGI|non-claim|ограничени)/i.test(source)) {
     findings.push("unqualified AGI wording");
   }
   return findings;
