@@ -100,10 +100,10 @@ theorem checkCertificate_sound
         totalValue chosen = claimed := by
   unfold checkCertificate at hAccepted
   simp only [Bool.and_eq_true] at hAccepted
-  rcases hAccepted with ⟨hClaim, hRest⟩
+  rcases hAccepted with ⟨hFirst, hWitness⟩
+  simp only [Bool.and_eq_true] at hFirst
+  rcases hFirst with ⟨hClaim, hOrdered⟩
   have hClaim' := checkClaim_sound items capacity claimed hClaim
-  simp only [Bool.and_eq_true] at hRest
-  rcases hRest with ⟨hOrdered, hWitness⟩
   have hOrdered' :
       List.Pairwise (fun left right => left < right) indices :=
     of_decide_eq_true hOrdered
