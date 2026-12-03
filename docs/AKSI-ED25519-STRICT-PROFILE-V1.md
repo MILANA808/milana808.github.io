@@ -72,9 +72,9 @@ The verifier implementation was checked against the exact upstream libsodium tag
 - `src/libsodium/crypto_sign/ed25519/ref10/open.c`, upstream Git blob `b5280a7d45af88f6f09a19d6682a242743274773`.
 - `src/libsodium/crypto_core/ed25519/ref10/ed25519_ref10.c`, upstream Git blob `788781995dd8f59b9590647a8a57cecb37f2c420`.
 
-In `open.c`, the verification path checks canonical `S` with `sc25519_is_canonical(sig + 32)`; checks canonical public-key encoding with `ge25519_is_canonical(pk)`; rejects small-order `R) and `A) using `ge25519_has_small_order`; decodes `A); computes the double-scalar multiplication; serializes the computed point; and compares it to the supplied `R) bytes. This is the cofactorless equality check required by the intended profile.
+In `open.c`, the verification path checks canonical `S` with `sc25519_is_canonical(sig + 32)`; checks canonical public-key encoding with `ge25519_is_canonical(pk)`; rejects small-order `R` and `A` using `ge25519_has_small_order`; decodes `A`; computes the double-scalar multiplication; serializes the computed point; and compares it to the supplied `R` bytes. This is the cofactorless equality check required by the intended profile.
 
-The upstream `ge25519_has_small_order` implementation uses a seven-entry blacklist of small-order encodings. The `open.c` code also rejects invalid public-key decoding, while equality against the computed canonical point prevents a non-canonical or invalid `R) encoding from being accepted.
+The upstream `ge25519_has_small_order` implementation uses a seven-entry blacklist of small-order encodings. The `open.c` code also rejects invalid public-key decoding, while equality against the computed canonical point prevents a non-canonical or invalid `R` encoding from being accepted.
 
 The checked-in browser bundle's Git blob SHA-1 is `3ec431497855847a470fa48725ed87dd5eef9232`, identical to the upstream release blob. A regression test is being added to recompute the Git blob ID in CI. This ties the checked-in bytes to the upstream file; it does not prove the correctness of the upstream C implementation, the Emscripten compiler, or every browser execution path.
 
