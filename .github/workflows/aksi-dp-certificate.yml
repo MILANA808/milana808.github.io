@@ -46,6 +46,9 @@ jobs:
       - name: Compile direct recurrence checker
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.RecurrenceChecker
+      - name: Compile direct recurrence checker regression examples
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.RecurrenceCheckerTests
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
