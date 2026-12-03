@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { scanSecrets, scanClaims, scanFiles } = require("../tools/aksi-public-hygiene.cjs");
+const { scanSecrets, scanClaims, scanSecretFiles, scanClaimFiles } = require("../tools/aksi-public-hygiene.cjs");
 
 test("claims scanner rejects unsupported absolute-security and consciousness claims", () => {
   assert.ok(scanClaims("AKSI криптографически непробиваем").length > 0);
@@ -26,15 +26,17 @@ test("secret scanner detects a deliberately planted test secret", () => {
 
 test("secret scanner scans allowlisted public product files", () => {
   const root = path.join(__dirname, "..");
-  const findings = scanFiles(root, ["aksi-ai.js", "protocol/runtime.js", "README.md", "AKSI-PROOF-PRODUCT.md", "bot.html"]);
+  const findings = scanSecretFiles(root, ["aksi-ai.js", "protocol/runtime.js", "README.md", "AKSI-PROOF-PRODUCT.md", "bot.html"]);
   assert.deepEqual(findings, []);
+  const claimFindings = scanClaimFiles(root, ["aksi-ai.js", "protocol/runtime.js", "README.md", "AKSI-PROOF-PRODUCT.md", "bot.html"]);
+  assert.deepEqual(claimFindings, []);
 });
 
 test("secret scanner detects a planted secret in a temporary public file", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aksi-hygiene-"));
   try {
     fs.writeFileSync(path.join(root, "fixture.txt"), "AKSI_TEST_SECRET_1234567890ABCDEF");
-    assert.equal(scanFiles(root, ["fixture.txt"]).length, 1);
+    assert.equal(scanSecretFiles(root, ["fixture.txt"]).length, 1);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
