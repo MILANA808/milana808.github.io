@@ -24,11 +24,7 @@ The Lean theorem is a theorem about the mathematical finite-set models. It does 
 
 ## Integer representation bridge (Lean declarations)
 
-The formal file now also contains:
-
-- `centered_coefficient_bounds`: for every `i : Fin (2*r+1)`, the integer
-  `i.val - r` lies in `[-r,r]`. This proves the sound direction of the
-  centered-index representation used by the DP transition.
+The formal file already contains the generalized theorem `centered_coefficient_bounds`: for every finite coefficient assignment and coordinate, its centered integer lies in `[-r,r]`. This is the sound direction of the centered-index representation used by the DP transition; the converse construction for every integer in the interval remains open.
 - `zmod_intCast_canonical_representative`: for `[NeZero p]`, the integer
   view of `ZMod.val` after casting `x` into `ZMod p` equals
   `x % p`. This identifies the Lean canonical residue with Python's
