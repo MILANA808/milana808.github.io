@@ -59,6 +59,97 @@ function serialize(value, seen) {
   return result;
 }
 
+
+export function parseJSONStrict(source) {
+  if (typeof source !== 'string') throw new TypeError('JSON input must be a string');
+  let index = 0;
+  const fail = message => { throw new SyntaxError(message + ' at offset ' + index); };
+  const whitespace = () => {
+    while (source[index] === ' ' || source[index] === '\\t' ||
+      source[index] === '\\n' || source[index] === '\\r') index += 1;
+  };
+  const string = () => {
+    if (source[index] !== '"') fail('Expected JSON string');
+    const start = index++;
+    while (index < source.length) {
+      const code = source.charCodeAt(index);
+      if (code === 0x22) {
+        index += 1;
+        try { return JSON.parse(source.slice(start, index)); }
+        catch { fail('Invalid JSON string'); }
+      }
+      if (code < 0x20) fail('Unescaped control character in JSON string');
+      if (code === 0x5C) {
+        index += 1;
+        if (index >= source.length) fail('Incomplete escape sequence');
+        const escape = source[index];
+        if (escape === 'u') {
+          if (!/^[0-9a-fA-F]{4}$/.test(source.slice(index + 1, index + 5))) fail('Invalid Unicode escape');
+          index += 5;
+          continue;
+        }
+        if (!'"\\\\/bfnrt'.includes(escape)) fail('Invalid escape sequence');
+      }
+      index += 1;
+    }
+    fail('Unterminated JSON string');
+  };
+  const value = () => {
+    whitespace();
+    const char = source[index];
+    if (char === '"') return string();
+    if (char === '{') {
+      index += 1;
+      whitespace();
+      const object = Object.create(null);
+      const names = new Set();
+      if (source[index] === '}') { index += 1; return object; }
+      while (true) {
+        whitespace();
+        const key = string();
+        if (names.has(key)) fail('Duplicate JSON object member ' + JSON.stringify(key));
+        names.add(key);
+        whitespace();
+        if (source[index] !== ':') fail('Expected colon');
+        index += 1;
+        object[key] = value();
+        whitespace();
+        if (source[index] === '}') { index += 1; return object; }
+        if (source[index] !== ',') fail('Expected comma or closing brace');
+        index += 1;
+      }
+    }
+    if (char === '[') {
+      index += 1;
+      whitespace();
+      const array = [];
+      if (source[index] === ']') { index += 1; return array; }
+      while (true) {
+        array.push(value());
+        whitespace();
+        if (source[index] === ']') { index += 1; return array; }
+        if (source[index] !== ',') fail('Expected comma or closing bracket');
+        index += 1;
+      }
+    }
+    for (const [literal, result] of [['true', true], ['false', false], ['null', null]]) {
+      if (source.startsWith(literal, index)) { index += literal.length; return result; }
+    }
+    const match = source.slice(index).match(/^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/);
+    if (match) {
+      index += match[0].length;
+      const number = Number(match[0]);
+      if (!Number.isFinite(number)) fail('JSON number is outside finite IEEE-754 range');
+      return number;
+    }
+    fail('Expected JSON value');
+  };
+  const result = value();
+  whitespace();
+  if (index !== source.length) fail('Unexpected trailing content');
+  return result;
+}
+
 export function canonicalizeJCS(value) {
   return serialize(value, new Set());
 }
