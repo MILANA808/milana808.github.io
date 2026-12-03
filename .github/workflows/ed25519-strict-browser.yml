@@ -1,0 +1,32 @@
+name: AKSI Ed25519 Strict Browser Conformance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/ed25519-strict-chromium.test.cjs"
+      - "tests/fixtures/ed25519-speccheck.json"
+      - ".github/workflows/ed25519-strict-browser.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tests/ed25519-strict-chromium.test.cjs"
+      - "tests/fixtures/ed25519-speccheck.json"
+      - ".github/workflows/ed25519-strict-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium-strict-ed25519:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned test dependencies
+        run: npm install --no-save --package-lock=false libsodium-wrappers@0.8.4 esbuild@0.27.2 playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser strict conformance
+        run: node --test tests/ed25519-strict-chromium.test.cjs
