@@ -32,7 +32,7 @@ jobs:
         run: lake env lean ../dp_certificate/Optimality.lean
       - name: Compile knapsack DP exact-optimality theorems
         working-directory: formal/ed25519
-        run: lake env lean -o .lake/build/lib/lean/Knapsack.olean ../dp_certificate/Knapsack.lean
+        run: lake env lean ../dp_certificate/Knapsack.lean
       - name: Compile independent Lean result checker
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Checker.lean
