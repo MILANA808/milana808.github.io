@@ -33,6 +33,9 @@ jobs:
       - name: Compile knapsack DP exact-optimality theorems
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Knapsack.lean
+      - name: Compile independent Lean result checker
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Checker.lean
 
   python-tests:
     runs-on: ubuntu-latest
