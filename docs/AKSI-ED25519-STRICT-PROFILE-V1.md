@@ -1,64 +1,65 @@
-# AKSI Ed25519 Strict Verification Profile v1 (proposed)
+# AKSI Ed25519 Strict Verification Profile v1
 
-**Status:** proposed security policy; not yet implemented by the production verifier.
+**Status (2026-12-03):** the strict verifier component is implemented and integrated into Decision Receipt and AKSI-VAI verification. The proposed profile below has passed the repository's current 12-vector SpecCheck compatibility target and RFC 8032 known-answer tests in Chromium, Firefox, and WebKit. It is **not** a formal proof of the concrete library, a complete certification of every encoding edge case, or a proof of Ed25519 cryptographic strength.
 
-**Purpose:** define one unambiguous acceptance policy for AKSI signatures before changing runtime behavior. Existing SpecCheck CI records implementation compatibility; it does not itself define a secure policy.
+## 1. Runtime implementation
 
-## 1. Selected profile
+- `aksi-ed25519-strict.js` exposes profile identifier `AKSI-Ed25519-Strict-v1`.
+- It loads the locally vendored libsodium.js 0.8.4 browser distribution and checks that the runtime libsodium version is `1.0.22`.
+- It rejects inputs unless the signature is exactly 64 bytes and the public key exactly 32 bytes.
+- It delegates detached verification to `crypto_sign_verify_detached`. Load failures, malformed inputs, and verification errors fail closed; these flows do not fall back to WebCrypto verification.
+- Decision Receipt (`aksi-receipt.js`) and AKSI-VAI (`aksi-vai-receipts.js`) use this strict verifier for signature verification. Their signing operations still use WebCrypto Ed25519.
+- Signer identity remains a separate decision: a signature may be cryptographically valid while the signer is untrusted. Trust requires a fingerprint supplied independently of the signed receipt/record.
 
-AKSI proposes a strict, cofactorless verification profile with these requirements:
+This is a runtime integration claim about these two flows only. It does not imply that every Ed25519 path in the repository uses this verifier.
 
-1. Signature encoding is exactly 64 bytes and public-key encoding exactly 32 bytes.
-2. The scalar component is canonical: 0 ≤ S < L, where L = 2^252 + 27742317777372353535851937790883648493.
-3. Encoded public key A and signature point R must be canonical encodings of valid points on Edwards25519.
-4. Reject small-order public keys A and small-order signature points R.
-5. Verify the cofactorless equation [S]B = R + [k]A, where k = SHA-512(R || A || M) mod L, using the exact RFC 8032 Ed25519 transcript.
-6. Trust signer identity only if the public-key fingerprint matches an independently provisioned trust anchor. A valid signature under a key included in the same receipt is not identity authentication.
+## 2. Current conformance evidence
 
-This profile is intentionally aligned with the strict-verification behavior exposed by ed25519-dalek's verify_strict API. It is not a claim that WebCrypto, OpenSSL, PyCA, or every browser implements these checks.
-
-## 2. SpecCheck expected behavior
-
-The 12 upstream Ed25519 SpecCheck vectors distinguish small-order points, mixed-order points, cofactor handling, non-canonical encodings, and out-of-range scalars.
-
-For the selected strict Dalek-style profile, the expected acceptance bitmap is:
+The vendored verifier test asserts the following acceptance bitmap for the 12 upstream Ed25519 SpecCheck vectors:
 
 `X X X V X X X X X X X X`
 
-Only vector 3 is expected to pass. It contains mixed-order points (nonzero prime-subgroup and torsion components), which this profile does not reject merely for being mixed-order. Small-order points, non-canonical encodings, non-canonical scalars, and the cofactored-only vector are rejected.
+It also checks RFC 8032 Test 1, altered-signature and altered-message negatives, and receipt/VAI integration including non-extractable signing keys.
 
-This expected bitmap is a policy target, not a result from the current AKSI production verifier. Existing Node/OpenSSL and Python/PyCA characterization tests remain separate from this policy assertion.
+The dedicated GitHub Actions workflow passed all three browser jobs (Chromium, Firefox, WebKit) on:
+- PR #372 merge commit `047599bd4608212cda73fd62d14e2cc62b6eeecc` — [workflow run 47105005912](https://github.com/MILANA808/milana808.github.io/actions/runs/47105005912)
+- PR #373 merge commit `9817d1113ccdb189914d38c9c7625d0c845e8073` — [workflow run 47106348350](https://github.com/MILANA808/milana808.github.io/actions/runs/47106348350)
 
-## 3. What is required before enforcement
+The bitmap is finite test evidence, not proof for every possible byte string or a complete independent audit of libsodium internals.
 
-- Select and pin a maintained, independently reviewed implementation that demonstrably enforces this exact profile in each runtime. Do not write custom curve arithmetic or point-decompression code for production.
-- Run the upstream 12 vectors and RFC 8032 known-answer tests against that implementation.
-- Add negative tests for malformed lengths, invalid curve encodings, non-canonical A/R/S, small-order A/R, wrong keys, altered messages, and wrong trust pins.
-- Test actual supported browsers separately. Node WebCrypto results are not browser certification.
-- Version the protocol and reject unknown algorithm/profile identifiers; never silently downgrade to a permissive verifier.
-- Record dependency versions and runtime versions in CI.
+## 3. Intended strict acceptance policy
 
-Until these conditions are met, existing WebCrypto Ed25519 verification must be described as runtime-provided verification with characterized behavior, not as AKSI Strict v1.
+AKSI's intended strict policy is:
 
-## 4. Formalization plan for Lean 4
+1. Signature encoding is exactly 64 bytes and public-key encoding exactly 32 bytes.
+2. Scalar component is canonical: (0 \le S < L), where (L = 2^{252} + 27742317777372353535851937790883648493).
+3. Encoded public key (A) and signature point (R) are canonical encodings of valid Edwards25519 points.
+4. Small-order public keys (A) and small-order signature points (R) are rejected.
+5. Verification follows the exact RFC 8032 Ed25519 transcript and the selected strict verification equation.
+6. Signer trust is established only through an independently provisioned fingerprint; a key embedded in the same receipt is not an identity trust anchor.
 
-Formalize small, auditable claims first, without pretending that an abstract theorem proves the production library:
+The observed SpecCheck bitmap is consistent with the selected Dalek-style strict policy for the supplied vectors. It does not by itself prove every item above for all inputs. In particular, AKSI has not formally verified libsodium's point decoding or group arithmetic in Lean.
 
-- canonical scalar uniqueness: two integers in [0,L) congruent modulo prime L are equal;
-- signature transcript/domain separation and exact byte-length preconditions;
-- trust-anchor rule: Trusted(pk, pin) iff SHA256(pk) = pin, with signature validity kept as a separate proposition;
-- refinement statement: an implementation accepted input must satisfy the profile predicate, once the concrete verifier and its assumptions are specified.
+## 4. Remaining verification work
 
-A full reduction proving Ed25519 EUF-CMA/SUF-CMA from the elliptic-curve discrete-log assumption is a separate, much larger project. Published proofs are conditional on their stated model and assumptions; AKSI will cite them rather than claim to have reproduced them in Lean.
+- Add direct tests for malformed lengths, non-canonical (A), (R), and (S), all known small-order encodings, wrong keys, altered messages, and wrong trust pins, beyond the existing 12-vector fixture.
+- Review the exact libsodium 1.0.22 verifier source and document which checks establish each policy clause.
+- Pin and verify the vendored bundle's content digest in CI; the runtime version-string check is not a content-integrity check.
+- Keep actual browser tests separate from Node/WebCrypto characterization.
+- Formalize small claims in Lean first: canonical scalar uniqueness, trust-anchor logic, transcript construction, and a refinement contract for a specified verifier. A Lean theorem about abstract Ed25519 arithmetic would not automatically prove the compiled libsodium binary correct.
+- Audit other repository cryptographic flows individually; this profile does not automatically cover ECDSA P-256 seals, AES-GCM vaults, backend signing, or legacy verification code.
 
-## 5. References
+## 5. Published security results and assumptions
 
-- RFC 8032: https://www.rfc-editor.org/rfc/rfc8032
-- Brendel, Cremers, Jackson, Zhao, The Provable Security of Ed25519: Theory and Practice, IEEE S&P 2021, DOI 10.1109/SP40001.2021.00042.
-- Chalkias, Garillot, Nikolaenko, Taming the many EdDSAs, IACR ePrint 2020/1244.
-- Upstream adversarial vectors and implementation behavior matrix: https://github.com/novifinancial/ed25519-speccheck
-- ed25519-dalek strict verification API: https://docs.rs/ed25519-dalek/latest/ed25519_dalek/struct.VerifyingKey.html
+The security of Ed25519 is supported by published, conditional analyses, including Brendel, Cremers, Jackson, and Zhao, *The Provable Security of Ed25519: Theory and Practice*, and Chalkias, Garillot, and Nikolaenko, *Taming the many EdDSAs*. Their theorems depend on the exact EdDSA variant, security notion, and stated assumptions/models (including discrete-log hardness and random-oracle modeling where specified). They are not an unconditional proof that every implementation is unbreakable.
+
+References:
+- [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032)
+- [Brendel et al., The Provable Security of Ed25519: Theory and Practice](https://zisc.ethz.ch/wp-content/uploads/2020/11/ed25519-SP.pdf)
+- [Chalkias et al., Taming the many EdDSAs](https://eprint.iacr.org/2020/1244)
+- [Upstream Ed25519 SpecCheck vectors](https://github.com/novifinancial/ed25519-speccheck)
+- [ed25519-dalek strict verification API](https://docs.rs/ed25519-dalek/latest/ed25519_dalek/struct.VerifyingKey.html)
 
 ## 6. Claims explicitly not made
 
-This document does not prove that Ed25519 is unbreakable, that AKSI has no vulnerabilities, that the live deployment uses this profile, or that the current WebCrypto implementation enforces it. The profile remains proposed until implementation and independent conformance evidence exist.
+This document does not prove that Ed25519 is unbreakable, that AKSI has no vulnerabilities, that every AKSI cryptographic path uses this verifier, that the live deployment has a particular key-custody configuration, or that a finite conformance suite proves all possible verifier behavior.
