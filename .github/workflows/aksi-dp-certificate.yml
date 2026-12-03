@@ -34,10 +34,10 @@ jobs:
         run: lake build AKSI.DPCertificate.Core
       - name: Compile suffix DP table correspondence
         working-directory: formal/ed25519
-        run: lake env lean AKSI/DPCertificate/Table.lean
+        run: lake build AKSI.DPCertificate.Table
       - name: Compile finite suffix table correspondence
         working-directory: formal/ed25519
-        run: lake env lean AKSI/DPCertificate/FiniteTable.lean
+        run: lake build AKSI.DPCertificate.FiniteTable
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
