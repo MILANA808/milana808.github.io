@@ -44,8 +44,9 @@ inductive SelectedFrom : List Item → List Item → Prop
 
 /--
 Every feasible 0/1 selection has value at most the Bellman DP value.
-This proves the DP value is an upper bound; attainability/witness extraction
-is a separate theorem and remains future work.
+The file proves both the upper-bound property and existence of a feasible
+selection attaining the DP value. Python-certificate parsing and correspondence
+with the executable Python implementation remain future work.
 -/
 theorem selected_value_le_dp
     (items chosen : List Item)
@@ -71,5 +72,72 @@ theorem selected_value_le_dp
         _ <= max (dp rest capacity)
               (item.value + dp rest (capacity - item.weight)) :=
               Nat.le_max_right _ _
+
+/--
+For every item list and capacity, the Bellman DP value is attained by
+some order-preserving selection of distinct input items.
+-/
+theorem exists_selection_attaining_dp
+    (items : List Item) :
+    ∀ capacity, ∃ chosen : List Item,
+      SelectedFrom items chosen ∧
+      totalWeight chosen <= capacity ∧
+      totalValue chosen = dp items capacity := by
+  induction items with
+  | nil =>
+      intro capacity
+      refine ⟨[], SelectedFrom.nil, ?_, ?_⟩ <;> simp [totalWeight, totalValue, dp]
+  | cons item rest ih =>
+      intro capacity
+      by_cases hWeight : item.weight <= capacity
+      · by_cases hTake :
+            dp rest capacity <= item.value + dp rest (capacity - item.weight)
+        · obtain ⟨chosen, hSelected, hFeasible, hValue⟩ :=
+            ih (capacity - item.weight)
+          have hDP :
+              dp (item :: rest) capacity =
+                item.value + dp rest (capacity - item.weight) := by
+            simp [dp, hWeight, Nat.max_eq_right hTake]
+          refine ⟨item :: chosen,
+            SelectedFrom.take item rest chosen hSelected, ?_, ?_⟩
+          · simp only [totalWeight]
+            omega
+          · simp only [totalValue]
+            rw [hValue, hDP]
+        · have hSkip :
+              item.value + dp rest (capacity - item.weight) <=
+                dp rest capacity := by
+            omega
+          obtain ⟨chosen, hSelected, hFeasible, hValue⟩ := ih capacity
+          have hDP :
+              dp (item :: rest) capacity = dp rest capacity := by
+            simp [dp, hWeight, Nat.max_eq_left hSkip]
+          refine ⟨chosen,
+            SelectedFrom.skip item rest chosen hSelected, hFeasible, ?_⟩
+          rw [hValue, hDP]
+      · obtain ⟨chosen, hSelected, hFeasible, hValue⟩ := ih capacity
+        refine ⟨chosen,
+          SelectedFrom.skip item rest chosen hSelected, hFeasible, ?_⟩
+        simpa [dp, hWeight] using hValue
+
+/--
+Together, the upper-bound and attainability theorems characterize the
+Bellman DP value as the maximum value of a feasible 0/1 selection.
+-/
+theorem dp_is_exact_optimum
+    (items : List Item)
+    (capacity : Nat) :
+    (∃ chosen : List Item,
+      SelectedFrom items chosen ∧
+      totalWeight chosen <= capacity ∧
+      totalValue chosen = dp items capacity) ∧
+    (∀ chosen : List Item,
+      SelectedFrom items chosen →
+      totalWeight chosen <= capacity →
+      totalValue chosen <= dp items capacity) := by
+  constructor
+  · exact exists_selection_attaining_dp items capacity
+  · intro chosen hSelected hFeasible
+    exact selected_value_le_dp items chosen capacity hSelected hFeasible
 
 end AKSI.DPCertificate
