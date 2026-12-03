@@ -39,26 +39,30 @@ function scanClaims(text) {
   return findings;
 }
 
-function scanFiles(root, relativePaths) {
+function scanFiles(root, relativePaths, scanner) {
   const results = [];
-  for (const relative of relativePaths) {
-    const absolute = path.join(root, relative);
-    if (!fs.existsSync(absolute)) continue;
+  const inspect = function (absolute, relative) {
+    if (!fs.existsSync(absolute)) return;
     const stat = fs.statSync(absolute);
     if (stat.isDirectory()) {
       for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
-        if (entry.isFile()) {
-          const child = path.join(relative, entry.name);
-          const findings = scanSecrets(fs.readFileSync(path.join(root, child), "utf8"));
-          if (findings.length) results.push({ path: child, findings });
-        }
+        inspect(path.join(absolute, entry.name), path.join(relative, entry.name));
       }
-    } else {
-      const findings = scanSecrets(fs.readFileSync(absolute, "utf8"));
-      if (findings.length) results.push({ path: relative, findings });
+      return;
     }
-  }
+    if (!stat.isFile()) return;
+    const findings = scanner(fs.readFileSync(absolute, "utf8"));
+    if (findings.length) results.push({ path: relative, findings });
+  };
+  for (const relative of relativePaths) inspect(path.join(root, relative), relative);
   return results;
 }
 
-module.exports = { scanSecrets, scanClaims, scanFiles };
+function scanSecretFiles(root, relativePaths) {
+  return scanFiles(root, relativePaths, scanSecrets);
+}
+function scanClaimFiles(root, relativePaths) {
+  return scanFiles(root, relativePaths, scanClaims);
+}
+
+module.exports = { scanSecrets, scanClaims, scanSecretFiles, scanClaimFiles };
