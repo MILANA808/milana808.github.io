@@ -24,6 +24,9 @@ AKSI contains real Ed25519 implementations using browser Web Crypto and Python's
 | `aksi-receipt.js` | Ed25519 Decision Receipt generation, verification, and chain checks | Currently accepts the public key embedded in the receipt when no external key is supplied; see Critical finding 1 |
 | `aksi-vai-receipts.js` | AKSI-VAI/1 records signed with Ed25519; embeds public JWK in each record | Generates an extractable key in memory; no durable identity/trust anchor in this module |
 | `tools/aksi-seal.mjs` | Node.js CLI: SHA-256 file digest, Ed25519 signature, domain-separated envelope, key fingerprint, optional expected fingerprint on verification | Strongest existing portable-signature foundation; verifier must be given the independently trusted fingerprint to authenticate signer identity |
+| `tools/aksi-seal.test.mjs` | Tests key generation, file signing/verification, exact-byte SHA-256, canonical key ordering, and changed-file rejection | Does not yet test wrong pinned fingerprints, altered receipt metadata, or key-file permission behavior |
+| `seal/aksi-seal-browser.js`, `seal/aksi-seal-browser.test.cjs` | Separate browser AKSI Seal path using ECDSA P-256, SHA-256 and a fingerprint trust pin | This browser Seal path is ECDSA, not Ed25519; it should not be conflated with the Ed25519 CLI |
+| `aksi-seal.js`, `aksi-trust.js` | Product Seal and Trust Compiler use ECDSA P-256; product Seal's experimental hash commitment explicitly says it is not post-quantum | These are additional classical signing paths, not Ed25519 implementations or PQ algorithms |
 | `trust/README.md`, `trust/TEST-VECTORS.md`, `trust/index.html` | Identity, delegation, scope, revocation, replay-protection design and browser prototype | Documentation explicitly says this is not a production authorization gateway |
 | `aksi-pq.js` | Classical ECDH P-256 + ECDSA P-256 + HKDF + AES-GCM; persistent ML-KEM identity is disabled and PQ secret persistence is intentionally withheld | Not a post-quantum security guarantee; do not describe the classical mode as PQ |
 | `aksi-trust-vault.js`, `matrix/crypto/vault.js`, `pi-crypto.js`, `protocol/graph-db.js` | AES-GCM vault/encryption variants using PBKDF2-SHA-256 | Multiple versions and KDF settings require consolidation and a separate vault audit |
@@ -70,7 +73,7 @@ When the file path is used, the private key is written as an unencrypted PEM wit
 
 ### HIGH — several receipt and key protocols coexist
 
-The product contains multiple signing paths: Ed25519 Decision Receipt, AKSI-VAI receipt, recursive-core Ed25519, Node.js AKSI Seal, backend Ed25519 proof, plus ECDSA P-256 compatibility paths. They differ in serialization, key storage, trust-anchor behavior, identity naming, and verification semantics. A successful test in one path must not be generalized to all others.
+The product contains multiple signing paths: Ed25519 Decision Receipt, AKSI-VAI receipt, recursive-core Ed25519, Node.js AKSI Seal, backend Ed25519 proof, plus ECDSA P-256 browser Seal and Trust Compiler paths. They differ in serialization, key storage, trust-anchor behavior, identity naming, and verification semantics. A successful test in one path must not be generalized to all others. The static proof metadata also explicitly refutes universal Ed25519 support in all browsers; feature detection and fail-closed behavior are required.
 
 ### HIGH — custom canonical JSON is not yet a cross-language conformance standard
 
