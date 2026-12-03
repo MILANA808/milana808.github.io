@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKSI Math & Proof Lab</title>
+<meta name="description" content="Публичная демонстрация точной рациональной арифметики и проверки полиномиальных тождеств AKSI с воспроизводимыми сертификатами.">
+<meta name="theme-color" content="#10121b">
+<style>
+:root{color-scheme:dark;--bg:#10121b;--panel:#191d2b;--line:#30374b;--ink:#f4f5fb;--muted:#a9b0c4;--accent:#a99aff;--ok:#70e0ae;--bad:#ff9292}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#292447 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+header,main,footer{width:min(980px,calc(100% - 32px));margin:auto}header{padding:30px 0 20px}a{color:var(--accent)}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:8px 0}h2{font-size:20px;margin:0 0 8px}.lead,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;margin:20px 0}.panel{background:rgba(25,29,43,.94);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.field{width:100%;margin:12px 0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#0e111a;color:var(--ink);font:inherit;font-size:16px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}button{border:1px solid var(--line);border-radius:10px;background:#282d40;color:var(--ink);padding:10px 14px;font:inherit;cursor:pointer}button.primary{background:#7564d8;border-color:#9385ed;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.result{white-space:pre-wrap;overflow-wrap:anywhere;min-height:56px;padding:13px;border-radius:10px;background:#0e111a;border:1px solid var(--line)}.result.ok{border-color:#367b60}.result.bad{border-color:#8a4545}.result strong{color:var(--ok)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;background:#0e111a;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:#cbd2e5}.status{font-size:13px;color:var(--muted)}.tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;margin:3px 4px 3px 0}footer{padding:10px 0 36px;color:var(--muted);font-size:13px}
+</style>
+<script src="/aksi-math-intelligence.js?v=1"></script>
+<script src="/aksi-polynomial-proof.js?v=1"></script>
+</head>
+<body>
+<header>
+<div class="eyebrow">AKSI · проверяемая демонстрация</div>
+<h1>Math &amp; Proof Lab</h1>
+<p class="lead">Точная арифметика над рациональными числами и проверка полиномиальных тождеств. Каждый успешный запуск создаёт сертификат, который можно повторно проверить.</p>
+<div><span class="tag">без eval / Function</span><span class="tag">ограниченная грамматика</span><span class="tag">воспроизводимые сертификаты</span></div>
+<p><a href="/bot.html">← Вернуться в AKSI Bot</a></p>
+</header>
+<main>
+<div class="grid">
+<section class="panel" aria-labelledby="calc-title">
+<h2 id="calc-title">1. Точный калькулятор</h2>
+<p class="muted">Поддерживаются целые и десятичные числа, дроби через деление, скобки, + − × ÷ и целые степени.</p>
+<input class="field" id="math-input" value="(1/3) + (1/6)" aria-label="Арифметическое выражение">
+<div class="actions"><button class="primary" id="calculate">Вычислить точно</button><button data-fill="(1/3) + (1/6)">1/3 + 1/6</button><button data-fill="0.1 + 0.2">0.1 + 0.2</button><button data-fill="(7/9) * (27/14)">Умножение дробей</button></div>
+<div class="result" id="math-result" aria-live="polite">Результат появится здесь.</div>
+<div class="actions"><button id="verify-math" disabled>Повторно проверить сертификат</button><button id="copy-math" disabled>Копировать сертификат</button></div>
+<p class="status" id="math-verify-status">Сертификат ещё не создан.</p>
+<details><summary>Показать сертификат</summary><pre id="math-cert">—</pre></details>
+</section>
+<section class="panel" aria-labelledby="proof-title">
+<h2 id="proof-title">2. Проверка тождеств</h2>
+<p class="muted">Сравниваются две части полиномиального равенства путём точной нормализации многочленов над Q.</p>
+<input class="field" id="proof-input" value="(x+y)^2 = x^2 + 2*x*y + y^2" aria-label="Полиномиальное равенство">
+<div class="actions"><button class="primary" id="prove">Проверить равенство</button><button data-proof-fill="(x+y)^2 = x^2 + 2*x*y + y^2">Бином Ньютона</button><button data-proof-fill="x^2 = x^3">Не тождество</button></div>
+<div class="result" id="proof-result" aria-live="polite">Результат проверки появится здесь.</div>
+<div class="actions"><button id="verify-proof" disabled>Повторно проверить сертификат</button><button id="copy-proof" disabled>Копировать сертификат</button></div>
+<p class="status" id="proof-verify-status">Сертификат ещё не создан.</p>
+<details><summary>Показать сертификат</summary><pre id="proof-cert">—</pre></details>
+</section>
+</div>
+<section class="panel">
+<h2>3. Локальная самопроверка</h2>
+<p class="muted">Запускает контрольные примеры в этом браузере: загрузка модулей, арифметика, проверка сертификатов, истинное и ложное равенства, отказ от деления на ноль.</p>
+<div class="actions"><button class="primary" id="self-test">Запустить тесты</button></div>
+<div class="result" id="test-result" aria-live="polite">Тесты ещё не запускались.</div>
+</section>
+<section class="panel" style="margin-top:16px">
+<h2>Границы доказательства</h2>
+<ul class="muted">
+<li>Это ограниченный вычислительный модуль, а не универсальный математический ИИ.</li>
+<li>Калькулятор точно вычисляет выражения в поддерживаемой грамматике; произвольные формулы и переменные в нём не решаются.</li>
+<li>Проверка тождеств работает с полиномами над рациональными коэффициентами; деление на переменные и общие теоремы не поддерживаются.</li>
+<li>Сертификат повторно проверяется тем же алгоритмом реализации. Это воспроизводимая проверка, но не независимое формальное доказательство в Lean/Coq и не цифровая подпись.</li>
+</ul>
+</section>
+</main>
+<footer>AKSI Math &amp; Proof Lab · открытая демонстрация · <a href="https://github.com/MILANA808/milana808.github.io">исходный репозиторий</a></footer>
+<script>
+(function(){
+"use strict";
+var M=window.AKSI_MATH_INTELLIGENCE,P=window.AKSI_POLYNOMIAL_PROOF;
+var lastMath=null,lastProof=null;
+function el(id){return document.getElementById(id)}
+function show(id,text,ok){var n=el(id);n.textContent=text;n.className="result"+(ok===true?" ok":ok===false?" bad":"")}
+function pretty(x){return JSON.stringify(x,null,2)}
+function copy(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){},function(){window.prompt("Скопируйте сертификат:",text)})}else{window.prompt("Скопируйте сертификат:",text)}}
+el("calculate").addEventListener("click",function(){
+try{lastMath=M.solve(el("math-input").value);show("math-result","Точный результат: "+lastMath.value,true);el("math-cert").textContent=pretty(lastMath.certificate);el("verify-math").disabled=false;el("copy-math").disabled=false;el("math-verify-status").textContent="Сертификат создан. Его можно проверить повторным вычислением."}
+catch(e){lastMath=null;show("math-result","Вычисление отклонено: "+(e.message||String(e)),false);el("verify-math").disabled=true;el("copy-math").disabled=true;el("math-verify-status").textContent="Сертификат не создан."}
+});
+el("verify-math").addEventListener("click",function(){if(!lastMath)return;var r=M.verify(lastMath.certificate);el("math-verify-status").textContent=r.ok?"✓ Сертификат повторно проверен: "+r.classification:"✗ Проверка не пройдена: "+(r.reason||r.classification);});
+el("copy-math").addEventListener("click",function(){if(lastMath)copy(pretty(lastMath.certificate))});
+el("prove").addEventListener("click",function(){
+try{lastProof=P.prove(el("proof-input").value);var ok=lastProof.identity;show("proof-result",ok?"Тождество доказано точной нормализацией многочленов над Q.":"Равенство не является тождеством в заданной полиномиальной грамматике. Контрпример не заявляется.",ok);el("proof-cert").textContent=pretty(lastProof.certificate);el("verify-proof").disabled=false;el("copy-proof").disabled=false;el("proof-verify-status").textContent="Сертификат создан. Можно повторить проверку."}
+catch(e){lastProof=null;show("proof-result","Проверка отклонена: "+(e.message||String(e)),false);el("verify-proof").disabled=true;el("copy-proof").disabled=true;el("proof-verify-status").textContent="Сертификат не создан."}
+});
+el("verify-proof").addEventListener("click",function(){if(!lastProof)return;var r=P.verify(lastProof.certificate);el("proof-verify-status").textContent=r.ok?"✓ Сертификат повторно проверен: "+r.status:"✗ Проверка не пройдена: "+(r.reason||r.status);});
+el("copy-proof").addEventListener("click",function(){if(lastProof)copy(pretty(lastProof.certificate))});
+el("self-test").addEventListener("click",function(){
+var checks=[];function check(name,fn){try{var r=fn();checks.push({name:name,ok:!!r})}catch(e){checks.push({name:name,ok:false,error:e.message||String(e)})}}
+check("Оба математических модуля загружены",function(){return !!(M&&P)});
+check("1/3 + 1/6 = 1/2",function(){return M.solve("1/3 + 1/6").value==="1/2"});
+check("Сертификат арифметики воспроизводится",function(){var r=M.solve("0.1 + 0.2");return r.value==="3/10"&&M.verify(r.certificate).ok});
+check("Бином Ньютона доказан",function(){var r=P.prove("(x+y)^2 = x^2 + 2*x*y + y^2");return r.identity&&P.verify(r.certificate).ok});
+check("Ложное равенство не объявлено тождеством",function(){return P.prove("x^2 = x^3").status==="NOT_IDENTICAL"});
+check("Деление на ноль отклоняется",function(){try{M.solve("1/0");return false}catch(e){return /ноль/i.test(e.message)}});
+var passed=checks.filter(function(x){return x.ok}).length,failed=checks.length-passed;
+show("test-result",checks.map(function(x){return (x.ok?"✓ ":"✗ ")+x.name+(x.error?" — "+x.error:"")}).join("\n")+"\n\nИтого: "+passed+"/"+checks.length+" успешно.",failed===0);
+});
+document.querySelectorAll("[data-fill]").forEach(function(b){b.addEventListener("click",function(){el("math-input").value=b.getAttribute("data-fill");el("calculate").click()})});
+document.querySelectorAll("[data-proof-fill]").forEach(function(b){b.addEventListener("click",function(){el("proof-input").value=b.getAttribute("data-proof-fill");el("prove").click()})});
+if(!M||!P){show("test-result","Ошибка загрузки математических модулей. Проверьте доступность файлов aksi-math-intelligence.js и aksi-polynomial-proof.js.",false)}
+})();
+</script>
+</body>
+</html>
