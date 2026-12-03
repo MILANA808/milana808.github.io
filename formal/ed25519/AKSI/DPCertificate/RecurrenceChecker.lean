@@ -160,4 +160,15 @@ theorem recurrenceTableValid_firstRow_cell
               rw [hcurrent_cell, hnext_c, hnext_sub]
               by_cases hfit : item.weight ≤ c <;> simp [dp, hfit]
 
+
+/-- Main result: acceptance of the direct checker certifies that the first
+row's value at the requested capacity is the exact 0/1-knapsack optimum. -/
+theorem acceptsRecurrenceTable_optimality
+    (items : List Item) (capacity : Nat) (candidate : List (List Nat))
+    (haccepted : acceptsRecurrenceTable items capacity candidate = true) :
+    (candidate.headD []).getD capacity 0 = dp items capacity := by
+  exact recurrenceTableValid_firstRow_cell items capacity candidate
+    (acceptsRecurrenceTable_sound items capacity candidate haccepted)
+    capacity (Nat.le_refl capacity)
+
 end AKSI.DPCertificate
