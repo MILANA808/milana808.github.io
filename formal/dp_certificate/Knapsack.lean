@@ -115,22 +115,6 @@ theorem dp_is_exact_optimum
     exact selected_value_le_dp items chosen capacity hSelected hFeasible
 
 
-/--
-A proof-carrying certificate at the mathematical interface: it contains a
-selected witness and a claimed value, together with proofs that the witness
-is feasible and that the claim equals the Bellman DP value.
-
-This is not yet a JSON parser or a proof that the Python checker establishes
-these fields. Those interoperability obligations are deliberately separate.
--/
-structure VerifiedCertificate (items : List Item) (capacity : Nat) where
-  chosen : List Item
-  claimedValue : Nat
-  selected : SelectedFrom items chosen
-  feasible : totalWeight chosen <= capacity
-  claim_matches_dp : claimedValue = dp items capacity
-  witness_matches_claim : totalValue chosen = claimedValue
-
 /-- A certificate satisfying the formal interface carries an optimal witness. -/
 theorem verified_certificate_is_optimal
     (items : List Item)
