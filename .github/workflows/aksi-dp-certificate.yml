@@ -31,6 +31,9 @@ jobs:
       - name: Build shared DP certificate core
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.Core
+      - name: Compile suffix DP table correspondence
+        working-directory: formal/ed25519
+        run: lake env lean AKSI/DPCertificate/Table.lean
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
