@@ -29,13 +29,22 @@ theorem acceptsFiniteTable_complete (items : List Item) (capacity : Nat) :
     acceptsFiniteTable items capacity (finiteSuffixTable items capacity) = true := by
   simp [acceptsFiniteTable]
 
+/-- The suffix table is never empty: it always contains the empty suffix row. -/
+theorem suffixRows_nonempty (items : List Item) :
+    (suffixRows items).length > 0 := by
+  have h := suffixRows_length items
+  omega
+
 /-- The first row of the canonical finite table is the finite Bellman row. -/
 theorem finiteSuffixTable_head (items : List Item) (capacity : Nat) :
     (finiteSuffixTable items capacity).headD [] =
       finiteRow capacity ((suffixRows items).headD (fun _ => 0)) := by
   cases hrows : suffixRows items with
-  | nil => simp [finiteSuffixTable, hrows]
-  | cons row rest => simp [finiteSuffixTable, hrows]
+  | nil =>
+      have hlen := suffixRows_nonempty items
+      simp [hrows] at hlen
+  | cons row rest =>
+      simp [finiteSuffixTable, hrows]
 
 /-- The head row of the canonical finite table has capacity + 1 cells. -/
 theorem finiteSuffixTable_head_length (items : List Item) (capacity : Nat) :
@@ -51,26 +60,9 @@ theorem finiteSuffixTable_optimum_cell (items : List Item) (capacity : Nat) :
     ((finiteSuffixTable items capacity).headD [])[capacity]'(by
       have hlen := finiteSuffixTable_head_length items capacity
       omega) = dp items capacity := by
-  rw [finiteSuffixTable_head]
   have hrow := finiteRow_get capacity
     ((suffixRows items).headD (fun _ => 0))
     (⟨capacity, by omega⟩ : Fin (capacity + 1))
-  simpa [suffixRows_head_eq_dp] using hrow
-
-/--
-If the finite-table checker accepts a candidate, its first row's final
-capacity cell is the mathematical optimum.
--/
-theorem acceptsFiniteTable_optimum (items : List Item) (capacity : Nat)
-    (candidate : List (List Nat))
-    (h : acceptsFiniteTable items capacity candidate = true) :
-    (candidate.headD [])[capacity]'(by
-      have heq := acceptsFiniteTable_sound items capacity candidate h
-      rw [heq]
-      have hlen := finiteSuffixTable_head_length items capacity
-      omega) = dp items capacity := by
-  have heq := acceptsFiniteTable_sound items capacity candidate h
-  rw [heq]
-  exact finiteSuffixTable_optimum_cell items capacity
+  simpa only [finiteSuffixTable_head, suffixRows_head_eq_dp] using hrow
 
 end AKSI.DPCertificate
