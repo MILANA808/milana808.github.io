@@ -44,14 +44,15 @@ A deliberately false equation such as:
 x^2+1=(x+1)(x-1)
 \]
 
-returns `NOT_IDENTICAL`. This means the normalized polynomials differ; it is not merely a failed numerical sample. Since a nonzero polynomial over the infinite field \\(\\mathbb Q\\) cannot vanish at every rational point, a rational witness exists. The current API does not yet promise to find or return that witness; any future witness generator must substitute it independently into both original sides before displaying it.
+returns `NOT_IDENTICAL`. This means the normalized polynomials differ; it is not merely a failed numerical sample. Since a nonzero polynomial over the infinite field \(\\mathbb Q\) cannot vanish at every rational point, a rational witness exists. The current API does not yet promise to find or return that witness; any future witness generator must substitute it independently into both original sides before displaying it.
 
 ## Evidence and limitations
 
 - The certificate contains both canonical polynomial maps and their difference.
 - The verifier recomputes from the original equation and compares the maps.
 - The proof method is algorithmic and exact; it does not depend on floating-point sampling or a language model.
-- Zero coefficients are removed during addition and canonical serialization; the zero polynomial has an empty canonical term list. The checker uses the polynomial convention `0^0 = 1` for exponent-zero syntax.\n- The current JavaScript checker is not itself formally verified in Lean/Coq. The soundness argument is for the specified normalization algorithm; implementation correctness still requires tests and external review.
+- Zero coefficients are removed during addition and canonical serialization; the zero polynomial has an empty canonical term list. The checker uses the polynomial convention `0^0 = 1` for exponent-zero syntax.
+- The current JavaScript checker is not itself formally verified in Lean/Coq. The soundness argument is for the specified normalization algorithm; implementation correctness still requires tests and external review.
 - The certificate is replayable but not digitally signed. It does not authenticate the author or execution environment.
 
 ## Next step
