@@ -57,7 +57,7 @@ theorem selected_value_le_dp
   | nil =>
       simp [totalValue, dp]
   | skip item rest chosen h ih =>
-      exact le_trans (ih capacity hFeasible) (le_max_left _ _)
+      exact Nat.le_trans (ih capacity hFeasible) (Nat.le_max_left _ _)
   | take item rest chosen h ih =>
       simp only [totalWeight, totalValue] at hFeasible ⊢
       have hWeight : item.weight <= capacity := by omega
