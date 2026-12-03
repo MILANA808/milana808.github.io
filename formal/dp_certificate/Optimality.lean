@@ -1,4 +1,4 @@
-import Mathlib
+import Lean
 
 /-!
 AKSI DP certificate: minimal optimality theorem foundation.
