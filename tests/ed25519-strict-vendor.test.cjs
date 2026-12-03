@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('node:crypto');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,6 +9,15 @@ const { chromium, firefox, webkit } = require('playwright');
 
 const fixture = JSON.parse(fs.readFileSync('tests/fixtures/ed25519-speccheck.json', 'utf8'));
 const STRICT_EXPECTED = [false, false, false, true, false, false, false, false, false, false, false, false];
+
+test('vendored libsodium browser bundle matches the pinned upstream Git blob', () => {
+  const bundlePath = 'vendor/libsodium-0.8.4/sodium.js';
+  const bytes = fs.readFileSync(bundlePath);
+  const header = Buffer.from('blob ' + bytes.length + '\0', 'utf8');
+  const actual = crypto.createHash('sha1').update(header).update(bytes).digest('hex');
+  assert.equal(actual, '3ec431497855847a470fa48725ed87dd5eef9232');
+});
+
 
 function startServer() {
   const root = process.cwd();
