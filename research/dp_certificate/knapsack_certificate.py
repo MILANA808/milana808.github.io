@@ -20,8 +20,8 @@ class KnapsackInstance:
     def validate(self) -> None:
         if len(self.weights) != len(self.values):
             raise ValueError("weights and values must have equal length")
-        if self.capacity < 0:
-            raise ValueError("capacity must be non-negative")
+        if type(self.capacity) is not int or self.capacity < 0:
+            raise ValueError("capacity must be a non-negative integer")
         if any(type(w) is not int or w <= 0 for w in self.weights):
             raise ValueError("weights must be positive integers")
         if any(type(v) is not int or v < 0 for v in self.values):
@@ -65,6 +65,8 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
         table = certificate["table"]
         selected = certificate["selected_indices"]
         claimed_value = certificate["claimed_value"]
+        if type(claimed_value) is not int or claimed_value < 0:
+            return False
         n, capacity = len(instance.weights), instance.capacity
         if len(table) != n + 1 or any(len(row) != capacity + 1 for row in table):
             return False
