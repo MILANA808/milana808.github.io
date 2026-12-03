@@ -253,3 +253,71 @@ test('Decision Receipt chain reports whether its signer is independently trusted
   assert.equal(pinned.ok, true);
   assert.equal(pinned.signer_trusted, true);
 });
+
+function loadVai(storage, indexedDB) {
+  const providerSource = fs.readFileSync('aksi-crypto-provider.js', 'utf8');
+  const vaiSource = fs.readFileSync('aksi-vai-receipts.js', 'utf8');
+  const sandbox = {
+    crypto: webcrypto, indexedDB, TextEncoder, Uint8Array, Array, Object, String, Number,
+    Math, Date, JSON, Error, Promise, btoa, atob,
+    CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
+    dispatchEvent: () => true,
+    localStorage: {
+      getItem: (key) => storage.has(key) ? storage.get(key) : null,
+      setItem: (key, value) => storage.set(key, String(value)),
+      removeItem: (key) => storage.delete(key)
+    }
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  vm.runInNewContext(providerSource, sandbox, { filename: 'aksi-crypto-provider.js' });
+  vm.runInNewContext(vaiSource, sandbox, { filename: 'aksi-vai-receipts.js' });
+  return { api: sandbox.AKSIVAI, sandbox };
+}
+
+test('AKSI-VAI uses a persistent non-extractable Ed25519 key and distinguishes signer trust', async () => {
+  const db = fakeIndexedDB();
+  const firstRuntime = loadVai(new Map(), db);
+  const record = await firstRuntime.api.create({ intent: 'test intent', result: 'test result' });
+  const signer = firstRuntime.api.signer();
+  assert.equal(signer.status, 'ready');
+  assert.match(signer.fingerprint, /^[0-9a-f]{64}$/);
+  const pair = await firstRuntime.sandbox.AKSICryptoProvider.getKeyPair('aksi-vai-receipts-ed25519-v1', {
+    algorithm: { name: 'Ed25519' }, privateUsages: ['sign']
+  });
+  assert.equal(pair.privateKey.extractable, false);
+
+  const unpinned = await firstRuntime.api.verify(record);
+  assert.equal(unpinned.valid, true);
+  assert.equal(unpinned.signature_valid, true);
+  assert.equal(unpinned.signer_trusted, false);
+
+  const pinned = await firstRuntime.api.verify(record, undefined, signer.fingerprint);
+  assert.equal(pinned.valid, true);
+  assert.equal(pinned.signer_trusted, true);
+
+  const wrongPin = await firstRuntime.api.verify(record, undefined, '00'.repeat(32));
+  assert.equal(wrongPin.valid, false);
+  assert.equal(wrongPin.signature_valid, true);
+  assert.equal(wrongPin.signer_trusted, false);
+
+  const tampered = { ...record, result_hash: '00'.repeat(32) };
+  assert.equal((await firstRuntime.api.verify(tampered)).valid, false);
+
+  const secondRuntime = loadVai(new Map(), db);
+  await secondRuntime.api.create({ intent: 'reload test', result: 'stable key' });
+  assert.equal(secondRuntime.api.signer().fingerprint, signer.fingerprint);
+});
+
+test('AKSI-VAI chain verifier reports trust separately from hash/signature validity', async () => {
+  const runtime = loadVai(new Map(), fakeIndexedDB());
+  await runtime.api.create({ intent: 'first', result: 'one' });
+  await runtime.api.create({ intent: 'second', result: 'two' });
+  const signer = runtime.api.signer();
+  const unpinned = await runtime.api.verifyChain();
+  assert.equal(unpinned.valid, true);
+  assert.equal(unpinned.signer_trusted, false);
+  const pinned = await runtime.api.verifyChain(signer.fingerprint);
+  assert.equal(pinned.valid, true);
+  assert.equal(pinned.signer_trusted, true);
+});
