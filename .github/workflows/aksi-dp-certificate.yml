@@ -38,6 +38,9 @@ jobs:
       - name: Compile finite suffix table correspondence
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.FiniteTable
+      - name: Compile finite table verifier and soundness theorem
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.TableVerifier
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
