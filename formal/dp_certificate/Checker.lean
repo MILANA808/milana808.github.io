@@ -157,4 +157,28 @@ theorem checkCertificate_sound
       exact ⟨hClaim', chosen, rfl, hSelected, hOrdered',
         hWitness'.1, hWitness'.2⟩
 
+
+/--
+An accepted executable Lean checker result constructs the shared
+proof-carrying certificate interface. This is the formal bridge between the
+index-based checker and the mathematical optimality development.
+-/
+theorem checkCertificate_to_verifiedCertificate
+    (items : List Item)
+    (capacity claimed : Nat)
+    (indices : List Nat)
+    (hAccepted : checkCertificate items capacity claimed indices = true) :
+    ∃ certificate : VerifiedCertificate items capacity,
+      certificate.claimedValue = claimed := by
+  rcases checkCertificate_sound items capacity claimed indices hAccepted with
+    ⟨hClaim, chosen, _hResolved, hSelected, _hOrdered, hFeasible, hValue⟩
+  refine ⟨{
+    chosen := chosen
+    claimedValue := claimed
+    selected := hSelected
+    feasible := hFeasible
+    claim_matches_dp := hClaim
+    witness_matches_claim := hValue
+  }, rfl⟩
+
 end AKSI.DPIndependentChecker
