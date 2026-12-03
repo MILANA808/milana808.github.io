@@ -43,8 +43,8 @@ The observed SpecCheck bitmap is consistent with the selected Dalek-style strict
 ## 4. Remaining verification work
 
 - Add direct tests for malformed lengths, non-canonical (A), (R), and (S), all known small-order encodings, wrong keys, altered messages, and wrong trust pins, beyond the existing 12-vector fixture.
-- Review the exact libsodium 1.0.22 verifier source and document which checks establish each policy clause.
-- Pin and verify the vendored bundle's content digest in CI; the runtime version-string check is not a content-integrity check.
+- The exact libsodium 1.0.22 source review is recorded in section 7; formally verifying the concrete C/WASM implementation remains open.
+- The vendored bundle's Git blob identity is checked in CI against the reviewed upstream blob. The runtime version-string check alone is not a content-integrity check.
 - Keep actual browser tests separate from Node/WebCrypto characterization.
 - Formalize small claims in Lean first: canonical scalar uniqueness, trust-anchor logic, transcript construction, and a refinement contract for a specified verifier. A Lean theorem about abstract Ed25519 arithmetic would not automatically prove the compiled libsodium binary correct.
 - Audit other repository cryptographic flows individually; this profile does not automatically cover ECDSA P-256 seals, AES-GCM vaults, backend signing, or legacy verification code.
@@ -76,6 +76,6 @@ In `open.c`, the verification path checks canonical `S` with `sc25519_is_canonic
 
 The upstream `ge25519_has_small_order` implementation uses a seven-entry blacklist of small-order encodings. The `open.c` code also rejects invalid public-key decoding, while equality against the computed canonical point prevents a non-canonical or invalid `R` encoding from being accepted.
 
-The checked-in browser bundle's Git blob SHA-1 is `3ec431497855847a470fa48725ed87dd5eef9232`, identical to the upstream release blob. A regression test is being added to recompute the Git blob ID in CI. This ties the checked-in bytes to the upstream file; it does not prove the correctness of the upstream C implementation, the Emscripten compiler, or every browser execution path.
+The checked-in browser bundle's Git blob SHA-1 is `3ec431497855847a470fa48725ed87dd5eef9232`, identical to the upstream release blob. A CI regression test recomputes the Git blob ID and passed in Chromium, Firefox, and WebKit in workflow run 47152071054. This ties the checked-in bytes to the upstream file; it does not prove the correctness of the upstream C implementation, the Emscripten compiler, or every browser execution path.
 
 This source audit closes the documentation task of mapping the intended checks to the exact upstream implementation. It does not replace formal verification of the C/WASM implementation or broaden the finite conformance vectors into a proof for all inputs.
