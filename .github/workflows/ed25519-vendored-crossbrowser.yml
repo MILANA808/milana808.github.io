@@ -1,0 +1,44 @@
+name: AKSI Vendored Ed25519 Strict Cross-Browser Conformance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "aksi-ed25519-strict.js"
+      - "vendor/libsodium-0.8.4/**"
+      - "tests/ed25519-strict-vendor.test.cjs"
+      - "tests/ed25519-strict-vendor.html"
+      - "tests/fixtures/ed25519-speccheck.json"
+      - ".github/workflows/ed25519-vendored-crossbrowser.yml"
+  push:
+    branches: [main]
+    paths:
+      - "aksi-ed25519-strict.js"
+      - "vendor/libsodium-0.8.4/**"
+      - "tests/ed25519-strict-vendor.test.cjs"
+      - "tests/ed25519-strict-vendor.html"
+      - "tests/fixtures/ed25519-speccheck.json"
+      - ".github/workflows/ed25519-vendored-crossbrowser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  strict-ed25519-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run vendored strict verifier conformance
+        env:
+          AKSI_BROWSER: ${{ matrix.browser }}
+        run: node --test tests/ed25519-strict-vendor.test.cjs
