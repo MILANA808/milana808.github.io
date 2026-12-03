@@ -34,7 +34,9 @@ AKSI contains real Ed25519 implementations using browser Web Crypto and Python's
 | Path / endpoint | Observed implementation | Current boundary |
 |---|---|---|
 | `app/core/crypto.py` | Python Ed25519 key generation/loading, signing, verification, DID from public-key fingerprint, SHA-256 payload seal | Key can be ephemeral; file persistence writes an unencrypted PEM; canonical JSON profile is custom |
-| `main.py: GET /aksi/proof` | Generates a proof with the active signer and immediately verifies it using that same signer instance | Self-test, not independent identity verification |
+| `main.py: GET /aksi/proof`, `app/api_phase1.py: GET /api/identity/proof` | Generates proof records with the active signer; the main proof route verifies with that same signer instance | Self-test, not independent identity verification |
+| `app/middleware/aksi_seal.py` | Adds an Ed25519 seal to JSON responses under `/api/`, `/aksi/`, `/v1/` and `/v2/` | Recipients still need a pinned key; custom canonical JSON has no explicit version/domain prefix in this middleware path |
+| `app/api_phase1.py` | Publishes DID/public key and signs agent registration certificates and handshakes | Agent public-key ownership is not proven by the server signing its registration certificate |
 | `main.py: GET /aksi/seal/public` | Publishes active public key, DID and key ID | Publication alone does not establish that a client trusts the key |
 | `main.py: POST /aksi/seal/verify` | Verifies using the server's currently active key | Not a general verifier for arbitrary externally trusted signers |
 | `main.py: POST /aksi/crypto/record-key`, `GET /aksi/crypto/keys` | Hashes submitted public-key text and stores a record in process memory | No proof-of-possession, durable registry, or authentication dependency is visible on these route definitions |
@@ -64,7 +66,7 @@ Do not display a self-contained signature check as proof of signer identity.
 
 `app/core/crypto.py` creates a new Ed25519 key if neither `AKSI_PRIVATE_KEY_B64` nor a persistent key file is present. The Render Blueprint declares `AKSI_PRIVATE_KEY_B64` as `sync: false`; that only requests a manually configured secret. It does not prove the secret exists in the live service. Until a live health response confirms `signing_key_mode=environment` or an appropriately protected persistent key mode, identity continuity remains unverified.
 
-When the file path is used, the private key is written as an unencrypted PEM. File permissions, ownership, disk persistence, backup, rotation and recovery need explicit controls. Prefer a secret manager/KMS/HSM where available; otherwise require restrictive directory/file permissions and a documented operational procedure.
+When the file path is used, the private key is written as an unencrypted PEM with no explicit restrictive mode in this code path. File permissions, ownership, disk persistence, backup, rotation and recovery need explicit controls. Prefer a secret manager/KMS/HSM where available; otherwise require restrictive directory/file permissions and a documented operational procedure. The current source creates a new key and does not persist it unless `AKSI_PRIVATE_KEY_B64`, `AKSI_KEY_DIR`, or `AKSI_PERSIST_KEYS=1` is configured; the live service's effective mode has not been inspected.
 
 ### HIGH — several receipt and key protocols coexist
 
@@ -104,6 +106,7 @@ Result: **PASS for this single known-answer vector and local library build.** Th
 
 - RFC 8032 — EdDSA / Ed25519 algorithm description and test vectors: https://www.rfc-editor.org/rfc/rfc8032
 - NIST FIPS 186-5 — Digital Signature Standard, including EdDSA: https://csrc.nist.gov/pubs/fips/186-5/final
+- NIST FIPS 204 — ML-DSA post-quantum digital signature standard: https://csrc.nist.gov/pubs/fips/204/final
 - OWASP HTML5 Security Cheat Sheet — IndexedDB and client-side secret-storage limits: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 - RFC 8785 — JSON Canonicalization Scheme: https://www.rfc-editor.org/rfc/rfc8785
 
