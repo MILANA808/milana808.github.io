@@ -190,3 +190,66 @@ test('AKSI recursive core no longer persists PKCS8 private key material', () => 
   assert.doesNotMatch(source, /exportKey\(["']pkcs8["']/);
   assert.doesNotMatch(source, /storeSet\(["']ed["'],\s*\{[^}]*s\s*:/);
 });
+
+function loadReceipt() {
+  const receiptSource = fs.readFileSync('aksi-receipt.js', 'utf8');
+  const sandbox = { crypto: webcrypto, TextEncoder, Uint8Array, Array, Object, String, Number, Math, Date, JSON, Error, Promise };
+  sandbox.self = sandbox;
+  vm.runInNewContext(receiptSource, sandbox, { filename: 'aksi-receipt.js' });
+  return sandbox.AKSI_RECEIPT;
+}
+
+test('Ed25519 RFC 8032 Test 1 known-answer vector verifies exactly', async () => {
+  const publicHex = 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a';
+  const signatureHex = 'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b';
+  const publicKey = await webcrypto.subtle.importKey('raw', Buffer.from(publicHex, 'hex'), { name: 'Ed25519' }, false, ['verify']);
+  assert.equal(await webcrypto.subtle.verify({ name: 'Ed25519' }, publicKey, Buffer.from(signatureHex, 'hex'), new Uint8Array()), true);
+  const changed = Buffer.from(signatureHex, 'hex');
+  changed[0] ^= 1;
+  assert.equal(await webcrypto.subtle.verify({ name: 'Ed25519' }, publicKey, changed, new Uint8Array()), false);
+});
+
+test('Decision Receipt keeps private key non-extractable and separates signature validity from signer trust', async () => {
+  const receiptApi = loadReceipt();
+  const pair = await receiptApi.generateKeyPair();
+  assert.equal(pair.privateKey.extractable, false);
+  assert.equal(Object.hasOwn(pair, 'privHex'), false);
+  const record = await receiptApi.seal({ query: 'AKSI security test', final_answer: 'known answer', decision: 'ALLOWED' }, pair.privateKey, pair.pubHex);
+
+  const selfContained = await receiptApi.verify(record);
+  assert.equal(selfContained.ok, true);
+  assert.equal(selfContained.signature_valid, true);
+  assert.equal(selfContained.signer_trusted, false);
+  assert.equal(selfContained.trust_status, 'untrusted');
+
+  const pinned = await receiptApi.verify(record, null, selfContained.signer_fingerprint);
+  assert.equal(pinned.ok, true);
+  assert.equal(pinned.signer_trusted, true);
+  assert.equal(pinned.trust_status, 'trusted');
+
+  const wrongPin = await receiptApi.verify(record, null, '00'.repeat(32));
+  assert.equal(wrongPin.ok, false);
+  assert.equal(wrongPin.signature_valid, true);
+  assert.equal(wrongPin.signer_trusted, false);
+  assert.equal(wrongPin.reason, 'signer fingerprint mismatch');
+
+  const altered = { ...record, final_answer: 'tampered answer' };
+  const tampered = await receiptApi.verify(altered, null, selfContained.signer_fingerprint);
+  assert.equal(tampered.ok, false);
+});
+
+test('Decision Receipt chain reports whether its signer is independently trusted', async () => {
+  const receiptApi = loadReceipt();
+  const pair = await receiptApi.generateKeyPair();
+  const first = await receiptApi.seal({ query: 'first', final_answer: 'one' }, pair.privateKey, pair.pubHex);
+  const second = await receiptApi.seal({
+    query: 'second', final_answer: 'two',
+    prev_receipt_hash: await receiptApi.receiptHash(first)
+  }, pair.privateKey, pair.pubHex);
+  const unpinned = await receiptApi.verifyChain([first, second]);
+  assert.equal(unpinned.ok, true);
+  assert.equal(unpinned.signer_trusted, false);
+  const pinned = await receiptApi.verifyChain([first, second], unpinned.signer_fingerprints[0]);
+  assert.equal(pinned.ok, true);
+  assert.equal(pinned.signer_trusted, true);
+});

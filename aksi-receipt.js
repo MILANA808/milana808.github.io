@@ -16,10 +16,13 @@
     return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   function fromHex(h) {
-    if (!h || h.length % 2) throw new Error("bad hex");
+    if (typeof h !== "string" || !/^(?:[0-9a-f]{2})+$/i.test(h)) throw new Error("bad hex");
     const a = new Uint8Array(h.length / 2);
     for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16);
     return a.buffer;
+  }
+  async function fingerprintHex(publicKeyHex) {
+    return toHex(await crypto.subtle.digest("SHA-256", fromHex(publicKeyHex)));
   }
   async function sha256Hex(s) {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -41,10 +44,9 @@
   }
 
   async function generateKeyPair() {
-    const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
     const pub = toHex(await crypto.subtle.exportKey("raw", kp.publicKey));
-    const priv = toHex(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
-    return { publicKey: kp.publicKey, privateKey: kp.privateKey, pubHex: pub, privHex: priv };
+    return { publicKey: kp.publicKey, privateKey: kp.privateKey, pubHex: pub };
   }
 
   async function importKeys(pubHex, privHex) {
@@ -61,7 +63,7 @@
         "pkcs8",
         fromHex(privHex),
         { name: "Ed25519" },
-        true,
+        false,
         ["sign"]
       );
     }
@@ -106,21 +108,24 @@
     return body;
   }
 
-  async function verify(receipt, publicKeyOrHex) {
+  async function verify(receipt, publicKeyOrHex, expectedFingerprint) {
     try {
       if (!receipt || receipt.protocol !== PROTOCOL)
-        return { ok: false, reason: "protocol mismatch" };
-      if (!receipt.signature) return { ok: false, reason: "no signature" };
+        return { ok: false, signature_valid: false, signer_trusted: false, reason: "protocol mismatch" };
+      if (!receipt.signature) return { ok: false, signature_valid: false, signer_trusted: false, reason: "no signature" };
       let publicKey = publicKeyOrHex;
+      let verificationKeyHex = null;
       if (typeof publicKeyOrHex === "string") {
+        verificationKeyHex = publicKeyOrHex;
         publicKey = await crypto.subtle.importKey(
           "raw",
-          fromHex(publicKeyOrHex || receipt.public_key),
+          fromHex(publicKeyOrHex),
           { name: "Ed25519" },
           true,
           ["verify"]
         );
       } else if (!publicKey && receipt.public_key) {
+        verificationKeyHex = receipt.public_key;
         publicKey = await crypto.subtle.importKey(
           "raw",
           fromHex(receipt.public_key),
@@ -128,13 +133,15 @@
           true,
           ["verify"]
         );
+      } else if (!publicKey) {
+        return { ok: false, signature_valid: false, signer_trusted: false, reason: "no public key" };
       }
-      if (!publicKey) return { ok: false, reason: "no public key" };
+      if (!publicKey) return { ok: false, signature_valid: false, signer_trusted: false, reason: "no public key" };
 
       const canon = canonicalJSON(payloadForSign(receipt));
       const id = await sha256Hex(canon);
       if (receipt.receipt_id && receipt.receipt_id !== id)
-        return { ok: false, reason: "receipt_id mismatch" };
+        return { ok: false, signature_valid: false, signer_trusted: false, reason: "receipt_id mismatch" };
 
       const valid = await crypto.subtle.verify(
         { name: "Ed25519" },
@@ -142,10 +149,25 @@
         fromHex(receipt.signature),
         new TextEncoder().encode(canon)
       );
-      if (!valid) return { ok: false, reason: "signature invalid" };
-      return { ok: true, receipt_id: id };
+      if (!valid) return { ok: false, signature_valid: false, signer_trusted: false, reason: "signature invalid" };
+
+      const signerFingerprint = verificationKeyHex ? await fingerprintHex(verificationKeyHex) : null;
+      const expected = String(expectedFingerprint || "").toLowerCase().replace(/^sha256:/, "");
+      const signerTrusted = !!expected && !!signerFingerprint && signerFingerprint === expected;
+      if (expected && !signerTrusted) {
+        return {
+          ok: false, signature_valid: true, signer_trusted: false,
+          trust_status: "fingerprint_mismatch", signer_fingerprint: signerFingerprint,
+          reason: "signer fingerprint mismatch", receipt_id: id
+        };
+      }
+      return {
+        ok: true, signature_valid: true, signer_trusted: signerTrusted,
+        trust_status: signerTrusted ? "trusted" : "untrusted",
+        signer_fingerprint: signerFingerprint, receipt_id: id
+      };
     } catch (e) {
-      return { ok: false, reason: e.message || String(e) };
+      return { ok: false, signature_valid: false, signer_trusted: false, reason: e.message || String(e) };
     }
   }
 
@@ -153,13 +175,15 @@
     return sha256Hex(JSON.stringify(receipt));
   }
 
-  async function verifyChain(receipts) {
+  async function verifyChain(receipts, expectedFingerprint) {
     if (!Array.isArray(receipts) || !receipts.length)
       return { ok: false, reason: "empty chain" };
+    const results = [];
     for (let i = 0; i < receipts.length; i++) {
       const r = receipts[i];
-      const v = await verify(r);
+      const v = await verify(r, null, expectedFingerprint);
       if (!v.ok) return { ok: false, reason: "receipt " + i + ": " + v.reason, index: i };
+      results.push(v);
       if (i === 0) {
         if (r.prev_receipt_hash && r.prev_receipt_hash !== null)
           return { ok: false, reason: "first receipt should have null prev", index: 0 };
@@ -169,7 +193,11 @@
           return { ok: false, reason: "chain break at " + i, index: i };
       }
     }
-    return { ok: true, length: receipts.length };
+    return {
+      ok: true, length: receipts.length,
+      signer_trusted: results.every((item) => item.signer_trusted === true),
+      signer_fingerprints: [...new Set(results.map((item) => item.signer_fingerprint).filter(Boolean))]
+    };
   }
 
   function download(receipt, filename) {
@@ -195,5 +223,6 @@
     toHex,
     fromHex,
     sha256Hex,
+    fingerprintHex,
   };
 });

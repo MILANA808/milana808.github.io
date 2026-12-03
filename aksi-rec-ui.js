@@ -197,7 +197,7 @@ document.getElementById("btnV").onclick=async()=>{
   if(!lastR) return alert("Нет receipt");
   if(typeof AKSI_RECEIPT!=="undefined"){
     const v=await AKSI_RECEIPT.verify(lastR);
-    alert(v.ok?"VALID ✓":"INVALID: "+(v.reason||""));
+    alert(v.ok?(v.signer_trusted?"VALID · TRUSTED SIGNER ✓":"SIGNATURE VALID · SIGNER NOT AUTHENTICATED"):"INVALID: "+(v.reason||""));
   }else alert("Нет модуля проверки");
 };
 document.getElementById("btnD").onclick=()=>{

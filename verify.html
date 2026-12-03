@@ -23,6 +23,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink
 #out{margin-top:12px;padding:12px;border-radius:8px;border:1px solid var(--line);font-size:13px;white-space:pre-wrap;word-break:break-word}
 #out.ok{border-color:#2a4a2a;color:var(--green)}
 #out.bad{border-color:#5a2a2a;color:var(--red)}
+#out.warn{border-color:#755b24;color:#facc15}
 .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
 a{color:var(--blue)}
 footer{margin-top:24px;font-size:11px;color:var(--muted)}
@@ -41,6 +42,9 @@ footer{margin-top:24px;font-size:11px;color:var(--muted)}
       <button type="button" id="btnV">Verify</button>
       <button type="button" class="ghost" id="btnC">Verify chain (array)</button>
     </div>
+    <label for="fingerprint" style="margin-top:12px">Trusted signer fingerprint (SHA-256 of raw Ed25519 public key)</label>
+    <input id="fingerprint" autocomplete="off" spellcheck="false" placeholder="Optional 64-character fingerprint">
+    <p class="hint">Without a fingerprint obtained through a separate trusted channel, the signature can be valid but the signer's identity remains unauthenticated.</p>
     <p class="hint">Single receipt object, or JSON array of receipts (oldest first) for chain check.</p>
   </div>
   <div class="card">
@@ -57,8 +61,8 @@ footer{margin-top:24px;font-size:11px;color:var(--muted)}
 <script src="/aksi-receipt.js?v=1"></script>
 <script>
 const out = document.getElementById("out");
-function show(ok, text) {
-  out.className = ok ? "ok" : "bad";
+function show(ok, text, warning) {
+  out.className = warning ? "warn" : (ok ? "ok" : "bad");
   out.textContent = text;
 }
 document.getElementById("btnFile").onclick = () => document.getElementById("file").click();
@@ -76,15 +80,21 @@ document.getElementById("btnV").onclick = async () => {
       show(false, "Array detected — use «Verify chain»");
       return;
     }
-    const v = await AKSI_RECEIPT.verify(data);
-    if (v.ok) {
-      show(true, "VALID ✓\n\nreceipt_id: " + (v.receipt_id || data.receipt_id) +
+    const pin = document.getElementById("fingerprint").value.trim();
+    const v = await AKSI_RECEIPT.verify(data, null, pin || undefined);
+    if (v.ok && v.signer_trusted) {
+      show(true, "SIGNATURE VALID · TRUSTED SIGNER ✓\n\nreceipt_id: " + (v.receipt_id || data.receipt_id) +
+        "\nsigner fingerprint: " + v.signer_fingerprint +
         "\ndecision: " + data.decision +
         "\nengine: " + data.engine +
         "\nts: " + data.timestamp +
         "\nquery: " + String(data.query || "").slice(0, 120));
+    } else if (v.ok) {
+      show(false, "SIGNATURE VALID · SIGNER NOT AUTHENTICATED\n\nThe embedded public key verifies this signature, but no independently trusted fingerprint was supplied.\n\nsigner fingerprint: " + (v.signer_fingerprint || "unavailable") +
+        "\nreceipt_id: " + (v.receipt_id || data.receipt_id), true);
     } else {
-      show(false, "INVALID\n\n" + (v.reason || "unknown"));
+      show(false, "INVALID / NOT TRUSTED\n\n" + (v.reason || "unknown") +
+        (v.signer_fingerprint ? "\nsigner fingerprint: " + v.signer_fingerprint : ""));
     }
   } catch (e) {
     show(false, "Parse/error: " + (e.message || e));
@@ -94,8 +104,12 @@ document.getElementById("btnC").onclick = async () => {
   try {
     let data = JSON.parse(document.getElementById("json").value);
     if (!Array.isArray(data)) data = [data];
-    const v = await AKSI_RECEIPT.verifyChain(data);
-    if (v.ok) show(true, "CHAIN VALID ✓\n\nlength: " + v.length);
+    const pin = document.getElementById("fingerprint").value.trim();
+    const v = await AKSI_RECEIPT.verifyChain(data, pin || undefined);
+    if (v.ok && v.signer_trusted) show(true, "CHAIN VALID · TRUSTED SIGNER ✓\n\nlength: " + v.length);
+    else if (v.ok) show(false, "CHAIN VALID · SIGNER NOT AUTHENTICATED\n\nlength: " + v.length +
+      "\nfingerprints: " + (v.signer_fingerprints || []).join(", ") +
+      "\nNo independently trusted fingerprint was supplied.", true);
     else show(false, "CHAIN INVALID\n\n" + (v.reason || "") + (v.index != null ? "\nindex: " + v.index : ""));
   } catch (e) {
     show(false, "Parse/error: " + (e.message || e));
