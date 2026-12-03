@@ -108,12 +108,14 @@ theorem checkCertificate_sound
     of_decide_eq_true hOrdered
   cases hResolved : resolveIndices items indices with
   | none =>
+      simp only [hResolved] at hWitness
       cases hWitness
   | some chosen =>
+      simp only [hResolved] at hWitness
       have hWitness' :
           totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
         of_decide_eq_true hWitness
-      exact ⟨hClaim', chosen, hResolved, hOrdered',
+      exact ⟨hClaim', chosen, rfl, hOrdered',
         hWitness'.1, hWitness'.2⟩
 
 end AKSI.DPIndependentChecker
