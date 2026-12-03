@@ -1082,14 +1082,6 @@ For positive moduli, `ZMod.val` gives the canonical natural representative,
 and `ZMod.val_intCast` identifies it with integer remainder.
 -/
 
-/-- Every centered finite coefficient lies in the Python interval [-r, r]. -/
-theorem centered_coefficient_bounds
-    (r : ℕ) (i : Fin (2 * r + 1)) :
-    -(r : ℤ) ≤ (i.val : ℤ) - (r : ℤ) ∧
-      (i.val : ℤ) - (r : ℤ) ≤ (r : ℤ) := by
-  have hi := i.isLt
-  constructor <;> omega
-
 /-- The canonical natural representative of an integer cast to ZMod p,
 when viewed as an integer, is exactly Python's nonnegative remainder. -/
 theorem zmod_intCast_canonical_representative
