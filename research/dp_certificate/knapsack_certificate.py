@@ -51,7 +51,7 @@ def solve_knapsack(instance: KnapsackInstance) -> dict[str, Any]:
         "schema": "aksi.knapsack.dp-certificate.v0",
         "table": table,
         "selected_indices": selected,
-        "claimed_value": table[n][capacity],
+        "claimed_value": table[0][capacity],
     }
 
 
@@ -69,7 +69,7 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
             return False
         if any(not isinstance(x, int) or x < 0 for row in table for x in row):
             return False
-        if any(x != 0 for x in table[0]):
+        if any(x != 0 for x in table[n]):
             return False
 
         # Verify every suffix Bellman cell from the next row.
@@ -93,7 +93,7 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
         total_value = sum(instance.values[i] for i in selected)
         if total_weight > capacity or total_value != claimed_value:
             return False
-        return claimed_value == table[n][capacity]
+        return claimed_value == table[0][capacity]
     except (KeyError, TypeError, ValueError, IndexError):
         return False
 
