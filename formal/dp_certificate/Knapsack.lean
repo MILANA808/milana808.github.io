@@ -56,13 +56,13 @@ theorem selected_value_le_dp
   induction hSelected generalizing capacity with
   | nil =>
       simp [totalValue, dp]
-  | skip h ih =>
-      exact ih hFeasible
-  | take h ih =>
+  | skip item rest chosen h ih =>
+      exact ih capacity hFeasible
+  | take item rest chosen h ih =>
       simp only [totalWeight, totalValue] at hFeasible ⊢
       have hWeight : item.weight <= capacity := by omega
       have hRemaining : totalWeight chosen <= capacity - item.weight := by omega
-      have hValue := ih hRemaining
+      have hValue := ih (capacity - item.weight) hRemaining
       simp [dp, hWeight]
       calc
         item.value + totalValue chosen
