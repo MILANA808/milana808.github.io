@@ -1125,6 +1125,48 @@ theorem suffix_residue_step_mem
     ⟨Finset.mem_univ coefficient, hresidue⟩, rfl⟩
 
 
+/-!
+## Canonical-integer update bridge for the Python residue transition
+
+Python stores residues as integers in [0,p), and updates them with
+`(residue + coefficient * weight) % p`.  The Lean transition stores the
+same residue class in `ZMod p`.  The lemmas below connect one update
+directly to the canonical nonnegative integer representative.  This is a
+one-step representation theorem; it does not prove execution of the
+Python function or the whole mutable-table loop.
+-/
+
+/-- Casting a sum into `ZMod p` and taking its canonical representative
+is the same as reducing the integer sum modulo p. -/
+theorem zmod_intCast_add_canonical_representative
+    (p : ℕ) [NeZero p] (x y : ℤ) :
+    (((((x : ZMod p) + (y : ZMod p)).val : ℕ) : ℤ)) =
+      (x + y) % (p : ℤ) := by
+  simpa only [Int.cast_add] using (ZMod.val_intCast (x + y))
+
+/-- A single Lean suffix-residue transition has exactly the integer
+remainder used by Python's `(residue + coefficient * weight) % modulus`.
+The membership conjunct records that this very transition result is
+included in the Lean one-step DP set. -/
+theorem suffix_residue_step_matches_python_remainder
+    (p r : ℕ) [NeZero p]
+    (weight residue : ℤ)
+    (next : Finset (ZMod p))
+    (coefficient : Fin (2 * r + 1))
+    (hresidue : (residue : ZMod p) ∈ next) :
+    (((((residue : ZMod p) +
+      ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)).val : ℕ) : ℤ)) =
+        (residue + ((coefficient.val : ℤ) - (r : ℤ)) * weight) % (p : ℤ) ∧
+      ((residue : ZMod p) +
+        ((((coefficient.val : ℤ) - (r : ℤ)) * weight : ℤ) : ZMod p)) ∈
+          suffixResidueStep p r weight next := by
+  constructor
+  · exact zmod_intCast_add_canonical_representative p residue
+      (((coefficient.val : ℤ) - (r : ℤ)) * weight)
+  · exact suffix_residue_step_mem p r weight next coefficient
+      (residue : ZMod p) hresidue
+
+
 
 /-!
 ## Recursive suffix-residue DP against an explicit coefficient-list oracle
