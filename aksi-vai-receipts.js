@@ -4,6 +4,7 @@
   const chain=[];
   let keyPair=null;
   let publicJwk=null;
+  let publicFingerprint=null;
 
   function canonical(value){
     if(value===null||typeof value!=='object') return JSON.stringify(value);
@@ -30,15 +31,33 @@
     throw new Error('base64 decoder unavailable');
   }
 
+  function base64UrlBytes(value){
+    let text=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+    while(text.length%4) text+='=';
+    return Uint8Array.from(atob(text),function(ch){return ch.charCodeAt(0);});
+  }
+
+  async function fingerprintJwk(jwk){
+    const raw=base64UrlBytes(jwk.x);
+    const digest=await crypto.subtle.digest('SHA-256',raw);
+    return Array.from(new Uint8Array(digest)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+  }
+
   async function ensureSigner(){
     if(keyPair) return true;
     try{
-      keyPair=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
-      publicJwk=await crypto.subtle.exportKey('jwk',keyPair.publicKey);
+      if(!window.AKSICryptoProvider) throw new Error('Shared AKSI crypto provider is unavailable');
+      keyPair=await window.AKSICryptoProvider.getKeyPair('aksi-vai-receipts-ed25519-v1',{
+        algorithm:{name:'Ed25519'},
+        privateUsages:['sign']
+      });
+      publicJwk=keyPair.publicJwk;
+      publicFingerprint=await fingerprintJwk(publicJwk);
       return true;
     }catch(error){
       keyPair=null;
       publicJwk=null;
+      publicFingerprint=null;
       return false;
     }
   }
@@ -80,9 +99,9 @@
 
   function list(){return chain.slice();}
 
-  async function verify(record,expectedPrevious){
-    if(!record||record.protocol!==PROTOCOL) return {valid:false,reason:'invalid_protocol',hash_valid:false,signature_valid:false};
-    if(expectedPrevious!==undefined&&record.previous!==expectedPrevious) return {valid:false,reason:'broken_chain',hash_valid:false,signature_valid:false,id:record.id};
+  async function verify(record,expectedPrevious,expectedFingerprint){
+    if(!record||record.protocol!==PROTOCOL) return {valid:false,reason:'invalid_protocol',hash_valid:false,signature_valid:false,signer_trusted:false};
+    if(expectedPrevious!==undefined&&record.previous!==expectedPrevious) return {valid:false,reason:'broken_chain',hash_valid:false,signature_valid:false,signer_trusted:false,id:record.id};
     const copy=Object.assign({},record);
     const id=copy.id;
     const signature=copy.signature;
@@ -90,31 +109,46 @@
     delete copy.signature;
     const hashValid=id===await sha256(copy);
     let signatureValid=null;
+    let signerFingerprint=null;
     if(signature&&signature.status==='signed'&&signature.public_key_jwk&&signature.value){
       try{
         const key=await crypto.subtle.importKey('jwk',signature.public_key_jwk,{name:'Ed25519'},false,['verify']);
         signatureValid=await crypto.subtle.verify({name:'Ed25519'},key,fromBase64(signature.value),new TextEncoder().encode(id));
+        signerFingerprint=await fingerprintJwk(signature.public_key_jwk);
       }catch(error){ signatureValid=false; }
     }else if(signature&&signature.status==='unavailable'){
       signatureValid=false;
     }
+    const expected=String(expectedFingerprint||'').toLowerCase().replace(/^sha256:/,'');
+    const signerTrusted=!!expected&&!!signerFingerprint&&expected===signerFingerprint;
+    const valid=hashValid&&signatureValid===true&&(!expected||signerTrusted);
     return {
-      valid:hashValid&&signatureValid===true,
+      valid:valid,
       hash_valid:hashValid,
       signature_valid:signatureValid,
+      signer_trusted:signerTrusted,
+      trust_status:signerTrusted?'trusted':'untrusted',
+      signer_fingerprint:signerFingerprint,
+      reason:expected&&!signerTrusted?'signer_fingerprint_mismatch':undefined,
       id:id
     };
   }
 
-  async function verifyChain(){
+  async function verifyChain(expectedFingerprint){
     let previous=null;
     const results=[];
     for(const record of chain){
-      const result=await verify(record,previous);
+      const result=await verify(record,previous,expectedFingerprint);
       results.push(result);
       previous=record.id;
     }
-    return {valid:results.length>0&&results.every(function(x){return x.valid;}),count:results.length,results};
+    return {
+      valid:results.length>0&&results.every(function(x){return x.valid;}),
+      signer_trusted:results.length>0&&results.every(function(x){return x.signer_trusted===true;}),
+      signer_fingerprints:Array.from(new Set(results.map(function(x){return x.signer_fingerprint;}).filter(Boolean))),
+      count:results.length,
+      results:results
+    };
   }
 
   window.AKSIVAI={
@@ -124,7 +158,7 @@
     verify:verify,
     verifyChain:verifyChain,
     canonical:canonical,
-    signer:function(){return {algorithm:'Ed25519',public_key_jwk:publicJwk,status:keyPair?'ready':'lazy'}}
+    signer:function(){return {algorithm:'Ed25519',public_key_jwk:publicJwk,fingerprint:publicFingerprint,storage:'non-extractable IndexedDB CryptoKey',status:keyPair?'ready':'lazy'}}
   };
   window.dispatchEvent(new CustomEvent('aksi:vai-ready',{detail:{protocol:PROTOCOL}}));
 })();
