@@ -31,3 +31,9 @@ assert.equal(P.isIdentityIntent("Докажи, что (x+y)^2 равно x^2 + 2
 assert.equal(P.isIdentityIntent("x равно y"),true);
 assert.equal(P.prove("x равно y").identity,false);
 console.log("AKSI Polynomial Proof: 22 assertions passed");
+
+assert.equal(P.prove("__proto__ = 1").identity,false,"__proto__ must remain a genuine variable");
+assert.equal(P.prove("__proto__ + 1 = 2").identity,false,"prototype-like identifiers must not collapse to constants");
+assert.equal(P.prove("__proto__ = __proto__").identity,true,"the same special-name variable is still an identity");
+assert.equal(P.prove("constructor = 1").identity,false,"constructor must remain a genuine variable");
+console.log("AKSI Polynomial Proof prototype-key regression cases passed");
