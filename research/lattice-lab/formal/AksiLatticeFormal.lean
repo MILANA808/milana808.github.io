@@ -1561,7 +1561,7 @@ theorem zmod_exhaustive_image_val_eq_python_suffix_residues
     Finset.image (fun residue : ZMod p => residue.val)
       (exhaustiveSuffixResidues p r weights) =
         pythonSuffixResidues p r weights := by
-  haveI : NeZero p := ⟨Nat.ne_of_gt hp⟩
+  letI : NeZero p := ⟨Nat.ne_of_gt hp⟩
   unfold exhaustiveSuffixResidues pythonSuffixResidues
   rw [Finset.image_image]
   apply Finset.image_congr
@@ -1569,9 +1569,10 @@ theorem zmod_exhaustive_image_val_eq_python_suffix_residues
   let x := listWeightedSum weights coefficients
   have hmod_nonneg : 0 ≤ x % (p : ℤ) := by
     exact Int.emod_nonneg x (by exact_mod_cast (Nat.ne_of_gt hp))
-  have h := congrArg Int.toNat
-    (zmod_intCast_canonical_representative p x)
-  simpa [x, Int.toNat_of_nonneg hmod_nonneg] using h
+  have hval : ((x : ZMod p).val : ℤ) = x % (p : ℤ) :=
+    zmod_intCast_canonical_representative p x
+  have hnat := congrArg Int.toNat hval
+  simpa [x, Int.toNat_of_nonneg hmod_nonneg] using hnat
 
 /-- Every reverse-fold table entry, after conversion to Python's canonical
 natural representatives, is exactly the Python-style exhaustive residue
