@@ -23,7 +23,7 @@ theorem finiteRow_size (capacity : Nat) (row : DPRow) :
 /-- Every finite-row cell agrees with its function-indexed source row. -/
 theorem finiteRow_get (capacity : Nat) (row : DPRow)
     (c : Fin (capacity + 1)) :
-    (finiteRow capacity row)[c] = row c.val := by
+    (finiteRow capacity row).get! c.val = row c.val := by
   simp [finiteRow]
 
 /-- Finite suffix table, preserving the same row order as Python. -/
@@ -55,8 +55,8 @@ the finite table gives exactly the value of the mathematical suffix row.
 -/
 theorem finiteSuffixTable_cell (items : List Item) (capacity : Nat)
     (i : Fin (suffixRows items).length) (c : Fin (capacity + 1)) :
-    ((finiteSuffixTable items capacity).get i)[c] =
-      ((suffixRows items).get i) c.val := by
+    ((finiteSuffixTable items capacity).get! i.val).get! c.val =
+      ((suffixRows items).get! i.val) c.val := by
   simp [finiteSuffixTable, finiteRow]
 
 end AKSI.DPCertificate
