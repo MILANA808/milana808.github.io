@@ -36,9 +36,9 @@ def dp : List Item → Nat → Nat
 /-- An order-preserving selection of distinct items from the input list. -/
 inductive SelectedFrom : List Item → List Item → Prop
   | nil : SelectedFrom [] []
-  | skip {item : Item} {rest chosen : List Item} :
+  | skip (item : Item) (rest chosen : List Item) :
       SelectedFrom rest chosen → SelectedFrom (item :: rest) chosen
-  | take {item : Item} {rest chosen : List Item} :
+  | take (item : Item) (rest chosen : List Item) :
       SelectedFrom rest chosen →
       SelectedFrom (item :: rest) (item :: chosen)
 
