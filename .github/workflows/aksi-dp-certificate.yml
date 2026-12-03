@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned Lean toolchain
         uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/ed25519
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
