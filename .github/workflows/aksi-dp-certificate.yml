@@ -7,6 +7,7 @@ on:
     paths:
       - "formal/dp_certificate/**"
       - "formal/ed25519/lean-toolchain"
+      - "formal/ed25519/AKSI/**"
       - "research/dp_certificate/**"
       - ".github/workflows/aksi-dp-certificate.yml"
   pull_request:
