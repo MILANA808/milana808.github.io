@@ -30,6 +30,9 @@ jobs:
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
+      - name: Compile knapsack DP upper-bound theorem
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Knapsack.lean
 
   python-tests:
     runs-on: ubuntu-latest
