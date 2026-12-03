@@ -48,6 +48,7 @@ The observed SpecCheck bitmap is consistent with the selected Dalek-style strict
 - Keep actual browser tests separate from Node/WebCrypto characterization.
 - Formalize small claims in Lean first: canonical scalar uniqueness, trust-anchor logic, transcript construction, and a refinement contract for a specified verifier. A Lean theorem about abstract Ed25519 arithmetic would not automatically prove the compiled libsodium binary correct.
 - Audit other repository cryptographic flows individually; this profile does not automatically cover ECDSA P-256 seals, AES-GCM vaults, backend signing, or legacy verification code.
+- The current Decision Receipt and AKSI-VAI formats bind their protocol/version fields, but do not carry a separate explicit `verification_profile` field. Their current verification paths select the strict verifier in code and fail closed; future profile changes should be bound to a signed profile identifier or a protocol-version change.
 
 ## 5. Published security results and assumptions
 
