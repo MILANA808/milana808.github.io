@@ -1569,7 +1569,11 @@ theorem zmod_exhaustive_image_val_eq_python_suffix_residues
   have hval : ((x : ZMod p).val : ℤ) = x % (p : ℤ) :=
     zmod_intCast_canonical_representative p x
   have hnat := congrArg Int.toNat hval
-  simpa only [Int.toNat_ofNat, Int.toNat_of_nonneg hmod_nonneg] using hnat
+  have hval_nonneg : 0 ≤ (((x : ZMod p).val : ℕ) : ℤ) :=
+    Int.natCast_nonneg _
+  rw [Int.toNat_of_nonneg hval_nonneg,
+    Int.toNat_of_nonneg hmod_nonneg] at hnat
+  exact hnat
 
 /-- Every reverse-fold table entry, after conversion to Python's canonical
 natural representatives, is exactly the Python-style exhaustive residue
