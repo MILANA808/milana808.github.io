@@ -144,3 +144,20 @@ The Lean file now contains:
 These compose the already-proved reverse-fold/table invariant and DP/exhaustive-oracle equality. Together with the one-step canonical-remainder bridge, they establish the complete **mathematical table specification** for every suffix index.
 
 They still do not constitute a formal proof of Python interpreter execution, mutable list/set operations, type checks, or exception behavior. The concrete Python helper remains supported by bounded differential tests against an independent Cartesian-product oracle. Exact-head Lean CI must pass before these new declarations are treated as verified.
+
+
+## Merge-commit verification record (2026-12-03)
+
+The completed reverse-fold / per-index Python-remainder bridge was merged into the research branch and then checked on the exact squash merge commit:
+
+- Research branch: `aksi/python-suffix-table-operational-model`
+- Merge commit: `4d5fa94fd750d24af71842a56a9aa9a4d98cffcc`
+- GitHub Actions run: [AKSI Lattice Lab #510](https://github.com/MILANA808/milana808.github.io/actions/runs/47150399819)
+- Lean toolchain: Lean 4.34.1
+- Lake build: success, 8,925 build jobs; workflow invoked `--wfail`
+- `leanchecker`: success
+- `axiom-audit`: success; 162 declarations audited under `AksiLatticeFormal`, with all axioms within `propext`, `Classical.choice`, and `Quot.sound`
+- `toy-lwe` job: success, including unit tests, deterministic experiments, LWE/Kannan tests, parameter sweeps, ML-DSA-65 smoke test, provenance attestation, and evidence upload
+- Uploaded evidence artifact digest: `sha256:b868306423102d104cf50b353a36bbb717f91b273a905b0ddbf993bf4ad7cdf0`
+
+This upgrades the reverse-fold/table and canonical-remainder declarations from "awaiting exact-head CI" to **compiled and checked on the recorded merge commit**. It still proves the Lean mathematical model, not Python interpreter execution or a source-to-source refinement theorem. The branch is a research branch, not `main`.
