@@ -31,7 +31,7 @@ Shoup's generic-group lower bound says that an algorithm which treats group elem
 ### Track A — audit the group structure and known exceptional attacks
 
 1. Re-derive the exact curve, subgroup, cofactor and base-point parameters from RFC 8032 / RFC 7748.
-2. Check the standard exceptional families and reductions: anomalous curves, MOV/Frey–Rück and embedding degree, small-subgroup/Pohlig–Hellman issues, weak twists, and known automorphisms/endormorphisms.
+2. Check the standard exceptional families and reductions: anomalous curves, MOV/Frey–Rück and embedding degree, small-subgroup/Pohlig–Hellman issues, weak twists, and known automorphisms/endomorphisms.
 3. Prove which conditions do or do not apply to the Ed25519 subgroup.
 4. Distinguish a break of a particular encoding/verifier/implementation from a solution to ECDLP.
 
