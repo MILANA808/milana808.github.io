@@ -28,9 +28,9 @@ This is reproducible conformance evidence for the tested vectors and browser bui
 
 ## Security scope and remaining work
 
-- The verifier component and the two integrations are implemented; the proposed strict policy still needs a clause-by-clause source audit and broader adversarial coverage.
+- The verifier component and the two integrations are implemented; the clause-by-clause review of the exact libsodium 1.0.22 source is recorded below. Broader adversarial coverage and formal verification remain open.
 - The 12-vector bitmap is finite evidence, not a complete proof of canonical point decoding, small-order rejection, or all scalar edge cases.
-- The runtime version-string check is not a cryptographic content-integrity check for the downloaded local bundle. CI should verify the vendored file digest against the reviewed upstream blob.
+- The runtime version-string check is not a cryptographic content-integrity check. A CI regression test now recomputes the Git blob ID and passed on Chromium, Firefox, and WebKit; this checks byte identity, not binary correctness.
 - This does not certify the full browser application against XSS or key misuse, nor does it prove the live service's signing-key custody.
 - Other cryptographic paths (including ECDSA P-256 seals, AES-GCM vaults, backend signing, and legacy verification paths) require separate audits.
 - No claim is made that Ed25519 is post-quantum or unbreakable.
@@ -44,4 +44,4 @@ The exact upstream libsodium `1.0.22` verification source was reviewed:
 
 The verifier checks canonical S and public-key encoding, rejects small-order R and A encodings, decodes A, computes the double-scalar multiplication, and compares the computed canonical point encoding with R. The small-order check is backed by the upstream seven-entry encoding blacklist.
 
-The checked-in `vendor/libsodium-0.8.4/sodium.js` file has Git blob SHA-1 `3ec431497855847a470fa48725ed87dd5eef9232`, exactly matching the upstream 0.8.4 distribution blob recorded above. A CI regression test is being added to recompute this Git blob ID from the checked-in bytes. This verifies source-file identity, not the correctness of the upstream implementation or the toolchain that produced it.
+The checked-in `vendor/libsodium-0.8.4/sodium.js` file has Git blob SHA-1 `3ec431497855847a470fa48725ed87dd5eef9232`, exactly matching the upstream 0.8.4 distribution blob recorded above. A CI regression test recomputes this Git blob ID from the checked-in bytes and passed in the three-browser workflow run 47152071054. This verifies source-file identity, not the correctness of the upstream implementation or the toolchain that produced it.
