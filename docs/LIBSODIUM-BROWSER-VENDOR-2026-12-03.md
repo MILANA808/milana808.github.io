@@ -14,10 +14,23 @@ The checked-in copy was fetched from the exact release tag and its Git blob SHA 
 
 ## Runtime contract
 
-`aksi-ed25519-strict.js` exposes a fail-closed verifier. It requires a 64-byte signature and a 32-byte public key, then delegates verification to libsodium's detached Ed25519 verifier. If the bundle cannot load, verification returns false; there is no fallback to permissive WebCrypto verification.
+`aksi-ed25519-strict.js` exposes the `AKSI-Ed25519-Strict-v1` fail-closed verifier. It requires a 64-byte signature and a 32-byte public key, checks the libsodium runtime version (`1.0.22`), and delegates detached verification to libsodium. If the bundle cannot load or verification fails, the result is false; there is no fallback to permissive WebCrypto verification in the integrated flows.
 
-The cross-browser test exercises the vendored file itself in Chromium, Firefox, and WebKit using all 12 upstream SpecCheck vectors plus RFC 8032 Test 1 and negative mutations.
+Decision Receipt (`aksi-receipt.js`) and AKSI-VAI (`aksi-vai-receipts.js`) use this helper for signature verification. Signing in those flows still uses WebCrypto Ed25519. The integration does not mean every Ed25519 path elsewhere in the repository has been migrated.
 
-## Security scope
+## Conformance evidence
 
-This is a candidate verifier component. It does not by itself migrate existing Decision Receipt or AKSI-VAI verification paths, certify the full browser application against XSS, or prove Ed25519 cryptographic security.
+The vendored browser test runs the 12 upstream SpecCheck vectors, RFC 8032 Test 1, negative message/signature mutations, and receipt/VAI integration. The dedicated workflow passed Chromium, Firefox, and WebKit on:
+- [PR #372 merge verification](https://github.com/MILANA808/milana808.github.io/actions/runs/47105005912)
+- [PR #373 integration verification](https://github.com/MILANA808/milana808.github.io/actions/runs/47106348350)
+
+This is reproducible conformance evidence for the tested vectors and browser builds, not a proof of all possible encodings or a proof of cryptographic strength.
+
+## Security scope and remaining work
+
+- The verifier component and the two integrations are implemented; the proposed strict policy still needs a clause-by-clause source audit and broader adversarial coverage.
+- The 12-vector bitmap is finite evidence, not a complete proof of canonical point decoding, small-order rejection, or all scalar edge cases.
+- The runtime version-string check is not a cryptographic content-integrity check for the downloaded local bundle. CI should verify the vendored file digest against the reviewed upstream blob.
+- This does not certify the full browser application against XSS or key misuse, nor does it prove the live service's signing-key custody.
+- Other cryptographic paths (including ECDSA P-256 seals, AES-GCM vaults, backend signing, and legacy verification paths) require separate audits.
+- No claim is made that Ed25519 is post-quantum or unbreakable.
