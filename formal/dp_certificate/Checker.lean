@@ -57,10 +57,6 @@ theorem checkClaim_complete
     checkClaim items capacity (dp items capacity) = true := by
   simp [checkClaim]
 
-/--
-Resolve zero-based indices to the corresponding input items.
-An out-of-range index causes rejection (none).
--/
 /-- Order-preserving selection relation, matching the DP formalization. -/
 inductive SelectedFrom : List Item → List Item → Prop
   | nil : SelectedFrom [] []
@@ -186,7 +182,7 @@ theorem checkCertificate_sound
           totalWeight chosen <= capacity ∧ totalValue chosen = claimed :=
         of_decide_eq_true hWitness
       have hSelected := resolveIndices_selectedFrom items indices chosen hResolved
-      exact ⟨hClaim', chosen, hResolved, hSelected, hOrdered',
+      exact ⟨hClaim', chosen, rfl, hSelected, hOrdered',
         hWitness'.1, hWitness'.2⟩
 
 end AKSI.DPIndependentChecker
