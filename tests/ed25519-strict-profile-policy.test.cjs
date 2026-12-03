@@ -3,11 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('AKSI strict Ed25519 profile policy bitmap is explicit and distinct from compatibility baseline', () => {
-  const fixture = JSON.parse(fs.readFileSync('tests/fixtures/ed25519-speccheck.json', 'utf8'));
-  const strictExpected = [false, false, false, true, false, false, false, false, false, false, false, false];
-  assert.equal(fixture.vectors.length, 12);
-  assert.deepEqual(fixture.vectors.map(vector => vector.expected_baseline_accept), [true, true, true, true, false, false, false, false, false, false, false, true]);
-  assert.deepEqual(strictExpected, [false, false, false, true, false, false, false, false, false, false, false, false]);
-  assert.equal(strictExpected.filter(Boolean).length, 1);
+test('proposed AKSI Ed25519 strict policy is documented without claiming runtime enforcement', () => {
+  const policy = fs.readFileSync('docs/AKSI-ED25519-STRICT-PROFILE-V1.md', 'utf8');
+  assert.match(policy, /Status:\*\* proposed security policy; not yet implemented/);
+  assert.match(policy, /X X X V X X X X X X X X/);
+  assert.match(policy, /policy target, not a result from the current AKSI production verifier/);
+  assert.match(policy, /Node WebCrypto results are not browser certification/);
+  assert.match(policy, /Do not write custom curve arithmetic or point-decompression code for production/);
 });
