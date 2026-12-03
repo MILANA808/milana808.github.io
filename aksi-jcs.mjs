@@ -1,6 +1,5 @@
 /* AKSI JCS boundary adapter — RFC 8785-compatible JSON value serialization.
- * Scope: JSON values only. Parsing duplicate member names is a separate boundary.
- * Do not pass untrusted text through JSON.parse before duplicate-key validation.
+ * Provides strict JSON text parsing and RFC 8785 canonicalization for JSON values.
  */
 'use strict';
 
