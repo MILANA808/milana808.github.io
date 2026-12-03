@@ -49,7 +49,7 @@ theorem acceptsRecurrenceTable_sound (items : List Item) (capacity : Nat)
     (candidate : List (List Nat))
     (h : acceptsRecurrenceTable items capacity candidate = true) :
     RecurrenceTableValid items capacity candidate := by
-  induction items generalizing candidate with
+  induction items generalizing candidate c with
   | nil =>
       cases candidate with
       | nil =>
@@ -126,7 +126,7 @@ theorem recurrenceTableValid_firstRow_cell
           | nil =>
               have hzero : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
-              simp [List.getD_replicate]
+              simp [List.getD, hc]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
@@ -157,6 +157,6 @@ theorem recurrenceTableValid_firstRow_cell
                 simp [expectedRecurrenceRow, List.getD, hlt]
               change current.getD c 0 = dp (item :: rest) c
               rw [hcurrent_cell, hnext_c, hnext_sub]
-              simp [dp]
+              by_cases hfit : item.weight ≤ c <;> simp [dp, hfit]
 
 end AKSI.DPCertificate
