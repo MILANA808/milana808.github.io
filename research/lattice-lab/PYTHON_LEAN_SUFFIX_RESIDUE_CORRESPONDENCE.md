@@ -161,3 +161,23 @@ The completed reverse-fold / per-index Python-remainder bridge was merged into t
 - Uploaded evidence artifact digest: `sha256:b868306423102d104cf50b353a36bbb717f91b273a905b0ddbf993bf4ad7cdf0`
 
 This upgrades the reverse-fold/table and canonical-remainder declarations from "awaiting exact-head CI" to **compiled and checked on the recorded merge commit**. It still proves the Lean mathematical model, not Python interpreter execution or a source-to-source refinement theorem. The branch is a research branch, not `main`.
+
+## Additional operational regression matrix (2026-12-04)
+
+The follow-up branch `aksi/python-dp-operational-regression` adds two
+regression tests to `tests/test_lattice_13.py`:
+
+- Exhaustive small coefficient spaces: all 156 weight vectors of dimensions
+  0 through 3 with coordinates in [-2,2], all radii 0, 1, and 2, ten moduli
+  (2, 3, 4, 5, 6, 8, 9, 10, 12, 25), and every suffix index. Each table entry
+  is compared with the independent Cartesian-product oracle.
+- Explicit reverse-update checks on empty, zero, negative, and mixed-sign
+  weights. These check the base state, table length, exact one-step recurrence,
+  and canonical output range [0,p).
+
+These tests deliberately include composite moduli; the Python recurrence
+requires only modular integer arithmetic, not primality. They are additional
+finite executable evidence. They do not prove Python interpreter semantics
+inside Lean, and they must not be reported as passing until the exact-head
+GitHub Actions run completes successfully.
+
