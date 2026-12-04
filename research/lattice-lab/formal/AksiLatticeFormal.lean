@@ -1714,7 +1714,7 @@ theorem list_weight_gcd_dvd_each
       rcases List.mem_cons.mp hweight with hhead | htail
       · subst weight
         exact Nat.gcd_dvd_left _ _
-      · exact Nat.dvd_trans (Nat.gcd_dvd_right _ _) (ih weight htail)
+      · exact dvd_trans (Nat.gcd_dvd_right _ _) (ih weight htail)
 
 /-- Casting the computed natural GCD to integers gives a common divisor
 of every weight in the suffix, including negative weights and zero. -/
