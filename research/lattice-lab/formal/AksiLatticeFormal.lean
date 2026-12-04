@@ -1771,8 +1771,9 @@ theorem python_gcd_divisibility_check_iff_dvd
       change (if g + 1 = 0 then x = 0
         else x % ((g + 1 : ℕ) : ℤ) = 0) ↔
         ((g + 1 : ℕ) : ℤ) ∣ x
-      rw [if_neg (by omega)]
-      exact (Int.dvd_iff_emod_eq_zero).symm
+      split
+      · omega
+      · exact (Int.dvd_iff_emod_eq_zero).symm
 
 /-- Proposition-level specification of Python's
 _gcd_can_reach_signed_target helper. -/
@@ -1819,8 +1820,9 @@ theorem python_gcd_signed_target_predicate_iff_dvd
           pythonGcdDivisibilityCheck (g + 1) (-scale - partialSum)) ↔
         (((g + 1 : ℕ) : ℤ) ∣ scale - partialSum ∨
          ((g + 1 : ℕ) : ℤ) ∣ -scale - partialSum)
-      rw [if_neg (by omega)]
-      rw [python_gcd_divisibility_check_iff_dvd,
+      split
+      · omega
+      · rw [python_gcd_divisibility_check_iff_dvd,
         python_gcd_divisibility_check_iff_dvd]
 
 /-- If Python's suffix-GCD predicate rejects a prefix, no bounded
