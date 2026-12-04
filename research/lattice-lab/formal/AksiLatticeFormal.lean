@@ -1803,8 +1803,12 @@ theorem python_suffix_gcd_table_get_eq_drop
   | cons weight weights ih =>
       cases i with
       | zero =>
-          simp [pythonSuffixGcdTable, listWeightGcd,
-            python_suffix_gcd_table_head_eq_list_weight_gcd]
+          change
+            some (Nat.gcd weight.natAbs
+              ((pythonSuffixGcdTable weights).headD 0)) =
+            some (Nat.gcd weight.natAbs (listWeightGcd weights))
+          congr 1
+          rw [python_suffix_gcd_table_head_eq_list_weight_gcd]
       | succ i =>
           have hi' : i ≤ weights.length := by simpa using hi
           simpa [pythonSuffixGcdTable, List.drop] using ih i hi'
