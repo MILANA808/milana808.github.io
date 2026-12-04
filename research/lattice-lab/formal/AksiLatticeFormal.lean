@@ -1769,7 +1769,10 @@ theorem python_suffix_gcd_table_head_eq_list_weight_gcd
   | nil =>
       simp [pythonSuffixGcdTable, listWeightGcd]
   | cons weight weights ih =>
-      simp [pythonSuffixGcdTable, listWeightGcd, ih]
+      change Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable weights).headD 0) =
+        Nat.gcd weight.natAbs (listWeightGcd weights)
+      rw [ih]
 
 /-- The recursive table has exactly one more entry than the weight list:
 one GCD per suffix and the terminal zero. -/
