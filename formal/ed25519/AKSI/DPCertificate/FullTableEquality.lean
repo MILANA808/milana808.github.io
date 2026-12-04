@@ -28,8 +28,9 @@ private theorem expectedRecurrenceRow_eq_finiteRow
         simpa [expectedRecurrenceRow] using hleft
       omega
     have hcurrent : (finiteRow capacity row).getD i 0 = row i := by
-      simp [finiteRow, List.getD, hi]
-    simp [expectedRecurrenceRow, finiteRow, List.getD, hi, hcurrent]
+      simp [finiteRow, List.getD, List.getElem?_range, hi]
+    simp [expectedRecurrenceRow, finiteRow, List.getD,
+      List.getElem?_range, hi, hcurrent]
 
 /--
 If the direct recurrence invariant holds, the entire supplied table equals
@@ -49,7 +50,12 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
           | nil =>
               have hlast : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
-              simp [finiteSuffixTable, suffixRows, finiteRow]
+              apply List.ext_get
+              · simp [finiteSuffixTable, suffixRows, finiteRow]
+              · intro i hleft hright
+                have hi : i < capacity + 1 := by
+                  simpa [finiteRow] using hright
+                simp [finiteSuffixTable, suffixRows, finiteRow, hi]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
@@ -71,6 +77,7 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
                 have hhead := congrArg
                   (fun table : List (List Nat) => table.headD [])
                   htailEq
+                change next = (finiteSuffixTable rest capacity).headD [] at hhead
                 rw [finiteSuffixTable_head] at hhead
                 exact hhead
               have hrow :
@@ -83,8 +90,9 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
                               (c - item.weight)
                         else 0)) := by
                 rw [hcurrent, hnext]
-                exact expectedRecurrenceRow_eq_finiteRow
-                  item capacity ((suffixRows rest).headD (fun _ => 0))
+                simpa [List.headD] using
+                  (expectedRecurrenceRow_eq_finiteRow
+                    item capacity ((suffixRows rest).headD (fun _ => 0)))
               subst current
               rw [htailEq]
               simp [finiteSuffixTable, suffixRows_cons]
