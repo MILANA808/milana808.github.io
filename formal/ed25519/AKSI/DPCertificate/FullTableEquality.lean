@@ -124,7 +124,7 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
                       htailEq
                     simp [finiteSuffixTable, hrows] at hhead
                     exact hhead
-                  have hrow :
+                  have hcurrentCanonical :
                       current = finiteRow capacity
                         (fun c =>
                           max (tailRow c)
@@ -142,8 +142,7 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
                                 item.value + tailRow (c - item.weight)
                               else 0)) :=
                         expectedRecurrenceRow_eq_finiteRow item capacity tailRow
-                  subst current
-                  rw [htailEq]
+                  rw [hcurrentCanonical, htailEq]
                   simp [finiteSuffixTable, suffixRows_cons, hrows]
 
 /-- Boolean acceptance therefore certifies full-table equality. -/
