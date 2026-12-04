@@ -39,16 +39,26 @@ private theorem expectedRecurrenceRow_eq_finiteRow
       omega
     have hcurrent := finiteRow_getD capacity row i hi
     have hsub := finiteRow_getD capacity row (i - item.weight) (by omega)
-    change
-      (if item.weight ≤ i then
-        max ((finiteRow capacity row).getD i 0)
-          (item.value + (finiteRow capacity row).getD (i - item.weight) 0)
-      else (finiteRow capacity row).getD i 0) =
-        max (row i)
+    have hleftVal :
+        (expectedRecurrenceRow item capacity (finiteRow capacity row)).get
+            ⟨i, hleft⟩ =
           (if item.weight ≤ i then
-            item.value + row (i - item.weight)
-          else 0)
-    rw [hcurrent, hsub]
+            max (row i) (item.value + row (i - item.weight))
+          else row i) := by
+      simp [expectedRecurrenceRow, List.get, hi, hcurrent, hsub]
+    have hrightVal :
+        (finiteRow capacity
+          (fun c => max (row c)
+            (if item.weight ≤ c then item.value + row (c - item.weight) else 0))).get
+            ⟨i, hright⟩ =
+          max (row i)
+            (if item.weight ≤ i then item.value + row (i - item.weight) else 0) := by
+      simpa [List.get] using
+        (finiteRow_get capacity
+          (fun c => max (row c)
+            (if item.weight ≤ c then item.value + row (c - item.weight) else 0))
+          ⟨i, by omega⟩)
+    rw [hleftVal, hrightVal]
     by_cases hfit : item.weight ≤ i <;> simp [hfit]
 
 /--
