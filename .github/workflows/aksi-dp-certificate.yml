@@ -52,6 +52,9 @@ jobs:
       - name: Compile full recurrence table equality theorem
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.FullTableEquality
+      - name: Compile decoded v0 table boundary contract
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.DecodedV0Table
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
