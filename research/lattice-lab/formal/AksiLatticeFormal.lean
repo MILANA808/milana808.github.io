@@ -1765,9 +1765,8 @@ theorem python_gcd_divisibility_check_iff_dvd
     pythonGcdDivisibilityCheck g x ↔ (g : ℤ) ∣ x := by
   cases g with
   | zero =>
-      change (if 0 = 0 then x = 0 else x % (0 : ℤ) = 0) ↔
-        (0 : ℤ) ∣ x
-      simp only [if_pos rfl, Int.zero_dvd]
+      change (x = 0) ↔ (0 : ℤ) ∣ x
+      exact Int.zero_dvd
   | succ g =>
       change (if g + 1 = 0 then x = 0
         else x % ((g + 1 : ℕ) : ℤ) = 0) ↔
@@ -1796,15 +1795,21 @@ theorem python_gcd_signed_target_predicate_iff_dvd
   cases suffixGcd with
   | zero =>
       change
-        (if 0 = 0 then
-          partialSum = scale ∨ partialSum = -scale
-         else
-          pythonGcdDivisibilityCheck 0 (scale - partialSum) ∨
-          pythonGcdDivisibilityCheck 0 (-scale - partialSum)) ↔
+        (partialSum = scale ∨ partialSum = -scale) ↔
         ((0 : ℤ) ∣ scale - partialSum ∨
          (0 : ℤ) ∣ -scale - partialSum)
-      simp only [if_pos rfl, Int.zero_dvd]
-      omega
+      simp only [Int.zero_dvd]
+      constructor
+      · rintro (h | h)
+        · left
+          omega
+        · right
+          omega
+      · rintro (h | h)
+        · left
+          omega
+        · right
+          omega
   | succ g =>
       change
         (if g + 1 = 0 then
