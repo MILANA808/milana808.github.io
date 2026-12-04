@@ -1600,7 +1600,7 @@ theorem common_divisor_dvd_bounded_suffix_sum
     g ∣ ∑ i ∈ suffix, c i * w i := by
   apply Finset.dvd_sum
   intro i hi
-  exact dvd_mul_of_dvd_left (hcommon i hi) (c i)
+  simpa [mul_comm] using dvd_mul_of_dvd_left (hcommon i hi) (c i)
 
 /-- GCD-style pruning is sound whenever the selected common divisor
 excludes each signed target difference. The two signs may be excluded
