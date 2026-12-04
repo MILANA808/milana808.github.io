@@ -197,3 +197,27 @@ negative radii, an empty modulus collection, and generator-backed weights.
 This is a concrete API-contract correction, not a mathematical theorem.
 Exact-head CI remains pending.
 
+## Direct interval/GCD pruning audit (2026-12-04)
+
+The production interval and suffix-GCD predicates have been factored into
+small pure functions so they can be tested independently:
+
+- `_interval_can_reach_signed_target(partial, capacity, scale)`
+- `_gcd_can_reach_signed_target(partial, suffix_gcd, scale)`
+
+The new `tests/test_lattice_15.py` compares each predicate against a separate
+Cartesian-product suffix oracle. It checks all 156 weight vectors in
+dimensions 0–3 with entries in [-2,2], radii 0–2, every prefix assignment,
+and signed target magnitudes 1–5. It separately covers the zero-GCD case and
+an example where the interval test passes but the GCD test rejects.
+
+The property being tested is one-way and exact: if either necessary-condition
+predicate rejects, no bounded suffix completion to either signed target may
+exist. If an exact completion exists, both predicates must pass.
+
+This is finite executable evidence for the concrete Python predicates.
+It is not a universal proof of the Python implementation, and the GCD
+divisibility argument has not yet been added as a Lean theorem. The Lean file
+currently formalizes interval and modular-residue pruning; it must not be
+described as formally proving the GCD filter until that gap is closed.
+
