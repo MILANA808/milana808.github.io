@@ -1656,6 +1656,37 @@ theorem common_divisor_dvd_list_weighted_sum
             intro w hw
             exact hcommon w (by simp [hw])
 
+/-- GCD-style signed pruning for the exact bounded-list model consumed
+by the suffix DP: if a common divisor of all suffix weights divides
+neither signed target difference, no bounded coefficient list can
+complete the current prefix to either signed target. -/
+theorem common_divisor_signed_target_pruning_is_sound_for_dp
+    (r : ℕ)
+    (weights : List ℤ)
+    (g : ℤ)
+    (partialSum scale : ℤ)
+    (hcommon : ∀ w ∈ weights, g ∣ w)
+    (hpositive_absent : ¬ g ∣ scale - partialSum)
+    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  rintro ⟨coefficients, _hcoefficients, htargets⟩
+  have hsum_dvd :=
+    common_divisor_dvd_list_weighted_sum weights coefficients g hcommon
+  rcases htargets with hpositive | hnegative
+  · have hsum :
+        listWeightedSum weights coefficients = scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hsum_dvd
+  · have hsum :
+        listWeightedSum weights coefficients = -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hsum_dvd
+
+
 /-!
 ## Computed suffix GCD and the common-divisor hypothesis
 
@@ -1711,34 +1742,5 @@ theorem computed_list_gcd_signed_target_pruning_is_sound
     (list_weight_gcd_common_divisor weights)
     hpositive_absent hnegative_absent
 
-/-- GCD-style signed pruning for the exact bounded-list model consumed
-by the suffix DP: if a common divisor of all suffix weights divides
-neither signed target difference, no bounded coefficient list can
-complete the current prefix to either signed target. -/
-theorem common_divisor_signed_target_pruning_is_sound_for_dp
-    (r : ℕ)
-    (weights : List ℤ)
-    (g : ℤ)
-    (partialSum scale : ℤ)
-    (hcommon : ∀ w ∈ weights, g ∣ w)
-    (hpositive_absent : ¬ g ∣ scale - partialSum)
-    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
-    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
-      (partialSum + listWeightedSum weights coefficients = scale) ∨
-      (partialSum + listWeightedSum weights coefficients = -scale) := by
-  rintro ⟨coefficients, _hcoefficients, htargets⟩
-  have hsum_dvd :=
-    common_divisor_dvd_list_weighted_sum weights coefficients g hcommon
-  rcases htargets with hpositive | hnegative
-  · have hsum :
-        listWeightedSum weights coefficients = scale - partialSum := by
-      omega
-    apply hpositive_absent
-    simpa [hsum] using hsum_dvd
-  · have hsum :
-        listWeightedSum weights coefficients = -scale - partialSum := by
-      omega
-    apply hnegative_absent
-    simpa [hsum] using hsum_dvd
 
 end AksiLatticeFormal
