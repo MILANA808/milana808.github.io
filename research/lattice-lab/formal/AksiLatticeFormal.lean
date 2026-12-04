@@ -1785,6 +1785,31 @@ theorem python_suffix_gcd_table_length
   | cons weight weights ih =>
       simp [pythonSuffixGcdTable, ih]
 
+/-- Every table position is the GCD of the matching remaining suffix.
+The bound includes the terminal position, whose suffix and GCD are empty/zero.
+This is the full per-index invariant, not merely a theorem about the head. -/
+theorem python_suffix_gcd_table_get_eq_drop
+    (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixGcdTable weights)[i]? =
+      some (listWeightGcd (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [pythonSuffixGcdTable, listWeightGcd]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          simp [pythonSuffixGcdTable, listWeightGcd,
+            python_suffix_gcd_table_head_eq_list_weight_gcd]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [pythonSuffixGcdTable, List.drop] using ih i hi'
+
+
 /-- One operational recurrence step: prepend gcd(|weight|, next suffix GCD)
 to the already-built tail table. -/
 theorem python_suffix_gcd_table_step
