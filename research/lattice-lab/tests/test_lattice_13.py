@@ -76,6 +76,32 @@ class SuffixResidueCorrespondenceTests(unittest.TestCase):
 
 
 
+    def test_input_validation_distinguishes_type_and_value_errors(self):
+        for invalid_modulus in (True, 2.5, "7", None):
+            with self.subTest(invalid_modulus=invalid_modulus):
+                with self.assertRaises(TypeError):
+                    build_suffix_residue_tables((1,), 1, (invalid_modulus,))
+
+        for invalid_modulus in (0, 1, -3):
+            with self.subTest(invalid_modulus=invalid_modulus):
+                with self.assertRaises(ValueError):
+                    build_suffix_residue_tables((1,), 1, (invalid_modulus,))
+
+        for invalid_radius in (True, 1.5, "2"):
+            with self.subTest(invalid_radius=invalid_radius):
+                with self.assertRaises(TypeError):
+                    build_suffix_residue_tables((1,), invalid_radius, (5,))
+
+        with self.assertRaises(ValueError):
+            build_suffix_residue_tables((1,), -1, (5,))
+
+    def test_empty_modulus_collection_and_generator_weights(self):
+        self.assertEqual(build_suffix_residue_tables((x for x in (2, -3)), 1, ()), {})
+        self.assertEqual(
+            build_suffix_residue_tables((x for x in (2, -3)), 1, (5,))[5],
+            build_suffix_residue_tables((2, -3), 1, (5,))[5],
+        )
+
     def test_exhaustive_small_spaces_with_composite_moduli(self):
         # Exercise the concrete Python recurrence for prime and composite
         # moduli. The independent oracle enumerates every coefficient tuple
