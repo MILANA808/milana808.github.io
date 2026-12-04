@@ -44,9 +44,11 @@ def build_suffix_residue_tables(weights, coefficient_radius, moduli):
         raise TypeError("weights must contain only integers")
     radius = _require_int(coefficient_radius, "coefficient_radius", 0)
     normalized_moduli = tuple(moduli)
-    if any(isinstance(p, bool) or not isinstance(p, int) or p < 2
+    if any(isinstance(p, bool) or not isinstance(p, int)
            for p in normalized_moduli):
-        raise ValueError("moduli must be integers >= 2")
+        raise TypeError("moduli must contain only integers")
+    if any(p < 2 for p in normalized_moduli):
+        raise ValueError("moduli must be >= 2")
 
     result = {}
     for modulus in normalized_moduli:
@@ -82,6 +84,35 @@ def residue_can_reach_signed_target(index, partial, embedding_scale,
         if not positive_possible and not negative_possible:
             return False
     return positive_possible or negative_possible
+
+
+def _interval_can_reach_signed_target(partial: int, capacity: int, scale: int) -> bool:
+    """Necessary interval condition for reaching either +scale or -scale."""
+    low, high = partial - capacity, partial + capacity
+    return (low <= scale <= high) or (low <= -scale <= high)
+
+
+def _build_suffix_gcd_table(weights):
+    """Return gcd(abs(weights[i:])) for every suffix, with terminal value 0.
+
+    This is the executable right-to-left fold modeled by listWeightGcd in
+    formal/AksiLatticeFormal.lean.
+    """
+    table = [0] * (len(weights) + 1)
+    for index in range(len(weights) - 1, -1, -1):
+        table[index] = gcd(table[index + 1], abs(weights[index]))
+    return table
+
+
+def _gcd_can_reach_signed_target(partial: int, suffix_gcd: int, scale: int) -> bool:
+    """Necessary divisibility condition for either signed target."""
+    # Every remaining contribution is a multiple of this gcd.
+    # gcd == 0 means every remaining weight is zero, so suffix contribution
+    # must be exactly zero.
+    if suffix_gcd == 0:
+        return partial == scale or partial == -scale
+    return ((scale - partial) % suffix_gcd == 0
+            or (-scale - partial) % suffix_gcd == 0)
 
 
 def extract_embedding_candidates_pruned(
@@ -121,9 +152,7 @@ def extract_embedding_candidates_pruned(
     for index in range(dimension - 1, -1, -1):
         suffix_capacity[index] = suffix_capacity[index + 1] + radius * abs(weights[index])
 
-    suffix_gcd = [0] * (dimension + 1)
-    for index in range(dimension - 1, -1, -1):
-        suffix_gcd[index] = gcd(suffix_gcd[index + 1], abs(weights[index]))
+    suffix_gcd = _build_suffix_gcd_table(weights)
 
     # Exact suffix-residue dynamic programs; see the separately tested helper.
     residue_moduli = (2, 3, 5, 7, 11)
@@ -149,30 +178,15 @@ def extract_embedding_candidates_pruned(
     residue_pruned_prefixes = 0
     matching_leaves = 0
 
-    def interval_can_reach_target(partial: int, remaining_capacity: int) -> bool:
-        low, high = partial - remaining_capacity, partial + remaining_capacity
-        return (low <= embedding_scale <= high) or (low <= -embedding_scale <= high)
-
-    def gcd_can_reach_target(partial: int, remaining_gcd: int) -> bool:
-        # Every remaining contribution is a multiple of this gcd.
-        # gcd == 0 means every remaining weight is zero, so the suffix
-        # contribution must be exactly zero.
-        if remaining_gcd == 0:
-            return partial == embedding_scale or partial == -embedding_scale
-        return (
-            (embedding_scale - partial) % remaining_gcd == 0
-            or (-embedding_scale - partial) % remaining_gcd == 0
-        )
-
     def visit(index: int, partial_last: int) -> None:
         nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes
         nonlocal residue_pruned_prefixes, matching_leaves
         visited_nodes += 1
         capacity = suffix_capacity[index]
-        if not interval_can_reach_target(partial_last, capacity):
+        if not _interval_can_reach_signed_target(partial_last, capacity, embedding_scale):
             pruned_prefixes += 1
             return
-        if not gcd_can_reach_target(partial_last, suffix_gcd[index]):
+        if not _gcd_can_reach_signed_target(partial_last, suffix_gcd[index], embedding_scale):
             pruned_prefixes += 1
             gcd_pruned_prefixes += 1
             return

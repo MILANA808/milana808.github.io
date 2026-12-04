@@ -161,3 +161,101 @@ The completed reverse-fold / per-index Python-remainder bridge was merged into t
 - Uploaded evidence artifact digest: `sha256:b868306423102d104cf50b353a36bbb717f91b273a905b0ddbf993bf4ad7cdf0`
 
 This upgrades the reverse-fold/table and canonical-remainder declarations from "awaiting exact-head CI" to **compiled and checked on the recorded merge commit**. It still proves the Lean mathematical model, not Python interpreter execution or a source-to-source refinement theorem. The branch is a research branch, not `main`.
+
+## Additional operational regression matrix (2026-12-04)
+
+The follow-up branch `aksi/python-dp-operational-regression` adds two
+regression tests to `tests/test_lattice_13.py`:
+
+- Exhaustive small coefficient spaces: all 156 weight vectors of dimensions
+  0 through 3 with coordinates in [-2,2], all radii 0, 1, and 2, ten moduli
+  (2, 3, 4, 5, 6, 8, 9, 10, 12, 25), and every suffix index. Each table entry
+  is compared with the independent Cartesian-product oracle.
+- Explicit reverse-update checks on empty, zero, negative, and mixed-sign
+  weights. These check the base state, table length, exact one-step recurrence,
+  and canonical output range [0,p).
+
+These tests deliberately include composite moduli; the Python recurrence
+requires only modular integer arithmetic, not primality. They are additional
+finite executable evidence. They do not prove Python interpreter semantics
+inside Lean, and they must not be reported as passing until the exact-head
+GitHub Actions run completes successfully.
+
+## Input-contract hardening (2026-12-04)
+
+A review of the concrete Python boundary found that invalid modulus *types*
+(bool, float, string) were grouped with out-of-range integer values and all
+reported as `ValueError`. This was inconsistent with the helper's radius
+validator, which distinguishes type errors from value errors. The helper now
+raises:
+
+- `TypeError` when a modulus is not an integer or is a boolean;
+- `ValueError` when an integer modulus is less than 2.
+
+Regression tests cover those distinctions, boolean/non-integer radii,
+negative radii, an empty modulus collection, and generator-backed weights.
+This is a concrete API-contract correction, not a mathematical theorem.
+Exact-head CI remains pending.
+
+## Direct interval/GCD pruning audit (2026-12-04)
+
+The production interval and suffix-GCD predicates have been factored into
+small pure functions so they can be tested independently:
+
+- `_interval_can_reach_signed_target(partial, capacity, scale)`
+- `_gcd_can_reach_signed_target(partial, suffix_gcd, scale)`
+
+The new `tests/test_lattice_15.py` compares each predicate against a separate
+Cartesian-product suffix oracle. It checks all 156 weight vectors in
+dimensions 0–3 with entries in [-2,2], radii 0–2, every prefix assignment,
+and signed target magnitudes 1–5. It separately covers the zero-GCD case and
+an example where the interval test passes but the GCD test rejects.
+
+The property being tested is one-way and exact: if either necessary-condition
+predicate rejects, no bounded suffix completion to either signed target may
+exist. If an exact completion exists, both predicates must pass.
+
+This is finite executable evidence for the concrete Python predicates.
+It is not a universal proof of the Python implementation, and the GCD
+divisibility argument has not yet been added as a Lean theorem. The Lean file
+currently formalizes interval and modular-residue pruning; it must not be
+described as formally proving the GCD filter until that gap is closed.
+
+### Lean theorem added: common-divisor signed pruning
+
+The Lean development now includes two propositions:
+
+- `common_divisor_dvd_bounded_suffix_sum`: if an integer `g` divides every suffix weight, it divides every integer weighted sum over that suffix.
+- `common_divisor_signed_target_pruning_is_sound`: if `g` divides neither signed target difference (`scale - partialSum` and `-scale - partialSum`), no integer coefficient assignment on the suffix can reach either signed target.
+
+This is a universal algebraic theorem over arbitrary finite suffixes and integer coefficients; it does not depend on a finite coefficient radius. It formally establishes the core common-divisor argument behind GCD pruning.
+
+**Remaining bridge:** the Lean theorem accepts the common-divisor property as a hypothesis. A further theorem must connect the exact computed suffix GCD to divisibility of every suffix weight, and the Python implementation still needs an independently checked correspondence to that formal model. No CI run for the new theorem has yet been observed.
+
+## Computed suffix GCD bridge (2026-12-04)
+
+The Lean model now defines `listWeightGcd` as the right-recursive GCD
+of the natural absolute values of a suffix list. A proved divisor lemma
+shows that its cast to integers divides every weight in that suffix.
+The theorem `computed_list_gcd_signed_target_pruning_is_sound` supplies
+this derived common-divisor fact to the signed bounded-list pruning
+theorem, so the common-divisor premise is no longer an external
+assumption at the list-model level.
+
+The Python implementation now uses the named production helper
+`_build_suffix_gcd_table`. A separate exhaustive regression test checks
+every suffix entry against an independent `math.gcd` oracle across
+small signed weight vectors, and checks the divisor invariant directly.
+This establishes correspondence between the Python recurrence and the
+Lean list-GCD definition at the algorithm/specification level once the
+new Lean build and Python test job pass. It still does not prove execution
+of the Python interpreter inside Lean or verify arbitrary runtime behavior.
+
+## List-shaped GCD pruning theorem (2026-12-04)
+
+The Lean file now also states the common-divisor argument directly over `List ℤ` weights and the recursive DP's bounded coefficient-list representation:
+
+- `common_divisor_dvd_list_weighted_sum` proves by induction that a divisor shared by every weight divides the corresponding `listWeightedSum`.
+- `common_divisor_signed_target_pruning_is_sound_for_dp` lifts this fact to the signed-target search over bounded coefficient lists.
+
+This closes the earlier shape mismatch between the finite-index common-divisor lemma and the list-based mathematical DP model. It still takes the common-divisor property as an explicit hypothesis. It does **not** yet prove that the particular reverse `gcd(abs(weight))` fold computed by Python supplies that hypothesis, nor does it verify Python runtime execution. The declarations must be treated as formal results only after a successful Lean build on this exact commit.

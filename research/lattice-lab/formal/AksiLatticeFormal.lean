@@ -1588,4 +1588,352 @@ theorem suffix_residue_reverse_fold_get_eq_python_remainders
   exact zmod_exhaustive_image_val_eq_python_suffix_residues
     p r (weights.drop i) hp
 
+
+/-- A common divisor of every suffix weight divides every integer
+weighted suffix sum. This is the algebraic core of GCD-based pruning. -/
+theorem common_divisor_dvd_bounded_suffix_sum
+    {n : ℕ}
+    (suffix : Finset (Fin n))
+    (g : ℤ)
+    (c w : Fin n → ℤ)
+    (hcommon : ∀ i ∈ suffix, g ∣ w i) :
+    g ∣ ∑ i ∈ suffix, c i * w i := by
+  apply Finset.dvd_sum
+  intro i hi
+  simpa [mul_comm] using dvd_mul_of_dvd_left (hcommon i hi) (c i)
+
+/-- GCD-style pruning is sound whenever the selected common divisor
+excludes each signed target difference. The two signs may be excluded
+by the same divisor, as in the suffix-GCD filter. -/
+theorem common_divisor_signed_target_pruning_is_sound
+    {n : ℕ}
+    (suffix : Finset (Fin n))
+    (g : ℤ)
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hcommon : ∀ i ∈ suffix, g ∣ w i)
+    (hpositive_absent : ¬ g ∣ scale - partialSum)
+    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
+    ¬ ∃ c : Fin n → ℤ,
+      (partialSum + (∑ i ∈ suffix, c i * w i) = scale) ∨
+      (partialSum + (∑ i ∈ suffix, c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  have hsum_dvd := common_divisor_dvd_bounded_suffix_sum
+    suffix g c w hcommon
+  rcases htargets with hpositive | hnegative
+  · have hsum : (∑ i ∈ suffix, c i * w i) = scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hsum_dvd
+  · have hsum : (∑ i ∈ suffix, c i * w i) = -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hsum_dvd
+
+
+/-- A common divisor of every weight in a list divides its
+coefficient-weighted sum. This is the list-shaped form used by the
+recursive suffix DP model. -/
+theorem common_divisor_dvd_list_weighted_sum
+    (weights coefficients : List ℤ)
+    (g : ℤ)
+    (hcommon : ∀ w ∈ weights, g ∣ w) :
+    g ∣ listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil =>
+          simp [listWeightedSum]
+      | cons coefficient coefficients =>
+          simp only [listWeightedSum]
+          apply dvd_add
+          · have hw : g ∣ weight := hcommon weight (by simp)
+            simpa [mul_comm] using
+              dvd_mul_of_dvd_left hw coefficient
+          · apply ih
+            intro w hw
+            exact hcommon w (by simp [hw])
+
+/-- GCD-style signed pruning for the exact bounded-list model consumed
+by the suffix DP: if a common divisor of all suffix weights divides
+neither signed target difference, no bounded coefficient list can
+complete the current prefix to either signed target. -/
+theorem common_divisor_signed_target_pruning_is_sound_for_dp
+    (r : ℕ)
+    (weights : List ℤ)
+    (g : ℤ)
+    (partialSum scale : ℤ)
+    (hcommon : ∀ w ∈ weights, g ∣ w)
+    (hpositive_absent : ¬ g ∣ scale - partialSum)
+    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  rintro ⟨coefficients, _hcoefficients, htargets⟩
+  have hsum_dvd :=
+    common_divisor_dvd_list_weighted_sum weights coefficients g hcommon
+  rcases htargets with hpositive | hnegative
+  · have hsum :
+        listWeightedSum weights coefficients = scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hsum_dvd
+  · have hsum :
+        listWeightedSum weights coefficients = -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hsum_dvd
+
+
+/-!
+## Computed suffix GCD and the common-divisor hypothesis
+
+The Python search computes the GCD of the absolute values in each
+remaining suffix by a right-to-left recurrence.  The list definition
+below is the corresponding mathematical fold.  Its divisor theorem
+discharges the common-divisor hypothesis required by the pruning proof.
+-/
+
+/-- GCD of the absolute values of all integers in a suffix list. -/
+def listWeightGcd : List ℤ → ℕ
+  | [] => 0
+  | weight :: weights => Nat.gcd weight.natAbs (listWeightGcd weights)
+
+/-- The computed list GCD divides every absolute suffix weight. -/
+theorem list_weight_gcd_dvd_each
+    (weights : List ℤ) :
+    ∀ weight ∈ weights, listWeightGcd weights ∣ weight.natAbs := by
+  induction weights with
+  | nil =>
+      intro weight hweight
+      simp at hweight
+  | cons head tail ih =>
+      intro weight hweight
+      rcases List.mem_cons.mp hweight with hhead | htail
+      · subst weight
+        exact Nat.gcd_dvd_left _ _
+      · exact dvd_trans (Nat.gcd_dvd_right _ _) (ih weight htail)
+
+/-- Casting the computed natural GCD to integers gives a common divisor
+of every weight in the suffix, including negative weights and zero. -/
+theorem list_weight_gcd_common_divisor
+    (weights : List ℤ) :
+    ∀ weight ∈ weights, (listWeightGcd weights : ℤ) ∣ weight := by
+  intro weight hweight
+  exact Int.natCast_dvd.mpr (list_weight_gcd_dvd_each weights weight hweight)
+
+/-- The signed GCD-pruning theorem with its common-divisor premise
+discharged by the GCD computed from the actual suffix list. -/
+theorem computed_list_gcd_signed_target_pruning_is_sound
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ scale - partialSum)
+    (hnegative_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ -scale - partialSum) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  apply common_divisor_signed_target_pruning_is_sound_for_dp
+    r weights (listWeightGcd weights : ℤ) partialSum scale
+    (list_weight_gcd_common_divisor weights)
+    hpositive_absent hnegative_absent
+
+
+/-!
+## Full suffix-GCD table recurrence
+
+The Python helper fills a table from right to left, with a terminal zero.
+The recursive Lean list below describes the same table in forward order:
+the head is obtained by combining the current absolute weight with the
+head of the already-built tail table.
+-/
+
+/-- Forward representation of Python's suffix-GCD table, including its
+terminal zero. The headD fallback is safe because every table has a
+terminal entry. -/
+def pythonSuffixGcdTable : List ℤ → List ℕ
+  | [] => [0]
+  | weight :: weights =>
+      let tailTable := pythonSuffixGcdTable weights
+      Nat.gcd weight.natAbs (tailTable.headD 0) :: tailTable
+
+/-- The next suffix table always has a head equal to the GCD of that suffix. -/
+theorem python_suffix_gcd_table_head_eq_list_weight_gcd
+    (weights : List ℤ) :
+    (pythonSuffixGcdTable weights).headD 0 = listWeightGcd weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixGcdTable, listWeightGcd]
+  | cons weight weights ih =>
+      change Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable weights).headD 0) =
+        Nat.gcd weight.natAbs (listWeightGcd weights)
+      rw [ih]
+
+/-- The recursive table has exactly one more entry than the weight list:
+one GCD per suffix and the terminal zero. -/
+theorem python_suffix_gcd_table_length
+    (weights : List ℤ) :
+    (pythonSuffixGcdTable weights).length = weights.length + 1 := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixGcdTable]
+  | cons weight weights ih =>
+      simp [pythonSuffixGcdTable, ih]
+
+/-- Every table position is the GCD of the matching remaining suffix.
+The bound includes the terminal position, whose suffix and GCD are empty/zero.
+This is the full per-index invariant, not merely a theorem about the head. -/
+theorem python_suffix_gcd_table_get_eq_drop
+    (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixGcdTable weights)[i]? =
+      some (listWeightGcd (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [pythonSuffixGcdTable, listWeightGcd]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          change
+            some (Nat.gcd weight.natAbs
+              ((pythonSuffixGcdTable weights).headD 0)) =
+            some (Nat.gcd weight.natAbs (listWeightGcd weights))
+          congr 1
+          rw [python_suffix_gcd_table_head_eq_list_weight_gcd]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [pythonSuffixGcdTable, List.drop] using ih i hi'
+
+
+/-- One operational recurrence step: prepend gcd(|weight|, next suffix GCD)
+to the already-built tail table. -/
+theorem python_suffix_gcd_table_step
+    (weight : ℤ) (weights : List ℤ) :
+    pythonSuffixGcdTable (weight :: weights) =
+      Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable weights).headD 0) ::
+        pythonSuffixGcdTable weights := by
+  rfl
+
+/-!
+## Exact divisibility specification of Python's suffix-GCD predicate
+
+Python treats a zero suffix GCD separately: only an already-reached
+positive or negative target can pass. For a positive GCD, Python's
+remainder checks are equivalent to integer divisibility. These definitions
+make both branches explicit in Lean.
+-/
+
+/-- The divisibility check performed by Python's remainder-equals-zero
+test, including the special zero-divisor branch where Python's helper
+checks equality with zero instead of taking a remainder. -/
+def pythonGcdDivisibilityCheck (g : ℕ) (x : ℤ) : Prop :=
+  if g = 0 then x = 0 else x % (g : ℤ) = 0
+
+/-- Python's zero/nonzero suffix-GCD divisibility check is exactly
+integer divisibility by the natural GCD cast to integers. -/
+theorem python_gcd_divisibility_check_iff_dvd
+    (g : ℕ) (x : ℤ) :
+    pythonGcdDivisibilityCheck g x ↔ (g : ℤ) ∣ x := by
+  cases g with
+  | zero =>
+      change (x = 0) ↔ (0 : ℤ) ∣ x
+      exact Int.zero_dvd.symm
+  | succ g =>
+      change (if g + 1 = 0 then x = 0
+        else x % ((g + 1 : ℕ) : ℤ) = 0) ↔
+        ((g + 1 : ℕ) : ℤ) ∣ x
+      split
+      · omega
+      · exact (Int.dvd_iff_emod_eq_zero).symm
+
+/-- Proposition-level specification of Python's
+_gcd_can_reach_signed_target helper. -/
+def pythonGcdCanReachSignedTarget
+    (partialSum : ℤ) (suffixGcd : ℕ) (scale : ℤ) : Prop :=
+  if suffixGcd = 0 then
+    partialSum = scale ∨ partialSum = -scale
+  else
+    pythonGcdDivisibilityCheck suffixGcd (scale - partialSum) ∨
+    pythonGcdDivisibilityCheck suffixGcd (-scale - partialSum)
+
+/-- The Python predicate is true exactly when at least one signed target
+difference is divisible by the suffix GCD. This includes the all-zero
+suffix case, where divisibility by zero means the difference is zero. -/
+theorem python_gcd_signed_target_predicate_iff_dvd
+    (partialSum : ℤ) (suffixGcd : ℕ) (scale : ℤ) :
+    pythonGcdCanReachSignedTarget partialSum suffixGcd scale ↔
+      ((suffixGcd : ℤ) ∣ scale - partialSum ∨
+       (suffixGcd : ℤ) ∣ -scale - partialSum) := by
+  cases suffixGcd with
+  | zero =>
+      change
+        (partialSum = scale ∨ partialSum = -scale) ↔
+        ((0 : ℤ) ∣ scale - partialSum ∨
+         (0 : ℤ) ∣ -scale - partialSum)
+      simp only [Int.zero_dvd]
+      constructor
+      · rintro (h | h)
+        · left
+          omega
+        · right
+          omega
+      · rintro (h | h)
+        · left
+          omega
+        · right
+          omega
+  | succ g =>
+      change
+        (if g + 1 = 0 then
+          partialSum = scale ∨ partialSum = -scale
+         else
+          pythonGcdDivisibilityCheck (g + 1) (scale - partialSum) ∨
+          pythonGcdDivisibilityCheck (g + 1) (-scale - partialSum)) ↔
+        (((g + 1 : ℕ) : ℤ) ∣ scale - partialSum ∨
+         ((g + 1 : ℕ) : ℤ) ∣ -scale - partialSum)
+      split
+      · omega
+      · rw [python_gcd_divisibility_check_iff_dvd,
+        python_gcd_divisibility_check_iff_dvd]
+
+/-- If Python's suffix-GCD predicate rejects a prefix, no bounded
+coefficient completion of that suffix can reach either signed target.
+This composes the exact modulo/divisibility bridge with the computed-GCD
+soundness theorem above. -/
+theorem python_gcd_predicate_rejection_is_sound
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hreject :
+      ¬ pythonGcdCanReachSignedTarget
+        partialSum (listWeightGcd weights) scale) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  have hspec := python_gcd_signed_target_predicate_iff_dvd
+    partialSum (listWeightGcd weights) scale
+  have hpositive_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ scale - partialSum := by
+    intro hdiv
+    apply hreject
+    exact hspec.mpr (Or.inl hdiv)
+  have hnegative_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ -scale - partialSum := by
+    intro hdiv
+    apply hreject
+    exact hspec.mpr (Or.inr hdiv)
+  exact computed_list_gcd_signed_target_pruning_is_sound
+    r weights partialSum scale hpositive_absent hnegative_absent
+
+
 end AksiLatticeFormal
