@@ -53,8 +53,6 @@ private theorem expectedRecurrenceRow_eq_finiteRow
             max (row i) (item.value + row (i - item.weight))
           else row i) := by
       simp [expectedRecurrenceRow, List.get, hi]
-      rw [hcurrent', hsub']
-      by_cases hfit : item.weight ≤ i <;> simp [hfit]
     have hrightVal :
         (finiteRow capacity
           (fun c => max (row c)
