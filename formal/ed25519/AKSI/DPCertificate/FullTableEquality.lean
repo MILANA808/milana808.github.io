@@ -45,7 +45,9 @@ private theorem expectedRecurrenceRow_eq_finiteRow
           (if item.weight ≤ i then
             max (row i) (item.value + row (i - item.weight))
           else row i) := by
-      simp [expectedRecurrenceRow, List.get, hi, hcurrent, hsub]
+      simp [expectedRecurrenceRow, List.get, hi]
+      rw [hcurrent, hsub]
+      by_cases hfit : item.weight ≤ i <;> simp [hfit]
     have hrightVal :
         (finiteRow capacity
           (fun c => max (row c)
@@ -79,18 +81,17 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
           | nil =>
               have hlast : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
-              apply List.ext_get
-              · simp [finiteSuffixTable, suffixRows]
-              · intro i hleft hright
-                have hi : i = 0 := by
-                  simpa [finiteSuffixTable, suffixRows] using hleft
-                subst i
+              have hrow : List.replicate (capacity + 1) 0 =
+                  finiteRow capacity (fun _ => 0) := by
                 apply List.ext_get
                 · simp [finiteRow]
                 · intro j hleft' hright'
                   have hj : j < capacity + 1 := by
                     simpa [finiteRow] using hleft'
                   simp [finiteRow, hj]
+              change [List.replicate (capacity + 1) 0] =
+                [finiteRow capacity (fun _ => 0)]
+              simp [hrow]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
