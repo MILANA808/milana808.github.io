@@ -1743,4 +1743,86 @@ theorem computed_list_gcd_signed_target_pruning_is_sound
     hpositive_absent hnegative_absent
 
 
+/-!
+## Exact divisibility specification of Python's suffix-GCD predicate
+
+Python treats a zero suffix GCD separately: only an already-reached
+positive or negative target can pass. For a positive GCD, Python's
+remainder checks are equivalent to integer divisibility. These definitions
+make both branches explicit in Lean.
+-/
+
+/-- The divisibility check performed by Python's remainder-equals-zero
+test, including the special zero-divisor branch where Python's helper
+checks equality with zero instead of taking a remainder. -/
+def pythonGcdDivisibilityCheck (g : ℕ) (x : ℤ) : Prop :=
+  if g = 0 then x = 0 else x % (g : ℤ) = 0
+
+/-- Python's zero/nonzero suffix-GCD divisibility check is exactly
+integer divisibility by the natural GCD cast to integers. -/
+theorem python_gcd_divisibility_check_iff_dvd
+    (g : ℕ) (x : ℤ) :
+    pythonGcdDivisibilityCheck g x ↔ (g : ℤ) ∣ x := by
+  cases g with
+  | zero =>
+      simp [pythonGcdDivisibilityCheck]
+  | succ g =>
+      simp [pythonGcdDivisibilityCheck, Int.dvd_iff_emod_eq_zero]
+
+/-- Proposition-level specification of Python's
+_gcd_can_reach_signed_target helper. -/
+def pythonGcdCanReachSignedTarget
+    (partialSum : ℤ) (suffixGcd : ℕ) (scale : ℤ) : Prop :=
+  if suffixGcd = 0 then
+    partialSum = scale ∨ partialSum = -scale
+  else
+    pythonGcdDivisibilityCheck suffixGcd (scale - partialSum) ∨
+    pythonGcdDivisibilityCheck suffixGcd (-scale - partialSum)
+
+/-- The Python predicate is true exactly when at least one signed target
+difference is divisible by the suffix GCD. This includes the all-zero
+suffix case, where divisibility by zero means the difference is zero. -/
+theorem python_gcd_signed_target_predicate_iff_dvd
+    (partialSum : ℤ) (suffixGcd : ℕ) (scale : ℤ) :
+    pythonGcdCanReachSignedTarget partialSum suffixGcd scale ↔
+      ((suffixGcd : ℤ) ∣ scale - partialSum ∨
+       (suffixGcd : ℤ) ∣ -scale - partialSum) := by
+  cases suffixGcd with
+  | zero =>
+      simp [pythonGcdCanReachSignedTarget, Int.zero_dvd]
+      omega
+  | succ g =>
+      simp [pythonGcdCanReachSignedTarget,
+        pythonGcdDivisibilityCheck, Int.dvd_iff_emod_eq_zero]
+
+/-- If Python's suffix-GCD predicate rejects a prefix, no bounded
+coefficient completion of that suffix can reach either signed target.
+This composes the exact modulo/divisibility bridge with the computed-GCD
+soundness theorem above. -/
+theorem python_gcd_predicate_rejection_is_sound
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hreject :
+      ¬ pythonGcdCanReachSignedTarget
+        partialSum (listWeightGcd weights) scale) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  have hspec := python_gcd_signed_target_predicate_iff_dvd
+    partialSum (listWeightGcd weights) scale
+  have hpositive_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ scale - partialSum := by
+    intro hdiv
+    apply hreject
+    exact hspec.mpr (Or.inl hdiv)
+  have hnegative_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ -scale - partialSum := by
+    intro hdiv
+    apply hreject
+    exact hspec.mpr (Or.inr hdiv)
+  exact computed_list_gcd_signed_target_pruning_is_sound
+    r weights partialSum scale hpositive_absent hnegative_absent
+
+
 end AksiLatticeFormal
