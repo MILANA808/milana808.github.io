@@ -55,6 +55,9 @@ jobs:
       - name: Compile decoded v0 table boundary contract
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.DecodedV0Table
+      - name: Compile full decoded v0 certificate contract
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FullCertificate
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
