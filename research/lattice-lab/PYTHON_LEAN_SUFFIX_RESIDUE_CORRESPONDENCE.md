@@ -221,3 +221,14 @@ divisibility argument has not yet been added as a Lean theorem. The Lean file
 currently formalizes interval and modular-residue pruning; it must not be
 described as formally proving the GCD filter until that gap is closed.
 
+### Lean theorem added: common-divisor signed pruning
+
+The Lean development now includes two propositions:
+
+- `common_divisor_dvd_bounded_suffix_sum`: if an integer `g` divides every suffix weight, it divides every integer weighted sum over that suffix.
+- `common_divisor_signed_target_pruning_is_sound`: if `g` divides neither signed target difference (`scale - partialSum` and `-scale - partialSum`), no integer coefficient assignment on the suffix can reach either signed target.
+
+This is a universal algebraic theorem over arbitrary finite suffixes and integer coefficients; it does not depend on a finite coefficient radius. It formally establishes the core common-divisor argument behind GCD pruning.
+
+**Remaining bridge:** the Lean theorem accepts the common-divisor property as a hypothesis. A further theorem must connect the exact computed suffix GCD to divisibility of every suffix weight, and the Python implementation still needs an independently checked correspondence to that formal model. No CI run for the new theorem has yet been observed.
+
