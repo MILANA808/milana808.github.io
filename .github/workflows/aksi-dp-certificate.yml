@@ -58,6 +58,9 @@ jobs:
       - name: Compile full decoded v0 certificate contract
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.FullCertificate
+      - name: Compile full decoded v0 certificate regression examples
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FullCertificateTests
       - name: Compile DP optimality theorem
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Optimality.lean
