@@ -1765,9 +1765,15 @@ theorem python_gcd_divisibility_check_iff_dvd
     pythonGcdDivisibilityCheck g x ↔ (g : ℤ) ∣ x := by
   cases g with
   | zero =>
-      simp [pythonGcdDivisibilityCheck]
+      change (if 0 = 0 then x = 0 else x % (0 : ℤ) = 0) ↔
+        (0 : ℤ) ∣ x
+      simp only [if_pos rfl, Int.zero_dvd]
   | succ g =>
-      simp [pythonGcdDivisibilityCheck, Int.dvd_iff_emod_eq_zero]
+      change (if g + 1 = 0 then x = 0
+        else x % ((g + 1 : ℕ) : ℤ) = 0) ↔
+        ((g + 1 : ℕ) : ℤ) ∣ x
+      rw [if_neg (by omega)]
+      exact (Int.dvd_iff_emod_eq_zero).symm
 
 /-- Proposition-level specification of Python's
 _gcd_can_reach_signed_target helper. -/
@@ -1789,11 +1795,28 @@ theorem python_gcd_signed_target_predicate_iff_dvd
        (suffixGcd : ℤ) ∣ -scale - partialSum) := by
   cases suffixGcd with
   | zero =>
-      simp [pythonGcdCanReachSignedTarget, Int.zero_dvd]
+      change
+        (if 0 = 0 then
+          partialSum = scale ∨ partialSum = -scale
+         else
+          pythonGcdDivisibilityCheck 0 (scale - partialSum) ∨
+          pythonGcdDivisibilityCheck 0 (-scale - partialSum)) ↔
+        ((0 : ℤ) ∣ scale - partialSum ∨
+         (0 : ℤ) ∣ -scale - partialSum)
+      simp only [if_pos rfl, Int.zero_dvd]
       omega
   | succ g =>
-      simp [pythonGcdCanReachSignedTarget,
-        pythonGcdDivisibilityCheck, Int.dvd_iff_emod_eq_zero]
+      change
+        (if g + 1 = 0 then
+          partialSum = scale ∨ partialSum = -scale
+         else
+          pythonGcdDivisibilityCheck (g + 1) (scale - partialSum) ∨
+          pythonGcdDivisibilityCheck (g + 1) (-scale - partialSum)) ↔
+        (((g + 1 : ℕ) : ℤ) ∣ scale - partialSum ∨
+         ((g + 1 : ℕ) : ℤ) ∣ -scale - partialSum)
+      rw [if_neg (by omega)]
+      rw [python_gcd_divisibility_check_iff_dvd,
+        python_gcd_divisibility_check_iff_dvd]
 
 /-- If Python's suffix-GCD predicate rejects a prefix, no bounded
 coefficient completion of that suffix can reach either signed target.
