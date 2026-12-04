@@ -1766,7 +1766,7 @@ theorem python_gcd_divisibility_check_iff_dvd
   cases g with
   | zero =>
       change (x = 0) ↔ (0 : ℤ) ∣ x
-      exact Int.zero_dvd
+      exact Int.zero_dvd.symm
   | succ g =>
       change (if g + 1 = 0 then x = 0
         else x % ((g + 1 : ℕ) : ℤ) = 0) ↔
