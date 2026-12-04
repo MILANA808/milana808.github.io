@@ -109,6 +109,30 @@ class IntervalAndGCDPruningSoundnessTests(unittest.TestCase):
                     partial in (scale, -scale),
                 )
 
+    def test_python_gcd_predicate_matches_divisibility_spec(self):
+        # Independent specification: for g > 0, a signed target remains
+        # arithmetically possible exactly when g divides one target difference.
+        # For g == 0, the only possible suffix contribution is zero.
+        for partial in range(-8, 9):
+            for suffix_gcd in range(0, 9):
+                for scale in range(1, 9):
+                    if suffix_gcd == 0:
+                        expected = partial == scale or partial == -scale
+                    else:
+                        positive_difference = scale - partial
+                        negative_difference = -scale - partial
+                        expected = (
+                            positive_difference // suffix_gcd * suffix_gcd
+                            == positive_difference
+                            or negative_difference // suffix_gcd * suffix_gcd
+                            == negative_difference
+                        )
+                    self.assertEqual(
+                        _gcd_can_reach_signed_target(partial, suffix_gcd, scale),
+                        expected,
+                        msg=(partial, suffix_gcd, scale),
+                    )
+
     def test_gcd_condition_is_independent_of_interval_condition(self):
         # Interval includes +/-5, but all suffix sums are multiples of 6.
         partial, capacity, suffix_gcd, scale = 0, 36, 6, 5
