@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from bounded_coefficient_search import (
+    _build_suffix_gcd_table,
     _gcd_can_reach_signed_target,
     _interval_can_reach_signed_target,
 )
@@ -78,6 +79,27 @@ class IntervalAndGCDPruningSoundnessTests(unittest.TestCase):
                                     self.assert_each_rejection_is_sound(
                                         weights, radius, depth, partial, scale
                                     )
+
+    def test_production_suffix_gcd_table_matches_independent_oracle(self):
+        # Exhaustively compare every suffix state, including empty and
+        # all-zero suffixes, against math.gcd over an independent slice.
+        for dimension in range(5):
+            for weights in itertools.product(range(-3, 4), repeat=dimension):
+                table = _build_suffix_gcd_table(weights)
+                self.assertEqual(len(table), dimension + 1)
+                for index in range(dimension + 1):
+                    suffix = weights[index:]
+                    expected = math.gcd(*(abs(weight) for weight in suffix)) if suffix else 0
+                    self.assertEqual(
+                        table[index], expected,
+                        msg=("suffix gcd mismatch", weights, index, table, expected),
+                    )
+                    self.assertTrue(
+                        all(table[index] == 0 and weight == 0
+                            or table[index] != 0 and abs(weight) % table[index] == 0
+                            for weight in suffix),
+                        msg=("gcd does not divide suffix", weights, index, table[index]),
+                    )
 
     def test_zero_gcd_requires_exact_signed_partial_sum(self):
         for partial in (-7, -1, 0, 1, 7):
