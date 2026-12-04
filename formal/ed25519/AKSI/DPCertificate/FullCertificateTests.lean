@@ -42,10 +42,8 @@ private theorem sampleV0Input_valid : sampleV0Input.Valid := by
 
 /-- The example JSON semantics has a concrete proof-carrying Lean inhabitant. -/
 private theorem sampleV0Certificate_valid : sampleV0Certificate.Valid := by
-  refine ⟨sampleV0Input_valid, [itemA, itemB], ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨sampleV0Input_valid, [itemA, itemB], ?_, ?_, ?_, ?_, ?_⟩
   · decide
-  · exact SelectedFrom.take itemA [itemB] [itemB]
-      (SelectedFrom.take itemB [] [] SelectedFrom.nil)
   · decide
   · decide
   · decide
