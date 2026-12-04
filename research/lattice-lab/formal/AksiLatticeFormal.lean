@@ -1661,13 +1661,14 @@ by the suffix DP: if a common divisor of all suffix weights divides
 neither signed target difference, no bounded coefficient list can
 complete the current prefix to either signed target. -/
 theorem common_divisor_signed_target_pruning_is_sound_for_dp
+    (r : ℕ)
     (weights : List ℤ)
     (g : ℤ)
     (partialSum scale : ℤ)
     (hcommon : ∀ w ∈ weights, g ∣ w)
     (hpositive_absent : ¬ g ∣ scale - partialSum)
     (hnegative_absent : ¬ g ∣ -scale - partialSum) :
-    ¬ ∃ coefficients ∈ boundedCoefficientLists 0 weights,
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
       (partialSum + listWeightedSum weights coefficients = scale) ∨
       (partialSum + listWeightedSum weights coefficients = -scale) := by
   rintro ⟨coefficients, _hcoefficients, htargets⟩
