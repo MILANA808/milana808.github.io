@@ -3,15 +3,25 @@ import AKSI.DPCertificate.TableVerifier
 
 /-!
 Full-table correspondence for the direct recurrence checker.
-
-The theorem below strengthens the existing first-row optimum result: every
-accepted finite table is exactly the canonical finite suffix DP table.
 -/
 
 namespace AKSI.DPCertificate
 
-/-- A supplied next row, when equal to the canonical finite row, yields the
-canonical current row under one Bellman transition. -/
+private theorem list_getD_eq_getElem {α : Type} (xs : List α)
+    (i : Nat) (fallback : α) (hi : i < xs.length) :
+    xs.getD i fallback = xs[i]'hi := by
+  simp [List.getD, hi]
+
+private theorem finiteRow_getD (capacity : Nat) (row : DPRow)
+    (c : Nat) (hc : c ≤ capacity) :
+    (finiteRow capacity row).getD c 0 = row c := by
+  have hlt : c < (finiteRow capacity row).length := by
+    simp [finiteRow]
+    omega
+  rw [list_getD_eq_getElem (finiteRow capacity row) c 0 hlt]
+  exact finiteRow_get capacity row ⟨c, by omega⟩
+
+/-- A canonical next row yields the canonical current row after one transition. -/
 private theorem expectedRecurrenceRow_eq_finiteRow
     (item : Item) (capacity : Nat) (row : DPRow) :
     expectedRecurrenceRow item capacity (finiteRow capacity row) =
@@ -27,10 +37,9 @@ private theorem expectedRecurrenceRow_eq_finiteRow
       have hlt : i < capacity + 1 := by
         simpa [expectedRecurrenceRow] using hleft
       omega
-    have hcurrent : (finiteRow capacity row).getD i 0 = row i := by
-      simp [finiteRow, List.getD, List.getElem?_range, hi]
-    simp [expectedRecurrenceRow, finiteRow, List.getD,
-      List.getElem?_range, hi, hcurrent]
+    have hcurrent := finiteRow_getD capacity row i hi
+    have hsub := finiteRow_getD capacity row (i - item.weight) (by omega)
+    simp [expectedRecurrenceRow, finiteRow, hcurrent, hsub]
 
 /--
 If the direct recurrence invariant holds, the entire supplied table equals
@@ -54,7 +63,7 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
               · simp [finiteSuffixTable, suffixRows, finiteRow]
               · intro i hleft hright
                 have hi : i < capacity + 1 := by
-                  simpa [finiteRow] using hright
+                  simpa [finiteSuffixTable, suffixRows] using hleft
                 simp [finiteSuffixTable, suffixRows, finiteRow, hi]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
@@ -71,31 +80,29 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
               have htailEq :
                   next :: tail = finiteSuffixTable rest capacity :=
                 ih (next :: tail) htail
-              have hnext :
-                  next = finiteRow capacity
-                    ((suffixRows rest).headD (fun _ => 0)) := by
-                have hhead := congrArg
-                  (fun table : List (List Nat) => table.headD [])
-                  htailEq
-                change next = (finiteSuffixTable rest capacity).headD [] at hhead
-                rw [finiteSuffixTable_head] at hhead
-                exact hhead
-              have hrow :
-                  current = finiteRow capacity
-                    (fun c =>
-                      max ((suffixRows rest).headD (fun _ => 0) c)
-                        (if item.weight ≤ c then
-                          item.value +
-                            (suffixRows rest).headD (fun _ => 0)
-                              (c - item.weight)
-                        else 0)) := by
-                rw [hcurrent, hnext]
-                simpa [List.headD] using
-                  (expectedRecurrenceRow_eq_finiteRow
-                    item capacity ((suffixRows rest).headD (fun _ => 0)))
-              subst current
-              rw [htailEq]
-              simp [finiteSuffixTable, suffixRows_cons]
+              cases hrows : suffixRows rest with
+              | nil =>
+                  have hnonempty := suffixRows_nonempty rest
+                  simp [hrows] at hnonempty
+              | cons tailRow tailRows =>
+                  have hnext : next = finiteRow capacity tailRow := by
+                    have hhead := congrArg
+                      (fun table : List (List Nat) => table.headD [])
+                      htailEq
+                    simp [finiteSuffixTable, hrows] at hhead
+                    exact hhead
+                  have hrow :
+                      current = finiteRow capacity
+                        (fun c =>
+                          max (tailRow c)
+                            (if item.weight ≤ c then
+                              item.value + tailRow (c - item.weight)
+                            else 0)) := by
+                    rw [hcurrent, hnext]
+                    exact expectedRecurrenceRow_eq_finiteRow item capacity tailRow
+                  subst current
+                  rw [htailEq]
+                  simp [finiteSuffixTable, suffixRows_cons, hrows]
 
 /-- Boolean acceptance therefore certifies full-table equality. -/
 theorem acceptsRecurrenceTable_eq_finiteSuffixTable
