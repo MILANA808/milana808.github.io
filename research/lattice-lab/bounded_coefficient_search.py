@@ -92,6 +92,18 @@ def _interval_can_reach_signed_target(partial: int, capacity: int, scale: int) -
     return (low <= scale <= high) or (low <= -scale <= high)
 
 
+def _build_suffix_gcd_table(weights):
+    """Return gcd(abs(weights[i:])) for every suffix, with terminal value 0.
+
+    This is the executable right-to-left fold modeled by listWeightGcd in
+    formal/AksiLatticeFormal.lean.
+    """
+    table = [0] * (len(weights) + 1)
+    for index in range(len(weights) - 1, -1, -1):
+        table[index] = gcd(table[index + 1], abs(weights[index]))
+    return table
+
+
 def _gcd_can_reach_signed_target(partial: int, suffix_gcd: int, scale: int) -> bool:
     """Necessary divisibility condition for either signed target."""
     # Every remaining contribution is a multiple of this gcd.
@@ -140,9 +152,7 @@ def extract_embedding_candidates_pruned(
     for index in range(dimension - 1, -1, -1):
         suffix_capacity[index] = suffix_capacity[index + 1] + radius * abs(weights[index])
 
-    suffix_gcd = [0] * (dimension + 1)
-    for index in range(dimension - 1, -1, -1):
-        suffix_gcd[index] = gcd(suffix_gcd[index + 1], abs(weights[index]))
+    suffix_gcd = _build_suffix_gcd_table(weights)
 
     # Exact suffix-residue dynamic programs; see the separately tested helper.
     residue_moduli = (2, 3, 5, 7, 11)
