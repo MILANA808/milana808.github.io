@@ -1744,6 +1744,55 @@ theorem computed_list_gcd_signed_target_pruning_is_sound
 
 
 /-!
+## Full suffix-GCD table recurrence
+
+The Python helper fills a table from right to left, with a terminal zero.
+The recursive Lean list below describes the same table in forward order:
+the head is obtained by combining the current absolute weight with the
+head of the already-built tail table.
+-/
+
+/-- Forward representation of Python's suffix-GCD table, including its
+terminal zero. The headD fallback is safe because every table has a
+terminal entry. -/
+def pythonSuffixGcdTable : List ℤ → List ℕ
+  | [] => [0]
+  | weight :: weights =>
+      let tailTable := pythonSuffixGcdTable weights
+      Nat.gcd weight.natAbs (tailTable.headD 0) :: tailTable
+
+/-- The next suffix table always has a head equal to the GCD of that suffix. -/
+theorem python_suffix_gcd_table_head_eq_list_weight_gcd
+    (weights : List ℤ) :
+    (pythonSuffixGcdTable weights).headD 0 = listWeightGcd weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixGcdTable, listWeightGcd]
+  | cons weight weights ih =>
+      simp [pythonSuffixGcdTable, listWeightGcd, ih]
+
+/-- The recursive table has exactly one more entry than the weight list:
+one GCD per suffix and the terminal zero. -/
+theorem python_suffix_gcd_table_length
+    (weights : List ℤ) :
+    (pythonSuffixGcdTable weights).length = weights.length + 1 := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixGcdTable]
+  | cons weight weights ih =>
+      simp [pythonSuffixGcdTable, ih]
+
+/-- One operational recurrence step: prepend gcd(|weight|, next suffix GCD)
+to the already-built tail table. -/
+theorem python_suffix_gcd_table_step
+    (weight : ℤ) (weights : List ℤ) :
+    pythonSuffixGcdTable (weight :: weights) =
+      Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable weights).headD 0) ::
+        pythonSuffixGcdTable weights := by
+  rfl
+
+/-!
 ## Exact divisibility specification of Python's suffix-GCD predicate
 
 Python treats a zero suffix GCD separately: only an already-reached
