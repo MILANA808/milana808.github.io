@@ -131,8 +131,17 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
                             (if item.weight ≤ c then
                               item.value + tailRow (c - item.weight)
                             else 0)) := by
-                    rw [hcurrent, hnext]
-                    exact expectedRecurrenceRow_eq_finiteRow item capacity tailRow
+                    calc
+                      current = expectedRecurrenceRow item capacity next := hcurrent
+                      _ = expectedRecurrenceRow item capacity (finiteRow capacity tailRow) := by
+                        rw [hnext]
+                      _ = finiteRow capacity
+                          (fun c =>
+                            max (tailRow c)
+                              (if item.weight ≤ c then
+                                item.value + tailRow (c - item.weight)
+                              else 0)) :=
+                        expectedRecurrenceRow_eq_finiteRow item capacity tailRow
                   subst current
                   rw [htailEq]
                   simp [finiteSuffixTable, suffixRows_cons, hrows]
