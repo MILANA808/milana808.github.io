@@ -39,7 +39,17 @@ private theorem expectedRecurrenceRow_eq_finiteRow
       omega
     have hcurrent := finiteRow_getD capacity row i hi
     have hsub := finiteRow_getD capacity row (i - item.weight) (by omega)
-    simp [expectedRecurrenceRow, finiteRow, hcurrent, hsub]
+    change
+      (if item.weight ≤ i then
+        max ((finiteRow capacity row).getD i 0)
+          (item.value + (finiteRow capacity row).getD (i - item.weight) 0)
+      else (finiteRow capacity row).getD i 0) =
+        max (row i)
+          (if item.weight ≤ i then
+            item.value + row (i - item.weight)
+          else 0)
+    rw [hcurrent, hsub]
+    by_cases hfit : item.weight ≤ i <;> simp [hfit]
 
 /--
 If the direct recurrence invariant holds, the entire supplied table equals
@@ -60,11 +70,17 @@ theorem recurrenceTableValid_eq_finiteSuffixTable
               have hlast : last = List.replicate (capacity + 1) 0 := hvalid
               subst last
               apply List.ext_get
-              · simp [finiteSuffixTable, suffixRows, finiteRow]
+              · simp [finiteSuffixTable, suffixRows]
               · intro i hleft hright
-                have hi : i < capacity + 1 := by
+                have hi : i = 0 := by
                   simpa [finiteSuffixTable, suffixRows] using hleft
-                simp [finiteSuffixTable, suffixRows, finiteRow, hi]
+                subst i
+                apply List.ext_get
+                · simp [finiteRow]
+                · intro j hleft' hright'
+                  have hj : j < capacity + 1 := by
+                    simpa [finiteRow] using hleft'
+                  simp [finiteRow, hj]
           | cons extra rest =>
               simp [RecurrenceTableValid] at hvalid
   | cons item rest ih =>
