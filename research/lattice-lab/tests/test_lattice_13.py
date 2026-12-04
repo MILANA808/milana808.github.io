@@ -75,5 +75,43 @@ class SuffixResidueCorrespondenceTests(unittest.TestCase):
             build_suffix_residue_tables((1,), -1, (5,))
 
 
+
+    def test_exhaustive_small_spaces_with_composite_moduli(self):
+        # Exercise the concrete Python recurrence for prime and composite
+        # moduli. The independent oracle enumerates every coefficient tuple
+        # for every suffix; no primality assumption is used by Python's %.
+        moduli = (2, 3, 4, 5, 6, 8, 9, 10, 12, 25)
+        for dimension in range(4):
+            for weights in itertools.product(range(-2, 3), repeat=dimension):
+                for radius in range(3):
+                    with self.subTest(weights=weights, radius=radius):
+                        self.assert_all_suffixes_match(weights, radius, moduli)
+
+    def test_each_concrete_reverse_update_and_canonical_range(self):
+        cases = [
+            ((), 0, (2, 4, 9)),
+            ((0, 0, 0), 2, (2, 4, 9)),
+            ((-17, 0, 23, -31), 1, (3, 6, 10, 25)),
+            ((6, -6, 12), 2, (4, 8, 12)),
+        ]
+        for weights, radius, moduli in cases:
+            tables = build_suffix_residue_tables(weights, radius, moduli)
+            for modulus in moduli:
+                table = tables[modulus]
+                self.assertEqual(len(table), len(weights) + 1)
+                self.assertEqual(table[len(weights)], {0})
+                for index in range(len(weights) - 1, -1, -1):
+                    expected = {
+                        (residue + coefficient * weights[index]) % modulus
+                        for residue in table[index + 1]
+                        for coefficient in range(-radius, radius + 1)
+                    }
+                    with self.subTest(weights=weights, radius=radius,
+                                      modulus=modulus, index=index):
+                        self.assertEqual(table[index], expected)
+                        self.assertTrue(all(0 <= value < modulus
+                                            for value in table[index]))
+
+
 if __name__ == "__main__":
     unittest.main()
