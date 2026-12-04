@@ -1656,6 +1656,61 @@ theorem common_divisor_dvd_list_weighted_sum
             intro w hw
             exact hcommon w (by simp [hw])
 
+/-!
+## Computed suffix GCD and the common-divisor hypothesis
+
+The Python search computes the GCD of the absolute values in each
+remaining suffix by a right-to-left recurrence.  The list definition
+below is the corresponding mathematical fold.  Its divisor theorem
+discharges the common-divisor hypothesis required by the pruning proof.
+-/
+
+/-- GCD of the absolute values of all integers in a suffix list. -/
+def listWeightGcd : List ℤ → ℕ
+  | [] => 0
+  | weight :: weights => Nat.gcd weight.natAbs (listWeightGcd weights)
+
+/-- The computed list GCD divides every absolute suffix weight. -/
+theorem list_weight_gcd_dvd_each
+    (weights : List ℤ) :
+    ∀ weight ∈ weights, listWeightGcd weights ∣ weight.natAbs := by
+  induction weights with
+  | nil =>
+      intro weight hweight
+      simp at hweight
+  | cons head tail ih =>
+      intro weight hweight
+      rcases List.mem_cons.mp hweight with hhead | htail
+      · subst weight
+        exact Nat.gcd_dvd_left _ _
+      · exact Nat.dvd_trans (Nat.gcd_dvd_right _ _) (ih weight htail)
+
+/-- Casting the computed natural GCD to integers gives a common divisor
+of every weight in the suffix, including negative weights and zero. -/
+theorem list_weight_gcd_common_divisor
+    (weights : List ℤ) :
+    ∀ weight ∈ weights, (listWeightGcd weights : ℤ) ∣ weight := by
+  intro weight hweight
+  exact Int.natCast_dvd.mpr (list_weight_gcd_dvd_each weights weight hweight)
+
+/-- The signed GCD-pruning theorem with its common-divisor premise
+discharged by the GCD computed from the actual suffix list. -/
+theorem computed_list_gcd_signed_target_pruning_is_sound
+    (r : ℕ)
+    (weights : List ℤ)
+    (partialSum scale : ℤ)
+    (hpositive_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ scale - partialSum)
+    (hnegative_absent :
+      ¬ (listWeightGcd weights : ℤ) ∣ -scale - partialSum) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  apply common_divisor_signed_target_pruning_is_sound_for_dp
+    r weights (listWeightGcd weights : ℤ) partialSum scale
+    (list_weight_gcd_common_divisor weights)
+    hpositive_absent hnegative_absent
+
 /-- GCD-style signed pruning for the exact bounded-list model consumed
 by the suffix DP: if a common divisor of all suffix weights divides
 neither signed target difference, no bounded coefficient list can
