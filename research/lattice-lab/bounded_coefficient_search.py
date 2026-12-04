@@ -44,9 +44,11 @@ def build_suffix_residue_tables(weights, coefficient_radius, moduli):
         raise TypeError("weights must contain only integers")
     radius = _require_int(coefficient_radius, "coefficient_radius", 0)
     normalized_moduli = tuple(moduli)
-    if any(isinstance(p, bool) or not isinstance(p, int) or p < 2
+    if any(isinstance(p, bool) or not isinstance(p, int)
            for p in normalized_moduli):
-        raise ValueError("moduli must be integers >= 2")
+        raise TypeError("moduli must contain only integers")
+    if any(p < 2 for p in normalized_moduli):
+        raise ValueError("moduli must be >= 2")
 
     result = {}
     for modulus in normalized_moduli:
