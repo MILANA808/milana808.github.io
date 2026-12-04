@@ -232,3 +232,11 @@ This is a universal algebraic theorem over arbitrary finite suffixes and integer
 
 **Remaining bridge:** the Lean theorem accepts the common-divisor property as a hypothesis. A further theorem must connect the exact computed suffix GCD to divisibility of every suffix weight, and the Python implementation still needs an independently checked correspondence to that formal model. No CI run for the new theorem has yet been observed.
 
+## List-shaped GCD pruning theorem (2026-12-04)
+
+The Lean file now also states the common-divisor argument directly over `List ℤ` weights and the recursive DP's bounded coefficient-list representation:
+
+- `common_divisor_dvd_list_weighted_sum` proves by induction that a divisor shared by every weight divides the corresponding `listWeightedSum`.
+- `common_divisor_signed_target_pruning_is_sound_for_dp` lifts this fact to the signed-target search over bounded coefficient lists.
+
+This closes the earlier shape mismatch between the finite-index common-divisor lemma and the list-based mathematical DP model. It still takes the common-divisor property as an explicit hypothesis. It does **not** yet prove that the particular reverse `gcd(abs(weight))` fold computed by Python supplies that hypothesis, nor does it verify Python runtime execution. The declarations must be treated as formal results only after a successful Lean build on this exact commit.
