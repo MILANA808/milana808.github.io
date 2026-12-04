@@ -86,6 +86,23 @@ def residue_can_reach_signed_target(index, partial, embedding_scale,
     return positive_possible or negative_possible
 
 
+def _interval_can_reach_signed_target(partial: int, capacity: int, scale: int) -> bool:
+    """Necessary interval condition for reaching either +scale or -scale."""
+    low, high = partial - capacity, partial + capacity
+    return (low <= scale <= high) or (low <= -scale <= high)
+
+
+def _gcd_can_reach_signed_target(partial: int, suffix_gcd: int, scale: int) -> bool:
+    """Necessary divisibility condition for either signed target."""
+    # Every remaining contribution is a multiple of this gcd.
+    # gcd == 0 means every remaining weight is zero, so suffix contribution
+    # must be exactly zero.
+    if suffix_gcd == 0:
+        return partial == scale or partial == -scale
+    return ((scale - partial) % suffix_gcd == 0
+            or (-scale - partial) % suffix_gcd == 0)
+
+
 def extract_embedding_candidates_pruned(
     reduced_basis,
     sample_count: int,
@@ -151,30 +168,15 @@ def extract_embedding_candidates_pruned(
     residue_pruned_prefixes = 0
     matching_leaves = 0
 
-    def interval_can_reach_target(partial: int, remaining_capacity: int) -> bool:
-        low, high = partial - remaining_capacity, partial + remaining_capacity
-        return (low <= embedding_scale <= high) or (low <= -embedding_scale <= high)
-
-    def gcd_can_reach_target(partial: int, remaining_gcd: int) -> bool:
-        # Every remaining contribution is a multiple of this gcd.
-        # gcd == 0 means every remaining weight is zero, so the suffix
-        # contribution must be exactly zero.
-        if remaining_gcd == 0:
-            return partial == embedding_scale or partial == -embedding_scale
-        return (
-            (embedding_scale - partial) % remaining_gcd == 0
-            or (-embedding_scale - partial) % remaining_gcd == 0
-        )
-
     def visit(index: int, partial_last: int) -> None:
         nonlocal visited_nodes, pruned_prefixes, gcd_pruned_prefixes
         nonlocal residue_pruned_prefixes, matching_leaves
         visited_nodes += 1
         capacity = suffix_capacity[index]
-        if not interval_can_reach_target(partial_last, capacity):
+        if not _interval_can_reach_signed_target(partial_last, capacity, embedding_scale):
             pruned_prefixes += 1
             return
-        if not gcd_can_reach_target(partial_last, suffix_gcd[index]):
+        if not _gcd_can_reach_signed_target(partial_last, suffix_gcd[index], embedding_scale):
             pruned_prefixes += 1
             gcd_pruned_prefixes += 1
             return
