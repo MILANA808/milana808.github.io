@@ -181,3 +181,19 @@ finite executable evidence. They do not prove Python interpreter semantics
 inside Lean, and they must not be reported as passing until the exact-head
 GitHub Actions run completes successfully.
 
+## Input-contract hardening (2026-12-04)
+
+A review of the concrete Python boundary found that invalid modulus *types*
+(bool, float, string) were grouped with out-of-range integer values and all
+reported as `ValueError`. This was inconsistent with the helper's radius
+validator, which distinguishes type errors from value errors. The helper now
+raises:
+
+- `TypeError` when a modulus is not an integer or is a boolean;
+- `ValueError` when an integer modulus is less than 2.
+
+Regression tests cover those distinctions, boolean/non-integer radii,
+negative radii, an empty modulus collection, and generator-backed weights.
+This is a concrete API-contract correction, not a mathematical theorem.
+Exact-head CI remains pending.
+
