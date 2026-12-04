@@ -1630,4 +1630,59 @@ theorem common_divisor_signed_target_pruning_is_sound
     apply hnegative_absent
     simpa [hsum] using hsum_dvd
 
+
+/-- A common divisor of every weight in a list divides its
+coefficient-weighted sum. This is the list-shaped form used by the
+recursive suffix DP model. -/
+theorem common_divisor_dvd_list_weighted_sum
+    (weights coefficients : List ℤ)
+    (g : ℤ)
+    (hcommon : ∀ w ∈ weights, g ∣ w) :
+    g ∣ listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil =>
+          simp [listWeightedSum]
+      | cons coefficient coefficients =>
+          simp only [listWeightedSum]
+          apply dvd_add
+          · have hw : g ∣ weight := hcommon weight (by simp)
+            simpa [mul_comm] using
+              dvd_mul_of_dvd_left hw coefficient
+          · apply ih
+            intro w hw
+            exact hcommon w (by simp [hw])
+
+/-- GCD-style signed pruning for the exact bounded-list model consumed
+by the suffix DP: if a common divisor of all suffix weights divides
+neither signed target difference, no bounded coefficient list can
+complete the current prefix to either signed target. -/
+theorem common_divisor_signed_target_pruning_is_sound_for_dp
+    (weights : List ℤ)
+    (g : ℤ)
+    (partialSum scale : ℤ)
+    (hcommon : ∀ w ∈ weights, g ∣ w)
+    (hpositive_absent : ¬ g ∣ scale - partialSum)
+    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists 0 weights,
+      (partialSum + listWeightedSum weights coefficients = scale) ∨
+      (partialSum + listWeightedSum weights coefficients = -scale) := by
+  rintro ⟨coefficients, _hcoefficients, htargets⟩
+  have hsum_dvd :=
+    common_divisor_dvd_list_weighted_sum weights coefficients g hcommon
+  rcases htargets with hpositive | hnegative
+  · have hsum :
+        listWeightedSum weights coefficients = scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hsum_dvd
+  · have hsum :
+        listWeightedSum weights coefficients = -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hsum_dvd
+
 end AksiLatticeFormal
