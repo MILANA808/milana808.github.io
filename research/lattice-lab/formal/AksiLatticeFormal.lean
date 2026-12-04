@@ -1588,4 +1588,46 @@ theorem suffix_residue_reverse_fold_get_eq_python_remainders
   exact zmod_exhaustive_image_val_eq_python_suffix_residues
     p r (weights.drop i) hp
 
+
+/-- A common divisor of every suffix weight divides every integer
+weighted suffix sum. This is the algebraic core of GCD-based pruning. -/
+theorem common_divisor_dvd_bounded_suffix_sum
+    {n : ℕ}
+    (suffix : Finset (Fin n))
+    (g : ℤ)
+    (c w : Fin n → ℤ)
+    (hcommon : ∀ i ∈ suffix, g ∣ w i) :
+    g ∣ ∑ i ∈ suffix, c i * w i := by
+  apply Finset.dvd_sum
+  intro i hi
+  exact dvd_mul_of_dvd_left (hcommon i hi) (c i)
+
+/-- GCD-style pruning is sound whenever the selected common divisor
+excludes each signed target difference. The two signs may be excluded
+by the same divisor, as in the suffix-GCD filter. -/
+theorem common_divisor_signed_target_pruning_is_sound
+    {n : ℕ}
+    (suffix : Finset (Fin n))
+    (g : ℤ)
+    (w : Fin n → ℤ)
+    (partialSum scale : ℤ)
+    (hcommon : ∀ i ∈ suffix, g ∣ w i)
+    (hpositive_absent : ¬ g ∣ scale - partialSum)
+    (hnegative_absent : ¬ g ∣ -scale - partialSum) :
+    ¬ ∃ c : Fin n → ℤ,
+      (partialSum + (∑ i ∈ suffix, c i * w i) = scale) ∨
+      (partialSum + (∑ i ∈ suffix, c i * w i) = -scale) := by
+  rintro ⟨c, htargets⟩
+  have hsum_dvd := common_divisor_dvd_bounded_suffix_sum
+    suffix g c w hcommon
+  rcases htargets with hpositive | hnegative
+  · have hsum : (∑ i ∈ suffix, c i * w i) = scale - partialSum := by
+      omega
+    apply hpositive_absent
+    simpa [hsum] using hsum_dvd
+  · have hsum : (∑ i ∈ suffix, c i * w i) = -scale - partialSum := by
+      omega
+    apply hnegative_absent
+    simpa [hsum] using hsum_dvd
+
 end AksiLatticeFormal
