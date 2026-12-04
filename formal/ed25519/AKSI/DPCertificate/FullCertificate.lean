@@ -23,6 +23,57 @@ def resolveV0Indices : List Item → List Nat → Option (List Item)
       else
         resolveV0Indices rest ((index - 1) :: indices.map (fun i => i - 1))
 
+/--
+Successful resolution of zero-based indices always yields an order-preserving
+selection of distinct input items. Strict index ordering is checked separately
+by the full-certificate contract.
+-/
+theorem resolveV0Indices_selectedFrom
+    (items : List Item)
+    (indices : List Nat)
+    (chosen : List Item)
+    (hResolved : resolveV0Indices items indices = some chosen) :
+    SelectedFrom items chosen := by
+  induction items generalizing indices chosen with
+  | nil =>
+      cases indices with
+      | nil =>
+          simp [resolveV0Indices] at hResolved
+          subst chosen
+          exact SelectedFrom.nil
+      | cons index rest =>
+          simp [resolveV0Indices] at hResolved
+  | cons item rest ih =>
+      cases indices with
+      | nil =>
+          have hRest : resolveV0Indices rest [] = some [] := by
+            simp [resolveV0Indices]
+          simp [resolveV0Indices] at hResolved
+          subst chosen
+          exact SelectedFrom.skip item rest [] (ih [] [] hRest)
+      | cons index indices =>
+          by_cases hZero : index = 0
+          · subst index
+            simp only [resolveV0Indices, if_pos rfl] at hResolved
+            cases hTail : resolveV0Indices rest (indices.map (fun i => i - 1)) with
+            | none =>
+                simp [hTail] at hResolved
+            | some tail =>
+                simp [hTail] at hResolved
+                subst chosen
+                exact SelectedFrom.take item rest tail
+                  (ih (indices.map (fun i => i - 1)) tail hTail)
+          · simp only [resolveV0Indices, if_neg hZero] at hResolved
+            cases hTail : resolveV0Indices rest
+                ((index - 1) :: indices.map (fun i => i - 1)) with
+            | none =>
+                simp [hTail] at hResolved
+            | some tail =>
+                simp [hTail] at hResolved
+                subst chosen
+                exact SelectedFrom.skip item rest tail
+                  (ih ((index - 1) :: indices.map (fun i => i - 1)) tail hTail)
+
 /-- A complete decoded v0 certificate, including its witness fields. -/
 structure DecodedV0Certificate where
   input : DecodedV0Table
@@ -40,7 +91,6 @@ def DecodedV0Certificate.Valid (certificate : DecodedV0Certificate) : Prop :=
   ∃ chosen : List Item,
     resolveV0Indices certificate.input.items certificate.selectedIndices =
       some chosen ∧
-    SelectedFrom certificate.input.items chosen ∧
     List.Pairwise (fun left right => left < right)
       certificate.selectedIndices ∧
     totalWeight chosen ≤ certificate.input.capacity ∧
@@ -59,8 +109,10 @@ theorem decodedV0Certificate_to_verifiedCertificate
     ∃ verified : VerifiedCertificate certificate.input.items
         certificate.input.capacity,
       verified.claimedValue = certificate.claimedValue := by
-  rcases hvalid with ⟨hinput, chosen, hresolved, hselected, _hordered,
+  rcases hvalid with ⟨hinput, chosen, hresolved, _hordered,
     hfeasible, hwitness, htable⟩
+  have hselected := resolveV0Indices_selectedFrom
+    certificate.input.items certificate.selectedIndices chosen hresolved
   have htableOptimal :
       (certificate.input.table.headD []).getD
         certificate.input.capacity 0 =
