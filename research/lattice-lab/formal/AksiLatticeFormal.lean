@@ -1936,4 +1936,25 @@ theorem python_gcd_predicate_rejection_is_sound
     r weights partialSum scale hpositive_absent hnegative_absent
 
 
+
+
+/-!
+## Adjacent-interval bridge for bounded signed-sum coverage
+
+After dividing all weights and the target by their common gcd, the
+integer lattice spacing is one. If consecutive coefficient centers are
+at distance at most 2C+1, the two radius-C integer intervals leave no
+integer gap. This is the local no-gap fact needed by the proposed
+induction. It is not, by itself, the full signed-sum coverage theorem.
+-/
+
+/-- Consecutive integer intervals of radius C cannot leave a missing
+integer when their centers differ by at most 2C+1. -/
+theorem adjacent_integer_intervals_cover
+    (leftCenter rightCenter capacity target : ℤ)
+    (hgap : rightCenter - leftCenter ≤ 2 * capacity + 1) :
+    target ≤ leftCenter + capacity ∨
+      rightCenter - capacity ≤ target := by
+  omega
+
 end AksiLatticeFormal
