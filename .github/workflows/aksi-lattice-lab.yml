@@ -18,6 +18,8 @@ on:
       - "research/lattice-lab/*.sh"
       - ".github/workflows/aksi-lattice-lab.yml"
   workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
 
 permissions:
   contents: read
