@@ -47,6 +47,7 @@ both targets are outside the reachable interval.
 -/
 theorem signed_target_pruning_is_sound
     (partialSum capacity scale suffix : ℤ)
+    (hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (hpositive_outside :
@@ -1972,7 +1973,6 @@ radius-capacity intervals, and the centers are at distance at most
 2 * capacity + 1, then the target belongs to at least one interval. -/
 theorem adjacent_integer_intervals_union
     (leftCenter rightCenter capacity target : ℤ)
-    (hcapacity : 0 ≤ capacity)
     (hleft : leftCenter - capacity ≤ target)
     (hright : target ≤ rightCenter + capacity)
     (hgap : rightCenter - leftCenter ≤ 2 * capacity + 1) :
