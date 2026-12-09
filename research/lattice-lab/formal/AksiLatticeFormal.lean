@@ -47,7 +47,6 @@ both targets are outside the reachable interval.
 -/
 theorem signed_target_pruning_is_sound
     (partialSum capacity scale suffix : ℤ)
-    (hcapacity : 0 ≤ capacity)
     (hsuffix_lower : -capacity ≤ suffix)
     (hsuffix_upper : suffix ≤ capacity)
     (hpositive_outside :
