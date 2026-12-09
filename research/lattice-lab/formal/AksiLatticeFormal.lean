@@ -1957,4 +1957,35 @@ theorem adjacent_integer_intervals_cover
       rightCenter - capacity ≤ target := by
   omega
 
+
+/-!
+## Complete local union lemma
+
+The preceding no-gap lemma only states a disjunction. This stronger
+statement records the outer-bound hypotheses and concludes membership
+in one of the two closed integer intervals. It is the exact local
+covering step needed when an integer target lies between consecutive
+coefficient centers.
+-/
+
+/-- If an integer target lies in the combined outer range of two
+radius-capacity intervals, and the centers are at distance at most
+2 * capacity + 1, then the target belongs to at least one interval. -/
+theorem adjacent_integer_intervals_union
+    (leftCenter rightCenter capacity target : ℤ)
+    (hcapacity : 0 ≤ capacity)
+    (hleft : leftCenter - capacity ≤ target)
+    (hright : target ≤ rightCenter + capacity)
+    (hgap : rightCenter - leftCenter ≤ 2 * capacity + 1) :
+    (leftCenter - capacity ≤ target ∧ target ≤ leftCenter + capacity) ∨
+      (rightCenter - capacity ≤ target ∧ target ≤ rightCenter + capacity) := by
+  by_cases h : target ≤ leftCenter + capacity
+  · exact Or.inl ⟨hleft, h⟩
+  · right
+    constructor
+    · have hstep : leftCenter + capacity + 1 ≤ target := by omega
+      omega
+    · exact hright
+
+
 end AksiLatticeFormal
