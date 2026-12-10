@@ -2009,7 +2009,7 @@ theorem bounded_coefficient_lists_cons_decomposition
   simp only [boundedCoefficientLists] at hcoeff
   rcases Finset.mem_image.mp hcoeff with ⟨⟨index, tail⟩, hpair, hcoefficients⟩
   have hindex : index.val < 2 * r + 1 := index.isLt
-  refine ⟨(index.val : ℤ) - (r : ℤ), tail, hcoefficients, ?_, ?_, ?_⟩
+  refine ⟨(index.val : ℤ) - (r : ℤ), tail, hcoefficients.symm, ?_, ?_, ?_⟩
   · omega
   · omega
   · exact (Finset.mem_product.mp hpair).2
