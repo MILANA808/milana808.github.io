@@ -2145,7 +2145,6 @@ theorem bounded_coefficient_lists_cons_intro
   change (((index.val : ℤ) - (r : ℤ)) :: tail) = head :: tail
   congr 1
   simp [index, Int.toNat_of_nonneg hnonneg]
-  ring
 
 /-- Recursive gap admissibility for a list whose head is appended before
 its already-covered tail. The explicit nonnegative-tail-sum premise makes
@@ -2172,7 +2171,7 @@ theorem bounded_signed_sum_coverage_of_admissible
   | nil =>
       intro target hlo hhi
       have hzero : target = 0 := by
-        simpa using And.intro hlo hhi
+        omega
       subst target
       exact ⟨[], by simp [boundedCoefficientLists], by simp [listWeightedSum]⟩
   | cons weight weights ih =>
@@ -2183,11 +2182,13 @@ theorem bounded_signed_sum_coverage_of_admissible
         dsimp [C]
         exact mul_nonneg (Int.natCast_nonneg r) htailNonneg
       have hlo' : -((r : ℤ) * weight) - C ≤ target := by
-        dsimp [C]
-        simpa [List.sum_cons, mul_add] using hlo
+        dsimp [C] at *
+        simp only [List.sum_cons] at hlo
+        nlinarith
       have hhi' : target ≤ (r : ℤ) * weight + C := by
-        dsimp [C]
-        simpa [List.sum_cons, mul_add] using hhi
+        dsimp [C] at *
+        simp only [List.sum_cons] at hhi
+        nlinarith
       have hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
           ∃ tail ∈ boundedCoefficientLists r weights,
             listWeightedSum weights tail = x := by
