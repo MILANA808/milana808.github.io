@@ -2206,4 +2206,53 @@ theorem bounded_signed_sum_coverage_of_admissible
       simpa [listWeightedSum] using hsum
 
 
+/-- Appending one matching pair adds exactly its weighted contribution. -/
+theorem listWeightedSum_append_singleton
+    (weights coefficients : List ℤ) (weight coefficient : ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum (weights ++ [weight]) (coefficients ++ [coefficient]) =
+      listWeightedSum weights coefficients + coefficient * weight := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by simp at hlen; omega
+          simp only [List.cons_append, listWeightedSum]
+          rw [ih cs htail]
+          ring
+
+/-- Reversing weights and matching coefficients preserves the dot product. -/
+theorem listWeightedSum_reverse
+    (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights.reverse coefficients.reverse =
+      listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => rfl
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by simp at hlen; omega
+          calc
+            listWeightedSum (w :: ws).reverse (c :: cs).reverse =
+                listWeightedSum (ws.reverse ++ [w]) (cs.reverse ++ [c]) := by
+                  simp
+            _ = listWeightedSum ws.reverse cs.reverse + c * w := by
+                  exact listWeightedSum_append_singleton
+                    ws.reverse cs.reverse w c (by simpa using htail)
+            _ = listWeightedSum ws cs + c * w := by
+                  rw [ih cs htail]
+            _ = listWeightedSum (w :: ws) (c :: cs) := by
+                  simp [listWeightedSum, add_comm]
+
+
 end AksiLatticeFormal
