@@ -2186,11 +2186,9 @@ theorem bounded_signed_sum_coverage_of_admissible
         exact mul_nonneg (Int.natCast_nonneg r) htailNonneg
       have hlo' : -((r : ℤ) * weight) - C ≤ target := by
         dsimp [C] at *
-        simp only [List.sum_cons] at hlo
         nlinarith
       have hhi' : target ≤ (r : ℤ) * weight + C := by
         dsimp [C] at *
-        simp only [List.sum_cons] at hhi
         nlinarith
       have hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
           ∃ tail ∈ boundedCoefficientLists r weights,
