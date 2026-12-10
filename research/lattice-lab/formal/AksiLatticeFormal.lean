@@ -2170,10 +2170,13 @@ theorem bounded_signed_sum_coverage_of_admissible
   induction weights with
   | nil =>
       intro target hlo hhi
-      have hzero : target = 0 := by
-        omega
+      have hlo0 : 0 ≤ target := by simpa using hlo
+      have hhi0 : target ≤ 0 := by simpa using hhi
+      have hzero : target = 0 := by omega
       subst target
-      exact ⟨[], by simp [boundedCoefficientLists], by simp [listWeightedSum]⟩
+      exact ⟨[], by
+        simp only [boundedCoefficientLists, Finset.mem_singleton],
+        by rfl⟩
   | cons weight weights ih =>
       rcases hadmissible with ⟨hweight, htailNonneg, hgap, htailAdmissible⟩
       intro target hlo hhi
