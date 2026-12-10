@@ -497,7 +497,8 @@ theorem finite_sum_decomposes_over_partition
       ∑ i ∈ domain, f i := by
   calc
     (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
-        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm    _ = ∑ i ∈ domain, f i := by rw [hcover]
+        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
+    _ = ∑ i ∈ domain, f i := by rw [hcover]
 
 /-- The prefixSet-survival theorem specialized to a genuine disjoint
 partition of all coordinates, rather than an assumed sum decomposition. -/
@@ -2025,7 +2026,7 @@ It is the arithmetic core of the bounded signed-sum induction.
 at c*a for -r ≤ c ≤ r cover every integer in their combined outer range. -/
 theorem exists_bounded_coefficient_interval
     (r : ℕ) (a C target : ℤ)
-    (ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
+    (_ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
     (hlo : -((r : ℤ) * a) - C ≤ target)
     (hhi : target ≤ (r : ℤ) * a + C) :
     ∃ c : ℤ,
