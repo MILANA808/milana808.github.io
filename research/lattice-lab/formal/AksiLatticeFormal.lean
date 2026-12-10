@@ -1987,4 +1987,32 @@ theorem adjacent_integer_intervals_union
     · exact hright
 
 
+/-!
+## Coefficient-list decomposition for the coverage induction
+
+This lemma connects the finite coefficient-list representation to the
+inductive interval argument: every represented list splits into one
+centered coefficient in [-r,r] and a represented tail.
+-/
+
+/-- A coefficient list generated for a nonempty weight list has a
+bounded head coefficient and a tail generated for the remaining weights. -/
+theorem bounded_coefficient_lists_cons_decomposition
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weight :: weights)) :
+    ∃ head tail,
+      coefficients = head :: tail ∧
+      -(r : ℤ) ≤ head ∧ head ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights := by
+  classical
+  simp only [boundedCoefficientLists] at hcoeff
+  rcases Finset.mem_image.mp hcoeff with ⟨⟨index, tail⟩, hpair, hcoefficients⟩
+  have hindex : index.val < 2 * r + 1 := index.isLt
+  refine ⟨(index.val : ℤ) - (r : ℤ), tail, hcoefficients, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · exact (Finset.mem_product.mp hpair).2
+
+
 end AksiLatticeFormal
