@@ -2015,4 +2015,54 @@ theorem bounded_coefficient_lists_cons_decomposition
   · exact (Finset.mem_product.mp hpair).2
 
 
+/-!
+## Consecutive coefficient-center coverage
+
+This lemma turns the adjacent-interval fact into an existence theorem:
+every integer in the full outer range belongs to one of the intervals
+centered at c * a, for some integer coefficient c in [-r,r].
+It is the arithmetic core of the bounded signed-sum induction.
+-/
+
+/-- If a positive step is at most 2C+1, the radius-C intervals centered
+at c*a for -r ≤ c ≤ r cover every integer in their combined outer range. -/
+theorem exists_bounded_coefficient_interval
+    (r : ℕ) (a C target : ℤ)
+    (ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
+    (hlo : -((r : ℤ) * a) - C ≤ target)
+    (hhi : target ≤ (r : ℤ) * a + C) :
+    ∃ c : ℤ,
+      -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) ∧
+      c * a - C ≤ target ∧ target ≤ c * a + C := by
+  induction r with
+  | zero =>
+      refine ⟨0, by simp, by simp, ?_, ?_⟩
+      · simpa using hlo
+      · simpa using hhi
+  | succ r ih =>
+      have hlo' : -(((r : ℤ) + 1) * a) - C ≤ target := by
+        simpa [Nat.cast_add] using hlo
+      by_cases hleft : target ≤ -(r : ℤ) * a + C
+      · have hgap' :
+            (-(r : ℤ) * a) - (-(((r : ℤ) + 1) * a)) ≤ 2 * C + 1 := by
+          nlinarith
+        rcases adjacent_integer_intervals_union
+            (-(((r : ℤ) + 1) * a)) (-(r : ℤ) * a) C target
+            hlo' hleft hgap' with hfirst | hsecond
+        · refine ⟨-((r : ℤ) + 1), ?_, ?_, ?_, ?_⟩ <;> nlinarith
+        · refine ⟨-(r : ℤ), ?_, ?_, ?_, ?_⟩ <;> nlinarith
+      · by_cases hmiddle : target ≤ (r : ℤ) * a + C
+        · have hmiddle_lower : -(r : ℤ) * a - C ≤ target := by
+            nlinarith
+          obtain ⟨c, hc_lower, hc_upper, hc_left, hc_right⟩ :=
+            ih hmiddle_lower hmiddle
+          exact ⟨c, by omega, by omega, hc_left, hc_right⟩
+        · have hstep : (r : ℤ) * a + C + 1 ≤ target := by
+            omega
+          have hnew_lower : ((r : ℤ) + 1) * a - C ≤ target := by
+            nlinarith
+          refine ⟨(r : ℤ) + 1, by omega, by omega, hnew_lower, ?_⟩
+          simpa [Nat.cast_add] using hhi
+
+
 end AksiLatticeFormal
