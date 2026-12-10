@@ -497,8 +497,7 @@ theorem finite_sum_decomposes_over_partition
       ∑ i ∈ domain, f i := by
   calc
     (∑ i ∈ prefixSet, f i) + (∑ i ∈ suffix, f i) =
-        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm
-    _ = ∑ i ∈ domain, f i := by rw [hcover]
+        ∑ i ∈ prefixSet ∪ suffix, f i := (Finset.sum_union hdisjoint).symm    _ = ∑ i ∈ domain, f i := by rw [hcover]
 
 /-- The prefixSet-survival theorem specialized to a genuine disjoint
 partition of all coordinates, rather than an assumed sum decomposition. -/
@@ -997,7 +996,6 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       rcases hsurvive with hpos | hneg
       · exact Or.inl hpos
       · exact Or.inr hneg
-
 
 /-!
 ## Exact modular-residue pruning reference model
@@ -1498,7 +1496,6 @@ DP/exhaustive-oracle theorem identifies every table entry, not only the
 first one, with the exhaustive coefficient-list specification for that
 suffix.
 -/
-
 /-- Every entry of the recursive suffix table equals the independent
 exhaustive coefficient-list residue set for the corresponding suffix. -/
 theorem suffix_residue_table_get_eq_exhaustive_drop
@@ -2049,10 +2046,26 @@ theorem exists_bounded_coefficient_interval
         rcases adjacent_integer_intervals_union
             (-(((r : ℤ) + 1) * a)) (-(r : ℤ) * a) C target
             hlo' hleft hgap' with hfirst | hsecond
-        · refine ⟨-((r : ℤ) + 1), ?_, ?_, ?_, ?_⟩ <;> nlinarith
-        · refine ⟨-(r : ℤ), ?_, ?_, ?_, ?_⟩ <;> nlinarith
+        · have hrCast : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by simp
+          have hcenter :
+              -(((r : ℤ) + 1) * a) = (-((r : ℤ) + 1)) * a := by ring
+          refine ⟨-((r : ℤ) + 1), ?_, ?_, ?_, ?_⟩
+          · have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            omega
+          · rw [hrCast]
+            have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            omega
+          · simpa [hcenter] using hfirst.1
+          · simpa [hcenter] using hfirst.2
+        · have hrCast : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by simp
+          refine ⟨-(r : ℤ), ?_, ?_, hsecond.1, hsecond.2⟩
+          · rw [hrCast]
+            omega
+          · have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            rw [hrCast]
+            omega
       · by_cases hmiddle : target ≤ (r : ℤ) * a + C
-        · have hmiddle_lower : -(r : ℤ) * a - C ≤ target := by
+        · have hmiddle_lower : -((r : ℤ) * a) - C ≤ target := by
             nlinarith
           obtain ⟨c, hc_lower, hc_upper, hc_left, hc_right⟩ :=
             ih hmiddle_lower hmiddle
