@@ -2079,4 +2079,41 @@ theorem exists_bounded_coefficient_interval
           simpa [Nat.cast_add] using hhi
 
 
+/-!
+## One-step extension of a covered bounded signed-sum set
+
+This is the first composition theorem: if the old weights represent every
+integer in [-C,C], then adjoining a positive weight whose step is at most
+2C+1 extends that representation to the full outer interval. The result
+keeps the coefficient-list witness explicit, so it can be composed by
+induction over a sequence of weights.
+-/
+
+/-- Extend a bounded signed-sum representation by one new weight. -/
+theorem bounded_signed_sum_cons_extension
+    (r : ℕ) (a C target : ℤ) (weights : List ℤ)
+    (ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
+    (hlo : -((r : ℤ) * a) - C ≤ target)
+    (hhi : target ≤ (r : ℤ) * a + C)
+    (hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
+      ∃ tail ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights tail = x) :
+    ∃ c : ℤ, ∃ tail : List ℤ,
+      -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights ∧
+      listWeightedSum (a :: weights) (c :: tail) = target := by
+  obtain ⟨c, hcLower, hcUpper, hcLeft, hcRight⟩ :=
+    exists_bounded_coefficient_interval r a C target ha hC hgap hlo hhi
+  have htailLower : -C ≤ target - c * a := by
+    omega
+  have htailUpper : target - c * a ≤ C := by
+    omega
+  obtain ⟨tail, htailMem, htailSum⟩ :=
+    hcover (target - c * a) htailLower htailUpper
+  refine ⟨c, tail, hcLower, hcUpper, htailMem, ?_⟩
+  simp only [listWeightedSum]
+  rw [htailSum]
+  ring
+
+
 end AksiLatticeFormal
