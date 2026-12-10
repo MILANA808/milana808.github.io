@@ -2115,5 +2115,93 @@ theorem bounded_signed_sum_cons_extension
   rw [htailSum]
   ring
 
+/-!
+## Recursive admissibility and full coverage for a normalized ordered list
+
+The list is written with its largest/newest weight at the head and the
+already-covered smaller weights in the tail. The local gap condition is
+therefore checked against the tail's total signed capacity.
+-/
+
+/-- Introduce a bounded head coefficient in the finite coefficient oracle. -/
+theorem bounded_coefficient_lists_cons_intro
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (head : ℤ) (tail : List ℤ)
+    (hheadLower : -(r : ℤ) ≤ head)
+    (hheadUpper : head ≤ (r : ℤ))
+    (htail : tail ∈ boundedCoefficientLists r weights) :
+    head :: tail ∈ boundedCoefficientLists r (weight :: weights) := by
+  classical
+  have hnonneg : 0 ≤ head + (r : ℤ) := by omega
+  have hbound : head + (r : ℤ) < (2 * r + 1 : ℤ) := by omega
+  have hindex : (head + (r : ℤ)).toNat < 2 * r + 1 := by
+    have hcast : (((head + (r : ℤ)).toNat : ℕ) : ℤ) = head + (r : ℤ) :=
+      Int.toNat_of_nonneg hnonneg
+    exact_mod_cast (by simpa [hcast] using hbound)
+  let index : Fin (2 * r + 1) := ⟨(head + (r : ℤ)).toNat, hindex⟩
+  simp only [boundedCoefficientLists]
+  apply Finset.mem_image.mpr
+  refine ⟨(index, tail), Finset.mem_product.mpr ⟨Finset.mem_univ _, htail⟩, ?_⟩
+  change (((index.val : ℤ) - (r : ℤ)) :: tail) = head :: tail
+  congr 1
+  simp [index, Int.toNat_of_nonneg hnonneg]
+  ring
+
+/-- Recursive gap admissibility for a list whose head is appended before
+its already-covered tail. The explicit nonnegative-tail-sum premise makes
+the interval capacity nonnegative at every induction step. -/
+def SignedSumCoverageAdmissible (r : ℕ) : List ℤ → Prop
+  | [] => True
+  | weight :: weights =>
+      0 < weight ∧
+      0 ≤ weights.sum ∧
+      weight ≤ 2 * ((r : ℤ) * weights.sum) + 1 ∧
+      SignedSumCoverageAdmissible r weights
+
+/-- Every integer in the full signed interval is represented by bounded
+coefficients whenever the recursive no-gap hypotheses hold. -/
+theorem bounded_signed_sum_coverage_of_admissible
+    (r : ℕ) (weights : List ℤ)
+    (hadmissible : SignedSumCoverageAdmissible r weights) :
+    ∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target := by
+  induction weights with
+  | nil =>
+      intro target hlo hhi
+      have hzero : target = 0 := by
+        simpa using And.intro hlo hhi
+      subst target
+      exact ⟨[], by simp [boundedCoefficientLists], by simp [listWeightedSum]⟩
+  | cons weight weights ih =>
+      rcases hadmissible with ⟨hweight, htailNonneg, hgap, htailAdmissible⟩
+      intro target hlo hhi
+      let C : ℤ := (r : ℤ) * weights.sum
+      have hC : 0 ≤ C := by
+        dsimp [C]
+        exact mul_nonneg (Int.natCast_nonneg r) htailNonneg
+      have hlo' : -((r : ℤ) * weight) - C ≤ target := by
+        dsimp [C]
+        simpa [List.sum_cons, mul_add] using hlo
+      have hhi' : target ≤ (r : ℤ) * weight + C := by
+        dsimp [C]
+        simpa [List.sum_cons, mul_add] using hhi
+      have hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
+          ∃ tail ∈ boundedCoefficientLists r weights,
+            listWeightedSum weights tail = x := by
+        intro x hxlo hxhi
+        exact ih htailAdmissible x (by simpa [C] using hxlo)
+          (by simpa [C] using hxhi)
+      obtain ⟨head, tail, hheadLower, hheadUpper, htailMem, hsum⟩ :=
+        bounded_signed_sum_cons_extension
+          r weight C target weights hweight hC
+          (by simpa [C] using hgap) hlo' hhi' hcover
+      refine ⟨head :: tail,
+        bounded_coefficient_lists_cons_intro r weight weights head tail
+          hheadLower hheadUpper htailMem, ?_⟩
+      simpa [listWeightedSum] using hsum
+
 
 end AksiLatticeFormal
