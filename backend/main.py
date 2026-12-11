@@ -103,6 +103,17 @@ class ProofVerifyRequest(BaseModel):
     proof: Dict[str, Any]
 
 
+def _build_proof_record_or_503(**kwargs):
+    """Do not leak signing configuration errors or silently downgrade receipts."""
+    try:
+        return build_proof_record(**kwargs)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Proof signing is misconfigured; no proof record was created.",
+        ) from exc
+
+
 def _integrity_fingerprint(text: str) -> str:
     """Legacy response fingerprint; deliberately NOT a digital signature."""
     return hashlib.sha256(f"{SEED}|{text}".encode("utf-8")).hexdigest()
@@ -231,7 +242,7 @@ async def identity():
 @app.post("/api/proof")
 async def create_proof(req: ProofRequest):
     """Create a canonical provenance record without pretending it proves truth."""
-    record = build_proof_record(
+    record = _build_proof_record_or_503(
         question=req.question,
         answer=req.answer,
         provider=req.provider,
@@ -256,7 +267,7 @@ async def openai_chat(req: ChatRequest):
         if m.role in ("user", "assistant", "system") and m.content:
             msgs.append({"role": m.role, "content": m.content[:8000]})
     text, provider = await generate(msgs, req.temperature)
-    proof = build_proof_record(
+    proof = _build_proof_record_or_503(
         question=next((m["content"] for m in reversed(msgs) if m.get("role") == "user"), ""),
         answer=text,
         provider=provider,
