@@ -1,0 +1,52 @@
+{
+  "schema": "aksi-ecdlp-toy-baseline/1",
+  "run_date": "2026-12-04",
+  "scope": "toy prime-field elliptic curves only; not a production attack",
+  "source": {
+    "repository": "MILANA808/milana808.github.io",
+    "branch": "research/aksi-ecdlp-2026-12-04",
+    "path": "research/ecdlp_toy_baseline.py",
+    "git_blob_sha": "f6f0d99f67c124efbfed95569311fe9e36b499fa"
+  },
+  "method": {
+    "algorithms": ["baby-step giant-step", "Pollard rho with Floyd cycle detection"],
+    "seed": 20261204,
+    "note": "Operation counts include setup and verification operations; they are not directly comparable to optimized implementations."
+  },
+  "results": [
+    {
+      "p": 103, "a": 1, "b": 1, "curve_order": 87,
+      "prime_subgroup_order": 29, "secret_for_test_only": 8,
+      "bsgs_recovered": 8, "bsgs_group_ops_including_setup": 17,
+      "rho_recovered": 8, "rho_group_ops_including_setup": 227,
+      "rho_restarts": 1, "status": "PASS"
+    },
+    {
+      "p": 107, "a": 2, "b": 5, "curve_order": 93,
+      "prime_subgroup_order": 31, "secret_for_test_only": 6,
+      "bsgs_recovered": 6, "bsgs_group_ops_including_setup": 17,
+      "rho_recovered": 6, "rho_group_ops_including_setup": 251,
+      "rho_restarts": 1, "status": "PASS"
+    },
+    {
+      "p": 131, "a": 2, "b": 7, "curve_order": 152,
+      "prime_subgroup_order": 19, "secret_for_test_only": 18,
+      "bsgs_recovered": 18, "bsgs_group_ops_including_setup": 20,
+      "rho_recovered": 18, "rho_group_ops_including_setup": 235,
+      "rho_restarts": 1, "status": "PASS"
+    },
+    {
+      "p": 137, "a": 1, "b": 3, "curve_order": 152,
+      "prime_subgroup_order": 19, "secret_for_test_only": 18,
+      "bsgs_recovered": 18, "bsgs_group_ops_including_setup": 20,
+      "rho_recovered": 18, "rho_group_ops_including_setup": 217,
+      "rho_restarts": 1, "status": "PASS"
+    }
+  ],
+  "summary": {
+    "curves_passed": 4,
+    "logs_recovered_by_both_algorithms": 4,
+    "incorrect_recoveries": 0,
+    "interpretation": "Correctness smoke test only. These tiny groups validate the harness; they provide no evidence of an improvement over Pollard rho at cryptographic sizes."
+  }
+}

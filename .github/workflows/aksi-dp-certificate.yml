@@ -1,0 +1,82 @@
+name: AKSI DP Certificate Lean and Python
+
+on:
+  push:
+    branches:
+      - research/aksi-ecdlp-2026-12-04
+    paths:
+      - "formal/dp_certificate/**"
+      - "formal/ed25519/lean-toolchain"
+      - "formal/ed25519/AKSI/**"
+      - "research/dp_certificate/**"
+      - "docs/AKSI-DP-**"
+      - ".github/workflows/aksi-dp-certificate.yml"
+  pull_request:
+    paths:
+      - "formal/dp_certificate/**"
+      - "formal/ed25519/lean-toolchain"
+      - "formal/ed25519/AKSI/**"
+      - "research/dp_certificate/**"
+      - "docs/AKSI-DP-**"
+      - ".github/workflows/aksi-dp-certificate.yml"
+  workflow_dispatch:
+
+jobs:
+  lean-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/ed25519
+      - name: Build shared DP certificate core
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.Core
+      - name: Compile suffix DP table correspondence
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.Table
+      - name: Compile finite suffix table correspondence
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FiniteTable
+      - name: Compile canonical finite table baseline
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.TableVerifier
+      - name: Compile direct recurrence checker
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.RecurrenceChecker
+      - name: Compile direct recurrence checker regression examples
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.RecurrenceCheckerTests
+      - name: Compile full recurrence table equality theorem
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FullTableEquality
+      - name: Compile decoded v0 table boundary contract
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.DecodedV0Table
+      - name: Compile full decoded v0 certificate contract
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FullCertificate
+      - name: Compile full decoded v0 certificate regression examples
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.FullCertificateTests
+      - name: Compile DP optimality theorem
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Optimality.lean
+      - name: Compile knapsack DP exact-optimality theorems
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Knapsack.lean
+      - name: Compile independent Lean result checker
+        working-directory: formal/ed25519
+        run: lake env lean ../dp_certificate/Checker.lean
+
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run certificate tests
+        run: python -m unittest discover -s research/dp_certificate -v
