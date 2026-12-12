@@ -1716,6 +1716,57 @@ theorem list_weight_gcd_dvd_each
 
 /-- Casting the computed natural GCD to integers gives a common divisor
 of every weight in the suffix, including negative weights and zero. -/
+/-- The GCD of a nonempty list of positive integers is positive. -/
+theorem list_weight_gcd_pos_of_all_pos
+    (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    0 < listWeightGcd weights := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hhead : 0 < head := hpos head (by simp)
+      have hheadNe : head ≠ 0 := ne_of_gt hhead
+      have hheadAbs : 0 < head.natAbs :=
+        Int.natAbs_pos.mpr hheadNe
+      simpa [listWeightGcd] using
+        (Nat.gcd_pos_of_pos_left (listWeightGcd tail) hheadAbs)
+
+/-- Dividing each positive weight by the positive list GCD preserves
+strict positivity of every normalized weight. -/
+theorem gcdNormalizedWeights_pos_of_all_pos
+    (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    ∀ quotient ∈ gcdNormalizedWeights weights, 0 < quotient := by
+  intro quotient hquotient
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    cases weights with
+    | nil =>
+        simp [listWeightGcd]
+    | cons head tail =>
+        have hhead : 0 < head := hpos head (by simp)
+        have hheadAbs : 0 < head.natAbs :=
+          Int.natAbs_pos.mpr (ne_of_gt hhead)
+        have hnat : 0 < listWeightGcd (head :: tail) := by
+          simpa [listWeightGcd] using
+            (Nat.gcd_pos_of_pos_left (listWeightGcd tail) hheadAbs)
+        exact_mod_cast hnat
+  rcases List.mem_map.mp hquotient with ⟨weight, hweight, rfl⟩
+  have hw : 0 < weight := hpos weight hweight
+  have hdiv : (listWeightGcd weights : ℤ) ∣ weight :=
+    list_weight_gcd_common_divisor weights weight hweight
+  rcases hdiv with ⟨k, hk⟩
+  have hkpos : 0 < k := by
+    by_contra h
+    have hk_nonpos : k ≤ 0 := le_of_not_gt h
+    have : (listWeightGcd weights : ℤ) * k ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (le_of_lt hg) hk_nonpos
+    rw [hk] at this
+    omega
+  rw [hk]
+  exact (mul_pos hg hkpos).div_pos hg
+
 theorem list_weight_gcd_common_divisor
     (weights : List ℤ) :
     ∀ weight ∈ weights, (listWeightGcd weights : ℤ) ∣ weight := by
