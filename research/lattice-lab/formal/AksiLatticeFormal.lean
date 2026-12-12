@@ -2671,12 +2671,21 @@ theorem ascendingGcdNoGap_to_ascendingNoGap
         have hscaledNonpos : factor * weight ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (le_of_lt hfactor) hweightNonpos
         omega
+      have hmapSum :
+          (weights.map (fun item => factor * item)).sum =
+            factor * weights.sum := by
+        induction weights with
+        | nil => simp
+        | cons item rest ih =>
+            simp only [List.map_cons, List.sum_cons]
+            rw [ih]
+            ring
       have hsumFactor :
           factor * (weight + weights.sum) =
             factor * weight + factor * weights.sum := by ring
       have hsumNonneg : 0 ≤ (weight :: weights).sum := by
         simp only [List.sum_cons]
-        rw [← hsumFactor]
+        rw [← hmapSum, ← hsumFactor]
         nlinarith
       have hgap : weight ≤ 2 * ((r : ℤ) * accumulated) + 1 :=
         quotient_preserves_no_gap_inequality r factor
