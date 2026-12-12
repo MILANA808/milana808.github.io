@@ -1,4 +1,4 @@
-""""Reference 0/1-knapsack solver and independently callable certificate checker.
+"""Reference 0/1-knapsack solver and independently callable certificate checker.
 
 The certificate contains the complete DP value table and a selected-item witness.
 This is intentionally a transparent O(nW)-size baseline, not a compact-certificate
@@ -105,8 +105,20 @@ def instance_to_json(instance: KnapsackInstance) -> dict[str, Any]:
     return asdict(instance)
 
 
+def _canonical_json_value(value: Any) -> Any:
+    """Order every object key descending to match Lean Json.compress v4.19.0."""
+    if isinstance(value, dict):
+        return {
+            key: _canonical_json_value(value[key])
+            for key in sorted(value, reverse=True)
+        }
+    if isinstance(value, list):
+        return [_canonical_json_value(element) for element in value]
+    return value
+
+
 def serialize_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) -> str:
-    """Serialize the canonical v0 transport envelope with its instance."""
+    """Serialize the canonical v0 envelope accepted by the Lean decoder."""
     instance.validate()
     if not verify_certificate(instance, certificate):
         raise ValueError("refusing to serialize an invalid certificate")
@@ -117,7 +129,11 @@ def serialize_certificate(instance: KnapsackInstance, certificate: dict[str, Any
         "selected_indices": certificate["selected_indices"],
         "claimed_value": certificate["claimed_value"],
     }
-    return json.dumps(document, sort_keys=True, separators=(",", ":"))
+    return json.dumps(
+        _canonical_json_value(document),
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
 
 
 def _reject_duplicate_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -133,8 +149,8 @@ def _reject_duplicate_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any
 def verify_serialized_certificate(payload: str) -> bool:
     """Parse and verify the complete v0 JSON envelope without calling the solver.
 
-    Duplicate keys are rejected at every nesting level so different JSON
-    implementations cannot silently disagree about which value is authoritative.
+    Duplicate keys are rejected at every nesting level. The serializer uses
+    canonical descending key order so the same bytes can be checked by Lean.
     """
     try:
         if not isinstance(payload, str):
