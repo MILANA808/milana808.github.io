@@ -2938,8 +2938,10 @@ theorem bounded_signed_sum_interval
         exact hpos item (by simp [hitem])
       have htailBounds := ih tail htail htailPos
       have hheadLoScaled :
-          -((r : ℤ) * weight) ≤ head * weight :=
-        mul_le_mul_of_nonneg_right hheadLo (le_of_lt hweightPos)
+          -((r : ℤ) * weight) ≤ head * weight := by
+        have hmul :=
+          mul_le_mul_of_nonneg_right hheadLo (le_of_lt hweightPos)
+        nlinarith
       have hheadHiScaled :
           head * weight ≤ (r : ℤ) * weight :=
         mul_le_mul_of_nonneg_right hheadHi (le_of_lt hweightPos)
@@ -2953,7 +2955,7 @@ theorem bounded_signed_sum_interval
 weight list, independently of whether the no-gap coverage condition holds. -/
 theorem bounded_signed_sum_gcd_dvd
     (r : ℕ) (weights coefficients : List ℤ)
-    (hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    (_hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
     (listWeightGcd weights : ℤ) ∣
       listWeightedSum weights coefficients :=
   common_divisor_dvd_list_weighted_sum
