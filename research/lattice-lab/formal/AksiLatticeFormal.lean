@@ -2500,4 +2500,9 @@ theorem list_weight_gcd_quotient_factorization
           (listWeightGcd weights : ℤ) := by ring
     _ = weight := hcancel
 
+
+/-- Concrete sanity check: the GCD quotient of [2, 4] is [1, 2]. -/
+example : gcdNormalizedWeights [2, 4] = [1, 2] := by
+  norm_num [gcdNormalizedWeights, listWeightGcd]
+
 end AksiLatticeFormal
