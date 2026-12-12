@@ -2258,7 +2258,7 @@ theorem listWeightedSum_reverse
 /-!
 ## Bridge from ascending weights to the recursive coverage invariant
 
-The input list is ordered from smallest to largest.  The prefix parameter
+The input list is ordered from smallest to largest.  The accumulated parameter
 stores the sum of all earlier weights.  Reversing the list then puts the
 largest weight first, matching `SignedSumCoverageAdmissible`.
 -/
@@ -2266,20 +2266,20 @@ largest weight first, matching `SignedSumCoverageAdmissible`.
 /-- A positive ascending list whose next weight never leaves an integer gap. -/
 def AscendingNoGap (r : ℕ) : ℤ → List ℤ → Prop
   | _, [] => True
-  | prefix, weight :: weights =>
+  | accumulated, weight :: weights =>
       0 < weight ∧
       0 ≤ (weight :: weights).sum ∧
-      weight ≤ 2 * ((r : ℤ) * prefix) + 1 ∧
-      AscendingNoGap r (prefix + weight) weights
+      weight ≤ 2 * ((r : ℤ) * accumulated) + 1 ∧
+      AscendingNoGap r (accumulated + weight) weights
 
 /-- Split the ascending-list invariant immediately before its last weight. -/
 theorem ascendingNoGap_append_singleton
-    (r : ℕ) (prefix : ℤ) (weights : List ℤ) (last : ℤ)
-    (h : AscendingNoGap r prefix (weights ++ [last])) :
-    AscendingNoGap r prefix weights ∧
+    (r : ℕ) (accumulated : ℤ) (weights : List ℤ) (last : ℤ)
+    (h : AscendingNoGap r accumulated (weights ++ [last])) :
+    AscendingNoGap r accumulated weights ∧
       0 < last ∧
-      last ≤ 2 * ((r : ℤ) * (prefix + weights.sum)) + 1 := by
-  induction weights generalizing prefix with
+      last ≤ 2 * ((r : ℤ) * (accumulated + weights.sum)) + 1 := by
+  induction weights generalizing accumulated with
   | nil =>
       rcases h with ⟨hlast, _, hbound, _⟩
       refine ⟨trivial, hlast, ?_⟩
@@ -2287,7 +2287,7 @@ theorem ascendingNoGap_append_singleton
   | cons weight weights ih =>
       simp only [List.cons_append, AscendingNoGap, List.sum_cons] at h
       rcases h with ⟨hweight, _, hbound, htail⟩
-      have htail' := ih (prefix + weight) htail
+      have htail' := ih (accumulated + weight) htail
       rcases htail' with ⟨hweights, hlast, hlastbound⟩
       have hweightsNonneg : 0 ≤ weights.sum := by
         cases weights with
