@@ -66,7 +66,6 @@ class KnapsackCertificateTests(unittest.TestCase):
         broken["selected_indices"] = [0, 1]
         self.assertFalse(verify_certificate(instance, broken))
 
-
     def test_serialized_v0_round_trip(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
         certificate = solve_knapsack(instance)
@@ -85,7 +84,6 @@ class KnapsackCertificateTests(unittest.TestCase):
         payload["instance"]["capacity"] = True
         self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
 
-
     def test_serialized_v0_rejects_boolean_claim(self):
         instance = KnapsackInstance((1,), (1,), 1)
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
@@ -97,6 +95,22 @@ class KnapsackCertificateTests(unittest.TestCase):
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
         payload["untrusted_extra"] = "ignored?"
         self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+
+    def test_serialized_v0_rejects_duplicate_keys_at_every_depth(self):
+        instance = KnapsackInstance((2, 3), (4, 5), 5)
+        payload = serialize_certificate(instance, solve_knapsack(instance))
+        duplicate_top_level = payload.replace(
+            '"schema":"aksi.knapsack.dp-certificate.v0",',
+            '"schema":"aksi.knapsack.dp-certificate.v0",'
+            '"schema":"aksi.knapsack.dp-certificate.v0",',
+            1,
+        )
+        self.assertFalse(verify_serialized_certificate(duplicate_top_level))
+
+        duplicate_nested = payload.replace(
+            '"capacity":5', '"capacity":5,"capacity":5', 1
+        )
+        self.assertFalse(verify_serialized_certificate(duplicate_nested))
 
     def test_rejects_bad_instance(self):
         with self.assertRaises(ValueError):
