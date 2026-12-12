@@ -3093,7 +3093,8 @@ theorem bounded_signed_sum_exact_characterization
         value ≤ (r : ℤ) * weights.sum := by
   constructor
   · rintro ⟨coefficients, hcoeff, hrepresented⟩
-    exact bounded_signed_sum_sound r weights coefficients hcoeff hpos
+    simpa [hrepresented] using
+      (bounded_signed_sum_sound r weights coefficients hcoeff hpos)
   · rintro ⟨hdiv, hlo, hhi⟩
     have hgNat : 0 < listWeightGcd weights :=
       list_weight_gcd_pos_of_all_pos weights hne hpos
