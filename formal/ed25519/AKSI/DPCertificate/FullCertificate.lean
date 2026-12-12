@@ -4,9 +4,9 @@ import AKSI.DPCertificate.DecodedV0Table
 Full typed v0 certificate contract.
 
 This module joins the decoded instance/table projection to the selected-index
-witness and claimed optimum. It is intentionally parser-neutral: it accepts
-a Lean value, not JSON bytes. A future decoder must construct this value and
-supply the validity evidence.
+witness and claimed optimum. JsonBoundary.lean now decodes the strict canonical
+JSON envelope into this typed value; the validity predicate and its soundness
+theorems remain separate from parsing.
 -/
 
 namespace AKSI.DPCertificate
