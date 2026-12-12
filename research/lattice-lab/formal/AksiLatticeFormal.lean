@@ -2650,6 +2650,17 @@ def AscendingGcdNoGap (r : ℕ) (factor : ℤ) :
       weight ≤ 2 * ((r : ℤ) * accumulated) + factor ∧
       AscendingGcdNoGap r factor (accumulated + weight) weights
 
+/-- Multiplication by a fixed factor commutes with the sum of a list. -/
+theorem list_sum_map_mul (factor : ℤ) (weights : List ℤ) :
+    (weights.map (fun weight => factor * weight)).sum =
+      factor * weights.sum := by
+  induction weights with
+  | nil => simp
+  | cons weight weights ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih]
+      ring
+
 /-- Dividing a complete GCD-adjusted ascending invariant by its positive
 common factor yields the unit-adjusted invariant required by coverage. -/
 theorem ascendingGcdNoGap_to_ascendingNoGap
@@ -2673,13 +2684,8 @@ theorem ascendingGcdNoGap_to_ascendingNoGap
         omega
       have hmapSum :
           (weights.map (fun item => factor * item)).sum =
-            factor * weights.sum := by
-        induction weights with
-        | nil => simp
-        | cons item rest ihSum =>
-            simp only [List.map_cons, List.sum_cons]
-            rw [ihSum]
-            ring
+            factor * weights.sum :=
+        list_sum_map_mul factor weights
       have hscaledSum' :
           0 ≤ factor * weight + factor * weights.sum := by
         simpa [hmapSum] using hscaledSum
@@ -2696,22 +2702,6 @@ theorem ascendingGcdNoGap_to_ascendingNoGap
       refine ⟨hweightPos, hsumNonneg, hgap, ?_⟩
       apply ih (accumulated + weight)
       simpa [mul_add, add_comm, add_left_comm, add_assoc] using htail
-
-
-
-/-- If the first positive weight equals the computed list GCD, its
-normalized quotient is exactly one. -/
-theorem gcdNormalizedWeights_head_eq_one
-    (head : ℤ) (tail : List ℤ)
-    (hfactor : 0 < (listWeightGcd (head :: tail) : ℤ))
-    (hhead : head = (listWeightGcd (head :: tail) : ℤ)) :
-    gcdNormalizedWeights (head :: tail) =
-      1 :: tail.map
-        (fun weight => weight / (listWeightGcd (head :: tail) : ℤ)) := by
-  unfold gcdNormalizedWeights
-  simp only [List.map_cons]
-  rw [hhead]
-  simp [hfactor.ne']
 
 
 
@@ -2769,6 +2759,7 @@ theorem gcdNormalizedWeights_pairwise_le
           hfactor hle hheadDvd hweightDvd
       · have htailMapped :
             ∀ items : List ℤ,
+              (∀ x ∈ items, x ∈ tail) →
               List.Pairwise (· ≤ ·) items →
                 List.Pairwise (· ≤ ·)
                   (items.map (fun weight =>
@@ -2776,28 +2767,33 @@ theorem gcdNormalizedWeights_pairwise_le
           intro items
           induction items with
           | nil =>
-              intro _
+              intro _ _
               simp
           | cons x xs ihItems =>
-              intro hitems
+              intro hmem hitems
+              have hxmem : x ∈ tail := hmem x (by simp)
+              have hxsMem : ∀ y ∈ xs, y ∈ tail := by
+                intro y hy
+                exact hmem y (by simp [hy])
               simp only [List.pairwise_cons, List.map_cons]
               constructor
               · intro quotient hquotient
                 rcases List.mem_map.mp hquotient with ⟨y, hy, rfl⟩
                 have hxy : x ≤ y :=
                   (List.pairwise_cons.mp hitems).1 y hy
+                have hyMem : y ∈ tail := hxsMem y hy
                 have hxdvd :
                     (listWeightGcd (head :: tail) : ℤ) ∣ x :=
-                  list_weight_gcd_common_divisor (head :: tail) x (by simp)
+                  list_weight_gcd_common_divisor (head :: tail) x (by simp [hxmem])
                 have hydvd :
                     (listWeightGcd (head :: tail) : ℤ) ∣ y :=
-                  list_weight_gcd_common_divisor (head :: tail) y (by
-                    simp [hy])
+                  list_weight_gcd_common_divisor (head :: tail) y (by simp [hyMem])
                 exact quotient_preserves_le
                   (listWeightGcd (head :: tail) : ℤ) x y
                   hfactor hxy hxdvd hydvd
-              · exact ihItems (List.pairwise_cons.mp hitems).2
-        exact htailMapped tail (List.pairwise_cons.mp hordered).2
+              · exact ihItems hxsMem (List.pairwise_cons.mp hitems).2
+        exact htailMapped tail (by intro x hx; exact hx)
+          (List.pairwise_cons.mp hordered).2
 
 
 end AksiLatticeFormal
