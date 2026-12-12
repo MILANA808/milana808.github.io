@@ -36,9 +36,13 @@ private theorem sampleV0Input_valid : sampleV0Input.Valid := by
   · rfl
   constructor
   · intro weight hmem
-    simp at hmem
+    simp only [List.mem_cons, List.mem_singleton] at hmem
     rcases hmem with h | h <;> omega
-  · decide
+  · have hcheck :
+        acceptsRecurrenceTable sampleV0Input.items 5 sampleV0Input.table = true := by
+      decide
+    exact acceptsRecurrenceTable_sound
+      sampleV0Input.items 5 sampleV0Input.table hcheck
 
 /-- The example JSON semantics has a concrete proof-carrying Lean inhabitant. -/
 private theorem sampleV0Certificate_valid : sampleV0Certificate.Valid := by
