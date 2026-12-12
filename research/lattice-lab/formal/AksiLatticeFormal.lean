@@ -2993,4 +2993,85 @@ theorem bounded_signed_sum_sound
   · simpa using hinterval.2
 
 
+
+/-- Exact characterization of the bounded signed sums in normalized
+units. Under the ascending GCD-adjusted gap condition, a normalized target
+is represented precisely when it lies in the full symmetric interval. -/
+theorem bounded_signed_sum_coverage_iff_normalized_interval
+    (r : ℕ) (weights : List ℤ) (target : ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hfirst :
+      weights.head? = some (listWeightGcd weights : ℤ))
+    (hordered : List.Pairwise (· ≤ ·) weights)
+    (hgap :
+      AscendingGapBounded r (listWeightGcd weights : ℤ) 0 weights) :
+    (∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients =
+        (listWeightGcd weights : ℤ) * target) ↔
+      -((r : ℤ) * (gcdNormalizedWeights weights).sum) ≤ target ∧
+        target ≤ (r : ℤ) * (gcdNormalizedWeights weights).sum := by
+  constructor
+  · rintro ⟨coefficients, hcoeff, hrepresented⟩
+    have hsound :=
+      bounded_signed_sum_sound r weights coefficients hcoeff hpos
+    have hgNat : 0 < listWeightGcd weights :=
+      list_weight_gcd_pos_of_all_pos weights hne hpos
+    have hg : 0 < (listWeightGcd weights : ℤ) := by
+      exact_mod_cast hgNat
+    have hfactor :=
+      list_weight_gcd_quotient_factorization weights hg
+    have hsumFactor :
+        weights.sum =
+          (listWeightGcd weights : ℤ) *
+            (gcdNormalizedWeights weights).sum := by
+      calc
+        weights.sum =
+            ((gcdNormalizedWeights weights).map
+              (fun quotient => (listWeightGcd weights : ℤ) * quotient)).sum := by
+                rw [← hfactor]
+        _ = (listWeightGcd weights : ℤ) *
+              (gcdNormalizedWeights weights).sum :=
+            list_sum_map_mul (listWeightGcd weights : ℤ)
+              (gcdNormalizedWeights weights)
+    have hreverseSum : weights.reverse.sum = weights.sum := by simp
+    have hlower :
+        -((r : ℤ) * weights.sum) ≤
+          (listWeightGcd weights : ℤ) * target := by
+      simpa [hrepresented] using hsound.2.1
+    have hupper :
+        (listWeightGcd weights : ℤ) * target ≤
+          (r : ℤ) * weights.sum := by
+      simpa [hrepresented] using hsound.2.2
+    rw [hsumFactor] at hlower hupper
+    have hlower' :
+        (listWeightGcd weights : ℤ) *
+            (-((r : ℤ) * (gcdNormalizedWeights weights).sum)) ≤
+          (listWeightGcd weights : ℤ) * target := by
+      nlinarith [hlower]
+    have hupper' :
+        (listWeightGcd weights : ℤ) * target ≤
+          (listWeightGcd weights : ℤ) *
+            ((r : ℤ) * (gcdNormalizedWeights weights).sum) := by
+      nlinarith [hupper]
+    constructor
+    · by_contra hnot
+      have hbad :
+          target < -((r : ℤ) * (gcdNormalizedWeights weights).sum) :=
+        lt_of_not_ge hnot
+      have hscaled :=
+        mul_lt_mul_of_pos_left hbad hg
+      exact (not_lt_of_ge hlower') hscaled
+    · by_contra hnot
+      have hbad :
+          (r : ℤ) * (gcdNormalizedWeights weights).sum < target :=
+        lt_of_not_ge hnot
+      have hscaled :=
+        mul_lt_mul_of_pos_left hbad hg
+      exact (not_lt_of_ge hupper') hscaled
+  · rintro ⟨hlo, hhi⟩
+    exact bounded_signed_sum_coverage_of_ascending_gcd_conditions
+      r weights target hne hpos hfirst hordered hgap hlo hhi
+
+
 end AksiLatticeFormal
