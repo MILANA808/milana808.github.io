@@ -2709,4 +2709,24 @@ theorem gcdNormalizedWeights_head_eq_one
   simp [gcdNormalizedWeights, hhead, (ne_of_gt hfactor)]
 
 
+
+/-- Division by a positive common factor preserves order on exact
+multiples. This is the pointwise arithmetic fact needed to show that
+GCD-normalization preserves an ascending list. -/
+theorem quotient_preserves_le
+    (factor x y : ℤ)
+    (hfactor : 0 < factor)
+    (hxy : x ≤ y)
+    (hxdvd : factor ∣ x)
+    (hydvd : factor ∣ y) :
+    x / factor ≤ y / factor := by
+  by_contra hnot
+  have hquotient : y / factor < x / factor := lt_of_not_ge hnot
+  have hscaled :
+      (y / factor) * factor < (x / factor) * factor :=
+    mul_lt_mul_of_pos_right hquotient hfactor
+  rw [Int.ediv_mul_cancel hydvd, Int.ediv_mul_cancel hxdvd] at hscaled
+  omega
+
+
 end AksiLatticeFormal
