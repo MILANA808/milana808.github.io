@@ -9,9 +9,9 @@ property and attainability: the DP value is exactly the maximum over all
 feasible order-preserving selections of distinct input items.
 
 The proof-carrying VerifiedCertificate structure is a mathematical interface.
-It is NOT a parser for the Python JSON format, and no theorem here currently
-proves that the executable Python checker establishes its fields. That
-cross-language checker-soundness theorem remains future work.
+JsonBoundary.lean separately parses the strict canonical v0 JSON envelope
+and proves soundness of Lean-side acceptance. A formal theorem connecting
+Python execution to Lean acceptance is not claimed.
 -/
 
 namespace AKSI.DPCertificate
@@ -19,8 +19,9 @@ namespace AKSI.DPCertificate
 /--
 Every feasible 0/1 selection has value at most the Bellman DP value.
 The file proves both the upper-bound property and existence of a feasible
-selection attaining the DP value. Python-certificate parsing and correspondence
-with the executable Python implementation remain future work.
+selection attaining the DP value. The strict JSON decoder is in
+AKSI.DPCertificate.JsonBoundary; this file proves the mathematical recurrence
+result independently of Python execution.
 -/
 theorem selected_value_le_dp
     (items chosen : List Item)
