@@ -2400,4 +2400,36 @@ theorem bounded_signed_sum_coverage_scale_weights
   · simpa [boundedCoefficientLists_scale_weights] using hmem
   · rw [listWeightedSum_scale_weights, hsum]
 
+
+/-!
+## End-to-end coverage transport from ascending normalized weights
+
+This theorem combines the ascending no-gap bridge, interval coverage, and
+scaling-witness transport.  The normalized list is ascending; the actual
+weight list is its reverse, scaled by a common integer factor.
+-/
+
+/-- Every multiple of a common factor in the normalized signed interval has
+a bounded representation by the correspondingly scaled (reversed) weights. -/
+theorem bounded_signed_sum_coverage_of_scaled_ascending
+    (r : ℕ) (factor : ℤ) (normalized : List ℤ) (target : ℤ)
+    (hnoGap : AscendingNoGap r 0 normalized)
+    (hlo : -((r : ℤ) * normalized.sum) ≤ target)
+    (hhi : target ≤ (r : ℤ) * normalized.sum) :
+    ∃ coefficients ∈
+        boundedCoefficientLists r
+          (normalized.reverse.map (fun weight => factor * weight)),
+      listWeightedSum
+          (normalized.reverse.map (fun weight => factor * weight))
+          coefficients = factor * target := by
+  have hadmissible :
+      SignedSumCoverageAdmissible r normalized.reverse :=
+    ascendingNoGap_to_admissible r normalized hnoGap
+  have hcover :=
+    bounded_signed_sum_coverage_of_admissible
+      r normalized.reverse hadmissible target
+      (by simpa using hlo) (by simpa using hhi)
+  exact bounded_signed_sum_coverage_scale_weights
+    r factor normalized.reverse target hcover
+
 end AksiLatticeFormal
