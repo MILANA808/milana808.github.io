@@ -2680,12 +2680,11 @@ theorem ascendingGcdNoGap_to_ascendingNoGap
             simp only [List.map_cons, List.sum_cons]
             rw [ih]
             ring
-      have hsumFactor :
-          factor * (weight + weights.sum) =
-            factor * weight + factor * weights.sum := by ring
+      have hscaledSum' :
+          0 ≤ factor * weight + factor * weights.sum := by
+        simpa [hmapSum] using hscaledSum
       have hsumNonneg : 0 ≤ (weight :: weights).sum := by
         simp only [List.sum_cons]
-        rw [← hmapSum, ← hsumFactor]
         nlinarith
       have hgap : weight ≤ 2 * ((r : ℤ) * accumulated) + 1 :=
         quotient_preserves_no_gap_inequality r factor
