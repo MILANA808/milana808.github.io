@@ -2601,4 +2601,33 @@ theorem bounded_signed_sum_coverage_of_computed_gcd
     r (listWeightGcd weights : ℤ) weights
     (gcdNormalizedWeights weights) target hg hfactor hnoGap hlo hhi
 
+
+/-!
+## Arithmetic transport of a no-gap inequality through GCD normalization
+
+This lemma isolates the division step: if both the new weight and the
+previous accumulated sum are exact multiples of a positive factor, then
+the original no-gap inequality descends to their quotients.
+-/
+
+/-- A no-gap inequality is preserved after dividing an exactly factored
+weight and accumulated sum by the same positive integer factor. -/
+theorem quotient_preserves_no_gap_inequality
+    (r : ℕ) (factor weightSum weight quotientSum quotient : ℤ)
+    (hfactor : 0 < factor)
+    (hweight : weight = factor * quotient)
+    (hsum : weightSum = factor * quotientSum)
+    (hgap : weight ≤ 2 * (r : ℤ) * weightSum + factor) :
+    quotient ≤ 2 * (r : ℤ) * quotientSum + 1 := by
+  by_contra hnot
+  have hquotient : 2 * (r : ℤ) * quotientSum + 1 < quotient :=
+    lt_of_not_ge hnot
+  have hscaled :
+      factor * (2 * (r : ℤ) * quotientSum + 1) <
+        factor * quotient :=
+    mul_lt_mul_of_pos_left hquotient hfactor
+  rw [hweight, hsum] at hgap
+  nlinarith
+
+
 end AksiLatticeFormal
