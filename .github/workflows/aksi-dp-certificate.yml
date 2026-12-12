@@ -76,6 +76,9 @@ jobs:
       - name: Compile independent Lean result checker
         working-directory: formal/ed25519
         run: lake env lean ../dp_certificate/Checker.lean
+      - name: Audit theorem axiom dependencies
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.ProofAudit
 
   python-tests:
     runs-on: ubuntu-latest
