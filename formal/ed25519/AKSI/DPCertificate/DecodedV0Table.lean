@@ -1,13 +1,12 @@
 import AKSI.DPCertificate.FullTableEquality
 
 /-!
-Parser-neutral typed boundary for the instance/table portion of the v0
-knapsack JSON envelope.
+Typed boundary for the instance/table portion of the v0 knapsack envelope.
 
-This module deliberately does not claim to parse JSON bytes. A future parser
-must produce this record, after which the validity contract below captures
-the schema, parallel-array, positive-weight, and recurrence requirements.
-The selected-item witness remains a separate validation layer.
+JsonBoundary.lean parses the strict canonical JSON representation into this
+record. The validity contract below captures the schema, parallel-array,
+positive-weight, and recurrence requirements. The selected-item witness is
+validated separately by FullCertificate.lean.
 -/
 
 namespace AKSI.DPCertificate
