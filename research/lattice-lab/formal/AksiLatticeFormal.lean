@@ -2432,4 +2432,35 @@ theorem bounded_signed_sum_coverage_of_scaled_ascending
   exact bounded_signed_sum_coverage_scale_weights
     r factor normalized.reverse target hcover
 
+
+/-!
+## GCD factorization interface for the end-to-end coverage theorem
+
+This interface separates the arithmetic normalization obligation from the
+coverage argument: once an ascending weight list is exhibited as a positive
+common factor times an ascending normalized list satisfying AscendingNoGap,
+the bounded signed-sum witness follows.
+-/
+
+/-- Coverage for an ascending list with an explicit positive common-factor
+factorization. The caller must separately establish that the factor is the
+actual list GCD and that the normalized list satisfies the no-gap condition. -/
+theorem bounded_signed_sum_coverage_of_factorization
+    (r : ℕ) (factor : ℤ) (weights normalized : List ℤ) (target : ℤ)
+    (_hfactor_pos : 0 < factor)
+    (hweights : weights = normalized.map (fun weight => factor * weight))
+    (hnoGap : AscendingNoGap r 0 normalized)
+    (hlo : -((r : ℤ) * normalized.sum) ≤ target)
+    (hhi : target ≤ (r : ℤ) * normalized.sum) :
+    ∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients = factor * target := by
+  have hreverse :
+      weights.reverse =
+        normalized.reverse.map (fun weight => factor * weight) := by
+    rw [hweights]
+    simp
+  rw [hreverse]
+  exact bounded_signed_sum_coverage_of_scaled_ascending
+    r factor normalized target hnoGap hlo hhi
+
 end AksiLatticeFormal
