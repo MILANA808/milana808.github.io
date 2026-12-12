@@ -2483,27 +2483,27 @@ theorem list_weight_gcd_quotient_factorization
     weights =
       (gcdNormalizedWeights weights).map
         (fun quotient => (listWeightGcd weights : ℤ) * quotient) := by
-  unfold gcdNormalizedWeights
-  rw [List.map_map]
-  symm
-  dsimp only [Function.comp]
-  change List.map (fun weight =>
-    (listWeightGcd weights : ℤ) *
-      (weight / (listWeightGcd weights : ℤ))) weights =
-    List.map id weights
-  apply List.map_congr_left
-  intro weight hweight
-  have hdiv :
-      (listWeightGcd weights : ℤ) ∣ weight :=
-    list_weight_gcd_common_divisor weights weight hweight
-  have hcancel :=
-    Int.ediv_mul_cancel hdiv
-  calc
-    (listWeightGcd weights : ℤ) *
-        (weight / (listWeightGcd weights : ℤ)) =
-        (weight / (listWeightGcd weights : ℤ)) *
-          (listWeightGcd weights : ℤ) := by ring
-    _ = weight := hcancel
+  have hpointwise :
+      List.map id weights =
+        List.map (fun weight =>
+          (listWeightGcd weights : ℤ) *
+            (weight / (listWeightGcd weights : ℤ))) weights := by
+    apply List.map_congr_left
+    intro weight hweight
+    have hdiv :
+        (listWeightGcd weights : ℤ) ∣ weight :=
+      list_weight_gcd_common_divisor weights weight hweight
+    have hcancel :=
+      Int.ediv_mul_cancel hdiv
+    calc
+      weight =
+          (weight / (listWeightGcd weights : ℤ)) *
+            (listWeightGcd weights : ℤ) := hcancel.symm
+      _ =
+          (listWeightGcd weights : ℤ) *
+            (weight / (listWeightGcd weights : ℤ)) := by ring
+  simpa [gcdNormalizedWeights, List.map_map, Function.comp_apply] using
+    hpointwise.symm
 
 
 /-- The GCD of a nonempty list of positive integers is positive. -/
