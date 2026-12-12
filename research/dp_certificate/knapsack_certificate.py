@@ -147,10 +147,10 @@ def _reject_duplicate_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any
 
 
 def verify_serialized_certificate(payload: str) -> bool:
-    """Parse and verify the complete v0 JSON envelope without calling the solver.
+    """Parse and verify the complete canonical v0 JSON envelope without solving.
 
-    Duplicate keys are rejected at every nesting level. The serializer uses
-    canonical descending key order so the same bytes can be checked by Lean.
+    Duplicate keys are rejected at every nesting level. Exact re-serialization
+    enforces the same canonical byte representation used by the Lean decoder.
     """
     try:
         if not isinstance(payload, str):
@@ -182,6 +182,8 @@ def verify_serialized_certificate(payload: str) -> bool:
             "selected_indices": document["selected_indices"],
             "claimed_value": document["claimed_value"],
         }
-        return verify_certificate(instance, certificate)
+        if not verify_certificate(instance, certificate):
+            return False
+        return serialize_certificate(instance, certificate) == payload
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
         return False
