@@ -111,12 +111,8 @@ theorem acceptsV0Witness_sound (certificate : DecodedV0Certificate)
   | some chosen =>
       simp [hresolve] at h
       rcases h with ⟨hordered, hwitness⟩
-      have hordered' :=
-        of_decide_eq_true hordered
-      have hwitness' :=
-        of_decide_eq_true hwitness
-      exact ⟨chosen, hresolve, hordered',
-        hwitness'.1, hwitness'.2.1, hwitness'.2.2⟩
+      exact ⟨chosen, hresolve, hordered,
+        hwitness.1, hwitness.2.1, hwitness.2.2⟩
 
 /-- Full typed acceptance is sound for the complete certificate contract. -/
 def acceptsTypedV0Certificate (certificate : DecodedV0Certificate) : Bool :=
@@ -149,7 +145,7 @@ theorem acceptsV0Json_sound (payload : String)
       simp [hdecode] at h
   | ok certificate =>
       simp [hdecode] at h
-      exact ⟨certificate, hdecode,
+      exact ⟨certificate, rfl,
         acceptsTypedV0Certificate_sound certificate h⟩
 
 end AKSI.DPCertificate.JsonBoundary
