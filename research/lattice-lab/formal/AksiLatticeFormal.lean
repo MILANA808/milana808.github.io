@@ -2255,4 +2255,94 @@ theorem listWeightedSum_reverse
                   simp [listWeightedSum, add_comm]
 
 
+/-!
+## Bridge from ascending weights to the recursive coverage invariant
+
+The input list is ordered from smallest to largest.  The accumulated parameter
+stores the sum of all earlier weights.  Reversing the list then puts the
+largest weight first, matching `SignedSumCoverageAdmissible`.
+-/
+
+/-- A positive ascending list whose next weight never leaves an integer gap. -/
+def AscendingNoGap (r : ℕ) : ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      0 < weight ∧
+      0 ≤ (weight :: weights).sum ∧
+      weight ≤ 2 * ((r : ℤ) * accumulated) + 1 ∧
+      AscendingNoGap r (accumulated + weight) weights
+
+/-- Split the ascending-list invariant immediately before its last weight. -/
+theorem ascendingNoGap_append_singleton
+    (r : ℕ) (accumulated : ℤ) (weights : List ℤ) (last : ℤ)
+    (h : AscendingNoGap r accumulated (weights ++ [last])) :
+    AscendingNoGap r accumulated weights ∧
+      0 < last ∧
+      last ≤ 2 * ((r : ℤ) * (accumulated + weights.sum)) + 1 := by
+  induction weights generalizing accumulated with
+  | nil =>
+      rcases h with ⟨hlast, _, hbound, _⟩
+      refine ⟨trivial, hlast, ?_⟩
+      simpa using hbound
+  | cons weight weights ih =>
+      simp only [List.cons_append, AscendingNoGap, List.sum_cons] at h
+      rcases h with ⟨hweight, _, hbound, htail⟩
+      have htail' := ih (accumulated + weight) htail
+      rcases htail' with ⟨hweights, hlast, hlastbound⟩
+      have hweightsNonneg : 0 ≤ weights.sum := by
+        cases weights with
+        | nil => simp
+        | cons next rest =>
+            rcases hweights with ⟨_, hnonneg, _, _⟩
+            exact hnonneg
+      have hconsNonneg : 0 ≤ (weight :: weights).sum := by
+        simp only [List.sum_cons]
+        omega
+      refine ⟨⟨hweight, hconsNonneg, hbound, hweights⟩, hlast, ?_⟩
+      simpa [List.sum_cons, add_assoc] using hlastbound
+
+/--
+Every ascending no-gap list, when reversed, satisfies the recursive
+admissibility predicate used by the already-proved interval coverage theorem.
+-/
+theorem ascendingNoGap_to_admissible
+    (r : ℕ) (weights : List ℤ)
+    (h : AscendingNoGap r 0 weights) :
+    SignedSumCoverageAdmissible r weights.reverse := by
+  revert h
+  induction weights using List.reverseRecOn with
+  | nil =>
+      intro h
+      simp [SignedSumCoverageAdmissible]
+  | append_singleton weights last ih =>
+      intro h
+      have hsplit :=
+        ascendingNoGap_append_singleton r 0 weights last h
+      rcases hsplit with ⟨hprefix, hlastpos, hlastbound⟩
+      have htail := ih hprefix
+      have hsum : weights.reverse.sum = weights.sum := by
+        simp
+      have hnonneg : 0 ≤ weights.reverse.sum := by
+        rw [hsum]
+        cases weights with
+        | nil => simp
+        | cons first rest =>
+            rcases hprefix with ⟨_, hsumWeights, _, _⟩
+            exact hsumWeights
+      have hgap :
+          last ≤ 2 * ((r : ℤ) * weights.reverse.sum) + 1 := by
+        simpa [hsum] using hlastbound
+      simpa [SignedSumCoverageAdmissible, List.reverse_append] using
+        (show 0 < last ∧
+          0 ≤ weights.reverse.sum ∧
+          last ≤ 2 * ((r : ℤ) * weights.reverse.sum) + 1 ∧
+          SignedSumCoverageAdmissible r weights.reverse from
+          ⟨hlastpos, hnonneg, hgap, htail⟩)
+
+/-- Small concrete instance of the ascending-to-reversed-admissible bridge. -/
+example : SignedSumCoverageAdmissible 1 ([1, 2, 5].reverse) := by
+  apply ascendingNoGap_to_admissible
+  norm_num [AscendingNoGap]
+
+
 end AksiLatticeFormal
