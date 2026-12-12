@@ -2696,4 +2696,17 @@ theorem ascendingGcdNoGap_to_ascendingNoGap
       simpa [mul_add, add_comm, add_left_comm, add_assoc] using htail
 
 
+
+/-- If the first positive weight equals the computed list GCD, its
+normalized quotient is exactly one. -/
+theorem gcdNormalizedWeights_head_eq_one
+    (head : ℤ) (tail : List ℤ)
+    (hfactor : 0 < (listWeightGcd (head :: tail) : ℤ))
+    (hhead : head = (listWeightGcd (head :: tail) : ℤ)) :
+    gcdNormalizedWeights (head :: tail) =
+      1 :: tail.map
+        (fun weight => weight / (listWeightGcd (head :: tail) : ℤ)) := by
+  simp [gcdNormalizedWeights, hhead, (ne_of_gt hfactor)]
+
+
 end AksiLatticeFormal
