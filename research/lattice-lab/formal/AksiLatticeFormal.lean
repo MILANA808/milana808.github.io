@@ -2972,7 +2972,15 @@ theorem bounded_signed_sum_sound
         listWeightedSum weights.reverse coefficients ∧
       listWeightedSum weights.reverse coefficients ≤
         (r : ℤ) * weights.sum := by
-  have hdiv := bounded_signed_sum_gcd_dvd r weights.reverse coefficients hcoeff
+  have hdiv :
+      (listWeightGcd weights : ℤ) ∣
+        listWeightedSum weights.reverse coefficients :=
+    common_divisor_dvd_list_weighted_sum
+      weights.reverse coefficients (listWeightGcd weights : ℤ)
+      (by
+        intro weight hweight
+        exact list_weight_gcd_common_divisor weights weight
+          (List.mem_reverse.mp hweight))
   have hinterval := bounded_signed_sum_interval
     r weights.reverse coefficients hcoeff
     (by
