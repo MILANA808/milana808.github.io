@@ -2447,7 +2447,7 @@ factorization. The caller must separately establish that the factor is the
 actual list GCD and that the normalized list satisfies the no-gap condition. -/
 theorem bounded_signed_sum_coverage_of_factorization
     (r : ℕ) (factor : ℤ) (weights normalized : List ℤ) (target : ℤ)
-    (hfactor_pos : 0 < factor)
+    (_hfactor_pos : 0 < factor)
     (hweights : weights = normalized.map (fun weight => factor * weight))
     (hnoGap : AscendingNoGap r 0 normalized)
     (hlo : -((r : ℤ) * normalized.sum) ≤ target)
