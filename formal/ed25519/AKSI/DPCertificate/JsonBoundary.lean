@@ -6,10 +6,11 @@ Strict canonical JSON decoder for the AKSI knapsack certificate v0 envelope.
 
 Lean's general Json parser stores object members in a map and therefore
 collapses duplicate keys. This boundary accepts only the canonical compact
-serialization emitted by Python's sort_keys=True serializer. Re-serializing
-the parsed value and requiring byte-for-byte equality rejects duplicate keys,
-unknown/noncanonical representations, alternate number spellings, and
-whitespace variants before projecting fields into typed Lean values.
+serialization emitted by the Python v0 serializer, which orders object keys
+descending. Re-serializing the parsed value and requiring byte-for-byte
+equality rejects duplicate keys, unknown/noncanonical representations,
+alternate number spellings, and whitespace variants before projecting fields
+into typed Lean values.
 
 This module decodes JSON bytes into the parser-neutral typed contract. The
 mathematical validity proof remains a separate step.
