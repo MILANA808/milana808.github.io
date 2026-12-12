@@ -2561,4 +2561,44 @@ theorem gcdNormalizedWeights_pos_of_all_pos
 example : gcdNormalizedWeights [2, 4] = [1, 2] := by
   norm_num [gcdNormalizedWeights, listWeightGcd]
 
+
+
+/-!
+## End-to-end theorem using the computed list GCD
+
+This composes the quotient reconstruction theorem with the ascending
+no-gap coverage theorem. The remaining arithmetic hypothesis is stated
+on the computed normalized list, so callers do not need to provide an
+independent factorization witness.
+-/
+
+/-- Bounded signed-sum coverage for the original weights, using their
+computed positive list GCD as the common scaling factor. The target is
+measured in normalized units; the represented original sum is its GCD
+multiple. -/
+theorem bounded_signed_sum_coverage_of_computed_gcd
+    (r : ℕ) (weights : List ℤ) (target : ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hnoGap : AscendingNoGap r 0 (gcdNormalizedWeights weights))
+    (hlo :
+      -((r : ℤ) * (gcdNormalizedWeights weights).sum) ≤ target)
+    (hhi :
+      target ≤ (r : ℤ) * (gcdNormalizedWeights weights).sum) :
+    ∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients =
+        (listWeightGcd weights : ℤ) * target := by
+  have hgNat : 0 < listWeightGcd weights :=
+    list_weight_gcd_pos_of_all_pos weights hne hpos
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    exact_mod_cast hgNat
+  have hfactor :
+      weights =
+        (gcdNormalizedWeights weights).map
+          (fun quotient => (listWeightGcd weights : ℤ) * quotient) :=
+    list_weight_gcd_quotient_factorization weights hg
+  exact bounded_signed_sum_coverage_of_factorization
+    r (listWeightGcd weights : ℤ) weights
+    (gcdNormalizedWeights weights) target hg hfactor hnoGap hlo hhi
+
 end AksiLatticeFormal
