@@ -9,6 +9,7 @@ from knapsack_certificate import (
     verify_certificate,
     serialize_certificate,
     verify_serialized_certificate,
+    _canonical_json_value,
 )
 
 
@@ -24,6 +25,14 @@ def exhaustive_value(instance):
         if weight <= instance.capacity:
             best = max(best, value)
     return best
+
+
+def canonical_payload(document):
+    return json.dumps(
+        _canonical_json_value(document),
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
 
 
 class KnapsackCertificateTests(unittest.TestCase):
@@ -73,28 +82,29 @@ class KnapsackCertificateTests(unittest.TestCase):
         document = json.loads(payload)
         self.assertEqual(document["schema"], "aksi.knapsack.dp-certificate.v0")
         self.assertEqual(document["instance"]["capacity"], 5)
+        self.assertTrue(payload.startswith('{"table":'))
         self.assertTrue(verify_serialized_certificate(payload))
 
     def test_serialized_v0_rejects_tampering_and_boolean_integer(self):
         instance = KnapsackInstance((1, 2), (3, 4), 3)
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
         payload["claimed_value"] += 1
-        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+        self.assertFalse(verify_serialized_certificate(canonical_payload(payload)))
         payload["claimed_value"] -= 1
         payload["instance"]["capacity"] = True
-        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+        self.assertFalse(verify_serialized_certificate(canonical_payload(payload)))
 
     def test_serialized_v0_rejects_boolean_claim(self):
         instance = KnapsackInstance((1,), (1,), 1)
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
         payload["claimed_value"] = True
-        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+        self.assertFalse(verify_serialized_certificate(canonical_payload(payload)))
 
     def test_serialized_v0_rejects_unknown_fields(self):
         instance = KnapsackInstance((1,), (2,), 1)
         payload = json.loads(serialize_certificate(instance, solve_knapsack(instance)))
         payload["untrusted_extra"] = "ignored?"
-        self.assertFalse(verify_serialized_certificate(json.dumps(payload)))
+        self.assertFalse(verify_serialized_certificate(canonical_payload(payload)))
 
     def test_serialized_v0_rejects_duplicate_keys_at_every_depth(self):
         instance = KnapsackInstance((2, 3), (4, 5), 5)
@@ -111,6 +121,11 @@ class KnapsackCertificateTests(unittest.TestCase):
             '"capacity":5', '"capacity":5,"capacity":5', 1
         )
         self.assertFalse(verify_serialized_certificate(duplicate_nested))
+
+    def test_serialized_v0_rejects_noncanonical_whitespace(self):
+        instance = KnapsackInstance((1,), (2,), 1)
+        payload = serialize_certificate(instance, solve_knapsack(instance))
+        self.assertFalse(verify_serialized_certificate(" " + payload))
 
     def test_rejects_bad_instance(self):
         with self.assertRaises(ValueError):
