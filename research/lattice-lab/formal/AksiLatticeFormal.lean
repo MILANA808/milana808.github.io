@@ -2346,3 +2346,57 @@ example : SignedSumCoverageAdmissible 1 ([1, 2, 5].reverse) := by
 
 
 end AksiLatticeFormal
+
+/-!
+## Scaling witnesses across a common positive factor
+
+These lemmas isolate the coefficient-witness transport needed after
+normalizing all weights by their positive GCD.  The coefficient bounds
+depend only on the list length, so scaling weights leaves the finite
+coefficient search space unchanged.
+-/
+
+/-- The bounded coefficient search space depends on list length, not values. -/
+theorem boundedCoefficientLists_scale_weights
+    (r : ℕ) (factor : ℤ) (weights : List ℤ) :
+    boundedCoefficientLists r (weights.map (fun weight => factor * weight)) =
+      boundedCoefficientLists r weights := by
+  induction weights with
+  | nil => rfl
+  | cons weight weights ih =>
+      simp [boundedCoefficientLists, ih]
+
+/-- Scaling every weight scales every matching weighted sum by the same factor. -/
+theorem listWeightedSum_scale_weights
+    (factor : ℤ) (weights coefficients : List ℤ) :
+    listWeightedSum (weights.map (fun weight => factor * weight)) coefficients =
+      factor * listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients <;> simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons coefficient coefficients =>
+          simp only [List.map_cons, listWeightedSum]
+          rw [ih]
+          ring
+
+/--
+A bounded representation of q by normalized weights transports to a
+bounded representation of factor*q by the weights scaled by factor.
+No positivity assumption is needed for this witness identity.
+-/
+theorem bounded_signed_sum_coverage_scale_weights
+    (r : ℕ) (factor : ℤ) (weights : List ℤ) (target : ℤ)
+    (hcover :
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) :
+    ∃ coefficients ∈
+        boundedCoefficientLists r (weights.map (fun weight => factor * weight)),
+      listWeightedSum (weights.map (fun weight => factor * weight)) coefficients =
+        factor * target := by
+  obtain ⟨coefficients, hmem, hsum⟩ := hcover
+  refine ⟨coefficients, ?_, ?_⟩
+  · simpa [boundedCoefficientLists_scale_weights] using hmem
+  · rw [listWeightedSum_scale_weights, hsum]
