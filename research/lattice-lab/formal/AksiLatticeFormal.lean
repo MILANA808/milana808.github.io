@@ -2345,7 +2345,6 @@ example : SignedSumCoverageAdmissible 1 ([1, 2, 5].reverse) := by
   norm_num [AscendingNoGap]
 
 
-end AksiLatticeFormal
 
 /-!
 ## Scaling witnesses across a common positive factor
@@ -2400,3 +2399,5 @@ theorem bounded_signed_sum_coverage_scale_weights
   refine ⟨coefficients, ?_, ?_⟩
   · simpa [boundedCoefficientLists_scale_weights] using hmem
   · rw [listWeightedSum_scale_weights, hsum]
+
+end AksiLatticeFormal
