@@ -2488,7 +2488,8 @@ theorem list_weight_gcd_quotient_factorization
   symm
   change List.map (fun weight =>
     (listWeightGcd weights : ℤ) *
-      (weight / (listWeightGcd weights : ℤ))) weights = weights
+      (weight / (listWeightGcd weights : ℤ))) weights =
+    List.map id weights
   apply List.map_congr_left
   intro weight hweight
   have hdiv :
