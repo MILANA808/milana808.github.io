@@ -134,6 +134,42 @@ class SignedSumsetCoverageAudit(unittest.TestCase):
                     self.assertEqual(actual, {factor * value for value in base})
                     self.assertEqual(_gcd(scaled), factor * _gcd(weights))
 
+    def test_no_gap_condition_is_iff_for_positive_radius(self):
+        # For r >= 1, shift c_i in [-r, r] to d_i in [0, 2r].
+        # The bounded signed-sum interval is complete exactly when the
+        # normalized bounded-multiplicity coin sequence has no gaps.
+        # This is finite exhaustive evidence, not a universal proof.
+        checked_cases = 0
+
+        for size in range(1, 6):
+            for weights in combinations_with_replacement(range(1, 11), size):
+                common_gcd = _gcd(weights)
+                for radius in range(1, 4):
+                    reachable = {0}
+                    for weight in weights:
+                        reachable = {
+                            subtotal + coefficient * weight
+                            for subtotal in reachable
+                            for coefficient in range(2 * radius + 1)
+                        }
+
+                    upper = 2 * radius * sum(weights)
+                    complete = all(
+                        target in reachable
+                        for target in range(0, upper + 1, common_gcd)
+                    )
+                    self.assertEqual(
+                        complete,
+                        _coverage_condition(weights, radius),
+                        msg=(
+                            f"criterion mismatch: weights={weights}, "
+                            f"radius={radius}, gcd={common_gcd}"
+                        ),
+                    )
+                    checked_cases += 1
+
+        self.assertEqual(checked_cases, 9006)
+
     def test_zero_radius_degenerates_to_zero(self):
         for weights in ((1,), (1, 2, 3), (2, 4, 6)):
             self.assertEqual(_reachable(weights, 0), {0})
