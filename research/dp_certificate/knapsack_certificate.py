@@ -1,4 +1,4 @@
-"""Reference 0/1-knapsack solver and independently callable certificate checker.
+""""Reference 0/1-knapsack solver and independently callable certificate checker.
 
 The certificate contains the complete DP value table and a selected-item witness.
 This is intentionally a transparent O(nW)-size baseline, not a compact-certificate
@@ -120,12 +120,26 @@ def serialize_certificate(instance: KnapsackInstance, certificate: dict[str, Any
     return json.dumps(document, sort_keys=True, separators=(",", ":"))
 
 
+def _reject_duplicate_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous JSON objects instead of silently accepting the last key."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 def verify_serialized_certificate(payload: str) -> bool:
-    """Parse and verify the complete v0 JSON envelope without calling the solver."""
+    """Parse and verify the complete v0 JSON envelope without calling the solver.
+
+    Duplicate keys are rejected at every nesting level so different JSON
+    implementations cannot silently disagree about which value is authoritative.
+    """
     try:
         if not isinstance(payload, str):
             return False
-        document = json.loads(payload)
+        document = json.loads(payload, object_pairs_hook=_reject_duplicate_object_keys)
         if not isinstance(document, dict) or set(document) != {
             "schema", "instance", "table", "selected_indices", "claimed_value"
         }:
