@@ -2463,4 +2463,41 @@ theorem bounded_signed_sum_coverage_of_factorization
   exact bounded_signed_sum_coverage_of_scaled_ascending
     r factor normalized target hnoGap hlo hhi
 
+
+/-!
+## Automatic quotient normalization by the computed list GCD
+
+The quotient list is now constructed directly from the weights and their
+computed GCD.  The reconstruction theorem below proves that multiplying
+each quotient by that GCD recovers the original list exactly.
+-/
+
+/-- Divide every weight by the positive GCD computed from the full list. -/
+def gcdNormalizedWeights (weights : List ℤ) : List ℤ :=
+  weights.map (fun weight => weight / (listWeightGcd weights : ℤ))
+
+/-- The computed positive list GCD reconstructs every weight from its quotient. -/
+theorem list_weight_gcd_quotient_factorization
+    (weights : List ℤ)
+    (_hg : 0 < (listWeightGcd weights : ℤ)) :
+    weights =
+      (gcdNormalizedWeights weights).map
+        (fun quotient => (listWeightGcd weights : ℤ) * quotient) := by
+  unfold gcdNormalizedWeights
+  rw [List.map_map]
+  symm
+  apply List.map_congr_left
+  intro weight hweight
+  have hdiv :
+      (listWeightGcd weights : ℤ) ∣ weight :=
+    list_weight_gcd_common_divisor weights weight hweight
+  have hcancel :=
+    Int.ediv_mul_cancel hdiv
+  calc
+    (listWeightGcd weights : ℤ) *
+        (weight / (listWeightGcd weights : ℤ)) =
+        (weight / (listWeightGcd weights : ℤ)) *
+          (listWeightGcd weights : ℤ) := by ring
+    _ = weight := hcancel
+
 end AksiLatticeFormal
