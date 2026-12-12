@@ -2507,7 +2507,7 @@ theorem list_weight_gcd_quotient_factorization
   change weights = List.map (fun weight =>
     (listWeightGcd weights : ℤ) *
       (weight / (listWeightGcd weights : ℤ))) weights
-  simpa using hpointwise.symm
+  simpa using hpointwise
 
 
 /-- The GCD of a nonempty list of positive integers is positive. -/
