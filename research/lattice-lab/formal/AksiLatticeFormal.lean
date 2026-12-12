@@ -2729,4 +2729,40 @@ theorem quotient_preserves_le
   omega
 
 
+
+/-- GCD-normalization preserves pairwise ascending order for a
+nonempty list of positive weights. -/
+theorem gcdNormalizedWeights_pairwise_le
+    (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : List.Pairwise (· ≤ ·) weights) :
+    List.Pairwise (· ≤ ·) (gcdNormalizedWeights weights) := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hhead : 0 < head := hpos head (by simp)
+      have hfactorNat : 0 < listWeightGcd (head :: tail) :=
+        list_weight_gcd_pos_of_all_pos (head :: tail) (by simp) hpos
+      have hfactor : 0 < (listWeightGcd (head :: tail) : ℤ) := by
+        exact_mod_cast hfactorNat
+      have hheadDvd :
+          (listWeightGcd (head :: tail) : ℤ) ∣ head :=
+        list_weight_gcd_common_divisor (head :: tail) head (by simp)
+      simp only [gcdNormalizedWeights, List.map_cons, List.pairwise_cons]
+      constructor
+      · intro quotient hquotient
+        rcases List.mem_map.mp hquotient with ⟨weight, hweight, rfl⟩
+        have hweightDvd :
+            (listWeightGcd (head :: tail) : ℤ) ∣ weight :=
+          list_weight_gcd_common_divisor (head :: tail) weight (by simp [hweight])
+        have hle : head ≤ weight := by
+          exact (List.pairwise_cons.mp hordered).1 weight hweight
+        exact quotient_preserves_le
+          (listWeightGcd (head :: tail) : ℤ) head weight
+          hfactor hle hheadDvd hweightDvd
+      · exact (List.pairwise_cons.mp hordered).2
+
+
 end AksiLatticeFormal
