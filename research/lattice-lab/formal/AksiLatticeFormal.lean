@@ -3034,7 +3034,6 @@ theorem bounded_signed_sum_coverage_iff_normalized_interval
               (gcdNormalizedWeights weights).sum :=
             list_sum_map_mul (listWeightGcd weights : ℤ)
               (gcdNormalizedWeights weights)
-    have hreverseSum : weights.reverse.sum = weights.sum := by simp
     have hlower :
         -((r : ℤ) * weights.sum) ≤
           (listWeightGcd weights : ℤ) * target := by
