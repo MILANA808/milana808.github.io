@@ -2630,4 +2630,62 @@ theorem quotient_preserves_no_gap_inequality
   nlinarith
 
 
+
+/-!
+## Recursive source condition with the actual GCD allowance
+
+The original ascending inequalities use the GCD as the additive allowance.
+This predicate records those inequalities before division; the theorem
+below transports the complete recursive invariant to the normalized list.
+-/
+
+/-- Positivity, nonnegative suffix sum, and the GCD-adjusted no-gap
+inequality for an ascending list. -/
+def AscendingGcdNoGap (r : ℕ) (factor : ℤ) :
+    ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      0 < weight ∧
+      0 ≤ (weight :: weights).sum ∧
+      weight ≤ 2 * ((r : ℤ) * accumulated) + factor ∧
+      AscendingGcdNoGap r factor (accumulated + weight) weights
+
+/-- Dividing a complete GCD-adjusted ascending invariant by its positive
+common factor yields the unit-adjusted invariant required by coverage. -/
+theorem ascendingGcdNoGap_to_ascendingNoGap
+    (r : ℕ) (factor accumulated : ℤ) (normalized : List ℤ)
+    (hfactor : 0 < factor)
+    (hsource :
+      AscendingGcdNoGap r factor (factor * accumulated)
+        (normalized.map (fun weight => factor * weight))) :
+    AscendingNoGap r accumulated normalized := by
+  induction normalized generalizing accumulated with
+  | nil =>
+      simp [AscendingNoGap]
+  | cons weight weights ih =>
+      simp only [AscendingGcdNoGap, List.map_cons, List.sum_cons] at hsource
+      rcases hsource with ⟨hscaledPos, hscaledSum, hscaledGap, htail⟩
+      have hweightPos : 0 < weight := by
+        by_contra hnot
+        have hweightNonpos : weight ≤ 0 := le_of_not_gt hnot
+        have hscaledNonpos : factor * weight ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (le_of_lt hfactor) hweightNonpos
+        omega
+      have hsumFactor :
+          factor * (weight + weights.sum) =
+            factor * weight + factor * weights.sum := by ring
+      have hsumNonneg : 0 ≤ (weight :: weights).sum := by
+        simp only [List.sum_cons]
+        rw [← hsumFactor]
+        nlinarith
+      have hgap : weight ≤ 2 * ((r : ℤ) * accumulated) + 1 :=
+        quotient_preserves_no_gap_inequality r factor
+          (factor * accumulated) (factor * weight)
+          accumulated weight hfactor rfl rfl (by
+            simpa [mul_assoc, mul_left_comm, mul_comm] using hscaledGap)
+      refine ⟨hweightPos, hsumNonneg, hgap, ?_⟩
+      apply ih (accumulated + weight)
+      simpa [mul_add, add_comm, add_left_comm, add_assoc] using htail
+
+
 end AksiLatticeFormal
