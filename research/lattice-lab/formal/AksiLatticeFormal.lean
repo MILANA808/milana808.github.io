@@ -2903,4 +2903,84 @@ theorem bounded_signed_sum_coverage_of_ascending_gcd_conditions
     r weights target hne hpos hnoGap hlo hhi
 
 
+/-!
+## Soundness of the bounded signed-sum representation
+
+The coverage theorem above proves that every admissible normalized target
+is represented.  This section proves the converse direction: every
+generated coefficient list produces a sum divisible by the computed GCD
+and contained in the sharp outer interval.
+-/
+
+/-- Every bounded coefficient list produces a weighted sum in the
+symmetric interval determined by the positive weights. -/
+theorem bounded_signed_sum_interval
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    -((r : ℤ) * weights.sum) ≤
+        listWeightedSum weights coefficients ∧
+      listWeightedSum weights coefficients ≤
+        (r : ℤ) * weights.sum := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      obtain ⟨head, tail, hcoeffEq, hheadLo, hheadHi, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight weights coefficients hcoeff
+      subst coefficients
+      have hweightPos : 0 < weight := hpos weight (by simp)
+      have htailPos : ∀ item ∈ weights, 0 < item := by
+        intro item hitem
+        exact hpos item (by simp [hitem])
+      have htailBounds := ih tail htail htailPos
+      have hheadLoScaled :
+          -((r : ℤ) * weight) ≤ head * weight :=
+        mul_le_mul_of_nonneg_right hheadLo (le_of_lt hweightPos)
+      have hheadHiScaled :
+          head * weight ≤ (r : ℤ) * weight :=
+        mul_le_mul_of_nonneg_right hheadHi (le_of_lt hweightPos)
+      constructor
+      · simp only [listWeightedSum, List.sum_cons]
+        nlinarith
+      · simp only [listWeightedSum, List.sum_cons]
+        nlinarith
+
+/-- Every bounded signed sum is divisible by the GCD computed from its
+weight list, independently of whether the no-gap coverage condition holds. -/
+theorem bounded_signed_sum_gcd_dvd
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    (listWeightGcd weights : ℤ) ∣
+      listWeightedSum weights coefficients :=
+  common_divisor_dvd_list_weighted_sum
+    weights coefficients (listWeightGcd weights : ℤ)
+    (list_weight_gcd_common_divisor weights)
+
+/-- Soundness direction for the signed-sum set: every generated sum lies
+in the GCD lattice and in the exact outer interval. -/
+theorem bounded_signed_sum_sound
+    (r : ℕ) (weights : List ℤ) (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights.reverse)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    (listWeightGcd weights : ℤ) ∣
+        listWeightedSum weights.reverse coefficients ∧
+      -((r : ℤ) * weights.sum) ≤
+        listWeightedSum weights.reverse coefficients ∧
+      listWeightedSum weights.reverse coefficients ≤
+        (r : ℤ) * weights.sum := by
+  have hdiv := bounded_signed_sum_gcd_dvd r weights.reverse coefficients hcoeff
+  have hinterval := bounded_signed_sum_interval
+    r weights.reverse coefficients hcoeff
+    (by
+      intro weight hweight
+      exact hpos weight (by simpa using hweight))
+  refine ⟨hdiv, ?_, ?_⟩
+  · simpa using hinterval.1
+  · simpa using hinterval.2
+
+
 end AksiLatticeFormal
