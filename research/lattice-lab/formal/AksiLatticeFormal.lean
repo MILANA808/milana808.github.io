@@ -2486,6 +2486,7 @@ theorem list_weight_gcd_quotient_factorization
   unfold gcdNormalizedWeights
   rw [List.map_map]
   symm
+  simp only [Function.comp_apply]
   change List.map (fun weight =>
     (listWeightGcd weights : ℤ) *
       (weight / (listWeightGcd weights : ℤ))) weights =
