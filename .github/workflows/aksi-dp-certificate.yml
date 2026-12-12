@@ -61,6 +61,9 @@ jobs:
       - name: Compile full decoded v0 certificate regression examples
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.FullCertificateTests
+      - name: Compile formal knapsack optimality module
+        working-directory: formal/ed25519
+        run: lake build AKSI.DPCertificate.Knapsack
       - name: Compile strict canonical JSON decoder
         working-directory: formal/ed25519
         run: lake build AKSI.DPCertificate.JsonBoundary
