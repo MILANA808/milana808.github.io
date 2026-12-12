@@ -2601,4 +2601,396 @@ theorem bounded_signed_sum_coverage_of_computed_gcd
     r (listWeightGcd weights : ℤ) weights
     (gcdNormalizedWeights weights) target hg hfactor hnoGap hlo hhi
 
+
+/-!
+## Arithmetic transport of a no-gap inequality through GCD normalization
+
+This lemma isolates the division step: if both the new weight and the
+previous accumulated sum are exact multiples of a positive factor, then
+the original no-gap inequality descends to their quotients.
+-/
+
+/-- A no-gap inequality is preserved after dividing an exactly factored
+weight and accumulated sum by the same positive integer factor. -/
+theorem quotient_preserves_no_gap_inequality
+    (r : ℕ) (factor weightSum weight quotientSum quotient : ℤ)
+    (hfactor : 0 < factor)
+    (hweight : weight = factor * quotient)
+    (hsum : weightSum = factor * quotientSum)
+    (hgap : weight ≤ 2 * (r : ℤ) * weightSum + factor) :
+    quotient ≤ 2 * (r : ℤ) * quotientSum + 1 := by
+  by_contra hnot
+  have hquotient : 2 * (r : ℤ) * quotientSum + 1 < quotient :=
+    lt_of_not_ge hnot
+  have hscaled :
+      factor * (2 * (r : ℤ) * quotientSum + 1) <
+        factor * quotient :=
+    mul_lt_mul_of_pos_left hquotient hfactor
+  rw [hweight, hsum] at hgap
+  nlinarith
+
+
+
+/-!
+## Recursive source condition with the actual GCD allowance
+
+The original ascending inequalities use the GCD as the additive allowance.
+This predicate records those inequalities before division; the theorem
+below transports the complete recursive invariant to the normalized list.
+-/
+
+/-- Positivity, nonnegative suffix sum, and the GCD-adjusted no-gap
+inequality for an ascending list. -/
+def AscendingGcdNoGap (r : ℕ) (factor : ℤ) :
+    ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      0 < weight ∧
+      0 ≤ (weight :: weights).sum ∧
+      weight ≤ 2 * ((r : ℤ) * accumulated) + factor ∧
+      AscendingGcdNoGap r factor (accumulated + weight) weights
+
+/-- Multiplication by a fixed factor commutes with the sum of a list. -/
+theorem list_sum_map_mul (factor : ℤ) (weights : List ℤ) :
+    (weights.map (fun weight => factor * weight)).sum =
+      factor * weights.sum := by
+  induction weights with
+  | nil => simp
+  | cons weight weights ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih]
+      ring
+
+/-- Dividing a complete GCD-adjusted ascending invariant by its positive
+common factor yields the unit-adjusted invariant required by coverage. -/
+theorem ascendingGcdNoGap_to_ascendingNoGap
+    (r : ℕ) (factor accumulated : ℤ) (normalized : List ℤ)
+    (hfactor : 0 < factor)
+    (hsource :
+      AscendingGcdNoGap r factor (factor * accumulated)
+        (normalized.map (fun weight => factor * weight))) :
+    AscendingNoGap r accumulated normalized := by
+  induction normalized generalizing accumulated with
+  | nil =>
+      simp [AscendingNoGap]
+  | cons weight weights ih =>
+      simp only [AscendingGcdNoGap, List.map_cons, List.sum_cons] at hsource
+      rcases hsource with ⟨hscaledPos, hscaledSum, hscaledGap, htail⟩
+      have hweightPos : 0 < weight := by
+        by_contra hnot
+        have hweightNonpos : weight ≤ 0 := le_of_not_gt hnot
+        have hscaledNonpos : factor * weight ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (le_of_lt hfactor) hweightNonpos
+        omega
+      have hmapSum :
+          (weights.map (fun item => factor * item)).sum =
+            factor * weights.sum :=
+        list_sum_map_mul factor weights
+      have hscaledSum' :
+          0 ≤ factor * weight + factor * weights.sum := by
+        simpa [hmapSum] using hscaledSum
+      have hsumNonneg : 0 ≤ (weight :: weights).sum := by
+        simp only [List.sum_cons]
+        nlinarith
+      have hgapRaw :=
+        quotient_preserves_no_gap_inequality r factor
+          (factor * accumulated) (factor * weight)
+          accumulated weight hfactor rfl rfl (by
+            simpa [mul_assoc, mul_left_comm, mul_comm] using hscaledGap)
+      have hgap : weight ≤ 2 * ((r : ℤ) * accumulated) + 1 := by
+        simpa [mul_assoc] using hgapRaw
+      refine ⟨hweightPos, hsumNonneg, hgap, ?_⟩
+      apply ih (accumulated + weight)
+      simpa [mul_add, add_comm, add_left_comm, add_assoc] using htail
+
+
+
+/-- Division by a positive common factor preserves order on exact
+multiples. This is the pointwise arithmetic fact needed to show that
+GCD-normalization preserves an ascending list. -/
+theorem quotient_preserves_le
+    (factor x y : ℤ)
+    (hfactor : 0 < factor)
+    (hxy : x ≤ y)
+    (hxdvd : factor ∣ x)
+    (hydvd : factor ∣ y) :
+    x / factor ≤ y / factor := by
+  by_contra hnot
+  have hquotient : y / factor < x / factor := lt_of_not_ge hnot
+  have hscaled :
+      (y / factor) * factor < (x / factor) * factor :=
+    mul_lt_mul_of_pos_right hquotient hfactor
+  rw [Int.ediv_mul_cancel hydvd, Int.ediv_mul_cancel hxdvd] at hscaled
+  omega
+
+
+
+/-- GCD-normalization preserves pairwise ascending order for a
+nonempty list of positive weights. -/
+theorem gcdNormalizedWeights_pairwise_le
+    (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : List.Pairwise (· ≤ ·) weights) :
+    List.Pairwise (· ≤ ·) (gcdNormalizedWeights weights) := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hhead : 0 < head := hpos head (by simp)
+      have hfactorNat : 0 < listWeightGcd (head :: tail) :=
+        list_weight_gcd_pos_of_all_pos (head :: tail) (by simp) hpos
+      have hfactor : 0 < (listWeightGcd (head :: tail) : ℤ) := by
+        exact_mod_cast hfactorNat
+      have hheadDvd :
+          (listWeightGcd (head :: tail) : ℤ) ∣ head :=
+        list_weight_gcd_common_divisor (head :: tail) head (by simp)
+      simp only [gcdNormalizedWeights, List.map_cons, List.pairwise_cons]
+      constructor
+      · intro quotient hquotient
+        rcases List.mem_map.mp hquotient with ⟨weight, hweight, rfl⟩
+        have hweightDvd :
+            (listWeightGcd (head :: tail) : ℤ) ∣ weight :=
+          list_weight_gcd_common_divisor (head :: tail) weight (by simp [hweight])
+        have hle : head ≤ weight := by
+          exact (List.pairwise_cons.mp hordered).1 weight hweight
+        exact quotient_preserves_le
+          (listWeightGcd (head :: tail) : ℤ) head weight
+          hfactor hle hheadDvd hweightDvd
+      · have htailMapped :
+            ∀ items : List ℤ,
+              (∀ x ∈ items, x ∈ tail) →
+              List.Pairwise (· ≤ ·) items →
+                List.Pairwise (· ≤ ·)
+                  (items.map (fun weight =>
+                    weight / (listWeightGcd (head :: tail) : ℤ))) := by
+          intro items
+          induction items with
+          | nil =>
+              intro _ _
+              simp
+          | cons x xs ihItems =>
+              intro hmem hitems
+              have hxmem : x ∈ tail := hmem x (by simp)
+              have hxsMem : ∀ y ∈ xs, y ∈ tail := by
+                intro y hy
+                exact hmem y (by simp [hy])
+              simp only [List.pairwise_cons, List.map_cons]
+              constructor
+              · intro quotient hquotient
+                rcases List.mem_map.mp hquotient with ⟨y, hy, rfl⟩
+                have hxy : x ≤ y :=
+                  (List.pairwise_cons.mp hitems).1 y hy
+                have hyMem : y ∈ tail := hxsMem y hy
+                have hxdvd :
+                    (listWeightGcd (head :: tail) : ℤ) ∣ x :=
+                  list_weight_gcd_common_divisor (head :: tail) x (by simp [hxmem])
+                have hydvd :
+                    (listWeightGcd (head :: tail) : ℤ) ∣ y :=
+                  list_weight_gcd_common_divisor (head :: tail) y (by simp [hyMem])
+                exact quotient_preserves_le
+                  (listWeightGcd (head :: tail) : ℤ) x y
+                  hfactor hxy hxdvd hydvd
+              · exact ihItems hxsMem (List.pairwise_cons.mp hitems).2
+        exact htailMapped tail (by intro x hx; exact hx)
+          (List.pairwise_cons.mp hordered).2
+
+
+/-!
+## End-to-end theorem from the original ascending GCD gap conditions
+
+The recursive gap predicate below states the local inequality at each
+weight, with the accumulated sum of all preceding weights.  Together with
+positivity and the first-weight/GCD identity, it supplies the hypotheses
+needed by the normalized coverage theorem.
+-/
+
+/-- Every weight is at most twice the bounded signed capacity of its
+predecessors, plus the common GCD factor. -/
+def AscendingGapBounded (r : ℕ) (factor : ℤ) :
+    ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      weight ≤ 2 * ((r : ℤ) * accumulated) + factor ∧
+      AscendingGapBounded r factor (accumulated + weight) weights
+
+/-- Positive weights satisfying the recursive GCD-adjusted gap bounds
+form the complete invariant required before normalization. -/
+theorem ascendingGcdNoGap_of_gapBounds
+    (r : ℕ) (factor accumulated : ℤ) (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hgap : AscendingGapBounded r factor accumulated weights) :
+    AscendingGcdNoGap r factor accumulated weights := by
+  have hsumNonneg :
+      ∀ items : List ℤ,
+        (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+    intro items
+    induction items with
+    | nil =>
+        intro _
+        simp
+    | cons item items ih =>
+        intro hall
+        simp only [List.sum_cons]
+        apply add_nonneg
+        · exact hall item (by simp)
+        · apply ih
+          intro next hnext
+          exact hall next (by simp [hnext])
+  induction weights generalizing accumulated with
+  | nil =>
+      simp [AscendingGcdNoGap]
+  | cons weight weights ih =>
+      simp only [AscendingGapBounded, AscendingGcdNoGap] at hgap ⊢
+      rcases hgap with ⟨hbound, htailGap⟩
+      have hweightPos : 0 < weight := hpos weight (by simp)
+      have htailPos : ∀ item ∈ weights, 0 < item := by
+        intro item hitem
+        exact hpos item (by simp [hitem])
+      have hnonneg : ∀ item ∈ weight :: weights, 0 ≤ item := by
+        intro item hitem
+        exact le_of_lt (hpos item hitem)
+      exact ⟨hweightPos, hsumNonneg (weight :: weights) hnonneg,
+        hbound, ih (accumulated + weight) htailPos htailGap⟩
+
+/-- Full signed-sum coverage from positive ascending weights whose first
+weight is their computed GCD and whose successive weights satisfy the
+GCD-adjusted no-gap inequalities.  The target is any integer in the
+normalized interval; the represented original sum is its GCD multiple. -/
+theorem bounded_signed_sum_coverage_of_ascending_gcd_conditions
+    (r : ℕ) (weights : List ℤ) (target : ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (_hfirst :
+      weights.head? = some (listWeightGcd weights : ℤ))
+    (hordered : List.Pairwise (· ≤ ·) weights)
+    (hgap :
+      AscendingGapBounded r (listWeightGcd weights : ℤ) 0 weights)
+    (hlo :
+      -((r : ℤ) * (gcdNormalizedWeights weights).sum) ≤ target)
+    (hhi :
+      target ≤ (r : ℤ) * (gcdNormalizedWeights weights).sum) :
+    ∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients =
+        (listWeightGcd weights : ℤ) * target := by
+  have hgNat : 0 < listWeightGcd weights :=
+    list_weight_gcd_pos_of_all_pos weights hne hpos
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    exact_mod_cast hgNat
+  have hsource :
+      AscendingGcdNoGap r (listWeightGcd weights : ℤ) 0 weights :=
+    ascendingGcdNoGap_of_gapBounds
+      r (listWeightGcd weights : ℤ) 0 weights hpos hgap
+  have hfactor :
+      weights =
+        (gcdNormalizedWeights weights).map
+          (fun quotient => (listWeightGcd weights : ℤ) * quotient) :=
+    list_weight_gcd_quotient_factorization weights hg
+  have hsourceNormalized :
+      AscendingGcdNoGap r (listWeightGcd weights : ℤ) 0
+        ((gcdNormalizedWeights weights).map
+          (fun weight => (listWeightGcd weights : ℤ) * weight)) := by
+    rw [← hfactor]
+    exact hsource
+  have hnoGap :
+      AscendingNoGap r 0 (gcdNormalizedWeights weights) :=
+    ascendingGcdNoGap_to_ascendingNoGap
+      r (listWeightGcd weights : ℤ) 0
+      (gcdNormalizedWeights weights) hg hsourceNormalized
+  have _hnormalizedOrdered :=
+    gcdNormalizedWeights_pairwise_le weights hne hpos hordered
+  exact bounded_signed_sum_coverage_of_computed_gcd
+    r weights target hne hpos hnoGap hlo hhi
+
+
+/-!
+## Soundness of the bounded signed-sum representation
+
+The coverage theorem above proves that every admissible normalized target
+is represented.  This section proves the converse direction: every
+generated coefficient list produces a sum divisible by the computed GCD
+and contained in the sharp outer interval.
+-/
+
+/-- Every bounded coefficient list produces a weighted sum in the
+symmetric interval determined by the positive weights. -/
+theorem bounded_signed_sum_interval
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    -((r : ℤ) * weights.sum) ≤
+        listWeightedSum weights coefficients ∧
+      listWeightedSum weights coefficients ≤
+        (r : ℤ) * weights.sum := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      obtain ⟨head, tail, hcoeffEq, hheadLo, hheadHi, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight weights coefficients hcoeff
+      subst coefficients
+      have hweightPos : 0 < weight := hpos weight (by simp)
+      have htailPos : ∀ item ∈ weights, 0 < item := by
+        intro item hitem
+        exact hpos item (by simp [hitem])
+      have htailBounds := ih tail htail htailPos
+      have hheadLoScaled :
+          -((r : ℤ) * weight) ≤ head * weight := by
+        have hmul :=
+          mul_le_mul_of_nonneg_right hheadLo (le_of_lt hweightPos)
+        nlinarith
+      have hheadHiScaled :
+          head * weight ≤ (r : ℤ) * weight :=
+        mul_le_mul_of_nonneg_right hheadHi (le_of_lt hweightPos)
+      constructor
+      · simp only [listWeightedSum, List.sum_cons]
+        nlinarith
+      · simp only [listWeightedSum, List.sum_cons]
+        nlinarith
+
+/-- Every bounded signed sum is divisible by the GCD computed from its
+weight list, independently of whether the no-gap coverage condition holds. -/
+theorem bounded_signed_sum_gcd_dvd
+    (r : ℕ) (weights coefficients : List ℤ)
+    (_hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    (listWeightGcd weights : ℤ) ∣
+      listWeightedSum weights coefficients :=
+  common_divisor_dvd_list_weighted_sum
+    weights coefficients (listWeightGcd weights : ℤ)
+    (list_weight_gcd_common_divisor weights)
+
+/-- Soundness direction for the signed-sum set: every generated sum lies
+in the GCD lattice and in the exact outer interval. -/
+theorem bounded_signed_sum_sound
+    (r : ℕ) (weights : List ℤ) (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights.reverse)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    (listWeightGcd weights : ℤ) ∣
+        listWeightedSum weights.reverse coefficients ∧
+      -((r : ℤ) * weights.sum) ≤
+        listWeightedSum weights.reverse coefficients ∧
+      listWeightedSum weights.reverse coefficients ≤
+        (r : ℤ) * weights.sum := by
+  have hdiv :
+      (listWeightGcd weights : ℤ) ∣
+        listWeightedSum weights.reverse coefficients :=
+    common_divisor_dvd_list_weighted_sum
+      weights.reverse coefficients (listWeightGcd weights : ℤ)
+      (by
+        intro weight hweight
+        exact list_weight_gcd_common_divisor weights weight
+          (List.mem_reverse.mp hweight))
+  have hinterval := bounded_signed_sum_interval
+    r weights.reverse coefficients hcoeff
+    (by
+      intro weight hweight
+      exact hpos weight (by simpa using hweight))
+  refine ⟨hdiv, ?_, ?_⟩
+  · simpa using hinterval.1
+  · simpa using hinterval.2
+
+
 end AksiLatticeFormal

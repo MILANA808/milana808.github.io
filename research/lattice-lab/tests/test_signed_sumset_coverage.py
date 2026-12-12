@@ -106,6 +106,34 @@ class SignedSumsetCoverageAudit(unittest.TestCase):
         self.assertLessEqual(2, radius * sum(weights))
         self.assertNotIn(2, reachable)
 
+    def test_every_reachable_sum_is_divisible_and_inside_interval(self):
+        # This checks the reverse inclusion independently of the no-gap
+        # sufficient condition: it holds for every positive weight list.
+        for size in range(1, 5):
+            for weights in combinations_with_replacement(range(1, 7), size):
+                common_gcd = _gcd(weights)
+                for radius in range(3):
+                    lower = -radius * sum(weights)
+                    upper = radius * sum(weights)
+                    for value in _reachable(weights, radius):
+                        self.assertEqual(value % common_gcd, 0)
+                        self.assertGreaterEqual(value, lower)
+                        self.assertLessEqual(value, upper)
+
+    def test_coverage_is_invariant_under_common_positive_scaling(self):
+        # Scaling every weight by q scales both the GCD and every reachable
+        # value by q, without changing which normalized targets are covered.
+        for weights in ((1,), (1, 2), (1, 2, 4), (2, 4, 6), (3, 6, 9)):
+            for radius in range(1, 4):
+                if not _coverage_condition(weights, radius):
+                    continue
+                base = _reachable(weights, radius)
+                for factor in (2, 3, 5):
+                    scaled = tuple(factor * weight for weight in weights)
+                    actual = _reachable(scaled, radius)
+                    self.assertEqual(actual, {factor * value for value in base})
+                    self.assertEqual(_gcd(scaled), factor * _gcd(weights))
+
     def test_zero_radius_degenerates_to_zero(self):
         for weights in ((1,), (1, 2, 3), (2, 4, 6)):
             self.assertEqual(_reachable(weights, 0), {0})
