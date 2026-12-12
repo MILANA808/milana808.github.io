@@ -36,7 +36,8 @@ private theorem sampleV0Input_valid : sampleV0Input.Valid := by
   · rfl
   constructor
   · intro weight hmem
-    simp only [List.mem_cons, List.mem_singleton] at hmem
+    change weight ∈ [2, 3] at hmem
+    simp at hmem
     rcases hmem with h | h <;> omega
   · have hcheck :
         acceptsRecurrenceTable sampleV0Input.items 5 sampleV0Input.table = true := by
