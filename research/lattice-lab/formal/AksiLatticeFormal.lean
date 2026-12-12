@@ -2861,7 +2861,7 @@ theorem bounded_signed_sum_coverage_of_ascending_gcd_conditions
     (r : ℕ) (weights : List ℤ) (target : ℤ)
     (hne : weights ≠ [])
     (hpos : ∀ weight ∈ weights, 0 < weight)
-    (hfirst :
+    (_hfirst :
       weights.head? = some (listWeightGcd weights : ℤ))
     (hordered : List.Pairwise (· ≤ ·) weights)
     (hgap :
