@@ -138,3 +138,8 @@ theorem verified_certificate_is_optimal
       _ = totalValue certificate.chosen := hClaim.symm
 
 end AKSI.DPCertificate
+
+
+/- Axiom-dependency audit for the central 0/1-knapsack optimality theorem. -/
+#print axioms AKSI.DPCertificate.dp_is_exact_optimum
+#print axioms AKSI.DPCertificate.verified_certificate_is_optimal
