@@ -2796,4 +2796,111 @@ theorem gcdNormalizedWeights_pairwise_le
           (List.pairwise_cons.mp hordered).2
 
 
+/-!
+## End-to-end theorem from the original ascending GCD gap conditions
+
+The recursive gap predicate below states the local inequality at each
+weight, with the accumulated sum of all preceding weights.  Together with
+positivity and the first-weight/GCD identity, it supplies the hypotheses
+needed by the normalized coverage theorem.
+-/
+
+/-- Every weight is at most twice the bounded signed capacity of its
+predecessors, plus the common GCD factor. -/
+def AscendingGapBounded (r : ℕ) (factor : ℤ) :
+    ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      weight ≤ 2 * ((r : ℤ) * accumulated) + factor ∧
+      AscendingGapBounded r factor (accumulated + weight) weights
+
+/-- Positive weights satisfying the recursive GCD-adjusted gap bounds
+form the complete invariant required before normalization. -/
+theorem ascendingGcdNoGap_of_gapBounds
+    (r : ℕ) (factor accumulated : ℤ) (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hgap : AscendingGapBounded r factor accumulated weights) :
+    AscendingGcdNoGap r factor accumulated weights := by
+  have hsumNonneg :
+      ∀ items : List ℤ,
+        (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+    intro items
+    induction items with
+    | nil =>
+        intro _
+        simp
+    | cons item items ih =>
+        intro hall
+        simp only [List.sum_cons]
+        apply add_nonneg
+        · exact hall item (by simp)
+        · apply ih
+          intro next hnext
+          exact hall next (by simp [hnext])
+  induction weights generalizing accumulated with
+  | nil =>
+      simp [AscendingGcdNoGap]
+  | cons weight weights ih =>
+      simp only [AscendingGapBounded, AscendingGcdNoGap] at hgap ⊢
+      rcases hgap with ⟨hbound, htailGap⟩
+      have hweightPos : 0 < weight := hpos weight (by simp)
+      have htailPos : ∀ item ∈ weights, 0 < item := by
+        intro item hitem
+        exact hpos item (by simp [hitem])
+      have hnonneg : ∀ item ∈ weight :: weights, 0 ≤ item := by
+        intro item hitem
+        exact le_of_lt (hpos item hitem)
+      exact ⟨hweightPos, hsumNonneg (weight :: weights) hnonneg,
+        hbound, ih (accumulated + weight) htailPos htailGap⟩
+
+/-- Full signed-sum coverage from positive ascending weights whose first
+weight is their computed GCD and whose successive weights satisfy the
+GCD-adjusted no-gap inequalities.  The target is any integer in the
+normalized interval; the represented original sum is its GCD multiple. -/
+theorem bounded_signed_sum_coverage_of_ascending_gcd_conditions
+    (r : ℕ) (weights : List ℤ) (target : ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hfirst :
+      weights.head? = some (listWeightGcd weights : ℤ))
+    (hordered : List.Pairwise (· ≤ ·) weights)
+    (hgap :
+      AscendingGapBounded r (listWeightGcd weights : ℤ) 0 weights)
+    (hlo :
+      -((r : ℤ) * (gcdNormalizedWeights weights).sum) ≤ target)
+    (hhi :
+      target ≤ (r : ℤ) * (gcdNormalizedWeights weights).sum) :
+    ∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients =
+        (listWeightGcd weights : ℤ) * target := by
+  have hgNat : 0 < listWeightGcd weights :=
+    list_weight_gcd_pos_of_all_pos weights hne hpos
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    exact_mod_cast hgNat
+  have hsource :
+      AscendingGcdNoGap r (listWeightGcd weights : ℤ) 0 weights :=
+    ascendingGcdNoGap_of_gapBounds
+      r (listWeightGcd weights : ℤ) 0 weights hpos hgap
+  have hfactor :
+      weights =
+        (gcdNormalizedWeights weights).map
+          (fun quotient => (listWeightGcd weights : ℤ) * quotient) :=
+    list_weight_gcd_quotient_factorization weights hg
+  have hsourceNormalized :
+      AscendingGcdNoGap r (listWeightGcd weights : ℤ) 0
+        ((gcdNormalizedWeights weights).map
+          (fun weight => (listWeightGcd weights : ℤ) * weight)) := by
+    rw [← hfactor]
+    exact hsource
+  have hnoGap :
+      AscendingNoGap r 0 (gcdNormalizedWeights weights) :=
+    ascendingGcdNoGap_to_ascendingNoGap
+      r (listWeightGcd weights : ℤ) 0
+      (gcdNormalizedWeights weights) hg hsourceNormalized
+  have _hnormalizedOrdered :=
+    gcdNormalizedWeights_pairwise_le weights hne hpos hordered
+  exact bounded_signed_sum_coverage_of_computed_gcd
+    r weights target hne hpos hnoGap hlo hhi
+
+
 end AksiLatticeFormal
