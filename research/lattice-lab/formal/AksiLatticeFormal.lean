@@ -3073,4 +3073,96 @@ theorem bounded_signed_sum_coverage_iff_normalized_interval
       r weights target hne hpos hfirst hordered hgap hlo hhi
 
 
+/-- Exact characterization of all bounded signed sums: the attainable
+integers are precisely the multiples of the weight GCD inside the sharp
+symmetric interval, provided the ascending GCD-adjusted no-gap condition
+holds. -/
+theorem bounded_signed_sum_exact_characterization
+    (r : ℕ) (weights : List ℤ) (value : ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hfirst :
+      weights.head? = some (listWeightGcd weights : ℤ))
+    (hordered : List.Pairwise (· ≤ ·) weights)
+    (hgap :
+      AscendingGapBounded r (listWeightGcd weights : ℤ) 0 weights) :
+    (∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients = value) ↔
+      (listWeightGcd weights : ℤ) ∣ value ∧
+        -((r : ℤ) * weights.sum) ≤ value ∧
+        value ≤ (r : ℤ) * weights.sum := by
+  constructor
+  · rintro ⟨coefficients, hcoeff, hrepresented⟩
+    exact bounded_signed_sum_sound r weights coefficients hcoeff hpos
+  · rintro ⟨hdiv, hlo, hhi⟩
+    have hgNat : 0 < listWeightGcd weights :=
+      list_weight_gcd_pos_of_all_pos weights hne hpos
+    have hg : 0 < (listWeightGcd weights : ℤ) := by
+      exact_mod_cast hgNat
+    have hsumFactor :
+        weights.sum =
+          (listWeightGcd weights : ℤ) *
+            (gcdNormalizedWeights weights).sum := by
+      have hfactor :=
+        list_weight_gcd_quotient_factorization weights hg
+      calc
+        weights.sum =
+            ((gcdNormalizedWeights weights).map
+              (fun quotient => (listWeightGcd weights : ℤ) * quotient)).sum := by
+                rw [← hfactor]
+        _ = (listWeightGcd weights : ℤ) *
+              (gcdNormalizedWeights weights).sum :=
+            list_sum_map_mul (listWeightGcd weights : ℤ)
+              (gcdNormalizedWeights weights)
+    rcases hdiv with ⟨target, hvalue⟩
+    have hloNormalized :
+        -((r : ℤ) * (gcdNormalizedWeights weights).sum) ≤ target := by
+      by_contra hnot
+      have hbad :
+          target < -((r : ℤ) * (gcdNormalizedWeights weights).sum) :=
+        lt_of_not_ge hnot
+      have hscaled := mul_lt_mul_of_pos_left hbad hg
+      have hlower :
+          (listWeightGcd weights : ℤ) *
+              (-((r : ℤ) * (gcdNormalizedWeights weights).sum)) ≤
+            (listWeightGcd weights : ℤ) * target := by
+        calc
+          (listWeightGcd weights : ℤ) *
+              (-((r : ℤ) * (gcdNormalizedWeights weights).sum)) =
+              -((r : ℤ) * weights.sum) := by rw [hsumFactor]; ring
+          _ ≤ value := hlo
+          _ = (listWeightGcd weights : ℤ) * target := hvalue
+      exact (not_lt_of_ge hlower) hscaled
+    have hhiNormalized :
+        target ≤ (r : ℤ) * (gcdNormalizedWeights weights).sum := by
+      by_contra hnot
+      have hbad :
+          (r : ℤ) * (gcdNormalizedWeights weights).sum < target :=
+        lt_of_not_ge hnot
+      have hscaled := mul_lt_mul_of_pos_left hbad hg
+      have hupper :
+          (listWeightGcd weights : ℤ) * target ≤
+            (listWeightGcd weights : ℤ) *
+              ((r : ℤ) * (gcdNormalizedWeights weights).sum) := by
+        calc
+          (listWeightGcd weights : ℤ) * target = value := hvalue.symm
+          _ ≤ (r : ℤ) * weights.sum := hhi
+          _ = (listWeightGcd weights : ℤ) *
+                ((r : ℤ) * (gcdNormalizedWeights weights).sum) := by
+                  rw [hsumFactor]
+                  ring
+      exact (not_lt_of_ge hupper) hscaled
+    have hcoverage :=
+      (bounded_signed_sum_coverage_iff_normalized_interval
+        r weights target hne hpos hfirst hordered hgap).2
+        ⟨hloNormalized, hhiNormalized⟩
+    rcases hcoverage with ⟨coefficients, hcoeff, hrepresented⟩
+    refine ⟨coefficients, hcoeff, ?_⟩
+    calc
+      listWeightedSum weights.reverse coefficients =
+          (listWeightGcd weights : ℤ) * target := hrepresented
+      _ = value := hvalue.symm
+
+
+
 end AksiLatticeFormal
