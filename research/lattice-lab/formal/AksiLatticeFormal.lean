@@ -998,7 +998,6 @@ theorem all_prefix_pruning_equals_signed_target_assignments
       · exact Or.inl hpos
       · exact Or.inr hneg
 
-
 /-!
 ## Exact modular-residue pruning reference model
 
@@ -1498,7 +1497,6 @@ DP/exhaustive-oracle theorem identifies every table entry, not only the
 first one, with the exhaustive coefficient-list specification for that
 suffix.
 -/
-
 /-- Every entry of the recursive suffix table equals the independent
 exhaustive coefficient-list residue set for the corresponding suffix. -/
 theorem suffix_residue_table_get_eq_exhaustive_drop
@@ -1956,5 +1954,305 @@ theorem adjacent_integer_intervals_cover
     target ≤ leftCenter + capacity ∨
       rightCenter - capacity ≤ target := by
   omega
+
+
+/-!
+## Complete local union lemma
+
+The preceding no-gap lemma only states a disjunction. This stronger
+statement records the outer-bound hypotheses and concludes membership
+in one of the two closed integer intervals. It is the exact local
+covering step needed when an integer target lies between consecutive
+coefficient centers.
+-/
+
+/-- If an integer target lies in the combined outer range of two
+radius-capacity intervals, and the centers are at distance at most
+2 * capacity + 1, then the target belongs to at least one interval. -/
+theorem adjacent_integer_intervals_union
+    (leftCenter rightCenter capacity target : ℤ)
+    (hleft : leftCenter - capacity ≤ target)
+    (hright : target ≤ rightCenter + capacity)
+    (hgap : rightCenter - leftCenter ≤ 2 * capacity + 1) :
+    (leftCenter - capacity ≤ target ∧ target ≤ leftCenter + capacity) ∨
+      (rightCenter - capacity ≤ target ∧ target ≤ rightCenter + capacity) := by
+  by_cases h : target ≤ leftCenter + capacity
+  · exact Or.inl ⟨hleft, h⟩
+  · right
+    constructor
+    · have hstep : leftCenter + capacity + 1 ≤ target := by omega
+      omega
+    · exact hright
+
+
+/-!
+## Coefficient-list decomposition for the coverage induction
+
+This lemma connects the finite coefficient-list representation to the
+inductive interval argument: every represented list splits into one
+centered coefficient in [-r,r] and a represented tail.
+-/
+
+/-- A coefficient list generated for a nonempty weight list has a
+bounded head coefficient and a tail generated for the remaining weights. -/
+theorem bounded_coefficient_lists_cons_decomposition
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weight :: weights)) :
+    ∃ head tail,
+      coefficients = head :: tail ∧
+      -(r : ℤ) ≤ head ∧ head ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights := by
+  classical
+  simp only [boundedCoefficientLists] at hcoeff
+  rcases Finset.mem_image.mp hcoeff with ⟨⟨index, tail⟩, hpair, hcoefficients⟩
+  have hindex : index.val < 2 * r + 1 := index.isLt
+  refine ⟨(index.val : ℤ) - (r : ℤ), tail, hcoefficients.symm, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · exact (Finset.mem_product.mp hpair).2
+
+
+/-!
+## Consecutive coefficient-center coverage
+
+This lemma turns the adjacent-interval fact into an existence theorem:
+every integer in the full outer range belongs to one of the intervals
+centered at c * a, for some integer coefficient c in [-r,r].
+It is the arithmetic core of the bounded signed-sum induction.
+-/
+
+/-- If a positive step is at most 2C+1, the radius-C intervals centered
+at c*a for -r ≤ c ≤ r cover every integer in their combined outer range. -/
+theorem exists_bounded_coefficient_interval
+    (r : ℕ) (a C target : ℤ)
+    (_ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
+    (hlo : -((r : ℤ) * a) - C ≤ target)
+    (hhi : target ≤ (r : ℤ) * a + C) :
+    ∃ c : ℤ,
+      -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) ∧
+      c * a - C ≤ target ∧ target ≤ c * a + C := by
+  induction r with
+  | zero =>
+      refine ⟨0, by simp, by simp, ?_, ?_⟩
+      · simpa using hlo
+      · simpa using hhi
+  | succ r ih =>
+      have hlo' : -(((r : ℤ) + 1) * a) - C ≤ target := by
+        simpa [Nat.cast_add] using hlo
+      by_cases hleft : target ≤ -(r : ℤ) * a + C
+      · have hgap' :
+            (-(r : ℤ) * a) - (-(((r : ℤ) + 1) * a)) ≤ 2 * C + 1 := by
+          nlinarith
+        rcases adjacent_integer_intervals_union
+            (-(((r : ℤ) + 1) * a)) (-(r : ℤ) * a) C target
+            hlo' hleft hgap' with hfirst | hsecond
+        · have hrCast : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by simp
+          have hcenter :
+              -(((r : ℤ) + 1) * a) = (-((r : ℤ) + 1)) * a := by ring
+          refine ⟨-((r : ℤ) + 1), ?_, ?_, ?_, ?_⟩
+          · have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            omega
+          · rw [hrCast]
+            have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            omega
+          · simpa [hcenter] using hfirst.1
+          · simpa [hcenter] using hfirst.2
+        · have hrCast : ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := by simp
+          refine ⟨-(r : ℤ), ?_, ?_, hsecond.1, hsecond.2⟩
+          · rw [hrCast]
+            omega
+          · have hrNonneg : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
+            rw [hrCast]
+            omega
+      · by_cases hmiddle : target ≤ (r : ℤ) * a + C
+        · have hmiddle_lower : -((r : ℤ) * a) - C ≤ target := by
+            nlinarith
+          obtain ⟨c, hc_lower, hc_upper, hc_left, hc_right⟩ :=
+            ih hmiddle_lower hmiddle
+          exact ⟨c, by omega, by omega, hc_left, hc_right⟩
+        · have hstep : (r : ℤ) * a + C + 1 ≤ target := by
+            omega
+          have hnew_lower : ((r : ℤ) + 1) * a - C ≤ target := by
+            nlinarith
+          refine ⟨(r : ℤ) + 1, by omega, by omega, hnew_lower, ?_⟩
+          simpa [Nat.cast_add] using hhi
+
+
+/-!
+## One-step extension of a covered bounded signed-sum set
+
+This is the first composition theorem: if the old weights represent every
+integer in [-C,C], then adjoining a positive weight whose step is at most
+2C+1 extends that representation to the full outer interval. The result
+keeps the coefficient-list witness explicit, so it can be composed by
+induction over a sequence of weights.
+-/
+
+/-- Extend a bounded signed-sum representation by one new weight. -/
+theorem bounded_signed_sum_cons_extension
+    (r : ℕ) (a C target : ℤ) (weights : List ℤ)
+    (ha : 0 < a) (hC : 0 ≤ C) (hgap : a ≤ 2 * C + 1)
+    (hlo : -((r : ℤ) * a) - C ≤ target)
+    (hhi : target ≤ (r : ℤ) * a + C)
+    (hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
+      ∃ tail ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights tail = x) :
+    ∃ c : ℤ, ∃ tail : List ℤ,
+      -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights ∧
+      listWeightedSum (a :: weights) (c :: tail) = target := by
+  obtain ⟨c, hcLower, hcUpper, hcLeft, hcRight⟩ :=
+    exists_bounded_coefficient_interval r a C target ha hC hgap hlo hhi
+  have htailLower : -C ≤ target - c * a := by
+    omega
+  have htailUpper : target - c * a ≤ C := by
+    omega
+  obtain ⟨tail, htailMem, htailSum⟩ :=
+    hcover (target - c * a) htailLower htailUpper
+  refine ⟨c, tail, hcLower, hcUpper, htailMem, ?_⟩
+  simp only [listWeightedSum]
+  rw [htailSum]
+  ring
+
+/-!
+## Recursive admissibility and full coverage for a normalized ordered list
+
+The list is written with its largest/newest weight at the head and the
+already-covered smaller weights in the tail. The local gap condition is
+therefore checked against the tail's total signed capacity.
+-/
+
+/-- Introduce a bounded head coefficient in the finite coefficient oracle. -/
+theorem bounded_coefficient_lists_cons_intro
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (head : ℤ) (tail : List ℤ)
+    (hheadLower : -(r : ℤ) ≤ head)
+    (hheadUpper : head ≤ (r : ℤ))
+    (htail : tail ∈ boundedCoefficientLists r weights) :
+    head :: tail ∈ boundedCoefficientLists r (weight :: weights) := by
+  classical
+  have hnonneg : 0 ≤ head + (r : ℤ) := by omega
+  have hbound : head + (r : ℤ) < (2 * r + 1 : ℤ) := by omega
+  have hindex : (head + (r : ℤ)).toNat < 2 * r + 1 := by
+    have hcast : (((head + (r : ℤ)).toNat : ℕ) : ℤ) = head + (r : ℤ) :=
+      Int.toNat_of_nonneg hnonneg
+    exact_mod_cast (by simpa [hcast] using hbound)
+  let index : Fin (2 * r + 1) := ⟨(head + (r : ℤ)).toNat, hindex⟩
+  simp only [boundedCoefficientLists]
+  apply Finset.mem_image.mpr
+  refine ⟨(index, tail), Finset.mem_product.mpr ⟨Finset.mem_univ _, htail⟩, ?_⟩
+  change (((index.val : ℤ) - (r : ℤ)) :: tail) = head :: tail
+  congr 1
+  simp [index, Int.toNat_of_nonneg hnonneg]
+
+/-- Recursive gap admissibility for a list whose head is appended before
+its already-covered tail. The explicit nonnegative-tail-sum premise makes
+the interval capacity nonnegative at every induction step. -/
+def SignedSumCoverageAdmissible (r : ℕ) : List ℤ → Prop
+  | [] => True
+  | weight :: weights =>
+      0 < weight ∧
+      0 ≤ weights.sum ∧
+      weight ≤ 2 * ((r : ℤ) * weights.sum) + 1 ∧
+      SignedSumCoverageAdmissible r weights
+
+/-- Every integer in the full signed interval is represented by bounded
+coefficients whenever the recursive no-gap hypotheses hold. -/
+theorem bounded_signed_sum_coverage_of_admissible
+    (r : ℕ) (weights : List ℤ)
+    (hadmissible : SignedSumCoverageAdmissible r weights) :
+    ∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target := by
+  induction weights with
+  | nil =>
+      intro target hlo hhi
+      have hlo0 : 0 ≤ target := by simpa using hlo
+      have hhi0 : target ≤ 0 := by simpa using hhi
+      have hzero : target = 0 := by omega
+      subst target
+      exact ⟨[], by
+        simp only [boundedCoefficientLists, Finset.mem_singleton],
+        by rfl⟩
+  | cons weight weights ih =>
+      rcases hadmissible with ⟨hweight, htailNonneg, hgap, htailAdmissible⟩
+      intro target hlo hhi
+      let C : ℤ := (r : ℤ) * weights.sum
+      have hC : 0 ≤ C := by
+        dsimp [C]
+        exact mul_nonneg (Int.natCast_nonneg r) htailNonneg
+      have hlo' : -((r : ℤ) * weight) - C ≤ target := by
+        dsimp [C] at *
+        nlinarith
+      have hhi' : target ≤ (r : ℤ) * weight + C := by
+        dsimp [C] at *
+        nlinarith
+      have hcover : ∀ x : ℤ, -C ≤ x → x ≤ C →
+          ∃ tail ∈ boundedCoefficientLists r weights,
+            listWeightedSum weights tail = x := by
+        intro x hxlo hxhi
+        exact ih htailAdmissible x (by simpa [C] using hxlo)
+          (by simpa [C] using hxhi)
+      obtain ⟨head, tail, hheadLower, hheadUpper, htailMem, hsum⟩ :=
+        bounded_signed_sum_cons_extension
+          r weight C target weights hweight hC
+          (by simpa [C] using hgap) hlo' hhi' hcover
+      refine ⟨head :: tail,
+        bounded_coefficient_lists_cons_intro r weight weights head tail
+          hheadLower hheadUpper htailMem, ?_⟩
+      simpa [listWeightedSum] using hsum
+
+
+/-- Appending one matching pair adds exactly its weighted contribution. -/
+theorem listWeightedSum_append_singleton
+    (weights coefficients : List ℤ) (weight coefficient : ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum (weights ++ [weight]) (coefficients ++ [coefficient]) =
+      listWeightedSum weights coefficients + coefficient * weight := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by simp at hlen; omega
+          simp only [List.cons_append, listWeightedSum]
+          rw [ih cs htail]
+          ring
+
+/-- Reversing weights and matching coefficients preserves the dot product. -/
+theorem listWeightedSum_reverse
+    (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights.reverse coefficients.reverse =
+      listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => rfl
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by simp at hlen; omega
+          calc
+            listWeightedSum (w :: ws).reverse (c :: cs).reverse =
+                listWeightedSum (ws.reverse ++ [w]) (cs.reverse ++ [c]) := by
+                  simp
+            _ = listWeightedSum ws.reverse cs.reverse + c * w := by
+                  exact listWeightedSum_append_singleton
+                    ws.reverse cs.reverse w c (by simpa using htail)
+            _ = listWeightedSum ws cs + c * w := by
+                  rw [ih cs htail]
+            _ = listWeightedSum (w :: ws) (c :: cs) := by
+                  simp [listWeightedSum, add_comm]
+
 
 end AksiLatticeFormal
