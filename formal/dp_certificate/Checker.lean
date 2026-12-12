@@ -2,16 +2,17 @@ import Lean
 import AKSI.DPCertificate.Core
 
 /-!
-AKSI DP independent Lean certificate checker — witness-validation milestone.
+AKSI DP independent Lean result checker.
 
-The checker independently recomputes the Bellman optimum, resolves a submitted
+This checker independently recomputes the Bellman optimum, resolves a submitted
 list of zero-based item indices against the input, requires strictly increasing
 indices (therefore no duplicates and preserved input order), and checks the
 resolved witness's feasibility and value.
 
-Soundness is proved below. This is still not a JSON parser and does not yet
-validate a serialized DP table. The optimum is recomputed in O(n * capacity);
-this is a correctness milestone, not a compact-certificate speedup.
+Soundness is proved below. The separate JsonBoundary module parses the strict
+canonical v0 JSON envelope and validates its supplied DP table. This checker
+still recomputes the optimum in O(n * capacity); it is a correctness baseline,
+not a compact-certificate speedup.
 -/
 
 open AKSI.DPCertificate
