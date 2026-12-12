@@ -2504,6 +2504,53 @@ theorem list_weight_gcd_quotient_factorization
     _ = weight := hcancel
 
 
+/-- The GCD of a nonempty list of positive integers is positive. -/
+theorem list_weight_gcd_pos_of_all_pos
+    (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    0 < listWeightGcd weights := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hhead : 0 < head := hpos head (by simp)
+      have hheadAbs : 0 < head.natAbs :=
+        Int.natAbs_pos.mpr (ne_of_gt hhead)
+      simpa [listWeightGcd] using
+        (Nat.gcd_pos_of_pos_left (listWeightGcd tail) hheadAbs)
+
+/-- Every quotient by the computed GCD remains positive when all
+original weights are positive. -/
+theorem gcdNormalizedWeights_pos_of_all_pos
+    (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    ∀ quotient ∈ gcdNormalizedWeights weights, 0 < quotient := by
+  intro quotient hquotient
+  have hne : weights ≠ [] := by
+    intro hempty
+    subst weights
+    simp [gcdNormalizedWeights] at hquotient
+  have hgnat : 0 < listWeightGcd weights :=
+    list_weight_gcd_pos_of_all_pos weights hne hpos
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    exact_mod_cast hgnat
+  rcases List.mem_map.mp hquotient with ⟨weight, hweight, rfl⟩
+  have hw : 0 < weight := hpos weight hweight
+  have hdiv : (listWeightGcd weights : ℤ) ∣ weight :=
+    list_weight_gcd_common_divisor weights weight hweight
+  have hcancel := Int.ediv_mul_cancel hdiv
+  by_contra hq
+  have hqle : weight / (listWeightGcd weights : ℤ) ≤ 0 :=
+    le_of_not_gt hq
+  have hmul :
+      (weight / (listWeightGcd weights : ℤ)) *
+        (listWeightGcd weights : ℤ) ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hqle (le_of_lt hg)
+  rw [hcancel] at hmul
+  omega
+
+
 /-- Concrete sanity check: the GCD quotient of [2, 4] is [1, 2]. -/
 example : gcdNormalizedWeights [2, 4] = [1, 2] := by
   norm_num [gcdNormalizedWeights, listWeightGcd]
