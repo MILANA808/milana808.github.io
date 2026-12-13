@@ -11,6 +11,7 @@ from knapsack_certificate import (
     serialize_certificate,
     verify_serialized_certificate,
     _canonical_json_value,
+    MAX_PAYLOAD_BYTES,
 )
 
 
@@ -82,7 +83,7 @@ class KnapsackCertificateTests(unittest.TestCase):
             encoding="utf-8"
         ).splitlines()
         self.assertEqual(len(accepted), 40)
-        self.assertEqual(len(rejected), 40)
+        self.assertEqual(len(rejected), 41)
         from generate_differential_corpus import generate_payloads
         regenerated_accepted, regenerated_rejected = generate_payloads()
         self.assertEqual(accepted, regenerated_accepted)
@@ -93,6 +94,11 @@ class KnapsackCertificateTests(unittest.TestCase):
         for index, payload in enumerate(rejected):
             with self.subTest(kind="rejected", index=index):
                 self.assertFalse(verify_serialized_certificate(payload))
+
+    def test_serialized_v0_resource_limits(self):
+        self.assertFalse(verify_serialized_certificate(" " * (MAX_PAYLOAD_BYTES + 1)))
+        oversized = '{"table":[],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[],"values":[],"capacity":4097},"claimed_value":0}'
+        self.assertFalse(verify_serialized_certificate(oversized))
 
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
