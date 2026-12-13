@@ -81,6 +81,22 @@ def generate_payloads() -> tuple[list[str], list[str]]:
         "claimed_value": 0,
     }
     rejected.append(canonical(oversized_capacity))
+    oversized_items = {
+        "schema": "aksi.knapsack.dp-certificate.v0",
+        "instance": {"weights": [1] * 129, "values": [0] * 129, "capacity": 0},
+        "table": [],
+        "selected_indices": [],
+        "claimed_value": 0,
+    }
+    rejected.append(canonical(oversized_items))
+    oversized_table = {
+        "schema": "aksi.knapsack.dp-certificate.v0",
+        "instance": {"weights": [1] * 128, "values": [0] * 128, "capacity": 4096},
+        "table": [],
+        "selected_indices": [],
+        "claimed_value": 0,
+    }
+    rejected.append(canonical(oversized_table))
     return accepted, rejected
 
 
