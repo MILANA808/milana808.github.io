@@ -6,7 +6,7 @@ on:
       - "research/lattice-lab/formal/**"
       - ".github/workflows/aksi-lattice-lean.yml"
   push:
-    branches: [main]
+    branches: [main, "aksi/**"]
     paths:
       - "research/lattice-lab/formal/**"
       - ".github/workflows/aksi-lattice-lean.yml"
