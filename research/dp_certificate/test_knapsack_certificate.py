@@ -100,6 +100,12 @@ class KnapsackCertificateTests(unittest.TestCase):
         oversized = '{"table":[],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[],"values":[],"capacity":4097},"claimed_value":0}'
         self.assertFalse(verify_serialized_certificate(oversized))
 
+    def test_rejects_non_object_certificate(self):
+        instance = KnapsackInstance((1,), (2,), 1)
+        for malformed in (None, [], "not a certificate", 7):
+            with self.subTest(certificate=malformed):
+                self.assertFalse(verify_certificate(instance, malformed))
+
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
         certificate = solve_knapsack(instance)
