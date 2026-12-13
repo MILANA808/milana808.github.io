@@ -93,7 +93,10 @@ theorem acceptsV0Input_sound (input : DecodedV0Table)
 
 /-- Boolean validation of the selected-index witness and claimed value. -/
 def acceptsV0Witness (certificate : DecodedV0Certificate) : Bool :=
-  match resolveV0Indices certificate.input.items certificate.selectedIndices with
+  if certificate.selectedIndices.length > certificate.input.items.length then
+    false
+  else
+    match resolveV0Indices certificate.input.items certificate.selectedIndices with
   | none => false
   | some chosen =>
       decide (List.Pairwise (fun left right => left < right)
@@ -118,17 +121,20 @@ theorem acceptsV0Witness_sound (certificate : DecodedV0Certificate)
       (certificate.input.table.headD []).getD
         certificate.input.capacity 0 = certificate.claimedValue := by
   unfold acceptsV0Witness at h
-  cases hresolve : resolveV0Indices
-      certificate.input.items certificate.selectedIndices with
-  | none =>
-      simp [hresolve] at h
-  | some chosen =>
-      simp only [hresolve, Bool.and_eq_true] at h
-      rcases h with ⟨hordered, hwitness⟩
-      have hordered' := of_decide_eq_true hordered
-      have hwitness' := of_decide_eq_true hwitness
-      exact ⟨chosen, rfl, hordered',
-        hwitness'.1, hwitness'.2.1, hwitness'.2.2⟩
+  by_cases hlength : certificate.selectedIndices.length > certificate.input.items.length
+  · simp [hlength] at h
+  · simp [hlength] at h
+    cases hresolve : resolveV0Indices
+        certificate.input.items certificate.selectedIndices with
+    | none =>
+        simp [hresolve] at h
+    | some chosen =>
+        simp only [hresolve, Bool.and_eq_true] at h
+        rcases h with ⟨hordered, hwitness⟩
+        have hordered' := of_decide_eq_true hordered
+        have hwitness' := of_decide_eq_true hwitness
+        exact ⟨chosen, rfl, hordered',
+          hwitness'.1, hwitness'.2.1, hwitness'.2.2⟩
 
 /-- Full typed acceptance is sound for the complete certificate contract. -/
 def acceptsTypedV0Certificate (certificate : DecodedV0Certificate) : Bool :=
