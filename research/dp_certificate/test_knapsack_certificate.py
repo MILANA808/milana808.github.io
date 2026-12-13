@@ -83,7 +83,7 @@ class KnapsackCertificateTests(unittest.TestCase):
             encoding="utf-8"
         ).splitlines()
         self.assertEqual(len(accepted), 40)
-        self.assertEqual(len(rejected), 41)
+        self.assertEqual(len(rejected), 43)
         from generate_differential_corpus import generate_payloads
         regenerated_accepted, regenerated_rejected = generate_payloads()
         self.assertEqual(accepted, regenerated_accepted)
