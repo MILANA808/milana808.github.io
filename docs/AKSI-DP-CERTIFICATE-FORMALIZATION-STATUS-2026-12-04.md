@@ -85,4 +85,4 @@ python -m unittest discover -s research/dp_certificate -v
 
 The Lean witness boundary also rejects a selected-index list longer than the item list before resolving indices. This bounds repeated list transformations in the resolver. A shared malformed JSON fixture exercises this rejection in both implementations.
 
-The dedicated workflow now also runs the six toy ECDLP relation-pipeline tests and the BSGS/Pollard-rho baseline script; the latest test expansion is awaiting final CI confirmation.
+The dedicated workflow now also runs the eight toy ECDLP relation-pipeline tests and the BSGS/Pollard-rho baseline script; the latest test expansion is awaiting final CI confirmation.
