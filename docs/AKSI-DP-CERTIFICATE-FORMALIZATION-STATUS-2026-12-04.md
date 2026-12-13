@@ -40,7 +40,7 @@ The corpus is reproducible with `python research/dp_certificate/generate_differe
 The current dedicated workflow passed on the branch head:
 https://github.com/MILANA808/milana808.github.io/actions/runs/49067209892
 
-The Python suite passed 16 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, and resource-limit regressions. Lean compiled all modules, all 83 shared differential payload checks, and the theorem axiom audit.
+The Python suite passed 17 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, resource-limit regressions, and rejection of non-object certificate inputs (`None`, list, string, integer). Lean compiled all modules, all 83 shared differential payload checks, and the theorem axiom audit.
 
 ## Axiom audit
 
@@ -77,3 +77,8 @@ Run Python tests from the repository root:
 ```bash
 python -m unittest discover -s research/dp_certificate -v
 ```
+
+
+## Follow-up hardening (2026-12-13)
+
+`verify_certificate` now rejects non-dictionary certificate inputs with `False` before reading fields. Regression coverage was added for `None`, list, string, and integer inputs. CI run [49071455140](https://github.com/MILANA808/milana808.github.io/actions/runs/49071455140) passed both Python (17 tests) and Lean on commit `68a23d8590b929ccaf97090cbbd59ec6a7754dd9`.
