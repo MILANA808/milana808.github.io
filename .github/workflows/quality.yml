@@ -30,6 +30,8 @@ jobs:
         run: node tests/evidence-passport.test.cjs && node tests/progress-manager.test.cjs && node tests/main-ui-contract.test.cjs
       - name: Test adapter and deterministic calculator
         run: npm test
+      - name: Test exact mathematics core
+        run: node tests/aksi-math-core.test.cjs
       - name: Lint new modules
         run: npm run lint
       - name: Check formatting
