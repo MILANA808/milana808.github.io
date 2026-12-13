@@ -115,3 +115,21 @@ This agenda does not claim:
 ## Decision rule
 
 The project succeeds scientifically if it produces either (a) a demonstrably new and useful certificate/verifier/optimization result with reproducible evidence, or (b) a clear, technically supported negative result showing why the proposed generalization does not work.
+
+
+## Status update — 2026-12-13
+
+This section supersedes the earlier 2026-12-04 snapshot where it conflicts with the current implementation.
+
+The Python-to-Lean research slice now includes:
+- a Lean 4.19 Bellman recurrence and exact-optimality proof;
+- a direct Lean recurrence-table checker and full-table equality theorem;
+- typed full-certificate contracts and a strict canonical JSON decoder;
+- a Lean soundness theorem showing accepted JSON decodes to a value satisfying the full certificate validity predicate;
+- Python producer, independent verifier, and strict v0 serializer/parser;
+- seven shared payload fixtures consumed by both Lean and Python: three accepted and four rejected;
+- a passing dedicated CI run on branch commit `3834b4f9c1947f36d00672dc9d804511a62f5055`, including 14 Python tests and Lean axiom audit.
+
+This is a stronger boundary than the initial 2026-12-04 snapshot, but it is not full formal verification of the Python implementation. The shared fixture matrix demonstrates finite interoperability only; it does not prove equivalence of both implementations for all possible inputs. The certificate and checker remain O(nW), with no compactness or speedup claim.
+
+The exact current status and proof boundary are maintained in `docs/AKSI-DP-CERTIFICATE-FORMALIZATION-STATUS-2026-12-04.md`.
