@@ -85,4 +85,4 @@ python -m unittest discover -s research/dp_certificate -v
 
 The Lean witness boundary also rejects a selected-index list longer than the item list before resolving indices. This bounds repeated list transformations in the resolver. A shared malformed JSON fixture exercises this rejection in both implementations.
 
-The dedicated workflow now also runs the eight toy ECDLP relation-pipeline tests and the BSGS/Pollard-rho baseline script; the latest test expansion is awaiting final CI confirmation.
+The dedicated workflow now also runs the eight toy ECDLP relation-pipeline tests and the BSGS/Pollard-rho baseline script; the expanded checks passed in [run 49071999222](https://github.com/MILANA808/milana808.github.io/actions/runs/49071999222) on commit `01a3fc399f17b95e4deaa66a6f361616d521db6e`: 18 DP tests, 8 relation-pipeline tests, four-curve BSGS/Pollard-rho smoke run, full Lean build, and theorem axiom audit.
