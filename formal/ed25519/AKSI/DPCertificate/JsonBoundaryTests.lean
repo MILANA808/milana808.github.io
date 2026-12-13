@@ -26,6 +26,9 @@ private def booleanCapacityJson : String :=
 private def leadingSpaceJson : String :=
   include_str "fixtures/knapsack-v0-leading-space.payload"
 
+private def tooManyIndicesJson : String :=
+  include_str "fixtures/knapsack-v0-too-many-indices.payload"
+
 example : acceptsV0Json validCanonicalJson = true := by
   native_decide
 
@@ -45,6 +48,9 @@ example : acceptsV0Json booleanCapacityJson = false := by
   native_decide
 
 example : acceptsV0Json leadingSpaceJson = false := by
+  native_decide
+
+example : acceptsV0Json tooManyIndicesJson = false := by
   native_decide
 
 /-- Deterministic corpus shared byte-for-byte with the Python regression suite. -/
