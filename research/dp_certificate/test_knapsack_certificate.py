@@ -54,6 +54,22 @@ class KnapsackCertificateTests(unittest.TestCase):
                 self.assertEqual(serialize_certificate(instance, certificate), fixture)
                 self.assertTrue(verify_serialized_certificate(fixture))
 
+    def test_shared_cross_language_rejection_fixtures(self):
+        fixture_dir = (
+            Path(__file__).resolve().parents[2]
+            / "formal/ed25519/AKSI/DPCertificate/fixtures"
+        )
+        names = [
+            "knapsack-v0-duplicate-key.payload",
+            "knapsack-v0-unknown-field.payload",
+            "knapsack-v0-boolean-capacity.payload",
+            "knapsack-v0-leading-space.payload",
+        ]
+        for filename in names:
+            with self.subTest(fixture=filename):
+                payload = (fixture_dir / filename).read_text(encoding="utf-8")
+                self.assertFalse(verify_serialized_certificate(payload))
+
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
         certificate = solve_knapsack(instance)
