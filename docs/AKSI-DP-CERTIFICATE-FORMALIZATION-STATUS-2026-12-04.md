@@ -1,6 +1,6 @@
 # AKSI DP Certificate — formalization status
 
-Last verified against branch head: `ee5603c49c392e853c90ea8b6ede9bdf1f115313` (2026-12-13).
+Last verified against branch head: `c18a61c1a7d32430bced12b762248b08946e60a8` (2026-12-13).
 
 ## Current verified implementation
 
@@ -38,9 +38,9 @@ Both Lean (`include_str`) and Python consume the same 81 deterministic payloads:
 The corpus is reproducible with `python research/dp_certificate/generate_differential_corpus.py`; the Python test suite regenerates it in memory and checks byte-for-byte equality with the checked-in fixtures.
 
 The current dedicated workflow passed on the branch head:
-https://github.com/MILANA808/milana808.github.io/actions/runs/49066849665
+https://github.com/MILANA808/milana808.github.io/actions/runs/49066955216
 
-The Python suite passed 16 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, and resource-limit regressions. Lean compiled all modules, all seven shared-fixture examples, and the theorem axiom audit.
+The Python suite passed 16 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, and resource-limit regressions. Lean compiled all modules, all 81 shared differential payload checks, and the theorem axiom audit.
 
 ## Axiom audit
 
@@ -56,7 +56,7 @@ Established:
 1. Lean proves the mathematical 0/1-knapsack recurrence has the stated optimum.
 2. Lean proves soundness of its typed and JSON acceptance predicates.
 3. Python independently checks the supplied DP table and witness.
-4. Python and Lean agree on the seven shared canonical and malformed payload fixtures.
+4. Python and Lean agree on all 81 shared deterministic canonical and malformed payload fixtures.
 5. CI compiles the formal modules and runs the regression suite.
 
 Not established:
@@ -69,7 +69,7 @@ Not established:
 ## Next work
 
 1. Add a generated deterministic differential corpus and compare both implementations on every payload.
-2. Add explicit resource limits for payload size, item count, capacity, and table cell count at the transport boundary.
+2. Expand the corpus with property-based and fuzz-generated cases, and investigate a formal correspondence theorem between Python and Lean acceptance.
 3. Review the full PR change set semantically before merging into `main`.
 
 Run Python tests from the repository root:
