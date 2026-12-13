@@ -1,6 +1,6 @@
 # AKSI DP Certificate — formalization status
 
-Last verified against branch head: `c18a61c1a7d32430bced12b762248b08946e60a8` (2026-12-13).
+Last verified against branch head: `b3482df9a1d3821be0974e9ada1da458773365ca` (2026-12-13).
 
 ## Current verified implementation
 
@@ -38,7 +38,7 @@ Both Lean (`include_str`) and Python consume the same 83 deterministic payloads:
 The corpus is reproducible with `python research/dp_certificate/generate_differential_corpus.py`; the Python test suite regenerates it in memory and checks byte-for-byte equality with the checked-in fixtures.
 
 The current dedicated workflow passed on the branch head:
-https://github.com/MILANA808/milana808.github.io/actions/runs/49066955216
+https://github.com/MILANA808/milana808.github.io/actions/runs/49067209892
 
 The Python suite passed 16 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, and resource-limit regressions. Lean compiled all modules, all 83 shared differential payload checks, and the theorem axiom audit.
 
