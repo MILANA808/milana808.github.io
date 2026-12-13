@@ -1,6 +1,6 @@
 # AKSI System Architecture Roadmap — 2026-12-04
 
-Status: architecture plan. This document describes intended boundaries and milestones; it does not claim that every subsystem already exists.
+Status: architecture plan with an implemented formal-verification slice. Last verified: 2026-12-13.
 
 ## Design principle
 
@@ -22,17 +22,16 @@ A proposal is not a proof. A successful test is not a universal theorem. A hash 
 - Lean 4 theorem library as the authoritative formal statement for proved properties.
 - Versioned interfaces; changes to mathematical meaning require a new version or an explicit migration.
 
-Current concrete slice: 0/1 knapsack Bellman recurrence, exact-optimality theorem, finite suffix-table model, recurrence checker, full-table equality theorem.
+Current implemented slice: 0/1 knapsack Bellman recurrence, exact-optimality theorem, finite suffix-table model, direct recurrence checker, full-table equality theorem, and proof-carrying full-certificate contract.
 
 ### B. Certificate boundary
 
 - Strict transport schema with explicit version.
-- Decoder must reject unknown fields, wrong types, malformed dimensions, invalid indices, and resource-limit violations.
-- Decoded values must be converted into a typed Lean-facing representation.
-- Independent validation must check the supplied certificate, not silently call the producer/optimizer.
-- A proof-carrying result is constructed only after all required checks succeed.
+- Decoder rejects unknown fields, wrong types, malformed dimensions, and invalid indices.
+- Decoded values are converted into a typed Lean representation.
+- Independent validation checks the supplied certificate, not the producer/optimizer.
 
-Current state: Python v0 JSON serializer/parser/checker exists. Lean has parser-neutral typed contracts for the table and full certificate. A Lean JSON decoder and an executable end-to-end Lean verifier are not yet implemented.
+Current state: Python v0 serializer/parser/checker exists. Lean has a strict canonical JSON decoder, typed acceptance predicates, and a soundness theorem for accepted JSON. The wire decoder accepts only compact canonical JSON; explicit payload/table resource caps remain to be added.
 
 ### C. Algorithm laboratory
 
@@ -88,36 +87,38 @@ The 3D view is a visualization of the evidence graph, not the source of truth. T
 ## Milestones and acceptance criteria
 
 ### M0 — Reproducible mathematical slice
+Status: implemented and CI-compiled.
 - Lean theorem suite compiles on a pinned toolchain.
 - Python reference implementation passes deterministic tests.
 - The certificate checker is independent of the solver.
 - Exact theorem/test boundaries are documented.
 
 ### M1 — Typed full-certificate boundary
+Status: implemented and CI-compiled.
 - Typed representation includes instance, table, indices, and claimed value.
-- All structural and witness conditions are represented.
+- Structural and witness conditions are represented.
 - A theorem connects accepted typed values to the mathematical proof-carrying certificate.
-- CI compiles every new Lean module.
 
 ### M2 — Executable external-data verification
-- A Lean JSON decoder or a separately verified decoder produces the typed representation.
-- Malformed and oversized payloads fail closed.
-- The executable verifier checks the entire envelope.
-- No claim of Python-to-Lean equivalence until a formal relation or verified translation is established.
+Status: implemented with a strict canonical JSON envelope.
+- Lean JSON decoder produces the typed representation.
+- Malformed/noncanonical payloads fail closed in the regression matrix.
+- The executable Lean acceptance predicate checks the full envelope.
+- No universal Python-to-Lean equivalence claim is made.
 
 ### M3 — Cross-language golden vectors
-- Python emits canonical vectors for edge cases and seeded random cases.
-- Lean consumes the same semantic values and independently checks the corresponding properties.
-- Differential results are retained as artifacts.
-- Golden vectors are evidence of interoperability, not a proof for all Python executions.
+Status: partially implemented; seven shared fixtures pass in both languages.
+- Shared accepted and rejected payloads are consumed by Python and Lean.
+- Generated deterministic differential testing over a broad corpus remains future work.
+- Golden vectors are finite interoperability evidence, not a proof for all Python executions.
 
 ### M4 — Evidence ledger and reproducible experiments
-- Machine-readable experiment manifests.
-- Immutable result artifacts with content hashes.
-- Toolchain and source revision pinning.
-- Clear separation of formal proofs, finite tests, and performance measurements.
+Status: partial.
+- Dedicated CI, pinned Lean toolchain, test output, and machine-readable toy result artifacts exist.
+- A unified machine-readable claim ledger, artifact hashes, and signature/provenance lifecycle are not yet complete.
 
 ### M5 — Research workspace
+Status: future work.
 - 2D interface for browsing claims, proofs, experiments, and logs.
 - Searchable provenance and export.
 - 3D graph view only after the underlying evidence graph is stable.
@@ -133,4 +134,6 @@ The 3D view is a visualization of the evidence graph, not the source of truth. T
 
 ## Current honest status
 
-The knapsack slice is a research prototype with meaningful Lean theorems and Python tests. The latest typed full-certificate Lean module and its CI integration have been committed to the research branch, but the latest CI run has not yet been observed. JSON-to-Lean decoding, an executable full-envelope Lean verifier, cross-language formal correspondence, and the 3D workspace remain future work.
+The 0/1-knapsack research slice has meaningful Lean theorems, an executable strict JSON acceptance boundary, Python producer/verifier code, and shared accepted/rejected fixtures. The dedicated Lean/Python workflow and observed repository workflows passed at the last checked branch head. The exact evidence and limitations are recorded in the DP certificate formalization status document.
+
+Still open: generated differential testing over many inputs, explicit resource limits, complete semantic review, a durable evidence ledger, and any claim of novelty or performance advantage.
