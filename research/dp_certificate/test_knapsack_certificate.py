@@ -2,6 +2,7 @@ import copy
 import json
 import random
 import unittest
+from pathlib import Path
 
 from knapsack_certificate import (
     KnapsackInstance,
@@ -36,6 +37,17 @@ def canonical_payload(document):
 
 
 class KnapsackCertificateTests(unittest.TestCase):
+    def test_shared_cross_language_golden_fixture(self):
+        fixture_path = (
+            Path(__file__).resolve().parents[2]
+            / "formal/ed25519/AKSI/DPCertificate/fixtures/knapsack-v0-valid.json"
+        )
+        fixture = fixture_path.read_text(encoding="utf-8")
+        instance = KnapsackInstance((2, 3), (4, 5), 5)
+        certificate = solve_knapsack(instance)
+        self.assertEqual(serialize_certificate(instance, certificate), fixture)
+        self.assertTrue(verify_serialized_certificate(fixture))
+
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
         certificate = solve_knapsack(instance)
