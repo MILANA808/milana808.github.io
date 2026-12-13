@@ -13,7 +13,7 @@ from typing import Any
 MAX_PAYLOAD_BYTES = 8 * 1024 * 1024
 MAX_ITEMS = 128
 MAX_CAPACITY = 4096
-MAX_TABLE_CELLS = 1_000_000
+MAX_TABLE_CELLS = 500_000
 
 
 @dataclass(frozen=True)
