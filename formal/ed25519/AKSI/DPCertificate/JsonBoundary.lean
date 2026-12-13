@@ -131,9 +131,12 @@ theorem acceptsV0Witness_sound (certificate : DecodedV0Certificate)
     | some chosen =>
         simp only [hresolve, Bool.and_eq_true] at h
         rcases h with ⟨hordered, hweight, hvalue, htable⟩
+        have htable' :
+            (certificate.input.table.headD []).getD
+              certificate.input.capacity 0 = certificate.claimedValue := by
+          simpa using of_decide_eq_true htable
         exact ⟨chosen, rfl, of_decide_eq_true hordered,
-          of_decide_eq_true hweight, of_decide_eq_true hvalue,
-          of_decide_eq_true htable⟩
+          of_decide_eq_true hweight, of_decide_eq_true hvalue, htable'⟩
 
 /-- Full typed acceptance is sound for the complete certificate contract. -/
 def acceptsTypedV0Certificate (certificate : DecodedV0Certificate) : Bool :=
