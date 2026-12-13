@@ -31,7 +31,7 @@ Current implemented slice: 0/1 knapsack Bellman recurrence, exact-optimality the
 - Decoded values are converted into a typed Lean representation.
 - Independent validation checks the supplied certificate, not the producer/optimizer.
 
-Current state: Python v0 serializer/parser/checker exists. Lean has a strict canonical JSON decoder, typed acceptance predicates, and a soundness theorem for accepted JSON. The wire decoder accepts only compact canonical JSON; explicit payload/table resource caps remain to be added.
+Current state: Python v0 serializer/parser/checker exists. Lean has a strict canonical JSON decoder, typed acceptance predicates, and a soundness theorem for accepted JSON. The wire decoder accepts only compact canonical JSON and enforces 8 MiB payload, 128 item, 4096 capacity, and 1,000,000 table-cell limits.
 
 ### C. Algorithm laboratory
 
@@ -136,4 +136,4 @@ Status: future work.
 
 The 0/1-knapsack research slice has meaningful Lean theorems, an executable strict JSON acceptance boundary, Python producer/verifier code, and shared accepted/rejected fixtures. The dedicated Lean/Python workflow and observed repository workflows passed at the last checked branch head. The exact evidence and limitations are recorded in the DP certificate formalization status document.
 
-Still open: generated differential testing over many inputs, explicit resource limits, complete semantic review, a durable evidence ledger, and any claim of novelty or performance advantage.
+Still open: broader property-based/fuzz differential testing, complete semantic review, a durable evidence ledger, and any claim of novelty or performance advantage.
