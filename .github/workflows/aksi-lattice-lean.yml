@@ -28,6 +28,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        working-directory: research/lattice-lab/formal
+
+      - name: Resolve Lake dependencies and create manifest
+        run: lake update
+        working-directory: research/lattice-lab/formal
+
       - name: Build formal lattice library
         uses: leanprover/lean-action@v1
         with:
