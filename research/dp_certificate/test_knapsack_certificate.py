@@ -100,6 +100,17 @@ class KnapsackCertificateTests(unittest.TestCase):
         oversized = '{"table":[],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[],"values":[],"capacity":4097},"claimed_value":0}'
         self.assertFalse(verify_serialized_certificate(oversized))
 
+    def test_rejects_oversized_selected_witness(self):
+        instance = KnapsackInstance((2, 3), (4, 5), 5)
+        certificate = solve_knapsack(instance)
+        certificate["selected_indices"] = [0, 1, 2]
+        self.assertFalse(verify_certificate(instance, certificate))
+        fixture = (
+            Path(__file__).resolve().parents[2]
+            / "formal/ed25519/AKSI/DPCertificate/fixtures/knapsack-v0-too-many-indices.payload"
+        ).read_text(encoding="utf-8")
+        self.assertFalse(verify_serialized_certificate(fixture))
+
     def test_rejects_non_object_certificate(self):
         instance = KnapsackInstance((1,), (2,), 1)
         for malformed in (None, [], "not a certificate", 7):
