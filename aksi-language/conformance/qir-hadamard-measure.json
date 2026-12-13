@@ -1,0 +1,27 @@
+{
+  "schema": "AKSI-QIR/0.1",
+  "circuit_id": "fixture-hadamard-measure",
+  "qubit_count": 1,
+  "operations": [
+    {
+      "op": "H",
+      "targets": [
+        0
+      ]
+    },
+    {
+      "op": "MEASURE",
+      "targets": [
+        0
+      ],
+      "classical_bits": [
+        0
+      ]
+    }
+  ],
+  "simulator": {
+    "mode": "classical_state_vector",
+    "seed": 1234,
+    "max_state_bytes": 1048576
+  }
+}

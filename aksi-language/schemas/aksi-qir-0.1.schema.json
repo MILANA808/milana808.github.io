@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://milana808.github.io/aksi-language/schemas/aksi-qir-0.1.schema.json",
+  "title": "AKSI Quantum Intermediate Representation 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "circuit_id",
+    "qubit_count",
+    "operations",
+    "simulator"
+  ],
+  "properties": {
+    "schema": {
+      "const": "AKSI-QIR/0.1"
+    },
+    "circuit_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "qubit_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 24
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/gate"
+          },
+          {
+            "$ref": "#/$defs/measurement"
+          }
+        ]
+      }
+    },
+    "simulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "seed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "classical_state_vector"
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_state_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        }
+      }
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "targets"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "I",
+            "X",
+            "Y",
+            "Z",
+            "H",
+            "S",
+            "T",
+            "CNOT",
+            "CZ",
+            "SWAP",
+            "RX",
+            "RY",
+            "RZ"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "control": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parameter": {
+          "type": "number"
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "targets",
+        "classical_bits"
+      ],
+      "properties": {
+        "op": {
+          "const": "MEASURE"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "classical_bits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
