@@ -37,16 +37,22 @@ def canonical_payload(document):
 
 
 class KnapsackCertificateTests(unittest.TestCase):
-    def test_shared_cross_language_golden_fixture(self):
-        fixture_path = (
+    def test_shared_cross_language_golden_fixtures(self):
+        fixture_dir = (
             Path(__file__).resolve().parents[2]
-            / "formal/ed25519/AKSI/DPCertificate/fixtures/knapsack-v0-valid.json"
+            / "formal/ed25519/AKSI/DPCertificate/fixtures"
         )
-        fixture = fixture_path.read_text(encoding="utf-8")
-        instance = KnapsackInstance((2, 3), (4, 5), 5)
-        certificate = solve_knapsack(instance)
-        self.assertEqual(serialize_certificate(instance, certificate), fixture)
-        self.assertTrue(verify_serialized_certificate(fixture))
+        cases = [
+            ("knapsack-v0-valid.json", KnapsackInstance((2, 3), (4, 5), 5)),
+            ("knapsack-v0-empty.json", KnapsackInstance((), (), 0)),
+            ("knapsack-v0-overweight.json", KnapsackInstance((2,), (7,), 1)),
+        ]
+        for filename, instance in cases:
+            with self.subTest(fixture=filename):
+                fixture = (fixture_dir / filename).read_text(encoding="utf-8")
+                certificate = solve_knapsack(instance)
+                self.assertEqual(serialize_certificate(instance, certificate), fixture)
+                self.assertTrue(verify_serialized_certificate(fixture))
 
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
