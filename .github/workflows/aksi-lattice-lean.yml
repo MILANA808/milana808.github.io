@@ -36,3 +36,5 @@ jobs:
           build-args: "--wfail"
           test: false
           use-mathlib-cache: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
