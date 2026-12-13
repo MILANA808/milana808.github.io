@@ -40,6 +40,8 @@ The implementation enumerates all curve points, constructs all pairwise factor-b
 
 The machine-readable result is in `research/results/ecdlp-toy-relation-index-calculus-2026-12-04.json`. The runnable source is `research/ecdlp_toy_relation_index_calculus.py`.
 
+The modular solver now validates that its modulus is prime and rejects empty, ragged, or dimension-mismatched relation systems before elimination. Regression coverage includes composite modulus and malformed dimensions. The dedicated research CI runs these tests plus the four-curve BSGS/Pollard-rho baseline script.
+
 ## What this establishes
 
 It establishes that the implemented relation bookkeeping, modular linear-system solver, and final logarithm verification are internally consistent on this specific 97-element toy group. It is a useful test of the end-to-end *plumbing* that was absent from the earlier BSGS/Pollard-rho-only smoke test.
