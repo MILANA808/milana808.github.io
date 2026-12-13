@@ -83,6 +83,10 @@ class KnapsackCertificateTests(unittest.TestCase):
         ).splitlines()
         self.assertEqual(len(accepted), 40)
         self.assertEqual(len(rejected), 40)
+        from generate_differential_corpus import generate_payloads
+        regenerated_accepted, regenerated_rejected = generate_payloads()
+        self.assertEqual(accepted, regenerated_accepted)
+        self.assertEqual(rejected, regenerated_rejected)
         for index, payload in enumerate(accepted):
             with self.subTest(kind="accepted", index=index):
                 self.assertTrue(verify_serialized_certificate(payload))
