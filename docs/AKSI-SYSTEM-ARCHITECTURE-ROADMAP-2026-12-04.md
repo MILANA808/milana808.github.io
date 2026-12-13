@@ -31,7 +31,7 @@ Current implemented slice: 0/1 knapsack Bellman recurrence, exact-optimality the
 - Decoded values are converted into a typed Lean representation.
 - Independent validation checks the supplied certificate, not the producer/optimizer.
 
-Current state: Python v0 serializer/parser/checker exists. Lean has a strict canonical JSON decoder, typed acceptance predicates, and a soundness theorem for accepted JSON. The wire decoder accepts only compact canonical JSON and enforces 8 MiB payload, 128 item, 4096 capacity, and 1,000,000 table-cell limits.
+Current state: Python v0 serializer/parser/checker exists. Lean has a strict canonical JSON decoder, typed acceptance predicates, and a soundness theorem for accepted JSON. The wire decoder accepts only compact canonical JSON and enforces 8 MiB payload, 128 item, 4096 capacity, and 500,000 table-cell limits.
 
 ### C. Algorithm laboratory
 
@@ -107,7 +107,7 @@ Status: implemented with a strict canonical JSON envelope.
 - No universal Python-to-Lean equivalence claim is made.
 
 ### M3 — Cross-language golden vectors
-Status: implemented deterministic corpus with 81 shared payloads (40 accepted, 41 rejected) passing in both languages.
+Status: implemented deterministic corpus with 83 shared payloads (40 accepted, 43 rejected) passing in both languages.
 - Shared accepted and rejected payloads are consumed by Python and Lean.
 - Broader property-based and fuzz-generated differential testing remains future work.
 - Golden vectors are finite interoperability evidence, not a proof for all Python executions.
