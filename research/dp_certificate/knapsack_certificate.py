@@ -98,7 +98,7 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
                 if table[i][cap] != expected:
                     return False
 
-        if not isinstance(selected, list) or any(
+        if not isinstance(selected, list) or len(selected) > n or any(
             type(i) is not int or i < 0 or i >= n for i in selected
         ):
             return False
