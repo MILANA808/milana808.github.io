@@ -107,9 +107,9 @@ Status: implemented with a strict canonical JSON envelope.
 - No universal Python-to-Lean equivalence claim is made.
 
 ### M3 — Cross-language golden vectors
-Status: partially implemented; seven shared fixtures pass in both languages.
+Status: implemented deterministic corpus with 81 shared payloads (40 accepted, 41 rejected) passing in both languages.
 - Shared accepted and rejected payloads are consumed by Python and Lean.
-- Generated deterministic differential testing over a broad corpus remains future work.
+- Broader property-based and fuzz-generated differential testing remains future work.
 - Golden vectors are finite interoperability evidence, not a proof for all Python executions.
 
 ### M4 — Evidence ledger and reproducible experiments
