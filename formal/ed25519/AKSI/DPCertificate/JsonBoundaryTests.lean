@@ -47,4 +47,17 @@ example : acceptsV0Json booleanCapacityJson = false := by
 example : acceptsV0Json leadingSpaceJson = false := by
   native_decide
 
+/-- Deterministic corpus shared byte-for-byte with the Python regression suite. -/
+private def differentialAcceptedCorpus : List String :=
+  (include_str "fixtures/differential-accepted.jsonl").splitOn "\n" |>.filter (· != "")
+
+private def differentialRejectedCorpus : List String :=
+  (include_str "fixtures/differential-rejected.jsonl").splitOn "\n" |>.filter (· != "")
+
+example : differentialAcceptedCorpus.length = 40 := by native_decide
+example : differentialRejectedCorpus.length = 40 := by native_decide
+example : differentialAcceptedCorpus.all acceptsV0Json = true := by native_decide
+example : differentialRejectedCorpus.all (fun payload => !acceptsV0Json payload) = true := by
+  native_decide
+
 end AKSI.DPCertificate.JsonBoundaryTests
