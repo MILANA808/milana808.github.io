@@ -128,7 +128,7 @@ The Python-to-Lean research slice now includes:
 - a Lean soundness theorem showing accepted JSON decodes to a value satisfying the full certificate validity predicate;
 - Python producer, independent verifier, and strict v0 serializer/parser;
 - 83 shared payload fixtures consumed by both Lean and Python: 40 accepted and 43 rejected, with a checked-in deterministic generator;
-- a passing dedicated CI run on branch commit `3834b4f9c1947f36d00672dc9d804511a62f5055`, including 14 Python tests and Lean axiom audit.
+- a passing dedicated CI run on the 83-case resource-bound code head, including 16 Python tests, Lean compilation, and theorem axiom audit.
 
 This is a stronger boundary than the initial 2026-12-04 snapshot, but it is not full formal verification of the Python implementation. The 83-case shared fixture matrix demonstrates finite interoperability only; it does not prove equivalence of both implementations for all possible inputs. Both implementations now enforce matching payload, item-count, capacity, and table-cell limits. The certificate and checker remain O(nW), with no compactness or speedup claim.
 
