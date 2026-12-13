@@ -2,7 +2,7 @@
 
 Date: 2026-12-04; implementation status updated 2026-12-13.
 
-<badge>Implemented and CI-compiled</badge>
+**Status: implemented and CI-compiled.**
 
 ## Objective
 
