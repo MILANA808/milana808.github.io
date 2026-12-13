@@ -1,6 +1,6 @@
 # AKSI DP Certificate — formalization status
 
-Last verified against branch head: `3834b4f9c1947f36d00672dc9d804511a62f5055` (2026-12-13).
+Last verified against branch head: `ee5603c49c392e853c90ea8b6ede9bdf1f115313` (2026-12-13).
 
 ## Current verified implementation
 
@@ -10,7 +10,8 @@ Last verified against branch head: `3834b4f9c1947f36d00672dc9d804511a62f5055` (2
 - a suffix-oriented 0/1-knapsack DP producer;
 - an independent verifier that checks every supplied recurrence cell and the selected-item witness without calling the solver;
 - strict canonical JSON v0 serialization and parsing;
-- duplicate-key rejection at every object depth, exact field sets, and rejection of Boolean-as-integer values.
+- duplicate-key rejection at every object depth, exact field sets, and rejection of Boolean-as-integer values;
+- explicit limits: 8 MiB UTF-8 payload, 128 items, capacity 4096, and 1,000,000 DP table cells.
 
 The certificate contains an `(n+1) × (W+1)` table. Producer and verifier are O(nW) in the table dimensions. This is a transparent full-table certificate, not a compact certificate or speedup.
 
@@ -22,6 +23,7 @@ The pinned Lake package in `formal/ed25519` compiles the DP certificate modules:
 - full-table equality with the canonical finite suffix table;
 - typed v0 table and full-certificate contracts;
 - strict canonical JSON decoder in `AKSI.DPCertificate.JsonBoundary`;
+- matching decoder resource limits: 8 MiB payload, 128 items, capacity 4096, and 1,000,000 table cells;
 - Boolean input, witness, and full-certificate acceptance predicates;
 - soundness theorem connecting accepted JSON to `DecodedV0Certificate.Valid`.
 
@@ -29,14 +31,16 @@ The JSON decoder accepts only the exact compact canonical representation produce
 
 ### Shared cross-language fixtures
 
-Both Lean (`include_str`) and Python consume the same seven payload files:
-- valid: ordinary optimum, empty instance with zero capacity, overweight item;
-- rejected: duplicate key, unknown field, Boolean capacity, leading whitespace.
+Both Lean (`include_str`) and Python consume the same 81 deterministic payloads:
+- 40 accepted generated certificates;
+- 41 rejected payloads, including duplicate keys, unknown fields, Boolean capacity, leading whitespace, malformed claims/tables, and capacity above the configured limit.
+
+The corpus is reproducible with `python research/dp_certificate/generate_differential_corpus.py`; the Python test suite regenerates it in memory and checks byte-for-byte equality with the checked-in fixtures.
 
 The current dedicated workflow passed on the branch head:
-https://github.com/MILANA808/milana808.github.io/actions/runs/49047980927
+https://github.com/MILANA808/milana808.github.io/actions/runs/49066849665
 
-The Python suite passed 14 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration. Lean compiled all modules, all seven shared-fixture examples, and the theorem axiom audit.
+The Python suite passed 16 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration, shared-corpus regeneration, and resource-limit regressions. Lean compiled all modules, all seven shared-fixture examples, and the theorem axiom audit.
 
 ## Axiom audit
 
