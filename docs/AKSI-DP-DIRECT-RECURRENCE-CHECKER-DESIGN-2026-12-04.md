@@ -1,15 +1,12 @@
-# AKSI DP Certificate: Direct Recurrence Checker Design
+# AKSI DP Certificate: Direct Recurrence Checker
 
-Date: 2026-12-04
-Status: design specification; not a completed Lean proof.
+Date: 2026-12-04; implementation status updated 2026-12-13.
+
+<badge>Implemented and CI-compiled</badge>
 
 ## Objective
 
-Replace the current baseline predicate
-
-`candidate = finiteSuffixTable items capacity`
-
-with a checker that validates a supplied finite suffix-DP table locally, by checking its shape, base row, and Bellman transitions. The checker must not construct the canonical table and compare the two whole values.
+Validate a supplied finite suffix-DP table locally by checking its shape, base row, and Bellman transitions. The checker must inspect the supplied table rather than construct a canonical table and compare the two whole values.
 
 ## Certificate convention
 
@@ -22,46 +19,32 @@ For items `items = [a_0, ..., a_(n-1)]` and capacity `W`, the certificate contai
 
   `R_i[c] = max(R_(i+1)[c], a_i.value + R_(i+1)[c - a_i.weight])` when `a_i.weight <= c`;
 
-  otherwise
+  otherwise `R_i[c] = R_(i+1)[c]`.
 
-  `R_i[c] = R_(i+1)[c]`.
+## Implemented Lean modules
 
-The conditional is important: the exclude transition is always available; the include transition is available only when the item fits. This is equivalent to the shared core's Bellman recurrence, whose out-of-capacity include branch contributes zero under `max`.
+- `AKSI.DPCertificate.RecurrenceChecker`: executable direct recurrence acceptance predicate.
+- `AKSI.DPCertificate.RecurrenceCheckerTests`: regression examples for valid and malformed tables.
+- `AKSI.DPCertificate.FullTableEquality`: theorem connecting accepted finite recurrence tables with the canonical finite suffix table.
+- `AKSI.DPCertificate.JsonBoundary`: separate strict canonical JSON transport decoder and soundness theorem.
 
-## Proposed checker decomposition
+The dedicated CI compiles the recurrence checker, tests, full-table theorem, and JSON boundary under the pinned Lean 4.19 toolchain.
 
-1. `rowHasWidth W row`: checks `row.length = W + 1`.
-2. `rowIsZero W row`: checks the terminal row has the required width and all cells are zero.
-3. `transitionCell item nextRow c`: computes the expected value at capacity `c`, using total list access with a safe default only after shape validation, or a proof-carrying bounded accessor.
-4. `rowMatchesTransition item W current next`: checks every capacity from zero through W against the Bellman transition.
-5. `checkRows items W rows`: consumes items and rows in lockstep; rejects missing rows, extra rows, and malformed widths.
-6. `acceptsRecurrenceTable`: exposes the executable Boolean result.
+## Proof obligations and current status
 
-## Proof obligations
+- Shape soundness: acceptance implies the required row and column dimensions.
+- Base soundness: the terminal row is all zeroes.
+- Transition soundness: each accepted adjacent row pair satisfies the Bellman recurrence for every capacity in the certificate range.
+- Table-to-model theorem: the accepted finite table equals `finiteSuffixTable items W`.
+- Optimum extraction: the first row's cell at capacity `W` equals the mathematical DP value.
+- Malformed dimensions: missing/extra rows and short/long rows are rejected by the checker.
 
-- **Shape soundness:** acceptance implies exactly `items.length + 1` rows and `W + 1` cells per row.
-- **Base soundness:** the final row is all zeroes.
-- **Transition soundness:** every accepted adjacent row pair satisfies the Bellman recurrence at every capacity in the certificate range.
-- **Table-to-model theorem:** the accepted finite table equals `finiteSuffixTable items W`.
-- **Optimum extraction:** the first row's cell at capacity `W` equals `dp items W`.
-- **Malformed-input safety:** wrong row counts and widths return false; no partial indexing or panic is permitted.
+## Engineering boundary
 
-## Engineering constraints
+The checker inspects the supplied table and does not use `finiteSuffixTable` or `dp` as its acceptance decision. The JSON decoder is a separate layer: transport parsing and mathematical table acceptance are distinct responsibilities.
 
-- The checker must inspect the supplied table directly; it must not call `finiteSuffixTable` or `dp` to decide acceptance.
-- Use bounded iteration over `List.range (W + 1)` or a structurally recursive capacity traversal.
-- Avoid unchecked `get!`; if list indexing is used, make the width precondition explicit and prove the access is in bounds.
-- Keep the existing canonical equality checker temporarily as a reference baseline until the recurrence checker and its soundness proof compile in CI.
-- Add adversarial tests for missing/extra rows, short/long rows, a nonzero terminal cell, and a single altered transition cell.
-- Preserve the distinction between Lean theorem results and Python/JSON transport correctness. This specification does not claim that Python JSON has been parsed or verified by Lean.
+The JSON decoder currently accepts only strict compact canonical JSON. The shared cross-language fixture matrix checks three accepted and four rejected payloads. This finite interoperability evidence is not a theorem of equivalence for all Python and Lean inputs.
 
-## Acceptance criteria for declaring this milestone complete
+## Complexity and limitations
 
-The milestone is complete only when:
-1. the executable Lean checker validates the recurrence directly;
-2. Lean proves acceptance implies the table invariant and the DP optimum claim;
-3. malformed dimensions are rejected without exceptions;
-4. the Lean CI job compiles all new modules;
-5. regression tests cover valid and tampered tables.
-
-Until then, the current `TableVerifier.lean` remains a canonical-table equality baseline, not the direct recurrence checker.
+The certificate and verifier are O(nW) in table dimensions. There is no compact-certificate or asymptotic speedup claim. Resource caps for hostile or oversized JSON payloads remain a transport-hardening task.
