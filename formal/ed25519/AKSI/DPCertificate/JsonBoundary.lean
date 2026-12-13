@@ -19,6 +19,12 @@ The final Boolean acceptance predicate is sound for DecodedV0Certificate.Valid.
 open Lean
 namespace AKSI.DPCertificate.JsonBoundary
 
+/-- Conservative resource bounds for untrusted serialized certificates. -/
+def maxPayloadBytes : Nat := 8 * 1024 * 1024
+def maxItems : Nat := 128
+def maxCapacity : Nat := 4096
+def maxTableCells : Nat := 1_000_000
+
 private def objectFieldCount (value : Json) : Except String Nat := do
   let fields ← value.getObj?
   pure <| fields.fold (init := 0) fun count _ _ => count + 1
@@ -33,6 +39,8 @@ private def getNatMatrix (value : Json) : Except String (List (List Nat)) := do
 
 /-- Decode a canonical v0 JSON envelope into the full typed certificate. -/
 def decodeV0Certificate (payload : String) : Except String DecodedV0Certificate := do
+  if payload.utf8ByteSize > maxPayloadBytes then
+    throw "payload exceeds maximum byte size"
   let json ← Json.parse payload
   if Json.compress json != payload then
     throw "non-canonical JSON (duplicate keys or non-canonical encoding)"
@@ -45,6 +53,12 @@ def decodeV0Certificate (payload : String) : Except String DecodedV0Certificate 
   let weights ← getNatList (← instanceJson.getObjVal? "weights")
   let values ← getNatList (← instanceJson.getObjVal? "values")
   let capacity ← (← instanceJson.getObjVal? "capacity").getNat?
+  if weights.length > maxItems then
+    throw "item count exceeds maximum"
+  if capacity > maxCapacity then
+    throw "capacity exceeds maximum"
+  if (weights.length + 1) * (capacity + 1) > maxTableCells then
+    throw "DP table exceeds maximum cell count"
   let table ← getNatMatrix (← json.getObjVal? "table")
   let selectedIndices ← getNatList (← json.getObjVal? "selected_indices")
   let claimedValue ← (← json.getObjVal? "claimed_value").getNat?
