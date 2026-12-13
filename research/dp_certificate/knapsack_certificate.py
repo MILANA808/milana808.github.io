@@ -70,6 +70,8 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
         n, capacity = len(instance.weights), instance.capacity
         if n > MAX_ITEMS or capacity > MAX_CAPACITY or (n + 1) * (capacity + 1) > MAX_TABLE_CELLS:
             return False
+        if not isinstance(certificate, dict):
+            return False
         if certificate.get("schema") != "aksi.knapsack.dp-certificate.v0":
             return False
         table = certificate["table"]
