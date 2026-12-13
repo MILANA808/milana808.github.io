@@ -54,11 +54,15 @@ Lean:
 - `acceptsV0Json` combines parsing and typed acceptance.
 - `acceptsV0Json_sound` proves accepted JSON decodes to a certificate satisfying `DecodedV0Certificate.Valid`.
 
+## Resource bounds
+
+Both implementations reject payloads larger than 8 MiB, instances with more than 128 items, capacities above 4096, or tables whose expected dimensions exceed 1,000,000 cells. These are explicit engineering limits, not mathematical restrictions on the underlying knapsack problem.
+
 ## Cross-language evidence and limitations
 
-Lean and Python consume the same seven fixture payloads: three accepted examples (ordinary, empty/zero-capacity, overweight item) and four rejected examples (duplicate key, unknown field, Boolean capacity, leading whitespace). The dedicated CI run compiles the Lean examples and passes the Python suite.
+Lean and Python consume the same deterministic corpus of 81 payloads: 40 accepted and 41 rejected. The corpus generator is checked in at `research/dp_certificate/generate_differential_corpus.py`; Python tests regenerate the payloads and compare them byte-for-byte with the shared fixtures. The rejected cases cover duplicate keys, unknown fields, wrong types, tampering, malformed claims, and resource-limit violations. The dedicated CI compiles the Lean examples and passes the Python suite.
 
-This does not prove Python-to-Lean equivalence for all inputs and does not formally verify the Python source. The parser intentionally rejects semantically equivalent but noncanonical JSON formatting.
+This does not prove Python-to-Lean equivalence for all inputs and does not formally verify the Python source. The parser intentionally rejects semantically equivalent but noncanonical JSON formatting. The resource caps are implementation-level guardrails and do not change the mathematical theorem.
 
 ## Complexity
 
