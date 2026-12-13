@@ -16,7 +16,11 @@ const {chromium}=require("playwright");
   try {
     await page.goto("http://127.0.0.1:4173/bot.html",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_MATH_INTELLIGENCE&&window.AKSI_POLYNOMIAL_PROOF);
+    await page.waitForFunction(()=>window.AKSI_SYSTEM_API&&
+      window.AKSI_SYSTEM_API.initialized&&
+      window.AKSI_SYSTEM_API.initialized.registered.includes("cognition.run"));
     await page.waitForFunction(()=>document.querySelector("#st")?.textContent.includes("poly=true"));
+
     await page.locator("#q").fill("Сколько будет одна треть плюс одна шестая?");
     await page.locator("#go").click();
     await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).waitFor();
@@ -26,14 +30,31 @@ const {chromium}=require("playwright");
     await page.locator(".msg.bot").filter({hasText:"ALGEBRAIC_IDENTITY_PROVED"}).waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"polynomial-proof"}).waitFor();
 
+    // Exercise the real UI route into the model-free runtime, not only its Node API.
+    await page.locator("#q").fill("автономно: одна треть плюс одна шестая");
+    await page.locator("#go").click();
+    await page.locator(".msg.bot").filter({hasText:"Точный результат: 1/2"}).last().waitFor();
+    await page.locator(".msg.bot").filter({hasText:"Повторная проверка: пройдена"}).last().waitFor();
+    await page.locator(".msg.bot .badge").filter({hasText:"independent-runtime"}).waitFor();
+
+    // With all external requests blocked, source retrieval must fail closed and invent no results.
+    const unavailable = await page.evaluate(async()=>{
+      return await window.AKSI_KNOWLEDGE_SOURCES.searchAll("AKSI offline E2E source test");
+    });
+    assert.equal(unavailable.ok,false);
+    assert.equal(unavailable.sources.length,0);
+    assert.equal(unavailable.providers.Wikipedia.ok,false);
+    assert.equal(unavailable.providers.Grokipedia.ok,false);
+    assert.equal(unavailable.providers.DuckDuckGo.error,"BACKEND_NOT_CONFIGURED");
+
     await page.locator("button[data-action='diagnostics']").click();
     await page.locator(".msg.bot").filter({hasText:"ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ"}).waitFor();
     await page.locator(".msg.bot .badge").filter({hasText:"11/11 checks"}).waitFor();
 
     await page.reload({waitUntil:"domcontentloaded"});
-    await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_POLYNOMIAL_PROOF);
+    await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_POLYNOMIAL_PROOF&&window.AKSI_SYSTEM_API);
     assert.deepEqual(errors,[]);
-    console.log("AKSI browser E2E: offline load, Russian arithmetic, polynomial proof, reload — passed");
+    console.log("AKSI browser E2E: offline load, Russian arithmetic, polynomial proof, independent UI runtime, fail-closed sources, diagnostics and reload — passed");
   } finally {
     await browser.close();
   }

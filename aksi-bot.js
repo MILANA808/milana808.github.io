@@ -157,26 +157,26 @@
   }
   async function localResearch(topic) {
     topic = normalizeQuery(topic);
-    var lang = /[а-яё]/i.test(topic) ? "ru" : "en";
-    var api = "https://" + lang + ".wikipedia.org/w/api.php?action=opensearch&search=" +
-      encodeURIComponent(topic) + "&limit=4&namespace=0&format=json&origin=*";
-    var a = await fetch(api, { cache: "no-store" }).then(function (r) { return r.json(); });
-    var titles = a[1] || [], urls = a[3] || [], sources = [];
-    for (var i = 0; i < titles.length; i++) {
-      try {
-        var p = await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titles[i]), { cache: "no-store" }).then(function (r) { return r.json(); });
-        if (p && (p.extract || p.description))
-          sources.push({ title: p.title || titles[i], url: urls[i], text: p.extract || p.description });
-      } catch (e) {}
+    if (!G.AKSI_KNOWLEDGE_SOURCES || !G.AKSI_KNOWLEDGE_SOURCES.searchAll) {
+      return { text: "Модуль источников не загружен. Интернет-исследование не выполнено.", sources: [], providers: {} };
     }
-    var lines = ["Исследование: " + topic, "Источников: " + sources.length, ""];
-    if (!sources.length) lines.push("Источники не получены (сеть). Попробуйте позже.");
-    else sources.forEach(function (s, i) {
-      lines.push((i + 1) + ". " + s.title + " — " + (s.text || "").slice(0, 220));
-      if (s.url) lines.push("   " + s.url);
+    var pack = await G.AKSI_KNOWLEDGE_SOURCES.searchAll(topic, { limit: 5 });
+    var sources = pack.sources || [];
+    var lines = ["Исследование: " + topic, "Получено источников: " + sources.length, ""];
+    Object.keys(pack.providers || {}).forEach(function (name) {
+      var status = pack.providers[name] || {};
+      lines.push("· " + name + ": " + (status.ok ? ("доступен, результатов " + (status.count || 0)) : ("недоступен (" + (status.error || "ошибка") + ")")));
     });
-    lines.push("", "Это выдержки из открытых источников, не окончательная истина.");
-    return { text: lines.join("\n"), sources: sources };
+    lines.push("");
+    if (!sources.length) lines.push("Источники не получены. Не буду заполнять пробелы выдуманными сведениями.");
+    sources.forEach(function (source, i) {
+      lines.push((i + 1) + ". [" + (source.provider || "Источник") + "] " + (source.title || "Без заголовка"));
+      if (source.text) lines.push(String(source.text).slice(0, 360));
+      if (source.url) lines.push(source.url);
+      lines.push("");
+    });
+    lines.push(pack.claim_boundary || "Выдержки и поисковые результаты — отправная точка; для выводов проверяйте первичные документы.");
+    return { text: lines.join("\n"), sources: sources, providers: pack.providers || {}, retrieved_at: pack.retrieved_at || null };
   }
 
   async function status() {
@@ -321,7 +321,18 @@
           var head = "AKSI Infinity · " + live.status + "\nЗадача: " + live.id + "\n\n";
           var ev = live.verification ? "\n\nПроверка: источников " + live.verification.sources_count + ", независимых доменов " + live.verification.independent_source_count + "." : "";
           var rc = live.receipt ? "\nReceipt: " + live.receipt.protocol + " · " + live.receipt.result_hash : "";
-          return applyGate({ text: head + body + ev + rc, source: "infinity-agent", offline: false, sources: live.sources, receipt: live.receipt, verification: live.verification, score: live.sources.length ? 0.08 : 0.001 }, q);
+          var knowledgePack = null;
+          if (G.AKSI_KNOWLEDGE_SOURCES && G.AKSI_KNOWLEDGE_SOURCES.searchAll) {
+            try { knowledgePack = await G.AKSI_KNOWLEDGE_SOURCES.searchAll(topic, { limit: 5 }); } catch (_) {}
+          }
+          var extraSources = knowledgePack && knowledgePack.sources || [];
+          var knownUrls = {};
+          (live.sources || []).forEach(function (s) { if (s && s.url) knownUrls[s.url] = true; });
+          var addedSources = extraSources.filter(function (s) { return s && s.url && !knownUrls[s.url]; });
+          var sourceNote = addedSources.length ? "\n\nДополнительные источники знаний AKSI:\n" +
+            addedSources.map(function (s) { return "· [" + (s.provider || "Источник") + "] " + (s.title || "") + "\n  " + (s.url || "") + (s.text ? "\n  " + String(s.text).slice(0, 260) : ""); }).join("\n") : "";
+          var allSources = (live.sources || []).concat(addedSources);
+          return applyGate({ text: head + body + ev + rc + sourceNote, source: "infinity-agent", offline: false, sources: allSources, knowledgeProviders: knowledgePack && knowledgePack.providers, receipt: live.receipt, verification: live.verification, score: allSources.length ? 0.08 : 0.001 }, q);
         } catch (e) {
           /* fall through to the historic local research path */
         }
