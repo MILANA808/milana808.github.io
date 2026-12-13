@@ -68,11 +68,26 @@ def enumerate_curve_points():
 
 
 def solve_unique_mod_prime(matrix, rhs, modulus):
-    """Gauss-Jordan solve; require a unique solution for all unknown columns."""
+    """Gauss-Jordan solve over a prime field; require a unique solution."""
+    if not isinstance(modulus, int) or modulus < 2:
+        raise ValueError("modulus must be a prime integer")
+    if modulus % 2 == 0:
+        if modulus != 2:
+            raise ValueError("modulus must be prime")
+    else:
+        divisor = 3
+        while divisor * divisor <= modulus:
+            if modulus % divisor == 0:
+                raise ValueError("modulus must be prime")
+            divisor += 2
+    if not matrix or len(matrix) != len(rhs):
+        raise ValueError("relation matrix and right-hand side dimensions must match")
+    cols = len(matrix[0])
+    if cols == 0 or any(len(row) != cols for row in matrix):
+        raise ValueError("relation matrix must be nonempty and rectangular")
     aug = [[v % modulus for v in row] + [b % modulus]
            for row, b in zip(matrix, rhs)]
     rows = len(aug)
-    cols = len(matrix[0])
     pivot_row = 0
     pivot_cols = []
     for col in range(cols):
