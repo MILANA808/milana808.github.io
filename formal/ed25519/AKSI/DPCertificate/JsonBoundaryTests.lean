@@ -55,7 +55,7 @@ private def differentialRejectedCorpus : List String :=
   (include_str "fixtures/differential-rejected.jsonl").splitOn "\n" |>.filter (· != "")
 
 example : differentialAcceptedCorpus.length = 40 := by native_decide
-example : differentialRejectedCorpus.length = 40 := by native_decide
+example : differentialRejectedCorpus.length = 41 := by native_decide
 example : differentialAcceptedCorpus.all acceptsV0Json = true := by native_decide
 example : differentialRejectedCorpus.all (fun payload => !acceptsV0Json payload) = true := by
   native_decide
