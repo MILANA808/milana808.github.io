@@ -4,8 +4,9 @@ namespace AKSI.DPCertificate.JsonBoundaryTests
 
 open AKSI.DPCertificate.JsonBoundary
 
+/-- Shared fixture consumed by both Lean and Python regression suites. -/
 private def validCanonicalJson : String :=
-  "{\"table\":[[0,0,4,5,5,9],[0,0,0,5,5,5],[0,0,0,0,0,0]],\"selected_indices\":[0,1],\"schema\":\"aksi.knapsack.dp-certificate.v0\",\"instance\":{\"weights\":[2,3],\"values\":[4,5],\"capacity\":5},\"claimed_value\":9}"
+  include_str "fixtures/knapsack-v0-valid.json"
 
 private def duplicateKeyJson : String :=
   "{\"table\":[[0,0,4,5,5,9],[0,0,0,5,5,5],[0,0,0,0,0,0]],\"selected_indices\":[0,1],\"schema\":\"aksi.knapsack.dp-certificate.v0\",\"schema\":\"aksi.knapsack.dp-certificate.v0\",\"instance\":{\"weights\":[2,3],\"values\":[4,5],\"capacity\":5},\"claimed_value\":9}"
