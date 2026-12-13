@@ -80,7 +80,9 @@ def solve_unique_mod_prime(matrix, rhs, modulus):
             if modulus % divisor == 0:
                 raise ValueError("modulus must be prime")
             divisor += 2
-    if not matrix or len(matrix) != len(rhs):
+    if not matrix:
+        raise ValueError("relation matrix must be nonempty")
+    if len(matrix) != len(rhs):
         raise ValueError("relation matrix and right-hand side dimensions must match")
     cols = len(matrix[0])
     if cols == 0 or any(len(row) != cols for row in matrix):
