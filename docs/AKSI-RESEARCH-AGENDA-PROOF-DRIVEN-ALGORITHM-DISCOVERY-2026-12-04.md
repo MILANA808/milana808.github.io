@@ -127,9 +127,9 @@ The Python-to-Lean research slice now includes:
 - typed full-certificate contracts and a strict canonical JSON decoder;
 - a Lean soundness theorem showing accepted JSON decodes to a value satisfying the full certificate validity predicate;
 - Python producer, independent verifier, and strict v0 serializer/parser;
-- seven shared payload fixtures consumed by both Lean and Python: three accepted and four rejected;
+- 81 shared payload fixtures consumed by both Lean and Python: 40 accepted and 41 rejected, with a checked-in deterministic generator;
 - a passing dedicated CI run on branch commit `3834b4f9c1947f36d00672dc9d804511a62f5055`, including 14 Python tests and Lean axiom audit.
 
-This is a stronger boundary than the initial 2026-12-04 snapshot, but it is not full formal verification of the Python implementation. The shared fixture matrix demonstrates finite interoperability only; it does not prove equivalence of both implementations for all possible inputs. The certificate and checker remain O(nW), with no compactness or speedup claim.
+This is a stronger boundary than the initial 2026-12-04 snapshot, but it is not full formal verification of the Python implementation. The 81-case shared fixture matrix demonstrates finite interoperability only; it does not prove equivalence of both implementations for all possible inputs. Both implementations now enforce matching payload, item-count, capacity, and table-cell limits. The certificate and checker remain O(nW), with no compactness or speedup claim.
 
 The exact current status and proof boundary are maintained in `docs/AKSI-DP-CERTIFICATE-FORMALIZATION-STATUS-2026-12-04.md`.
