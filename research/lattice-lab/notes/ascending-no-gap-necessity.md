@@ -17,7 +17,8 @@ Then each next weight must satisfy
 \[
 a_k\le 2r\sum_{i<k}a_i+1.
 \]
-This is the necessity direction corresponding to `AscendingNoGap`.
+This is the necessity direction corresponding to the local inequalities in
+`AscendingNoGap`, **provided sortedness is supplied separately**.
 
 ## Proof by deficit from the maximum
 
@@ -55,6 +56,33 @@ contradicting \(D=2rP+1\).
 
 Therefore no failing index exists, which proves the required inequalities.
 
+## Formalization boundary discovered in the repository
+
+The current Lean definition of `AscendingNoGap` is recursive and checks
+positivity, nonnegative suffix sums, and the local gap inequality. It does
+**not** encode `List.Pairwise (· ≤ ·)`. The deficit proof needs that order
+hypothesis; it cannot establish the local inequalities for an arbitrary
+permutation of a covered weight list.
+
+Concrete counterexample at radius \(r=1\):
+
+- Ascending weights `[1, 2, 4]` generate every integer in `[-7, 7]`.
+- The permutation `[4, 1, 2]` generates exactly the same set of sums, since
+  permuting weight/coefficient coordinates preserves the attainable set.
+- But `AscendingNoGap 1 0 [4, 1, 2]` is false at its first step because
+  \(4\not\le 1\).
+
+Thus coverage is invariant under permutation, whereas this recursive
+predicate is order-sensitive. A correct reverse theorem must either:
+1. take `List.Pairwise (· ≤ ·) weights` as an explicit premise, or
+2. sort the weights and separately prove that sorting preserves the
+   coefficient-list coverage predicate.
+
+The current end-to-end characterization already has an explicit
+`hordered` premise. The intended reverse theorem should be stated against
+`AscendingGapBounded` (or `AscendingNoGap` with an additional order
+premise), not as an unconditional equivalence for arbitrary list order.
+
 ## Lean formalization plan
 
 1. Prove a list/Finset lemma converting bounded coefficients \(c_i\) to
@@ -64,9 +92,11 @@ Therefore no failing index exists, which proves the required inequalities.
 3. Derive that every suffix deficit is zero.
 4. Bound the remaining prefix deficit by \(2rP\), then close by `omega`.
 5. Connect the abstract indexed theorem to the list representation
-   `boundedCoefficientLists` and `listWeightedSum`.
+   `boundedCoefficientLists` and `listWeightedSum`, preserving the
+   explicit sortedness premise.
 6. Prove the reverse implication beside the existing
-   `ascendingNoGap_to_admissible` and combine both directions.
+   `ascendingNoGap_to_admissible` and combine both directions only with
+   the order and radius premises visible in the theorem statement.
 
 ## Important scope notes
 
@@ -74,6 +104,6 @@ Therefore no failing index exists, which proves the required inequalities.
   coefficient set contains only the zero vector, so coverage does not imply
   the positive-weight no-gap condition.
 - Sortedness and positivity are essential premises for the suffix argument.
-- This note does not claim a Lean theorem, a passing build, or an end-to-end
-  equivalence. The current formal file proves the sufficient direction;
-  this note records the necessity argument to be formalized.
+- This note does not claim a Lean theorem, a passing Lean build, or an
+  end-to-end equivalence. The current formal file proves the sufficient
+  direction; this note records the necessity argument to be formalized.
