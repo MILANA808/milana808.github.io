@@ -23,7 +23,7 @@ namespace AKSI.DPCertificate.JsonBoundary
 def maxPayloadBytes : Nat := 8 * 1024 * 1024
 def maxItems : Nat := 128
 def maxCapacity : Nat := 4096
-def maxTableCells : Nat := 1_000_000
+def maxTableCells : Nat := 500_000
 
 private def objectFieldCount (value : Json) : Except String Nat := do
   let fields ← value.getObj?
