@@ -38,7 +38,7 @@ For n items and capacity W, table has n+1 rows and each row has W+1 entries. Ent
 - Reject negative capacity, non-positive weights, and negative values.
 - Reject unsupported schema versions, malformed dimensions, unknown fields, duplicate object keys, and out-of-range or duplicate indices.
 - Never trust `claimed_value` or table entries without checking them.
-- Resource limits on payload size, n, W, and total table cells are implementation policy and remain to be enforced explicitly at the transport boundary.
+- Resource limits are enforced at both boundaries: 8 MiB payload, at most 128 items, capacity at most 4096, and at most 500,000 table cells.
 
 ## Implementations
 
