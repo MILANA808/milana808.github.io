@@ -1,6 +1,6 @@
 # AKSI Knapsack Certificate Format — v0
 
-Status: interoperability specification only; not yet a Lean-verified parser.
+Status: implemented in Python and decoded/validated by Lean; interoperability evidence is finite, not a universal cross-language equivalence proof. Last checked: 2026-12-13.
 
 ## Mathematical problem
 
@@ -8,22 +8,16 @@ Input is an ordered finite list of items and a non-negative capacity. Each item 
 
 ## Canonical JSON transport envelope
 
-```json
-{
-  "schema": "aksi.knapsack.dp-certificate.v0",
-  "instance": {"weights": [2, 3, 4], "values": [4, 5, 7], "capacity": 5},
-  "table": [
-    [0, 0, 0, 4, 5, 9],
-    [0, 0, 0, 5, 5, 5],
-    [0, 0, 0, 0, 7, 7],
-    [0, 0, 0, 0, 0, 0]
-  ],
-  "selected_indices": [0, 1],
-  "claimed_value": 9
-}
-```
+The logical envelope contains exactly five top-level fields:
+- `schema`: `aksi.knapsack.dp-certificate.v0`;
+- `instance`: exactly `weights`, `values`, and `capacity`;
+- `table`: the complete suffix-oriented DP table;
+- `selected_indices`: strictly increasing selected item positions;
+- `claimed_value`: the witness value and optimum claimed by the certificate.
 
-The example is illustrative. Python now provides `serialize_certificate` and `verify_serialized_certificate` for this complete envelope. The parser rejects unknown top-level and instance fields, unsupported schema identifiers, malformed values, and booleans where integer values are required.
+The canonical wire encoding is compact JSON with object keys sorted in descending lexical order at every object level. No insignificant whitespace is permitted. This exact byte representation matches the Lean 4.19 `Json.compress` output used by the decoder.
+
+The example below is illustrative; the three valid and four invalid shared payloads live in `formal/ed25519/AKSI/DPCertificate/fixtures/`.
 
 ## Table semantics
 
@@ -36,20 +30,36 @@ For n items and capacity W, table has n+1 rows and each row has W+1 entries. Ent
 
 ## Witness semantics
 
-selected_indices must be strictly increasing, distinct integers in [0, n). Its total weight must be at most W and its total value must equal claimed_value. Recurrence verification establishes the DP upper bound; the witness establishes attainability.
+`selected_indices` must be strictly increasing, distinct integers in [0, n). Its total weight must be at most W and its total value must equal `claimed_value`. Recurrence verification establishes the DP upper bound; the witness establishes attainability.
 
 ## Validation rules
 
 - Parse integers exactly; reject booleans where an integer is required.
 - Reject negative capacity, non-positive weights, and negative values.
-- Reject unsupported schema versions, malformed dimensions, and out-of-range or duplicate indices.
-- Never trust claimed_value or table entries without checking them.
-- Resource limits on n, W, and total table cells are implementation policy, not mathematical theorems.
+- Reject unsupported schema versions, malformed dimensions, unknown fields, duplicate object keys, and out-of-range or duplicate indices.
+- Never trust `claimed_value` or table entries without checking them.
+- Resource limits on payload size, n, W, and total table cells are implementation policy and remain to be enforced explicitly at the transport boundary.
 
-## Current proof boundary
+## Implementations
 
-Python now serializes and parses the complete v0 envelope and validates recurrence cells and the witness without calling the solver. Tests cover round-trip parsing, tampering, unknown fields, and boolean-as-integer rejection.
+Python:
+- `serialize_certificate` emits the canonical v0 envelope.
+- `verify_serialized_certificate` rejects duplicate keys at every nesting level, validates types and exact field sets, checks the recurrence and witness, then requires exact canonical re-serialization.
+- The checker does not call the solver.
 
-Lean proves exact optimality of the mathematical recurrence and a proof-carrying certificate interface. It does not yet parse this format or prove that Python's table-checking procedure implies the Lean predicates.
+Lean:
+- `AKSI.DPCertificate.JsonBoundary.decodeV0Certificate` parses canonical JSON into typed values.
+- `acceptsV0Input` validates the schema, parallel arrays, positive weights, and recurrence table.
+- `acceptsV0Witness` validates ordered indices, feasibility, and claimed value.
+- `acceptsV0Json` combines parsing and typed acceptance.
+- `acceptsV0Json_sound` proves accepted JSON decodes to a certificate satisfying `DecodedV0Certificate.Valid`.
 
-The table and current checker are O(nW). This is a transparent baseline, not a compact certificate or a novelty claim.
+## Cross-language evidence and limitations
+
+Lean and Python consume the same seven fixture payloads: three accepted examples (ordinary, empty/zero-capacity, overweight item) and four rejected examples (duplicate key, unknown field, Boolean capacity, leading whitespace). The dedicated CI run compiles the Lean examples and passes the Python suite.
+
+This does not prove Python-to-Lean equivalence for all inputs and does not formally verify the Python source. The parser intentionally rejects semantically equivalent but noncanonical JSON formatting.
+
+## Complexity
+
+The table and current verifier are O(nW). This is a transparent auditable baseline, not a compact certificate, performance improvement, or novelty claim.
