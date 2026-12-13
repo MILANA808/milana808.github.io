@@ -92,3 +92,7 @@ jobs:
           python-version: "3.13"
       - name: Run certificate tests
         run: python -m unittest discover -s research/dp_certificate -v
+      - name: Run toy ECDLP regression checks
+        run: |
+          python -m unittest research.test_ecdlp_toy_relation_index_calculus -v
+          python research/ecdlp_toy_baseline.py
