@@ -1,63 +1,75 @@
-# AKSI DP Certificate — current formalization boundary
+# AKSI DP Certificate — formalization status
 
-Date: 2026-12-04
+Last verified against branch head: `3834b4f9c1947f36d00672dc9d804511a62f5055` (2026-12-13).
 
-## Python baseline
+## Current verified implementation
 
-The reference implementation is in `research/dp_certificate/knapsack_certificate.py`.
-It emits the complete 0/1-knapsack dynamic-programming table and a selected-item witness.
-The verifier independently checks every recurrence cell and checks feasibility and value
-of the witness. It does not call the solver.
+### Python
 
-The deterministic differential test now generates **1,000** small instances using seed
-`20261204` and compares each solver result with exhaustive subset enumeration. The six-test
-Python suite was executed locally against the exact source contents fetched from this GitHub
-branch; it passed under Python 3.13.5. The result record is
-`research/dp_certificate/results/knapsack-1000-seeded-tests-2026-12-04.json`.
+`research/dp_certificate/knapsack_certificate.py` provides:
+- a suffix-oriented 0/1-knapsack DP producer;
+- an independent verifier that checks every supplied recurrence cell and the selected-item witness without calling the solver;
+- strict canonical JSON v0 serialization and parsing;
+- duplicate-key rejection at every object depth, exact field sets, and rejection of Boolean-as-integer values.
 
-Run from the repository root:
+The certificate contains an `(n+1) × (W+1)` table. Producer and verifier are O(nW) in the table dimensions. This is a transparent full-table certificate, not a compact certificate or speedup.
+
+### Lean 4.19
+
+The pinned Lake package in `formal/ed25519` compiles the DP certificate modules:
+- Bellman recurrence and suffix-table correspondence;
+- direct recurrence checker and its soundness/completeness properties;
+- full-table equality with the canonical finite suffix table;
+- typed v0 table and full-certificate contracts;
+- strict canonical JSON decoder in `AKSI.DPCertificate.JsonBoundary`;
+- Boolean input, witness, and full-certificate acceptance predicates;
+- soundness theorem connecting accepted JSON to `DecodedV0Certificate.Valid`.
+
+The JSON decoder accepts only the exact compact canonical representation produced by the Python serializer. Lean's `Json.compress` serialization and Python's descending-key canonical serializer are aligned.
+
+### Shared cross-language fixtures
+
+Both Lean (`include_str`) and Python consume the same seven payload files:
+- valid: ordinary optimum, empty instance with zero capacity, overweight item;
+- rejected: duplicate key, unknown field, Boolean capacity, leading whitespace.
+
+The current dedicated workflow passed on the branch head:
+https://github.com/MILANA808/milana808.github.io/actions/runs/49047980927
+
+The Python suite passed 14 tests, including the 1,000-instance deterministic comparison with exhaustive subset enumeration. Lean compiled all modules, all seven shared-fixture examples, and the theorem axiom audit.
+
+## Axiom audit
+
+The audited theorems report only Lean foundational dependencies:
+- `dp_is_exact_optimum`, `verified_certificate_is_optimal`, `decodedV0Certificate_to_verifiedCertificate`: `propext`, `Quot.sound`;
+- JSON acceptance soundness theorems: `propext`.
+
+No `sorryAx` appeared in those audited dependency reports. A source scan of the changed Lean files found no `sorry`, `admit`, or custom `axiom` declarations; the keyword hits were explanatory comments.
+
+## Exact boundary — what is and is not established
+
+Established:
+1. Lean proves the mathematical 0/1-knapsack recurrence has the stated optimum.
+2. Lean proves soundness of its typed and JSON acceptance predicates.
+3. Python independently checks the supplied DP table and witness.
+4. Python and Lean agree on the seven shared canonical and malformed payload fixtures.
+5. CI compiles the formal modules and runs the regression suite.
+
+Not established:
+- a formal verification of the Python implementation;
+- a theorem proving equivalence of Python and Lean acceptance for every possible payload;
+- arbitrary noncanonical JSON acceptance (the decoder intentionally rejects it);
+- compactness or an asymptotic improvement;
+- any cryptographic break or new ECDLP result.
+
+## Next work
+
+1. Add a generated deterministic differential corpus and compare both implementations on every payload.
+2. Add explicit resource limits for payload size, item count, capacity, and table cell count at the transport boundary.
+3. Review the full PR change set semantically before merging into `main`.
+
+Run Python tests from the repository root:
 
 ```bash
 python -m unittest discover -s research/dp_certificate -v
 ```
-
-This is a test of the Python implementation, not a proof of its correctness for all inputs.
-The test's exhaustive oracle is only used on deliberately small instances.
-
-## Lean foundation
-
-`formal/dp_certificate/Optimality.lean` states and proves a generic theorem:
-
-- a candidate is feasible;
-- every feasible alternative has value at most a given upper bound;
-- the candidate attains that upper bound;
-- therefore the candidate is optimal.
-
-This theorem is a small mathematical foundation only. It does **not** yet prove:
-- the Python recurrence implements the mathematical recurrence;
-- a serialized Python certificate is parsed or checked by Lean;
-- the upper bound is derived from the DP table;
-- compactness of the certificate;
-- any runtime or asymptotic improvement.
-
-## Complexity and limitation
-
-The current Python certificate contains an `(n+1) × (W+1)` table, so its size is
-`O(nW)`, and its verifier checks `O(nW)` cells. It is an auditable baseline, not
-a compact certificate.
-
-## Acceptance criteria for the next stage
-
-1. Add a CI run for the new branch commits; the earlier nine passing PR checks belong to
-   commit `d8da8a4`, before these latest additions, and must not be attributed to this head.
-2. Compile the Lean file using the repository's pinned Lean toolchain. No `lean` or `lake`
-   executable was available in the local execution environment, so compilation is pending.
-3. Define a machine-readable certificate format shared by Python and Lean.
-4. Prove that the Lean checker accepts exactly certificates satisfying the recurrence
-   and witness conditions.
-5. Only then claim a formal link between the Python producer and Lean checker.
-
-
-## Lean CI debugging record
-
-The first dedicated CI attempt failed before compilation because the Lean action was pointed at the repository root, which has no `lean-toolchain`. The action was corrected to use `formal/ed25519`, where the pinned Lean 4.19.0 toolchain lives. The next run installed Lean and built the existing Lake package, then exposed a genuine proof-script error in this file. That proof step has been rewritten as an explicit `calc` chain. The corrected file is committed, but its final CI compilation result is not yet confirmed.
