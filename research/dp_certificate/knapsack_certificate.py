@@ -10,6 +10,11 @@ from dataclasses import asdict, dataclass
 import json
 from typing import Any
 
+MAX_PAYLOAD_BYTES = 8 * 1024 * 1024
+MAX_ITEMS = 128
+MAX_CAPACITY = 4096
+MAX_TABLE_CELLS = 1_000_000
+
 
 @dataclass(frozen=True)
 class KnapsackInstance:
@@ -32,6 +37,8 @@ def solve_knapsack(instance: KnapsackInstance) -> dict[str, Any]:
     """Compute an optimum and emit a full-table certificate."""
     instance.validate()
     n, capacity = len(instance.weights), instance.capacity
+    if n > MAX_ITEMS or capacity > MAX_CAPACITY or (n + 1) * (capacity + 1) > MAX_TABLE_CELLS:
+        raise ValueError("instance exceeds certificate resource limits")
     table = [[0] * (capacity + 1) for _ in range(n + 1)]
     # Suffix-oriented rows: table[i][cap] is the optimum for items[i:].
     # This matches the head-recursive Lean definition dp (item :: rest) cap.
@@ -60,6 +67,9 @@ def verify_certificate(instance: KnapsackInstance, certificate: dict[str, Any]) 
     """Check a certificate independently; never invokes the solver."""
     try:
         instance.validate()
+        n, capacity = len(instance.weights), instance.capacity
+        if n > MAX_ITEMS or capacity > MAX_CAPACITY or (n + 1) * (capacity + 1) > MAX_TABLE_CELLS:
+            return False
         if certificate.get("schema") != "aksi.knapsack.dp-certificate.v0":
             return False
         table = certificate["table"]
@@ -153,7 +163,7 @@ def verify_serialized_certificate(payload: str) -> bool:
     enforces the same canonical byte representation used by the Lean decoder.
     """
     try:
-        if not isinstance(payload, str):
+        if not isinstance(payload, str) or len(payload.encode("utf-8")) > MAX_PAYLOAD_BYTES:
             return False
         document = json.loads(payload, object_pairs_hook=_reject_duplicate_object_keys)
         if not isinstance(document, dict) or set(document) != {
@@ -174,6 +184,10 @@ def verify_serialized_certificate(payload: str) -> bool:
                 or type(capacity) is not int
                 or any(type(x) is not int for x in weights)
                 or any(type(x) is not int for x in values)):
+            return False
+        if len(weights) > MAX_ITEMS or capacity > MAX_CAPACITY:
+            return False
+        if (len(weights) + 1) * (capacity + 1) > MAX_TABLE_CELLS:
             return False
         instance = KnapsackInstance(tuple(weights), tuple(values), capacity)
         certificate = {
