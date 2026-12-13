@@ -70,6 +70,26 @@ class KnapsackCertificateTests(unittest.TestCase):
                 payload = (fixture_dir / filename).read_text(encoding="utf-8")
                 self.assertFalse(verify_serialized_certificate(payload))
 
+    def test_generated_differential_corpus_shared_with_lean(self):
+        fixture_dir = (
+            Path(__file__).resolve().parents[2]
+            / "formal/ed25519/AKSI/DPCertificate/fixtures"
+        )
+        accepted = (fixture_dir / "differential-accepted.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines()
+        rejected = (fixture_dir / "differential-rejected.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines()
+        self.assertEqual(len(accepted), 40)
+        self.assertEqual(len(rejected), 40)
+        for index, payload in enumerate(accepted):
+            with self.subTest(kind="accepted", index=index):
+                self.assertTrue(verify_serialized_certificate(payload))
+        for index, payload in enumerate(rejected):
+            with self.subTest(kind="rejected", index=index):
+                self.assertFalse(verify_serialized_certificate(payload))
+
     def test_fixed_instance(self):
         instance = KnapsackInstance((2, 3, 4), (4, 5, 7), 5)
         certificate = solve_knapsack(instance)
