@@ -38,3 +38,4 @@
 {"table":[[0,0,1,4,12,12],[0,0,1,4,12,12],[0,0,0,4,12,12],[0,0,0,4,7,7],[0,0,0,4,4,4],[0,0,0,4,4,4],[0,0,0,0,0,0]],"selected_indices":[2],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[4,2,4,4,7,3],"values":[11,1,12,7,7,4],"capacity":5},"claimed_value":13}
 {"table":[[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[],"values":[],"capacity":15},"claimed_value":0}
 {"table":[[0,0],[0,0],[0,0],[0,0],[0,0]],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[6,3,6,5],"values":[2,3,8,3],"capacity":1},"claimed_value":0}
+{"table":[],"selected_indices":[],"schema":"aksi.knapsack.dp-certificate.v0","instance":{"weights":[],"values":[],"capacity":4097},"claimed_value":0}
