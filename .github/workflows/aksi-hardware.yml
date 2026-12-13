@@ -1,0 +1,31 @@
+name: AKSI Hardware
+
+on:
+  pull_request:
+    paths:
+      - 'hardware/**'
+      - '.github/workflows/aksi-hardware.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hardware/**'
+      - '.github/workflows/aksi-hardware.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gcd-rtl-simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+      - name: Compile SystemVerilog testbench
+        run: |
+          iverilog -g2012 -Wall -s aksi_gcd_core_tb -o /tmp/aksi-gcd.vvp \
+            hardware/rtl/aksi_gcd_core.sv hardware/tb/aksi_gcd_core_tb.sv
+      - name: Run differential simulation
+        run: vvp /tmp/aksi-gcd.vvp
