@@ -97,8 +97,8 @@ def acceptsV0Witness (certificate : DecodedV0Certificate) : Bool :=
     false
   else
     match resolveV0Indices certificate.input.items certificate.selectedIndices with
-  | none => false
-  | some chosen =>
+    | none => false
+    | some chosen =>
       decide (List.Pairwise (fun left right => left < right)
         certificate.selectedIndices) &&
       decide (
