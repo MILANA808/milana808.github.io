@@ -36,6 +36,18 @@ class RelationPipelineTests(unittest.TestCase):
         self.assertEqual(solution, [1, 2])
         self.assertEqual(rank, 2)
 
+    def test_composite_modulus_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "prime"):
+            lab.solve_unique_mod_prime([[1]], [1], 15)
+
+    def test_malformed_matrix_dimensions_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "dimensions"):
+            lab.solve_unique_mod_prime([[1], [1]], [1], 97)
+        with self.assertRaisesRegex(ValueError, "rectangular"):
+            lab.solve_unique_mod_prime([[1, 2], [3]], [1, 2], 97)
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            lab.solve_unique_mod_prime([], [], 97)
+
     def test_underdetermined_system_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "rank"):
             lab.solve_unique_mod_prime([[1, 1]], [2], 97)
