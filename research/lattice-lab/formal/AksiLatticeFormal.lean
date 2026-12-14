@@ -2451,4 +2451,65 @@ theorem signed_sum_coverage_implies_bounded_deficit_representation
     ring
 
 
+/-!
+## Prefix/suffix deficit contradiction
+
+This theorem composes the already checked finite-sum lemmas into the
+central contradiction for a fixed split. It deliberately takes the
+partition's weighted-sum identity as an explicit premise: the remaining
+work is to derive that identity and the suffix weight bound from a sorted
+indexed list and its coverage witness.
+-/
+
+/-- A fixed prefix/suffix split cannot represent the critical deficit
+2*r*P+1 when the prefix has total weight P, each prefix deficit is
+bounded by 2*r, and every suffix weight is strictly larger than the
+critical deficit. This is the finite-set core of the necessity argument. -/
+theorem prefix_suffix_deficit_split_contradiction
+    {α : Type} [DecidableEq α]
+    (prefix suffix : Finset α)
+    (r P D : ℤ)
+    (weights deficits : α → ℤ)
+    (hr : 0 ≤ r)
+    (hP : 0 ≤ P)
+    (hD : D = 2 * r * P + 1)
+    (hprefixWeightSum : (∑ i ∈ prefix, weights i) = P)
+    (hprefixWeightNonnegative : ∀ i ∈ prefix, 0 ≤ weights i)
+    (hprefixDeficitNonnegative : ∀ i ∈ prefix, 0 ≤ deficits i)
+    (hprefixDeficitBound : ∀ i ∈ prefix, deficits i ≤ 2 * r)
+    (hsuffixWeight : ∀ i ∈ suffix, D < weights i)
+    (hsuffixDeficitNonnegative : ∀ i ∈ suffix, 0 ≤ deficits i)
+    (hsplit :
+      (∑ i ∈ prefix, deficits i * weights i) +
+        (∑ i ∈ suffix, deficits i * weights i) = D) :
+    False := by
+  have hDpositive : 0 < D := by
+    rw [hD]
+    nlinarith
+  have hprefixNonnegative :
+      0 ≤ (∑ i ∈ prefix, deficits i * weights i) := by
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (hprefixDeficitNonnegative i hi)
+      (hprefixWeightNonnegative i hi)
+  have hprefixBound :
+      (∑ i ∈ prefix, deficits i * weights i) ≤ 2 * r * P := by
+    rw [← hprefixWeightSum]
+    exact nonnegative_prefix_deficit_le_capacity prefix r weights deficits
+      hprefixWeightNonnegative hprefixDeficitBound
+  have hsuffixCase :
+      (∑ i ∈ suffix, deficits i * weights i) = 0 ∨
+        D < (∑ i ∈ suffix, deficits i * weights i) :=
+    nonnegative_deficit_sum_zero_or_gt suffix D weights deficits
+      hDpositive hsuffixWeight hsuffixDeficitNonnegative
+  have htotal :
+      (∑ i ∈ prefix, deficits i * weights i) +
+        (∑ i ∈ suffix, deficits i * weights i) = 2 * r * P + 1 := by
+    simpa [hD] using hsplit
+  exact deficit_from_maximum_arithmetic_contradiction
+    r P (∑ i ∈ prefix, deficits i * weights i)
+      (∑ i ∈ suffix, deficits i * weights i)
+      hprefixNonnegative hprefixBound htotal (by simpa [hD] using hsuffixCase)
+
+
 end AksiLatticeFormal
