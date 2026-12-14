@@ -2347,4 +2347,62 @@ theorem deficit_from_maximum_arithmetic_contradiction
   omega
 
 
+
+
+/-- Every coefficient in a generated bounded coefficient list lies in
+the centered interval [-r,r]. -/
+theorem bounded_coefficient_lists_member_bounds
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := by
+  induction weights with
+  | nil =>
+      intro coefficients hcoeff c hc
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp at hc
+  | cons weight weights ih =>
+      intro coefficients hcoeff c hc
+      have hcoeff' :
+          coefficients ∈
+            ((Finset.univ : Finset (Fin (2 * r + 1))).product
+              (boundedCoefficientLists r weights)).image
+              (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+        simpa only [boundedCoefficientLists] using hcoeff
+      rcases Finset.mem_image.mp hcoeff' with ⟨pair, hp, hEq⟩
+      rcases pair with ⟨head, tail⟩
+      have htail : tail ∈ boundedCoefficientLists r weights :=
+        (Finset.mem_product.mp hp).2
+      have hhead : head.val < 2 * r + 1 := head.isLt
+      subst coefficients
+      simp only [List.mem_cons] at hc
+      rcases hc with hc | hc
+      · subst c
+        constructor <;> omega
+      · exact ih tail htail c hc
+
+/-- Replacing each bounded coefficient c by its deficit r-c changes
+the weighted sum to r times the total weight minus the original sum. -/
+theorem listWeightedSum_map_sub
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => r - c)) =
+      r * weights.sum - listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons coefficient coefficients =>
+          have htail : weights.length = coefficients.length := by
+            simp at hlen
+            omega
+          simp only [List.map_cons, listWeightedSum, List.sum_cons]
+          rw [ih coefficients htail]
+          ring
+
+
 end AksiLatticeFormal
