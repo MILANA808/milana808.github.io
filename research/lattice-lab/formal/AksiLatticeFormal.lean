@@ -2467,35 +2467,35 @@ bounded by 2*r, and every suffix weight is strictly larger than the
 critical deficit. This is the finite-set core of the necessity argument. -/
 theorem prefix_suffix_deficit_split_contradiction
     {α : Type} [DecidableEq α]
-    (prefix suffix : Finset α)
+    (prefixSet suffix : Finset α)
     (r P D : ℤ)
     (weights deficits : α → ℤ)
     (hr : 0 ≤ r)
     (hP : 0 ≤ P)
     (hD : D = 2 * r * P + 1)
-    (hprefixWeightSum : (∑ i ∈ prefix, weights i) = P)
-    (hprefixWeightNonnegative : ∀ i ∈ prefix, 0 ≤ weights i)
-    (hprefixDeficitNonnegative : ∀ i ∈ prefix, 0 ≤ deficits i)
-    (hprefixDeficitBound : ∀ i ∈ prefix, deficits i ≤ 2 * r)
+    (hprefixWeightSum : (∑ i ∈ prefixSet, weights i) = P)
+    (hprefixWeightNonnegative : ∀ i ∈ prefixSet, 0 ≤ weights i)
+    (hprefixDeficitNonnegative : ∀ i ∈ prefixSet, 0 ≤ deficits i)
+    (hprefixDeficitBound : ∀ i ∈ prefixSet, deficits i ≤ 2 * r)
     (hsuffixWeight : ∀ i ∈ suffix, D < weights i)
     (hsuffixDeficitNonnegative : ∀ i ∈ suffix, 0 ≤ deficits i)
     (hsplit :
-      (∑ i ∈ prefix, deficits i * weights i) +
+      (∑ i ∈ prefixSet, deficits i * weights i) +
         (∑ i ∈ suffix, deficits i * weights i) = D) :
     False := by
   have hDpositive : 0 < D := by
     rw [hD]
     nlinarith
   have hprefixNonnegative :
-      0 ≤ (∑ i ∈ prefix, deficits i * weights i) := by
+      0 ≤ (∑ i ∈ prefixSet, deficits i * weights i) := by
     apply Finset.sum_nonneg
     intro i hi
     exact mul_nonneg (hprefixDeficitNonnegative i hi)
       (hprefixWeightNonnegative i hi)
   have hprefixBound :
-      (∑ i ∈ prefix, deficits i * weights i) ≤ 2 * r * P := by
+      (∑ i ∈ prefixSet, deficits i * weights i) ≤ 2 * r * P := by
     rw [← hprefixWeightSum]
-    exact nonnegative_prefix_deficit_le_capacity prefix r weights deficits
+    exact nonnegative_prefix_deficit_le_capacity prefixSet r weights deficits
       hprefixWeightNonnegative hprefixDeficitBound
   have hsuffixCase :
       (∑ i ∈ suffix, deficits i * weights i) = 0 ∨
@@ -2503,11 +2503,11 @@ theorem prefix_suffix_deficit_split_contradiction
     nonnegative_deficit_sum_zero_or_gt suffix D weights deficits
       hDpositive hsuffixWeight hsuffixDeficitNonnegative
   have htotal :
-      (∑ i ∈ prefix, deficits i * weights i) +
+      (∑ i ∈ prefixSet, deficits i * weights i) +
         (∑ i ∈ suffix, deficits i * weights i) = 2 * r * P + 1 := by
     simpa [hD] using hsplit
   exact deficit_from_maximum_arithmetic_contradiction
-    r P (∑ i ∈ prefix, deficits i * weights i)
+    r P (∑ i ∈ prefixSet, deficits i * weights i)
       (∑ i ∈ suffix, deficits i * weights i)
       hprefixNonnegative hprefixBound htotal (by simpa [hD] using hsuffixCase)
 
