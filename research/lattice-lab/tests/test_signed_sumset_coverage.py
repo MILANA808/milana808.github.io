@@ -106,6 +106,20 @@ class SignedSumsetCoverageAudit(unittest.TestCase):
         self.assertLessEqual(2, radius * sum(weights))
         self.assertNotIn(2, reachable)
 
+    def test_coverage_is_permutation_invariant(self):
+        # The represented set is order-independent, even though a
+        # recursive list predicate may be order-sensitive.
+        ascending = (1, 2, 4)
+        descending = tuple(reversed(ascending))
+        expected = set(range(-7, 8))
+
+        self.assertEqual(_reachable(ascending, 1), expected)
+        self.assertEqual(_reachable(descending, 1), expected)
+        self.assertEqual(
+            _reachable(ascending, 1),
+            _reachable(descending, 1),
+        )
+
     def test_zero_radius_degenerates_to_zero(self):
         for weights in ((1,), (1, 2, 3), (2, 4, 6)):
             self.assertEqual(_reachable(weights, 0), {0})
