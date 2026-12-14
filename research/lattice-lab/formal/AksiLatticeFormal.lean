@@ -2404,4 +2404,65 @@ theorem listWeightedSum_map_sub
           ring
 
 
+/-- Every generated bounded coefficient list has exactly one entry per weight. -/
+theorem bounded_coefficient_lists_length
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    coefficients.length = weights.length := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      rfl
+  | cons weight weights ih =>
+      obtain ⟨head, tail, hcoefficients, hheadLower, hheadUpper, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight weights coefficients hcoeff
+      subst coefficients
+      simp
+      exact ih tail htail
+
+/-- Coverage of the full signed interval supplies a representation of every
+deficit D in [0, 2*r*sum(weights)] after reflecting coefficients c to r-c.
+The resulting deficits are explicitly nonnegative and at most 2*r. -/
+theorem signed_sum_coverage_implies_bounded_deficit_representation
+    (r : ℕ) (weights : List ℤ) (D : ℤ)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target)
+    (hDlower : 0 ≤ D)
+    (hDupper : D ≤ 2 * (r : ℤ) * weights.sum) :
+    ∃ deficits : List ℤ,
+      deficits.length = weights.length ∧
+      (∀ d ∈ deficits, 0 ≤ d ∧ d ≤ 2 * (r : ℤ)) ∧
+      listWeightedSum weights deficits = D := by
+  let capacity : ℤ := (r : ℤ) * weights.sum
+  have htargetLower : -capacity ≤ capacity - D := by
+    dsimp [capacity] at *
+    omega
+  have htargetUpper : capacity - D ≤ capacity := by
+    dsimp [capacity] at *
+    omega
+  obtain ⟨coefficients, hcoefficients, hsum⟩ :=
+    hcoverage (capacity - D) (by simpa [capacity] using htargetLower)
+      (by simpa [capacity] using htargetUpper)
+  have hlength :=
+    bounded_coefficient_lists_length r weights coefficients hcoefficients
+  have hbounds :=
+    bounded_coefficient_lists_member_bounds r weights coefficients hcoefficients
+  refine ⟨coefficients.map (fun c => (r : ℤ) - c), ?_, ?_, ?_⟩
+  · simp [hlength]
+  · intro d hd
+    rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    have hcBounds := hbounds c hc
+    constructor <;> omega
+  · have hmap := listWeightedSum_map_sub (r : ℤ) weights coefficients hlength
+    dsimp [capacity] at hsum ⊢
+    rw [hmap, hsum]
+    ring
+
+
 end AksiLatticeFormal
