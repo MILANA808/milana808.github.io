@@ -2255,4 +2255,96 @@ theorem listWeightedSum_reverse
                   simp [listWeightedSum, add_comm]
 
 
+
+
+/-!
+## Deficit-from-maximum: finite-sum core
+
+These lemmas isolate the arithmetic used by the proposed necessity proof.
+They do not yet establish the ordered-list suffix hypotheses; those must be
+derived separately from coverage and sortedness.
+-/
+
+/-- If every suffix weight is strictly larger than a positive threshold,
+then a nonnegative integer deficit sum is either zero or strictly larger
+than that threshold. -/
+theorem nonnegative_deficit_sum_zero_or_gt
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (threshold : ℤ)
+    (weights deficits : α → ℤ)
+    (hthreshold : 0 < threshold)
+    (hweight : ∀ i ∈ s, threshold < weights i)
+    (hdeficit : ∀ i ∈ s, 0 ≤ deficits i) :
+    (∑ i ∈ s, deficits i * weights i) = 0 ∨
+      threshold < (∑ i ∈ s, deficits i * weights i) := by
+  classical
+  by_cases hzero : ∀ i ∈ s, deficits i = 0
+  · left
+    simp [hzero]
+  · right
+    push_neg at hzero
+    obtain ⟨i, hi, hpositive⟩ := hzero
+    have hdi : 1 ≤ deficits i := by
+      have hnonneg := hdeficit i hi
+      omega
+    have hwi : 0 < weights i :=
+      lt_trans hthreshold (hweight i hi)
+    have hterm : threshold < deficits i * weights i := by
+      have hmul : weights i ≤ deficits i * weights i := by
+        calc
+          weights i = 1 * weights i := by ring
+          _ ≤ deficits i * weights i :=
+            mul_le_mul_of_nonneg_right hdi (le_of_lt hwi)
+      omega
+    have hsum :
+        deficits i * weights i ≤
+          ∑ j ∈ s, deficits j * weights j := by
+      exact Finset.single_le_sum
+        (fun j hj =>
+          mul_nonneg (hdeficit j hj)
+            (le_of_lt (lt_trans hthreshold (hweight j hj))))
+        hi
+    omega
+
+/-- Prefix deficits bounded coordinatewise by 2*r cannot exceed
+2*r times the sum of the nonnegative prefix weights. -/
+theorem nonnegative_prefix_deficit_le_capacity
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (weights deficits : α → ℤ)
+    (hr : 0 ≤ r)
+    (hweight : ∀ i ∈ s, 0 ≤ weights i)
+    (hdeficit : ∀ i ∈ s, 0 ≤ deficits i)
+    (hbound : ∀ i ∈ s, deficits i ≤ 2 * r) :
+    (∑ i ∈ s, deficits i * weights i) ≤
+      2 * r * (∑ i ∈ s, weights i) := by
+  calc
+    (∑ i ∈ s, deficits i * weights i) ≤
+        ∑ i ∈ s, (2 * r) * weights i := by
+      apply Finset.sum_le_sum
+      intro i hi
+      exact mul_le_mul_of_nonneg_right (hbound i hi)
+        (hweight i hi)
+    _ = 2 * r * (∑ i ∈ s, weights i) := by
+      simp [Finset.mul_sum]
+
+/-- Arithmetic contradiction at the maximum target: a prefix deficit
+bounded by 2*r*P cannot combine with a suffix deficit that is either zero
+or larger than 2*r*P+1 to sum to exactly 2*r*P+1. -/
+theorem deficit_from_maximum_arithmetic_contradiction
+    (r P prefixDeficit suffixDeficit : ℤ)
+    (hr : 0 < r)
+    (hP : 0 ≤ P)
+    (hprefixNonneg : 0 ≤ prefixDeficit)
+    (hprefixBound : prefixDeficit ≤ 2 * r * P)
+    (hsuffixNonneg : 0 ≤ suffixDeficit)
+    (htotal : prefixDeficit + suffixDeficit = 2 * r * P + 1)
+    (hsuffixCase :
+      suffixDeficit = 0 ∨ 2 * r * P + 1 < suffixDeficit) :
+    False := by
+  omega
+
+
 end AksiLatticeFormal
