@@ -2281,9 +2281,11 @@ theorem nonnegative_deficit_sum_zero_or_gt
   classical
   by_cases hzero : ∀ i ∈ s, deficits i = 0
   · left
-    simp [hzero]
+    apply Finset.sum_eq_zero
+    intro i hi
+    simp [hzero i hi]
   · right
-    push_neg at hzero
+    push Not at hzero
     obtain ⟨i, hi, hpositive⟩ := hzero
     have hdi : 1 ≤ deficits i := by
       have hnonneg := hdeficit i hi
@@ -2296,7 +2298,9 @@ theorem nonnegative_deficit_sum_zero_or_gt
           weights i = 1 * weights i := by ring
           _ ≤ deficits i * weights i :=
             mul_le_mul_of_nonneg_right hdi (le_of_lt hwi)
-      omega
+      calc
+        threshold < weights i := hweight i hi
+        _ ≤ deficits i * weights i := hmul
     have hsum :
         deficits i * weights i ≤
           ∑ j ∈ s, deficits j * weights j := by
@@ -2314,9 +2318,7 @@ theorem nonnegative_prefix_deficit_le_capacity
     (s : Finset α)
     (r : ℤ)
     (weights deficits : α → ℤ)
-    (hr : 0 ≤ r)
     (hweight : ∀ i ∈ s, 0 ≤ weights i)
-    (hdeficit : ∀ i ∈ s, 0 ≤ deficits i)
     (hbound : ∀ i ∈ s, deficits i ≤ 2 * r) :
     (∑ i ∈ s, deficits i * weights i) ≤
       2 * r * (∑ i ∈ s, weights i) := by
@@ -2335,11 +2337,7 @@ bounded by 2*r*P cannot combine with a suffix deficit that is either zero
 or larger than 2*r*P+1 to sum to exactly 2*r*P+1. -/
 theorem deficit_from_maximum_arithmetic_contradiction
     (r P prefixDeficit suffixDeficit : ℤ)
-    (hr : 0 < r)
-    (hP : 0 ≤ P)
-    (hprefixNonneg : 0 ≤ prefixDeficit)
     (hprefixBound : prefixDeficit ≤ 2 * r * P)
-    (hsuffixNonneg : 0 ≤ suffixDeficit)
     (htotal : prefixDeficit + suffixDeficit = 2 * r * P + 1)
     (hsuffixCase :
       suffixDeficit = 0 ∨ 2 * r * P + 1 < suffixDeficit) :
