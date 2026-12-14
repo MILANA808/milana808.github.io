@@ -2226,6 +2226,38 @@ theorem listWeightedSum_append_singleton
           rw [ih cs htail]
           ring
 
+/-- A matching weighted dot product splits exactly across take/drop.
+The length premise prevents the zero-on-mismatch convention from hiding
+a malformed coefficient suffix. -/
+theorem listWeightedSum_take_drop
+    (weights deficits : List ℤ)
+    (hlen : weights.length = deficits.length)
+    (k : ℕ) :
+    listWeightedSum weights deficits =
+      listWeightedSum (weights.take k) (deficits.take k) +
+        listWeightedSum (weights.drop k) (deficits.drop k) := by
+  induction k generalizing weights deficits with
+  | zero =>
+      simp [listWeightedSum]
+  | succ k ih =>
+      cases weights with
+      | nil =>
+          simp [listWeightedSum]
+      | cons weight weights =>
+          cases deficits with
+          | nil =>
+              simp at hlen
+          | cons deficit deficits =>
+              have htail : weights.length = deficits.length := by
+                simpa using hlen
+              change deficit * weight + listWeightedSum weights deficits =
+                (deficit * weight +
+                  listWeightedSum (weights.take k) (deficits.take k)) +
+                  listWeightedSum (weights.drop k) (deficits.drop k)
+              rw [ih weights deficits htail]
+              ring
+
+
 /-- Reversing weights and matching coefficients preserves the dot product. -/
 theorem listWeightedSum_reverse
     (weights coefficients : List ℤ)
