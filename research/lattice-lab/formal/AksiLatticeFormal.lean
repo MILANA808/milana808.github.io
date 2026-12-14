@@ -2332,11 +2332,12 @@ theorem nonnegative_prefix_deficit_le_capacity
     _ = 2 * r * (∑ i ∈ s, weights i) := by
       simp [Finset.mul_sum]
 
-/-- Arithmetic contradiction at the maximum target: a prefix deficit
-bounded by 2*r*P cannot combine with a suffix deficit that is either zero
-or larger than 2*r*P+1 to sum to exactly 2*r*P+1. -/
+/-- Arithmetic contradiction at the maximum target: a nonnegative prefix
+deficit bounded by 2*r*P cannot combine with a suffix deficit that is either
+zero or larger than 2*r*P+1 to sum to exactly 2*r*P+1. -/
 theorem deficit_from_maximum_arithmetic_contradiction
     (r P prefixDeficit suffixDeficit : ℤ)
+    (hprefixNonnegative : 0 ≤ prefixDeficit)
     (hprefixBound : prefixDeficit ≤ 2 * r * P)
     (htotal : prefixDeficit + suffixDeficit = 2 * r * P + 1)
     (hsuffixCase :
