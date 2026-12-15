@@ -97,6 +97,38 @@ def lattice_points_in_zonotope_2d(columns):
     }
 
 
+def arithmetic_tutte_lattice_point_count_2d(columns):
+    """Stanley/arithmetic-Tutte count for a full-rank 2D lattice zonotope.
+
+    For rank 2 this is 1 + sum of gcds of 1-column minors
+    + sum of absolute 2x2 minors over independent column pairs.
+    """
+    from math import gcd
+
+    if gcd_of_maximal_minors_2d(columns) == 0:
+        raise ValueError("the column set must have rank 2")
+
+    singleton_terms = sum(gcd(abs(x), abs(y)) for x, y in columns)
+    pair_terms = sum(
+        abs(determinant_2d(columns[i], columns[j]))
+        for i in range(len(columns))
+        for j in range(i + 1, len(columns))
+        if determinant_2d(columns[i], columns[j]) != 0
+    )
+    return 1 + singleton_terms + pair_terms
+
+
+def binary_coverage_certificate_2d(columns):
+    """Return exact counts; coverage holds iff the counts agree."""
+    binary_sums = subset_sums_2d(columns)
+    lattice_point_count = arithmetic_tutte_lattice_point_count_2d(columns)
+    return {
+        "distinct_binary_sums": len(binary_sums),
+        "lattice_points_in_zonotope": lattice_point_count,
+        "covers": len(binary_sums) == lattice_point_count,
+    }
+
+
 class ZonotopeLatticeObstructionTests(unittest.TestCase):
     def test_gcd_one_does_not_imply_subset_sum_coverage(self):
         columns = ((1, 0), (0, 1), (1, 3))
@@ -115,6 +147,10 @@ class ZonotopeLatticeObstructionTests(unittest.TestCase):
 
         # No integral 0/1 coefficient vector represents this target.
         self.assertNotIn(target, subset_sums_2d(columns))
+        certificate = binary_coverage_certificate_2d(columns)
+        self.assertEqual(certificate["distinct_binary_sums"], 8)
+        self.assertEqual(certificate["lattice_points_in_zonotope"], 9)
+        self.assertFalse(certificate["covers"])
 
     def test_non_totally_unimodular_matrix_can_still_have_full_subset_sum_coverage(self):
         columns = ((2, 2), (2, 1), (1, 1))
