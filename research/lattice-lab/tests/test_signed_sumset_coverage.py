@@ -28,6 +28,17 @@ def _coverage_condition(weights, radius):
     )
 
 
+def _reverse_recursive_admissible(weights, radius):
+    """Finite mirror of the Lean head-versus-tail predicate on reversed weights."""
+    reversed_weights = tuple(reversed(weights))
+    return all(
+        weight > 0
+        and sum(reversed_weights[index + 1 :]) >= 0
+        and weight <= 2 * radius * sum(reversed_weights[index + 1 :]) + 1
+        for index, weight in enumerate(reversed_weights)
+    )
+
+
 def _reachable(weights, radius):
     return {
         sum(c * a for c, a in zip(coefficients, weights))
@@ -105,6 +116,23 @@ class SignedSumsetCoverageAudit(unittest.TestCase):
         self.assertGreaterEqual(2, -radius * sum(weights))
         self.assertLessEqual(2, radius * sum(weights))
         self.assertNotIn(2, reachable)
+
+    def test_prefix_condition_matches_reversed_recursive_orientation(self):
+        # For primitive positive sorted lists, reversing the list turns
+        # each prefix bound into the Lean head-versus-tail bound.
+        checked = 0
+        for size in range(1, 6):
+            for weights in combinations_with_replacement(range(1, 9), size):
+                if _gcd(weights) != 1:
+                    continue
+                for radius in range(4):
+                    self.assertEqual(
+                        _coverage_condition(weights, radius),
+                        _reverse_recursive_admissible(weights, radius),
+                        msg=f"orientation mismatch: weights={weights}, radius={radius}",
+                    )
+                    checked += 1
+        self.assertGreater(checked, 0)
 
     def test_coverage_is_permutation_invariant(self):
         # The represented set is order-independent, even though a
