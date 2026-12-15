@@ -47,6 +47,56 @@ def rational_zonotope_witness(columns, coefficients):
     )
 
 
+def cross_2d(origin, left, right):
+    return (
+        (left[0] - origin[0]) * (right[1] - origin[1])
+        - (left[1] - origin[1]) * (right[0] - origin[0])
+    )
+
+
+def convex_hull_2d(points):
+    """Monotone-chain hull of a finite set of integer points."""
+    ordered = sorted(set(points))
+    if len(ordered) <= 1:
+        return ordered
+    lower = []
+    for point in ordered:
+        while len(lower) >= 2 and cross_2d(lower[-2], lower[-1], point) <= 0:
+            lower.pop()
+        lower.append(point)
+    upper = []
+    for point in reversed(ordered):
+        while len(upper) >= 2 and cross_2d(upper[-2], upper[-1], point) <= 0:
+            upper.pop()
+        upper.append(point)
+    return lower[:-1] + upper[:-1]
+
+
+def point_in_convex_polygon_2d(point, polygon):
+    """Exact boundary-inclusive test for a convex polygon."""
+    signs = [
+        cross_2d(polygon[i], polygon[(i + 1) % len(polygon)], point)
+        for i in range(len(polygon))
+    ]
+    return all(value >= 0 for value in signs) or all(value <= 0 for value in signs)
+
+
+def lattice_points_in_zonotope_2d(columns):
+    """Enumerate lattice points in the convex hull of all binary subset sums."""
+    vertices = subset_sums_2d(columns)
+    hull = convex_hull_2d(vertices)
+    lower = [min(point[axis] for point in hull) for axis in range(2)]
+    upper = [max(point[axis] for point in hull) for axis in range(2)]
+    return {
+        point
+        for point in product(
+            range(lower[0], upper[0] + 1),
+            range(lower[1], upper[1] + 1),
+        )
+        if point_in_convex_polygon_2d(point, hull)
+    }
+
+
 class ZonotopeLatticeObstructionTests(unittest.TestCase):
     def test_gcd_one_does_not_imply_subset_sum_coverage(self):
         columns = ((1, 0), (0, 1), (1, 3))
@@ -65,6 +115,20 @@ class ZonotopeLatticeObstructionTests(unittest.TestCase):
 
         # No integral 0/1 coefficient vector represents this target.
         self.assertNotIn(target, subset_sums_2d(columns))
+
+    def test_non_totally_unimodular_matrix_can_still_have_full_subset_sum_coverage(self):
+        columns = ((2, 2), (2, 1), (1, 1))
+        minors = [
+            determinant_2d(columns[i], columns[j])
+            for i in range(3)
+            for j in range(i + 1, 3)
+        ]
+        self.assertIn(2, (abs(value) for value in minors))
+        self.assertEqual(gcd_of_maximal_minors_2d(columns), 1)
+        self.assertEqual(
+            lattice_points_in_zonotope_2d(columns),
+            subset_sums_2d(columns),
+        )
 
     def test_all_subset_sums_are_integral(self):
         columns = ((1, 0), (0, 1), (1, 3))
