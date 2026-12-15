@@ -9,3 +9,14 @@ test('active AKSI frontend pages use the current Render backend, not the retired
     assert.doesNotMatch(source, /milana-backend\.replit\.app/, path);
   }
 });
+
+
+test('world Browser Actions uses authenticated two-party approvals and shared task identity', () => {
+  const source = fs.readFileSync('world/index.html', 'utf8');
+  assert.match(source, /window\\.AKSI_AUTH=\\{owner:null,approver:null\\}/);
+  assert.match(source, /request\\.headers\\.Authorization="Bearer "+ownerSession\\.token/);
+  assert.match(source, /approver_id:approver\\.user\\.id/);
+  assert.match(source, /},approver\\.token\\)/);
+  assert.match(source, /window\\.AKSI_TASK_ID=taskId/);
+  assert.match(source, /function currentTaskId\\(\\)/);
+});
