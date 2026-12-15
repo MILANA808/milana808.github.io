@@ -81,10 +81,46 @@ def point_in_convex_polygon_2d(point, polygon):
     return all(value >= 0 for value in signs) or all(value <= 0 for value in signs)
 
 
+def zonotope_vertices_2d(columns):
+    """Construct the 2D zonotope boundary from generators, without subset enumeration."""
+    from functools import cmp_to_key
+
+    oriented = []
+    start = [0, 0]
+    for x, y in columns:
+        if x == 0 and y == 0:
+            continue
+        if y < 0 or (y == 0 and x < 0):
+            ux, uy = -x, -y
+            start[0] += x
+            start[1] += y
+        else:
+            ux, uy = x, y
+        oriented.append((ux, uy))
+
+    def compare(left, right):
+        cross = left[0] * right[1] - left[1] * right[0]
+        if cross > 0:
+            return -1
+        if cross < 0:
+            return 1
+        return 0
+
+    oriented.sort(key=cmp_to_key(compare))
+    point = tuple(start)
+    boundary = [point]
+    for x, y in oriented:
+        point = (point[0] + x, point[1] + y)
+        boundary.append(point)
+    for x, y in oriented:
+        point = (point[0] - x, point[1] - y)
+        boundary.append(point)
+    return convex_hull_2d(boundary)
+
+
 def lattice_points_in_zonotope_2d(columns):
-    """Enumerate lattice points in the convex hull of all binary subset sums."""
-    vertices = subset_sums_2d(columns)
-    hull = convex_hull_2d(vertices)
+    """Enumerate lattice points using an O(n log n) generator-based hull."""
+    hull = zonotope_vertices_2d(columns)
     lower = [min(point[axis] for point in hull) for axis in range(2)]
     upper = [max(point[axis] for point in hull) for axis in range(2)]
     return {
@@ -169,6 +205,21 @@ class ZonotopeLatticeObstructionTests(unittest.TestCase):
             lattice_points_in_zonotope_2d(columns),
             subset_sums_2d(columns),
         )
+
+    def test_generator_hull_matches_exhaustive_hull(self):
+        cases = (
+            ((1, 0), (0, 1), (1, 3)),
+            ((2, 2), (2, 1), (1, 1)),
+            ((-1, 2), (2, -1), (-2, -3)),
+            ((1, 0), (-2, 0), (3, 0)),
+            ((0, 0), (1, -2), (-3, 1), (2, 2)),
+        )
+        for columns in cases:
+            with self.subTest(columns=columns):
+                self.assertEqual(
+                    zonotope_vertices_2d(columns),
+                    convex_hull_2d(subset_sums_2d(columns)),
+                )
 
     def test_all_subset_sums_are_integral(self):
         columns = ((1, 0), (0, 1), (1, 3))
