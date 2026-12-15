@@ -161,6 +161,10 @@ class ZonotopeLatticeObstructionTests(unittest.TestCase):
         ]
         self.assertIn(2, (abs(value) for value in minors))
         self.assertEqual(gcd_of_maximal_minors_2d(columns), 1)
+        certificate = binary_coverage_certificate_2d(columns)
+        self.assertEqual(certificate["distinct_binary_sums"], 8)
+        self.assertEqual(certificate["lattice_points_in_zonotope"], 8)
+        self.assertTrue(certificate["covers"])
         self.assertEqual(
             lattice_points_in_zonotope_2d(columns),
             subset_sums_2d(columns),
