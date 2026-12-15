@@ -119,7 +119,13 @@ def zonotope_vertices_2d(columns):
 
 
 def lattice_points_in_zonotope_2d(columns):
-    """Enumerate lattice points using an O(n log n) generator-based hull."""
+    """Enumerate points in a full-rank 2D zonotope.
+
+    The generator-based hull takes O(n log n) comparisons. The subsequent
+    bounding-box scan is pseudo-polynomial in the coordinate magnitudes.
+    """
+    if gcd_of_maximal_minors_2d(columns) == 0:
+        raise ValueError("the column set must have rank 2")
     hull = zonotope_vertices_2d(columns)
     lower = [min(point[axis] for point in hull) for axis in range(2)]
     upper = [max(point[axis] for point in hull) for axis in range(2)]
@@ -225,6 +231,10 @@ class ZonotopeLatticeObstructionTests(unittest.TestCase):
         columns = ((1, 0), (0, 1), (1, 3))
         for point in subset_sums_2d(columns):
             self.assertTrue(all(isinstance(coordinate, int) for coordinate in point))
+
+    def test_lattice_point_enumerator_rejects_rank_deficient_input(self):
+        with self.assertRaises(ValueError):
+            lattice_points_in_zonotope_2d(((1, 0), (2, 0), (0, 0)))
 
     def test_rational_witness_rejects_coefficients_outside_unit_box(self):
         with self.assertRaises(ValueError):
