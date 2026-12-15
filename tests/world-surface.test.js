@@ -7,4 +7,11 @@ assert.ok(html.includes('Не AGI') || html.includes('Не новый foundation
 assert.ok(html.includes('Browser Actions'));
 assert.ok(html.includes('/api/agent/browser/sessions'));
 assert.ok(html.includes('/api/core/tasks/'));
+
+assert.ok(html.includes('"/api/agent/browser/sessions/"+encodeURIComponent(sid)+"/approval"'), "browser approvals must be created with server-side session binding");
+assert.ok(html.includes("selector:payload.selector"), "approval request must bind the exact selector");
+assert.ok(html.includes("approvalBody.text=payload.text"), "typing approval must bind the exact text");
+assert.ok(html.includes("approvalBody.submit=!!payload.submit"), "typing approval must bind the submit flag");
+assert.ok(!html.includes('"/api/core/tasks/"+encodeURIComponent(id)+"/approval",{method:"POST"'), "Browser Actions must not request an unbound generic approval");
+
 console.log('AKSI World surface test: OK');
