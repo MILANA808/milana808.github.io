@@ -14,7 +14,7 @@ test('active AKSI frontend pages use the current Render backend, not the retired
 test('world Browser Actions uses authenticated two-party approvals and shared task identity', () => {
   const source = fs.readFileSync('world/index.html', 'utf8');
   assert.match(source, /window\.AKSI_AUTH=\{owner:null,approver:null\}/);
-  assert.match(source, /request\.headers\.Authorization="Bearer "+ownerSession\.token/);
+  assert.match(source, /request\.headers\.Authorization="Bearer "\+ownerSession\.token/);
   assert.match(source, /approver_id:approver\.user\.id/);
   assert.match(source, /},approver\.token\)/);
   assert.match(source, /window\.AKSI_TASK_ID=taskId/);
