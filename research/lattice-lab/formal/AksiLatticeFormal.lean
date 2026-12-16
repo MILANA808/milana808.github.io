@@ -2545,7 +2545,7 @@ theorem listWeightedSum_append
             simp at hlen₁
             omega
           simp only [List.cons_append, listWeightedSum]
-          rw [ih cs htail hlen₂]
+          rw [ih cs htail]
 
 
 /-!
