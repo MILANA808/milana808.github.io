@@ -46,6 +46,7 @@ test('Browser Actions separates requester and assigned approver sessions', () =>
 
   const executeHandler = source.slice(ownerExecuteStart, source.indexOf('$("cancelApproval").onclick', ownerExecuteStart));
   assert.match(executeHandler, /approvalTokenInput/);
-  assert.match(executeHandler, /\/browser\/sessions\/.*\/(click|type)/);
+  assert.match(executeHandler, /\/api\/agent\/browser\/sessions\//);
+  assert.match(executeHandler, /p\.action==="browser\.click"\?"\/click":"\/type"/);
   assert.match(source, /server_binding:pendingApproval\.binding/);
 });
