@@ -133,7 +133,7 @@ jobs:
           name: aksi-verification-summary
           path: verification-summary.txt
       - name: Open or update a failure-tracking issue
-        if: (needs.python-regression.result == 'failure' || needs.lean-formal-verification.result == 'failure') && github.event_name != 'pull_request'
+        if: (needs.python-regression.result == 'failure' || needs.lean-formal-verification.result == 'failure' || needs.velvet-dfs-pilot.result == 'failure') && github.event_name != 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
@@ -147,6 +147,7 @@ jobs:
               `- Event: ${context.eventName}`,
               `- Python regression: ${{ needs.python-regression.result }}`,
               `- Lean verification: ${{ needs.lean-formal-verification.result }}`,
+              `- Velvet DFS pilot: ${{ needs.velvet-dfs-pilot.result }}`,
               `- Run: ${runUrl}`,
               "",
               "This issue records the failure only. It does not assert a mathematical counterexample and does not apply automatic code or proof changes."
