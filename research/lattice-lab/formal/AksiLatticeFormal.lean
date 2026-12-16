@@ -3635,4 +3635,4 @@ theorem listWeightedSum_ge_head_of_exists_pos
 
 end AksiLatticeFormal
 
-#print axioms listWeightedSum_ge_head_of_exists_pos
+#print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
