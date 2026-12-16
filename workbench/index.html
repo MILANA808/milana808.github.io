@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="AKSI Research Lab — интерактивная математическая песочница и прозрачный статус формальных проверок.">
+<title>AKSI Research Lab — интерактивная лаборатория</title>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111a2a;--panel2:#0d1422;--line:#263951;--text:#edf4ff;--muted:#9aabc1;--cyan:#67e8f9;--violet:#a78bfa;--green:#70e1b2;--amber:#f6c66b;--red:#fb8794}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1a2e4a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#080c16e8;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{max-width:1120px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:850;letter-spacing:.13em;display:flex;align-items:center;gap:10px}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#7c6cf2,#48d9df);display:grid;place-items:center;color:#07111d;font-weight:950;box-shadow:0 0 24px #6d79ff55}.navlinks{display:flex;gap:18px;font-size:13px;color:var(--muted)}
+main{max-width:1120px;margin:auto;padding:34px 20px 70px}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}.hero{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:25px}.hero h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1.02;margin:10px 0}.hero p{color:var(--muted);max-width:650px;margin:0}.hero-mark{font:700 12px ui-monospace,monospace;color:#a6b6cd;border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px}.card{background:linear-gradient(145deg,#121d2e,#0c1421);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 50px #0002}.card h2{font-size:20px;margin:0 0 6px}.desc{color:var(--muted);font-size:13px;margin:0 0 17px}.fieldrow{display:grid;grid-template-columns:1fr 120px;gap:12px;margin:14px 0}.field label{display:block;color:#b8c8dc;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#08111e;border:1px solid #31465f;border-radius:10px;color:var(--text);padding:11px 12px;outline:none}.field input:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #67e8f91a}.hint{font-size:11px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.btn{border:1px solid #3b5874;background:#16263a;color:var(--text);padding:10px 14px;border-radius:11px;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7467e8,#238ca4);border:0}.btn:hover{filter:brightness(1.13)}.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.toggle{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toggle label{font-size:12px;color:#c3d0e0;display:flex;gap:7px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.toggle input{accent-color:#67e8f9}
+.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.metric{background:#091321;border:1px solid #233b53;border-radius:12px;padding:12px}.metric b{display:block;font-size:24px;line-height:1.2}.metric span{font-size:11px;color:var(--muted)}
+.status{border-radius:99px;padding:4px 9px;font-size:11px;font-weight:750;border:1px solid #43536b;color:var(--amber);white-space:nowrap}.status.ok{color:var(--green);border-color:#337b62}.status.fail{color:var(--red);border-color:#854554}
+.output{background:#07101b;border:1px solid #263d52;border-radius:12px;padding:13px;min-height:110px;max-height:300px;overflow:auto;font:12px/1.7 ui-monospace,SFMono-Regular,monospace;color:#bde8df;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chip{font:11px ui-monospace,monospace;background:#0a1a28;border:1px solid #28485d;border-radius:8px;padding:5px 8px;color:#bfeaf0}
+.explain{font-size:12px;color:var(--muted);margin-top:12px}.section{margin-top:18px}.sectionhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.sectionhead h2{margin:0;font-size:21px}.statusrows{display:grid;gap:9px}.statusrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;background:#0a1421;border:1px solid #253b52;border-radius:11px;font-size:13px}.statusrow small{display:block;color:var(--muted);font-size:11px}.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step{padding:14px;border:1px solid var(--line);border-radius:13px;background:#0d1725}.step b{display:block;margin:6px 0}.step p{margin:0;color:var(--muted);font-size:12px}.step .num{font:12px ui-monospace,monospace;color:var(--cyan)}
+footer{max-width:1120px;margin:auto;padding:0 20px 35px;color:#74869c;font-size:11px}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2111;border-radius:0 10px 10px 0;color:#e8d3a6;font-size:12px;margin-top:13px}
+@media(max-width:780px){main{padding:25px 14px 55px}.nav{padding:10px 14px}.navlinks{gap:10px;font-size:11px}.hero{display:block}.hero-mark{display:inline-block;margin-top:16px}.grid{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.fieldrow{grid-template-columns:1fr 100px}.card{padding:16px}.resultgrid{gap:6px}.metric{padding:9px}.metric b{font-size:20px}}
+</style>
+</head>
+<body>
+<header><nav class="nav"><a class="brand" href="#top"><span class="mark">A</span> AKSI / RESEARCH LAB</a><div class="navlinks"><a href="#sandbox">Песочница</a><a href="#proof">Проверки</a><a href="#roadmap">План</a></div></nav></header>
+<main id="top">
+<section class="hero"><div><div class="eyebrow">Открытая исследовательская панель · версия 0.1</div><h1>Проверяем.<br><span style="color:var(--cyan)">Не обещаем.</span></h1><p>Здесь можно запускать собственные математические эксперименты, видеть достижимые суммы и следить за формальными проверками AKSI. Все вычисления песочницы выполняются прямо в браузере.</p></div><div class="hero-mark">MODE: LOCAL COMPUTATION<br>PROOF STATUS: CI-VERIFIED ONLY</div></section>
+<div class="grid" id="sandbox">
+<section class="card">
+<div class="sectionhead"><div><h2>01 / Weighted Sum Lab</h2><p class="desc">Исследуем суммы вида Σ(wᵢ · dᵢ) для заданных весов и диапазона коэффициентов.</p></div><span class="status">ЭКСПЕРИМЕНТ</span></div>
+<div class="fieldrow"><div class="field"><label for="weights">Положительные веса через запятую</label><input id="weights" value="1, 2, 3" inputmode="numeric" autocomplete="off"><div class="hint">Например: 1, 3, 4, 8. Порядок будет проверен отдельно.</div></div><div class="field"><label for="radius">Радиус r</label><input id="radius" type="number" min="1" max="3" value="1"></div></div>
+<div class="toggle" role="group" aria-label="Диапазон коэффициентов"><label><input type="radio" name="domain" value="digits" checked> Цифры 0 … 2r</label><label><input type="radio" name="domain" value="signed"> Знаковые −r … r</label></div>
+<div class="actions"><button class="btn primary" id="run">▶ Запустить эксперимент</button><button class="btn" id="reset">Сбросить</button></div>
+<div class="resultgrid"><div class="metric"><b id="count">—</b><span>достижимых значений</span></div><div class="metric"><b id="span">—</b><span>диапазон суммы</span></div><div class="metric"><b id="gaps">—</b><span>пропусков внутри диапазона</span></div></div>
+<div class="output" id="output" aria-live="polite">Готово к запуску. Измени веса или радиус и нажми «Запустить эксперимент».</div>
+<div class="chips" id="chips"></div>
+<div class="explain" id="explain">Результат — исчерпывающий перебор только для введённого конечного набора параметров. Он не заменяет общее математическое доказательство.</div>
+</section>
+<aside class="card" id="proof">
+<div class="sectionhead"><div><h2>02 / Formal Proof Monitor</h2><p class="desc">Фактическое состояние GitHub Actions для текущего исследовательского PR.</p></div><span class="status" id="overall">ПОЛУЧАЕМ</span></div>
+<div class="statusrows">
+<div class="statusrow"><div><b>Lean build + checker + axiom audit</b><small>Последний запуск · актуальный статус</small></div><span class="status" id="lean">…</span></div>
+<div class="statusrow"><div><b>Python exhaustive regression</b><small>Тестовая регрессия, не доказательство</small></div><span class="status" id="python">…</span></div>
+<div class="statusrow"><div><b>Исследовательский PR #414</b><small>Отдельная рабочая ветка; main не изменяется</small></div><a href="https://github.com/MILANA808/milana808.github.io/pull/414" target="_blank" rel="noopener">Открыть ↗</a></div>
+</div>
+<div class="actions"><button class="btn primary" id="refresh">↻ Обновить статусы</button><a class="btn" id="runlink" href="https://github.com/MILANA808/milana808.github.io/actions/runs/49725850562" target="_blank" rel="noopener">Лог CI ↗</a></div>
+<div class="output" id="ciout" aria-live="polite">Статус будет загружен из публичного GitHub Actions API. Если GitHub ограничит запросы, открой лог CI напрямую.</div>
+<div class="warning">Зелёный CI подтверждает прохождение конкретных автоматических проверок на конкретном коммите. Он не доказывает истинность любых других утверждений AKSI и не означает готовность автономного ИИ.</div>
+</aside>
+</div>
+<section class="card section" id="roadmap">
+<div class="sectionhead"><div><h2>03 / Что строим дальше</h2><p class="desc">Панель показывает границы текущего прототипа и следующий инженерный маршрут.</p></div><span class="status">ЖИВОЙ ПРОЕКТ</span></div>
+<div class="roadmap">
+<div class="step"><span class="num">01 · NOW</span><b>Математическое ядро</b><p>Формализованные леммы в Lean 4, тесты, контроль аксиом и воспроизводимые CI-логи.</p></div>
+<div class="step"><span class="num">02 · NEXT</span><b>Независимый проверяющий</b><p>Проверка входных данных, результатов вычислений и доказательных сертификатов отдельным модулем.</p></div>
+<div class="step"><span class="num">03 · LATER</span><b>Рабочая среда AKSI</b><p>Единый интерфейс экспериментов, журнал результатов, версии, источники и ясные статусы достоверности.</p></div>
+</div>
+<p class="explain">Эта страница — первый интерактивный слой, а не законченная технология. В следующих версиях будем добавлять только те функции, которые реально реализованы и проверены.</p>
+</section>
+</main>
+<footer>AKSI Research Lab · Static GitHub Pages prototype · Local calculations run in your browser. No data is sent by the calculator.</footer>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function parseWeights(){
+ const raw=$("weights").value.trim();
+ if(!raw) throw new Error("Введи хотя бы один вес.");
+ const parts=raw.split(/[,\s;]+/).filter(Boolean);
+ if(parts.length>8) throw new Error("Пока допускается не более 8 весов.");
+ const ws=parts.map(x=>{if(!/^\d+$/.test(x))throw new Error("Каждый вес должен быть целым положительным числом.");const n=Number(x);if(!Number.isSafeInteger(n)||n<1||n>100)throw new Error("Вес должен быть в диапазоне 1…100.");return n;});
+ return ws;
+}
+function runExperiment(){
+ try{
+  const ws=parseWeights(),r=Number($("radius").value),domain=document.querySelector('input[name="domain"]:checked').value;
+  if(!Number.isInteger(r)||r<1||r>3)throw new Error("Радиус r должен быть целым числом от 1 до 3.");
+  const lo=domain==="digits"?0:-r,hi=domain==="digits"?2*r:r,base=hi-lo+1;
+  let combos=1;for(let i=0;i<ws.length;i++){combos*=base;if(combos>500000)throw new Error("Слишком большой перебор. Уменьши число весов или радиус (лимит 500 000 комбинаций).");}
+  let sums=new Set([0]);
+  for(const w of ws){const next=new Set();for(const s of sums){for(let d=lo;d<=hi;d++)next.add(s+w*d);}sums=next;}
+  const values=Array.from(sums).sort((a,b)=>a-b),min=values[0],max=values[values.length-1],missing=[];
+  for(let n=min;n<=max;n++){if(!sums.has(n)){missing.push(n);if(missing.length>5000)break;}}
+  const sorted=ws.every((v,i)=>i===0||ws[i-1]<=v),positive=ws.every(v=>v>0);
+  $("count").textContent=values.length.toLocaleString("ru-RU");
+  $("span").textContent=min+" … "+max;
+  $("gaps").textContent=missing.length>5000?">5000":missing.length.toLocaleString("ru-RU");
+  const mode=domain==="digits"?"цифровой диапазон [0, "+(2*r)+"]":"знаковый диапазон ["+(-r)+", "+r+"]";
+  let text="РЕЖИМ: "+mode+"\nВЕСА: ["+ws.join(", ")+"]\nКОМБИНАЦИЙ КОЭФФИЦИЕНТОВ: "+combos.toLocaleString("ru-RU")+"\nУНИКАЛЬНЫХ СУММ: "+values.length+"\nМИНИМУМ / МАКСИМУМ: "+min+" / "+max+"\nПРОПУСКОВ ВНУТРИ ДИАПАЗОНА: "+(missing.length>5000?">5000":missing.length)+"\n";
+  if(missing.length===0)text+="ПОКРЫТИЕ: все целые числа от минимума до максимума достижимы.\n";
+  else text+="ПЕРВЫЕ ПРОПУСКИ: "+missing.slice(0,35).join(", ")+(missing.length>35?" …":"")+"\n";
+  text+="\nПРОВЕРКИ ВХОДА:\n• все веса положительные: "+(positive?"да":"нет")+"\n• веса неубывающие: "+(sorted?"да":"нет")+"\n";
+  $("output").textContent=text;
+  $("chips").innerHTML="";
+  values.slice(0,Math.min(values.length,90)).forEach(v=>{const el=document.createElement("span");el.className="chip";el.textContent=String(v);$("chips").appendChild(el);});
+  $("explain").textContent="Перебрано "+combos.toLocaleString("ru-RU")+" векторов коэффициентов. Это точный результат для заданного конечного случая; он не доказывает утверждение для всех списков весов. "+(missing.length===0?"В данном запуске обнаружено сплошное покрытие целого интервала.":"В данном запуске найдены непокрытые целые числа.");
+ }catch(e){$("output").textContent="ОШИБКА ВВОДА\n"+e.message;$("count").textContent="—";$("span").textContent="—";$("gaps").textContent="—";$("chips").innerHTML="";}
+}
+function badge(el,state){el.className="status"+(state==="success"?" ok":state==="failure"||state==="cancelled"?" fail":"");el.textContent=state==="success"?"УСПЕШНО":state==="failure"?"ОШИБКА":state==="cancelled"?"ОТМЕНЁН":state==="in_progress"?"В РАБОТЕ":state==="queued"||state==="pending"?"В ОЧЕРЕДИ":state.toUpperCase();}
+async function refresh(){
+ $("overall").textContent="ЗАГРУЗКА";$("ciout").textContent="Запрашиваю актуальные данные GitHub Actions…";
+ try{
+  const res=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/workflows/446910384/runs?per_page=1",{headers:{Accept:"application/vnd.github+json"}});
+  if(!res.ok)throw new Error("GitHub API вернул HTTP "+res.status);
+  const list=await res.json();
+  const run=(list.workflow_runs||[])[0];
+  if(!run)throw new Error("Не найдено ни одного запуска workflow.");
+  const jobsRes=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/runs/"+run.id+"/jobs",{headers:{Accept:"application/vnd.github+json"}});
+  if(!jobsRes.ok)throw new Error("Не удалось получить jobs: HTTP "+jobsRes.status);
+  const jobs=await jobsRes.json();
+  const lean=jobs.jobs.find(j=>j.name.toLowerCase().includes("lean"));
+  const py=jobs.jobs.find(j=>j.name.toLowerCase().includes("python"));
+  badge($("lean"),lean?(lean.conclusion||lean.status):"unknown");
+  badge($("python"),py?(py.conclusion||py.status):"unknown");
+  badge($("overall"),run.conclusion||run.status);
+  $("runlink").href=run.html_url;
+  $("ciout").textContent="Workflow: "+run.name+"\nRun: #"+run.run_number+" · "+run.html_url+"\nCommit: "+run.head_sha+"\nВетка: "+run.head_branch+"\nОбновлено: "+(run.updated_at||"неизвестно")+"\n\n"+jobs.jobs.map(j=>j.name+": "+(j.conclusion||j.status)).join("\n")+"\n\nИсточник: GitHub Actions API (последний запуск workflow).";
+ }catch(e){$("overall").textContent="НЕТ СВЯЗИ";$("ciout").textContent="Не удалось обновить статус: "+e.message+"\nОткрой GitHub Actions напрямую: https://github.com/MILANA808/milana808.github.io/actions/runs/49725850562";}
+}
+$("run").addEventListener("click",runExperiment);
+$("reset").addEventListener("click",()=>{$("weights").value="1, 2, 3";$("radius").value="1";document.querySelector('input[name="domain"][value="digits"]').checked=true;runExperiment();});
+$("refresh").addEventListener("click",refresh);
+runExperiment();refresh();
+})();
+</script>
+</body>
+</html>
