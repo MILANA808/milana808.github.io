@@ -1,0 +1,80 @@
+"""Differential tests for the bounded signed-sum search implementation."""
+from itertools import product
+import unittest
+
+from signed_sum_solver import find_signed_representation, verify_representation
+
+
+def brute_reachable(weights, radius):
+    return {
+        sum(c * w for c, w in zip(coefficients, weights))
+        for coefficients in product(range(-radius, radius + 1), repeat=len(weights))
+    }
+
+
+class SignedSumSolverTests(unittest.TestCase):
+    def test_differential_against_brute_force_with_pruning_variants(self):
+        checked = 0
+        for size in range(5):
+            for weights in product(range(-2, 3), repeat=size):
+                for radius in range(3):
+                    reachable = brute_reachable(weights, radius)
+                    for scale in range(5):
+                        expected = (scale in reachable) or (-scale in reachable)
+                        for moduli in ((), (2,), (3, 5), (2, 3, 5, 7)):
+                            result = find_signed_representation(
+                                weights, radius, scale, moduli=moduli
+                            )
+                            self.assertEqual(
+                                result is not None,
+                                expected,
+                                msg=(
+                                    f"weights={weights}, radius={radius}, "
+                                    f"scale={scale}, moduli={moduli}"
+                                ),
+                            )
+                            if result is not None:
+                                target, coefficients = result
+                                self.assertIn(target, (scale, -scale))
+                                self.assertTrue(
+                                    verify_representation(
+                                        weights, radius, target, coefficients
+                                    )
+                                )
+                            checked += 1
+        self.assertEqual(checked, 46860)
+
+    def test_empty_zero_radius_and_zero_weights(self):
+        self.assertEqual(find_signed_representation([], 0, 0), (0, ()))
+        self.assertIsNone(find_signed_representation([], 0, 1))
+        self.assertEqual(find_signed_representation([0, 0], 3, 0)[0], 0)
+        self.assertIsNone(find_signed_representation([0, 0], 3, 1))
+        self.assertEqual(find_signed_representation([9, -4], 0, 0), (0, (0, 0)))
+
+    def test_negative_unsorted_and_duplicate_weights(self):
+        for weights in ([4, 1, 2], [-4, 1, -2], [3, 3, -3, 0]):
+            reachable = brute_reachable(weights, 2)
+            for scale in range(12):
+                expected = scale in reachable or -scale in reachable
+                result = find_signed_representation(weights, 2, scale)
+                self.assertEqual(result is not None, expected)
+                if result:
+                    self.assertTrue(
+                        verify_representation(weights, 2, result[0], result[1])
+                    )
+
+    def test_gcd_and_interval_are_not_sufficient(self):
+        self.assertIsNone(find_signed_representation([6, 10], 1, 2))
+        self.assertIsNotNone(find_signed_representation([6, 10], 1, 4))
+
+    def test_invalid_inputs_are_rejected(self):
+        with self.assertRaises(ValueError):
+            find_signed_representation([1], -1, 1)
+        with self.assertRaises(ValueError):
+            find_signed_representation([1], 1, 1, moduli=(1,))
+        with self.assertRaises(TypeError):
+            find_signed_representation([1.5], 1, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
