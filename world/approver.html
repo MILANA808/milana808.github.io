@@ -73,7 +73,7 @@ async function request(path,options,originOverride){
  var url=approverSession?approverSession.apiOrigin:(originOverride||base());if(!url)throw Error("Укажите Backend URL.");
  var opts=Object.assign({},options||{});opts.headers=Object.assign({},opts.headers||{});
  if(approverSession)opts.headers.Authorization="Bearer "+approverSession.token;
- var response=await fetch(url+path,Object.assign({redirect:"error"},opts)),data=await response.json().catch(function(){return{}});
+ var response=await fetch(url+path,Object.assign({},opts,{redirect:"error"})),data=await response.json().catch(function(){return{}});
  if(!response.ok)throw Error(data.detail||("HTTP "+response.status));
  return data;
 }
