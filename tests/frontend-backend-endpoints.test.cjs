@@ -58,7 +58,9 @@ test('owner page requests approval without issuing a token and executes only wit
 
 test('reviewer page inline JavaScript parses without execution', () => {
   const reviewerPage = fs.readFileSync('world/approver.html', 'utf8');
-  const scripts = Array.from(reviewerPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g));
-  assert.equal(scripts.length, 1, 'reviewer page should contain one controlled inline script');
-  for (const script of scripts) new vm.Script(script[1], { filename: 'world/approver.html' });
+  const scriptStart = reviewerPage.indexOf('<script>');
+  const scriptEnd = reviewerPage.indexOf('</script>', scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'reviewer inline script must exist');
+  assert.equal(reviewerPage.indexOf('<script>', scriptStart + 1), -1, 'reviewer page should contain one inline script');
+  new vm.Script(reviewerPage.slice(scriptStart + 8, scriptEnd), { filename: 'world/approver.html' });
 });
