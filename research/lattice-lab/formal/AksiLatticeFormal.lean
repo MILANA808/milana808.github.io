@@ -2529,7 +2529,7 @@ theorem bounded_digit_lists_length
 theorem listWeightedSum_append
     (weights₁ weights₂ coefficients₁ coefficients₂ : List ℤ)
     (hlen₁ : weights₁.length = coefficients₁.length)
-    (hlen₂ : weights₂.length = coefficients₂.length) :
+    (_hlen₂ : weights₂.length = coefficients₂.length) :
     listWeightedSum (weights₁ ++ weights₂) (coefficients₁ ++ coefficients₂) =
       listWeightedSum weights₁ coefficients₁ +
         listWeightedSum weights₂ coefficients₂ := by
