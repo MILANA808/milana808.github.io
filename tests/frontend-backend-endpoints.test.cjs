@@ -33,6 +33,7 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.ok(ownerPage.includes('window.AKSI_AUTH[role]={token:data.token,user:data.user,apiOrigin:base}'), 'owner session must pin the login origin');
   assert.ok(ownerPage.includes('var base=ownerSession.apiOrigin'), 'owner API calls must use the session-bound origin');
   assert.ok((ownerPage.match(/redirect:"error"/g) || []).length >= 4, 'owner login, logout and authenticated API requests must reject redirects');
+  assert.ok(ownerPage.includes('Object.assign({},request,{signal:controller.signal,redirect:"error"})'), 'owner API helpers must override caller redirect options');
   assert.ok(ownerPage.includes('var base=ownerSession&&ownerSession.apiOrigin'), 'browser action calls must not re-read the editable backend field after login');
   assert.ok(!ownerPage.includes('var base=$("backend").value.trim().replace'), 'authenticated agent calls must not derive their destination from the editable field');
 
@@ -41,6 +42,7 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.ok(reviewerPage.includes('apiOrigin:loginOrigin'), 'reviewer session must pin the login origin');
   assert.ok(reviewerPage.includes('current.apiOrigin+"/api/logout"'), 'reviewer logout must use the session-bound origin');
   assert.ok((reviewerPage.match(/redirect:"error"/g) || []).length >= 3, 'reviewer login, logout and authenticated requests must reject redirects');
+  assert.ok(reviewerPage.includes('Object.assign({},opts,{redirect:"error"})'), 'reviewer API helper must override caller redirect options');
   assert.match(reviewerPage, /\/api\/login/);
   assert.match(reviewerPage, /\/api\/core\/tasks\//);
   assert.match(reviewerPage, /\/grant/);
