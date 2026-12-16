@@ -2225,7 +2225,6 @@ theorem listWeightedSum_append_singleton
           simp only [List.cons_append, listWeightedSum]
           rw [ih cs htail]
           ring
-          ring
 
 /-- Reversing weights and matching coefficients preserves the dot product. -/
 theorem listWeightedSum_reverse
@@ -2419,7 +2418,7 @@ theorem bounded_digit_lists_eq_shifted
           (fun c => c + (r : ℤ))),
           Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDigits⟩, ?_⟩
         rw [← hCoefficientsEq] at hEq
-        simpa [List.map_cons] using hEq.symm
+        simpa [List.map_cons] using hEq
 
 
 
@@ -2486,7 +2485,7 @@ theorem bounded_signed_coverage_iff_digit_coverage
     have hlen := bounded_coefficient_lists_length r weights
       coefficients hcoefficients
     have hsumShift := listWeightedSum_map_add_constant
-      (r : ℤ) weights coefficients hlen.symm
+      (r : ℤ) weights coefficients hlen
     have hdigitsValue : listWeightedSum weights
         (coefficients.map (fun c => c + (r : ℤ))) = digitTarget := by
       rw [hdigitsEq]
@@ -2548,6 +2547,7 @@ theorem listWeightedSum_append
             omega
           simp only [List.cons_append, listWeightedSum]
           rw [ih cs htail]
+          ring
 
 
 
