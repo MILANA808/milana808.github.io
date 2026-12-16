@@ -42,11 +42,11 @@ footer{max-width:1120px;margin:auto;padding:0 20px 35px;color:#74869c;font-size:
 <aside class="card" id="proof">
 <div class="sectionhead"><div><h2>02 / Formal Proof Monitor</h2><p class="desc">Фактическое состояние GitHub Actions для текущего исследовательского PR.</p></div><span class="status" id="overall">ПОЛУЧАЕМ</span></div>
 <div class="statusrows">
-<div class="statusrow"><div><b>Lean build + checker + axiom audit</b><small>Pipeline #103 · commit cdc117b</small></div><span class="status" id="lean">…</span></div>
+<div class="statusrow"><div><b>Lean build + checker + axiom audit</b><small>Последний запуск · актуальный статус</small></div><span class="status" id="lean">…</span></div>
 <div class="statusrow"><div><b>Python exhaustive regression</b><small>Тестовая регрессия, не доказательство</small></div><span class="status" id="python">…</span></div>
 <div class="statusrow"><div><b>Исследовательский PR #414</b><small>Отдельная рабочая ветка; main не изменяется</small></div><a href="https://github.com/MILANA808/milana808.github.io/pull/414" target="_blank" rel="noopener">Открыть ↗</a></div>
 </div>
-<div class="actions"><button class="btn primary" id="refresh">↻ Обновить статусы</button><a class="btn" href="https://github.com/MILANA808/milana808.github.io/actions/runs/49725850562" target="_blank" rel="noopener">Лог CI ↗</a></div>
+<div class="actions"><button class="btn primary" id="refresh">↻ Обновить статусы</button><a class="btn" id="runlink" href="https://github.com/MILANA808/milana808.github.io/actions/runs/49725850562" target="_blank" rel="noopener">Лог CI ↗</a></div>
 <div class="output" id="ciout" aria-live="polite">Статус будет загружен из публичного GitHub Actions API. Если GitHub ограничит запросы, открой лог CI напрямую.</div>
 <div class="warning">Зелёный CI подтверждает прохождение конкретных автоматических проверок на конкретном коммите. Он не доказывает истинность любых других утверждений AKSI и не означает готовность автономного ИИ.</div>
 </aside>
@@ -103,10 +103,12 @@ function badge(el,state){el.className="status"+(state==="success"?" ok":state===
 async function refresh(){
  $("overall").textContent="ЗАГРУЗКА";$("ciout").textContent="Запрашиваю актуальные данные GitHub Actions…";
  try{
-  const res=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/runs/49725850562",{headers:{Accept:"application/vnd.github+json"}});
+  const res=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/workflows/446910384/runs?per_page=1",{headers:{Accept:"application/vnd.github+json"}});
   if(!res.ok)throw new Error("GitHub API вернул HTTP "+res.status);
-  const run=await res.json();
-  const jobsRes=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/runs/49725850562/jobs",{headers:{Accept:"application/vnd.github+json"}});
+  const list=await res.json();
+  const run=(list.workflow_runs||[])[0];
+  if(!run)throw new Error("Не найдено ни одного запуска workflow.");
+  const jobsRes=await fetch("https://api.github.com/repos/MILANA808/milana808.github.io/actions/runs/"+run.id+"/jobs",{headers:{Accept:"application/vnd.github+json"}});
   if(!jobsRes.ok)throw new Error("Не удалось получить jobs: HTTP "+jobsRes.status);
   const jobs=await jobsRes.json();
   const lean=jobs.jobs.find(j=>j.name.toLowerCase().includes("lean"));
@@ -114,7 +116,8 @@ async function refresh(){
   badge($("lean"),lean?(lean.conclusion||lean.status):"unknown");
   badge($("python"),py?(py.conclusion||py.status):"unknown");
   badge($("overall"),run.conclusion||run.status);
-  $("ciout").textContent="Workflow: "+run.name+"\nRun: #"+run.run_number+" · "+run.html_url+"\nCommit: "+run.head_sha+"\nОбновлено: "+(run.updated_at||"неизвестно")+"\n\n"+jobs.jobs.map(j=>j.name+": "+(j.conclusion||j.status)).join("\n")+"\n\nИсточник: GitHub Actions API.";
+  $("runlink").href=run.html_url;
+  $("ciout").textContent="Workflow: "+run.name+"\nRun: #"+run.run_number+" · "+run.html_url+"\nCommit: "+run.head_sha+"\nВетка: "+run.head_branch+"\nОбновлено: "+(run.updated_at||"неизвестно")+"\n\n"+jobs.jobs.map(j=>j.name+": "+(j.conclusion||j.status)).join("\n")+"\n\nИсточник: GitHub Actions API (последний запуск workflow).";
  }catch(e){$("overall").textContent="НЕТ СВЯЗИ";$("ciout").textContent="Не удалось обновить статус: "+e.message+"\nОткрой GitHub Actions напрямую: https://github.com/MILANA808/milana808.github.io/actions/runs/49725850562";}
 }
 $("run").addEventListener("click",runExperiment);
