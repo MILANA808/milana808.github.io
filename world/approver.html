@@ -36,6 +36,7 @@ a{color:#9fc4ff}
 <div class="row"><input id="taskId" placeholder="Task ID" aria-label="Task ID"><input id="approvalId" placeholder="Approval ID" aria-label="Approval ID"></div>
 <div class="row"><button id="load" disabled>Загрузить серверный запрос</button></div>
 <pre id="details">Запрос не загружен.</pre>
+<div class="status" id="reviewStatus" aria-live="polite">Состояние запроса не проверено.</div>
 </section>
 <section class="card">
 <h2>3. Явное решение</h2>
@@ -67,6 +68,7 @@ function setAuth(){
 }
 function resetReview(message){
  reviewed=null;$("details").textContent=message||"Запрос не загружен.";
+ $("reviewStatus").textContent="Состояние запроса не проверено.";
  $("grant").disabled=true;$("token").textContent="Одноразовый токен ещё не выдан.";
 }
 async function request(path,options,originOverride){
@@ -104,8 +106,8 @@ $("load").onclick=async function(){
   if(!record||record.assigned_approver_id!==approverSession.userId)throw Error("Запрос не назначен текущему пользователю.");
   reviewed={taskId:task,approvalId:approval,record:record,userId:approverSession.userId};
   $("details").textContent=JSON.stringify(record,null,2);
+  $("reviewStatus").textContent=record.status==="PENDING"?"Запрос ожидает решения согласующего.":"Одобрение недоступно: статус "+record.status+".";
   $("grant").disabled=record.status!=="PENDING";
-  if(record.status!=="PENDING")$("details").textContent+="\n\nОдобрение недоступно: статус не PENDING.";
  }catch(error){resetReview("Ошибка загрузки: "+error.message)}
 };
 $("grant").onclick=async function(){
@@ -119,6 +121,7 @@ $("grant").onclick=async function(){
   $("token").textContent="Передайте владельцу по отдельному доверенному каналу. Этот токен не выполняет действие сам по себе.\n\n"+data.token;
   current.record.status="GRANTED";
   $("details").textContent=JSON.stringify(current.record,null,2);
+  $("reviewStatus").textContent="Решение принято: GRANTED. Токен выдан владельцу.";
  }catch(error){$("grant").disabled=false;$("details").textContent="Ошибка одобрения: "+error.message}
 };
 setAuth();
