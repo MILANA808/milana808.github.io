@@ -33,11 +33,12 @@ async function login(role){
  $(prefix+"AuthStatus").textContent=(role==="owner"?"Владелец: ":"Согласующий: ")+data.user.username+" · "+data.user.id;
 }
 async function logout(role){
- var session=window.AKSI_AUTH[role],base=apiBase();
- if(session&&base){try{await fetch(base+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+session.token}})}catch(e){}}
+ var session=window.AKSI_AUTH[role],base="";
+ try{base=apiBase()}catch(e){}
  window.AKSI_AUTH[role]=null;
  var prefix=role==="owner"?"owner":"approver";
  $(prefix+"AuthStatus").textContent=(role==="owner"?"Владелец":"Согласующий")+": не авторизован";
+ if(session&&base){try{await fetch(base+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+session.token}})}catch(e){}}
 }
 $("ownerLogin").onclick=async function(){try{await login("owner")}catch(e){$("ownerAuthStatus").textContent="Ошибка: "+e.message}};
 $("ownerLogout").onclick=function(){logout("owner")};
