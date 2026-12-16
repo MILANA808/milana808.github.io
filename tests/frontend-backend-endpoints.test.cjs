@@ -16,6 +16,9 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   const reviewerPage = fs.readFileSync('world/approver.html', 'utf8');
 
   assert.match(ownerPage, /window\.AKSI_AUTH=\{owner:null\}/);
+  assert.match(ownerPage, /Для входа владельца нужен HTTPS/);
+  assert.match(ownerPage, /parsed\.protocol!=="https:"/);
+  assert.match(ownerPage, /HTTP разрешён только для localhost/);
   assert.match(ownerPage, /id="approvalTokenInput"/);
   assert.match(ownerPage, /href="\/world\/approver\.html"/);
   assert.doesNotMatch(ownerPage, /approverUsername|approverPassword|approver\.token|AKSI_AUTH\.approver/);
