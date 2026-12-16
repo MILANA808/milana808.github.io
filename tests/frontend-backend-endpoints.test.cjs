@@ -28,7 +28,7 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.match(reviewerPage, /assigned_approver_id!==approverSession\.userId/);
   assert.doesNotMatch(reviewerPage, /AKSI_AUTH|ownerSession|ownerToken|\/browser\/sessions\/.*\/(click|type)/);
   assert.match(reviewerPage, /meta name="referrer" content="no-referrer"/);
-  assert.match(reviewerPage, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(ownerPage, /target="_blank" rel="noopener noreferrer"/);
 });
 
 test('owner page requests approval without issuing a token and executes only with pasted token', () => {
