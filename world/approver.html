@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AKSI — независимое согласование</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#10131a;color:#eef2f8}
+body{margin:0;padding:24px;max-width:860px;margin-inline:auto}
+.card{background:#1a202b;border:1px solid #303a4b;border-radius:14px;padding:20px;margin:16px 0}
+h1{font-size:1.55rem}h2{font-size:1.1rem}
+p,.muted{color:#aeb9ca;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+input,button{font:inherit;border-radius:8px;padding:11px 13px;border:1px solid #46536a;background:#111722;color:#eef2f8}
+input{flex:1;min-width:190px}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:#345b9b;border-color:#527fca}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111722;border-radius:8px;padding:14px;min-height:44px}
+.status{padding:10px 0;color:#b9c9e2}
+a{color:#9fc4ff}
+</style>
+</head>
+<body>
+<h1>AKSI — независимое согласование Browser Action</h1>
+<p>Эта страница предназначена только назначенному согласующему. Здесь нет входа владельца, его токена или управления браузерной сессией. Не открывайте её внутри страницы владельца через iframe. Используйте отдельную вкладку или отдельный профиль браузера.</p>
+<section class="card">
+<h2>1. Подключение и вход согласующего</h2>
+<div class="row"><input id="backend" inputmode="url" placeholder="Backend URL, например https://your-backend.example" aria-label="Backend URL"></div>
+<div class="row"><input id="username" autocomplete="username" placeholder="Логин согласующего" aria-label="Логин согласующего"><input id="password" type="password" autocomplete="current-password" placeholder="Пароль согласующего" aria-label="Пароль согласующего"></div>
+<div class="row"><button class="primary" id="login">Войти</button><button id="logout" disabled>Выйти</button></div>
+<div class="status" id="authStatus">Согласующий не авторизован.</div>
+</section>
+<section class="card">
+<h2>2. Загрузка запроса</h2>
+<p class="muted">Получите Task ID и Approval ID от владельца по отдельному каналу. Сверьте все параметры действия и адрес страницы до одобрения.</p>
+<div class="row"><input id="taskId" placeholder="Task ID" aria-label="Task ID"><input id="approvalId" placeholder="Approval ID" aria-label="Approval ID"></div>
+<div class="row"><button id="load" disabled>Загрузить серверный запрос</button></div>
+<pre id="details">Запрос не загружен.</pre>
+</section>
+<section class="card">
+<h2>3. Явное решение</h2>
+<p class="muted">Одобрение выдаёт одноразовый токен, но не выполняет действие. Передавайте токен владельцу только по доверенному каналу. Если параметры не совпадают с тем, что владелец сообщил вам, не одобряйте.</p>
+<div class="row"><button class="primary" id="grant" disabled>Я проверил параметры и одобряю</button></div>
+<pre id="token">Одноразовый токен ещё не выдан.</pre>
+</section>
+<p><a href="/world/">Вернуться на страницу AKSI World</a></p>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var approverSession=null,reviewed=null;
+function base(){return $("backend").value.trim().replace(/\/$/,"")}
+function setAuth(){
+ $("login").disabled=!!approverSession;
+ $("logout").disabled=!approverSession;
+ $("load").disabled=!approverSession;
+ $("authStatus").textContent=approverSession
+  ?"Вход выполнен: "+approverSession.username+" · ID "+approverSession.userId
+  :"Согласующий не авторизован.";
+}
+function resetReview(message){
+ reviewed=null;$("details").textContent=message||"Запрос не загружен.";
+ $("grant").disabled=true;$("token").textContent="Одноразовый токен ещё не выдан.";
+}
+async function request(path,options){
+ var url=base();if(!url)throw Error("Укажите Backend URL.");
+ var opts=Object.assign({},options||{});opts.headers=Object.assign({},opts.headers||{});
+ if(approverSession)opts.headers.Authorization="Bearer "+approverSession.token;
+ var response=await fetch(url+path,opts),data=await response.json().catch(function(){return{}});
+ if(!response.ok)throw Error(data.detail||("HTTP "+response.status));
+ return data;
+}
+$("login").onclick=async function(){
+ try{
+  var username=$("username").value.trim(),password=$("password").value;
+  if(!username||!password)throw Error("Введите логин и пароль.");
+  var data=await request("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,password:password})});
+  if(!data.token||!data.user||!data.user.id)throw Error("Backend не вернул корректную сессию.");
+  approverSession={token:data.token,userId:data.user.id,username:data.user.username||username};
+  $("password").value="";resetReview();setAuth();
+ }catch(error){$("authStatus").textContent="Ошибка входа: "+error.message}
+};
+$("logout").onclick=async function(){
+ var current=approverSession;approverSession=null;resetReview("Выйдите выполнен. Запрос не загружен.");
+ if(current){try{await fetch(base()+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+current.token}})}catch(error){}}
+ setAuth();
+};
+$("load").onclick=async function(){
+ try{
+  if(!approverSession)throw Error("Сначала войдите как согласующий.");
+  var task=$("taskId").value.trim(),approval=$("approvalId").value.trim();
+  if(!task||!approval)throw Error("Введите Task ID и Approval ID.");
+  resetReview("Загрузка…");
+  var data=await request("/api/core/tasks/"+encodeURIComponent(task)+"/approval/"+encodeURIComponent(approval));
+  var record=data.approval;
+  if(!record||record.assigned_approver_id!==approverSession.userId)throw Error("Запрос не назначен текущему пользователю.");
+  reviewed={taskId:task,approvalId:approval,record:record,userId:approverSession.userId};
+  $("details").textContent=JSON.stringify(record,null,2);
+  $("grant").disabled=record.status!=="PENDING";
+  if(record.status!=="PENDING")$("details").textContent+="\n\nОдобрение недоступно: статус не PENDING.";
+ }catch(error){resetReview("Ошибка загрузки: "+error.message)}
+};
+$("grant").onclick=async function(){
+ try{
+  var current=reviewed;
+  if(!current||!approverSession||current.userId!==approverSession.userId)throw Error("Нет проверенного запроса для текущего согласующего.");
+  if(current.record.status!=="PENDING")throw Error("Запрос больше не ожидает одобрения.");
+  $("grant").disabled=true;
+  var data=await request("/api/core/tasks/"+encodeURIComponent(current.taskId)+"/approval/"+encodeURIComponent(current.approvalId)+"/grant",{method:"POST"});
+  if(!data.token)throw Error("Backend не выдал одноразовый токен.");
+  $("token").textContent="Передайте владельцу по отдельному доверенному каналу. Этот токен не выполняет действие сам по себе.\n\n"+data.token;
+  current.record.status="GRANTED";
+  $("details").textContent=JSON.stringify(current.record,null,2);
+ }catch(error){$("grant").disabled=false;$("details").textContent="Ошибка одобрения: "+error.message}
+};
+setAuth();
+})();
+</script>
+</body>
+</html>
