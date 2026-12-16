@@ -2392,7 +2392,7 @@ theorem bounded_digit_lists_eq_shifted
           hcoefficients, ?_⟩
         simp only [List.map_cons]
         rw [htailEq]
-        simpa [sub_add_cancel] using hEq.symm
+        simpa [sub_add_cancel] using hEq
       · intro hdigits
         rcases Finset.mem_image.mp hdigits with
           ⟨coefficients, hcoefficients, hEq⟩
