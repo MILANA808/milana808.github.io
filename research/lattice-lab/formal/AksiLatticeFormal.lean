@@ -2225,6 +2225,7 @@ theorem listWeightedSum_append_singleton
           simp only [List.cons_append, listWeightedSum]
           rw [ih cs htail]
           ring
+          ring
 
 /-- Reversing weights and matching coefficients preserves the dot product. -/
 theorem listWeightedSum_reverse
@@ -2390,7 +2391,8 @@ theorem bounded_digit_lists_eq_shifted
         apply Finset.mem_image.mpr
         refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoefficients,
           hcoefficients, ?_⟩
-        rw [hEq, List.map_cons, htailEq]
+        simp only [List.map_cons]
+        rw [htailEq, ← hEq]
         simp
       · intro hdigits
         rcases Finset.mem_image.mp hdigits with
@@ -2416,7 +2418,7 @@ theorem bounded_digit_lists_eq_shifted
         refine ⟨(head, tailCoefficients.map
           (fun c => c + (r : ℤ))),
           Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDigits⟩, ?_⟩
-        rw [hCoefficientsEq] at hEq
+        rw [← hCoefficientsEq] at hEq
         simpa [List.map_cons] using hEq.symm
 
 
@@ -2464,7 +2466,7 @@ theorem bounded_signed_coverage_iff_digit_coverage
       rw [bounded_digit_lists_eq_shifted]
       exact Finset.mem_image.mpr ⟨coefficients, hcoefficients, rfl⟩
     refine ⟨coefficients.map (fun c => c + (r : ℤ)), hdigits, ?_⟩
-    rw [listWeightedSum_map_add_constant (r : ℤ) weights coefficients hlen]
+    rw [listWeightedSum_map_add_constant (r : ℤ) weights coefficients hlen.symm]
     dsimp [signedTarget] at hvalue
     rw [hvalue]
     ring
@@ -2487,7 +2489,7 @@ theorem bounded_signed_coverage_iff_digit_coverage
       (r : ℤ) weights coefficients hlen
     have hdigitsValue : listWeightedSum weights
         (coefficients.map (fun c => c + (r : ℤ))) = digitTarget := by
-      rw [← hdigitsEq]
+      rw [hdigitsEq]
       exact hvalue
     refine ⟨coefficients, hcoefficients, ?_⟩
     dsimp [digitTarget] at hdigitsValue
@@ -2508,7 +2510,7 @@ theorem bounded_digit_lists_mem_bounds
     ⟨coefficients, hcoefficients, hEq⟩
   have hmem' : digit ∈
       coefficients.map (fun c => c + (r : ℤ)) := by
-    rw [← hEq]
+    rw [hEq]
     exact hmem
   exact bounded_coefficient_lists_shifted_mem_bounds
     r weights coefficients hcoefficients digit hmem'
