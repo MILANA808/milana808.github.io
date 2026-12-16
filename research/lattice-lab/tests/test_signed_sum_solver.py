@@ -71,6 +71,22 @@ class SignedSumSolverTests(unittest.TestCase):
         self.assertIsNone(find_signed_representation([6, 10], 1, 2))
         self.assertIsNotNone(find_signed_representation([6, 10], 1, 4))
 
+    def test_search_depth_is_independent_of_python_recursion_limit(self):
+        previous_limit = sys.getrecursionlimit()
+        try:
+            sys.setrecursionlimit(500)
+            weights = [0] * 750
+            result = find_signed_representation(weights, 0, 0, moduli=())
+            self.assertEqual(result, (0, (0,) * len(weights)))
+            self.assertTrue(
+                verify_representation(weights, 0, result[0], result[1])
+            )
+            self.assertIsNone(
+                find_signed_representation(weights, 0, 1, moduli=())
+            )
+        finally:
+            sys.setrecursionlimit(previous_limit)
+
     def test_invalid_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             find_signed_representation([1], -1, 1)
