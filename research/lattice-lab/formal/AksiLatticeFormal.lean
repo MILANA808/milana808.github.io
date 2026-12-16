@@ -3689,10 +3689,14 @@ theorem listWeightedSum_first_missing_of_gap
   rw [listWeightedSum_append prefixWeights suffixWeights
     prefixDigits suffixDigits hprefix_len hsuffix_len] at hrepresented
   by_cases hex : ∃ digit ∈ suffixDigits, 0 < digit
-  · have htail_lower :=
+  · have hex_indexed : ∃ i : Fin suffixDigits.length, 0 < suffixDigits[i] := by
+      rcases hex with ⟨digit, hdigit_mem, hdigit_pos⟩
+      rcases List.mem_iff_getElem.mp hdigit_mem with ⟨i, hi⟩
+      exact ⟨i, hi ▸ hdigit_pos⟩
+    have htail_lower :=
       listWeightedSum_ge_head_of_exists_pos
         suffixWeights suffixDigits hsuffix_len
-        hsuffix_pos hsuffix_sorted hsuffix_nonneg hex
+        hsuffix_pos hsuffix_sorted hsuffix_nonneg hex_indexed
     omega
   · have hzero : ∀ digit ∈ suffixDigits, digit = 0 := by
       intro digit hdigit
