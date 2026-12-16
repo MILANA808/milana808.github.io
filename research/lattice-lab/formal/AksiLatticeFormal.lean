@@ -4116,17 +4116,19 @@ theorem ascending_gap_implies_bounded_signed_coverage
       have hheadPos : 0 < head := hpos head (by simp)
       have hhead : head = 1 := by omega
       have hGcd : listWeightGcd (head :: tail) = 1 := by
-        simp [listWeightGcd, hhead]
+        simpa [hhead] using
+          (show listWeightGcd (1 :: tail) = 1 by simp [listWeightGcd])
+      rw [hhead] at hGcd
       have hfirst :
           (head :: tail).head? = some (listWeightGcd (head :: tail) : ℤ) := by
-        simp [hGcd, hhead]
+        simp [hhead, hGcd]
       have hnormalized :
           gcdNormalizedWeights (head :: tail) = head :: tail := by
-        simp [gcdNormalizedWeights, hGcd]
+        simp [gcdNormalizedWeights, hhead, hGcd]
       have hgapGcd :
           AscendingGapBounded r (listWeightGcd (head :: tail) : ℤ)
             0 (head :: tail) := by
-        simpa [hGcd] using hgap
+        simpa [hhead, hGcd] using hgap
       intro target hlo hhi
       obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
         bounded_signed_sum_coverage_of_ascending_gcd_conditions
