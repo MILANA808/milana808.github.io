@@ -3662,10 +3662,10 @@ if every suffix digit is zero, the prefix capacity bound applies.
 -/
 theorem listWeightedSum_first_missing_of_gap
     (r : ℕ)
-    (prefix suffixWeights prefixDigits suffixDigits : List ℤ)
-    (hprefix_len : prefix.length = prefixDigits.length)
+    (prefixWeights suffixWeights prefixDigits suffixDigits : List ℤ)
+    (hprefix_len : prefixWeights.length = prefixDigits.length)
     (hsuffix_len : suffixWeights.length = suffixDigits.length)
-    (hprefix_nonneg : ∀ weight ∈ prefix, 0 ≤ weight)
+    (hprefix_nonneg : ∀ weight ∈ prefixWeights, 0 ≤ weight)
     (hsuffix_pos : ∀ weight ∈ suffixWeights, 0 < weight)
     (hsuffix_sorted : suffixWeights.Pairwise (· ≤ ·))
     (hprefix_digits :
@@ -3675,18 +3675,18 @@ theorem listWeightedSum_first_missing_of_gap
       ∀ digit ∈ suffixDigits,
         0 ≤ digit ∧ digit ≤ 2 * (r : ℤ))
     (hgap :
-      2 * (r : ℤ) * prefix.sum + 1 < suffixWeights.headD 0) :
-    listWeightedSum (prefix ++ suffixWeights)
+      2 * (r : ℤ) * prefixWeights.sum + 1 < suffixWeights.headD 0) :
+    listWeightedSum (prefixWeights ++ suffixWeights)
       (prefixDigits ++ suffixDigits) ≠
-        2 * (r : ℤ) * prefix.sum + 1 := by
+        2 * (r : ℤ) * prefixWeights.sum + 1 := by
   intro hrepresented
   have hprefix_capacity :=
-    listWeightedSum_digit_capacity r prefix prefixDigits
+    listWeightedSum_digit_capacity r prefixWeights prefixDigits
       hprefix_len hprefix_nonneg hprefix_digits
   have hsuffix_nonneg : ∀ digit ∈ suffixDigits, 0 ≤ digit := by
     intro digit hdigit
     exact (hsuffix_digits digit hdigit).1
-  rw [listWeightedSum_append prefix suffixWeights
+  rw [listWeightedSum_append prefixWeights suffixWeights
     prefixDigits suffixDigits hprefix_len hsuffix_len] at hrepresented
   by_cases hex : ∃ digit ∈ suffixDigits, 0 < digit
   · have htail_lower :=
