@@ -2420,6 +2420,81 @@ theorem bounded_digit_lists_eq_shifted
         simpa [List.map_cons] using hEq.symm
 
 
+
+/-- The weighted sum after shifting all coefficients by r. -/
+theorem listWeightedSum_map_add_constant
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => c + r)) =
+      listWeightedSum weights coefficients + r * weights.sum :=
+  listWeightedSum_add_constant_shift r weights coefficients hlen
+
+/--
+Coverage of the signed coefficient interval is equivalent to coverage
+of the translated nonnegative digit interval.  This isolates the standard
+coin-system problem from the signed-coefficient notation.
+-/
+theorem bounded_signed_coverage_iff_digit_coverage
+    (r : ℕ) (weights : List ℤ) :
+    (∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) ↔
+    (∀ target : ℤ,
+      0 ≤ target →
+      target ≤ 2 * ((r : ℤ) * weights.sum) →
+      ∃ digits ∈ boundedDigitLists r weights,
+        listWeightedSum weights digits = target) := by
+  constructor
+  · intro hsigned target hlo hhi
+    let signedTarget := target - (r : ℤ) * weights.sum
+    have hsignedLo : -((r : ℤ) * weights.sum) ≤ signedTarget := by
+      dsimp [signedTarget]
+      omega
+    have hsignedHi : signedTarget ≤ (r : ℤ) * weights.sum := by
+      dsimp [signedTarget]
+      omega
+    obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+      hsigned signedTarget hsignedLo hsignedHi
+    have hlen := bounded_coefficient_lists_length r weights
+      coefficients hcoefficients
+    have hdigits : coefficients.map (fun c => c + (r : ℤ)) ∈
+        boundedDigitLists r weights := by
+      rw [bounded_digit_lists_eq_shifted]
+      exact Finset.mem_image.mpr ⟨coefficients, hcoefficients, rfl⟩
+    refine ⟨coefficients.map (fun c => c + (r : ℤ)), hdigits, ?_⟩
+    rw [listWeightedSum_map_add_constant (r : ℤ) weights coefficients hlen]
+    dsimp [signedTarget] at hvalue
+    rw [hvalue]
+    ring
+  · intro hdigit target hlo hhi
+    let digitTarget := target + (r : ℤ) * weights.sum
+    have hdigitLo : 0 ≤ digitTarget := by
+      dsimp [digitTarget]
+      nlinarith
+    have hdigitHi : digitTarget ≤ 2 * ((r : ℤ) * weights.sum) := by
+      dsimp [digitTarget]
+      nlinarith
+    obtain ⟨digits, hdigits, hvalue⟩ :=
+      hdigit digitTarget hdigitLo hdigitHi
+    rw [bounded_digit_lists_eq_shifted] at hdigits
+    rcases Finset.mem_image.mp hdigits with
+      ⟨coefficients, hcoefficients, hdigitsEq⟩
+    have hlen := bounded_coefficient_lists_length r weights
+      coefficients hcoefficients
+    have hsumShift := listWeightedSum_map_add_constant
+      (r : ℤ) weights coefficients hlen
+    have hdigitsValue : listWeightedSum weights
+        (coefficients.map (fun c => c + (r : ℤ))) = digitTarget := by
+      rw [← hdigitsEq]
+      exact hvalue
+    refine ⟨coefficients, hcoefficients, ?_⟩
+    dsimp [digitTarget] at hdigitsValue
+    rw [hsumShift] at hdigitsValue
+    linarith
+
+
 /-!
 ## Bridge from ascending weights to the recursive coverage invariant
 
