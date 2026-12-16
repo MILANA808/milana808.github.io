@@ -2570,8 +2570,10 @@ theorem bounded_coefficient_lists_iff_length_and_bounds
         subst coefficients
         simp
       · rintro ⟨hlen, _⟩
-        have hnil : coefficients = [] :=
-          List.length_eq_zero.mp (by simpa using hlen)
+        have hnil : coefficients = [] := by
+          cases coefficients with
+          | nil => rfl
+          | cons head tail => simp at hlen
         subst coefficients
         simp [boundedCoefficientLists]
   | cons weight weights ih =>
