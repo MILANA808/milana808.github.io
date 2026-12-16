@@ -12,7 +12,14 @@
 (function(){
 var $=function(id){return document.getElementById(id)};
 window.AKSI_AUTH={owner:null};
-function apiBase(){return $("backend").value.trim().replace(/\/$/,"")}
+function apiBase(){
+ var raw=$("backend").value.trim();if(!raw)throw Error("Сначала укажите Backend URL.");
+ var parsed;try{parsed=new URL(raw)}catch(error){throw Error("Некорректный Backend URL.")}
+ var localHost=parsed.hostname==="localhost"||parsed.hostname==="127.0.0.1"||parsed.hostname==="[::1]";
+ if(parsed.protocol!=="https:"&&!(parsed.protocol==="http:"&&localHost))throw Error("Для входа владельца нужен HTTPS; HTTP разрешён только для localhost.");
+ if(parsed.username||parsed.password||parsed.search||parsed.hash||parsed.pathname!=="/")throw Error("Укажите только origin backend без логина, пароля, пути, query или fragment.");
+ return parsed.origin;
+}
 async function login(role){
  var prefix=role==="owner"?"owner":"approver",base=apiBase();
  if(!base)throw Error("Сначала укажите Backend URL.");
