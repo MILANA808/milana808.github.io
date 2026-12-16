@@ -2224,6 +2224,7 @@ theorem listWeightedSum_append_singleton
           have htail : ws.length = cs.length := by simp at hlen; omega
           simp only [List.cons_append, listWeightedSum]
           rw [ih cs htail]
+          ring
 
 /-- Reversing weights and matching coefficients preserves the dot product. -/
 theorem listWeightedSum_reverse
