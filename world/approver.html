@@ -22,7 +22,7 @@ a{color:#9fc4ff}
 </head>
 <body>
 <h1>AKSI — независимое согласование Browser Action</h1>
-<p>Эта страница предназначена только назначенному согласующему. Здесь нет входа владельца, его токена или управления браузерной сессией. Не открывайте её внутри страницы владельца через iframe. Используйте отдельную вкладку или отдельный профиль браузера.</p>
+<p>Эта страница предназначена только назначенному согласующему. Здесь нет входа владельца, его токена или управления браузерной сессией. Открывайте её отдельно, не внутри iframe, предпочтительно в отдельном профиле браузера. Важно: пока это тот же домен сайта AKSI, поэтому отдельная страница изолирует JavaScript-состояние вкладок, но не является полноценной границей безопасности между origin.</p>
 <section class="card">
 <h2>1. Подключение и вход согласующего</h2>
 <div class="row"><input id="backend" inputmode="url" placeholder="Backend URL, например https://your-backend.example" aria-label="Backend URL"></div>
@@ -81,7 +81,7 @@ $("login").onclick=async function(){
  }catch(error){$("authStatus").textContent="Ошибка входа: "+error.message}
 };
 $("logout").onclick=async function(){
- var current=approverSession;approverSession=null;resetReview("Выйдите выполнен. Запрос не загружен.");
+ var current=approverSession;approverSession=null;resetReview("Выход выполнен. Запрос не загружен.");
  if(current){try{await fetch(base()+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+current.token}})}catch(error){}}
  setAuth();
 };
