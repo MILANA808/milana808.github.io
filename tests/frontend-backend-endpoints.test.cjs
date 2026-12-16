@@ -10,29 +10,42 @@ test('active AKSI frontend pages use the current Render backend, not the retired
   }
 });
 
-
-test('world Browser Actions uses authenticated two-party approvals and shared task identity', () => {
+test('Browser Actions separates requester and assigned approver sessions', () => {
   const source = fs.readFileSync('world/index.html', 'utf8');
   assert.match(source, /window\.AKSI_AUTH=\{owner:null,approver:null\}/);
   assert.match(source, /request\.headers\.Authorization="Bearer "\+ownerSession\.token/);
-  assert.match(source, /approver_id:approver\.user\.id/);
-  assert.match(source, /},approver\.token\)/);
   assert.match(source, /window\.AKSI_TASK_ID=taskId/);
   assert.match(source, /function currentTaskId\(\)/);
+  assert.match(source, /id="assignedApproverId"/);
+  assert.match(source, /id="reviewTaskId"/);
+  assert.match(source, /id="reviewApprovalId"/);
+  assert.match(source, /id="approvalTokenInput"/);
 
   const requestStart = source.indexOf('async function requestApproval(action,payload)');
   const requestEnd = source.indexOf('$("browserClick").onclick', requestStart);
   assert.ok(requestStart >= 0 && requestEnd > requestStart, 'request approval handler must exist');
   const requestHandler = source.slice(requestStart, requestEnd);
   assert.match(requestHandler, /\/api\/agent\/browser\/sessions\/.*\/approval/);
-  assert.doesNotMatch(requestHandler, /\/grant|approval_token/, 'creating a request must neither grant nor expose a token');
+  assert.match(requestHandler, /assignedApproverId/);
+  assert.doesNotMatch(requestHandler, /approver\.token|\/grant|approval_token/, 'request creation must not grant or expose a token');
 
-  const approveStart = source.indexOf('$("approveAndExecute").onclick');
-  const approveEnd = source.indexOf('$("cancelApproval").onclick', approveStart);
-  assert.ok(approveStart >= 0 && approveEnd > approveStart, 'explicit approver handler must exist');
-  const approveHandler = source.slice(approveStart, approveEnd);
-  assert.match(approveHandler, /\/grant/);
-  assert.match(approveHandler, /approver\.token/);
-  assert.match(approveHandler, /approver\.user\.id!==p\.approverId/);
+  const loadStart = source.indexOf('$("loadApproval").onclick');
+  const grantStart = source.indexOf('$("grantReviewedApproval").onclick', loadStart);
+  const ownerExecuteStart = source.indexOf('$("executeApprovedAction").onclick', grantStart);
+  assert.ok(loadStart >= 0 && grantStart > loadStart && ownerExecuteStart > grantStart, 'separate reviewer and owner handlers must exist');
+
+  const loadHandler = source.slice(loadStart, grantStart);
+  assert.match(loadHandler, /\/api\/core\/tasks\/.*\/approval\//);
+  assert.match(loadHandler, /approver\.token/);
+  assert.match(loadHandler, /assigned_approver_id!==approver\.user\.id/);
+
+  const grantHandler = source.slice(grantStart, ownerExecuteStart);
+  assert.match(grantHandler, /\/grant/);
+  assert.match(grantHandler, /approver\.token/);
+  assert.doesNotMatch(grantHandler, /\/browser\/sessions\/.*\/(click|type)/, 'approver must not execute the browser action');
+
+  const executeHandler = source.slice(ownerExecuteStart, source.indexOf('$("cancelApproval").onclick', ownerExecuteStart));
+  assert.match(executeHandler, /approvalTokenInput/);
+  assert.match(executeHandler, /\/browser\/sessions\/.*\/(click|type)/);
   assert.match(source, /server_binding:pendingApproval\.binding/);
 });
