@@ -1,6 +1,10 @@
 """Differential tests for the bounded signed-sum search implementation."""
 from itertools import product
+from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from signed_sum_solver import find_signed_representation, verify_representation
 
