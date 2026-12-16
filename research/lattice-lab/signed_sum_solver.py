@@ -74,15 +74,15 @@ def find_signed_representation(
     empty moduli iterable disables modular pruning.
     """
     ws = tuple(weights)
-    if not isinstance(radius, int) or radius < 0:
+    if type(radius) is not int or radius < 0:
         raise ValueError("radius must be a nonnegative integer")
-    if not isinstance(scale, int):
+    if type(scale) is not int:
         raise TypeError("scale must be an integer")
-    if any(not isinstance(w, int) for w in ws):
+    if any(type(w) is not int for w in ws):
         raise TypeError("all weights must be integers")
 
     ps = tuple(dict.fromkeys(moduli))
-    if any(not isinstance(p, int) or p < 2 for p in ps):
+    if any(type(p) is not int or p < 2 for p in ps):
         raise ValueError("every modulus must be an integer >= 2")
 
     targets = (scale,) if scale == 0 else (scale, -scale)
