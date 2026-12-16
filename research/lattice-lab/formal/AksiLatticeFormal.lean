@@ -3973,7 +3973,7 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
             · simpa [happend] using hvalue
           have htailGap :=
             ih (priorWeights ++ [weight]) hprefix_nonneg' hrest_pos
-              hrest_sorted hcoverage' hr
+              hrest_sorted hcoverage'
           refine ⟨hbound, ?_⟩
           simpa [List.sum_append] using htailGap
 
