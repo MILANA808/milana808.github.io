@@ -3631,6 +3631,83 @@ theorem listWeightedSum_ge_head_of_exists_pos
     _ ≤ listWeightedSum w d := hterm
 
 
+
+/-- A zero coefficient list contributes zero to every aligned weighted sum. -/
+private theorem listWeightedSum_zero_of_digits_zero
+    (weights digits : List ℤ)
+    (hdigits : ∀ digit ∈ digits, digit = 0) :
+    listWeightedSum weights digits = 0 := by
+  induction weights generalizing digits with
+  | nil =>
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases digits with
+      | nil =>
+          simp [listWeightedSum]
+      | cons digit digits =>
+          have hdigit : digit = 0 := hdigits digit (by simp)
+          have htail : ∀ item ∈ digits, item = 0 := by
+            intro item hitem
+            exact hdigits item (by simp [hitem])
+          simp [listWeightedSum, hdigit, ih digits htail]
+
+/--
+First-missing-target obstruction for nonnegative bounded digits.
+
+If the first weight in the remaining suffix is larger than the entire
+digit capacity of the prefix plus one, then the target immediately above
+that prefix capacity cannot be represented.  A positive suffix digit
+would force the suffix contribution to be at least its first weight;
+if every suffix digit is zero, the prefix capacity bound applies.
+-/
+theorem listWeightedSum_first_missing_of_gap
+    (r : ℕ)
+    (prefix suffixWeights prefixDigits suffixDigits : List ℤ)
+    (hprefix_len : prefix.length = prefixDigits.length)
+    (hsuffix_len : suffixWeights.length = suffixDigits.length)
+    (hprefix_nonneg : ∀ weight ∈ prefix, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffixWeights, 0 < weight)
+    (hsuffix_sorted : suffixWeights.Pairwise (· ≤ ·))
+    (hprefix_digits :
+      ∀ digit ∈ prefixDigits,
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ))
+    (hsuffix_digits :
+      ∀ digit ∈ suffixDigits,
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ))
+    (hgap :
+      2 * (r : ℤ) * prefix.sum + 1 < suffixWeights.headD 0) :
+    listWeightedSum (prefix ++ suffixWeights)
+      (prefixDigits ++ suffixDigits) ≠
+        2 * (r : ℤ) * prefix.sum + 1 := by
+  intro hrepresented
+  have hprefix_capacity :=
+    listWeightedSum_digit_capacity r prefix prefixDigits
+      hprefix_len hprefix_nonneg hprefix_digits
+  have hsuffix_nonneg : ∀ digit ∈ suffixDigits, 0 ≤ digit := by
+    intro digit hdigit
+    exact (hsuffix_digits digit hdigit).1
+  rw [listWeightedSum_append prefix suffixWeights
+    prefixDigits suffixDigits hprefix_len hsuffix_len] at hrepresented
+  by_cases hex : ∃ digit ∈ suffixDigits, 0 < digit
+  · have htail_lower :=
+      listWeightedSum_ge_head_of_exists_pos
+        suffixWeights suffixDigits hsuffix_len
+        hsuffix_pos hsuffix_sorted hsuffix_nonneg hex
+    omega
+  · have hzero : ∀ digit ∈ suffixDigits, digit = 0 := by
+      intro digit hdigit
+      have hnonneg := hsuffix_nonneg digit hdigit
+      have hnotpos : ¬ 0 < digit := by
+        intro hpos
+        exact hex ⟨digit, hdigit, hpos⟩
+      omega
+    have htail_zero :=
+      listWeightedSum_zero_of_digits_zero
+        suffixWeights suffixDigits hzero
+    rw [htail_zero] at hrepresented
+    omega
+
+
 #print axioms listWeightedSum_digit_capacity
 
 end AksiLatticeFormal
