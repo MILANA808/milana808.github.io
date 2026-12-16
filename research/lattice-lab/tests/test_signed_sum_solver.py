@@ -78,6 +78,15 @@ class SignedSumSolverTests(unittest.TestCase):
             find_signed_representation([1], 1, 1, moduli=(1,))
         with self.assertRaises(TypeError):
             find_signed_representation([1.5], 1, 1)
+        # bool subclasses int in Python, but is not accepted as an integer input.
+        with self.assertRaises(ValueError):
+            find_signed_representation([1], True, 1)
+        with self.assertRaises(TypeError):
+            find_signed_representation([1], 1, True)
+        with self.assertRaises(TypeError):
+            find_signed_representation([True], 1, 1)
+        with self.assertRaises(ValueError):
+            find_signed_representation([1], 1, 1, moduli=(True,))
 
 
 if __name__ == "__main__":
