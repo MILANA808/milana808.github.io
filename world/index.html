@@ -33,7 +33,6 @@ async function logout(role){
  $(prefix+"AuthStatus").textContent=(role==="owner"?"Владелец":"Согласующий")+": не авторизован";
 }
 $("ownerLogin").onclick=async function(){try{await login("owner")}catch(e){$("ownerAuthStatus").textContent="Ошибка: "+e.message}};
-$("approverLogin").onclick=async function(){try{await login("approver")}catch(e){$("approverAuthStatus").textContent="Ошибка: "+e.message}};
 $("ownerLogout").onclick=function(){logout("owner")};
 })();
 </script>
