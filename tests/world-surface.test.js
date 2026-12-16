@@ -13,8 +13,10 @@ assert.ok(html.includes("selector:payload.selector"), "approval request must bin
 assert.ok(html.includes("approvalBody.text=payload.text"), "typing approval must bind the exact text");
 assert.ok(html.includes("approvalBody.submit=!!payload.submit"), "typing approval must bind the submit flag");
 assert.ok(!html.includes('"/api/core/tasks/"+encodeURIComponent(id)+"/approval",{method:"POST"'), "Browser Actions must not request an unbound generic approval");
-assert.ok(html.includes('id="approveAndExecute"'), "approver must have a separate explicit confirmation control");
-assert.ok(html.includes('id="approvalDetails"'), "approver must see the server-bound action details");
+assert.ok(html.includes('id="grantReviewedApproval"'), "assigned approver must have a separate explicit grant control");
+assert.ok(html.includes('id="loadApproval"'), "approver must load details from the server in their own session");
+assert.ok(html.includes('id="approvalTokenInput"'), "owner must receive the one-time token separately");
+assert.ok(html.includes('id="reviewApprovalDetails"'), "approver must see server-persisted action details");
 assert.ok(html.includes('id="cancelApproval"'), "owner must be able to revoke a pending request");
 
 console.log('AKSI World surface test: OK');
