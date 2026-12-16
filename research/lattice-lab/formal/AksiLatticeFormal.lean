@@ -3509,6 +3509,122 @@ theorem bounded_signed_sum_exact_characterization
       _ = value := hvalue.symm
 
 
+/-- A nonnegative weighted sum when all participating weights and digits are nonnegative. -/
+private theorem listWeightedSum_nonneg
+    (w d : List ℤ)
+    (hw_nonneg : ∀ x ∈ w, 0 ≤ x)
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x) :
+    0 ≤ listWeightedSum w d := by
+  induction w generalizing d with
+  | nil =>
+      simp [listWeightedSum]
+  | cons a as ih =>
+      cases d with
+      | nil =>
+          simp [listWeightedSum]
+      | cons b bs =>
+          have ha : 0 ≤ a := hw_nonneg a (by simp)
+          have hb : 0 ≤ b := hd_nonneg b (by simp)
+          have hwa : ∀ x ∈ as, 0 ≤ x := by
+            intro x hx
+            exact hw_nonneg x (by simp [hx])
+          have hdb : ∀ x ∈ bs, 0 ≤ x := by
+            intro x hx
+            exact hd_nonneg x (by simp [hx])
+          simp only [listWeightedSum]
+          exact add_nonneg (mul_nonneg hb ha) (ih bs hwa hdb)
+
+/-- Each aligned nonnegative summand is bounded above by the full weighted sum. -/
+private theorem listWeightedSum_ge_getElem
+    (w d : List ℤ)
+    (hlen : w.length = d.length)
+    (hw_nonneg : ∀ x ∈ w, 0 ≤ x)
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x)
+    (i : Fin d.length) :
+    w[i.val]'(by omega) * d[i] ≤ listWeightedSum w d := by
+  induction w generalizing d i with
+  | nil =>
+      simp at hlen
+  | cons a as ih =>
+      cases d with
+      | nil =>
+          simp at hlen
+      | cons b bs =>
+          have htailLen : as.length = bs.length := by
+            simp at hlen
+            omega
+          have ha : 0 ≤ a := hw_nonneg a (by simp)
+          have hb : 0 ≤ b := hd_nonneg b (by simp)
+          have hwa : ∀ x ∈ as, 0 ≤ x := by
+            intro x hx
+            exact hw_nonneg x (by simp [hx])
+          have hdb : ∀ x ∈ bs, 0 ≤ x := by
+            intro x hx
+            exact hd_nonneg x (by simp [hx])
+          refine Fin.cases ?_ (fun j => ?_) i
+          · simp only [List.getElem_zero, listWeightedSum]
+            exact le_add_of_nonneg_right
+              (listWeightedSum_nonneg as bs hwa hdb)
+          · have hrec := ih bs htailLen hwa hdb j
+            have hprod : 0 ≤ b * a := mul_nonneg hb ha
+            simpa [listWeightedSum] using
+              (le_add_of_nonneg_left hprod hrec)
+
+/-- In an ascending list, its head is no greater than any indexed element. -/
+private theorem list_headD_le_getElem
+    (w : List ℤ)
+    (hw_sorted : w.Pairwise (· ≤ ·))
+    (i : Fin w.length) :
+    w.headD 0 ≤ w[i] := by
+  cases w with
+  | nil =>
+      simp at i.isLt
+  | cons a as =>
+      cases hw_sorted with
+      | cons hrel htail =>
+          refine Fin.cases ?_ (fun j => ?_) i
+          · simp
+          · have hjmem : as[j] ∈ as := List.getElem_mem as j
+            have hle : a ≤ as[j] := hrel _ hjmem
+            simpa using hle
+
+/--
+A positive digit at any position forces the weighted sum to be at least
+the first weight, provided the weights are positive and ascending.
+-/
+theorem listWeightedSum_ge_head_of_exists_pos
+    (w d : List ℤ)
+    (hlen : w.length = d.length)
+    (hw_pos : ∀ x ∈ w, 0 < x)
+    (hw_sorted : w.Pairwise (· ≤ ·))
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x)
+    (hex : ∃ (i : Fin d.length), 0 < d[i])
+    : w.headD 0 ≤ listWeightedSum w d := by
+  obtain ⟨i, hi⟩ := hex
+  have hw_nonneg : ∀ x ∈ w, 0 ≤ x := by
+    intro x hx
+    exact le_of_lt (hw_pos x hx)
+  have hw_i_pos : 0 < w[i.val]'(by omega) :=
+    hw_pos _ (List.getElem_mem w ⟨i.val, by omega⟩)
+  have hw_i_nonneg : 0 ≤ w[i.val]'(by omega) :=
+    le_of_lt hw_i_pos
+  have hd_i_nonneg : 0 ≤ d[i] :=
+    hd_nonneg _ (List.getElem_mem d i)
+  have hd_i_one : 1 ≤ d[i] := by
+    omega
+  have hmul : w[i.val]'(by omega) ≤ w[i.val]'(by omega) * d[i] := by
+    have h := Int.mul_le_mul_of_nonneg_left hd_i_one hw_i_nonneg
+    simpa using h
+  have hhead : w.headD 0 ≤ w[i.val]'(by omega) :=
+    list_headD_le_getElem w hw_sorted ⟨i.val, by omega⟩
+  have hterm : w[i.val]'(by omega) * d[i] ≤ listWeightedSum w d :=
+    listWeightedSum_ge_getElem w d hlen hw_nonneg hd_nonneg i
+  calc
+    w.headD 0 ≤ w[i.val]'(by omega) := hhead
+    _ ≤ w[i.val]'(by omega) * d[i] := hmul
+    _ ≤ listWeightedSum w d := hterm
+
+
 
 #print axioms listWeightedSum_digit_capacity
 
