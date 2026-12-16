@@ -2392,8 +2392,8 @@ theorem bounded_digit_lists_eq_shifted
         refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoefficients,
           hcoefficients, ?_⟩
         simp only [List.map_cons]
-        rw [htailEq, ← hEq]
-        simp
+        rw [htailEq]
+        simpa [sub_add_cancel] using hEq.symm
       · intro hdigits
         rcases Finset.mem_image.mp hdigits with
           ⟨coefficients, hcoefficients, hEq⟩
@@ -2486,7 +2486,7 @@ theorem bounded_signed_coverage_iff_digit_coverage
     have hlen := bounded_coefficient_lists_length r weights
       coefficients hcoefficients
     have hsumShift := listWeightedSum_map_add_constant
-      (r : ℤ) weights coefficients hlen
+      (r : ℤ) weights coefficients hlen.symm
     have hdigitsValue : listWeightedSum weights
         (coefficients.map (fun c => c + (r : ℤ))) = digitTarget := by
       rw [hdigitsEq]
@@ -2585,9 +2585,9 @@ theorem listWeightedSum_digit_capacity
             exact hdigits item (by simp [hitem])
           have htail := ih digits htailLen htailWeights htailDigits
           constructor
-          · simp only [listWeightedSum, List.sum_cons]
+          · simp only [listWeightedSum]
             exact add_nonneg (mul_nonneg hdigitBounds.1 hweight) htail.1
-          · simp only [listWeightedSum, List.sum_cons] at *
+          · simp only [listWeightedSum] at *
             have hscaled :
                 digit * weight ≤ (2 * (r : ℤ)) * weight :=
               mul_le_mul_of_nonneg_right hdigitBounds.2 hweight
