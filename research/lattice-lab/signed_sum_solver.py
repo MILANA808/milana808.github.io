@@ -75,7 +75,8 @@ def find_signed_representation(
     exact reachable-residue sets for each requested modulus.
 
     Negative, zero, repeated and unsorted weights are supported. Passing an
-    empty moduli iterable disables modular pruning.
+    empty moduli iterable disables modular pruning. Traversal uses an
+    explicit stack so input length is not limited by Python recursion depth.
     """
     ws = tuple(weights)
     if type(radius) is not int or radius < 0:
@@ -115,34 +116,55 @@ def find_signed_representation(
             viable.append(target)
         return tuple(viable)
 
-    def visit(
-        index: int,
-        partial: int,
-        candidates: tuple[int, ...],
-        prefix: tuple[int, ...],
-    ):
-        viable = viable_targets(index, partial, candidates)
-        if not viable:
-            return None
-        if index == len(ws):
+    # Each frame stores the state at one DFS depth and the next coefficient
+    # to visit. Advancing one coefficient at a time simulates recursive
+    # backtracking without consuming the interpreter's call stack.
+    viable = viable_targets(0, 0, targets)
+    result = None
+    if viable:
+        if not ws:
             for target in viable:
-                if partial == target:
-                    return target, prefix
-            return None
+                if target == 0:
+                    result = (target, ())
+                    break
+        else:
+            # Frame: (index, partial, candidates, prefix, next_coefficient)
+            stack = [(0, 0, viable, (), -radius)]
+            while stack:
+                index, partial, candidates, prefix, next_coefficient = stack[-1]
+                if next_coefficient > radius:
+                    stack.pop()
+                    continue
 
-        weight = ws[index]
-        for coefficient in range(-radius, radius + 1):
-            result = visit(
-                index + 1,
-                partial + coefficient * weight,
-                viable,
-                prefix + (coefficient,),
-            )
-            if result is not None:
-                return result
-        return None
+                stack[-1] = (
+                    index, partial, candidates, prefix, next_coefficient + 1
+                )
+                coefficient = next_coefficient
+                child_index = index + 1
+                child_partial = partial + coefficient * ws[index]
+                child_viable = viable_targets(
+                    child_index, child_partial, candidates
+                )
+                if not child_viable:
+                    continue
 
-    result = visit(0, 0, targets, ())
+                child_prefix = prefix + (coefficient,)
+                if child_index == len(ws):
+                    for target in child_viable:
+                        if child_partial == target:
+                            result = (target, child_prefix)
+                            break
+                    if result is not None:
+                        break
+                else:
+                    stack.append((
+                        child_index,
+                        child_partial,
+                        child_viable,
+                        child_prefix,
+                        -radius,
+                    ))
+
     if result is not None and not verify_representation(ws, radius, result[0], result[1]):
         raise AssertionError("internal error: returned witness failed independent verification")
     return result
