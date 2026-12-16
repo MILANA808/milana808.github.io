@@ -2563,7 +2563,17 @@ theorem bounded_coefficient_lists_iff_length_and_bounds
           -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
   induction weights generalizing coefficients with
   | nil =>
-      simp [boundedCoefficientLists]
+      constructor
+      · intro hcoeff
+        have hnil : coefficients = [] := by
+          simpa [boundedCoefficientLists] using hcoeff
+        subst coefficients
+        simp
+      · rintro ⟨hlen, _⟩
+        have hnil : coefficients = [] :=
+          List.length_eq_zero.mp (by simpa using hlen)
+        subst coefficients
+        simp [boundedCoefficientLists]
   | cons weight weights ih =>
       constructor
       · intro hcoeff
@@ -2623,36 +2633,7 @@ theorem bounded_coefficient_lists_reverse_iff
     constructor
     · simpa using hlen
     · intro coefficient hmem
-      have hmem' : coefficient ∈ coefficients.reverse.reverse := by
-        simpa using hmem
-      exact hbounds coefficient hmem'
-
-/--
-The aligned weighted sum is invariant under simultaneously reversing
-the weight and coefficient lists.
--/
-theorem listWeightedSum_reverse
-    (weights coefficients : List ℤ)
-    (hlen : weights.length = coefficients.length) :
-    listWeightedSum weights.reverse coefficients.reverse =
-      listWeightedSum weights coefficients := by
-  induction weights generalizing coefficients with
-  | nil =>
-      cases coefficients <;> simp [listWeightedSum] at *
-  | cons weight weights ih =>
-      cases coefficients with
-      | nil =>
-          simp at hlen
-      | cons coefficient coefficients =>
-          have htailLen : weights.length = coefficients.length := by
-            simp at hlen
-            omega
-          rw [List.reverse_cons, List.reverse_cons]
-          rw [listWeightedSum_append weights.reverse [weight]
-            coefficients.reverse [coefficient] (by simpa using htailLen) (by simp)]
-          simp [listWeightedSum, ih coefficients htailLen, add_comm]
-
-
+      exact hbounds coefficient (List.mem_reverse.mpr hmem)
 
 /-- A digit list with entries in [0,2r] has weighted sum between zero
 and 2r times the sum of nonnegative weights. -/
