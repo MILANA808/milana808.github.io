@@ -2548,6 +2548,50 @@ theorem listWeightedSum_append
           rw [ih cs htail]
 
 
+
+/-- A digit list with entries in [0,2r] has weighted sum between zero
+and 2r times the sum of nonnegative weights. -/
+theorem listWeightedSum_digit_capacity
+    (r : ℕ) (weights digits : List ℤ)
+    (hlen : weights.length = digits.length)
+    (hweights : ∀ weight ∈ weights, 0 ≤ weight)
+    (hdigits : ∀ digit ∈ digits,
+      0 ≤ digit ∧ digit ≤ 2 * (r : ℤ)) :
+    0 ≤ listWeightedSum weights digits ∧
+      listWeightedSum weights digits ≤
+        2 * (r : ℤ) * weights.sum := by
+  induction weights generalizing digits with
+  | nil =>
+      cases digits with
+      | nil => simp [listWeightedSum]
+      | cons digit rest => simp at hlen
+  | cons weight weights ih =>
+      cases digits with
+      | nil => simp at hlen
+      | cons digit digits =>
+          have htailLen : weights.length = digits.length := by
+            simp at hlen
+            omega
+          have hweight : 0 ≤ weight := hweights weight (by simp)
+          have hdigitBounds := hdigits digit (by simp)
+          have htailWeights : ∀ item ∈ weights, 0 ≤ item := by
+            intro item hitem
+            exact hweights item (by simp [hitem])
+          have htailDigits : ∀ item ∈ digits,
+              0 ≤ item ∧ item ≤ 2 * (r : ℤ) := by
+            intro item hitem
+            exact hdigits item (by simp [hitem])
+          have htail := ih digits htailLen htailWeights htailDigits
+          constructor
+          · simp only [listWeightedSum, List.sum_cons]
+            exact add_nonneg (mul_nonneg hdigitBounds.1 hweight) htail.1
+          · simp only [listWeightedSum, List.sum_cons] at *
+            have hscaled :
+                digit * weight ≤ (2 * (r : ℤ)) * weight :=
+              mul_le_mul_of_nonneg_right hdigitBounds.2 hweight
+            nlinarith
+
+
 /-!
 ## Bridge from ascending weights to the recursive coverage invariant
 
