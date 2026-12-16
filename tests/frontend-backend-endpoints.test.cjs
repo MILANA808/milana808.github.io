@@ -24,6 +24,11 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.doesNotMatch(ownerPage, /approverUsername|approverPassword|approver\.token|AKSI_AUTH\.approver/);
   assert.doesNotMatch(ownerPage, /\$\("approverLogin"\)\.onclick/, "owner page must not bind a removed reviewer control");
   assert.match(ownerPage, /\$\("ownerLogout"\)\.onclick/, "owner logout handler must remain active");
+  const logoutStart = ownerPage.indexOf('async function logout(role)');
+  const logoutEnd = ownerPage.indexOf('$("ownerLogin").onclick', logoutStart);
+  assert.ok(logoutStart >= 0 && logoutEnd > logoutStart, "owner logout implementation must exist");
+  const logoutHandler = ownerPage.slice(logoutStart, logoutEnd);
+  assert.ok(logoutHandler.indexOf('window.AKSI_AUTH[role]=null') < logoutHandler.indexOf('await fetch('), "local credentials must be cleared before optional remote logout");
   assert.doesNotMatch(ownerPage, /id="grantReviewedApproval"|id="loadApproval"/);
   assert.match(ownerPage, /request\.headers\.Authorization="Bearer "\+ownerSession\.token/);
 
