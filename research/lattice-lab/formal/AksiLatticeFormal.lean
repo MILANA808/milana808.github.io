@@ -3692,7 +3692,11 @@ theorem listWeightedSum_first_missing_of_gap
   · have hex_indexed : ∃ i : Fin suffixDigits.length, 0 < suffixDigits[i] := by
       rcases hex with ⟨digit, hdigit_mem, hdigit_pos⟩
       rcases List.mem_iff_getElem.mp hdigit_mem with ⟨i, hi⟩
-      exact ⟨i, hi ▸ hdigit_pos⟩
+      rcases hi with ⟨hbound, heq⟩
+      have hpos : 0 < suffixDigits[i] := by
+        rw [heq]
+        exact hdigit_pos
+      exact ⟨⟨i, hbound⟩, hpos⟩
     have htail_lower :=
       listWeightedSum_ge_head_of_exists_pos
         suffixWeights suffixDigits hsuffix_len
