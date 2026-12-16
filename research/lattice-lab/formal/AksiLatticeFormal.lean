@@ -4087,6 +4087,70 @@ theorem bounded_signed_coverage_implies_ascending_gap
       r [] weights hprefix_nonneg hpos hordered hr hcoverage
 
 
+
+/--
+For a nonempty positive ascending list with unit first weight, the
+ascending no-gap inequalities are sufficient for complete signed-sum
+coverage.  The proof reuses the established GCD-normalized constructive
+coverage theorem, then reverses its coefficient witness back to the
+original ascending weight order.
+-/
+theorem ascending_gap_implies_bounded_signed_coverage
+    (r : ℕ) (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hgap : AscendingGapBounded r 1 0 weights) :
+    ∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hgapHead : head ≤ 1 := by
+        simpa [AscendingGapBounded] using hgap.1
+      have hheadPos : 0 < head := hpos head (by simp)
+      have hhead : head = 1 := by omega
+      have hGcd : listWeightGcd (head :: tail) = 1 := by
+        simp [listWeightGcd, hhead]
+      have hfirst :
+          (head :: tail).head? = some (listWeightGcd (head :: tail) : ℤ) := by
+        simp [hGcd, hhead]
+      have hnormalized :
+          gcdNormalizedWeights (head :: tail) = head :: tail := by
+        simp [gcdNormalizedWeights, hGcd]
+      have hgapGcd :
+          AscendingGapBounded r (listWeightGcd (head :: tail) : ℤ)
+            0 (head :: tail) := by
+        simpa [hGcd] using hgap
+      intro target hlo hhi
+      obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+        bounded_signed_sum_coverage_of_ascending_gcd_conditions
+          r (head :: tail) target (by simp) hpos hfirst hordered hgapGcd
+          (by simpa [hnormalized] using hlo)
+          (by simpa [hnormalized] using hhi)
+      have hlen :
+          coefficients.length = (head :: tail).reverse.length :=
+        bounded_coefficient_lists_length r (head :: tail).reverse
+          coefficients hcoefficients
+      have hcoefficientsReverse :
+          coefficients.reverse ∈ boundedCoefficientLists r (head :: tail) := by
+        have h := (bounded_coefficient_lists_reverse_iff r
+          (head :: tail).reverse coefficients).mp hcoefficients
+        simpa using h
+      have hsumReverse :
+          listWeightedSum (head :: tail) coefficients.reverse =
+            listWeightedSum (head :: tail).reverse coefficients := by
+        simpa using
+          (listWeightedSum_reverse (head :: tail).reverse coefficients hlen.symm)
+      refine ⟨coefficients.reverse, hcoefficientsReverse, ?_⟩
+      rw [hsumReverse]
+      simpa [hGcd] using hvalue
+
 #print axioms listWeightedSum_digit_capacity
 
 end AksiLatticeFormal
