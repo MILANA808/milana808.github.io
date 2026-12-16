@@ -69,8 +69,8 @@ function resetReview(message){
  reviewed=null;$("details").textContent=message||"Запрос не загружен.";
  $("grant").disabled=true;$("token").textContent="Одноразовый токен ещё не выдан.";
 }
-async function request(path,options){
- var url=base();if(!url)throw Error("Укажите Backend URL.");
+async function request(path,options,originOverride){
+ var url=approverSession?approverSession.apiOrigin:(originOverride||base());if(!url)throw Error("Укажите Backend URL.");
  var opts=Object.assign({},options||{});opts.headers=Object.assign({},opts.headers||{});
  if(approverSession)opts.headers.Authorization="Bearer "+approverSession.token;
  var response=await fetch(url+path,opts),data=await response.json().catch(function(){return{}});
@@ -81,15 +81,16 @@ $("login").onclick=async function(){
  try{
   var username=$("username").value.trim(),password=$("password").value;
   if(!username||!password)throw Error("Введите логин и пароль.");
-  var data=await request("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,password:password})});
+  var loginOrigin=base();
+  var data=await request("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,password:password})},loginOrigin);
   if(!data.token||!data.user||!data.user.id)throw Error("Backend не вернул корректную сессию.");
-  approverSession={token:data.token,userId:data.user.id,username:data.user.username||username};
+  approverSession={token:data.token,userId:data.user.id,username:data.user.username||username,apiOrigin:loginOrigin};
   $("password").value="";resetReview();setAuth();
  }catch(error){$("authStatus").textContent="Ошибка входа: "+error.message}
 };
 $("logout").onclick=async function(){
  var current=approverSession;approverSession=null;resetReview("Выход выполнен. Запрос не загружен.");
- if(current){try{await fetch(base()+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+current.token}})}catch(error){}}
+ if(current&&current.apiOrigin){try{await fetch(current.apiOrigin+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+current.token}})}catch(error){}}
  setAuth();
 };
 $("load").onclick=async function(){
