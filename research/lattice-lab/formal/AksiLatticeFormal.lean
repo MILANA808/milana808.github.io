@@ -2255,6 +2255,33 @@ theorem listWeightedSum_reverse
                   simp [listWeightedSum, add_comm]
 
 
+
+/--
+Translating every signed coefficient by r adds exactly r times the
+sum of the weights to the weighted sum.  This is the algebraic bridge
+from coefficients in [-r,r] to nonnegative digits in [0,2r].
+-/
+theorem listWeightedSum_add_constant_shift
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => c + r)) =
+      listWeightedSum weights coefficients + r * weights.sum := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by
+            simp at hlen
+            omega
+          simp only [List.map_cons, listWeightedSum, List.sum_cons]
+          rw [ih cs htail]
+          ring
+
 /-!
 ## Bridge from ascending weights to the recursive coverage invariant
 
