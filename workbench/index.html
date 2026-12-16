@@ -37,6 +37,7 @@ footer{max-width:1120px;margin:auto;padding:0 20px 35px;color:#74869c;font-size:
 <div class="resultgrid"><div class="metric"><b id="count">—</b><span>достижимых значений</span></div><div class="metric"><b id="span">—</b><span>диапазон суммы</span></div><div class="metric"><b id="gaps">—</b><span>пропусков внутри диапазона</span></div></div>
 <div class="output" id="output" aria-live="polite">Готово к запуску. Измени веса или радиус и нажми «Запустить эксперимент».</div>
 <div class="chips" id="chips"></div>
+<div class="statusrow" style="margin-top:12px"><div><b>03 / Lean AscendingNoGap</b><small id="nogapdetail">Условие проверяется для весов, нормированных на их НОД.</small></div><span class="status" id="nogap">—</span></div>
 <div class="explain" id="explain">Результат — исчерпывающий перебор только для введённого конечного набора параметров. Он не заменяет общее математическое доказательство.</div>
 </section>
 <aside class="card" id="proof">
@@ -85,6 +86,15 @@ function runExperiment(){
   const values=Array.from(sums).sort((a,b)=>a-b),min=values[0],max=values[values.length-1],missing=[];
   for(let n=min;n<=max;n++){if(!sums.has(n)){missing.push(n);if(missing.length>5000)break;}}
   const sorted=ws.every((v,i)=>i===0||ws[i-1]<=v),positive=ws.every(v=>v>0);
+  const gcd=(a,b)=>b===0?a:gcd(b,a%b);
+  const divisor=ws.reduce((a,b)=>gcd(a,b));
+  const normalized=ws.map(w=>w/divisor);
+  let prefix=0;
+  const gapChecks=normalized.map((w,i)=>{const limit=2*r*prefix+1;const ok=w<=limit;const row="w"+i+"="+w+" ≤ "+limit+" "+(ok?"✓":"✗");prefix+=w;return {ok,row};});
+  const noGap=gapChecks.every(x=>x.ok);
+  $("nogap").className="status"+(noGap?" ok":" fail");
+  $("nogap").textContent=noGap?"УСЛОВИЕ ВЫПОЛНЕНО":"ЕСТЬ НАРУШЕНИЕ";
+  $("nogapdetail").textContent="НОД="+divisor+" · нормированные веса ["+normalized.join(", ")+"] · "+gapChecks.map(x=>x.row).join(" · ");
   $("count").textContent=values.length.toLocaleString("ru-RU");
   $("span").textContent=min+" … "+max;
   $("gaps").textContent=missing.length>5000?">5000":missing.length.toLocaleString("ru-RU");
@@ -96,8 +106,8 @@ function runExperiment(){
   $("output").textContent=text;
   $("chips").innerHTML="";
   values.slice(0,Math.min(values.length,90)).forEach(v=>{const el=document.createElement("span");el.className="chip";el.textContent=String(v);$("chips").appendChild(el);});
-  $("explain").textContent="Перебрано "+combos.toLocaleString("ru-RU")+" векторов коэффициентов. Это точный результат для заданного конечного случая; он не доказывает утверждение для всех списков весов. "+(missing.length===0?"В данном запуске обнаружено сплошное покрытие целого интервала.":"В данном запуске найдены непокрытые целые числа.");
- }catch(e){$("output").textContent="ОШИБКА ВВОДА\n"+e.message;$("count").textContent="—";$("span").textContent="—";$("gaps").textContent="—";$("chips").innerHTML="";}
+  $("explain").textContent="Перебрано "+combos.toLocaleString("ru-RU")+" векторов коэффициентов. Это точный результат для заданного конечного случая; он не доказывает утверждение для всех списков весов. "+(missing.length===0?"В данном запуске обнаружено сплошное покрытие целого интервала.":"В данном запуске найдены непокрытые целые числа.")+" Предикат Lean AscendingNoGap проверяется отдельно на весах, поделённых на НОД; его выполнение — проверка гипотезы формальной теоремы, а не самостоятельное доказательство и не утверждение о необходимости условия.";
+ }catch(e){$("output").textContent="ОШИБКА ВВОДА\n"+e.message;$("count").textContent="—";$("span").textContent="—";$("gaps").textContent="—";$("chips").innerHTML="";$("nogap").className="status";$("nogap").textContent="—";$("nogapdetail").textContent="Не удалось проверить условие."; }
 }
 function badge(el,state){el.className="status"+(state==="success"?" ok":state==="failure"||state==="cancelled"?" fail":"");el.textContent=state==="success"?"УСПЕШНО":state==="failure"?"ОШИБКА":state==="cancelled"?"ОТМЕНЁН":state==="in_progress"?"В РАБОТЕ":state==="queued"||state==="pending"?"В ОЧЕРЕДИ":state.toUpperCase();}
 async function refresh(){
