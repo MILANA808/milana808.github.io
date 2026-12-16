@@ -3921,8 +3921,7 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
         ∃ coefficients ∈ boundedCoefficientLists r (priorWeights ++ suffix),
           listWeightedSum (priorWeights ++ suffix) coefficients = target) :
     AscendingGapBounded r 1 priorWeights.sum suffix := by
-  induction suffix generalizing priorWeights hprefix_nonneg hsuffix_pos
-      hsuffix_sorted hcoverage with
+  induction suffix generalizing priorWeights hprefix_nonneg with
   | nil =>
       simp [AscendingGapBounded]
   | cons weight rest ih =>
@@ -3934,7 +3933,7 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
           weight ≤ 2 * ((r : ℤ) * priorWeights.sum) + 1 := by
         have hnot :
             ¬ (2 * ((r : ℤ) * priorWeights.sum) + 1 < weight) := by
-          simpa using hlocal
+          simpa [mul_assoc] using hlocal
         omega
       cases hsuffix_sorted with
       | cons _ hrest_sorted =>
@@ -3974,7 +3973,7 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
             · simpa [happend] using hvalue
           have htailGap :=
             ih (priorWeights ++ [weight]) hprefix_nonneg' hrest_pos
-              hrest_sorted hr hcoverage'
+              hrest_sorted hcoverage' hr
           refine ⟨hbound, ?_⟩
           simpa [List.sum_append] using htailGap
 
