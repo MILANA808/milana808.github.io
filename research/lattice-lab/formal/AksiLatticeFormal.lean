@@ -2393,13 +2393,7 @@ theorem bounded_digit_lists_eq_shifted
         rw [hEq, List.map_cons, htailEq]
         simp
       · intro hdigits
-        have hdigits' :
-            digits ∈
-              (boundedCoefficientLists r (weight :: weights)).image
-                (fun coefficients => coefficients.map
-                  (fun c => c + (r : ℤ))) := by
-          simpa only [boundedDigitLists_eq_shifted] using hdigits
-        rcases Finset.mem_image.mp hdigits' with
+        rcases Finset.mem_image.mp hdigits with
           ⟨coefficients, hcoefficients, hEq⟩
         have hcoefficients' :
             coefficients ∈
@@ -2423,7 +2417,7 @@ theorem bounded_digit_lists_eq_shifted
           (fun c => c + (r : ℤ))),
           Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDigits⟩, ?_⟩
         rw [hCoefficientsEq] at hEq
-        simpa [List.map_cons] using hEq
+        simpa [List.map_cons] using hEq.symm
 
 
 /-!
