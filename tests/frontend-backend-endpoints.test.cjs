@@ -19,6 +19,8 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.match(ownerPage, /id="approvalTokenInput"/);
   assert.match(ownerPage, /href="\/world\/approver\.html"/);
   assert.doesNotMatch(ownerPage, /approverUsername|approverPassword|approver\.token|AKSI_AUTH\.approver/);
+  assert.doesNotMatch(ownerPage, /\$\("approverLogin"\)\.onclick/, "owner page must not bind a removed reviewer control");
+  assert.match(ownerPage, /\$\("ownerLogout"\)\.onclick/, "owner logout handler must remain active");
   assert.doesNotMatch(ownerPage, /id="grantReviewedApproval"|id="loadApproval"/);
   assert.match(ownerPage, /request\.headers\.Authorization="Bearer "\+ownerSession\.token/);
 
@@ -58,11 +60,11 @@ test('owner page requests approval without issuing a token and executes only wit
   assert.match(source, /server_binding:pendingApproval\.binding/);
 });
 
-test('reviewer page inline JavaScript parses without execution', () => {
-  const reviewerPage = fs.readFileSync('world/approver.html', 'utf8');
-  const scriptStart = reviewerPage.indexOf('<script>');
-  const scriptEnd = reviewerPage.indexOf('</script>', scriptStart);
-  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'reviewer inline script must exist');
-  assert.equal(reviewerPage.indexOf('<script>', scriptStart + 1), -1, 'reviewer page should contain one inline script');
-  new vm.Script(reviewerPage.slice(scriptStart + 8, scriptEnd), { filename: 'world/approver.html' });
+test('owner and reviewer inline JavaScript parses without execution', () => {
+  for (const [path, expectedScripts] of [['world/index.html', 4], ['world/approver.html', 1]]) {
+    const source = fs.readFileSync(path, 'utf8');
+    const scripts = [...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(script => script.trim());
+    assert.equal(scripts.length, expectedScripts, `${path} inline script count`);
+    scripts.forEach((script, index) => new vm.Script(script, { filename: `${path} inline script ${index + 1}` }));
+  }
 });
