@@ -3909,37 +3909,37 @@ the local obstruction is applied at each recursive suffix, while the
 coverage hypothesis remains about the complete concatenated list.
 -/
 theorem bounded_signed_coverage_implies_ascending_gap_aux
-    (r : ℕ) (prefix suffix : List ℤ)
-    (hprefix_nonneg : ∀ weight ∈ prefix, 0 ≤ weight)
+    (r : ℕ) (priorWeights suffix : List ℤ)
+    (hprefix_nonneg : ∀ weight ∈ priorWeights, 0 ≤ weight)
     (hsuffix_pos : ∀ weight ∈ suffix, 0 < weight)
     (hsuffix_sorted : suffix.Pairwise (· ≤ ·))
     (hr : 0 < r)
     (hcoverage :
       ∀ target : ℤ,
-        -((r : ℤ) * (prefix ++ suffix).sum) ≤ target →
-        target ≤ (r : ℤ) * (prefix ++ suffix).sum →
-        ∃ coefficients ∈ boundedCoefficientLists r (prefix ++ suffix),
-          listWeightedSum (prefix ++ suffix) coefficients = target) :
-    AscendingGapBounded r 1 prefix.sum suffix := by
-  induction suffix generalizing prefix hprefix_nonneg hsuffix_pos
+        -((r : ℤ) * (priorWeights ++ suffix).sum) ≤ target →
+        target ≤ (r : ℤ) * (priorWeights ++ suffix).sum →
+        ∃ coefficients ∈ boundedCoefficientLists r (priorWeights ++ suffix),
+          listWeightedSum (priorWeights ++ suffix) coefficients = target) :
+    AscendingGapBounded r 1 priorWeights.sum suffix := by
+  induction suffix generalizing priorWeights hprefix_nonneg hsuffix_pos
       hsuffix_sorted hcoverage with
   | nil =>
       simp [AscendingGapBounded]
   | cons weight rest ih =>
       have hlocal :=
         bounded_signed_coverage_forces_no_gap_at_split
-          r prefix (weight :: rest)
+          r priorWeights (weight :: rest)
           hprefix_nonneg hsuffix_pos hsuffix_sorted hr hcoverage
       have hbound :
-          weight ≤ 2 * ((r : ℤ) * prefix.sum) + 1 := by
+          weight ≤ 2 * ((r : ℤ) * priorWeights.sum) + 1 := by
         have hnot :
-            ¬ (2 * ((r : ℤ) * prefix.sum) + 1 < weight) := by
+            ¬ (2 * ((r : ℤ) * priorWeights.sum) + 1 < weight) := by
           simpa using hlocal
         omega
       cases hsuffix_sorted with
       | cons _ hrest_sorted =>
           have hprefix_nonneg' :
-              ∀ item ∈ prefix ++ [weight], 0 ≤ item := by
+              ∀ item ∈ priorWeights ++ [weight], 0 ≤ item := by
             intro item hitem
             rcases List.mem_append.mp hitem with hprefix | hlast
             · exact hprefix_nonneg item hprefix
@@ -3950,22 +3950,22 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
             intro item hitem
             exact hsuffix_pos item (by simp [hitem])
           have happend :
-              (prefix ++ [weight]) ++ rest = prefix ++ (weight :: rest) := by
+              (priorWeights ++ [weight]) ++ rest = priorWeights ++ (weight :: rest) := by
             simp [List.append_assoc]
           have hcoverage' :
               ∀ target : ℤ,
-                -((r : ℤ) * ((prefix ++ [weight]) ++ rest).sum) ≤ target →
-                target ≤ (r : ℤ) * ((prefix ++ [weight]) ++ rest).sum →
+                -((r : ℤ) * ((priorWeights ++ [weight]) ++ rest).sum) ≤ target →
+                target ≤ (r : ℤ) * ((priorWeights ++ [weight]) ++ rest).sum →
                 ∃ coefficients ∈
-                    boundedCoefficientLists r ((prefix ++ [weight]) ++ rest),
-                  listWeightedSum ((prefix ++ [weight]) ++ rest) coefficients =
+                    boundedCoefficientLists r ((priorWeights ++ [weight]) ++ rest),
+                  listWeightedSum ((priorWeights ++ [weight]) ++ rest) coefficients =
                     target := by
             intro target hlo hhi
             have hlo' :
-                -((r : ℤ) * (prefix ++ (weight :: rest)).sum) ≤ target := by
+                -((r : ℤ) * (priorWeights ++ (weight :: rest)).sum) ≤ target := by
               simpa [happend] using hlo
             have hhi' :
-                target ≤ (r : ℤ) * (prefix ++ (weight :: rest)).sum := by
+                target ≤ (r : ℤ) * (priorWeights ++ (weight :: rest)).sum := by
               simpa [happend] using hhi
             obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
               hcoverage target hlo' hhi'
@@ -3973,7 +3973,7 @@ theorem bounded_signed_coverage_implies_ascending_gap_aux
             · simpa [happend] using hcoefficients
             · simpa [happend] using hvalue
           have htailGap :=
-            ih (prefix ++ [weight]) hprefix_nonneg' hrest_pos
+            ih (priorWeights ++ [weight]) hprefix_nonneg' hrest_pos
               hrest_sorted hr hcoverage'
           refine ⟨hbound, ?_⟩
           simpa [List.sum_append] using htailGap
