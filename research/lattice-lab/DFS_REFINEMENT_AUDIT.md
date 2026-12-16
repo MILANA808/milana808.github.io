@@ -147,9 +147,9 @@ new dependency.
 The lattice formalization is pinned to Lean `v4.34.1` and Mathlib
 `v4.34.1` (`research/lattice-lab/formal/lean-toolchain` and
 `lakefile.lean`). Since the file imports `Mathlib`, the existing build
-already has Mathlib tactics and its supported automation, including Aesop.
-Use these tools locally in proofs where appropriate; do not treat automated
-proof search as a substitute for stating and proving the loop invariant.
+already has Mathlib tactics and supported automation, including Aesop.
+Use these tools locally in proofs where appropriate; automated proof search
+does not replace a stated and proved loop invariant.
 
 ### Candidate: Velvet
 
@@ -158,31 +158,43 @@ Upstream: https://github.com/verse-lab/velvet
 Velvet is an Apache-2.0 Lean 4 verifier for imperative programs. Its public
 examples include mutable state, `while`/`for` loops, named invariants,
 decreasing termination measures, and generated verification conditions.
-This is unusually close to the explicit-stack control flow being audited.
+This is closely aligned with the explicit-stack control flow being audited.
 
-Compatibility constraint: the inspected upstream `main` pins Lean
-`v4.35.0`; its separate Mathlib case-study package also pins Mathlib
-`v4.35.0`. AKSI currently pins both to `v4.34.1`. Therefore Velvet is
-**not a drop-in dependency** for the current formalization. Importing it
-directly would require a coordinated toolchain/dependency change and a fresh
-full build, which is not justified merely to gain proof automation.
+A compatibility branch was found and inspected:
+- Branch: `lean-v4.34.1`
+- Exact commit: `099babae725f61d81c659aec7ef3d865e409a15e`
+- Lean toolchain: `leanprover/lean4:v4.34.1`
+- Velvet's Plausible dependency: `v4.34.0`
+- Its separate Mathlib case-study package pins Mathlib `v4.34.1`
 
-### Decision
+This matches the AKSI lattice formalization's Lean/Mathlib versions. The
+upstream `main` branch is newer and pins Lean `v4.35.0`; the pilot therefore
+pins the compatibility branch by immutable commit SHA rather than following
+`main`.
 
-1. Keep the existing AKSI proof pipeline pinned at Lean/Mathlib `v4.34.1`.
-2. Reuse existing Mathlib tactics (including `omega`, `simp`, and Aesop
-   where suitable) without adding a dependency.
-3. Treat Velvet as a promising isolated pilot: if adopted, pin its exact
-   upstream commit and test it in a separate Lean `v4.35.0` package. Prove
-   an imperative Lean mirror of the DFS there, then connect its abstract
-   contract back to the existing AKSI mathematical model. Such a mirror
-   would still **not** by itself prove Python bytecode or Python runtime
-   refinement.
-4. Do not copy upstream source into the AKSI core or upgrade the main
-   toolchain until the isolated pilot demonstrates a concrete reduction in
-   proof effort and passes its own CI.
+### Isolated pilot and decision
 
-This is a tool-selection assessment, not a correctness result. Upstream
-references inspected: Velvet README, `lean-toolchain`,
-`CaseStudies/lakefile.toml`, `Velvet/Examples/Loops.lean`, and its
+An isolated package has been added at
+`research/lattice-lab/velvet-pilot/`. It pins the exact Velvet commit above
+and the matching Mathlib release. The first verification target exercises
+mutable stack/path push and pop loops and asks Velvet to prove the structural
+invariant that one root frame remains and each active path element has one
+non-root frame.
+
+The pilot is intentionally separate from `AksiLatticeFormal`:
+- it does not change the main Lean/Mathlib toolchain;
+- it does not add Velvet to the production proof module;
+- it does not claim that a Lean mirror proves Python bytecode or runtime
+  refinement;
+- its usefulness is conditional on a successful build and a meaningful
+  reduction in the remaining DFS proof work.
+
+The main automated proof pipeline now has a separate Velvet pilot job and
+path filters for the pilot and this audit. Do not treat the pilot as accepted
+until its job passes on the exact commit SHA.
+
+This is a tool-selection and pilot specification, not a correctness result.
+Upstream references inspected: Velvet's compatibility branch README,
+`lean-toolchain`, `lakefile.toml`, `CaseStudies/lakefile.toml`,
+`Velvet/Examples/Loops.lean`, `Velvet/Examples/StateT.lean`, and its
 Apache-2.0 license.
