@@ -10,15 +10,31 @@ test('active AKSI frontend pages use the current Render backend, not the retired
   }
 });
 
-test('Browser Actions separates requester and assigned approver sessions', () => {
+test('Browser Actions keeps reviewer credentials on a separate reviewer-only page', () => {
+  const ownerPage = fs.readFileSync('world/index.html', 'utf8');
+  const reviewerPage = fs.readFileSync('world/approver.html', 'utf8');
+
+  assert.match(ownerPage, /window\\.AKSI_AUTH=\\{owner:null\\}/);
+  assert.match(ownerPage, /id="approvalTokenInput"/);
+  assert.match(ownerPage, /href="\\/world\\/approver\\.html"/);
+  assert.doesNotMatch(ownerPage, /approverUsername|approverPassword|approver\\.token|AKSI_AUTH\\.approver/);
+  assert.doesNotMatch(ownerPage, /id="grantReviewedApproval"|id="loadApproval"/);
+  assert.match(ownerPage, /request\\.headers\\.Authorization="Bearer "\\+ownerSession\\.token/);
+
+  assert.match(reviewerPage, /approverSession= null|approverSession=null/);
+  assert.match(reviewerPage, /\/api\/login/);
+  assert.match(reviewerPage, /\/api\/core\/tasks\//);
+  assert.match(reviewerPage, /\/grant/);
+  assert.match(reviewerPage, /assigned_approver_id!==approverSession\\.userId/);
+  assert.doesNotMatch(reviewerPage, /AKSI_AUTH|ownerSession|ownerToken|\/browser\/sessions\/.*\/(click|type)/);
+  assert.match(reviewerPage, /meta name="referrer" content="no-referrer"/);
+  assert.match(reviewerPage, /target="_blank" rel="noopener noreferrer"/);
+});
+
+test('owner page requests approval without issuing a token and executes only with pasted token', () => {
   const source = fs.readFileSync('world/index.html', 'utf8');
-  assert.match(source, /window\.AKSI_AUTH=\{owner:null,approver:null\}/);
-  assert.match(source, /request\.headers\.Authorization="Bearer "\+ownerSession\.token/);
-  assert.match(source, /window\.AKSI_TASK_ID=taskId/);
-  assert.match(source, /function currentTaskId\(\)/);
+  assert.match(source, /function currentTaskId\\(\\)/);
   assert.match(source, /id="assignedApproverId"/);
-  assert.match(source, /id="reviewTaskId"/);
-  assert.match(source, /id="reviewApprovalId"/);
   assert.match(source, /id="approvalTokenInput"/);
 
   const requestStart = source.indexOf('async function requestApproval(action,payload)');
@@ -27,26 +43,14 @@ test('Browser Actions separates requester and assigned approver sessions', () =>
   const requestHandler = source.slice(requestStart, requestEnd);
   assert.match(requestHandler, /\/api\/agent\/browser\/sessions\/.*\/approval/);
   assert.match(requestHandler, /assignedApproverId/);
-  assert.doesNotMatch(requestHandler, /approver\.token|\/grant|approval_token/, 'request creation must not grant or expose a token');
+  assert.doesNotMatch(requestHandler, /\/grant|approval_token/, 'request creation must not grant or expose a token');
 
-  const loadStart = source.indexOf('$("loadApproval").onclick');
-  const grantStart = source.indexOf('$("grantReviewedApproval").onclick', loadStart);
-  const ownerExecuteStart = source.indexOf('$("executeApprovedAction").onclick', grantStart);
-  assert.ok(loadStart >= 0 && grantStart > loadStart && ownerExecuteStart > grantStart, 'separate reviewer and owner handlers must exist');
-
-  const loadHandler = source.slice(loadStart, grantStart);
-  assert.match(loadHandler, /\/api\/core\/tasks\/.*\/approval\//);
-  assert.match(loadHandler, /approver\.token/);
-  assert.match(loadHandler, /assigned_approver_id!==approver\.user\.id/);
-
-  const grantHandler = source.slice(grantStart, ownerExecuteStart);
-  assert.match(grantHandler, /\/grant/);
-  assert.match(grantHandler, /approver\.token/);
-  assert.doesNotMatch(grantHandler, /\/browser\/sessions\/.*\/(click|type)/, 'approver must not execute the browser action');
-
-  const executeHandler = source.slice(ownerExecuteStart, source.indexOf('$("cancelApproval").onclick', ownerExecuteStart));
+  const executeStart = source.indexOf('$("executeApprovedAction").onclick');
+  const cancelStart = source.indexOf('$("cancelApproval").onclick', executeStart);
+  assert.ok(executeStart >= 0 && cancelStart > executeStart, 'owner execution handler must exist');
+  const executeHandler = source.slice(executeStart, cancelStart);
   assert.match(executeHandler, /approvalTokenInput/);
   assert.match(executeHandler, /\/api\/agent\/browser\/sessions\//);
-  assert.match(executeHandler, /p\.action==="browser\.click"\?"\/click":"\/type"/);
-  assert.match(source, /server_binding:pendingApproval\.binding/);
+  assert.match(executeHandler, /p\\.action==="browser\\.click"\\?"\\/click":"\\/type"/);
+  assert.match(source, /server_binding:pendingApproval\\.binding/);
 });
