@@ -87,6 +87,10 @@ class SignedSumSolverTests(unittest.TestCase):
             find_signed_representation([True], 1, 1)
         with self.assertRaises(ValueError):
             find_signed_representation([1], 1, 1, moduli=(True,))
+        self.assertFalse(verify_representation([1], True, 1, [1]))
+        self.assertFalse(verify_representation([True], 1, 1, [1]))
+        self.assertFalse(verify_representation([1], 1, True, [1]))
+        self.assertFalse(verify_representation([1], 1, 1, [True]))
 
 
 if __name__ == "__main__":
