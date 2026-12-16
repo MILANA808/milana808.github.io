@@ -4100,7 +4100,7 @@ theorem ascending_gap_implies_bounded_signed_coverage
     (hne : weights ≠ [])
     (hpos : ∀ weight ∈ weights, 0 < weight)
     (hordered : weights.Pairwise (· ≤ ·))
-    (hr : 0 < r)
+    (_hr : 0 < r)
     (hgap : AscendingGapBounded r 1 0 weights) :
     ∀ target : ℤ,
       -((r : ℤ) * weights.sum) ≤ target →
@@ -4154,6 +4154,7 @@ theorem ascending_gap_implies_bounded_signed_coverage
       simpa [hhead, hGcd] using hvalue
 
 #print axioms listWeightedSum_digit_capacity
+#print axioms ascending_gap_implies_bounded_signed_coverage
 
 end AksiLatticeFormal
 
@@ -4164,3 +4165,4 @@ end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap_aux
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
+#print axioms AksiLatticeFormal.ascending_gap_implies_bounded_signed_coverage
