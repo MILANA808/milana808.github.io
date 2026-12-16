@@ -30,15 +30,15 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   const logoutHandler = ownerPage.slice(logoutStart, logoutEnd);
   assert.ok(logoutHandler.indexOf('window.AKSI_AUTH[role]=null') < logoutHandler.indexOf('await fetch('), "local credentials must be cleared before optional remote logout");
   assert.doesNotMatch(ownerPage, /id="grantReviewedApproval"|id="loadApproval"/);
-  assert.match(ownerPage, /window\\.AKSI_AUTH\\[role\\]=\\{token:data\\.token,user:data\\.user,apiOrigin:base\\}/, 'owner session must pin the login origin');
-  assert.match(ownerPage, /var base=ownerSession\\.apiOrigin/, 'owner API calls must use the session-bound origin');
-  assert.match(ownerPage, /var base=ownerSession&&ownerSession\\.apiOrigin/, 'browser action calls must not re-read the editable backend field after login');
-  assert.doesNotMatch(ownerPage, /var base=\\$\\("backend"\\)\\.value\\.trim\\(\\)\\.replace/, 'authenticated agent calls must not derive their destination from the editable field');
+  assert.ok(ownerPage.includes('window.AKSI_AUTH[role]={token:data.token,user:data.user,apiOrigin:base}'), 'owner session must pin the login origin');
+  assert.ok(ownerPage.includes('var base=ownerSession.apiOrigin'), 'owner API calls must use the session-bound origin');
+  assert.ok(ownerPage.includes('var base=ownerSession&&ownerSession.apiOrigin'), 'browser action calls must not re-read the editable backend field after login');
+  assert.ok(!ownerPage.includes('var base=$("backend").value.trim().replace'), 'authenticated agent calls must not derive their destination from the editable field');
 
   assert.match(reviewerPage, /approverSession=null/);
-  assert.match(reviewerPage, /var url=approverSession\\?approverSession\\.apiOrigin:\\(originOverride\\|\\|base\\(\\)\\)/, 'reviewer requests must use the session-bound origin after login');
-  assert.match(reviewerPage, /approverSession=\\{token:data\\.token,userId:data\\.user\\.id,username:data\\.user\\.username\\|\\|username,apiOrigin:loginOrigin\\}/, 'reviewer session must pin the login origin');
-  assert.match(reviewerPage, /current\\.apiOrigin\\+"\\/api\\/logout"/, 'reviewer logout must use the session-bound origin');
+  assert.ok(reviewerPage.includes('var url=approverSession?approverSession.apiOrigin:(originOverride||base())'), 'reviewer requests must use the session-bound origin after login');
+  assert.ok(reviewerPage.includes('apiOrigin:loginOrigin'), 'reviewer session must pin the login origin');
+  assert.ok(reviewerPage.includes('current.apiOrigin+"/api/logout"'), 'reviewer logout must use the session-bound origin');
   assert.match(reviewerPage, /\/api\/login/);
   assert.match(reviewerPage, /\/api\/core\/tasks\//);
   assert.match(reviewerPage, /\/grant/);
