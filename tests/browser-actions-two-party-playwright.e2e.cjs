@@ -30,7 +30,10 @@ async function main() {
     const path = url.pathname;
     const method = request.method();
     const authorization = request.headers().authorization || "";
-    const body = request.postDataJSON?.() || {};
+    let body = {};
+    if (request.postData()) {
+      try { body = request.postDataJSON(); } catch { body = {}; }
+    }
 
     if (path === "/api/login" && method === "POST") {
       const users = {
@@ -200,7 +203,26 @@ async function main() {
 
     await owner.locator("#executeApprovedAction").click();
     assert.equal(executionCount, 1, "the owner UI must not replay a consumed approval");
-    console.log("PASS: isolated owner/reviewer/attacker contexts; assignment check; persisted binding review; explicit grant; one-time execution.");
+
+    const replayStatus = await owner.evaluate(async ({ sessionToken, token, selector, sessionId }) => {
+      const response = await fetch(`/api/agent/browser/sessions/${sessionId}/click`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionToken,
+        },
+        body: JSON.stringify({ selector, approval_token: token }),
+      });
+      return response.status;
+    }, {
+      sessionToken: "owner-session-token",
+      token: APPROVAL_TOKEN,
+      selector: "#publish",
+      sessionId: SESSION_ID,
+    });
+    assert.equal(replayStatus, 409, "a consumed one-time approval must be rejected on replay");
+    assert.equal(executionCount, 1);
+    console.log("PASS: isolated owner/reviewer/attacker contexts; assignment check; persisted binding review; explicit grant; one-time execution and replay rejection.");
   } finally {
     await Promise.all([
       ownerContext.close(),
