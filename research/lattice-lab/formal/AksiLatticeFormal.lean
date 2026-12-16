@@ -3716,6 +3716,190 @@ theorem listWeightedSum_first_missing_of_gap
     omega
 
 
+
+/--
+A complete signed interval representation rules out every local ascending
+gap.  The proof translates signed coverage to digit coverage, then applies
+the first-missing-target obstruction to the prefix/suffix split.
+The condition r > 0 is essential: for r = 0 the translated digit interval
+collapses and this argument does not establish a positive-capacity bound.
+-/
+theorem bounded_signed_coverage_forces_no_gap_at_split
+    (r : ℕ) (prefixWeights suffixWeights : List ℤ)
+    (hprefix_nonneg : ∀ weight ∈ prefixWeights, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffixWeights, 0 < weight)
+    (hsuffix_sorted : suffixWeights.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * (prefixWeights ++ suffixWeights).sum) ≤ target →
+        target ≤ (r : ℤ) * (prefixWeights ++ suffixWeights).sum →
+        ∃ coefficients ∈
+          boundedCoefficientLists r (prefixWeights ++ suffixWeights),
+          listWeightedSum (prefixWeights ++ suffixWeights) coefficients =
+            target) :
+    ¬ (2 * (r : ℤ) * prefixWeights.sum + 1 <
+        suffixWeights.headD 0) := by
+  let weights := prefixWeights ++ suffixWeights
+  have hsignedCoverage :
+      (∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target) := by
+    intro target hlo hhi
+    simpa [weights] using hcoverage target (by simpa [weights] using hlo)
+      (by simpa [weights] using hhi)
+  have hdigitCoverage :=
+    (bounded_signed_coverage_iff_digit_coverage r weights).mp
+      hsignedCoverage
+  have hprefix_sum_nonneg : 0 ≤ prefixWeights.sum := by
+    have hsum_nonneg :
+        ∀ items : List ℤ,
+          (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+      intro items
+      induction items with
+      | nil =>
+          intro _
+          simp
+      | cons item items ih =>
+          intro hall
+          simp only [List.sum_cons]
+          apply add_nonneg
+          · exact hall item (by simp)
+          · apply ih
+            intro next hnext
+            exact hall next (by simp [hnext])
+    exact hsum_nonneg prefixWeights hprefix_nonneg
+  intro hgap
+  cases suffixWeights with
+  | nil =>
+      simp at hgap
+      omega
+  | cons first rest =>
+      have hfirst_pos : 0 < first := hsuffix_pos first (by simp)
+      have hrest_pos : ∀ item ∈ rest, 0 < item := by
+        intro item hitem
+        exact hsuffix_pos item (by simp [hitem])
+      have hrest_nonneg : 0 ≤ rest.sum := by
+        have hsum_nonneg :
+            ∀ items : List ℤ,
+              (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+          intro items
+          induction items with
+          | nil =>
+              intro _
+              simp
+          | cons item items ih =>
+              intro hall
+              simp only [List.sum_cons]
+              apply add_nonneg
+              · exact hall item (by simp)
+              · apply ih
+                intro next hnext
+                exact hall next (by simp [hnext])
+        apply hsum_nonneg
+        intro item hitem
+        exact le_of_lt (hrest_pos item hitem)
+      have hfirst_le_sum : first ≤ (first :: rest).sum := by
+        simp only [List.sum_cons]
+        omega
+      have hgap' :
+          2 * (r : ℤ) * prefixWeights.sum + 1 < first := by
+        simpa using hgap
+      have hr_one : 1 ≤ (r : ℤ) := by
+        exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hr))
+      have htarget_nonneg :
+          0 ≤ 2 * (r : ℤ) * prefixWeights.sum + 1 := by
+        nlinarith
+      have hfactor_nonneg : 0 ≤ 2 * (r : ℤ) - 1 := by
+        omega
+      have hsuffix_sum_nonneg : 0 ≤ (first :: rest).sum := by
+        simp only [List.sum_cons]
+        omega
+      have hsuffix_sum_cap :
+          (first :: rest).sum ≤
+            2 * (r : ℤ) * (first :: rest).sum := by
+        nlinarith [
+          mul_nonneg hfactor_nonneg hsuffix_sum_nonneg
+        ]
+      have hprefix_cap_nonneg :
+          0 ≤ 2 * (r : ℤ) * prefixWeights.sum := by
+        exact mul_nonneg (by omega) hprefix_sum_nonneg
+      have htarget_lt_suffix_sum :
+          2 * (r : ℤ) * prefixWeights.sum + 1 <
+            (first :: rest).sum :=
+        lt_of_lt_of_le hgap' hfirst_le_sum
+      have htarget_upper :
+          2 * (r : ℤ) * prefixWeights.sum + 1 ≤
+            2 * (r : ℤ) * (prefixWeights ++ first :: rest).sum := by
+        rw [List.sum_append]
+        nlinarith [hprefix_cap_nonneg, hsuffix_sum_cap,
+          htarget_lt_suffix_sum]
+      obtain ⟨digits, hdigits, hvalue⟩ :=
+        hdigitCoverage
+          (2 * (r : ℤ) * prefixWeights.sum + 1)
+          htarget_nonneg htarget_upper
+      have hdigits_len :
+          digits.length = (prefixWeights ++ first :: rest).length :=
+        bounded_digit_lists_length r (prefixWeights ++ first :: rest)
+          digits hdigits
+      have hprefix_le_digits :
+          prefixWeights.length ≤ digits.length := by
+        simp only [List.length_append, List.length_cons] at hdigits_len
+        omega
+      let prefixDigits := digits.take prefixWeights.length
+      let suffixDigits := digits.drop prefixWeights.length
+      have hdigits_split : digits = prefixDigits ++ suffixDigits := by
+        simp [prefixDigits, suffixDigits, List.take_append_drop]
+      have hprefix_digits_len :
+          prefixDigits.length = prefixWeights.length := by
+        simp [prefixDigits, Nat.min_eq_left hprefix_le_digits]
+      have hsuffix_digits_len :
+          suffixDigits.length = (first :: rest).length := by
+        have hlen' :
+            digits.length =
+              prefixWeights.length + (first :: rest).length := by
+          simpa using hdigits_len
+        simp [suffixDigits, List.length_drop]
+        omega
+      have hdigit_bounds :=
+        bounded_digit_lists_mem_bounds r (prefixWeights ++ first :: rest)
+          digits hdigits
+      have hprefix_digits :
+          ∀ digit ∈ prefixDigits,
+            0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+        intro digit hdigit
+        have hmem : digit ∈ digits := by
+          rw [hdigits_split]
+          exact List.mem_append.mpr (Or.inl hdigit)
+        exact hdigit_bounds digit hmem
+      have hsuffix_digits :
+          ∀ digit ∈ suffixDigits,
+            0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+        intro digit hdigit
+        have hmem : digit ∈ digits := by
+          rw [hdigits_split]
+          exact List.mem_append.mpr (Or.inr hdigit)
+        exact hdigit_bounds digit hmem
+      have hsplit_sum :=
+        listWeightedSum_append prefixWeights (first :: rest)
+          prefixDigits suffixDigits
+          hprefix_digits_len.symm hsuffix_digits_len.symm
+      rw [hdigits_split, hsplit_sum] at hvalue
+      exact
+        (listWeightedSum_first_missing_of_gap r
+          prefixWeights (first :: rest) prefixDigits suffixDigits
+          hprefix_digits_len.symm hsuffix_digits_len.symm
+          hprefix_nonneg
+          (by
+            intro weight hweight
+            exact hsuffix_pos weight (by simp [hweight]))
+          (by simpa using hsuffix_sorted)
+          hprefix_digits hsuffix_digits hgap')
+          hvalue
+
+
 #print axioms listWeightedSum_digit_capacity
 
 end AksiLatticeFormal
