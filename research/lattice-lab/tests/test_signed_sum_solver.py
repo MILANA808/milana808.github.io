@@ -22,15 +22,28 @@ class SignedSumSolverTests(unittest.TestCase):
         for size in range(5):
             for weights in product(range(-2, 3), repeat=size):
                 for radius in range(3):
-                    reachable = brute_reachable(weights, radius)
+                    # Independent lexicographic oracle: product() enumerates
+                    # coefficient tuples in the same mathematical order as
+                    # the DFS tree, but does not use any pruning or stack logic.
+                    first_witness_by_scale = {}
+                    for coefficients in product(
+                        range(-radius, radius + 1), repeat=size
+                    ):
+                        total = sum(
+                            coefficient * weight
+                            for coefficient, weight in zip(coefficients, weights)
+                        )
+                        first_witness_by_scale.setdefault(
+                            abs(total), (total, coefficients)
+                        )
                     for scale in range(5):
-                        expected = (scale in reachable) or (-scale in reachable)
+                        expected = first_witness_by_scale.get(scale)
                         for moduli in ((), (2,), (3, 5), (2, 3, 5, 7)):
                             result = find_signed_representation(
                                 weights, radius, scale, moduli=moduli
                             )
                             self.assertEqual(
-                                result is not None,
+                                result,
                                 expected,
                                 msg=(
                                     f"weights={weights}, radius={radius}, "
