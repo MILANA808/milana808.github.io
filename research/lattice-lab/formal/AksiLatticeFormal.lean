@@ -3902,6 +3902,106 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
           hvalue_full
 
 
+/--
+Full interval coverage forces every successive positive ascending weight
+to satisfy the unit-GCD no-gap bound. The prefix is carried explicitly:
+the local obstruction is applied at each recursive suffix, while the
+coverage hypothesis remains about the complete concatenated list.
+-/
+theorem bounded_signed_coverage_implies_ascending_gap_aux
+    (r : ℕ) (prefix suffix : List ℤ)
+    (hprefix_nonneg : ∀ weight ∈ prefix, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffix, 0 < weight)
+    (hsuffix_sorted : suffix.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * (prefix ++ suffix).sum) ≤ target →
+        target ≤ (r : ℤ) * (prefix ++ suffix).sum →
+        ∃ coefficients ∈ boundedCoefficientLists r (prefix ++ suffix),
+          listWeightedSum (prefix ++ suffix) coefficients = target) :
+    AscendingGapBounded r 1 prefix.sum suffix := by
+  induction suffix generalizing prefix hprefix_nonneg hsuffix_pos
+      hsuffix_sorted hcoverage with
+  | nil =>
+      simp [AscendingGapBounded]
+  | cons weight rest ih =>
+      have hlocal :=
+        bounded_signed_coverage_forces_no_gap_at_split
+          r prefix (weight :: rest)
+          hprefix_nonneg hsuffix_pos hsuffix_sorted hr hcoverage
+      have hbound :
+          weight ≤ 2 * ((r : ℤ) * prefix.sum) + 1 := by
+        have hnot :
+            ¬ (2 * ((r : ℤ) * prefix.sum) + 1 < weight) := by
+          simpa using hlocal
+        omega
+      cases hsuffix_sorted with
+      | cons _ hrest_sorted =>
+          have hprefix_nonneg' :
+              ∀ item ∈ prefix ++ [weight], 0 ≤ item := by
+            intro item hitem
+            rcases List.mem_append.mp hitem with hprefix | hlast
+            · exact hprefix_nonneg item hprefix
+            · simp only [List.mem_singleton] at hlast
+              subst item
+              exact le_of_lt (hsuffix_pos weight (by simp))
+          have hrest_pos : ∀ item ∈ rest, 0 < item := by
+            intro item hitem
+            exact hsuffix_pos item (by simp [hitem])
+          have happend :
+              (prefix ++ [weight]) ++ rest = prefix ++ (weight :: rest) := by
+            simp [List.append_assoc]
+          have hcoverage' :
+              ∀ target : ℤ,
+                -((r : ℤ) * ((prefix ++ [weight]) ++ rest).sum) ≤ target →
+                target ≤ (r : ℤ) * ((prefix ++ [weight]) ++ rest).sum →
+                ∃ coefficients ∈
+                    boundedCoefficientLists r ((prefix ++ [weight]) ++ rest),
+                  listWeightedSum ((prefix ++ [weight]) ++ rest) coefficients =
+                    target := by
+            intro target hlo hhi
+            have hlo' :
+                -((r : ℤ) * (prefix ++ (weight :: rest)).sum) ≤ target := by
+              simpa [happend] using hlo
+            have hhi' :
+                target ≤ (r : ℤ) * (prefix ++ (weight :: rest)).sum := by
+              simpa [happend] using hhi
+            obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+              hcoverage target hlo' hhi'
+            refine ⟨coefficients, ?_, ?_⟩
+            · simpa [happend] using hcoefficients
+            · simpa [happend] using hvalue
+          have htailGap :=
+            ih (prefix ++ [weight]) hprefix_nonneg' hrest_pos
+              hrest_sorted hr hcoverage'
+          refine ⟨hbound, ?_⟩
+          simpa [List.sum_append] using htailGap
+
+/--
+For a positive ascending list, complete signed-interval coverage implies
+the recursive unit-GCD no-gap inequalities at every position.
+This is the global consequence of the local first-missing-target theorem.
+-/
+theorem bounded_signed_coverage_implies_ascending_gap
+    (r : ℕ) (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target) :
+    AscendingGapBounded r 1 0 weights := by
+  have hprefix_nonneg : ∀ weight ∈ ([] : List ℤ), 0 ≤ weight := by
+    simp
+  simpa using
+    bounded_signed_coverage_implies_ascending_gap_aux
+      r [] weights hprefix_nonneg hpos hordered hr hcoverage
+
+
 #print axioms listWeightedSum_digit_capacity
 
 end AksiLatticeFormal
@@ -3910,3 +4010,6 @@ end AksiLatticeFormal
 #print axioms AksiLatticeFormal.listWeightedSum_add_constant_shift
 #print axioms AksiLatticeFormal.bounded_signed_coverage_iff_digit_coverage
 #print axioms AksiLatticeFormal.bounded_signed_coverage_forces_no_gap_at_split
+
+#print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap_aux
+#print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
