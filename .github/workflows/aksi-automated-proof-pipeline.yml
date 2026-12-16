@@ -8,6 +8,7 @@ on:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/DFS_REFINEMENT_AUDIT.md"
+      - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
   pull_request:
     paths:
@@ -77,12 +78,31 @@ jobs:
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
 
+
+  velvet-dfs-pilot:
+    name: Velvet mutable DFS invariant pilot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd research/lattice-lab/velvet-pilot
+          lake update
+          lake exe cache get
+          lake build --wfail
+
   verification-report:
     name: Verification report and failure tracking
     if: always()
     needs:
       - python-regression
       - lean-formal-verification
+      - velvet-dfs-pilot
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -92,6 +112,7 @@ jobs:
         env:
           PYTHON_RESULT: ${{ needs.python-regression.result }}
           LEAN_RESULT: ${{ needs.lean-formal-verification.result }}
+          VELVET_PILOT_RESULT: ${{ needs.velvet-dfs-pilot.result }}
           COMMIT_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT_NAME: ${{ github.event_name }}
@@ -101,6 +122,7 @@ jobs:
             echo "event=$EVENT_NAME"
             echo "python_regression=$PYTHON_RESULT"
             echo "lean_formal_verification=$LEAN_RESULT"
+            echo "velvet_dfs_pilot=$VELVET_PILOT_RESULT"
             echo "run_url=$RUN_URL"
           } | tee verification-summary.txt
       - name: Upload verification summary
