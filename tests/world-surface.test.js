@@ -13,10 +13,15 @@ assert.ok(html.includes("selector:payload.selector"), "approval request must bin
 assert.ok(html.includes("approvalBody.text=payload.text"), "typing approval must bind the exact text");
 assert.ok(html.includes("approvalBody.submit=!!payload.submit"), "typing approval must bind the submit flag");
 assert.ok(!html.includes('"/api/core/tasks/"+encodeURIComponent(id)+"/approval",{method:"POST"'), "Browser Actions must not request an unbound generic approval");
-assert.ok(html.includes('id="grantReviewedApproval"'), "assigned approver must have a separate explicit grant control");
-assert.ok(html.includes('id="loadApproval"'), "approver must load details from the server in their own session");
+assert.ok(html.includes('href="/world/approver.html"'), "owner page must link to the reviewer-only page");
+assert.ok(!html.includes('id="grantReviewedApproval"'), "owner page must not contain reviewer grant controls");
+assert.ok(!html.includes('id="loadApproval"'), "owner page must not contain reviewer login or load controls");
+const reviewer=fs.readFileSync('world/approver.html','utf8');
+assert.ok(reviewer.includes('id="grant"'), "reviewer-only page must provide explicit grant control");
+assert.ok(reviewer.includes('/api/core/tasks/'), "reviewer page must load persisted approval details");
+assert.ok(!reviewer.includes('AKSI_AUTH'), "reviewer page must not share owner auth object");
 assert.ok(html.includes('id="approvalTokenInput"'), "owner must receive the one-time token separately");
-assert.ok(html.includes('id="reviewApprovalDetails"'), "approver must see server-persisted action details");
+assert.ok(reviewer.includes('id="details"'), "approver must see server-persisted action details");
 assert.ok(html.includes('id="cancelApproval"'), "owner must be able to revoke a pending request");
 
 console.log('AKSI World surface test: OK');
