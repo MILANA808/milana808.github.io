@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const vm = require('node:vm');
 
 test('active AKSI frontend pages use the current Render backend, not the retired Replit host', () => {
   for (const path of ['aksi-agent/index.html', 'personal-intelligence/index.html']) {
@@ -53,4 +54,11 @@ test('owner page requests approval without issuing a token and executes only wit
   assert.match(executeHandler, /\/api\/agent\/browser\/sessions\//);
   assert.match(executeHandler, /p\.action==="browser\.click"\?"\/click":"\/type"/);
   assert.match(source, /server_binding:pendingApproval\.binding/);
+});
+
+test('reviewer page inline JavaScript parses without execution', () => {
+  const reviewerPage = fs.readFileSync('world/approver.html', 'utf8');
+  const scripts = Array.from(reviewerPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g));
+  assert.equal(scripts.length, 1, 'reviewer page should contain one controlled inline script');
+  for (const script of scripts) new vm.Script(script[1], { filename: 'world/approver.html' });
 });
