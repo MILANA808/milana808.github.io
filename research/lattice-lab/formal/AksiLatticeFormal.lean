@@ -2550,6 +2550,109 @@ theorem listWeightedSum_append
           ring
 
 
+/--
+A bounded coefficient list is characterized exactly by its length and
+the coordinate-wise interval [-r,r]. This characterization is independent
+of the values and order of the associated weights.
+-/
+theorem bounded_coefficient_lists_iff_length_and_bounds
+    (r : ℕ) (weights coefficients : List ℤ) :
+    coefficients ∈ boundedCoefficientLists r weights ↔
+      coefficients.length = weights.length ∧
+        ∀ coefficient ∈ coefficients,
+          -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists]
+  | cons weight weights ih =>
+      constructor
+      · intro hcoeff
+        obtain ⟨head, tail, hEq, hheadLo, hheadHi, htail⟩ :=
+          bounded_coefficient_lists_cons_decomposition
+            r weight weights coefficients hcoeff
+        subst coefficients
+        have htail' := (ih tail).mp htail
+        constructor
+        · simp [htail'.1]
+        · intro coefficient hmem
+          simp only [List.mem_cons] at hmem
+          rcases hmem with hhead | htailMem
+          · subst coefficient
+            exact ⟨hheadLo, hheadHi⟩
+          · exact htail'.2 coefficient htailMem
+      · rintro ⟨hlen, hbounds⟩
+        cases coefficients with
+        | nil =>
+            simp at hlen
+        | cons head tail =>
+            have htailLen : tail.length = weights.length := by
+              simp at hlen
+              omega
+            have hheadBounds := hbounds head (by simp)
+            have htailBounds :
+                ∀ coefficient ∈ tail,
+                  -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+              intro coefficient hmem
+              exact hbounds coefficient (by simp [hmem])
+            have htailMem := (ih tail).mpr ⟨htailLen, htailBounds⟩
+            obtain ⟨index, hindex⟩ :=
+              centered_coefficient_representation_complete
+                r head hheadBounds.1 hheadBounds.2
+            apply Finset.mem_image.mpr
+            refine ⟨(index, tail),
+              Finset.mem_product.mpr ⟨Finset.mem_univ _, htailMem⟩, ?_⟩
+            simp [hindex]
+
+/--
+Reversing a bounded coefficient list preserves admissibility when the
+weight list is reversed as well.
+-/
+theorem bounded_coefficient_lists_reverse_iff
+    (r : ℕ) (weights coefficients : List ℤ) :
+    coefficients ∈ boundedCoefficientLists r weights ↔
+      coefficients.reverse ∈ boundedCoefficientLists r weights.reverse := by
+  rw [bounded_coefficient_lists_iff_length_and_bounds,
+    bounded_coefficient_lists_iff_length_and_bounds]
+  constructor
+  · rintro ⟨hlen, hbounds⟩
+    constructor
+    · simp [hlen]
+    · intro coefficient hmem
+      exact hbounds coefficient (List.mem_reverse.mp hmem)
+  · rintro ⟨hlen, hbounds⟩
+    constructor
+    · simpa using hlen
+    · intro coefficient hmem
+      have hmem' : coefficient ∈ coefficients.reverse.reverse := by
+        simpa using hmem
+      exact hbounds coefficient hmem'
+
+/--
+The aligned weighted sum is invariant under simultaneously reversing
+the weight and coefficient lists.
+-/
+theorem listWeightedSum_reverse
+    (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights.reverse coefficients.reverse =
+      listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients <;> simp [listWeightedSum] at *
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil =>
+          simp at hlen
+      | cons coefficient coefficients =>
+          have htailLen : weights.length = coefficients.length := by
+            simp at hlen
+            omega
+          rw [List.reverse_cons, List.reverse_cons]
+          rw [listWeightedSum_append weights.reverse [weight]
+            coefficients.reverse [coefficient] (by simpa using htailLen) (by simp)]
+          simp [listWeightedSum, ih coefficients htailLen, add_comm]
+
+
 
 /-- A digit list with entries in [0,2r] has weighted sum between zero
 and 2r times the sum of nonnegative weights. -/
