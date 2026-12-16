@@ -1,0 +1,144 @@
+"""Exact bounded signed-sum search with sound suffix pruning.
+
+This is an executable reference implementation for the mathematical model
+in AksiLatticeFormal.lean. It is intentionally small and dependency-free.
+The Lean theorems specify the mathematical recurrence; finite tests compare
+this Python implementation against an independent brute-force oracle.
+"""
+from __future__ import annotations
+
+from math import gcd
+from typing import Iterable, Optional, Sequence
+
+
+def _suffix_gcd(weights: Sequence[int]) -> list[int]:
+    """gcd of absolute values in each suffix; terminal entry is zero."""
+    table = [0] * (len(weights) + 1)
+    for i in range(len(weights) - 1, -1, -1):
+        table[i] = gcd(abs(weights[i]), table[i + 1])
+    return table
+
+
+def _suffix_capacity(weights: Sequence[int], radius: int) -> list[int]:
+    """Maximum absolute contribution of each suffix."""
+    table = [0] * (len(weights) + 1)
+    for i in range(len(weights) - 1, -1, -1):
+        table[i] = table[i + 1] + radius * abs(weights[i])
+    return table
+
+
+def _suffix_residues(
+    weights: Sequence[int], radius: int, modulus: int
+) -> list[set[int]]:
+    """Exact reachable residue sets for every suffix, built right-to-left."""
+    table: list[set[int]] = [set() for _ in range(len(weights) + 1)]
+    table[-1] = {0}
+    coefficients = range(-radius, radius + 1)
+    for i in range(len(weights) - 1, -1, -1):
+        weight = weights[i]
+        tail = table[i + 1]
+        table[i] = {
+            (coefficient * weight + residue) % modulus
+            for coefficient in coefficients
+            for residue in tail
+        }
+    return table
+
+
+def verify_representation(
+    weights: Sequence[int], radius: int, target: int, coefficients: Sequence[int]
+) -> bool:
+    """Check a returned witness without trusting the search procedure."""
+    return (
+        radius >= 0
+        and len(weights) == len(coefficients)
+        and all(-radius <= c <= radius for c in coefficients)
+        and sum(c * w for c, w in zip(coefficients, weights)) == target
+    )
+
+
+def find_signed_representation(
+    weights: Iterable[int],
+    radius: int,
+    scale: int,
+    *,
+    moduli: Iterable[int] = (2, 3, 5, 7, 11),
+) -> Optional[tuple[int, tuple[int, ...]]]:
+    """Find c_i in [-radius,radius] with sum(c_i*w_i) in {+scale,-scale}.
+
+    Returns (achieved_target, coefficients), or None if no witness exists.
+    Pruning uses a conservative remaining interval, the suffix GCD, and
+    exact reachable-residue sets for each requested modulus.
+
+    Negative, zero, repeated and unsorted weights are supported. Passing an
+    empty moduli iterable disables modular pruning.
+    """
+    ws = tuple(weights)
+    if not isinstance(radius, int) or radius < 0:
+        raise ValueError("radius must be a nonnegative integer")
+    if not isinstance(scale, int):
+        raise TypeError("scale must be an integer")
+    if any(not isinstance(w, int) for w in ws):
+        raise TypeError("all weights must be integers")
+
+    ps = tuple(dict.fromkeys(moduli))
+    if any(not isinstance(p, int) or p < 2 for p in ps):
+        raise ValueError("every modulus must be an integer >= 2")
+
+    targets = (scale,) if scale == 0 else (scale, -scale)
+    capacity = _suffix_capacity(ws, radius)
+    suffix_gcd = _suffix_gcd(ws)
+    residue_tables = {p: _suffix_residues(ws, radius, p) for p in ps}
+
+    def viable_targets(index: int, partial: int, candidates: tuple[int, ...]):
+        remaining_capacity = capacity[index]
+        divisor = suffix_gcd[index]
+        viable = []
+        for target in candidates:
+            residual = target - partial
+            if not -remaining_capacity <= residual <= remaining_capacity:
+                continue
+            if divisor == 0:
+                if residual != 0:
+                    continue
+            elif residual % divisor != 0:
+                continue
+            if any(
+                residual % p not in residue_tables[p][index]
+                for p in ps
+            ):
+                continue
+            viable.append(target)
+        return tuple(viable)
+
+    def visit(
+        index: int,
+        partial: int,
+        candidates: tuple[int, ...],
+        prefix: tuple[int, ...],
+    ):
+        viable = viable_targets(index, partial, candidates)
+        if not viable:
+            return None
+        if index == len(ws):
+            for target in viable:
+                if partial == target:
+                    return target, prefix
+            return None
+
+        weight = ws[index]
+        for coefficient in range(-radius, radius + 1):
+            result = visit(
+                index + 1,
+                partial + coefficient * weight,
+                viable,
+                prefix + (coefficient,),
+            )
+            if result is not None:
+                return result
+        return None
+
+    result = visit(0, 0, targets, ())
+    if result is not None and not verify_representation(ws, radius, result[0], result[1]):
+        raise AssertionError("internal error: returned witness failed independent verification")
+    return result
