@@ -169,8 +169,14 @@ async function main() {
     await attacker.waitForFunction(() => document.querySelector("#authStatus").textContent.includes("attacker-9"));
     await attacker.locator("#taskId").fill(TASK_ID);
     await attacker.locator("#approvalId").fill(APPROVAL_ID);
+    const deniedLoad = attacker.waitForResponse((response) =>
+      response.url().includes(`/api/core/tasks/${TASK_ID}/approval/${APPROVAL_ID}`) &&
+      response.request().method() === "GET"
+    );
     await attacker.locator("#load").click();
-    await attacker.waitForFunction(() => document.querySelector("#details").textContent.includes("HTTP 404"));
+    const deniedResponse = await deniedLoad;
+    assert.equal(deniedResponse.status(), 404, "non-assigned user must receive 404");
+    await attacker.waitForFunction(() => document.querySelector("#details").textContent.includes("Ошибка загрузки"));
     assert.equal(await attacker.locator("#grant").isDisabled(), true);
 
     const reviewer = await reviewerContext.newPage();
