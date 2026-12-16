@@ -2336,6 +2336,96 @@ theorem bounded_coefficient_lists_shifted_mem_bounds
   constructor <;> omega
 
 
+
+/-- Nonnegative digit lists with each digit in [0, 2r]. -/
+def boundedDigitLists (r : ℕ) : List ℤ → Finset (List ℤ)
+  | [] => {[]}
+  | _ :: weights =>
+      ((Finset.univ : Finset (Fin (2 * r + 1))).product
+        (boundedDigitLists r weights)).image
+        (fun pair => ((pair.1.val : ℤ) :: pair.2))
+
+/--
+The coefficient shift is a bijection between the existing signed
+coefficient search space and the nonnegative digit search space.
+-/
+theorem bounded_digit_lists_eq_shifted
+    (r : ℕ) (weights : List ℤ) :
+    boundedDigitLists r weights =
+      (boundedCoefficientLists r weights).image
+        (fun coefficients => coefficients.map (fun c => c + (r : ℤ))) := by
+  induction weights with
+  | nil =>
+      simp [boundedDigitLists, boundedCoefficientLists]
+  | cons weight weights ih =>
+      classical
+      ext digits
+      constructor
+      · intro hdigits
+        have hdigits' :
+            digits ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedDigitLists r weights)).image
+                (fun pair => ((pair.1.val : ℤ) :: pair.2)) := by
+          simpa only [boundedDigitLists] using hdigits
+        rcases Finset.mem_image.mp hdigits' with ⟨pair, hp, hEq⟩
+        rcases pair with ⟨head, tailDigits⟩
+        have htailDigits : tailDigits ∈ boundedDigitLists r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailShift :
+            tailDigits ∈
+              (boundedCoefficientLists r weights).image
+                (fun coefficients => coefficients.map
+                  (fun c => c + (r : ℤ))) := by
+          rw [← ih]
+          exact htailDigits
+        rcases Finset.mem_image.mp htailShift with
+          ⟨tailCoefficients, htailCoefficients, htailEq⟩
+        have hcoefficients :
+            (((head.val : ℤ) - (r : ℤ)) :: tailCoefficients) ∈
+              boundedCoefficientLists r (weight :: weights) := by
+          apply Finset.mem_image.mpr
+          refine ⟨(head, tailCoefficients),
+            Finset.mem_product.mpr ⟨Finset.mem_univ _, htailCoefficients⟩, rfl⟩
+        apply Finset.mem_image.mpr
+        refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoefficients,
+          hcoefficients, ?_⟩
+        rw [hEq, List.map_cons, htailEq]
+        simp
+      · intro hdigits
+        have hdigits' :
+            digits ∈
+              (boundedCoefficientLists r (weight :: weights)).image
+                (fun coefficients => coefficients.map
+                  (fun c => c + (r : ℤ))) := by
+          simpa only [boundedDigitLists_eq_shifted] using hdigits
+        rcases Finset.mem_image.mp hdigits' with
+          ⟨coefficients, hcoefficients, hEq⟩
+        have hcoefficients' :
+            coefficients ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedCoefficientLists r weights)).image
+                (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+          simpa only [boundedCoefficientLists] using hcoefficients
+        rcases Finset.mem_image.mp hcoefficients' with
+          ⟨pair, hp, hCoefficientsEq⟩
+        rcases pair with ⟨head, tailCoefficients⟩
+        have htailCoefficients : tailCoefficients ∈
+            boundedCoefficientLists r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailDigits : tailCoefficients.map
+            (fun c => c + (r : ℤ)) ∈ boundedDigitLists r weights := by
+          rw [ih]
+          apply Finset.mem_image.mpr
+          exact ⟨tailCoefficients, htailCoefficients, rfl⟩
+        apply Finset.mem_image.mpr
+        refine ⟨(head, tailCoefficients.map
+          (fun c => c + (r : ℤ))),
+          Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDigits⟩, ?_⟩
+        rw [hCoefficientsEq] at hEq
+        simpa [List.map_cons] using hEq
+
+
 /-!
 ## Bridge from ascending weights to the recursive coverage invariant
 
