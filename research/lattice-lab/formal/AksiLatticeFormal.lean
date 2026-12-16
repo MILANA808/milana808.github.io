@@ -3634,3 +3634,5 @@ theorem listWeightedSum_ge_head_of_exists_pos
 #print axioms listWeightedSum_digit_capacity
 
 end AksiLatticeFormal
+
+#print axioms listWeightedSum_ge_head_of_exists_pos
