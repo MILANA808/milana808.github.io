@@ -3775,7 +3775,9 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
   cases suffixWeights with
   | nil =>
       simp at hgap
-      omega
+      have hproduct : 0 ≤ 2 * (r : ℤ) * prefixWeights.sum :=
+        mul_nonneg (by omega) hprefix_sum_nonneg
+      nlinarith
   | cons first rest =>
       have hfirst_pos : 0 < first := hsuffix_pos first (by simp)
       have hrest_pos : ∀ item ∈ rest, 0 < item := by
@@ -3832,7 +3834,7 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
         lt_of_lt_of_le hgap' hfirst_le_sum
       have htarget_upper :
           2 * (r : ℤ) * prefixWeights.sum + 1 ≤
-            2 * (r : ℤ) * (prefixWeights ++ first :: rest).sum := by
+            2 * ((r : ℤ) * (prefixWeights ++ first :: rest).sum) := by
         rw [List.sum_append]
         nlinarith [hprefix_cap_nonneg, hsuffix_sum_cap,
           htarget_lt_suffix_sum]
@@ -3882,11 +3884,11 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
           rw [hdigits_split]
           exact List.mem_append.mpr (Or.inr hdigit)
         exact hdigit_bounds digit hmem
-      have hsplit_sum :=
-        listWeightedSum_append prefixWeights (first :: rest)
-          prefixDigits suffixDigits
-          hprefix_digits_len.symm hsuffix_digits_len.symm
-      rw [hdigits_split, hsplit_sum] at hvalue
+      have hvalue_full :
+          listWeightedSum (prefixWeights ++ first :: rest)
+            (prefixDigits ++ suffixDigits) =
+              2 * (r : ℤ) * prefixWeights.sum + 1 := by
+        simpa [weights, hdigits_split] using hvalue
       exact
         (listWeightedSum_first_missing_of_gap r
           prefixWeights (first :: rest) prefixDigits suffixDigits
@@ -3897,7 +3899,7 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
             exact hsuffix_pos weight (by simp [hweight]))
           (by simpa using hsuffix_sorted)
           hprefix_digits hsuffix_digits hgap')
-          hvalue
+          hvalue_full
 
 
 #print axioms listWeightedSum_digit_capacity
