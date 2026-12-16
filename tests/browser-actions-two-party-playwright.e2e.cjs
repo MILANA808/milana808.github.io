@@ -207,7 +207,11 @@ async function main() {
     assert.equal(consumed, true);
     assert.equal(approval.status, "CONSUMED");
 
-    await owner.locator("#executeApprovedAction").click();
+    assert.equal(
+      await owner.locator("#executeApprovedAction").isDisabled(),
+      true,
+      "the owner UI must disable execution after consuming the approval"
+    );
     assert.equal(executionCount, 1, "the owner UI must not replay a consumed approval");
 
     const replayStatus = await owner.evaluate(async ({ sessionToken, token, selector, sessionId }) => {
