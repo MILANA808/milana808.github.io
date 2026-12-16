@@ -3863,8 +3863,8 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
             digits.length =
               prefixWeights.length + (first :: rest).length := by
           simpa using hdigits_len
-        simp [suffixDigits, List.length_drop]
-        omega
+        rw [List.length_drop, hdigits_len]
+        simp [List.length_append]
       have hdigit_bounds :=
         bounded_digit_lists_mem_bounds r (prefixWeights ++ first :: rest)
           digits hdigits
