@@ -128,17 +128,20 @@ def find_signed_representation(
                     result = (target, ())
                     break
         else:
-            # Frame: (index, partial, candidates, prefix, next_coefficient)
-            stack = [(0, 0, viable, (), -radius)]
+            # Frames store search state; one mutable path holds the active
+            # coefficient prefix. This avoids copying an O(depth) tuple at
+            # every explored node while retaining the same DFS order.
+            stack = [(0, 0, viable, -radius)]
+            path: list[int] = []
             while stack:
-                index, partial, candidates, prefix, next_coefficient = stack[-1]
+                index, partial, candidates, next_coefficient = stack[-1]
                 if next_coefficient > radius:
                     stack.pop()
+                    if stack:
+                        path.pop()
                     continue
 
-                stack[-1] = (
-                    index, partial, candidates, prefix, next_coefficient + 1
-                )
+                stack[-1] = (index, partial, candidates, next_coefficient + 1)
                 coefficient = next_coefficient
                 child_index = index + 1
                 child_partial = partial + coefficient * ws[index]
@@ -148,20 +151,19 @@ def find_signed_representation(
                 if not child_viable:
                     continue
 
-                child_prefix = prefix + (coefficient,)
                 if child_index == len(ws):
                     for target in child_viable:
                         if child_partial == target:
-                            result = (target, child_prefix)
+                            result = (target, tuple(path) + (coefficient,))
                             break
                     if result is not None:
                         break
                 else:
+                    path.append(coefficient)
                     stack.append((
                         child_index,
                         child_partial,
                         child_viable,
-                        child_prefix,
                         -radius,
                     ))
 
