@@ -2587,11 +2587,16 @@ theorem listWeightedSum_digit_capacity
           constructor
           · simp only [listWeightedSum]
             exact add_nonneg (mul_nonneg hdigitBounds.1 hweight) htail.1
-          · simp only [listWeightedSum] at *
+          · simp only [listWeightedSum, List.sum_cons] at *
             have hscaled :
                 digit * weight ≤ (2 * (r : ℤ)) * weight :=
               mul_le_mul_of_nonneg_right hdigitBounds.2 hweight
-            nlinarith
+            calc
+              digit * weight + listWeightedSum weights digits
+                  ≤ (2 * (r : ℤ)) * weight +
+                    (2 * (r : ℤ)) * weights.sum :=
+                      add_le_add hscaled htail.2
+              _ = (2 * (r : ℤ)) * (weight + weights.sum) := by ring
 
 
 /-!
