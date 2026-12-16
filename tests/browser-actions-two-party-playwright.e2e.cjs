@@ -224,12 +224,16 @@ async function main() {
     assert.equal(executionCount, 1);
     console.log("PASS: isolated owner/reviewer/attacker contexts; assignment check; persisted binding review; explicit grant; one-time execution and replay rejection.");
   } finally {
-    await Promise.all([
-      ownerContext.close(),
-      reviewerContext.close(),
-      attackerContext.close(),
-      browser.close(),
-    ]);
+    // Close contexts serially before closing the browser. Closing the browser
+    // concurrently disposes its contexts and can race Target.disposeBrowserContext.
+    for (const context of [ownerContext, reviewerContext, attackerContext]) {
+      try {
+        await context.close();
+      } catch {
+        // Browser shutdown may already have disposed a context after a prior failure.
+      }
+    }
+    await browser.close();
   }
 }
 
