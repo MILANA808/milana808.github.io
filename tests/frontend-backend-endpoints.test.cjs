@@ -27,6 +27,8 @@ test('Browser Actions keeps reviewer credentials on a separate reviewer-only pag
   assert.match(reviewerPage, /\/api\/core\/tasks\//);
   assert.match(reviewerPage, /\/grant/);
   assert.match(reviewerPage, /assigned_approver_id!==approverSession\.userId/);
+  assert.match(reviewerPage, /parsed\.protocol!=="https:"/);
+  assert.match(reviewerPage, /HTTP разрешён только для localhost/);
   assert.doesNotMatch(reviewerPage, /AKSI_AUTH|ownerSession|ownerToken|\/browser\/sessions\/.*\/(click|type)/);
   assert.match(reviewerPage, /meta name="referrer" content="no-referrer"/);
   assert.match(ownerPage, /target="_blank" rel="noopener noreferrer"/);
