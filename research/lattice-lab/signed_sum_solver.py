@@ -50,7 +50,11 @@ def verify_representation(
 ) -> bool:
     """Check a returned witness without trusting the search procedure."""
     return (
-        radius >= 0
+        type(radius) is int
+        and radius >= 0
+        and type(target) is int
+        and all(type(w) is int for w in weights)
+        and all(type(c) is int for c in coefficients)
         and len(weights) == len(coefficients)
         and all(-radius <= c <= radius for c in coefficients)
         and sum(c * w for c, w in zip(coefficients, weights)) == target
