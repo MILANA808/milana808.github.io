@@ -136,3 +136,53 @@ Do not claim full Python/Lean refinement until all of the following hold:
 Until then, the accurate status is: **formal mathematical model plus extensive
 finite differential testing; concrete Python control-flow refinement remains
 open.**
+
+## Open-source verification tooling assessment (2026-12-17)
+
+The repository was inspected for reusable Lean tooling before introducing a
+new dependency.
+
+### Existing toolchain
+
+The lattice formalization is pinned to Lean `v4.34.1` and Mathlib
+`v4.34.1` (`research/lattice-lab/formal/lean-toolchain` and
+`lakefile.lean`). Since the file imports `Mathlib`, the existing build
+already has Mathlib tactics and its supported automation, including Aesop.
+Use these tools locally in proofs where appropriate; do not treat automated
+proof search as a substitute for stating and proving the loop invariant.
+
+### Candidate: Velvet
+
+Upstream: https://github.com/verse-lab/velvet
+
+Velvet is an Apache-2.0 Lean 4 verifier for imperative programs. Its public
+examples include mutable state, `while`/`for` loops, named invariants,
+decreasing termination measures, and generated verification conditions.
+This is unusually close to the explicit-stack control flow being audited.
+
+Compatibility constraint: the inspected upstream `main` pins Lean
+`v4.35.0`; its separate Mathlib case-study package also pins Mathlib
+`v4.35.0`. AKSI currently pins both to `v4.34.1`. Therefore Velvet is
+**not a drop-in dependency** for the current formalization. Importing it
+directly would require a coordinated toolchain/dependency change and a fresh
+full build, which is not justified merely to gain proof automation.
+
+### Decision
+
+1. Keep the existing AKSI proof pipeline pinned at Lean/Mathlib `v4.34.1`.
+2. Reuse existing Mathlib tactics (including `omega`, `simp`, and Aesop
+   where suitable) without adding a dependency.
+3. Treat Velvet as a promising isolated pilot: if adopted, pin its exact
+   upstream commit and test it in a separate Lean `v4.35.0` package. Prove
+   an imperative Lean mirror of the DFS there, then connect its abstract
+   contract back to the existing AKSI mathematical model. Such a mirror
+   would still **not** by itself prove Python bytecode or Python runtime
+   refinement.
+4. Do not copy upstream source into the AKSI core or upgrade the main
+   toolchain until the isolated pilot demonstrates a concrete reduction in
+   proof effort and passes its own CI.
+
+This is a tool-selection assessment, not a correctness result. Upstream
+references inspected: Velvet README, `lean-toolchain`,
+`CaseStudies/lakefile.toml`, `Velvet/Examples/Loops.lean`, and its
+Apache-2.0 license.
