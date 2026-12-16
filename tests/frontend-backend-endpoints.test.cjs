@@ -63,7 +63,7 @@ test('owner page requests approval without issuing a token and executes only wit
 test('owner and reviewer inline JavaScript parses without execution', () => {
   for (const [path, expectedScripts] of [['world/index.html', 4], ['world/approver.html', 1]]) {
     const source = fs.readFileSync(path, 'utf8');
-    const scripts = [...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(script => script.trim());
+    const scripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(script => script.trim());
     assert.equal(scripts.length, expectedScripts, `${path} inline script count`);
     scripts.forEach((script, index) => new vm.Script(script, { filename: `${path} inline script ${index + 1}` }));
   }
