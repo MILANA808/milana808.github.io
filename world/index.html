@@ -85,7 +85,7 @@ function renderPending(){
   server_binding:pendingApproval.binding,
   approval_binding_hash:pendingApproval.approval.binding_hash
  },null,2);
- execute.disabled=false;cancel.disabled=false;
+ execute.disabled=!$("approvalTokenInput").value.trim();cancel.disabled=false;
 }
 async function requestApproval(action,payload){
  var owner=window.AKSI_AUTH&&window.AKSI_AUTH.owner;
@@ -144,12 +144,13 @@ $("executeApprovedAction").onclick=async function(){
   var path=p.action==="browser.click"?"/click":"/type";
   var result=await call("/api/agent/browser/sessions/"+encodeURIComponent(p.sessionId)+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   $("approvalTokenInput").value="";pendingApproval=null;renderPending();out({approval:"GRANTED_AND_CONSUMED",result:result});
- }catch(e){$("executeApprovedAction").disabled=false;out("Ошибка выполнения: "+e.message)}
+ }catch(e){$("executeApprovedAction").disabled=!$("approvalTokenInput").value.trim();out("Ошибка выполнения: "+e.message)}
 };
 $("cancelApproval").onclick=async function(){
  try{var p=pendingApproval;if(!p)return;await call("/api/core/tasks/"+encodeURIComponent(p.taskId)+"/approval/"+encodeURIComponent(p.approvalId)+"/revoke",{method:"POST"});pendingApproval=null;renderPending();$("browserStatus").textContent="Запрос отозван владельцем."}catch(e){out("Ошибка отзыва: "+e.message)}
 };
 renderPending();
+$("approvalTokenInput").addEventListener("input",function(){if(pendingApproval)$("executeApprovedAction").disabled=!this.value.trim()});
 $("browserClose").onclick=async function(){try{if(sid)await call("/api/agent/browser/sessions/"+encodeURIComponent(sid),{method:"DELETE"});}catch(e){}sid=null;setButtons(false);$("browserStatus").textContent="браузер закрыт"}
 })();
 </script></body></html>
