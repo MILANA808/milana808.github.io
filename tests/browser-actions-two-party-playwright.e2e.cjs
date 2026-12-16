@@ -23,6 +23,7 @@ async function main() {
   let grantCount = 0;
   let executionCount = 0;
   let consumed = false;
+  const apiRequests = [];
 
   async function mockApi(route) {
     const request = route.request();
@@ -30,6 +31,7 @@ async function main() {
     const path = url.pathname;
     const method = request.method();
     const authorization = request.headers().authorization || "";
+    apiRequests.push({ origin: url.origin, authorization });
     let body = {};
     if (request.postData()) {
       try { body = request.postDataJSON(); } catch { body = {}; }
@@ -144,6 +146,8 @@ async function main() {
     await owner.locator("#ownerPassword").fill("test-password");
     await owner.locator("#ownerLogin").click();
     await owner.waitForFunction(() => window.AKSI_AUTH?.owner?.user?.id === "owner-1");
+    // Changing the editable field after login must not redirect bearer-token requests.
+    await owner.locator("#backend").fill("https://attacker.example");
     assert.deepEqual(await owner.evaluate(() => Object.keys(window.AKSI_AUTH)), ["owner"]);
 
     await owner.locator("#browserActions").check();
@@ -167,6 +171,7 @@ async function main() {
     await attacker.locator("#password").fill("test-password");
     await attacker.locator("#login").click();
     await attacker.waitForFunction(() => document.querySelector("#authStatus").textContent.includes("attacker-9"));
+    await attacker.locator("#backend").fill("https://attacker.example");
     await attacker.locator("#taskId").fill(TASK_ID);
     await attacker.locator("#approvalId").fill(APPROVAL_ID);
     const deniedLoad = attacker.waitForResponse((response) =>
@@ -187,6 +192,8 @@ async function main() {
     await reviewer.locator("#password").fill("test-password");
     await reviewer.locator("#login").click();
     await reviewer.waitForFunction(() => document.querySelector("#authStatus").textContent.includes("reviewer-1"));
+    // The reviewer session must remain bound to its login origin as well.
+    await reviewer.locator("#backend").fill("https://attacker.example");
     await reviewer.locator("#taskId").fill(TASK_ID);
     await reviewer.locator("#approvalId").fill(APPROVAL_ID);
     await reviewer.locator("#load").click();
@@ -232,7 +239,11 @@ async function main() {
     });
     assert.equal(replayStatus, 409, "a consumed one-time approval must be rejected on replay");
     assert.equal(executionCount, 1);
-    console.log("PASS: isolated owner/reviewer/attacker contexts; assignment check; persisted binding review; explicit grant; one-time execution and replay rejection.");
+    assert.equal(apiRequests.some((entry) => entry.origin === "https://attacker.example"), false,
+      "editing the backend field after login must not send requests or bearer tokens to another origin");
+    assert.equal(apiRequests.filter((entry) => entry.authorization.startsWith("Bearer ")).every((entry) => entry.origin === ORIGIN), true,
+      "all authenticated API requests must remain pinned to the login origin");
+    console.log("PASS: isolated owner/reviewer/attacker contexts; assignment check; persisted binding review; explicit grant; one-time execution, replay rejection, and token-origin pinning.");
   } finally {
     // Close contexts serially before closing the browser. Closing the browser
     // concurrently disposes its contexts and can race Target.disposeBrowserContext.
