@@ -25,7 +25,7 @@ async function login(role){
  if(!base)throw Error("Сначала укажите Backend URL.");
  var username=$(prefix+"Username").value.trim(),password=$(prefix+"Password").value;
  if(!username||!password)throw Error("Введите логин и пароль.");
- var response=await fetch(base+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,password:password})});
+ var response=await fetch(base+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,password:password}),redirect:"error"});
  var data=await response.json().catch(function(){return{}});
  if(!response.ok||!data.token||!data.user||!data.user.id)throw Error(data.detail||"Не удалось войти.");
  window.AKSI_AUTH[role]={token:data.token,user:data.user,apiOrigin:base};
@@ -37,7 +37,7 @@ async function logout(role){
  window.AKSI_AUTH[role]=null;
  var prefix=role==="owner"?"owner":"approver";
  $(prefix+"AuthStatus").textContent=(role==="owner"?"Владелец":"Согласующий")+": не авторизован";
- if(session&&base){try{await fetch(base+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+session.token}})}catch(e){}}
+ if(session&&base){try{await fetch(base+"/api/logout",{method:"GET",headers:{Authorization:"Bearer "+session.token},redirect:"error"})}catch(e){}}
 }
 $("ownerLogin").onclick=async function(){try{await login("owner")}catch(e){$("ownerAuthStatus").textContent="Ошибка: "+e.message}};
 $("ownerLogout").onclick=function(){logout("owner")};
@@ -58,7 +58,7 @@ async function apiFetch(path,opts){
  var base=ownerSession.apiOrigin;
  var request=Object.assign({},opts||{});request.headers=Object.assign({},request.headers||{});request.headers.Authorization="Bearer "+ownerSession.token;
  var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},path==="/api/agent/tasks"?75000:18000);
- try{return await fetch(base+path,Object.assign({signal:controller.signal},request))}
+ try{return await fetch(base+path,Object.assign({signal:controller.signal,redirect:"error"},request))}
  finally{clearTimeout(timeout)}
 }
 async function poll(){
@@ -72,7 +72,7 @@ var $=function(id){return document.getElementById(id)},sid=null;
 function base(){var session=window.AKSI_AUTH&&window.AKSI_AUTH.owner;if(!session||!session.apiOrigin)throw Error("Сначала войдите как владелец AKSI.");return session.apiOrigin}
 function setButtons(on){["browserRead","browserClick","browserType","browserClose"].forEach(function(id){$(id).disabled=!on})}
 function out(x){$("browserOut").textContent=typeof x==="string"?x:JSON.stringify(x,null,2)}function currentTaskId(){return window.AKSI_TASK_ID||null}
-async function apiFetch(path,opts,tokenOverride){var ownerSession=window.AKSI_AUTH&&window.AKSI_AUTH.owner;var base=ownerSession&&ownerSession.apiOrigin;var token=tokenOverride||(ownerSession&&ownerSession.token);if(!base||!token)throw Error("Сначала войдите как владелец AKSI.");var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},path==="/api/agent/tasks"?75000:18000);try{var request=Object.assign({},opts||{});request.headers=Object.assign({},request.headers||{});request.headers.Authorization="Bearer "+token;return await fetch(base+path,Object.assign({signal:controller.signal},request))}finally{clearTimeout(timeout)}}
+async function apiFetch(path,opts,tokenOverride){var ownerSession=window.AKSI_AUTH&&window.AKSI_AUTH.owner;var base=ownerSession&&ownerSession.apiOrigin;var token=tokenOverride||(ownerSession&&ownerSession.token);if(!base||!token)throw Error("Сначала войдите как владелец AKSI.");var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},path==="/api/agent/tasks"?75000:18000);try{var request=Object.assign({},opts||{});request.headers=Object.assign({},request.headers||{});request.headers.Authorization="Bearer "+token;return await fetch(base+path,Object.assign({signal:controller.signal,redirect:"error"},request))}finally{clearTimeout(timeout)}}
 async function call(path,opts,tokenOverride){var r=await apiFetch(path,opts||{},tokenOverride),j=await r.json().catch(function(){return{}});if(!r.ok)throw Error(j.detail||"HTTP "+r.status);return j}
 $("browserStart").onclick=async function(){
  try{if(!currentTaskId())throw Error("Сначала запустите задачу агента — она задаёт permission scope.");if(!$("browserActions").checked)throw Error("Включите browser read-mode в разрешениях агента.");var j=await call("/api/agent/browser/sessions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task_id:currentTaskId(),browser_actions:true,headless:true})});sid=j.session_id;$("browserStatus").textContent="READY · "+sid;setButtons(true);if($("browserUrl").value.trim()){$("browserStatus").textContent="NAVIGATING";var n=await call("/api/agent/browser/sessions/"+encodeURIComponent(sid)+"/navigate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:$("browserUrl").value.trim()})});out(n);$("browserStatus").textContent="READY · "+n.title}}catch(e){$("browserStatus").textContent="Ошибка: "+e.message}}
