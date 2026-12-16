@@ -3510,4 +3510,6 @@ theorem bounded_signed_sum_exact_characterization
 
 
 
+#print axioms listWeightedSum_digit_capacity
+
 end AksiLatticeFormal
