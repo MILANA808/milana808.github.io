@@ -3544,7 +3544,9 @@ private theorem listWeightedSum_ge_getElem
     w[i.val]'(by omega) * d[i] ≤ listWeightedSum w d := by
   induction w generalizing d i with
   | nil =>
-      simp at hlen
+      cases d with
+      | nil => exact Fin.elim0 i
+      | cons b bs => simp at hlen
   | cons a as ih =>
       cases d with
       | nil =>
@@ -3563,12 +3565,16 @@ private theorem listWeightedSum_ge_getElem
             exact hd_nonneg x (by simp [hx])
           refine Fin.cases ?_ (fun j => ?_) i
           · simp only [List.getElem_zero, listWeightedSum]
-            exact le_add_of_nonneg_right
-              (listWeightedSum_nonneg as bs hwa hdb)
+            have htail : 0 ≤ listWeightedSum as bs :=
+              listWeightedSum_nonneg as bs hwa hdb
+            simpa [mul_comm] using (le_add_of_nonneg_right htail)
           · have hrec := ih bs htailLen hwa hdb j
             have hprod : 0 ≤ b * a := mul_nonneg hb ha
-            simpa [listWeightedSum] using
-              (le_add_of_nonneg_left hprod hrec)
+            calc
+              as[j] * bs[j] ≤ b * a + (as[j] * bs[j]) :=
+                le_add_of_nonneg_left hprod
+              _ ≤ b * a + listWeightedSum as bs :=
+                add_le_add_left hrec (b * a)
 
 /-- In an ascending list, its head is no greater than any indexed element. -/
 private theorem list_headD_le_getElem
@@ -3578,13 +3584,13 @@ private theorem list_headD_le_getElem
     w.headD 0 ≤ w[i] := by
   cases w with
   | nil =>
-      simp at i.isLt
+      exact Fin.elim0 i
   | cons a as =>
       cases hw_sorted with
       | cons hrel htail =>
           refine Fin.cases ?_ (fun j => ?_) i
           · simp
-          · have hjmem : as[j] ∈ as := List.getElem_mem as j
+          · have hjmem : as[j] ∈ as := List.getElem_mem as
             have hle : a ≤ as[j] := hrel _ hjmem
             simpa using hle
 
@@ -3605,11 +3611,11 @@ theorem listWeightedSum_ge_head_of_exists_pos
     intro x hx
     exact le_of_lt (hw_pos x hx)
   have hw_i_pos : 0 < w[i.val]'(by omega) :=
-    hw_pos _ (List.getElem_mem w ⟨i.val, by omega⟩)
+    hw_pos _ (List.getElem_mem w)
   have hw_i_nonneg : 0 ≤ w[i.val]'(by omega) :=
     le_of_lt hw_i_pos
   have hd_i_nonneg : 0 ≤ d[i] :=
-    hd_nonneg _ (List.getElem_mem d i)
+    hd_nonneg _ (List.getElem_mem d)
   have hd_i_one : 1 ≤ d[i] := by
     omega
   have hmul : w[i.val]'(by omega) ≤ w[i.val]'(by omega) * d[i] := by
@@ -3623,7 +3629,6 @@ theorem listWeightedSum_ge_head_of_exists_pos
     w.headD 0 ≤ w[i.val]'(by omega) := hhead
     _ ≤ w[i.val]'(by omega) * d[i] := hmul
     _ ≤ listWeightedSum w d := hterm
-
 
 
 #print axioms listWeightedSum_digit_capacity
