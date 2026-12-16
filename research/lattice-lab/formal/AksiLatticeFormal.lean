@@ -4151,7 +4151,7 @@ theorem ascending_gap_implies_bounded_signed_coverage
           (listWeightedSum_reverse (head :: tail).reverse coefficients hlen.symm)
       refine ⟨coefficients.reverse, hcoefficientsReverse, ?_⟩
       rw [hsumReverse]
-      simpa [hGcd] using hvalue
+      simpa [hhead, hGcd] using hvalue
 
 #print axioms listWeightedSum_digit_capacity
 
