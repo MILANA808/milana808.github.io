@@ -3907,3 +3907,6 @@ theorem bounded_signed_coverage_forces_no_gap_at_split
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
+#print axioms AksiLatticeFormal.listWeightedSum_add_constant_shift
+#print axioms AksiLatticeFormal.bounded_signed_coverage_iff_digit_coverage
+#print axioms AksiLatticeFormal.bounded_signed_coverage_forces_no_gap_at_split
