@@ -4153,8 +4153,34 @@ theorem ascending_gap_implies_bounded_signed_coverage
       rw [hsumReverse]
       simpa [hhead, hGcd] using hvalue
 
+/-!
+The complete characterization for positive, ascending, nonempty integer
+weights and a positive coefficient radius: bounded signed-sum coverage
+holds exactly when the recursive no-gap inequalities hold.
+-/
+theorem bounded_signed_coverage_iff_ascending_gap
+    (r : ℕ) (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (hr : 0 < r) :
+    (∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) ↔
+      AscendingGapBounded r 1 0 weights := by
+  constructor
+  · intro hcoverage
+    exact bounded_signed_coverage_implies_ascending_gap
+      r weights hpos hordered hr hcoverage
+  · intro hgap
+    exact ascending_gap_implies_bounded_signed_coverage
+      r weights hne hpos hordered hr hgap
+
 #print axioms listWeightedSum_digit_capacity
 #print axioms ascending_gap_implies_bounded_signed_coverage
+#print axioms bounded_signed_coverage_iff_ascending_gap
 
 end AksiLatticeFormal
 
