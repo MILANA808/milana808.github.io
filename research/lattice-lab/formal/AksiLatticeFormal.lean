@@ -4525,8 +4525,8 @@ theorem operational_push_child_preserves_shape
   change
     (child :: advanceOperationalFrames state.frames).length =
       (state.path ++ [coefficient]).length + 1
+  simp only [List.length_cons, List.length_append]
   rw [advanceOperationalFrames_length]
-  simp only [List.length_cons, List.length_append, List.length_singleton]
   change state.frames.length = state.path.length + 1 at hshape
   omega
 
@@ -4546,8 +4546,13 @@ theorem operational_pop_child_preserves_shape
   have hlength : rest.length = pathPrefix.length := by
     change state.frames.length = state.path.length + 1 at hshape
     rw [hframes, hpath] at hshape
-    simp only [List.length_cons, List.length_append,
-      List.length_singleton] at hshape
+    have hframesLength :
+        (child :: parent :: rest).length = rest.length + 2 := by
+      simp
+    have hpathLength :
+        (pathPrefix ++ [coefficient]).length = pathPrefix.length + 1 := by
+      simp
+    rw [hframesLength, hpathLength] at hshape
     omega
   have hframesDrop :
       (child :: parent :: rest).drop 1 = parent :: rest := by
