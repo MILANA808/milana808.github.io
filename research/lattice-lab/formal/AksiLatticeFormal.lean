@@ -4264,6 +4264,108 @@ theorem pop_dfs_child_restores_parent_path
   | child cursor coefficient hparent =>
       simpa using hparent
 
+
+/-!
+## Enriched explicit-stack frame model
+
+Unlike the earlier structural pilot, this frame records the concrete DFS
+coordinate and accumulated weighted prefix sum as well as the coefficient
+cursor. The stack is represented top-first (the reverse of Python's list),
+so pushing a child is a head insertion. This is still a transition model,
+not yet a theorem that Python execution refines it.
+-/
+
+/-- Weighted sum of two lists, stopping when either list is exhausted. -/
+def dfsWeightedPrefixSum : List ℤ → List ℤ → ℤ
+  | [], _ => 0
+  | _, [] => 0
+  | weight :: weights, coefficient :: coefficients =>
+      coefficient * weight + dfsWeightedPrefixSum weights coefficients
+
+/-- State stored in one explicit DFS frame. -/
+structure DFSRefinementFrame where
+  prefixPath : List ℤ
+  depth : ℕ
+  partialSum : ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/--
+Every frame on the active stack describes the same active prefix as its
+parent relation, with depth and weighted sum recorded explicitly. The
+top-first stack's head is the active frame.
+-/
+inductive DFSRefinementStackMatchesPath (weights : List ℤ) :
+    List DFSRefinementFrame → List ℤ → Prop
+  | root (cursor : ℤ) :
+      DFSRefinementStackMatchesPath weights
+        [{ prefixPath := [], depth := 0, partialSum := 0,
+           nextCoefficient := cursor }] []
+  | child {frames : List DFSRefinementFrame} {path : List ℤ}
+      (cursor coefficient : ℤ)
+      (hbound : path.length < weights.length)
+      (hparent : DFSRefinementStackMatchesPath weights frames path) :
+      DFSRefinementStackMatchesPath weights
+        ({ prefixPath := path ++ [coefficient],
+           depth := path.length + 1,
+           partialSum := dfsWeightedPrefixSum weights (path ++ [coefficient]),
+           nextCoefficient := cursor } :: frames)
+        (path ++ [coefficient])
+
+/-- Advancing the active frame changes only its next-coefficient cursor. -/
+def advanceDFSRefinementFrame
+    (frame : DFSRefinementFrame) : DFSRefinementFrame :=
+  { frame with nextCoefficient := frame.nextCoefficient + 1 }
+
+/-- The top-first stack update used for one coefficient-cursor advance. -/
+def advanceDFSRefinementStack :
+    List DFSRefinementFrame → List DFSRefinementFrame
+  | [] => []
+  | frame :: rest => advanceDFSRefinementFrame frame :: rest
+
+/-- Cursor advancement preserves the enriched stack/path relation. -/
+theorem advance_dfs_refinement_cursor_preserves
+    (weights : List ℤ) (frames : List DFSRefinementFrame)
+    (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights frames path) :
+    DFSRefinementStackMatchesPath weights
+      (advanceDFSRefinementStack frames) path := by
+  cases h with
+  | root cursor =>
+      simpa [advanceDFSRefinementStack, advanceDFSRefinementFrame] using
+        (DFSRefinementStackMatchesPath.root (weights := weights) (cursor + 1))
+  | @child parentFrames parentPath cursor coefficient hbound hparent =>
+      simpa [advanceDFSRefinementStack, advanceDFSRefinementFrame] using
+        (DFSRefinementStackMatchesPath.child
+          (weights := weights) (cursor + 1) coefficient hbound hparent)
+
+/-- Pushing an internal child records its exact prefix depth and sum. -/
+theorem push_dfs_refinement_child_preserves
+    (weights : List ℤ) (frames : List DFSRefinementFrame)
+    (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights frames path)
+    (hbound : path.length < weights.length)
+    (cursor coefficient : ℤ) :
+    DFSRefinementStackMatchesPath weights
+      ({ prefixPath := path ++ [coefficient],
+         depth := path.length + 1,
+         partialSum := dfsWeightedPrefixSum weights (path ++ [coefficient]),
+         nextCoefficient := cursor } :: frames)
+      (path ++ [coefficient]) :=
+  DFSRefinementStackMatchesPath.child
+    (weights := weights) cursor coefficient hbound h
+
+/-- Popping an active child restores the parent's path and frame stack. -/
+theorem pop_dfs_refinement_child_restores
+    (weights : List ℤ) (top parent : DFSRefinementFrame)
+    (rest : List DFSRefinementFrame) (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights (top :: parent :: rest) path) :
+    DFSRefinementStackMatchesPath weights
+      (parent :: rest) path.dropLast := by
+  cases h with
+  | child cursor coefficient hbound hparent =>
+      simpa using hparent
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
