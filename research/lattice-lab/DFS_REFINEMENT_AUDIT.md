@@ -403,3 +403,33 @@ Lean 4.34.1 CI before acceptance.
 PR #414 remains Draft and unmerged. The current accurate boundary remains:
 formal mathematical model plus finite Python differential evidence; concrete
 Python DFS operational refinement is not yet proved.
+
+
+## Execution log — 2026-12-17 (Pipeline #160 terminal proof jobs)
+
+- Re-polled Automated Proof Pipeline #160 on commit
+  `3cfbf83c91004ca02e1887d9ed4c8f87e8365c4b`.
+- The Lean job `Lean build, checker, and axiom audit` completed with
+  conclusion **success**. The build step ran with warnings treated as errors.
+  LeanChecker completed successfully. The axiom audit examined 464
+  declarations under `AksiLatticeFormal`; all dependencies were within the
+  configured allowlist `propext`, `Classical.choice`, and `Quot.sound`.
+- The signed-sum Python exhaustive regression job completed with conclusion
+  **success**.
+- The Velvet mutable DFS invariant pilot completed with conclusion
+  **success**.
+- At the time of this log entry, the final `Verification report and failure
+  tracking` job was still `in_progress`; therefore the overall workflow run
+  #160 had not yet reached a terminal conclusion. No overall green conclusion
+  is claimed until that job completes.
+- This is a verified three-job result for SHA
+  `3cfbf83c91004ca02e1887d9ed4c8f87e8365c4b`, not for current PR head
+  `0cc3d805ed92cf8b1870d17ba7b279e734cab070`. Pipeline #162 for the current
+  head remains pending behind the earlier run's concurrency group.
+- The result confirms compilation and the stated formal declarations under
+  the repository's configured axiom allowlist. It does **not** close the
+  separate concrete Python DFS operational-refinement obligations listed
+  above.
+
+Next: allow #160's always-run report job to finish, then verify all jobs on
+#162's exact current head SHA before making any current-branch CI claim.
