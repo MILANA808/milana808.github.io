@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AKSI Lattice Lab: Lean formalization and Python reference implementation for bounded signed-sum coverage, with explicit open refinement obligations and reproducible tests.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://milana808.github.io/research/lattice-lab/">
+<link rel="alternate" type="text/markdown" href="README.md" title="Full technical research note">
+<title>AKSI Lattice Lab — Bounded Signed-Sum Coverage</title>
+<meta property="og:type" content="article">
+<meta property="og:title" content="AKSI Lattice Lab — Bounded Signed-Sum Coverage">
+<meta property="og:description" content="Lean formalization, Python solver, exact pruning, regression tests and open refinement obligations.">
+<meta property="og:url" content="https://milana808.github.io/research/lattice-lab/">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"ScholarlyArticle",
+  "headline":"AKSI Lattice Lab: Bounded Signed-Sum Coverage",
+  "description":"Working research artifact containing a Lean formalization, Python reference solver, regression suite and an explicit audit of remaining Python-to-Lean refinement obligations.",
+  "url":"https://milana808.github.io/research/lattice-lab/",
+  "isAccessibleForFree":true,
+  "inLanguage":["en","ru"],
+  "author":{"@type":"Organization","name":"AKSI research project","url":"https://milana808.github.io/"},
+  "isPartOf":{"@type":"ResearchProject","name":"AKSI","url":"https://milana808.github.io/research/"},
+  "creativeWorkStatus":"Draft"
+}
+</script>
+<style>
+:root{color-scheme:dark;background:#08111f;color:#edf4ff;font:16px/1.65 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:920px;margin:auto;padding:36px 20px 72px}
+a{color:#7ee7e5}h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.04;letter-spacing:-.04em;margin:.5em 0}
+.lead{font-size:1.12rem;color:#c3d1e4}.card{background:#111f33;border:1px solid #30445f;border-radius:16px;padding:20px;margin:18px 0}
+.tag{display:inline-block;border:1px solid #52698b;border-radius:99px;padding:3px 9px;margin:3px;color:#a8e8e5;font-size:.8rem}
+ul{padding-left:22px}li{margin:8px 0}.links{display:flex;flex-wrap:wrap;gap:12px}
+small{color:#a7b8d0}.notice{border-left:3px solid #f0bf74;padding:10px 14px;background:#2a2115;color:#f5dfb8}
+</style>
+</head>
+<body><main>
+<a href="/research/">← AKSI Research Lab</a>
+<p><span class="tag">FORMAL METHODS</span><span class="tag">LEAN 4</span><span class="tag">PYTHON</span><span class="tag">OPEN REVIEW</span></p>
+<h1>Bounded signed-sum coverage</h1>
+<p class="lead">A reproducible research artifact combining a Lean formalization of an ascending no-gap characterization, an iterative Python reference solver, independent witness verification and an explicit audit of the remaining implementation-refinement proof.</p>
+<div class="card">
+<h2>Research status</h2>
+<p>The mathematical equivalence is formalized in Lean under the stated assumptions. The Python solver is tested against an independent finite oracle. A complete formal proof that the concrete Python mutable DFS loop refines the Lean model is <b>still open</b>.</p>
+<p class="notice">No claim of a novel theorem, peer review, cryptographic certification, or complete Python/Lean refinement is made.</p>
+</div>
+<div class="card">
+<h2>Start here</h2>
+<div class="links">
+<a href="README.md">Full research note and reproduction guide</a>
+<a href="formal/AksiLatticeFormal.lean">Lean formalization</a>
+<a href="signed_sum_solver.py">Python reference solver</a>
+<a href="DFS_REFINEMENT_AUDIT.md">Open proof obligations and audit log</a>
+<a href="tests/">Regression tests</a>
+<a href="https://github.com/MILANA808/milana808.github.io/actions/workflows/aksi-automated-proof-pipeline.yml">Automated proof pipeline</a>
+</div>
+</div>
+<div class="card">
+<h2>Independent review invited</h2>
+<p>We welcome review from mathematicians, formal-methods researchers, algorithm engineers and cryptographers. Please submit a concrete issue, counterexample, independent reproduction or focused pull request with the exact commit SHA.</p>
+<a href="https://github.com/MILANA808/milana808.github.io/issues/new">Open a technical review issue on GitHub</a>
+</div>
+<p><small>Machine discovery: <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/aksi.json">AKSI discovery manifest</a> · <a href="/bot.html">experimental browser agent UI</a></small></p>
+</main></body></html>
