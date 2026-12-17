@@ -56,7 +56,7 @@ test("research landing page exposes honest scholarly metadata and direct source 
   assert.match(page, /<link rel="canonical" href="https:\/\/milana808\.github\.io\/research\/lattice-lab\/">/);
   assert.match(page, /"@type":"ScholarlyArticle"/);
   assert.match(page, /"creativeWorkStatus":"Draft"/);
-  assert.match(page, /complete refinement of the concrete Python DFS loop[\s\S]*still open/i);
+  assert.match(page, /complete formal proof that the concrete Python mutable DFS loop refines the Lean model is <b>still open<\/b>/i);
   assert.match(page, /AksiLatticeFormal\.lean/);
   assert.match(page, /signed_sum_solver\.py/);
 });
