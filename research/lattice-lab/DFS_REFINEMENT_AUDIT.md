@@ -546,3 +546,23 @@ CI state at the time of this log:
 - The current PR head is `251cd801e58d29c0bc30addabd0b0ee9d04cddd8`; a fresh automated proof run for this exact SHA must be observed before claiming the new transition skeleton compiles.
 
 No CI result is inferred from queued or in-progress jobs. PR #414 remains Draft and unmerged. The earlier comment near `dfsVisitedCoefficientRange` still needs correction after the arithmetic bridge's exact-SHA Lean build is confirmed.
+
+
+## Focused operational refinement extension — 2026-12-18
+
+Source commit: `6848b5f1b4200250e48deeb2a9547b15c33b878a`.
+
+Added three small Lean contracts to reduce the remaining gap without introducing an unverified end-to-end claim:
+
+1. `OperationalFrameMatchesPrefix` relates a concrete frame's index and partial sum to an equal-length weight/coefficient prefix.
+2. `operational_child_frame_matches_extended_prefix` proves that when Python's parent partial sum is correct and the child uses `partial + coefficient * weight`, the child frame represents the extended weighted prefix exactly. It composes the previously established `dfsWeightedPrefixSum_append_one` arithmetic lemma.
+3. `pythonStableCandidateFilter` and `python_stable_candidate_filter_spec` specify the ordered list-filter behavior used by Python's candidate loop: a target is retained exactly when it was in the prior candidate list and the supplied viability predicate returns true.
+4. `operational_push_keeps_advanced_parent` records the evaluation order: advance the parent cursor first, then push the child while retaining that advanced parent underneath it.
+
+Exact-SHA verification:
+- Automated Proof Pipeline run ID `50166001363`: queued at the time of this entry.
+- Lean build/checker/axiom audit job ID `154701265461`: queued.
+- Python exhaustive regression job ID `154701265110`: queued.
+- Velvet mutable DFS invariant pilot job ID `154701264793`: queued.
+
+These are local frame/arithmetic/filter contracts, not yet a full simulation theorem for every branch of the Python while-loop. Still-open obligations include: connecting the supplied viability predicate to the exact conjunction of capacity/GCD/modular checks; the complete stack-wide invariant; root/non-root exhaustion and path mutation; terminal result handling; loop termination; and global soundness/completeness plus first-witness order. Do not mark the Python-to-Lean operational refinement complete until those obligations are proved and checked on the exact PR head.
