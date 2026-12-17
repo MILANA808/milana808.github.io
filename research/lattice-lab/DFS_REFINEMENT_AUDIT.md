@@ -546,3 +546,31 @@ CI state at the time of this log:
 - The current PR head is `251cd801e58d29c0bc30addabd0b0ee9d04cddd8`; a fresh automated proof run for this exact SHA must be observed before claiming the new transition skeleton compiles.
 
 No CI result is inferred from queued or in-progress jobs. PR #414 remains Draft and unmerged. The earlier comment near `dfsVisitedCoefficientRange` still needs correction after the arithmetic bridge's exact-SHA Lean build is confirmed.
+
+
+## Execution log — 2026-12-18 (operational proof fixes and public discovery work)
+
+### Exact-SHA proof pipeline review
+
+- Pipeline #174, run ID `50155033994`, tested `e6ebbf0695e9bd721dd52f2dd9caaaf6d03a0414` and failed the Lean build. The Python regression job succeeded. The Lean diagnostics showed that the child-push length rewrite was attempted before exposing the outer list constructor, and the pop proof did not reduce the singleton path length as expected.
+- Pipeline #175, run ID `50161739564`, tested `ef5b2ec51b13706fd57962f05deb892e8f4e095e`. Python regression and Velvet pilot succeeded; Lean failed with two proof errors and one unused-simp-argument warning (warnings are fatal under `--wfail`). Specifically, rewriting `advanceOperationalFrames_length` did not find the term while it was nested under `child :: ...`; the pop arithmetic proof retained an unreduced list-length expression.
+- Source commit `802ddebb802b83f45cb4b833dff1cb9846e35106` changes the push proof to simplify the outer list lengths before rewriting the frame-length lemma. It rewrites the pop proof using separately stated `hframesLength` and `hpathLength` equalities, each proved by `simp`, before arithmetic normalization.
+- Pipeline #176, run ID `50163000682`, targets exact source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106`. Python regression completed **success** and the Velvet pilot completed **success**. At the time this entry was written, the Lean job had reached the formalization build step and remained **in progress**. No Lean compilation, LeanChecker, axiom-audit, or overall green result is claimed yet.
+- Run link: https://github.com/MILANA808/milana808.github.io/actions/runs/50163000682
+
+### Public research and machine-discovery work prepared
+
+A separate branch, `aksi/public-research-discovery-2026-12-18`, was created from source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106` so that metadata/documentation work would not cancel the exact-SHA proof run above.
+
+The branch adds:
+- a technical Lattice Lab research note with theorem assumptions, reproduction commands, explicit proof boundary and review tasks;
+- a static research landing page with scholarly metadata and direct source/test/audit links;
+- Lattice Lab links in the public research portal, repository README, XML sitemap and `llms.txt`;
+- machine-readable discovery fields in `/.well-known/aksi.json`;
+- an explicit access boundary: public static source and documents are read-only; `/bot.html` is an experimental browser interface exposing `window.AKSI_BOT`; no unauthenticated remote REST/MCP execution endpoint is advertised.
+
+This branch is not yet merged or deployed. Search-engine discovery and third-party bot ingestion cannot be guaranteed by publishing metadata; indexing, ranking and external attention depend on independent crawlers and reviewers.
+
+### Current proof boundary
+
+The latest Python and Velvet results do not discharge the remaining operational-refinement obligations. Even if Pipeline #176 passes, the verified result would be the Lean structural stack/path shape lemmas plus the existing mathematical model and finite tests. Frame index/partial-sum/candidate/cursor invariants, pruning-table refinement, branch exhaustion, termination, return soundness, completeness and first-witness order remain separate obligations.
