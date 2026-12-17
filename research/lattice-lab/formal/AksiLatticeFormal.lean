@@ -4413,6 +4413,118 @@ theorem pop_dfs_refinement_child_restores
 
 
 /-!
+## Operational transition skeleton matching the Python DFS representation
+
+Python stores frames bottom-first and reads the active frame at the end of
+the list. The formal state below stores the reverse (active-first) order.
+This makes the correspondence explicit: Python push becomes cons, and
+Python pop becomes tail. The path remains the shared active coefficient
+prefix, as in the implementation.
+-/
+
+/-- Operational frame fields used by the concrete Python loop. -/
+structure DFSOperationalFrame where
+  index : ℕ
+  partialSum : ℤ
+  candidates : List ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/-- Active-first representation of the Python stack plus its mutable path. -/
+structure DFSOperationalState where
+  frames : List DFSOperationalFrame
+  path : List ℤ
+  deriving DecidableEq, Repr
+
+/-- Convert Python's bottom-first frame order to the active-first Lean order. -/
+def pythonStackToLeanStack (pythonFrames : List DFSOperationalFrame) :
+    List DFSOperationalFrame :=
+  pythonFrames.reverse
+
+/-- A Python append/push is a cons after reversing the stack. -/
+theorem python_push_matches_lean_cons
+    (pythonFrames : List DFSOperationalFrame) (child : DFSOperationalFrame) :
+    pythonStackToLeanStack (pythonFrames ++ [child]) =
+      child :: pythonStackToLeanStack pythonFrames := by
+  simp [pythonStackToLeanStack]
+
+/-- A Python pop of a nonempty stack is a tail after reversing it. -/
+theorem python_pop_matches_lean_tail
+    (pythonFrames : List DFSOperationalFrame) :
+    pythonStackToLeanStack pythonFrames.dropLast =
+      (pythonStackToLeanStack pythonFrames).drop 1 := by
+  cases pythonFrames with
+  | nil => simp [pythonStackToLeanStack]
+  | cons first rest =>
+      induction rest using List.reverseRecOn with
+      | _nil => simp [pythonStackToLeanStack]
+      | _append_singleton rest last ih =>
+          simp [pythonStackToLeanStack, List.dropLast_append_singleton]
+
+/-- Increment only the active frame's coefficient cursor. -/
+def advanceOperationalFrames :
+    List DFSOperationalFrame → List DFSOperationalFrame
+  | [] => []
+  | frame :: rest =>
+      { frame with nextCoefficient := frame.nextCoefficient + 1 } :: rest
+
+/-- Python increments the parent cursor before considering a child. -/
+def operationalAdvance (state : DFSOperationalState) :
+    DFSOperationalState :=
+  { state with frames := advanceOperationalFrames state.frames }
+
+/-- Push a viable nonterminal child after advancing the parent's cursor. -/
+def operationalPushChild
+    (state : DFSOperationalState) (child : DFSOperationalFrame)
+    (coefficient : ℤ) : DFSOperationalState :=
+  { frames := child :: advanceOperationalFrames state.frames
+    path := state.path ++ [coefficient] }
+
+/-- Exhaust the active frame; the caller establishes the non-root case. -/
+def operationalPop (state : DFSOperationalState) : DFSOperationalState :=
+  { frames := state.frames.drop 1
+    path := state.path.dropLast }
+
+/-- The basic stack/path shape invariant for a live nonterminal DFS state. -/
+def OperationalStackPathShape (state : DFSOperationalState) : Prop :=
+  state.frames.length = state.path.length + 1
+
+/-- Cursor advancement does not change the stack/path shape invariant. -/
+theorem operational_advance_preserves_shape
+    (state : DFSOperationalState)
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape (operationalAdvance state) := by
+  simp [OperationalStackPathShape, operationalAdvance,
+    advanceOperationalFrames, hshape]
+
+/-- Pushing one child adds one frame and one coefficient to the active path. -/
+theorem operational_push_child_preserves_shape
+    (state : DFSOperationalState) (child : DFSOperationalFrame)
+    (coefficient : ℤ)
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape
+      (operationalPushChild state child coefficient) := by
+  simp [OperationalStackPathShape, operationalPushChild,
+    advanceOperationalFrames, hshape]
+
+/--
+Popping a child restores the parent's path prefix and removes exactly one
+active frame. The hypotheses expose the concrete non-root stack/path shape.
+-/
+theorem operational_pop_child_preserves_shape
+    (state : DFSOperationalState)
+    (child parent : DFSOperationalFrame)
+    (rest prefix : List ℤ) (coefficient : ℤ)
+    (hframes : state.frames = child :: parent :: rest)
+    (hpath : state.path = prefix ++ [coefficient])
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape (operationalPop state) := by
+  simp [OperationalStackPathShape, operationalPop, hframes, hpath]
+  simp [OperationalStackPathShape, hframes, hpath] at hshape
+  omega
+
+
+/-!
 ## Exact coefficient-cursor exhaustion
 
 The cursor starts at the negative radius and is incremented once for each
