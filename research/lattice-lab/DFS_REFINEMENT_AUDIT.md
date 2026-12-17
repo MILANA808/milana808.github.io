@@ -230,7 +230,7 @@ Corrected a malformed frame-tuple expression in the invariant description:
 
 ### Next verification gates
 
-1. Obtain terminal results for pipeline #157 on the exact commit SHA.
+1. Obtain terminal results for the latest main proof pipeline run on the exact commit SHA.
 2. If Lean fails, inspect the failing theorem and compiler context before
    editing any proof.
 3. If the Python or Velvet job fails, isolate its failure independently.
@@ -238,3 +238,42 @@ Corrected a malformed frame-tuple expression in the invariant description:
    invariant and pruning-table bridge proofs.
 5. Keep PR #414 Draft and unmerged until the documented acceptance criteria
    are met.
+
+
+## Execution log — 2026-12-17 (verification follow-up)
+
+### Corrected workflow status
+
+- The earlier Pipeline #157 for commit
+  `de9f5251b8a3635d3dcf3542d3b2940254deaaa9` ultimately completed as
+  **cancelled**, not pending and not successful.
+- Pipeline #158 for commit
+  `9796829575320fb26cec90b30ea279547bcadc65` remained in GitHub status
+  `pending`; its Jobs API returned zero jobs at the time of inspection.
+  This is an orchestration/status observation, not evidence that Lean or
+  Python passed or failed.
+- AKSI Research Lab #672 for the same SHA completed successfully. Its job
+  ran the reproducible method tests and checked public research-page module
+  wiring. It is a separate workflow and does not substitute for the Lean
+  proof pipeline.
+- The Research Lab job was still using `actions/checkout@v4` and
+  `actions/setup-node@v4`. These references were upgraded to
+  `actions/checkout@v5` and `actions/setup-node@v6` in the workflow to
+  remove the known old-major action references from this second pipeline.
+  The new workflow revision must itself be verified before calling the
+  warning cleanup complete.
+- The new workflow-only commit is
+  `a7cce0207999dbf64a9acc1552b94fb49b663eac`.
+- No Lean theorem was edited in this follow-up. No claim of full DFS
+  refinement or successful Lean compilation is made.
+
+### Next gates
+
+1. Check both workflows on the latest branch SHA and record their exact
+   terminal conclusions.
+2. If the main proof workflow still remains pending with no jobs, diagnose
+   the GitHub Actions orchestration/permissions issue separately from
+   source correctness; do not infer a code failure from an empty jobs list.
+3. Once jobs start, inspect Lean, Python, and Velvet results independently.
+4. Only then resume proof edits, and compile each substantive Lean change
+   before accepting it.
