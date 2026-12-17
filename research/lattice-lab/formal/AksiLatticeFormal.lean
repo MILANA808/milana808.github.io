@@ -4453,13 +4453,10 @@ theorem python_pop_matches_lean_tail
     (pythonFrames : List DFSOperationalFrame) :
     pythonStackToLeanStack pythonFrames.dropLast =
       (pythonStackToLeanStack pythonFrames).drop 1 := by
-  cases pythonFrames with
+  induction pythonFrames using List.reverseRecOn with
   | nil => simp [pythonStackToLeanStack]
-  | cons first rest =>
-      induction rest using List.reverseRecOn with
-      | _nil => simp [pythonStackToLeanStack]
-      | _append_singleton rest last ih =>
-          simp [pythonStackToLeanStack, List.dropLast_append_singleton]
+  | append_singleton rest last ih =>
+      simp [pythonStackToLeanStack, ih]
 
 /-- Increment only the active frame's coefficient cursor. -/
 def advanceOperationalFrames :
