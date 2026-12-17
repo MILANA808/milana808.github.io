@@ -4368,114 +4368,15 @@ theorem pop_dfs_refinement_child_restores
 
 
 /-!
-## Arithmetic bridge for an explicit DFS child push
+## Exact coefficient-cursor exhaustion
 
-The operational Python loop computes a child partial sum by adding the
-new coefficient times the weight at the current prefix depth.  This lemma
-connects that update to the recursive weighted-prefix-sum model above.
-The default value is used only to make indexing total; the length premise
-ensures the selected index is inside the weight list.
+The cursor starts at the negative radius and is incremented once for each
+coefficient selected. At radius plus one, the closed interval of already
+visited candidates is exactly the full bounded coefficient alphabet.
+This isolates the arithmetic part of branch exhaustion. The separate
+incremental partial-sum bridge remains an explicit open proof obligation;
+we do not encode it as a theorem until its induction proof compiles.
 -/
-
-/-- Appending one coefficient adds exactly its weighted contribution. -/
-theorem dfsWeightedPrefixSum_snoc
-    (weights pathPrefix : List ℤ) (coefficient : ℤ)
-    (hlen : pathPrefix.length < weights.length) :
-    dfsWeightedPrefixSum weights (pathPrefix ++ [coefficient]) =
-      dfsWeightedPrefixSum weights pathPrefix +
-        coefficient * weights.getD pathPrefix.length 0 := by
-  induction pathPrefix generalizing weights with
-  | nil =>
-      cases weights with
-      | nil => simp at hlen
-      | cons weight tail =>
-          simp [dfsWeightedPrefixSum, List.getD]
-          rfl
-  | cons head tail ih =>
-      cases weights with
-      | nil => simp at hlen
-      | cons weight weightsTail =>
-          have htail : tail.length < weightsTail.length := by
-            simp at hlen
-            omega
-          have hrec := ih weightsTail htail
-          simp only [dfsWeightedPrefixSum, List.getD]
-          rw [hrec]
-          ring
-
-/-- The active stack head stores the exact path, depth, and weighted sum. -/
-theorem dfs_refinement_stack_head_fields
-    (weights : List ℤ) (frame : DFSRefinementFrame)
-    (rest : List DFSRefinementFrame) (path : List ℤ)
-    (h : DFSRefinementStackMatchesPath weights (frame :: rest) path) :
-    frame.prefixPath = path ∧
-      frame.depth = path.length ∧
-      frame.partialSum = dfsWeightedPrefixSum weights path := by
-  cases h with
-  | root cursor =>
-      simp [dfsWeightedPrefixSum]
-  | @child frames parentPath cursor coefficient hbound hparent =>
-      simp [dfsWeightedPrefixSum]
-
-
-
-/-!
-## Operational child-push transition
-
-The Python loop advances the parent cursor before pushing a child. The
-child sum is computed from the parent's stored partial sum, not recomputed
-from scratch. The theorem below proves that this concrete update preserves
-the enriched stack/path relation, using the arithmetic snoc lemma above.
--/
-
-/-- Push one child and advance the parent's cursor exactly as the Python DFS. -/
-def pushDFSRefinementChild
-    (weights : List ℤ) (radius : ℕ)
-    (parent : DFSRefinementFrame) (rest : List DFSRefinementFrame)
-    (path : List ℤ) (coefficient : ℤ) : List DFSRefinementFrame :=
-  { prefixPath := path ++ [coefficient],
-    depth := path.length + 1,
-    partialSum :=
-      parent.partialSum + coefficient * weights.getD path.length 0,
-    nextCoefficient := -(radius : ℤ) } ::
-  advanceDFSRefinementFrame parent :: rest
-
-/--
-A child push preserves the enriched stack/path relation. In particular,
-the child's incremental arithmetic sum agrees with the weighted sum of its
-extended prefix, and the parent frame records the incremented cursor.
--/
-theorem push_dfs_refinement_child_incremental_preserves
-    (weights : List ℤ) (radius : ℕ)
-    (parent : DFSRefinementFrame) (rest : List DFSRefinementFrame)
-    (path : List ℤ) (coefficient : ℤ)
-    (h : DFSRefinementStackMatchesPath weights (parent :: rest) path)
-    (hbound : path.length < weights.length) :
-    DFSRefinementStackMatchesPath weights
-      (pushDFSRefinementChild weights radius parent rest path coefficient)
-      (path ++ [coefficient]) := by
-  have hfields :=
-    dfs_refinement_stack_head_fields weights parent rest path h
-  rcases hfields with ⟨_hpath, _hdepth, hpartial⟩
-  have hparentAdvanced :
-      DFSRefinementStackMatchesPath weights
-        (advanceDFSRefinementFrame parent :: rest) path := by
-    simpa [advanceDFSRefinementStack] using
-      (advance_dfs_refinement_cursor_preserves
-        weights (parent :: rest) path h)
-  have hsum :=
-    dfsWeightedPrefixSum_snoc weights path coefficient hbound
-  change DFSRefinementStackMatchesPath weights
-    ({ prefixPath := path ++ [coefficient],
-       depth := path.length + 1,
-       partialSum :=
-         parent.partialSum + coefficient * weights.getD path.length 0,
-       nextCoefficient := -(radius : ℤ) } ::
-      advanceDFSRefinementFrame parent :: rest)
-    (path ++ [coefficient])
-  rw [hpartial, ← hsum]
-  exact DFSRefinementStackMatchesPath.child
-    (weights := weights) (-(radius : ℤ)) coefficient hbound hparentAdvanced
 
 /-!
 ## Exact coefficient-cursor exhaustion
