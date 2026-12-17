@@ -85,4 +85,41 @@ do
 prove_correct coefficientCursorExhaustion by
   velvet_vcgen [coefficientCursorExhaustion] with finish
 
+
+/--
+Materialize the bounded coefficient alphabet in its actual increasing
+order. The invariant records the exact value at every visited position,
+not merely the final counter: this rules out both omissions and duplicates
+in the finite cursor sequence.
+-/
+method coefficientCursorSequence (radius : Nat)
+    returns (visited : Array Int)
+    requires precondition: True
+    ensures postcondition:
+      visited.size = 2 * radius + 1 ∧
+      (∀ j : Nat, j < visited.size →
+        visited[j]! = -(radius : Int) + (j : Int))
+do
+  let mut cursor : Int := -(radius : Int)
+  let mut visited : Array Int := #[]
+  for i in List.range (2 * radius + 1)
+    invariant cursor_tracks: cursor = -(radius : Int) + (i : Int)
+    invariant visited_size: visited.size = i
+    invariant visited_order:
+      ∀ j : Nat, j < i →
+        visited[j]! = -(radius : Int) + (j : Int)
+    done_with sequence_complete:
+      cursor = (radius : Int) + 1 ∧
+      visited.size = 2 * radius + 1 ∧
+      (∀ j : Nat, j < visited.size →
+        visited[j]! = -(radius : Int) + (j : Int))
+  do
+    visited := visited.push cursor
+    cursor := cursor + 1
+  return visited
+
+prove_correct coefficientCursorSequence by
+  velvet_vcgen [coefficientCursorSequence] with finish
+
+
 end AksiVelvetPilot
