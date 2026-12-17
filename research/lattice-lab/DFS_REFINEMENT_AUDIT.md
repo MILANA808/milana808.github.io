@@ -502,3 +502,28 @@ PR #414 remains Draft and unmerged.
 - No Lean source was changed in this check. Next action is to wait for #164 to finish, then inspect #166's exact-SHA Lean build, LeanChecker, and axiom-audit results. Do not treat the Python success on #164 or Research Lab #680 as verification of the new Lean bridge.
 
 PR #414 remains Draft and unmerged.
+
+
+## Source-level transition map — concrete Python loop (2026-12-17)
+
+Re-read `signed_sum_solver.py` lines 98–180 against the Lean frame model. The exact runtime state and transitions are:
+
+- Python frame tuple: `(index, partial, candidates, next_coefficient)`; the stack is bottom-first and the active frame is `stack[-1]`. The Lean relation currently uses a top-first list whose head is active. A future refinement theorem must state the explicit `reverse` correspondence or change the model orientation; the two orientations must not be silently identified.
+- The mutable `path` contains coefficients for the active non-root prefix. Its length is the active depth; the current frame's `index` is the next weight position, so `path.length = index` while a nonterminal frame is active.
+- Cursor transition occurs **before** any child decision: Python replaces the parent frame with the same `index/partial/candidates` and `next_coefficient + 1`, then consumes the old cursor as the chosen coefficient. Thus a pushed child must retain the already-advanced parent frame underneath it.
+- Arithmetic child state is `child_index = index + 1` and `child_partial = partial + coefficient * ws[index]`. The new `dfsAdvancePartialSum` lemma proves the corresponding list-sum identity at the arithmetic level, but the current inductive stack relation still defines child `partialSum` by recomputation and does not store/relate the parent's operational partial sum in the constructor.
+- Candidate update is `viable_targets(child_index, child_partial, candidates)`. It iterates the parent's tuple in order and appends only survivors, so the child candidates form an order-preserving filtered subsequence of the parent candidates. It is not an arbitrary set or an unordered collection. The current Lean frame has no `candidates` field and no ordered-filter invariant.
+- If no candidates survive, no child is pushed and the parent remains active with its cursor already advanced. If the child is terminal, a result is tested and the loop either exits or continues without pushing a terminal frame. Only a viable nonterminal child executes `path.append(coefficient)` followed by stack push.
+- On exhaustion, the active frame is popped; `path.pop()` occurs only if a parent remains. This is a joint stack/path transition, not just removal of an arbitrary top frame.
+- The initial root frame is `(0, 0, viable, -radius)`; empty-weight handling is a separate pre-loop branch and must be represented separately if the full function is modeled.
+
+### Required next formal model
+
+1. Define a Lean frame with `index : Nat`, `partialSum : Int`, ordered `candidates : List Int`, and `nextCoefficient : Int`; keep the path as the separate shared active list, matching Python's representation.
+2. Define the concrete bottom-first stack state and active-top projection. Either use the same orientation as Python or define and prove the reverse-stack relation once.
+3. Define ordered candidate filtering as a stable filter and prove it is exactly the target list returned by the Lean `viable_targets` model, including preservation of order.
+4. Model cursor-advance first, then candidate rejection / terminal test / child push. Prove the parent's advanced cursor is preserved under child push.
+5. Model exhaustion as the coupled transition `stack.pop(); if stack: path.pop()`, and prove the invariant for both root and non-root cases.
+6. State one invariant covering stack/path depth alignment, frame index, weighted partial-sum identity, candidate soundness/order, and cursor range/visited-prefix relation.
+
+This review found a documentation mismatch in the Lean source: the comment immediately before `dfsVisitedCoefficientRange` still says the incremental partial-sum bridge is an open obligation. The bridge theorem was added in `2bdb92fe...`; after its exact-SHA CI verification, update that comment to say the **local arithmetic identity** is proved while its integration into the operational stack invariant remains open. Do not edit the proof source merely to make the comment look current before the pending build is inspected.
