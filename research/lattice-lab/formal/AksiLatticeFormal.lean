@@ -4390,6 +4390,7 @@ theorem dfsWeightedPrefixSum_snoc
       | nil => simp at hlen
       | cons weight tail =>
           simp [dfsWeightedPrefixSum, List.getD]
+          rfl
   | cons head tail ih =>
       cases weights with
       | nil => simp at hlen
@@ -4398,13 +4399,14 @@ theorem dfsWeightedPrefixSum_snoc
             simp at hlen
             omega
           have hrec := ih weightsTail htail
-          simpa [dfsWeightedPrefixSum, List.getD] using
-            congrArg (fun x : ℤ => head * weight + x) hrec
+          simp only [dfsWeightedPrefixSum, List.getD]
+          rw [hrec]
+          ring
 
 /-- The active stack head stores the exact path, depth, and weighted sum. -/
 theorem dfs_refinement_stack_head_fields
     (weights : List ℤ) (frame : DFSRefinementFrame)
-    (rest path : List ℤ)
+    (rest : List DFSRefinementFrame) (path : List ℤ)
     (h : DFSRefinementStackMatchesPath weights (frame :: rest) path) :
     frame.prefixPath = path ∧
       frame.depth = path.length ∧
@@ -4443,7 +4445,7 @@ A child push preserves the enriched stack/path relation. In particular,
 the child's incremental arithmetic sum agrees with the weighted sum of its
 extended prefix, and the parent frame records the incremented cursor.
 -/
-theorem push_dfs_refinement_child_preserves
+theorem push_dfs_refinement_child_incremental_preserves
     (weights : List ℤ) (radius : ℕ)
     (parent : DFSRefinementFrame) (rest : List DFSRefinementFrame)
     (path : List ℤ) (coefficient : ℤ)
@@ -4494,7 +4496,6 @@ theorem dfs_cursor_exhaustion_exact (radius : ℤ) :
       Finset.Icc (-radius) radius := by
   ext coefficient
   simp [dfsVisitedCoefficientRange]
-  omega
 
 /-- Advancing a currently valid candidate keeps the cursor in its terminal range. -/
 theorem dfs_cursor_advance_bounds
