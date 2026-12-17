@@ -4302,7 +4302,10 @@ theorem dfsWeightedPrefixSum_append_one
   induction prefixWeights generalizing prefixCoefficients with
   | nil =>
       cases prefixCoefficients with
-      | nil => simp [dfsWeightedPrefixSum]
+      | nil =>
+          have hzero : dfsWeightedPrefixSum suffixWeights ([] : List ℤ) = 0 := by
+            cases suffixWeights <;> rfl
+          simp [dfsWeightedPrefixSum, hzero]
       | cons coefficient' coefficients' => simp at hprefix
   | cons prefixWeight prefixWeights' ih =>
       cases prefixCoefficients with
@@ -4519,12 +4522,8 @@ theorem operational_push_child_preserves_shape
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape
       (operationalPushChild state child coefficient) := by
-  change (child :: advanceOperationalFrames state.frames).length =
-    (state.path ++ [coefficient]).length + 1
-  simp only [List.length_cons, List.length_append, List.length_singleton]
-  rw [advanceOperationalFrames_length]
-  change state.frames.length = state.path.length + 1 at hshape
-  omega
+  simp [OperationalStackPathShape, operationalPushChild,
+    advanceOperationalFrames_length, List.length_append]
 
 /--
 Popping a child restores the parent's path prefix and removes exactly one
@@ -4542,12 +4541,16 @@ theorem operational_pop_child_preserves_shape
   have hlength : rest.length = pathPrefix.length := by
     change state.frames.length = state.path.length + 1 at hshape
     rw [hframes, hpath] at hshape
-    simp only [List.length_cons, List.length_append, List.length_singleton] at hshape
+    simp only [List.length_cons, List.length_append] at hshape
     omega
+  have hframesDrop :
+      (child :: parent :: rest).drop 1 = parent :: rest := by
+    rfl
+  have hpathDrop :
+      (pathPrefix ++ [coefficient]).dropLast = pathPrefix := by
+    simp
   change (state.frames.drop 1).length = (state.path.dropLast).length + 1
-  rw [hframes, hpath]
-  simp only [List.cons_drop, List.length_append, List.length_singleton,
-    List.dropLast_append_of_ne_nil]
+  rw [hframes, hpath, hframesDrop, hpathDrop]
   simp [hlength]
 
 
