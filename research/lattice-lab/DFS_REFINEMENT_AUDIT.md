@@ -574,3 +574,16 @@ This branch is not yet merged or deployed. Search-engine discovery and third-par
 ### Current proof boundary
 
 The latest Python and Velvet results do not discharge the remaining operational-refinement obligations. Even if Pipeline #176 passes, the verified result would be the Lean structural stack/path shape lemmas plus the existing mathematical model and finite tests. Frame index/partial-sum/candidate/cursor invariants, pruning-table refinement, branch exhaustion, termination, return soundness, completeness and first-witness order remain separate obligations.
+
+
+### Pipeline #176 correction and next source fix — 2026-12-18
+
+- Pipeline #176 completed with overall failure on source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106`.
+- Python exhaustive regression: **success**. Velvet mutable DFS pilot: **success**.
+- Lean build: **failure** at one remaining goal in `operational_push_child_preserves_shape`. The simplifier exposed the singleton as `coefficient :: []` but the proof did not simplify `List.length []), leaving an unnecessary `[].length` term for `omega`. The pop proof no longer reports an error.
+- Corrective source commit: `108028cdaa0064d3c6dc3002b9dcda9b5f4a6f0a`. It adds `List.length_nil` to the explicit simplification set before arithmetic normalization.
+- Pipeline #177, run ID `50163840209`, was queued for that exact SHA when this note was updated. No result is claimed yet.
+- Run #176: https://github.com/MILANA808/milana808.github.io/actions/runs/50163000682
+- Run #177: https://github.com/MILANA808/milana808.github.io/actions/runs/50163840209
+
+The structural transition model is still only a stack/path-length skeleton. Passing the next build would not establish the full operational refinement described above.
