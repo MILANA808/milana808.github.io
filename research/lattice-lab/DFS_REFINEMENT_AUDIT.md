@@ -60,7 +60,7 @@ For every reachable loop state with nonempty stack:
 
 1. **Depth alignment:** if the stack has (d+1) frames, then
    `len(path) = d`; frame (j) has coordinate index (j).
-2. **Prefix identity:** frame (j=(j,s_j,V_j,a_j)) has
+2. **Prefix identity:** frame j = (j, s_j, V_j, a_j) has
    `s_j = sum(path[k] * weights[k] for k < j)`.
 3. **Target soundness:** every target removed from (V_j) has no completion
    from that prefix over the remaining coefficient box. Therefore every
@@ -198,3 +198,43 @@ Upstream references inspected: Velvet's compatibility branch README,
 `lean-toolchain`, `lakefile.toml`, `CaseStudies/lakefile.toml`,
 `Velvet/Examples/Loops.lean`, `Velvet/Examples/StateT.lean`, and its
 Apache-2.0 license.
+
+
+## Execution log — 2026-12-17 (continuation)
+
+### Repository and verification review
+
+- Reviewed PR #414 metadata and the complete current patch at head
+  `de9f5251b8a3635d3dcf3542d3b2940254deaaa9`.
+- Confirmed PR #414 remains open and Draft; no merge was performed.
+- Confirmed the separate AKSI Research Lab workflow run #671 completed with
+  conclusion `success`.
+- Confirmed the main Automated Proof Pipeline run #157 was created for the
+  exact head SHA above, but its state at review time was `pending`; the jobs
+  endpoint had not yet exposed any jobs. Therefore Lean, Python, Velvet, and
+  the final verification report for this SHA are **not yet confirmed**.
+- Confirmed the workflow now selects checkout v5, setup-python v6,
+  upload-artifact v6, and github-script v8. This addresses the previously
+  observed Node 20 deprecation warnings by moving these action references
+  to newer major versions; it does not establish that the Lean build passes.
+- Re-read the Python solver, test scope, Lean formalization boundary, and
+  refinement audit. The finite Python differential suite covers 46,860
+  parameter combinations; this is regression evidence, not a universal
+  proof of the concrete Python loop.
+- No new theorem or full Python/Lean refinement claim is made in this review.
+
+### Documentation correction
+
+Corrected a malformed frame-tuple expression in the invariant description:
+`frame j = (j, s_j, V_j, a_j)`.
+
+### Next verification gates
+
+1. Obtain terminal results for pipeline #157 on the exact commit SHA.
+2. If Lean fails, inspect the failing theorem and compiler context before
+   editing any proof.
+3. If the Python or Velvet job fails, isolate its failure independently.
+4. Only after the exact-SHA checks pass, continue the concrete stack/path
+   invariant and pruning-table bridge proofs.
+5. Keep PR #414 Draft and unmerged until the documented acceptance criteria
+   are met.
