@@ -40,7 +40,6 @@ body:
     attributes:
       label: Assumptions and setup
       description: State the theorem assumptions, environment, toolchain, versions, parameters and command.
-      render: text
     validations:
       required: true
   - type: textarea
@@ -55,12 +54,11 @@ body:
     attributes:
       label: Reproduction steps and evidence
       description: Include commands, logs, test cases or a minimal failing example. Redact secrets.
-      render: text
     validations:
       required: false
   - type: textarea
     id: suggested_fix
     attributes:
       label: Suggested correction or next experiment
-      validations:
-        required: false
+    validations:
+      required: false
