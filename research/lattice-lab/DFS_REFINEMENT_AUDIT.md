@@ -459,3 +459,33 @@ Next: allow #160's always-run report job to finish, then verify all jobs on
 3. Next proof milestone: add and compile the weighted-prefix append/update lemma, then strengthen the Lean state with ordered viable candidates and the already-advanced parent cursor. Do not mark the concrete Python loop refined until transition preservation, pruning completeness, exhaustion, return soundness, termination, and first-witness order are proved.
 
 PR #414 remains Draft and unmerged.
+
+
+## Execution log — 2026-12-17 (Pipeline #162 completed; arithmetic bridge added)
+
+### Exact-SHA verification
+
+- Automated Proof Pipeline #162 completed with overall conclusion **success** on code SHA `0cc3d805ed92cf8b1870d17ba7b279e734cab070`.
+- Python regression job `154640169406`: **success**; the log reports 14 unittest cases passed (`Ran 14 tests ... OK`). The suite includes the deterministic 46,860-case solver/oracle comparisons and suffix-table oracle checks.
+- Velvet job `154640169979`: **success**; pinned Lean build completed all 8,964 jobs, including `AksiVelvetPilot`.
+- Lean job `154640170157`: **success**; formalization built with `--wfail`, LeanChecker succeeded, and axiom-audit checked 464 declarations under `AksiLatticeFormal`, all within `propext`, `Classical.choice`, and `Quot.sound`.
+- Verification-report job `154643980898`: **success**; machine-readable run summary was uploaded. Overall run: `https://github.com/MILANA808/milana808.github.io/actions/runs/50148104194`.
+- The tested SHA is `0cc3d805...`, not the later audit-only PR head `3b507e74...`. The Lean/Python source was identical between those two commits.
+
+### New Lean arithmetic transition
+
+- Added `dfsWeightedPrefixSum_append_one`: for aligned consumed weight/coefficient prefixes, appending one coefficient at the next weight changes the weighted prefix sum by exactly `coefficient * weight`.
+- Added `dfsAdvancePartialSum` as the explicit arithmetic state-update function.
+- Added `dfs_weighted_child_partial_sum_incremental`, connecting the recomputed child prefix sum to the incremental parent-state update.
+- These declarations reuse the already-proved `listWeightedSum_append` theorem. They are a local arithmetic bridge, not yet a full stack invariant or proof of the concrete Python loop.
+- New source commit: `2bdb92fe26c41495adb965cb0d700bd5034e00c7`. The new Lean declarations still require a fresh exact-SHA CI run; they are not marked verified until that run passes.
+
+### Next obligations
+
+1. Obtain a fresh PR workflow run for the new source commit and inspect Lean build, LeanChecker, and axiom-audit results.
+2. Strengthen the frame model so it records the concrete `index`, ordered viable target candidates, and parent cursor after the Python loop's pre-child increment.
+3. Prove push/reject/pop/terminal transitions preserve one unified stack/path/partial-sum/candidate invariant.
+4. Connect the concrete suffix capacity, GCD, and residue-table builders to their Lean recurrences, then prove combined pruning sound and complete.
+5. Only then prove branch exhaustion, return soundness/completeness, termination, and first-witness ordering.
+
+PR #414 remains Draft and unmerged.
