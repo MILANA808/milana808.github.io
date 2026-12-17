@@ -4282,6 +4282,51 @@ def dfsWeightedPrefixSum : List ℤ → List ℤ → ℤ
   | weight :: weights, coefficient :: coefficients =>
       coefficient * weight + dfsWeightedPrefixSum weights coefficients
 
+
+/--
+The operational prefix-sum update used by the iterative DFS: when the
+already-consumed weight and coefficient prefixes have equal length, adding
+one coefficient at the next weight changes the accumulated sum by exactly
+coefficient * weight. The remaining weight suffix is irrelevant to this
+one-step update.
+-/
+theorem dfsWeightedPrefixSum_append_one
+    (prefixWeights suffixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hprefix : prefixWeights.length = prefixCoefficients.length) :
+    dfsWeightedPrefixSum
+      (prefixWeights ++ weight :: suffixWeights)
+      (prefixCoefficients ++ [coefficient]) =
+      dfsWeightedPrefixSum prefixWeights prefixCoefficients +
+        coefficient * weight := by
+  simpa [dfsWeightedPrefixSum, listWeightedSum] using
+    (listWeightedSum_append
+      prefixWeights (weight :: suffixWeights)
+      prefixCoefficients [coefficient] hprefix (by simp))
+
+/-- The same update expressed as an explicit state transition. -/
+def dfsAdvancePartialSum
+    (partialSum coefficient weight : ℤ) : ℤ :=
+  partialSum + coefficient * weight
+
+/--
+A child frame's recomputed prefix sum equals the incremental state update.
+This is the arithmetic bridge needed before the stack invariant can be
+strengthened to mirror the concrete Python loop.
+-/
+theorem dfs_weighted_child_partial_sum_incremental
+    (prefixWeights suffixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hprefix : prefixWeights.length = prefixCoefficients.length) :
+    dfsWeightedPrefixSum
+      (prefixWeights ++ weight :: suffixWeights)
+      (prefixCoefficients ++ [coefficient]) =
+      dfsAdvancePartialSum
+        (dfsWeightedPrefixSum prefixWeights prefixCoefficients)
+        coefficient weight := by
+  exact dfsWeightedPrefixSum_append_one
+    prefixWeights suffixWeights prefixCoefficients weight coefficient hprefix
+
 /-- State stored in one explicit DFS frame. -/
 structure DFSRefinementFrame where
   prefixPath : List ℤ
