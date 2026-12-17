@@ -2022,6 +2022,89 @@ def pythonViableTarget
   ∀ p ∈ moduli, 0 < p →
     Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix
 
+
+/-!
+## Executable-order model of Python's viable-target checks
+
+The Python implementation checks one target in this order:
+remaining-capacity lower bound, remaining-capacity upper bound,
+suffix-GCD divisibility, then modular residue membership in the configured
+modulus order.  The Boolean function below keeps that short-circuit order
+instead of representing the checks only as a commutative proposition-level
+conjunction.  Its modular list uses List.all, so the first failed modulus
+terminates the check just as Python's any(...) rejection generator does.
+-/
+
+/-- Boolean decision procedure for the concrete ordered viability checks. -/
+def pythonViableTargetCheck
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) : Bool := Id.run do
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  let capacity := listSuffixCapacity (r : ℤ) suffix
+  if decide (residual < -capacity) then
+    return false
+  if decide (capacity < residual) then
+    return false
+  if decide (¬ pythonGcdDivisibilityCheck (listWeightGcd suffix) residual) then
+    return false
+  return moduli.all (fun p =>
+    decide (Int.toNat (residual % (p : ℤ)) ∈
+      pythonSuffixResidues p r suffix))
+
+/-- With the Python API's validated modulus bound, the ordered Boolean
+implementation accepts exactly the targets accepted by the mathematical
+viability predicate.  This connects the operational check order to the
+existing no-false-negative and stable-filter theorems. -/
+theorem python_viable_target_check_eq_true_iff
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableTargetCheck r weights index partialSum target moduli = true ↔
+      pythonViableTarget r weights index partialSum target moduli := by
+  classical
+  simp [pythonViableTargetCheck, pythonViableTarget,
+    List.all_eq_true, decide_eq_true_eq, hmoduli]
+
+/-- The first capacity rejection is an actual short-circuit branch. -/
+theorem python_viable_target_check_rejects_below_capacity
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hbelow :
+      target - partialSum <
+        -listSuffixCapacity (r : ℤ) (weights.drop index)) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  simp [pythonViableTargetCheck, hbelow]
+
+/-- The upper-capacity rejection is reached after the lower bound passes. -/
+theorem python_viable_target_check_rejects_above_capacity
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hlower :
+      -listSuffixCapacity (r : ℤ) (weights.drop index) ≤
+        target - partialSum)
+    (habove :
+      listSuffixCapacity (r : ℤ) (weights.drop index) <
+        target - partialSum) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  simp [pythonViableTargetCheck, hlower, habove]
+
+/-- GCD rejection is reached only after both interval bounds pass. -/
+theorem python_viable_target_check_rejects_gcd
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hlower :
+      -listSuffixCapacity (r : ℤ) (weights.drop index) ≤
+        target - partialSum)
+    (hupper :
+      target - partialSum ≤
+        listSuffixCapacity (r : ℤ) (weights.drop index))
+    (hgcd :
+      ¬ pythonGcdDivisibilityCheck
+        (listWeightGcd (weights.drop index)) (target - partialSum)) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  simp [pythonViableTargetCheck, hlower, hupper, hgcd]
+
 /-!
 ## Adjacent-interval bridge for bounded signed-sum coverage
 
