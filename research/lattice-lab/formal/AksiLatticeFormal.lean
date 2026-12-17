@@ -4401,14 +4401,19 @@ theorem dfsWeightedPrefixSum_snoc
           simpa [dfsWeightedPrefixSum, List.getD] using
             congrArg (fun x : ℤ => head * weight + x) hrec
 
-/-- The child frame's stored sum is the parent's sum plus the new digit. -/
-theorem dfs_refinement_child_partial_sum_step
-    (weights prefix : List ℤ) (coefficient cursor : ℤ)
-    (hlen : prefix.length < weights.length) :
-    dfsWeightedPrefixSum weights (prefix ++ [coefficient]) =
-      dfsWeightedPrefixSum weights prefix +
-        coefficient * weights.getD prefix.length 0 :=
-  dfsWeightedPrefixSum_snoc weights prefix coefficient hlen
+/-- The active stack head stores the exact path, depth, and weighted sum. -/
+theorem dfs_refinement_stack_head_fields
+    (weights : List ℤ) (frame : DFSRefinementFrame)
+    (rest path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights (frame :: rest) path) :
+    frame.prefixPath = path ∧
+      frame.depth = path.length ∧
+      frame.partialSum = dfsWeightedPrefixSum weights path := by
+  cases h with
+  | root cursor =>
+      simp [dfsWeightedPrefixSum]
+  | @child frames parentPath cursor coefficient hbound hparent =>
+      simp [dfsWeightedPrefixSum]
 
 
 end AksiLatticeFormal
