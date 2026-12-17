@@ -110,6 +110,9 @@ The browser page exposes an experimental JavaScript object after its scripts loa
 
 ## Citation
 
+- Machine-readable GitHub citation metadata: [CITATION.cff](../../CITATION.cff).
+
+
 Until a citable preprint or DOI is issued, cite the source repository and the exact commit SHA or release tag used for reproduction:
 
 > MILANA808, *AKSI Lattice Lab: bounded signed-sum coverage*, source repository, https://github.com/MILANA808/milana808.github.io/tree/main/research/lattice-lab
