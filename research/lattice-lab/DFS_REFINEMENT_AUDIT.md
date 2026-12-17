@@ -489,3 +489,16 @@ PR #414 remains Draft and unmerged.
 5. Only then prove branch exhaustion, return soundness/completeness, termination, and first-witness ordering.
 
 PR #414 remains Draft and unmerged.
+
+
+## Execution log — 2026-12-17 (Pipeline #164 / current-head queue check)
+
+- Re-polled Automated Proof Pipeline #164, run ID `50149373093`, on SHA `3b507e74c7b0fed23269166dc4cd8504b8b22179`. It is still `in_progress`; no terminal conclusion is available.
+- Its Python exhaustive-regression job `154644112306` completed **success**. This is a result for the older SHA `3b507e74...`; it does not compile or test the arithmetic Lean declarations introduced later in `2bdb92fe...`.
+- Its Lean job `154644112576` remains `in_progress` at “Build formalization with warnings treated as errors”; dependency resolution completed. No Lean compilation result is claimed yet.
+- Its Velvet job `154644111812` remains `in_progress` at “Install pinned Lean toolchain”.
+- Automated Proof Pipeline #166, run ID `50150085818`, targets current PR head `1ae0c1331a15fdfd841a55f67e3cd7023b5f3339` (which includes source commit `2bdb92fe...`) but remains `pending` with no jobs. It is queued behind the still-running #164 concurrency group.
+- AKSI Research Lab #680 on the current head completed successfully, but it checks the reproducible method tests and public page module wiring; it is **not** Lean compilation and does not discharge the pending Lean verification.
+- No Lean source was changed in this check. Next action is to wait for #164 to finish, then inspect #166's exact-SHA Lean build, LeanChecker, and axiom-audit results. Do not treat the Python success on #164 or Research Lab #680 as verification of the new Lean bridge.
+
+PR #414 remains Draft and unmerged.
