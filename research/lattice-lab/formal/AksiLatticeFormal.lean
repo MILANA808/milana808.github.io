@@ -4667,7 +4667,8 @@ theorem operational_push_keeps_advanced_parent
     operationalPushChild
       { frames := parent :: rest, path := [] }
       child coefficient =
-      { frames := child :: advanceOperationalFrame parent :: rest,
+      { frames := child ::
+          ({ parent with nextCoefficient := parent.nextCoefficient + 1 } :: rest),
         path := [coefficient] } := by
   rfl
 
