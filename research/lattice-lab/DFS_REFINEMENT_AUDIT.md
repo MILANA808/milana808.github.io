@@ -527,3 +527,22 @@ Re-read `signed_sum_solver.py` lines 98–180 against the Lean frame model. The 
 6. State one invariant covering stack/path depth alignment, frame index, weighted partial-sum identity, candidate soundness/order, and cursor range/visited-prefix relation.
 
 This review found a documentation mismatch in the Lean source: the comment immediately before `dfsVisitedCoefficientRange` still says the incremental partial-sum bridge is an open obligation. The bridge theorem was added in `2bdb92fe...`; after its exact-SHA CI verification, update that comment to say the **local arithmetic identity** is proved while its integration into the operational stack invariant remains open. Do not edit the proof source merely to make the comment look current before the pending build is inspected.
+
+
+## Operational Lean transition skeleton added — 2026-12-17
+
+Source commits:
+- `8c096b0c86d0f2b1f5cff1293ac95950966ffc55`: introduced `DFSOperationalFrame` with `index`, `partialSum`, ordered `candidates`, and `nextCoefficient`; `DFSOperationalState`; explicit Python-bottom-first to Lean-active-first stack conversion; cursor-advance, child-push, and pop state functions; and a stack/path length invariant with preservation lemmas.
+- `251cd801e58d29c0bc30addabd0b0ee9d04cddd8`: simplified the reverse-stack pop correspondence proof using reverse induction.
+
+The new model deliberately uses active-first Lean frame order, while Python stores bottom-first and accesses `stack[-1]`. A theorem states Python append/push corresponds to Lean cons; a second theorem states Python drop-last/pop corresponds to Lean tail. The child-push function applies the parent's cursor increment before consing the child, matching the concrete Python evaluation order. The frame now carries the ordered candidate list, although the stable-filter semantics and its connection to the exact capacity/GCD/residue predicate are not yet formalized.
+
+The current structural invariant is intentionally limited to `frames.length = path.length + 1` for live nonterminal states. It does **not** yet prove frame index alignment, per-frame partial-sum correctness, candidate soundness/order, cursor visitation, terminal-result correctness, or full Python/Lean refinement. Pop preservation is stated only for the explicit non-root shape (at least child and parent frames, and a nonempty path ending in the popped coefficient).
+
+CI state at the time of this log:
+- Pipeline #164, run ID `50149373093`, SHA `3b507e74c7b0fed23269166dc4cd8504b8b22179`: Python job succeeded; Velvet pilot succeeded; Lean build/checker/axiom-audit job remains in progress at the build step. No final conclusion yet.
+- Pipeline #169, run ID `50151064273`, targets code commit `8c096b0c...` and is pending; it does not include the subsequent proof cleanup commit `251cd801...`.
+- Research Lab #683 on `8c096b0c...` is in progress. It is not a Lean formalization build.
+- The current PR head is `251cd801e58d29c0bc30addabd0b0ee9d04cddd8`; a fresh automated proof run for this exact SHA must be observed before claiming the new transition skeleton compiles.
+
+No CI result is inferred from queued or in-progress jobs. PR #414 remains Draft and unmerged. The earlier comment near `dfsVisitedCoefficientRange` still needs correction after the arithmetic bridge's exact-SHA Lean build is confirmed.
