@@ -277,3 +277,21 @@ Corrected a malformed frame-tuple expression in the invariant description:
 3. Once jobs start, inspect Lean, Python, and Velvet results independently.
 4. Only then resume proof edits, and compile each substantive Lean change
    before accepting it.
+
+
+## Execution log — 2026-12-17 (latest branch verification)
+
+- On commit `3cfbf83c91004ca02e1887d9ed4c8f87e8365c4b`, AKSI Research Lab
+  run #674 completed with conclusion **success**. Its job steps explicitly
+  used `actions/checkout@v5` and `actions/setup-node@v6`; reproducible
+  method tests and public page module-wiring checks both completed
+  successfully.
+- The main AKSI Automated Proof Pipeline run #160 was created for that same
+  commit but remained `pending` at inspection time. Its Jobs API returned
+  zero jobs. No Lean build, Python regression, Velvet pilot, LeanChecker, or
+  axiom-audit result is available for that run yet.
+- The branch head was confirmed as
+  `3cfbf83c91004ca02e1887d9ed4c8f87e8365c4b`; PR #414 remains open, Draft,
+  and unmerged.
+- This separates a successful research-page/method workflow from the still
+  unverified mathematical proof pipeline. No full CI-green claim is made.
