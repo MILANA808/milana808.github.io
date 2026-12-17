@@ -637,6 +637,74 @@ def listSuffixCapacity (r : ℤ) : List ℤ → ℤ
   | [] => 0
   | w :: ws => r * |w| + listSuffixCapacity r ws
 
+/-- Forward representation of Python's right-to-left suffix-capacity
+table, including the terminal zero. -/
+def pythonSuffixCapacityTable (r : ℤ) : List ℤ → List ℤ
+  | [] => [0]
+  | weight :: weights =>
+      let tailTable := pythonSuffixCapacityTable r weights
+      (r * |weight| + tailTable.headD 0) :: tailTable
+
+/-- The first table entry is the capacity of the complete suffix. -/
+theorem python_suffix_capacity_table_head_eq_list_suffix_capacity
+    (r : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacityTable r weights).headD 0 =
+      listSuffixCapacity r weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixCapacityTable, listSuffixCapacity]
+  | cons weight weights ih =>
+      change r * |weight| +
+        (pythonSuffixCapacityTable r weights).headD 0 =
+        r * |weight| + listSuffixCapacity r weights
+      rw [ih]
+
+/-- The capacity table contains one entry for every suffix and a terminal
+zero for the empty suffix. -/
+theorem python_suffix_capacity_table_length
+    (r : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacityTable r weights).length = weights.length + 1 := by
+  induction weights with
+  | nil => simp [pythonSuffixCapacityTable]
+  | cons weight weights ih =>
+      simp [pythonSuffixCapacityTable, ih]
+
+/-- Every capacity-table index is exactly the capacity of the corresponding
+remaining suffix, including the terminal empty suffix. -/
+theorem python_suffix_capacity_table_get_eq_drop
+    (r : ℤ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixCapacityTable r weights)[i]? =
+      some (listSuffixCapacity r (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [pythonSuffixCapacityTable, listSuffixCapacity]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          change some (r * |weight| +
+            (pythonSuffixCapacityTable r weights).headD 0) =
+            some (r * |weight| + listSuffixCapacity r weights)
+          congr 1
+          rw [python_suffix_capacity_table_head_eq_list_suffix_capacity]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [pythonSuffixCapacityTable, List.drop] using ih i hi'
+
+/-- One right-to-left capacity-table iteration prepends the current
+absolute contribution to the already-computed tail capacity. -/
+theorem python_suffix_capacity_table_step
+    (r : ℤ) (weight : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityTable r (weight :: weights) =
+      (r * |weight| +
+        (pythonSuffixCapacityTable r weights).headD 0) ::
+        pythonSuffixCapacityTable r weights := by
+  rfl
+
 /-- Closed form of the suffix-capacity recurrence. -/
 theorem listSuffixCapacity_eq_sum_abs (r : ℤ) (ws : List ℤ) :
     listSuffixCapacity r ws = r * (ws.map Int.natAbs).sum := by
