@@ -57,4 +57,32 @@ do
 prove_correct stackPathRoundTrip by
   velvet_vcgen [stackPathRoundTrip] with finish
 
+/--
+The DFS frame cursor visits the complete bounded coefficient alphabet in
+strictly increasing order. This isolates the cursor arithmetic from the
+search/pruning state: after exactly 2*radius+1 steps, the cursor is radius+1
+and every candidate has been accounted for once.
+-/
+method coefficientCursorExhaustion (radius : Nat)
+    returns (visited : Nat)
+    requires precondition: True
+    ensures postcondition: visited = 2 * radius + 1
+do
+  let mut cursor : Int := -(radius : Int)
+  let mut count : Nat := 0
+
+  for i in List.range (2 * radius + 1)
+    invariant cursor_tracks: cursor = -(radius : Int) + (i : Int)
+    invariant count_tracks: count = i
+    done_with cursor_exhausted:
+      cursor = (radius : Int) + 1 ∧ count = 2 * radius + 1
+  do
+    cursor := cursor + 1
+    count := count + 1
+
+  return count
+
+prove_correct coefficientCursorExhaustion by
+  velvet_vcgen [coefficientCursorExhaustion] with finish
+
 end AksiVelvetPilot
