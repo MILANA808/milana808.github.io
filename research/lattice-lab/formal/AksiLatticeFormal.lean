@@ -4596,6 +4596,82 @@ theorem dfs_cursor_advance_bounds
   omega
 
 
+/-!
+## Operational frame refinement: index, weighted prefix, and stable candidates
+
+The concrete Python list-comprehension in `viable_targets` retains candidates
+in their original order. A child frame advances the index by one and updates
+the partial sum by exactly the selected coefficient times the next weight.
+The following local contract connects those runtime operations to the
+weighted-prefix specification. It is deliberately stated independently of
+the search policy: the caller supplies the exact Boolean viability predicate
+used for the current suffix tables.
+-/
+
+/-- The prefix data represented by one operational Python DFS frame. -/
+def OperationalFrameMatchesPrefix
+    (frame : DFSOperationalFrame)
+    (prefixWeights prefixCoefficients : List ℤ) : Prop :=
+  frame.index = prefixWeights.length ∧
+  prefixWeights.length = prefixCoefficients.length ∧
+  frame.partialSum = dfsWeightedPrefixSum prefixWeights prefixCoefficients
+
+/-- Python's list-comprehension candidate update, represented as a stable filter. -/
+def pythonStableCandidateFilter
+    (keep : ℤ → Bool) (candidates : List ℤ) : List ℤ :=
+  candidates.filter keep
+
+/-- Exact membership contract for Python's order-preserving candidate filter. -/
+theorem python_stable_candidate_filter_spec
+    (keep : ℤ → Bool) (candidates : List ℤ) (target : ℤ) :
+    target ∈ pythonStableCandidateFilter keep candidates ↔
+      target ∈ candidates ∧ keep target = true := by
+  simp [pythonStableCandidateFilter]
+
+/--
+If the parent frame correctly represents an equal-length weight/coefficient
+prefix, then a child whose cursor advances by one and whose partial sum uses
+the Python incremental update represents the extended prefix exactly.
+This is the arithmetic step needed when pushing a viable nonterminal child.
+-/
+theorem operational_child_frame_matches_extended_prefix
+    (parent child : DFSOperationalFrame)
+    (prefixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hparent : OperationalFrameMatchesPrefix
+      parent prefixWeights prefixCoefficients)
+    (hchildIndex : child.index = prefixWeights.length + 1)
+    (hchildSum : child.partialSum =
+      parent.partialSum + coefficient * weight) :
+    OperationalFrameMatchesPrefix
+      child (prefixWeights ++ [weight]) (prefixCoefficients ++ [coefficient]) := by
+  rcases hparent with ⟨hindex, hlength, hsum⟩
+  constructor
+  · simpa using hchildIndex
+  constructor
+  · simp [hlength]
+  · rw [dfsWeightedPrefixSum_append_one
+      prefixWeights [] prefixCoefficients weight coefficient hlength]
+    rw [hsum, hchildSum]
+
+/--
+A Python child push is valid only after the parent cursor has already been
+advanced. This equation records that exact evaluation order: the pushed
+child is at the head of the active-first Lean stack and the advanced parent
+is retained immediately beneath it.
+-/
+theorem operational_push_keeps_advanced_parent
+    (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (coefficient : ℤ) :
+    operationalPushChild
+      { frames := parent :: rest, path := [] }
+      child coefficient =
+      { frames := child :: advanceOperationalFrame parent :: rest,
+        path := [coefficient] } := by
+  rfl
+
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
