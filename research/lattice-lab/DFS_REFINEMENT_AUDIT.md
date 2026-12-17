@@ -618,3 +618,19 @@ Latest discovery-test workflow:
 - Link: https://github.com/MILANA808/milana808.github.io/actions/runs/50164969750
 
 These changes are in draft PR #417, dependent on PR #414. They are not yet merged or deployed to the public site. External crawler indexing, rankings, corporate attention and acceptance by a journal or conference remain outside the project's control.
+
+
+### Pipeline #178 — exact-SHA structural proof verification — 2026-12-18
+
+- Automated Proof Pipeline #178 completed with overall conclusion **success** on source SHA `108028cdaa0064d3c6dc3002b9dcda9b5f4a6f0a`.
+- Python exhaustive regression: **success**.
+- Velvet mutable DFS invariant pilot: **success**.
+- Lean formalization build with `--wfail`: **success**.
+- LeanChecker: **success**.
+- Axiom audit: **success**, auditing 545 declarations under `AksiLatticeFormal`; all dependencies were within the configured allowlist `propext`, `Classical.choice`, and `Quot.sound`.
+- Verification report and failure-tracking job: **success**.
+- Run ID `50163840209`, run number #178: https://github.com/MILANA808/milana808.github.io/actions/runs/50163840209
+
+This closes the immediate Lean compilation errors in the structural stack/path-length skeleton. It does **not** close the full operational refinement: frame index alignment, operational partial-sum updates, ordered candidate-filter correctness, cursor visitation, pruning-table refinement, branch exhaustion, termination, return soundness, completeness and first-witness ordering remain open.
+
+PR #414 remains Draft and unmerged.
