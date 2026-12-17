@@ -52,7 +52,10 @@
     "lattice_lab_refinement_audit": "/research/lattice-lab/DFS_REFINEMENT_AUDIT.md",
     "ai_agent_index": "/llms.txt",
     "browser_agent_ui": "/bot.html",
-    "agent_guide": "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md"
+    "agent_guide": "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md",
+    "collaboration": "/offer/",
+    "research_portal": "/research/",
+    "review_issue": "https://github.com/MILANA808/milana808.github.io/issues/new"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
