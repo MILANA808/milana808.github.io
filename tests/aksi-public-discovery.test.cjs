@@ -13,6 +13,7 @@ test("AKSI discovery manifest is valid and advertises the research and agent ent
   assert.equal(manifest.discovery.lattice_lab, "/research/lattice-lab/");
   assert.equal(manifest.discovery.ai_agent_index, "/llms.txt");
   assert.equal(manifest.discovery.browser_agent_ui, "/bot.html");
+  assert.equal(manifest.discovery.citation_file, "/CITATION.cff");
   assert.equal(manifest.discovery.agent_guide, "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md");
   assert.equal(manifest.agent_access.remote_execution_api, "none advertised");
   assert.equal(manifest.agent_access.unauthenticated_actions, "disabled");
@@ -27,6 +28,7 @@ test("all Lattice Lab discovery targets exist in the repository", () => {
     "research/lattice-lab/DFS_REFINEMENT_AUDIT.md",
     "research/lattice-lab/tests",
     "AGENTS.md",
+    "CITATION.cff",
     "bot.html",
     "llms.txt",
   ];
@@ -36,6 +38,7 @@ test("all Lattice Lab discovery targets exist in the repository", () => {
 test("llms.txt tells agents what is readable and what is not callable", () => {
   const index = read("llms.txt");
   assert.match(index, /AKSI Lattice Lab/);
+  assert.match(index, /CITATION\.cff/);
   assert.match(index, /No unauthenticated public REST\/MCP execution endpoint is advertised/);
   assert.match(index, /window\.AKSI_BOT/);
   assert.match(index, /exact source paths, commit SHAs and workflow run IDs/);
@@ -56,6 +59,7 @@ test("research landing page exposes honest scholarly metadata and direct source 
   assert.match(page, /<link rel="canonical" href="https:\/\/milana808\.github\.io\/research\/lattice-lab\/">/);
   assert.match(page, /"@type":"ScholarlyArticle"/);
   assert.match(page, /"creativeWorkStatus":"Draft"/);
+  assert.match(read("CITATION.cff"), /title: "AKSI Lattice Lab: Bounded Signed-Sum Coverage"/);
   assert.match(page, /complete formal proof that the concrete Python mutable DFS loop refines the Lean model is <b>still open<\/b>/i);
   assert.match(page, /AksiLatticeFormal\.lean/);
   assert.match(page, /signed_sum_solver\.py/);
