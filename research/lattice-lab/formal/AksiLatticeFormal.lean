@@ -4571,9 +4571,11 @@ theorem operational_pop_child_preserves_shape
 The cursor starts at the negative radius and is incremented once for each
 coefficient selected. At radius plus one, the closed interval of already
 visited candidates is exactly the full bounded coefficient alphabet.
-This isolates the arithmetic part of branch exhaustion. The separate
-incremental partial-sum bridge remains an explicit open proof obligation;
-we do not encode it as a theorem until its induction proof compiles.
+This isolates the arithmetic part of branch exhaustion. The local
+incremental partial-sum identity is now proved by
+`dfsWeightedPrefixSum_append_one` and
+`dfs_weighted_child_partial_sum_incremental`; integrating that identity
+into one invariant for the concrete operational stack remains open.
 -/
 
 /-- Coefficients strictly below the next cursor have already been visited. -/
