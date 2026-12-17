@@ -50,6 +50,8 @@ A cryptographic signature proves integrity and key association, not factual trut
 - **Lattice Lab source and audit:** https://github.com/MILANA808/milana808.github.io/tree/aksi/public-research-discovery-2026-12-18/research/lattice-lab — exact implementation, formal source and open proof obligations.
 - **Independent review:** https://github.com/MILANA808/milana808.github.io/issues/new — report a concrete theorem issue, counterexample, reproduction result or collaboration proposal with commit SHA.
 
+- Machine-readable citation metadata: https://github.com/MILANA808/milana808.github.io/blob/main/CITATION.cff
+
 ## Agent interaction and access boundary
 - Public read-only discovery: this file, `/.well-known/aksi.json`, Markdown research notes, source code and CI artifacts.
 - Experimental browser interaction: https://milana808.github.io/bot.html . The page exposes `window.AKSI_BOT` after its scripts load; this is not a versioned remote API.
