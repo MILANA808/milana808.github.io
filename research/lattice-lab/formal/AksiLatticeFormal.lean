@@ -2049,20 +2049,18 @@ theorem python_gcd_divisibility_check_bool_eq_true_iff
   | succ g =>
       simp [pythonGcdDivisibilityCheckBool, pythonGcdDivisibilityCheck]
 
-/-- Boolean decision procedure for the concrete ordered viability checks. -/
+/-- Boolean decision procedure for the concrete ordered viability checks.
+The nested conditionals preserve Python's short-circuit order. -/
 def pythonViableTargetCheck
     (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum target : ℤ) (moduli : List ℕ) : Bool := Id.run do
+    (partialSum target : ℤ) (moduli : List ℕ) : Bool :=
   let suffix := weights.drop index
   let residual := target - partialSum
   let capacity := listSuffixCapacity (r : ℤ) suffix
-  if decide (residual < -capacity) then
-    return false
-  if decide (capacity < residual) then
-    return false
-  if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual) then
-    return false
-  return moduli.all (fun p =>
+  if decide (residual < -capacity) then false
+  else if decide (capacity < residual) then false
+  else if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual) then false
+  else moduli.all (fun p =>
     decide (Int.toNat (residual % (p : ℤ)) ∈
       pythonSuffixResidues p r suffix))
 
@@ -2076,9 +2074,22 @@ theorem python_viable_target_check_eq_true_iff
     pythonViableTargetCheck r weights index partialSum target moduli = true ↔
       pythonViableTarget r weights index partialSum target moduli := by
   classical
-  simp [pythonViableTargetCheck, Id.run, pythonViableTarget,
-    python_gcd_divisibility_check_bool_eq_true_iff,
-    List.all_eq_true, decide_eq_true_eq, hmoduli]
+  simp only [pythonViableTargetCheck, pythonViableTarget,
+    if_pos, if_neg, decide_eq_true_eq,
+    python_gcd_divisibility_check_bool_eq_true_iff]
+  constructor
+  · intro h
+    rcases h with ⟨hlower, hupper, hgcd, hres⟩
+    refine ⟨?_, ?_, hgcd, ?_⟩
+    · exact hlower
+    · exact hupper
+    · intro p hp hpos
+      exact hres p hp (by omega)
+  · rintro ⟨hlower, hupper, hgcd, hres⟩
+    refine ⟨hlower, hupper, hgcd, ?_⟩
+    intro p hp
+    apply hres p hp
+    exact (by omega : 0 < p)
 
 /-- The first capacity rejection is an actual short-circuit branch. -/
 theorem python_viable_target_check_rejects_below_capacity
@@ -2088,7 +2099,7 @@ theorem python_viable_target_check_rejects_below_capacity
       target - partialSum <
         -listSuffixCapacity (r : ℤ) (weights.drop index)) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, Id.run, hbelow]
+  simp [pythonViableTargetCheck, hbelow]
 
 /-- The upper-capacity rejection is reached after the lower bound passes. -/
 theorem python_viable_target_check_rejects_above_capacity
@@ -2101,7 +2112,7 @@ theorem python_viable_target_check_rejects_above_capacity
       listSuffixCapacity (r : ℤ) (weights.drop index) <
         target - partialSum) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, Id.run, hlower, habove]
+  simp [pythonViableTargetCheck, hlower, habove]
 
 /-- GCD rejection is reached only after both interval bounds pass. -/
 theorem python_viable_target_check_rejects_gcd
