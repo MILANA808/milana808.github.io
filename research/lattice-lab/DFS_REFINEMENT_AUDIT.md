@@ -609,3 +609,40 @@ PR #414 remains Draft and unmerged until those mathematical and operational obli
 - This exact-head result verifies the declaration-order correction and the current formalization's configured build/test pipeline.
 - It does **not** prove the complete concrete Python while-loop refines the Lean model. The stack-wide invariant, exact suffix-table builder correspondence, preservation of every skip/push/terminal/pop transition, finite termination/exhaustion, returned-witness soundness/completeness, and first-witness ordering remain open.
 - PR #414 remains Draft and unmerged. Continue by strengthening the operational state/transition invariant; do not convert the successful component checks into a full-refinement claim.
+
+
+## Exact-head verification update — 2026-12-18 (Pipeline #214)
+
+- Automated Proof Pipeline #214, run `50181513827`, completed **success** on exact PR head `af9cbf3e93e6cf78a424469d93b2f9b899fe1e36`.
+- Lean build with warnings treated as errors: **success**.
+- Python signed-sum finite exhaustive regression: **success**.
+- Velvet mutable DFS invariant pilot: **success**.
+- Verification report/artifact job: **success**.
+- AKSI Research Lab #728 also completed successfully on the same commit.
+- Run URL: https://github.com/MILANA808/milana808.github.io/actions/runs/50181513827
+
+### More precise remaining implementation gap
+
+Inspection of the executable reference `signed_sum_solver.py` confirms the concrete setup loops:
+- `_suffix_capacity`: right-to-left integer-array recurrence `table[i] = table[i+1] + radius * abs(weights[i])`.
+- `_suffix_gcd`: right-to-left recurrence `table[i] = gcd(abs(weights[i]), table[i+1])`.
+- `_suffix_residues`: right-to-left mutable set recurrence over every coefficient and tail residue.
+- `viable_targets`: ordered candidate iteration, interval rejection, zero/nonzero GCD branch, then short-circuit modular membership checks.
+
+The Lean development already has:
+- `listSuffixCapacity` and its closed-form sum-of-absolute-values theorem;
+- suffix GCD fold and common-divisor soundness;
+- residue DP, reverse-fold table, and a per-index mathematical correspondence to the exhaustive suffix oracle;
+- a complete viability-predicate no-false-negative theorem and stable candidate-filter membership/sublist facts.
+
+The remaining distinction is now stated more narrowly: mathematical recurrences and their suffix specifications are present, but the exact Python list/set table-construction procedures and the concrete `viable_targets` evaluation order are not yet represented as a single operational refinement. The full stack/path/frame/cursor/candidate invariant and loop transition proof also remain open.
+
+### Next proof construction order
+
+1. Define one executable-style Lean state for the concrete Python suffix arrays/tables, with explicit index and right-to-left update transitions.
+2. Prove each table builder's loop invariant and final per-index equality to the corresponding Lean suffix specification.
+3. Encode `viable_targets` as an ordered short-circuit filter and prove its output equals the current `pythonViableCandidates` specification, including the zero-GCD case and every configured modulus.
+4. Add the candidate list to the operational frame invariant and connect it to the prefix/index/partial-sum invariant.
+5. Prove preservation for cursor advance, rejected child, terminal check, child push, and exhausted-frame pop; then prove termination and result properties.
+
+Pipeline #214 verifies compilation and configured component checks only. It does not discharge these remaining obligations. PR #414 remains Draft and unmerged.
