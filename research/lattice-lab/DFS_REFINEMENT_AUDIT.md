@@ -433,3 +433,29 @@ Python DFS operational refinement is not yet proved.
 
 Next: allow #160's always-run report job to finish, then verify all jobs on
 #162's exact current head SHA before making any current-branch CI claim.
+
+
+## Execution log — 2026-12-17 (Pipeline #162 follow-up)
+
+### Exact workflow evidence
+
+- Pipeline #160 on commit `3cfbf83c91004ca02e1887d9ed4c8f87e8365c4b` has now reached terminal conclusion **success**. All four jobs passed: Python exhaustive regression, Lean build/LeanChecker/axiom audit, Velvet mutable DFS pilot, and verification report. The Lean audit checked 464 declarations under `AksiLatticeFormal` against the configured allowlist `propext`, `Classical.choice`, and `Quot.sound`.
+- Pipeline #162 is running on code commit `0cc3d805ed92cf8b1870d17ba7b279e734cab070`. Its Python exhaustive regression job `154640169406` completed **success**.
+- Pipeline #162 Velvet job `154640169979` completed **success**. Its log confirms the isolated Velvet package built successfully, including `AksiVelvetPilot`; the build reported 8,964 jobs completed successfully.
+- Pipeline #162 Lean job `154640170157` was still **in_progress** at the time of this entry. Its dependency-resolution step completed, but the main Lean build / LeanChecker / axiom-audit step had not yet reported a terminal result. No overall success is claimed for #162.
+- PR #414 head at review time is `e34422d5e37707101dbac2108f6c3ba1129e42a1`; #162 tests the preceding code commit `0cc3d805ed92cf8b1870d17ba7b279e734cab070`. The later head change is an audit-document update, not a Lean or Python source change. This distinction must remain explicit in any status claim.
+
+### Scope confirmed by source review
+
+- Re-read the Python DFS loop, its 46,860-case differential test, and the isolated Velvet pilot source.
+- The Velvet pilot checks mutable stack/path push-pop shape and increasing coefficient-cursor properties. It does not encode the Python weighted partial sum, viable-target candidate list, parent-cursor propagation, or full pruning transitions.
+- The existing Lean DFSRefinementStackMatchesPath lemmas still prove a structural abstract relation. The enriched child frame recomputes its partial sum from the entire prefix; it does not yet prove the operational update `child_partial = parent_partial + coefficient * weights[index]`.
+- Therefore the new green Velvet job is a successful tooling/structural pilot, not closure of Python/Lean operational refinement.
+
+### Next actions
+
+1. Wait for Pipeline #162 Lean job and overall run to reach terminal status; inspect compiler/checker/axiom-audit logs if it fails.
+2. Record the exact result and SHA here, and correct the PR description's stale workflow status.
+3. Next proof milestone: add and compile the weighted-prefix append/update lemma, then strengthen the Lean state with ordered viable candidates and the already-advanced parent cursor. Do not mark the concrete Python loop refined until transition preservation, pruning completeness, exhaustion, return soundness, termination, and first-witness order are proved.
+
+PR #414 remains Draft and unmerged.
