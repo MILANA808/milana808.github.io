@@ -1,12 +1,19 @@
 """Differential tests for the bounded signed-sum search implementation."""
 from itertools import product
+from math import gcd
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from signed_sum_solver import find_signed_representation, verify_representation
+from signed_sum_solver import (
+    _suffix_capacity,
+    _suffix_gcd,
+    _suffix_residues,
+    find_signed_representation,
+    verify_representation,
+)
 
 
 def brute_reachable(weights, radius):
@@ -60,6 +67,50 @@ class SignedSumSolverTests(unittest.TestCase):
                                 )
                             checked += 1
         self.assertEqual(checked, 46860)
+
+    def test_suffix_tables_against_independent_exhaustive_oracles(self):
+        # Exhaustively audit all suffix positions for 156 short weight vectors,
+        # three radii, and four moduli. Expected values are computed directly,
+        # without calling any production table recurrence.
+        checked = 0
+        weight_vectors = (
+            weights
+            for size in range(4)
+            for weights in product(range(-2, 3), repeat=size)
+        )
+        for weights in weight_vectors:
+            for radius in range(3):
+                capacity = _suffix_capacity(weights, radius)
+                suffix_gcd = _suffix_gcd(weights)
+                self.assertEqual(len(capacity), len(weights) + 1)
+                self.assertEqual(len(suffix_gcd), len(weights) + 1)
+                for start in range(len(weights) + 1):
+                    suffix = weights[start:]
+                    self.assertEqual(
+                        capacity[start],
+                        radius * sum(abs(weight) for weight in suffix),
+                    )
+                    expected_gcd = 0
+                    for weight in suffix:
+                        expected_gcd = gcd(expected_gcd, abs(weight))
+                    self.assertEqual(suffix_gcd[start], expected_gcd)
+
+                for modulus in (2, 3, 5, 7):
+                    table = _suffix_residues(weights, radius, modulus)
+                    self.assertEqual(len(table), len(weights) + 1)
+                    for start in range(len(weights) + 1):
+                        suffix = weights[start:]
+                        expected = {
+                            sum(c * w for c, w in zip(coefficients, suffix))
+                            % modulus
+                            for coefficients in product(
+                                range(-radius, radius + 1),
+                                repeat=len(suffix),
+                            )
+                        }
+                        self.assertEqual(table[start], expected)
+                        checked += 1
+        self.assertGreaterEqual(checked, 1800)
 
     def test_empty_zero_radius_and_zero_weights(self):
         self.assertEqual(find_signed_representation([], 0, 0), (0, ()))
