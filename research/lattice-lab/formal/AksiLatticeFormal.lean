@@ -1540,42 +1540,6 @@ identity to the complete exhaustive suffix-residue set and then to every
 entry of the reverse-fold table.
 -/
 
-/--
-The exact conjunction tested by Python's `viable_targets` for one target.
-The suffix is selected by the current index; the residual must lie inside
-the remaining absolute capacity, pass the suffix-GCD divisibility check,
-and belong to every configured suffix-residue set. Moduli are required to
-be positive here; the Python API imposes the stronger bound `p >= 2`.
--/
-def pythonViableTarget
-    (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum target : ℤ) (moduli : List ℕ) : Prop :=
-  let suffix := weights.drop index
-  let residual := target - partialSum
-  (-listSuffixCapacity (r : ℤ) suffix ≤ residual) ∧
-  residual ≤ listSuffixCapacity (r : ℤ) suffix ∧
-  pythonGcdDivisibilityCheck (listWeightGcd suffix) residual ∧
-  ∀ p ∈ moduli, 0 < p →
-    Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix
-
-/-- Python's candidate update as a stable filter by the complete viability
-predicate. This keeps the original candidate order exactly as the list
-comprehension in `viable_targets`. -/
-def pythonViableCandidates
-    (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ :=
-  candidates.filter (fun target =>
-    decide (pythonViableTarget r weights index partialSum target moduli))
-
-/-- Exact membership specification for the complete Python viability filter. -/
-theorem python_viable_candidates_mem_iff
-    (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
-    target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
-    target ∈ candidates ∧
-      pythonViableTarget r weights index partialSum target moduli := by
-  simp [pythonViableCandidates, pythonViableTarget]
-
 /-- The exhaustive suffix oracle represented as Python-style nonnegative
 integer remainders.  The `Int.toNat` makes the nonnegative representative
 explicit; the theorem below uses positivity of `p`. -/
@@ -1970,6 +1934,43 @@ theorem python_gcd_predicate_rejection_is_sound
     r weights partialSum scale hpositive_absent hnegative_absent
 
 
+
+
+/--
+The exact conjunction tested by Python's `viable_targets` for one target.
+The suffix is selected by the current index; the residual must lie inside
+the remaining absolute capacity, pass the suffix-GCD divisibility check,
+and belong to every configured suffix-residue set. Moduli are required to
+be positive here; the Python API imposes the stronger bound `p >= 2`.
+-/
+def pythonViableTarget
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) : Prop :=
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  (-listSuffixCapacity (r : ℤ) suffix ≤ residual) ∧
+  residual ≤ listSuffixCapacity (r : ℤ) suffix ∧
+  pythonGcdDivisibilityCheck (listWeightGcd suffix) residual ∧
+  ∀ p ∈ moduli, 0 < p →
+    Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix
+
+/-- Python's candidate update as a stable filter by the complete viability
+predicate. This keeps the original candidate order exactly as the list
+comprehension in `viable_targets`. -/
+def pythonViableCandidates
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ :=
+  candidates.filter (fun target =>
+    decide (pythonViableTarget r weights index partialSum target moduli))
+
+/-- Exact membership specification for the complete Python viability filter. -/
+theorem python_viable_candidates_mem_iff
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
+    target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
+    target ∈ candidates ∧
+      pythonViableTarget r weights index partialSum target moduli := by
+  simp [pythonViableCandidates, pythonViableTarget]
 
 
 /-!
