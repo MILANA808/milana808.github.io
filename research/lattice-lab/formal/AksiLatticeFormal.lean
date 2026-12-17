@@ -4182,6 +4182,88 @@ theorem bounded_signed_coverage_iff_ascending_gap
 #print axioms ascending_gap_implies_bounded_signed_coverage
 #print axioms bounded_signed_coverage_iff_ascending_gap
 
+
+/-!
+## Explicit-stack structural transition model
+
+This small abstract machine isolates the structural part of the Python DFS:
+the top frame describes the active coefficient prefix, pushing creates one
+child frame for one new coefficient, advancing changes only the top cursor,
+and popping a non-root frame restores its parent prefix.  It deliberately
+does not yet claim the arithmetic/pruning or Python-runtime refinement.
+-/
+
+/-- A frame carries the active prefix and the next coefficient cursor. -/
+structure DFSAbstractFrame where
+  prefix : List ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/--
+The stack is stored top-first.  The active path is exactly the prefix stored
+in the top frame; every child frame was created by appending one coefficient
+to its parent's prefix.
+-/
+inductive DFSStackMatchesPath :
+    List DFSAbstractFrame → List ℤ → Prop
+  | root (cursor : ℤ) :
+      DFSStackMatchesPath
+        [{ prefix := [], nextCoefficient := cursor }] []
+  | child {frames : List DFSAbstractFrame} {path : List ℤ}
+      (cursor coefficient : ℤ)
+      (hparent : DFSStackMatchesPath frames path) :
+      DFSStackMatchesPath
+        ({ prefix := path ++ [coefficient],
+           nextCoefficient := cursor } :: frames)
+        (path ++ [coefficient])
+
+/-- Advance only the top frame's coefficient cursor by one. -/
+def advanceDFSFrame (frame : DFSAbstractFrame) : DFSAbstractFrame :=
+  { frame with nextCoefficient := frame.nextCoefficient + 1 }
+
+/-- The concrete stack-level cursor update, leaving the parent frames intact. -/
+def advanceDFSStack : List DFSAbstractFrame → List DFSAbstractFrame
+  | [] => []
+  | frame :: rest => advanceDFSFrame frame :: rest
+
+/-- Cursor advancement preserves stack/path correspondence. -/
+theorem advance_dfs_cursor_preserves_stack_path
+    (frames : List DFSAbstractFrame) (path : List ℤ)
+    (h : DFSStackMatchesPath frames path) :
+    DFSStackMatchesPath (advanceDFSStack frames) path := by
+  cases h with
+  | root cursor =>
+      simpa [advanceDFSStack, advanceDFSFrame] using
+        (DFSStackMatchesPath.root (cursor + 1))
+  | @child parentFrames parentPath cursor coefficient hparent =>
+      simpa [advanceDFSStack, advanceDFSFrame] using
+        (DFSStackMatchesPath.child (cursor + 1) coefficient hparent)
+
+/-- Pushing one coefficient creates a child frame for the extended path. -/
+theorem push_dfs_child_preserves_stack_path
+    (frames : List DFSAbstractFrame) (path : List ℤ)
+    (h : DFSStackMatchesPath frames path)
+    (cursor coefficient : ℤ) :
+    DFSStackMatchesPath
+      ({ prefix := path ++ [coefficient],
+         nextCoefficient := cursor } :: frames)
+      (path ++ [coefficient]) :=
+  DFSStackMatchesPath.child cursor coefficient h
+
+/--
+Popping a non-root frame restores the parent's path.  Requiring two frames
+makes the root case impossible: a root frame is the sole frame.
+-/
+theorem pop_dfs_child_restores_parent_path
+    (top parent : DFSAbstractFrame)
+    (rest : List DFSAbstractFrame)
+    (path : List ℤ)
+    (h : DFSStackMatchesPath (top :: parent :: rest) path) :
+    DFSStackMatchesPath (parent :: rest) path.dropLast := by
+  cases h with
+  | child cursor coefficient hparent =>
+      simpa using hparent
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
