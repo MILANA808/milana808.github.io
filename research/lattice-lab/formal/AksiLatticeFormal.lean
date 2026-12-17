@@ -4299,10 +4299,21 @@ theorem dfsWeightedPrefixSum_append_one
       (prefixCoefficients ++ [coefficient]) =
       dfsWeightedPrefixSum prefixWeights prefixCoefficients +
         coefficient * weight := by
-  simpa [dfsWeightedPrefixSum, listWeightedSum] using
-    (listWeightedSum_append
-      prefixWeights (weight :: suffixWeights)
-      prefixCoefficients [coefficient] hprefix (by simp))
+  induction prefixWeights generalizing prefixCoefficients with
+  | nil =>
+      cases prefixCoefficients with
+      | nil => simp [dfsWeightedPrefixSum]
+      | cons coefficient' coefficients' => simp at hprefix
+  | cons prefixWeight prefixWeights' ih =>
+      cases prefixCoefficients with
+      | nil => simp at hprefix
+      | cons prefixCoefficient prefixCoefficients' =>
+          have htail : prefixWeights'.length = prefixCoefficients'.length := by
+            simp at hprefix
+            omega
+          simp only [List.cons_append, dfsWeightedPrefixSum]
+          rw [ih prefixCoefficients' htail]
+          ring
 
 /-- The same update expressed as an explicit state transition. -/
 def dfsAdvancePartialSum
@@ -4456,7 +4467,7 @@ theorem python_pop_matches_lean_tail
   induction pythonFrames using List.reverseRecOn with
   | nil => simp [pythonStackToLeanStack]
   | append_singleton rest last ih =>
-      simp [pythonStackToLeanStack, ih]
+      simp [pythonStackToLeanStack]
 
 /-- Increment only the active frame's coefficient cursor. -/
 def advanceOperationalFrames :
@@ -4486,13 +4497,18 @@ def operationalPop (state : DFSOperationalState) : DFSOperationalState :=
 def OperationalStackPathShape (state : DFSOperationalState) : Prop :=
   state.frames.length = state.path.length + 1
 
+/-- Advancing the active frame preserves the number of frames. -/
+theorem advanceOperationalFrames_length (frames : List DFSOperationalFrame) :
+    (advanceOperationalFrames frames).length = frames.length := by
+  cases frames <;> rfl
+
 /-- Cursor advancement does not change the stack/path shape invariant. -/
 theorem operational_advance_preserves_shape
     (state : DFSOperationalState)
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape (operationalAdvance state) := by
   simp [OperationalStackPathShape, operationalAdvance,
-    advanceOperationalFrames, hshape]
+    advanceOperationalFrames_length, hshape]
 
 /-- Pushing one child adds one frame and one coefficient to the active path. -/
 theorem operational_push_child_preserves_shape
@@ -4502,7 +4518,7 @@ theorem operational_push_child_preserves_shape
     OperationalStackPathShape
       (operationalPushChild state child coefficient) := by
   simp [OperationalStackPathShape, operationalPushChild,
-    advanceOperationalFrames, hshape]
+    advanceOperationalFrames_length, hshape]
 
 /--
 Popping a child restores the parent's path prefix and removes exactly one
@@ -4511,14 +4527,16 @@ active frame. The hypotheses expose the concrete non-root stack/path shape.
 theorem operational_pop_child_preserves_shape
     (state : DFSOperationalState)
     (child parent : DFSOperationalFrame)
-    (rest prefix : List ℤ) (coefficient : ℤ)
+    (rest pathPrefix : List ℤ) (coefficient : ℤ)
     (hframes : state.frames = child :: parent :: rest)
-    (hpath : state.path = prefix ++ [coefficient])
+    (hpath : state.path = pathPrefix ++ [coefficient])
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape (operationalPop state) := by
-  simp [OperationalStackPathShape, operationalPop, hframes, hpath]
-  simp [OperationalStackPathShape, hframes, hpath] at hshape
-  omega
+  have hlength : rest.length = pathPrefix.length := by
+    simp [OperationalStackPathShape, hframes, hpath] at hshape
+    omega
+  simp [OperationalStackPathShape, operationalPop, hframes, hpath,
+    hlength]
 
 
 /-!
