@@ -594,7 +594,7 @@ The structural transition model is still only a stack/path-length skeleton. Pass
 - Added `tests/aksi-public-discovery.test.cjs` to validate the JSON discovery manifest, presence of the research source targets, `llms.txt` agent-access boundary, sitemap uniqueness, scholarly landing metadata and collaboration safety wording.
 - The first test run failed one assertion because the test expected a phrase different from the actual HTML wording. The page itself correctly stated that the complete formal proof remains open; this was a test expectation mismatch, not a research-status defect.
 - Corrected the assertion to match the actual sentence exactly.
-- Discovery workflow run #? on exact commit `6f2b2436016af9261ac86c69961408c323068870` completed **success**. Both the pre-existing discovery-engine tests and the new public-discovery regression tests passed.
+- Discovery workflow run ID `50164452615` on exact commit `6f2b2436016af9261ac86c69961408c323068870` completed **success**. Both the pre-existing discovery-engine tests and the new public-discovery regression tests passed.
 - Run: https://github.com/MILANA808/milana808.github.io/actions/runs/50164452615
 
 This verifies the static discovery assets and the regression assertions on the tested commit. It does not verify external search-engine indexing, third-party bot ingestion, a remote MCP/API, or the Lean source.
