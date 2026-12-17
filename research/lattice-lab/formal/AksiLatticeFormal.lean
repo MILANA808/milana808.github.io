@@ -1954,6 +1954,76 @@ def pythonViableTarget
   ∀ p ∈ moduli, 0 < p →
     Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix
 
+/--
+Every bounded coefficient suffix lies inside the exact absolute capacity
+used by Python's interval filter. Unlike the older positive-weight interval
+lemma, this statement permits negative, zero, duplicate, and unsorted weights.
+-/
+theorem bounded_coefficient_list_suffix_capacity
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    -listSuffixCapacity (r : ℤ) weights ≤
+        listWeightedSum weights coefficients ∧
+      listWeightedSum weights coefficients ≤
+        listSuffixCapacity (r : ℤ) weights := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp [listSuffixCapacity, listWeightedSum]
+  | cons weight weights ih =>
+      obtain ⟨head, tail, hsplit, hheadLo, hheadHi, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight weights coefficients hcoeff
+      subst coefficients
+      have hhead := coefficient_contribution_bounds
+        (r : ℤ) head weight (by omega) hheadLo hheadHi
+      have htailBounds := ih tail htail
+      constructor
+      · simp only [listSuffixCapacity, listWeightedSum]
+        nlinarith
+      · simp only [listSuffixCapacity, listWeightedSum]
+        nlinarith
+
+/--
+A genuine bounded suffix completion always survives every component of
+Python's combined viability predicate: interval capacity, suffix GCD, and
+each positive modular residue filter. This is the no-false-negative
+direction needed before proving the concrete DFS loop invariant.
+-/
+theorem python_viable_target_of_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    pythonViableTarget r weights index partialSum target moduli := by
+  let suffix := weights.drop index
+  have hcapacity := bounded_coefficient_list_suffix_capacity r suffix coefficients hcoeff
+  have hresidual :
+      target - partialSum = listWeightedSum suffix coefficients := by
+    dsimp [suffix]
+    omega
+  have hdiv :
+      (listWeightGcd suffix : ℤ) ∣ target - partialSum := by
+    rw [hresidual]
+    exact bounded_signed_sum_gcd_dvd r suffix coefficients hcoeff
+  have hmodular :
+      ∀ p ∈ moduli, 0 < p →
+        Int.toNat ((target - partialSum) % (p : ℤ)) ∈
+          pythonSuffixResidues p r suffix := by
+    intro p hpmod hp
+    rw [hresidual]
+    exact Finset.mem_image.mpr ⟨coefficients, hcoeff, rfl⟩
+  have hgcd :
+      pythonGcdDivisibilityCheck (listWeightGcd suffix)
+        (target - partialSum) := by
+    exact (python_gcd_divisibility_check_iff_dvd
+      (listWeightGcd suffix) (target - partialSum)).2 hdiv
+  dsimp [pythonViableTarget, suffix]
+  exact ⟨by omega, by omega, hgcd, hmodular⟩
+
 /-- Python's candidate update as a stable filter by the complete viability
 predicate. This keeps the original candidate order exactly as the list
 comprehension in `viable_targets`. -/
