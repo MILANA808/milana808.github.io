@@ -1957,10 +1957,11 @@ def pythonViableTarget
 /-- Python's candidate update as a stable filter by the complete viability
 predicate. This keeps the original candidate order exactly as the list
 comprehension in `viable_targets`. -/
-def pythonViableCandidates
+noncomputable def pythonViableCandidates
     (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ :=
-  candidates.filter (fun target =>
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ := by
+  classical
+  exact candidates.filter (fun target =>
     decide (pythonViableTarget r weights index partialSum target moduli))
 
 /-- Exact membership specification for the complete Python viability filter. -/
@@ -1970,6 +1971,7 @@ theorem python_viable_candidates_mem_iff
     target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
     target ∈ candidates ∧
       pythonViableTarget r weights index partialSum target moduli := by
+  classical
   simp [pythonViableCandidates, pythonViableTarget]
 
 
