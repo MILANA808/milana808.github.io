@@ -2081,6 +2081,29 @@ theorem python_viable_candidates_mem_iff
   simp [pythonViableCandidates, pythonViableTarget]
 
 
+/--
+A bounded completion already represented in the parent candidate list is
+never lost by the complete Python viability filter. This is the direct
+preservation form of the no-false-negative theorem, suitable for a frame
+candidate invariant: filtering may retain false positives, but it cannot
+remove a target that has a genuine bounded suffix completion.
+-/
+theorem python_viable_candidates_preserve_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (coefficients : List ℤ)
+    (hcandidate : target ∈ candidates)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    target ∈ pythonViableCandidates r weights index partialSum moduli candidates := by
+  apply (python_viable_candidates_mem_iff
+    r weights index partialSum target moduli candidates).2
+  exact ⟨hcandidate,
+    python_viable_target_of_bounded_completion
+      r weights index partialSum target moduli coefficients hcoeff hcompletion⟩
+
+
 /-!
 ## Adjacent-interval bridge for bounded signed-sum coverage
 
