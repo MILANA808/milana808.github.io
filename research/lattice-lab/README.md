@@ -112,6 +112,6 @@ The browser page exposes an experimental JavaScript object after its scripts loa
 
 Until a citable preprint or DOI is issued, cite the source repository and the exact commit SHA or release tag used for reproduction:
 
-> MILANA808, *AKSI Lattice Lab: bounded signed-sum coverage*, source repository, https://github.com/MILANA808/milana808.github.io/tree/aksi/public-research-discovery-2026-12-18/research/lattice-lab
+> MILANA808, *AKSI Lattice Lab: bounded signed-sum coverage*, source repository, https://github.com/MILANA808/milana808.github.io/tree/main/research/lattice-lab
 
 This is a working research artifact, not a journal or conference publication.
