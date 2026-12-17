@@ -4507,8 +4507,10 @@ theorem operational_advance_preserves_shape
     (state : DFSOperationalState)
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape (operationalAdvance state) := by
-  simp [OperationalStackPathShape, operationalAdvance,
-    advanceOperationalFrames_length, hshape]
+  change (advanceOperationalFrames state.frames).length =
+    state.path.length + 1
+  rw [advanceOperationalFrames_length]
+  exact hshape
 
 /-- Pushing one child adds one frame and one coefficient to the active path. -/
 theorem operational_push_child_preserves_shape
@@ -4517,8 +4519,12 @@ theorem operational_push_child_preserves_shape
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape
       (operationalPushChild state child coefficient) := by
-  simp [OperationalStackPathShape, operationalPushChild,
-    advanceOperationalFrames_length, hshape]
+  change (child :: advanceOperationalFrames state.frames).length =
+    (state.path ++ [coefficient]).length + 1
+  simp only [List.length_cons, List.length_append, List.length_singleton]
+  rw [advanceOperationalFrames_length]
+  change state.frames.length = state.path.length + 1 at hshape
+  omega
 
 /--
 Popping a child restores the parent's path prefix and removes exactly one
@@ -4527,16 +4533,22 @@ active frame. The hypotheses expose the concrete non-root stack/path shape.
 theorem operational_pop_child_preserves_shape
     (state : DFSOperationalState)
     (child parent : DFSOperationalFrame)
-    (rest pathPrefix : List ℤ) (coefficient : ℤ)
+    (rest : List DFSOperationalFrame) (pathPrefix : List ℤ)
+    (coefficient : ℤ)
     (hframes : state.frames = child :: parent :: rest)
     (hpath : state.path = pathPrefix ++ [coefficient])
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape (operationalPop state) := by
   have hlength : rest.length = pathPrefix.length := by
-    simp [OperationalStackPathShape, hframes, hpath] at hshape
+    change state.frames.length = state.path.length + 1 at hshape
+    rw [hframes, hpath] at hshape
+    simp only [List.length_cons, List.length_append, List.length_singleton] at hshape
     omega
-  simp [OperationalStackPathShape, operationalPop, hframes, hpath,
-    hlength]
+  change (state.frames.drop 1).length = (state.path.dropLast).length + 1
+  rw [hframes, hpath]
+  simp only [List.cons_drop, List.length_append, List.length_singleton,
+    List.dropLast_append_of_ne_nil]
+  simp [hlength]
 
 
 /-!
