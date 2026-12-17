@@ -56,7 +56,8 @@
     "collaboration": "/offer/",
     "research_portal": "/research/",
     "review_issue": "https://github.com/MILANA808/milana808.github.io/issues/new",
-    "citation_file": "/CITATION.cff"
+    "citation_file": "/CITATION.cff",
+    "browser_agent_api_guide": "/docs/AKSI-BROWSER-AGENT-INTERFACE.md"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
