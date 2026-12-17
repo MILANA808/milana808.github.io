@@ -33,6 +33,7 @@ do
   while push_condition: i < n
     invariant push_shape: stack.size = path.size + 1
     invariant push_progress: path.size = i
+    invariant push_bound: i ≤ n
     decreasing push_remaining: n - i
     done_with push_done: i = n ∧ stack.size = path.size + 1
   do
