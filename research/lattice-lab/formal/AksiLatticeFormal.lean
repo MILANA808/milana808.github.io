@@ -3498,6 +3498,17 @@ noncomputable def pythonViableCandidates
   exact candidates.filter (fun target =>
     decide (pythonViableTarget r weights index partialSum target moduli))
 
+/-- Exact membership specification for the complete Python viability filter. -/
+theorem python_viable_candidates_mem_iff
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
+    target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
+    target ∈ candidates ∧
+      pythonViableTarget r weights index partialSum target moduli := by
+  classical
+  simp [pythonViableCandidates, pythonViableTarget]
+
+
 /--
 If a target was present in the parent's candidate list but is removed by
 Python's complete viability filter, then no bounded coefficient suffix can
@@ -3533,17 +3544,6 @@ theorem python_viable_candidates_sublist
     List.Sublist (pythonViableCandidates r weights index partialSum moduli candidates) candidates := by
   classical
   exact List.filter_sublist
-
-/-- Exact membership specification for the complete Python viability filter. -/
-theorem python_viable_candidates_mem_iff
-    (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
-    target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
-    target ∈ candidates ∧
-      pythonViableTarget r weights index partialSum target moduli := by
-  classical
-  simp [pythonViableCandidates, pythonViableTarget]
-
 
 /--
 A bounded completion already represented in the parent candidate list is
