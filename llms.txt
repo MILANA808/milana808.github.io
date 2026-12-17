@@ -44,6 +44,16 @@ A cryptographic signature proves integrity and key association, not factual trut
 - **AKSI Q browser runtime:** https://github.com/MILANA808/milana808.github.io/blob/main/aksi-q-browser.js
 - **AKSI persistent memory:** IndexedDB local to the current browser and origin; explicit save/search/delete, JSON export/import and SHA-256 integrity checks. Storage is quota-limited, not infinite, not cloud-synchronized and not automatically populated from conversations.
 
+- **AKSI Lattice Lab — bounded signed-sum coverage:** https://milana808.github.io/research/lattice-lab/ — Lean formalization, Python explicit-stack solver, suffix interval/GCD/modular pruning, independent witness verifier and regression tests. The mathematical equivalence is formalized; complete refinement of the concrete Python DFS loop to Lean remains open. No novelty or peer-review claim.
+- **Lattice Lab source and audit:** https://github.com/MILANA808/milana808.github.io/tree/aksi/public-research-discovery-2026-12-18/research/lattice-lab — exact implementation, formal source and open proof obligations.
+- **Independent review:** https://github.com/MILANA808/milana808.github.io/issues/new — report a concrete theorem issue, counterexample, reproduction result or collaboration proposal with commit SHA.
+
+## Agent interaction and access boundary
+- Public read-only discovery: this file, `/.well-known/aksi.json`, Markdown research notes, source code and CI artifacts.
+- Experimental browser interaction: https://milana808.github.io/bot.html . The page exposes `window.AKSI_BOT` after its scripts load; this is not a versioned remote API.
+- No unauthenticated public REST/MCP execution endpoint is advertised. Do not infer remote execution, private memory access or action authority from the discovery manifest.
+- External agents should cite exact source paths, commit SHAs and workflow run IDs; distinguish theorem proofs, finite tests, simulations and unverified hypotheses.
+
 ## Security and limitations
 - Differential privacy end-to-end and formal verification of critical paths are research requirements, not capabilities claimed as complete by this page.
 - Browser-local private keys and signing experiments must not be treated as production identity or money custody without separate security review.
