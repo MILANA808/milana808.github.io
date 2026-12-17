@@ -4366,6 +4366,51 @@ theorem pop_dfs_refinement_child_restores
   | child cursor coefficient hbound hparent =>
       simpa using hparent
 
+
+/-!
+## Arithmetic bridge for an explicit DFS child push
+
+The operational Python loop computes a child partial sum by adding the
+new coefficient times the weight at the current prefix depth.  This lemma
+connects that update to the recursive weighted-prefix-sum model above.
+The default value is used only to make indexing total; the length premise
+ensures the selected index is inside the weight list.
+-/
+
+/-- Appending one coefficient adds exactly its weighted contribution. -/
+theorem dfsWeightedPrefixSum_snoc
+    (weights prefix : List ℤ) (coefficient : ℤ)
+    (hlen : prefix.length < weights.length) :
+    dfsWeightedPrefixSum weights (prefix ++ [coefficient]) =
+      dfsWeightedPrefixSum weights prefix +
+        coefficient * weights.getD prefix.length 0 := by
+  induction prefix generalizing weights with
+  | nil =>
+      cases weights with
+      | nil => simp at hlen
+      | cons weight tail =>
+          simp [dfsWeightedPrefixSum, List.getD]
+  | cons head tail ih =>
+      cases weights with
+      | nil => simp at hlen
+      | cons weight weightsTail =>
+          have htail : tail.length < weightsTail.length := by
+            simp at hlen
+            omega
+          have hrec := ih weightsTail htail
+          simpa [dfsWeightedPrefixSum, List.getD] using
+            congrArg (fun x : ℤ => head * weight + x) hrec
+
+/-- The child frame's stored sum is the parent's sum plus the new digit. -/
+theorem dfs_refinement_child_partial_sum_step
+    (weights prefix : List ℤ) (coefficient cursor : ℤ)
+    (hlen : prefix.length < weights.length) :
+    dfsWeightedPrefixSum weights (prefix ++ [coefficient]) =
+      dfsWeightedPrefixSum weights prefix +
+        coefficient * weights.getD prefix.length 0 :=
+  dfsWeightedPrefixSum_snoc weights prefix coefficient hlen
+
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
