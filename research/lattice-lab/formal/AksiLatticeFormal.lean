@@ -2029,11 +2029,25 @@ def pythonViableTarget
 The Python implementation checks one target in this order:
 remaining-capacity lower bound, remaining-capacity upper bound,
 suffix-GCD divisibility, then modular residue membership in the configured
-modulus order.  The Boolean function below keeps that short-circuit order
-instead of representing the checks only as a commutative proposition-level
-conjunction.  Its modular list uses List.all, so the first failed modulus
-terminates the check just as Python's any(...) rejection generator does.
+modulus order. The GCD branch uses an explicit Bool implementation rather
+than asking Lean to synthesize Decidable for a proposition-valued helper.
+The modular list uses List.all, preserving short-circuit order.
 -/
+
+/-- Executable counterpart of Python's zero/nonzero suffix-GCD test. -/
+def pythonGcdDivisibilityCheckBool (g : ℕ) (x : ℤ) : Bool :=
+  if g == 0 then x == 0 else x % (g : ℤ) == 0
+
+/-- The executable GCD test agrees exactly with its proposition-level spec. -/
+theorem python_gcd_divisibility_check_bool_eq_true_iff
+    (g : ℕ) (x : ℤ) :
+    pythonGcdDivisibilityCheckBool g x = true ↔
+      pythonGcdDivisibilityCheck g x := by
+  cases g with
+  | zero =>
+      simp [pythonGcdDivisibilityCheckBool, pythonGcdDivisibilityCheck]
+  | succ g =>
+      simp [pythonGcdDivisibilityCheckBool, pythonGcdDivisibilityCheck]
 
 /-- Boolean decision procedure for the concrete ordered viability checks. -/
 def pythonViableTargetCheck
@@ -2046,7 +2060,7 @@ def pythonViableTargetCheck
     return false
   if decide (capacity < residual) then
     return false
-  if decide (¬ pythonGcdDivisibilityCheck (listWeightGcd suffix) residual) then
+  if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual) then
     return false
   return moduli.all (fun p =>
     decide (Int.toNat (residual % (p : ℤ)) ∈
@@ -2054,8 +2068,7 @@ def pythonViableTargetCheck
 
 /-- With the Python API's validated modulus bound, the ordered Boolean
 implementation accepts exactly the targets accepted by the mathematical
-viability predicate.  This connects the operational check order to the
-existing no-false-negative and stable-filter theorems. -/
+viability predicate. -/
 theorem python_viable_target_check_eq_true_iff
     (r : ℕ) (weights : List ℤ) (index : ℕ)
     (partialSum target : ℤ) (moduli : List ℕ)
@@ -2064,6 +2077,7 @@ theorem python_viable_target_check_eq_true_iff
       pythonViableTarget r weights index partialSum target moduli := by
   classical
   simp [pythonViableTargetCheck, pythonViableTarget,
+    python_gcd_divisibility_check_bool_eq_true_iff,
     List.all_eq_true, decide_eq_true_eq, hmoduli]
 
 /-- The first capacity rejection is an actual short-circuit branch. -/
@@ -2103,7 +2117,13 @@ theorem python_viable_target_check_rejects_gcd
       ¬ pythonGcdDivisibilityCheck
         (listWeightGcd (weights.drop index)) (target - partialSum)) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, hlower, hupper, hgcd]
+  have hgcdBool :
+      pythonGcdDivisibilityCheckBool
+        (listWeightGcd (weights.drop index)) (target - partialSum) = false := by
+    cases hcheck : pythonGcdDivisibilityCheckBool
+        (listWeightGcd (weights.drop index)) (target - partialSum) <;>
+      simp_all [python_gcd_divisibility_check_bool_eq_true_iff]
+  simp [pythonViableTargetCheck, hlower, hupper, hgcdBool]
 
 /-!
 ## Adjacent-interval bridge for bounded signed-sum coverage
