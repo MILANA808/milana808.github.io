@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this research artifact, cite the repository and the exact commit SHA or release tag you evaluated."
+title: "AKSI Lattice Lab: Bounded Signed-Sum Coverage"
+type: software
+authors:
+  - name: "AKSI Research Project"
+repository-code: "https://github.com/MILANA808/milana808.github.io"
+url: "https://milana808.github.io/research/lattice-lab/"
+abstract: >-
+  A working research artifact containing a Lean 4 formalization of a bounded
+  signed-sum coverage characterization, an iterative Python reference solver,
+  finite differential regression tests, and an explicit audit of remaining
+  Python-to-Lean operational refinement obligations. The theorem is not claimed
+  as novel, and complete operational refinement remains open.
+keywords:
+  - Lean 4
+  - formal verification
+  - signed sums
+  - additive combinatorics
+  - Python
+  - reproducible research

@@ -17,6 +17,10 @@ on:
       - "verify/**"
       - "ask.html"
       - "AKSI-VAI.md"
+      - "research/**"
+      - "AGENTS.md"
+      - "CITATION.cff"
+      - "docs/AKSI-BROWSER-AGENT-INTERFACE.md"
       - ".well-known/aksi.json"
       - ".github/workflows/indexnow.yml"
 
@@ -27,7 +31,7 @@ jobs:
   notify-search-engines:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 2
       - name: Detect changed public URLs
@@ -44,7 +48,14 @@ jobs:
               base + "/", base + "/offer/", base + "/enterprise/",
               base + "/trust/", base + "/bridge/", base + "/verify/",
               base + "/lifecore/", base + "/evidence/", base + "/evidence/en/",
-              base + "/evidence/evidence-passport.schema.json", base + "/ask.html"
+              base + "/evidence/evidence-passport.schema.json", base + "/ask.html",
+              base + "/research/", base + "/research/lattice-lab/",
+              base + "/research/lattice-lab/README.md",
+              base + "/research/lattice-lab/DFS_REFINEMENT_AUDIT.md",
+              base + "/research/lattice-lab/signed_sum_solver.py",
+              base + "/research/lattice-lab/formal/AksiLatticeFormal.lean",
+              base + "/docs/AKSI-BROWSER-AGENT-INTERFACE.md",
+              base + "/AGENTS.md", base + "/CITATION.cff"
           ]
           urls = set()
           for path in files:
@@ -70,8 +81,21 @@ jobs:
                   urls.update([base + "/evidence/", base + "/evidence/en/", base + "/evidence/evidence-passport.schema.json"])
               elif path == "AKSI-VAI.md":
                   urls.add(base + "/AKSI-VAI.md")
+              elif path == "research/index.html":
+                  urls.add(base + "/research/")
+              elif path == "research/lattice-lab/index.html":
+                  urls.add(base + "/research/lattice-lab/")
+              elif path.startswith("research/lattice-lab/"):
+                  urls.add(base + "/research/lattice-lab/")
+                  urls.add(base + "/" + path)
+              elif path == "AGENTS.md":
+                  urls.add(base + "/AGENTS.md")
+              elif path == "CITATION.cff":
+                  urls.add(base + "/CITATION.cff")
+              elif path == "docs/AKSI-BROWSER-AGENT-INTERFACE.md":
+                  urls.add(base + "/docs/AKSI-BROWSER-AGENT-INTERFACE.md")
               elif path == ".well-known/aksi.json":
-                  urls.update([base + "/", base + "/bridge/", base + "/verify/"])
+                  urls.update(all_urls)
           result = json.dumps(sorted(urls), separators=(",", ":"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("list=" + result + "\n")

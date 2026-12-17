@@ -546,3 +546,91 @@ CI state at the time of this log:
 - The current PR head is `251cd801e58d29c0bc30addabd0b0ee9d04cddd8`; a fresh automated proof run for this exact SHA must be observed before claiming the new transition skeleton compiles.
 
 No CI result is inferred from queued or in-progress jobs. PR #414 remains Draft and unmerged. The earlier comment near `dfsVisitedCoefficientRange` still needs correction after the arithmetic bridge's exact-SHA Lean build is confirmed.
+
+
+## Execution log — 2026-12-18 (operational proof fixes and public discovery work)
+
+### Exact-SHA proof pipeline review
+
+- Pipeline #174, run ID `50155033994`, tested `e6ebbf0695e9bd721dd52f2dd9caaaf6d03a0414` and failed the Lean build. The Python regression job succeeded. The Lean diagnostics showed that the child-push length rewrite was attempted before exposing the outer list constructor, and the pop proof did not reduce the singleton path length as expected.
+- Pipeline #175, run ID `50161739564`, tested `ef5b2ec51b13706fd57962f05deb892e8f4e095e`. Python regression and Velvet pilot succeeded; Lean failed with two proof errors and one unused-simp-argument warning (warnings are fatal under `--wfail`). Specifically, rewriting `advanceOperationalFrames_length` did not find the term while it was nested under `child :: ...`; the pop arithmetic proof retained an unreduced list-length expression.
+- Source commit `802ddebb802b83f45cb4b833dff1cb9846e35106` changes the push proof to simplify the outer list lengths before rewriting the frame-length lemma. It rewrites the pop proof using separately stated `hframesLength` and `hpathLength` equalities, each proved by `simp`, before arithmetic normalization.
+- Pipeline #176, run ID `50163000682`, targets exact source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106`. Python regression completed **success** and the Velvet pilot completed **success**. At the time this entry was written, the Lean job had reached the formalization build step and remained **in progress**. No Lean compilation, LeanChecker, axiom-audit, or overall green result is claimed yet.
+- Run link: https://github.com/MILANA808/milana808.github.io/actions/runs/50163000682
+
+### Public research and machine-discovery work prepared
+
+A separate branch, `aksi/public-research-discovery-2026-12-18`, was created from source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106` so that metadata/documentation work would not cancel the exact-SHA proof run above.
+
+The branch adds:
+- a technical Lattice Lab research note with theorem assumptions, reproduction commands, explicit proof boundary and review tasks;
+- a static research landing page with scholarly metadata and direct source/test/audit links;
+- Lattice Lab links in the public research portal, repository README, XML sitemap and `llms.txt`;
+- machine-readable discovery fields in `/.well-known/aksi.json`;
+- an explicit access boundary: public static source and documents are read-only; `/bot.html` is an experimental browser interface exposing `window.AKSI_BOT`; no unauthenticated remote REST/MCP execution endpoint is advertised.
+
+This branch is not yet merged or deployed. Search-engine discovery and third-party bot ingestion cannot be guaranteed by publishing metadata; indexing, ranking and external attention depend on independent crawlers and reviewers.
+
+### Current proof boundary
+
+The latest Python and Velvet results do not discharge the remaining operational-refinement obligations. Even if Pipeline #176 passes, the verified result would be the Lean structural stack/path shape lemmas plus the existing mathematical model and finite tests. Frame index/partial-sum/candidate/cursor invariants, pruning-table refinement, branch exhaustion, termination, return soundness, completeness and first-witness order remain separate obligations.
+
+
+### Pipeline #176 correction and next source fix — 2026-12-18
+
+- Pipeline #176 completed with overall failure on source SHA `802ddebb802b83f45cb4b833dff1cb9846e35106`.
+- Python exhaustive regression: **success**. Velvet mutable DFS pilot: **success**.
+- Lean build: **failure** at one remaining goal in `operational_push_child_preserves_shape`. The simplifier exposed the singleton as `coefficient :: []` but the proof did not simplify `List.length []), leaving an unnecessary `[].length` term for `omega`. The pop proof no longer reports an error.
+- Corrective source commit: `108028cdaa0064d3c6dc3002b9dcda9b5f4a6f0a`. It adds `List.length_nil` to the explicit simplification set before arithmetic normalization.
+- Pipeline #177, run ID `50163840209`, was queued for that exact SHA when this note was updated. No result is claimed yet.
+- Run #176: https://github.com/MILANA808/milana808.github.io/actions/runs/50163000682
+- Run #177: https://github.com/MILANA808/milana808.github.io/actions/runs/50163840209
+
+The structural transition model is still only a stack/path-length skeleton. Passing the next build would not establish the full operational refinement described above.
+
+
+### Public discovery regression result — 2026-12-18
+
+- Added `tests/aksi-public-discovery.test.cjs` to validate the JSON discovery manifest, presence of the research source targets, `llms.txt` agent-access boundary, sitemap uniqueness, scholarly landing metadata and collaboration safety wording.
+- The first test run failed one assertion because the test expected a phrase different from the actual HTML wording. The page itself correctly stated that the complete formal proof remains open; this was a test expectation mismatch, not a research-status defect.
+- Corrected the assertion to match the actual sentence exactly.
+- Discovery workflow run ID `50164452615` on exact commit `6f2b2436016af9261ac86c69961408c323068870` completed **success**. Both the pre-existing discovery-engine tests and the new public-discovery regression tests passed.
+- Run: https://github.com/MILANA808/milana808.github.io/actions/runs/50164452615
+
+This verifies the static discovery assets and the regression assertions on the tested commit. It does not verify external search-engine indexing, third-party bot ingestion, a remote MCP/API, or the Lean source.
+
+
+### Extended agent and citation discovery — 2026-12-18
+
+The public discovery PR was extended with the following additional assets:
+
+- `CITATION.cff` for machine-readable GitHub citation metadata. It identifies the artifact as software and explicitly tells users to cite the exact commit or release they evaluated; no DOI, publication or peer-review status is invented.
+- `docs/AKSI-BROWSER-AGENT-INTERFACE.md`, documenting the currently exported `window.AKSI_BOT` methods (`status`, `ask/think`, `research`), the public Wikipedia lookups used by local research, and browser-local side-effect boundaries. It explicitly states that this is not a remote REST API or MCP server.
+- Manifest and `llms.txt` links to the browser interface guide and citation metadata.
+- A structured GitHub research-review issue form covering mathematical review, Lean review, counterexamples, independent implementations, reproducibility, security/cryptographic review and institutional evaluation.
+- A collaboration/review entrypoint on the enterprise overview for mathematics, formal methods, cryptography, AI governance and scoped corporate pilots.
+
+Latest discovery-test workflow:
+- Run ID `50164969750`
+- Exact tested commit `0c910f7a333104053ca97ceeecd9e08dd111a6b7`
+- Conclusion: **success**
+- Existing discovery-engine tests and new public-discovery regression tests both passed.
+- Link: https://github.com/MILANA808/milana808.github.io/actions/runs/50164969750
+
+These changes are in draft PR #417, dependent on PR #414. They are not yet merged or deployed to the public site. External crawler indexing, rankings, corporate attention and acceptance by a journal or conference remain outside the project's control.
+
+
+### Pipeline #178 — exact-SHA structural proof verification — 2026-12-18
+
+- Automated Proof Pipeline #178 completed with overall conclusion **success** on source SHA `108028cdaa0064d3c6dc3002b9dcda9b5f4a6f0a`.
+- Python exhaustive regression: **success**.
+- Velvet mutable DFS invariant pilot: **success**.
+- Lean formalization build with `--wfail`: **success**.
+- LeanChecker: **success**.
+- Axiom audit: **success**, auditing 545 declarations under `AksiLatticeFormal`; all dependencies were within the configured allowlist `propext`, `Classical.choice`, and `Quot.sound`.
+- Verification report and failure-tracking job: **success**.
+- Run ID `50163840209`, run number #178: https://github.com/MILANA808/milana808.github.io/actions/runs/50163840209
+
+This closes the immediate Lean compilation errors in the structural stack/path-length skeleton. It does **not** close the full operational refinement: frame index alignment, operational partial-sum updates, ordered candidate-filter correctness, cursor visitation, pruning-table refinement, branch exhaustion, termination, return soundness, completeness and first-witness ordering remain open.
+
+PR #414 remains Draft and unmerged.

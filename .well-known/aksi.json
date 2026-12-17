@@ -44,7 +44,20 @@
     "evidence_lifecycle_verifier_guide": "/AKSI-EVIDENCE-LIFECYCLE-VERIFIER.md",
     "vai_evidence_lifecycle_extension": "/AKSI-VAI-EVIDENCE-LIFECYCLE-EXTENSION.md",
     "quant_lab": "/quant/",
-    "reality_engine": "/reality-engine/"
+    "reality_engine": "/reality-engine/",
+    "lattice_lab": "/research/lattice-lab/",
+    "lattice_lab_source": "https://github.com/MILANA808/milana808.github.io/tree/main/research/lattice-lab",
+    "lattice_lab_solver": "/research/lattice-lab/signed_sum_solver.py",
+    "lattice_lab_lean": "/research/lattice-lab/formal/AksiLatticeFormal.lean",
+    "lattice_lab_refinement_audit": "/research/lattice-lab/DFS_REFINEMENT_AUDIT.md",
+    "ai_agent_index": "/llms.txt",
+    "browser_agent_ui": "/bot.html",
+    "agent_guide": "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md",
+    "collaboration": "/offer/",
+    "research_portal": "/research/",
+    "review_issue": "https://github.com/MILANA808/milana808.github.io/issues/new",
+    "citation_file": "/CITATION.cff",
+    "browser_agent_api_guide": "/docs/AKSI-BROWSER-AGENT-INTERFACE.md"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
@@ -61,5 +74,12 @@
     "MCP",
     "HTTP",
     "browser-local"
-  ]
+  ],
+  "agent_access": {
+    "public_read": "static documents, source code, schemas and published CI artifacts",
+    "browser_interface": "experimental window.AKSI_BOT API on /bot.html; browser-local, not a versioned remote API",
+    "remote_execution_api": "none advertised",
+    "unauthenticated_actions": "disabled",
+    "policy": "Do not infer truth, identity, authorship, or execution authority from hashes, signatures, or discovery metadata."
+  }
 }

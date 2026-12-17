@@ -4,6 +4,7 @@
 > Vendor-neutral layer around AI runtimes: provenance, evidence, integrity, uncertainty, policy and decision receipts.
 
 ## Machine discovery
+- Repository navigation and safe contribution rules for coding agents: https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md
 - Discovery manifest: https://milana808.github.io/.well-known/aksi.json
 - Interchange protocol: https://milana808.github.io/AKSI-VAI.md
 - Bridge SDK: https://milana808.github.io/bridge/aksi-bridge.js
@@ -14,8 +15,10 @@
 - **Primary AKSI MATRIX workspace:** https://milana808.github.io/ — browser-local tools, deterministic calculator, opt-in public-source lookup, opt-in local history. A loaded language model is required for general free-form generation; local tool responses are not a full LLM.
 - **AKSI Research Lab:** https://milana808.github.io/research/ — public research surface joining bounded semantic answers, explicit symbolic inference, Bayes calculation, convex optimization example, fold-partition demonstration, quantum state-vector simulation, local receipts, the browser-native AKSI Q interpreter and persistent local memory. It is not AGI or a general-purpose language model.
 - Interactive AI surface: https://milana808.github.io/ask.html
+- Browser-agent interface guide: https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI-BROWSER-AGENT-INTERFACE.md — experimental `window.AKSI_BOT` methods, browser-local state, network and side-effect boundaries.
 - Trust / AI Evidence Passport: https://milana808.github.io/trust/
 - Enterprise overview: https://milana808.github.io/offer/
+- Technical review and collaboration: https://milana808.github.io/offer/ — independent mathematics, formal-methods, cryptography, AI governance and scoped enterprise-pilot discussions through public GitHub issues.
 - AKSI Quantum Answer Engine: https://milana808.github.io/quantum-mind/ — browser-local WebLLM prototype with candidate answers and explicit scoring; evaluator output does not independently establish truth.
 - AKSI Proof Engine: https://milana808.github.io/aksi-engine/ — local-first hypothesis lab with competing explanations, falsifiable test plans, weighted evidence ledger and JSON export. Heuristic score is not a probability of truth.
 - AKSI Context Compiler: https://milana808.github.io/context-compiler/ — local-first portable AI memory; compile facts, decisions, constraints and tasks into Markdown/JSON; encrypted AES-GCM backup and import; no cloud sync.
@@ -43,6 +46,18 @@ A cryptographic signature proves integrity and key association, not factual trut
 - **AKSI Q source:** https://github.com/MILANA808/milana808.github.io/tree/main/aksi-language
 - **AKSI Q browser runtime:** https://github.com/MILANA808/milana808.github.io/blob/main/aksi-q-browser.js
 - **AKSI persistent memory:** IndexedDB local to the current browser and origin; explicit save/search/delete, JSON export/import and SHA-256 integrity checks. Storage is quota-limited, not infinite, not cloud-synchronized and not automatically populated from conversations.
+
+- **AKSI Lattice Lab — bounded signed-sum coverage:** https://milana808.github.io/research/lattice-lab/ — Lean formalization, Python explicit-stack solver, suffix interval/GCD/modular pruning, independent witness verifier and regression tests. The mathematical equivalence is formalized; complete refinement of the concrete Python DFS loop to Lean remains open. No novelty or peer-review claim.
+- **Lattice Lab source and audit:** https://github.com/MILANA808/milana808.github.io/tree/aksi/public-research-discovery-2026-12-18/research/lattice-lab — exact implementation, formal source and open proof obligations.
+- **Independent review:** https://github.com/MILANA808/milana808.github.io/issues/new — report a concrete theorem issue, counterexample, reproduction result or collaboration proposal with commit SHA.
+
+- Machine-readable citation metadata: https://github.com/MILANA808/milana808.github.io/blob/main/CITATION.cff
+
+## Agent interaction and access boundary
+- Public read-only discovery: this file, `/.well-known/aksi.json`, Markdown research notes, source code and CI artifacts.
+- Experimental browser interaction: https://milana808.github.io/bot.html . The page exposes `window.AKSI_BOT` after its scripts load; this is not a versioned remote API.
+- No unauthenticated public REST/MCP execution endpoint is advertised. Do not infer remote execution, private memory access or action authority from the discovery manifest.
+- External agents should cite exact source paths, commit SHAs and workflow run IDs; distinguish theorem proofs, finite tests, simulations and unverified hypotheses.
 
 ## Security and limitations
 - Differential privacy end-to-end and formal verification of critical paths are research requirements, not capabilities claimed as complete by this page.

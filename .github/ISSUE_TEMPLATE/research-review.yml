@@ -1,0 +1,64 @@
+name: Research review or independent reproduction
+description: Submit a mathematical review, counterexample, independent implementation, or reproducible test result for AKSI research.
+title: "[Research review]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep the report technical and reproducible. Do not include passwords, private keys, personal data, or confidential material.
+  - type: dropdown
+    id: review_type
+    attributes:
+      label: Review type
+      options:
+        - Mathematical proof review
+        - Lean formalization review
+        - Counterexample or edge case
+        - Independent implementation
+        - Reproduction of CI or test results
+        - Security or cryptographic review
+        - Institutional or commercial evaluation
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Exact commit SHA
+      description: Which exact revision did you inspect or run?
+      placeholder: Full 40-character commit SHA
+    validations:
+      required: true
+  - type: input
+    id: file_location
+    attributes:
+      label: File, theorem, function, or workflow
+      placeholder: research/lattice-lab/formal/AksiLatticeFormal.lean
+    validations:
+      required: true
+  - type: textarea
+    id: assumptions
+    attributes:
+      label: Assumptions and setup
+      description: State the theorem assumptions, environment, toolchain, versions, parameters and command.
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding, proof argument, or counterexample
+      description: Explain the issue or independent result precisely.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps and evidence
+      description: Include commands, logs, test cases or a minimal failing example. Redact secrets.
+    validations:
+      required: false
+  - type: textarea
+    id: suggested_fix
+    attributes:
+      label: Suggested correction or next experiment
+    validations:
+      required: false

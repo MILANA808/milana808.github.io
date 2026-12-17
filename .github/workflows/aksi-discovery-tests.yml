@@ -2,10 +2,19 @@ name: AKSI Discovery Engine Tests
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "aksi/**"]
     paths:
       - "aksi-discovery-engine.js"
       - "tests/aksi-discovery-engine.test.cjs"
+      - "tests/aksi-public-discovery.test.cjs"
+      - "llms.txt"
+      - ".well-known/aksi.json"
+      - "sitemap.xml"
+      - "AGENTS.md"
+      - "research/index.html"
+      - "research/lattice-lab/**"
+      - "offer/index.html"
+      - ".github/ISSUE_TEMPLATE/research-review.yml"
       - ".github/workflows/aksi-discovery-tests.yml"
   pull_request:
     paths:
@@ -21,9 +30,10 @@ jobs:
   discovery-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: node --check aksi-discovery-engine.js
       - run: node --test tests/aksi-discovery-engine.test.cjs
+      - run: node --test tests/aksi-public-discovery.test.cjs
