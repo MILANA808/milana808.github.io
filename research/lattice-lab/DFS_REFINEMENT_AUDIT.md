@@ -581,3 +581,18 @@ These are local frame/arithmetic/filter contracts, not yet a full simulation the
 - Remaining formal obligations: unify all frame/path/cursor/candidate data into a stack-wide invariant; connect the actual capacity/GCD/modular viability predicate to its Lean specification; prove rejected-child, terminal-child, push, and pop transitions preserve that invariant; then prove exhaustion, termination, return soundness/completeness, and first-witness ordering.
 - Corrected the stale source comment near `dfsVisitedCoefficientRange`: the local incremental arithmetic identity is proved; its integration into the complete operational invariant remains open.
 - PR #414 remains Draft and unmerged.
+
+
+## Execution log — 2026-12-18 (Pipeline #212 exact-head success)
+
+- Corrective source commit: `77441308c3a3f3706bc30500b2acd86fe1fa0bbd`.
+- The preceding exact-head Lean failure on `ee29b405eee60dd7f735cc037af8fbd77b75e40b` was caused by declaration order: `python_viable_candidate_rejection_has_no_completion` referenced `python_viable_candidates_mem_iff` before its declaration.
+- The correction moves `python_viable_candidates_mem_iff` immediately after `pythonViableCandidates`, before dependent theorems.
+- Automated Proof Pipeline #212, run `50178300187`, completed **success** with `head_sha` exactly equal to `77441308c3a3f3706bc30500b2acd86fe1fa0bbd` (PR #414, pull_request event).
+- All four jobs passed: Lean build with `--wfail`; Velvet mutable DFS invariant pilot; Python finite exhaustive regression; verification report/artifact.
+- The Lean job's steps for dependency resolution and formalization build completed successfully. The Python and Velvet jobs also completed successfully.
+- Research Lab run `50178300052` also completed successfully on the same SHA.
+- This verifies the declaration-order correction and the formalization's current compilation/audit pipeline on the exact PR head. It does **not** close the concrete Python-to-Lean operational refinement.
+- Remaining proof obligations are unchanged: a unified stack-wide frame/path/index/partial-sum/candidate/cursor invariant; exact correspondence of executable suffix-table builders; preservation of skip, terminal, push, and pop branches; exhaustion and termination; returned-witness soundness/completeness; and first-witness ordering.
+
+PR #414 remains Draft and unmerged until those mathematical and operational obligations are discharged.
