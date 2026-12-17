@@ -51,7 +51,8 @@
     "lattice_lab_lean": "/research/lattice-lab/formal/AksiLatticeFormal.lean",
     "lattice_lab_refinement_audit": "/research/lattice-lab/DFS_REFINEMENT_AUDIT.md",
     "ai_agent_index": "/llms.txt",
-    "browser_agent_ui": "/bot.html"
+    "browser_agent_ui": "/bot.html",
+    "agent_guide": "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
