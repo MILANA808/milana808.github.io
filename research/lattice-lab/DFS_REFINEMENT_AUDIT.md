@@ -295,3 +295,111 @@ Corrected a malformed frame-tuple expression in the invariant description:
   and unmerged.
 - This separates a successful research-page/method workflow from the still
   unverified mathematical proof pipeline. No full CI-green claim is made.
+
+
+## Execution log — 2026-12-17 (operational audit)
+
+### Concrete Python control-flow mapping
+
+The implementation was re-read line by line. Its mutable machine is more specific
+than the current Lean structural relation:
+
+- Python stores frames bottom-first in `stack`; the active frame is
+  `stack[-1]`. The Lean structural model stores frames top-first. A refinement
+  relation must explicitly account for this reversal.
+- A concrete frame is `(index, partial, candidates, next_coefficient)`.
+  At the active frame, `len(path) = index`; `path` contains exactly the
+  coefficients selected for coordinates `0 .. index-1`.
+- `candidates` is an ordered tuple of targets that survived every pruning
+  predicate at this prefix. A child receives only the filtered subset of its
+  parent's candidates.
+- On a normal iteration, the parent cursor is advanced before the child is
+  processed. The child arithmetic is
+  `child_partial = partial + coefficient * weights[index]`.
+- A nonterminal viable child appends one coefficient to `path` and pushes
+  the child frame with cursor `-radius`. An exhausted child is popped; if a
+  parent remains, exactly one path element is popped.
+- A terminal candidate is returned only after checking exact equality with
+  the candidate target. The returned coefficient vector is independently
+  checked by `verify_representation`.
+
+### Formal-model gap found by inspection
+
+The current `DFSRefinementStackMatchesPath` relation records
+`prefixPath`, `depth`, `partialSum`, and `nextCoefficient`, but it does
+not yet encode the concrete machine invariant:
+
+1. It has no ordered `candidates` field, so candidate filtering and
+   monotonicity are outside the relation.
+2. Its child constructor defines `partialSum` by recomputing
+   `dfsWeightedPrefixSum weights (path ++ [coefficient])`. It does not state
+   or prove the operational update
+   `child.partialSum = parent.partialSum + coefficient * weights[parent.depth]`.
+3. It does not encode the parent frame's incremented cursor when a child is
+   pushed.
+4. It does not state the cursor range invariant
+   `-radius ≤ nextCoefficient ≤ radius + 1`, nor connect the cursor to the
+   exact set of already visited coefficients.
+5. The structural push/pop lemmas therefore prove preservation of a
+   deliberately weak inductive shape, not the full Python stack/path/partial
+   sum/candidate invariant.
+6. `dfs_cursor_exhaustion_exact` proves a finite-set identity for an
+   abstract cursor. It does not show that the Python loop reaches that cursor,
+   that each coefficient is explored exactly once, or that pruned children
+   preserve completeness.
+
+This is a specification gap, not a counterexample to the Python solver or to
+the signed-sum theorem. No unsupported refinement claim should be added to
+the PR.
+
+### Recommended proof construction order
+
+1. Introduce a concrete Lean frame containing `index`, `partialSum`,
+   ordered `candidates`, and `nextCoefficient`; model the Python stack in
+   its native bottom-first orientation, or prove an explicit reverse-stack
+   correspondence once and reuse it.
+2. Define a loop state containing the stack and active path. State depth/path
+   alignment, prefix-sum identity, candidate soundness, parent-cursor
+   propagation, and cursor/visited-set correspondence in one invariant.
+3. Prove the arithmetic append lemma independently:
+   the weighted sum of `path ++ [c]` equals the previous prefix sum plus
+   `c * weights[path.length]`, under the required length bound.
+4. Define one-step transitions for cursor advance with child rejection,
+   viable internal push, terminal acceptance, and exhausted-frame pop.
+   Prove invariant preservation for each transition.
+5. Prove each concrete suffix-table builder equals its Lean recurrence, then
+   prove the combined candidate filter is sound and complete for rejection.
+6. Only after these lemmas compile, prove finite termination, branch
+   exhaustion, return soundness, completeness, and lexicographically first
+   witness order.
+
+The current environment used for this review has no installed `lean` or
+`lake` executable. Consequently, no new Lean source theorem was edited or
+claimed verified here. Any Lean proof change must be compiled by the pinned
+Lean 4.34.1 CI before acceptance.
+
+### Latest exact-SHA workflow evidence
+
+- Commit reviewed before this log update:
+  `4ff4364577018c7385adbcb440942ae42c14a53e`.
+- AKSI Research Lab run #675 completed successfully. Its job steps confirm
+  checkout v5, setup-node v6, reproducible method tests, and public page
+  module wiring all succeeded. This workflow does not compile the Lean
+  formalization.
+- Automated Proof Pipeline #161 was created for the exact commit above but
+  remained `pending`; the Jobs API returned an empty list. No Python,
+  Lean, Velvet, LeanChecker, axiom-audit, or verification-report result is
+  available for #161.
+- Earlier Pipeline #154 on commit
+  `fba2c89ab749e44e56c02b6d24d7fec589078afa` completed Python regression
+  and Velvet pilot successfully but failed the Lean build on three unfinished
+  weighted-prefix-sum/frame lemmas. The subsequent branch removed those
+  failing experimental lemmas rather than marking them proved. That old
+  failure is not a test result for the current SHA.
+- Pipeline #149 was a successful earlier baseline, not the latest
+  verification. Its success must not be used to imply that the current head
+  is green.
+
+PR #414 remains Draft and unmerged. The current accurate boundary remains:
+formal mathematical model plus finite Python differential evidence; concrete
+Python DFS operational refinement is not yet proved.
