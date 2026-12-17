@@ -2061,6 +2061,15 @@ theorem python_viable_candidate_rejection_has_no_completion
       r weights index partialSum target moduli coefficients
       hcoefficients hcompletion)
 
+/-- The complete viability update is an order-preserving subsequence
+of its input candidate list, exactly as Python's list comprehension is. -/
+theorem python_viable_candidates_sublist
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
+    pythonViableCandidates r weights index partialSum moduli candidates <+ candidates := by
+  classical
+  exact List.filter_sublist
+
 /-- Exact membership specification for the complete Python viability filter. -/
 theorem python_viable_candidates_mem_iff
     (r : ℕ) (weights : List ℤ) (index : ℕ)
