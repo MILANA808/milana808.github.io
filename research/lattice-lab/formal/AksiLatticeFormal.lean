@@ -4652,7 +4652,7 @@ theorem operational_child_frame_matches_extended_prefix
   · simp [hlength]
   · rw [dfsWeightedPrefixSum_append_one
       prefixWeights [] prefixCoefficients weight coefficient hlength]
-    rw [hsum, hchildSum]
+    rw [hchildSum, hsum]
 
 /--
 A Python child push is valid only after the parent cursor has already been
