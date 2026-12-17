@@ -2076,7 +2076,7 @@ theorem python_viable_target_check_eq_true_iff
     pythonViableTargetCheck r weights index partialSum target moduli = true ↔
       pythonViableTarget r weights index partialSum target moduli := by
   classical
-  simp [pythonViableTargetCheck, pythonViableTarget,
+  simp [pythonViableTargetCheck, Id.run, pythonViableTarget,
     python_gcd_divisibility_check_bool_eq_true_iff,
     List.all_eq_true, decide_eq_true_eq, hmoduli]
 
@@ -2088,7 +2088,7 @@ theorem python_viable_target_check_rejects_below_capacity
       target - partialSum <
         -listSuffixCapacity (r : ℤ) (weights.drop index)) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, hbelow]
+  simp [pythonViableTargetCheck, Id.run, hbelow]
 
 /-- The upper-capacity rejection is reached after the lower bound passes. -/
 theorem python_viable_target_check_rejects_above_capacity
@@ -2101,7 +2101,7 @@ theorem python_viable_target_check_rejects_above_capacity
       listSuffixCapacity (r : ℤ) (weights.drop index) <
         target - partialSum) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, hlower, habove]
+  simp [pythonViableTargetCheck, Id.run, hlower, habove]
 
 /-- GCD rejection is reached only after both interval bounds pass. -/
 theorem python_viable_target_check_rejects_gcd
