@@ -566,3 +566,18 @@ Exact-SHA verification:
 - Velvet mutable DFS invariant pilot job ID `154701264793`: queued.
 
 These are local frame/arithmetic/filter contracts, not yet a full simulation theorem for every branch of the Python while-loop. Still-open obligations include: connecting the supplied viability predicate to the exact conjunction of capacity/GCD/modular checks; the complete stack-wide invariant; root/non-root exhaustion and path mutation; terminal result handling; loop termination; and global soundness/completeness plus first-witness order. Do not mark the Python-to-Lean operational refinement complete until those obligations are proved and checked on the exact PR head.
+
+
+## Execution log — 2026-12-18 (Pipeline #202 exact-head verification)
+
+- PR #414 head source commit `e7520de5df5f623f2ccfd684bdfa04184beecf30` was verified by Automated Proof Pipeline #202, run ID `50170345527`; the run's `head_sha` matches the PR head exactly. GitHub executed the PR merge ref `6310c21fcbd2f38aa680dbf8ffde79b5ead14ccd`, which contains that exact head commit.
+- Lean build with warnings treated as errors: **success**; Lake built 8,925 jobs.
+- LeanChecker: **success**; the environment check completed successfully.
+- Axiom audit: **success**; 551 declarations under `AksiLatticeFormal` were audited and all axioms were within the configured allowlist `propext`, `Classical.choice`, and `Quot.sound`.
+- Python exhaustive regression: **success**.
+- Velvet mutable DFS invariant pilot: **success**.
+- Verification summary artifact: uploaded successfully. Run URL: https://github.com/MILANA808/milana808.github.io/actions/runs/50170345527
+- The exact-SHA compile failure introduced by the prior operational child-frame proof is resolved at this head. This confirms compilation and the configured audits, not the full Python-to-Lean operational refinement.
+- Remaining formal obligations: unify all frame/path/cursor/candidate data into a stack-wide invariant; connect the actual capacity/GCD/modular viability predicate to its Lean specification; prove rejected-child, terminal-child, push, and pop transitions preserve that invariant; then prove exhaustion, termination, return soundness/completeness, and first-witness ordering.
+- Corrected the stale source comment near `dfsVisitedCoefficientRange`: the local incremental arithmetic identity is proved; its integration into the complete operational invariant remains open.
+- PR #414 remains Draft and unmerged.
