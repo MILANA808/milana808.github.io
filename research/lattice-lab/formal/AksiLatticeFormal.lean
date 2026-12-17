@@ -4378,15 +4378,6 @@ incremental partial-sum bridge remains an explicit open proof obligation;
 we do not encode it as a theorem until its induction proof compiles.
 -/
 
-/-!
-## Exact coefficient-cursor exhaustion
-
-A cursor initially starts at the negative radius and is incremented once
-for each coefficient selected. At radius plus one, the closed interval of
-already visited candidates is exactly the full bounded coefficient alphabet.
-This isolates the arithmetic part of branch exhaustion.
--/
-
 /-- Coefficients strictly below the next cursor have already been visited. -/
 def dfsVisitedCoefficientRange (radius cursor : ℤ) : Finset ℤ :=
   Finset.Icc (-radius) (cursor - 1)
