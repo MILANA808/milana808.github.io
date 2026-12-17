@@ -55,7 +55,8 @@
     "agent_guide": "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md",
     "collaboration": "/offer/",
     "research_portal": "/research/",
-    "review_issue": "https://github.com/MILANA808/milana808.github.io/issues/new"
+    "review_issue": "https://github.com/MILANA808/milana808.github.io/issues/new",
+    "citation_file": "/CITATION.cff"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
