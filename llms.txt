@@ -4,6 +4,7 @@
 > Vendor-neutral layer around AI runtimes: provenance, evidence, integrity, uncertainty, policy and decision receipts.
 
 ## Machine discovery
+- Repository navigation and safe contribution rules for coding agents: https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md
 - Discovery manifest: https://milana808.github.io/.well-known/aksi.json
 - Interchange protocol: https://milana808.github.io/AKSI-VAI.md
 - Bridge SDK: https://milana808.github.io/bridge/aksi-bridge.js
