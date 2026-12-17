@@ -596,3 +596,16 @@ These are local frame/arithmetic/filter contracts, not yet a full simulation the
 - Remaining proof obligations are unchanged: a unified stack-wide frame/path/index/partial-sum/candidate/cursor invariant; exact correspondence of executable suffix-table builders; preservation of skip, terminal, push, and pop branches; exhaustion and termination; returned-witness soundness/completeness; and first-witness ordering.
 
 PR #414 remains Draft and unmerged until those mathematical and operational obligations are discharged.
+
+
+## Execution log — 2026-12-18 (Pipeline #213 exact-head success)
+
+- Automated Proof Pipeline #213, run ID `50180010764`, completed with overall conclusion **success** on exact PR source SHA `85f7870b7e7d29595195611ca7103fbadd24f1c7`.
+- Lean build with warnings treated as errors: **success**.
+- Python signed-sum finite exhaustive regression: **success**.
+- Velvet mutable DFS invariant pilot: **success**.
+- Verification report/artifact job: **success**.
+- Run URL: https://github.com/MILANA808/milana808.github.io/actions/runs/50180010764
+- This exact-head result verifies the declaration-order correction and the current formalization's configured build/test pipeline.
+- It does **not** prove the complete concrete Python while-loop refines the Lean model. The stack-wide invariant, exact suffix-table builder correspondence, preservation of every skip/push/terminal/pop transition, finite termination/exhaustion, returned-witness soundness/completeness, and first-witness ordering remain open.
+- PR #414 remains Draft and unmerged. Continue by strengthening the operational state/transition invariant; do not convert the successful component checks into a full-refinement claim.
