@@ -14,6 +14,7 @@ test("AKSI discovery manifest is valid and advertises the research and agent ent
   assert.equal(manifest.discovery.ai_agent_index, "/llms.txt");
   assert.equal(manifest.discovery.browser_agent_ui, "/bot.html");
   assert.equal(manifest.discovery.citation_file, "/CITATION.cff");
+  assert.equal(manifest.discovery.browser_agent_api_guide, "/docs/AKSI-BROWSER-AGENT-INTERFACE.md");
   assert.equal(manifest.discovery.agent_guide, "https://github.com/MILANA808/milana808.github.io/blob/main/AGENTS.md");
   assert.equal(manifest.agent_access.remote_execution_api, "none advertised");
   assert.equal(manifest.agent_access.unauthenticated_actions, "disabled");
@@ -29,6 +30,7 @@ test("all Lattice Lab discovery targets exist in the repository", () => {
     "research/lattice-lab/tests",
     "AGENTS.md",
     "CITATION.cff",
+    "docs/AKSI-BROWSER-AGENT-INTERFACE.md",
     "bot.html",
     "llms.txt",
   ];
