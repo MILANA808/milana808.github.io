@@ -598,3 +598,23 @@ The structural transition model is still only a stack/path-length skeleton. Pass
 - Run: https://github.com/MILANA808/milana808.github.io/actions/runs/50164452615
 
 This verifies the static discovery assets and the regression assertions on the tested commit. It does not verify external search-engine indexing, third-party bot ingestion, a remote MCP/API, or the Lean source.
+
+
+### Extended agent and citation discovery — 2026-12-18
+
+The public discovery PR was extended with the following additional assets:
+
+- `CITATION.cff` for machine-readable GitHub citation metadata. It identifies the artifact as software and explicitly tells users to cite the exact commit or release they evaluated; no DOI, publication or peer-review status is invented.
+- `docs/AKSI-BROWSER-AGENT-INTERFACE.md`, documenting the currently exported `window.AKSI_BOT` methods (`status`, `ask/think`, `research`), the public Wikipedia lookups used by local research, and browser-local side-effect boundaries. It explicitly states that this is not a remote REST API or MCP server.
+- Manifest and `llms.txt` links to the browser interface guide and citation metadata.
+- A structured GitHub research-review issue form covering mathematical review, Lean review, counterexamples, independent implementations, reproducibility, security/cryptographic review and institutional evaluation.
+- A collaboration/review entrypoint on the enterprise overview for mathematics, formal methods, cryptography, AI governance and scoped corporate pilots.
+
+Latest discovery-test workflow:
+- Run ID `50164969750`
+- Exact tested commit `0c910f7a333104053ca97ceeecd9e08dd111a6b7`
+- Conclusion: **success**
+- Existing discovery-engine tests and new public-discovery regression tests both passed.
+- Link: https://github.com/MILANA808/milana808.github.io/actions/runs/50164969750
+
+These changes are in draft PR #417, dependent on PR #414. They are not yet merged or deployed to the public site. External crawler indexing, rankings, corporate attention and acceptance by a journal or conference remain outside the project's control.
