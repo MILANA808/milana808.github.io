@@ -4522,8 +4522,13 @@ theorem operational_push_child_preserves_shape
     (hshape : OperationalStackPathShape state) :
     OperationalStackPathShape
       (operationalPushChild state child coefficient) := by
-  simp [OperationalStackPathShape, operationalPushChild,
-    advanceOperationalFrames_length, List.length_append]
+  change
+    (child :: advanceOperationalFrames state.frames).length =
+      (state.path ++ [coefficient]).length + 1
+  rw [advanceOperationalFrames_length]
+  simp only [List.length_cons, List.length_append, List.length_singleton]
+  change state.frames.length = state.path.length + 1 at hshape
+  omega
 
 /--
 Popping a child restores the parent's path prefix and removes exactly one
@@ -4541,7 +4546,8 @@ theorem operational_pop_child_preserves_shape
   have hlength : rest.length = pathPrefix.length := by
     change state.frames.length = state.path.length + 1 at hshape
     rw [hframes, hpath] at hshape
-    simp only [List.length_cons, List.length_append] at hshape
+    simp only [List.length_cons, List.length_append,
+      List.length_singleton] at hshape
     omega
   have hframesDrop :
       (child :: parent :: rest).drop 1 = parent :: rest := by
