@@ -4379,12 +4379,12 @@ ensures the selected index is inside the weight list.
 
 /-- Appending one coefficient adds exactly its weighted contribution. -/
 theorem dfsWeightedPrefixSum_snoc
-    (weights prefix : List ℤ) (coefficient : ℤ)
-    (hlen : prefix.length < weights.length) :
-    dfsWeightedPrefixSum weights (prefix ++ [coefficient]) =
-      dfsWeightedPrefixSum weights prefix +
-        coefficient * weights.getD prefix.length 0 := by
-  induction prefix generalizing weights with
+    (weights pathPrefix : List ℤ) (coefficient : ℤ)
+    (hlen : pathPrefix.length < weights.length) :
+    dfsWeightedPrefixSum weights (pathPrefix ++ [coefficient]) =
+      dfsWeightedPrefixSum weights pathPrefix +
+        coefficient * weights.getD pathPrefix.length 0 := by
+  induction pathPrefix generalizing weights with
   | nil =>
       cases weights with
       | nil => simp at hlen
