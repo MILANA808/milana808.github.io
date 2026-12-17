@@ -4195,7 +4195,7 @@ does not yet claim the arithmetic/pruning or Python-runtime refinement.
 
 /-- A frame carries the active prefix and the next coefficient cursor. -/
 structure DFSAbstractFrame where
-  prefix : List ℤ
+  prefixPath : List ℤ
   nextCoefficient : ℤ
   deriving DecidableEq, Repr
 
@@ -4208,12 +4208,12 @@ inductive DFSStackMatchesPath :
     List DFSAbstractFrame → List ℤ → Prop
   | root (cursor : ℤ) :
       DFSStackMatchesPath
-        [{ prefix := [], nextCoefficient := cursor }] []
+        [{ prefixPath := [], nextCoefficient := cursor }] []
   | child {frames : List DFSAbstractFrame} {path : List ℤ}
       (cursor coefficient : ℤ)
       (hparent : DFSStackMatchesPath frames path) :
       DFSStackMatchesPath
-        ({ prefix := path ++ [coefficient],
+        ({ prefixPath := path ++ [coefficient],
            nextCoefficient := cursor } :: frames)
         (path ++ [coefficient])
 
@@ -4245,7 +4245,7 @@ theorem push_dfs_child_preserves_stack_path
     (h : DFSStackMatchesPath frames path)
     (cursor coefficient : ℤ) :
     DFSStackMatchesPath
-      ({ prefix := path ++ [coefficient],
+      ({ prefixPath := path ++ [coefficient],
          nextCoefficient := cursor } :: frames)
       (path ++ [coefficient]) :=
   DFSStackMatchesPath.child cursor coefficient h
