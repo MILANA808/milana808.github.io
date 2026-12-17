@@ -67,6 +67,14 @@ test("research landing page exposes honest scholarly metadata and direct source 
   assert.match(page, /signed_sum_solver\.py/);
 });
 
+test("IndexNow workflow includes research and machine-agent entrypoints", () => {
+  const workflow = read(".github/workflows/indexnow.yml");
+  assert.match(workflow, /"research\/\*\*"/);
+  assert.match(workflow, /base \+ "\/research\/lattice-lab\/"/);
+  assert.match(workflow, /base \+ "\/docs\/AKSI-BROWSER-AGENT-INTERFACE\.md"/);
+  assert.match(workflow, /urls\.update\(all_urls\)/);
+});
+
 test("collaboration page and coding-agent guide state the safety boundary", () => {
   const offer = read("offer/index.html");
   const guide = read("AGENTS.md");
