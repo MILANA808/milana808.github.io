@@ -2034,6 +2034,33 @@ noncomputable def pythonViableCandidates
   exact candidates.filter (fun target =>
     decide (pythonViableTarget r weights index partialSum target moduli))
 
+/--
+If a target was present in the parent's candidate list but is removed by
+Python's complete viability filter, then no bounded coefficient suffix can
+complete the current partial sum to that target. This turns the no-false-
+negative theorem above into a branch-rejection correctness contract.
+-/
+theorem python_viable_candidate_rejection_has_no_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hcandidate : target ∈ candidates)
+    (hrejected :
+      target ∉ pythonViableCandidates r weights index partialSum moduli candidates) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r (weights.drop index),
+      partialSum + listWeightedSum (weights.drop index) coefficients = target := by
+  have hnotViable :
+      ¬ pythonViableTarget r weights index partialSum target moduli := by
+    intro hviable
+    apply hrejected
+    exact (python_viable_candidates_mem_iff
+      r weights index partialSum target moduli candidates).2
+      ⟨hcandidate, hviable⟩
+  rintro ⟨coefficients, hcoefficients, hcompletion⟩
+  exact hnotViable
+    (python_viable_target_of_bounded_completion
+      r weights index partialSum target moduli coefficients
+      hcoefficients hcompletion)
+
 /-- Exact membership specification for the complete Python viability filter. -/
 theorem python_viable_candidates_mem_iff
     (r : ℕ) (weights : List ℤ) (index : ℕ)
