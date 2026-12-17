@@ -84,6 +84,8 @@ intent → plan → hypotheses → experiment → tool/action → observation
 
 ## Scientific research and simulation
 
+- **[AKSI Lattice Lab](research/lattice-lab/)** — Lean formalization and Python reference solver for bounded signed-sum coverage; the complete Python-to-Lean operational refinement remains an explicit open obligation.
+
 - **[AKSI Virtual World Lab](https://milana808.github.io/world-lab/)** — browser-only toy-world simulation with adjustable parameters, repeatable seed, local experiment history, JSON export and hypothesis checks.
 - **[Scientific Foundations & Research Map](https://github.com/MILANA808/milana808.github.io/blob/main/research/AKSI_SCIENTIFIC_FOUNDATIONS.md)** — model registry architecture, mathematics/physics/AI research areas, open-problem integrity rules and starter bibliography.
 
