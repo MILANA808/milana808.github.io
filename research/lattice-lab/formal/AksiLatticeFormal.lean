@@ -4525,7 +4525,7 @@ theorem operational_push_child_preserves_shape
   change
     (child :: advanceOperationalFrames state.frames).length =
       (state.path ++ [coefficient]).length + 1
-  simp only [List.length_cons, List.length_append]
+  simp only [List.length_cons, List.length_append, List.length_nil]
   rw [advanceOperationalFrames_length]
   change state.frames.length = state.path.length + 1 at hshape
   omega
