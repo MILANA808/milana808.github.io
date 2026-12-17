@@ -17,6 +17,7 @@
 - Interactive AI surface: https://milana808.github.io/ask.html
 - Trust / AI Evidence Passport: https://milana808.github.io/trust/
 - Enterprise overview: https://milana808.github.io/offer/
+- Technical review and collaboration: https://milana808.github.io/offer/ — independent mathematics, formal-methods, cryptography, AI governance and scoped enterprise-pilot discussions through public GitHub issues.
 - AKSI Quantum Answer Engine: https://milana808.github.io/quantum-mind/ — browser-local WebLLM prototype with candidate answers and explicit scoring; evaluator output does not independently establish truth.
 - AKSI Proof Engine: https://milana808.github.io/aksi-engine/ — local-first hypothesis lab with competing explanations, falsifiable test plans, weighted evidence ledger and JSON export. Heuristic score is not a probability of truth.
 - AKSI Context Compiler: https://milana808.github.io/context-compiler/ — local-first portable AI memory; compile facts, decisions, constraints and tasks into Markdown/JSON; encrypted AES-GCM backup and import; no cloud sync.
