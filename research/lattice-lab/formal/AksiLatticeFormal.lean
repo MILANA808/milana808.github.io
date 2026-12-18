@@ -5387,8 +5387,6 @@ def pythonSuffixGcdLoopState
     (weights : List ℤ) (next : ℕ) : List ℕ :=
   List.replicate next 0 ++ pythonSuffixGcdTable (weights.drop next)
 
-/-- The capacity loop-state specification agrees with Python's all-zero
-initial allocation when the cursor is at the end of the weights. -/
 /-- Appending one copy to a replicated list is the same as
 prepending that value to the replicated list. -/
 theorem list_replicate_append_singleton_eq_cons
@@ -5400,6 +5398,8 @@ theorem list_replicate_append_singleton_eq_cons
       simp only [List.replicate_succ, List.cons_append]
       rw [ih]
 
+/-- The capacity loop-state specification agrees with Python's all-zero
+initial allocation when the cursor is at the end of the weights. -/
 theorem python_suffix_capacity_loop_state_initial (r : ℤ) (weights : List ℤ) :
     pythonSuffixCapacityLoopState r weights weights.length =
       pythonSuffixCapacityInitialTable weights.length := by
