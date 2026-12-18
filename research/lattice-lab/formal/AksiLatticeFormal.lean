@@ -3745,7 +3745,8 @@ theorem python_viable_candidates_executable_eq_spec
       rfl
   | cons target rest ih =>
       simp only [pythonViableCandidatesExecutable, pythonViableCandidates,
-        List.filter_cons, ih]
+        List.filter_cons]
+      rw [ih]
       have hcheck := python_viable_target_check_eq_true_iff
         r weights index partialSum target moduli hmoduli
       simp [hcheck]
