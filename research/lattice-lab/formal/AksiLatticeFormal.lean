@@ -5236,7 +5236,7 @@ theorem python_suffix_capacity_indexed_write_other
     (table : List ℤ) (i j : ℕ) (value : ℤ)
     (hji : j ≠ i) :
     (pythonSuffixCapacityIndexedWrite table i value)[j]? = table[j]? := by
-  simp [pythonSuffixCapacityIndexedWrite, hji]
+  simp [pythonSuffixCapacityIndexedWrite, Ne.symm hji]
 
 /--
 If the right-neighbor cell already stores the capacity of the remaining
