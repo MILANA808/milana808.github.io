@@ -35,58 +35,93 @@ def _resolve_ref(root, ref):
 
 
 def validate_against_schema(value, schema, root=None, location="$", issues=None):
-    """Validate the subset of JSON Schema keywords used in the current AKSI v1 schema."""
-    if root is None: root = schema
-    if issues is None: issues = []
+    """Validate the explicitly supported subset of JSON Schema keywords."""
+    if root is None:
+        root = schema
+    if issues is None:
+        issues = []
+    supported_keywords = {
+        "$ref", "const", "enum", "type", "minLength", "maxLength", "pattern", "format",
+        "minItems", "maxItems", "uniqueItems", "items", "required", "properties",
+        "additionalProperties", "$defs",
+    }
+    annotation_keywords = {"$schema", "$id", "title", "description"}
+    for keyword in schema:
+        if keyword not in supported_keywords and keyword not in annotation_keywords:
+            issues.append({"code": "UNSUPPORTED_SCHEMA_KEYWORD", "path": location, "message": "Unsupported JSON Schema keyword: " + keyword})
+    if "additionalProperties" in schema and not isinstance(schema["additionalProperties"], bool):
+        issues.append({"code": "UNSUPPORTED_SCHEMA_KEYWORD", "path": location, "message": "Schema-valued additionalProperties is not supported by this validator"})
+    if isinstance(schema.get("items"), list):
+        issues.append({"code": "UNSUPPORTED_SCHEMA_KEYWORD", "path": location, "message": "Tuple-form items is not supported by this validator"})
     if "$ref" in schema:
         target = _resolve_ref(root, schema["$ref"])
         if target is None:
-            issues.append({"code":"SCHEMA_REF_UNRESOLVED","path":location,"message":"Unresolved schema reference: "+schema["$ref"]})
+            issues.append({"code": "SCHEMA_REF_UNRESOLVED", "path": location, "message": "Unresolved schema reference: " + schema["$ref"]})
             return issues
         return validate_against_schema(value, target, root, location, issues)
     if "const" in schema and value != schema["const"]:
-        issues.append({"code":"CONST_MISMATCH","path":location,"message":"Value must equal "+json.dumps(schema["const"])})
+        issues.append({"code": "CONST_MISMATCH", "path": location, "message": "Value must equal " + json.dumps(schema["const"])})
     if "enum" in schema and value not in schema["enum"]:
-        issues.append({"code":"ENUM_MISMATCH","path":location,"message":"Value is not an allowed enum member"})
+        issues.append({"code": "ENUM_MISMATCH", "path": location, "message": "Value is not an allowed enum member"})
     if "type" in schema:
         kinds = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_is_type(value, kind) for kind in kinds):
-            issues.append({"code":"TYPE_MISMATCH","path":location,"message":"Expected type "+" or ".join(kinds)})
+            issues.append({"code": "TYPE_MISMATCH", "path": location, "message": "Expected type " + " or ".join(kinds)})
             return issues
     if isinstance(value, str):
         if "minLength" in schema and len(value) < schema["minLength"]:
-            issues.append({"code":"STRING_TOO_SHORT","path":location,"message":"String is shorter than minLength"})
+            issues.append({"code": "STRING_TOO_SHORT", "path": location, "message": "String is shorter than minLength"})
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            issues.append({"code": "STRING_TOO_LONG", "path": location, "message": "String is longer than maxLength"})
         if "pattern" in schema and not re.search(schema["pattern"], value):
-            issues.append({"code":"PATTERN_MISMATCH","path":location,"message":"String does not match required pattern"})
+            issues.append({"code": "PATTERN_MISMATCH", "path": location, "message": "String does not match required pattern"})
         if schema.get("format") == "date-time":
-            try: datetime.fromisoformat(value.replace("Z", "+00:00"))
-            except ValueError: issues.append({"code":"FORMAT_DATE_TIME","path":location,"message":"Expected an ISO date-time string"})
+            try:
+                datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError:
+                issues.append({"code": "FORMAT_DATE_TIME", "path": location, "message": "Expected an ISO date-time string"})
         if schema.get("format") == "date":
-            try: date.fromisoformat(value)
-            except ValueError: issues.append({"code":"FORMAT_DATE","path":location,"message":"Expected an ISO date string"})
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                issues.append({"code": "FORMAT_DATE", "path": location, "message": "Expected an ISO date string"})
         if schema.get("format") == "uri":
             parsed = urlparse(value)
-            if not parsed.scheme: issues.append({"code":"FORMAT_URI","path":location,"message":"Expected an absolute URI"})
+            if not parsed.scheme:
+                issues.append({"code": "FORMAT_URI", "path": location, "message": "Expected an absolute URI"})
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
-            issues.append({"code":"ARRAY_TOO_SHORT","path":location,"message":"Array has fewer than minItems"})
+            issues.append({"code": "ARRAY_TOO_SHORT", "path": location, "message": "Array has fewer than minItems"})
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            issues.append({"code": "ARRAY_TOO_LONG", "path": location, "message": "Array has more than maxItems"})
         if schema.get("uniqueItems"):
-            serialized = [json.dumps(item, sort_keys=True, separators=(",", ":")) for item in value]
-            if len(set(serialized)) != len(serialized):
-                issues.append({"code":"ARRAY_NOT_UNIQUE","path":location,"message":"Array items must be unique"})
-        if "items" in schema:
+            def json_equal(left, right):
+                if isinstance(left, bool) or isinstance(right, bool):
+                    return type(left) is type(right) and left == right
+                if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+                    return left == right
+                if type(left) is not type(right):
+                    return False
+                if isinstance(left, dict):
+                    return left.keys() == right.keys() and all(json_equal(left[k], right[k]) for k in left)
+                if isinstance(left, list):
+                    return len(left) == len(right) and all(json_equal(a, b) for a, b in zip(left, right))
+                return left == right
+            if any(json_equal(value[i], value[j]) for i in range(len(value)) for j in range(i + 1, len(value))):
+                issues.append({"code": "ARRAY_NOT_UNIQUE", "path": location, "message": "Array items must be unique"})
+        if "items" in schema and isinstance(schema["items"], dict):
             for index, item in enumerate(value):
                 validate_against_schema(item, schema["items"], root, f"{location}[{index}]", issues)
     if isinstance(value, dict):
         for key in schema.get("required", []):
             if key not in value:
-                issues.append({"code":"REQUIRED_MISSING","path":location+"."+key,"message":"Required property is missing"})
+                issues.append({"code": "REQUIRED_MISSING", "path": location + "." + key, "message": "Required property is missing"})
         properties = schema.get("properties", {})
         for key, child in value.items():
             if key in properties:
-                validate_against_schema(child, properties[key], root, location+"."+key, issues)
+                validate_against_schema(child, properties[key], root, location + "." + key, issues)
             elif schema.get("additionalProperties") is False:
-                issues.append({"code":"ADDITIONAL_PROPERTY","path":location+"."+key,"message":"Additional property is not allowed"})
+                issues.append({"code": "ADDITIONAL_PROPERTY", "path": location + "." + key, "message": "Additional property is not allowed"})
     return issues
 
 

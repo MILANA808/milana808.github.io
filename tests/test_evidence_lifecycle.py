@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import copy
 import json
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 import sys
@@ -60,6 +62,46 @@ class EvidenceLifecycleVerifierTests(unittest.TestCase):
         record["hypotheses"][0]["status"] = "probably-true"
         result = validate_evidence_record(record, SCHEMA)
         self.assertTrue(any(x["code"] == "ENUM_MISMATCH" for x in result["schemaIssues"]))
+
+    def assert_runtime_parity(self, record):
+        python_result = validate_evidence_record(record, SCHEMA)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as handle:
+            json.dump(record, handle, ensure_ascii=False)
+            handle.flush()
+            node = subprocess.run(
+                ["node", str(ROOT / "tools/evidence-lifecycle-verifier.mjs"), handle.name],
+                check=False, capture_output=True, text=True,
+            )
+        self.assertIn(node.returncode, (0, 1), node.stderr)
+        javascript_result = json.loads(node.stdout)
+        self.assertEqual(python_result["valid"], javascript_result["valid"])
+        python_issues = sorted((x["code"], x["path"]) for group in ("schemaIssues", "semanticIssues") for x in python_result[group])
+        javascript_issues = sorted((x["code"], x["path"]) for group in ("schemaIssues", "semanticIssues") for x in javascript_result[group])
+        self.assertEqual(python_issues, javascript_issues)
+
+    def test_cross_runtime_parity_for_valid_record(self):
+        self.assert_runtime_parity(copy.deepcopy(FIXTURE))
+
+    def test_max_length_is_enforced_by_both_runtimes(self):
+        record = copy.deepcopy(FIXTURE)
+        record["record_id"] = "x" * 161
+        result = validate_evidence_record(record, SCHEMA)
+        self.assertTrue(any(x["code"] == "STRING_TOO_LONG" for x in result["schemaIssues"]))
+        self.assert_runtime_parity(record)
+
+    def test_min_items_is_enforced_by_both_runtimes(self):
+        record = copy.deepcopy(FIXTURE)
+        record["decision"]["alternatives"] = []
+        result = validate_evidence_record(record, SCHEMA)
+        self.assertTrue(any(x["code"] == "ARRAY_TOO_SHORT" for x in result["schemaIssues"]))
+        self.assert_runtime_parity(record)
+
+    def test_unique_items_is_enforced_by_both_runtimes(self):
+        record = copy.deepcopy(FIXTURE)
+        record["claims"][0]["source_ids"] = ["src-1", "src-1"]
+        result = validate_evidence_record(record, SCHEMA)
+        self.assertTrue(any(x["code"] == "ARRAY_NOT_UNIQUE" for x in result["schemaIssues"]))
+        self.assert_runtime_parity(record)
 
 
 if __name__ == "__main__":
