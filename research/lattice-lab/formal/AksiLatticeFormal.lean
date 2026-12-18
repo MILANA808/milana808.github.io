@@ -6035,8 +6035,6 @@ theorem python_suffix_tables_indexed_run_complete
     python_suffix_gcd_indexed_run_complete weights,
     python_suffix_residue_indexed_run_complete p r weights]
 
-end AksiLatticeFormal
-
 /-!
 ## Synchronized suffix-table lookup contract
 
@@ -6069,3 +6067,4 @@ theorem python_suffix_tables_get_eq_viability_components
   exact zmod_exhaustive_image_val_eq_python_suffix_residues
     p r (weights.drop i) hp
 
+end AksiLatticeFormal
