@@ -5576,7 +5576,7 @@ theorem python_suffix_gcd_loop_state_right_neighbor_read
       rw [htable] at hlen
       simp at hlen
   | cons head tail =>
-      simp [htable]
+      simp
 
 end AksiLatticeFormal
 
