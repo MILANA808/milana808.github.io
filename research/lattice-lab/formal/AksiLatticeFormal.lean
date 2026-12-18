@@ -5730,7 +5730,7 @@ the one-step loop contracts. -/
 theorem list_drop_cursor_eq_cons_drop_succ
     {α : Type} (weights : List α) (n : ℕ)
     (hcursor : n < weights.length) :
-    weights.drop n = weights[n]! :: weights.drop (n + 1) := by
+    weights.drop n = weights[n]'hcursor :: weights.drop (n + 1) := by
   induction n generalizing weights with
   | zero =>
       cases weights with
