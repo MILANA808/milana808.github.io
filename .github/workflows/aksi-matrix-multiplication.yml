@@ -1,0 +1,28 @@
+name: AKSI Matrix Multiplication Lab
+
+on:
+  push:
+    paths:
+      - "research/matrix-multiplication/**"
+      - ".github/workflows/aksi-matrix-multiplication.yml"
+  pull_request:
+    paths:
+      - "research/matrix-multiplication/**"
+      - ".github/workflows/aksi-matrix-multiplication.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-bilinear-verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run exact bilinear verifier tests
+        run: python -m unittest discover -s research/matrix-multiplication/tests -v
