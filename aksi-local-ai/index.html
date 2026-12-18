@@ -124,7 +124,7 @@ function retrieveEvidence(query){
 function safeCalculate(expression){
  const s=String(expression||"").replace(/,/g,".").trim();
  if(!s||s.length>100||!/^[0-9+*/().\s-]+$/.test(s))return null;
- const tokens=s.match(/(?:\d+(?:\\.\d*)?|\\.\d+)|[()+*/-]/g);
+ const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/-]/g);
  if(!tokens||tokens.join("")!==s.replace(/\s/g,""))return null;
  let pos=0;
  function primary(){const t=tokens[pos++];if(t==="("){const v=add();if(tokens[pos++]!==")")throw Error("скобки");return v}if(t==="-")return -primary();if(t==="+")return primary();const n=Number(t);if(!Number.isFinite(n))throw Error("число");return n}
