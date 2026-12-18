@@ -1,0 +1,30 @@
+name: AKSI Local AI Context Safety
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "aksi-local-ai/**"
+      - "tests/aksi-local-ai-context.test.cjs"
+      - ".github/workflows/aksi-local-ai-context-safety.yml"
+  push:
+    branches: [main]
+    paths:
+      - "aksi-local-ai/**"
+      - "tests/aksi-local-ai-context.test.cjs"
+      - ".github/workflows/aksi-local-ai-context-safety.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  context-safety:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test untrusted context serialization and bounds
+        run: node --test tests/aksi-local-ai-context.test.cjs
