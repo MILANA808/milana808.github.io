@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           source_file="research/lattice-lab/formal/AksiLatticeFormal.lean"
-          if grep -nE '\\b(sorry|admit|sorryAx)\\b' "$source_file"; then
+          if grep -nE '\b(sorry|admit|sorryAx)\b' "$source_file"; then
             echo "Unfinished proof placeholder detected."
             exit 1
           fi
