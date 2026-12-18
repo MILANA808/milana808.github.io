@@ -2226,6 +2226,38 @@ theorem listWeightedSum_append_singleton
           rw [ih cs htail]
           ring
 
+/-- A matching weighted dot product splits exactly across take/drop.
+The length premise prevents the zero-on-mismatch convention from hiding
+a malformed coefficient suffix. -/
+theorem listWeightedSum_take_drop
+    (weights deficits : List ℤ)
+    (hlen : weights.length = deficits.length)
+    (k : ℕ) :
+    listWeightedSum weights deficits =
+      listWeightedSum (weights.take k) (deficits.take k) +
+        listWeightedSum (weights.drop k) (deficits.drop k) := by
+  induction k generalizing weights deficits with
+  | zero =>
+      simp [listWeightedSum]
+  | succ k ih =>
+      cases weights with
+      | nil =>
+          simp [listWeightedSum]
+      | cons weight weights =>
+          cases deficits with
+          | nil =>
+              simp at hlen
+          | cons deficit deficits =>
+              have htail : weights.length = deficits.length := by
+                simpa using hlen
+              change deficit * weight + listWeightedSum weights deficits =
+                (deficit * weight +
+                  listWeightedSum (weights.take k) (deficits.take k)) +
+                  listWeightedSum (weights.drop k) (deficits.drop k)
+              rw [ih weights deficits htail]
+              ring
+
+
 /-- Reversing weights and matching coefficients preserves the dot product. -/
 theorem listWeightedSum_reverse
     (weights coefficients : List ℤ)
@@ -2253,6 +2285,263 @@ theorem listWeightedSum_reverse
                   rw [ih cs htail]
             _ = listWeightedSum (w :: ws) (c :: cs) := by
                   simp [listWeightedSum, add_comm]
+
+
+
+
+/-!
+## Deficit-from-maximum: finite-sum core
+
+These lemmas isolate the arithmetic used by the proposed necessity proof.
+They do not yet establish the ordered-list suffix hypotheses; those must be
+derived separately from coverage and sortedness.
+-/
+
+/-- If every suffix weight is strictly larger than a positive threshold,
+then a nonnegative integer deficit sum is either zero or strictly larger
+than that threshold. -/
+theorem nonnegative_deficit_sum_zero_or_gt
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (threshold : ℤ)
+    (weights deficits : α → ℤ)
+    (hthreshold : 0 < threshold)
+    (hweight : ∀ i ∈ s, threshold < weights i)
+    (hdeficit : ∀ i ∈ s, 0 ≤ deficits i) :
+    (∑ i ∈ s, deficits i * weights i) = 0 ∨
+      threshold < (∑ i ∈ s, deficits i * weights i) := by
+  classical
+  by_cases hzero : ∀ i ∈ s, deficits i = 0
+  · left
+    apply Finset.sum_eq_zero
+    intro i hi
+    simp [hzero i hi]
+  · right
+    push Not at hzero
+    obtain ⟨i, hi, hpositive⟩ := hzero
+    have hdi : 1 ≤ deficits i := by
+      have hnonneg := hdeficit i hi
+      omega
+    have hwi : 0 < weights i :=
+      lt_trans hthreshold (hweight i hi)
+    have hterm : threshold < deficits i * weights i := by
+      have hmul : weights i ≤ deficits i * weights i := by
+        calc
+          weights i = 1 * weights i := by ring
+          _ ≤ deficits i * weights i :=
+            mul_le_mul_of_nonneg_right hdi (le_of_lt hwi)
+      calc
+        threshold < weights i := hweight i hi
+        _ ≤ deficits i * weights i := hmul
+    have hsum :
+        deficits i * weights i ≤
+          ∑ j ∈ s, deficits j * weights j := by
+      exact Finset.single_le_sum
+        (fun j hj =>
+          mul_nonneg (hdeficit j hj)
+            (le_of_lt (lt_trans hthreshold (hweight j hj))))
+        hi
+    omega
+
+/-- Prefix deficits bounded coordinatewise by 2*r cannot exceed
+2*r times the sum of the nonnegative prefix weights. -/
+theorem nonnegative_prefix_deficit_le_capacity
+    {α : Type} [DecidableEq α]
+    (s : Finset α)
+    (r : ℤ)
+    (weights deficits : α → ℤ)
+    (hweight : ∀ i ∈ s, 0 ≤ weights i)
+    (hbound : ∀ i ∈ s, deficits i ≤ 2 * r) :
+    (∑ i ∈ s, deficits i * weights i) ≤
+      2 * r * (∑ i ∈ s, weights i) := by
+  calc
+    (∑ i ∈ s, deficits i * weights i) ≤
+        ∑ i ∈ s, (2 * r) * weights i := by
+      apply Finset.sum_le_sum
+      intro i hi
+      exact mul_le_mul_of_nonneg_right (hbound i hi)
+        (hweight i hi)
+    _ = 2 * r * (∑ i ∈ s, weights i) := by
+      simp [Finset.mul_sum]
+
+/-- Arithmetic contradiction at the maximum target: a nonnegative prefix
+deficit bounded by 2*r*P cannot combine with a suffix deficit that is either
+zero or larger than 2*r*P+1 to sum to exactly 2*r*P+1. -/
+theorem deficit_from_maximum_arithmetic_contradiction
+    (r P prefixDeficit suffixDeficit : ℤ)
+    (hprefixNonnegative : 0 ≤ prefixDeficit)
+    (hprefixBound : prefixDeficit ≤ 2 * r * P)
+    (htotal : prefixDeficit + suffixDeficit = 2 * r * P + 1)
+    (hsuffixCase :
+      suffixDeficit = 0 ∨ 2 * r * P + 1 < suffixDeficit) :
+    False := by
+  omega
+
+
+
+
+/-- Every coefficient in a generated bounded coefficient list lies in
+the centered interval [-r,r]. -/
+theorem bounded_coefficient_lists_member_bounds
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := by
+  induction weights with
+  | nil =>
+      intro coefficients hcoeff c hc
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp at hc
+  | cons weight weights ih =>
+      intro coefficients hcoeff c hc
+      have hcoeff' :
+          coefficients ∈
+            ((Finset.univ : Finset (Fin (2 * r + 1))).product
+              (boundedCoefficientLists r weights)).image
+              (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+        simpa only [boundedCoefficientLists] using hcoeff
+      rcases Finset.mem_image.mp hcoeff' with ⟨pair, hp, hEq⟩
+      rcases pair with ⟨head, tail⟩
+      have htail : tail ∈ boundedCoefficientLists r weights :=
+        (Finset.mem_product.mp hp).2
+      have hhead : head.val < 2 * r + 1 := head.isLt
+      subst coefficients
+      simp only [List.mem_cons] at hc
+      rcases hc with hc | hc
+      · subst c
+        constructor <;> omega
+      · exact ih tail htail c hc
+
+/-- Replacing each bounded coefficient c by its deficit r-c changes
+the weighted sum to r times the total weight minus the original sum. -/
+theorem listWeightedSum_map_sub
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => r - c)) =
+      r * weights.sum - listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons coefficient coefficients =>
+          have htail : weights.length = coefficients.length := by
+            simp at hlen
+            omega
+          simp only [List.map_cons, listWeightedSum, List.sum_cons]
+          rw [ih coefficients htail]
+          ring
+
+
+/-- Coverage of the full signed interval supplies a representation of every
+deficit D in [0, 2*r*sum(weights)] after reflecting coefficients c to r-c.
+The resulting deficits are explicitly nonnegative and at most 2*r. -/
+theorem signed_sum_coverage_implies_bounded_deficit_representation
+    (r : ℕ) (weights : List ℤ) (D : ℤ)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target)
+    (hDlower : 0 ≤ D)
+    (hDupper : D ≤ 2 * (r : ℤ) * weights.sum) :
+    ∃ deficits : List ℤ,
+      deficits.length = weights.length ∧
+      (∀ d ∈ deficits, 0 ≤ d ∧ d ≤ 2 * (r : ℤ)) ∧
+      listWeightedSum weights deficits = D := by
+  let capacity : ℤ := (r : ℤ) * weights.sum
+  have hDupperCapacity : D ≤ 2 * capacity := by
+    calc
+      D ≤ 2 * (r : ℤ) * weights.sum := hDupper
+      _ = 2 * capacity := by
+        dsimp [capacity]
+        ring
+  have htargetLower : -capacity ≤ capacity - D := by
+    linarith [hDupperCapacity]
+  have htargetUpper : capacity - D ≤ capacity := by
+    linarith [hDlower]
+  obtain ⟨coefficients, hcoefficients, hsum⟩ :=
+    hcoverage (capacity - D) (by simpa [capacity] using htargetLower)
+      (by simpa [capacity] using htargetUpper)
+  have hlength :=
+    bounded_coefficient_lists_length r weights coefficients hcoefficients
+  have hbounds :=
+    bounded_coefficient_lists_member_bounds r weights coefficients hcoefficients
+  refine ⟨coefficients.map (fun c => (r : ℤ) - c), ?_, ?_, ?_⟩
+  · simp [hlength]
+  · intro d hd
+    rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    have hcBounds := hbounds c hc
+    constructor <;> omega
+  · have hmap := listWeightedSum_map_sub (r : ℤ) weights coefficients hlength.symm
+    dsimp [capacity] at hsum ⊢
+    rw [hmap, hsum]
+    ring
+
+
+/-!
+## Prefix/suffix deficit contradiction
+
+This theorem composes the already checked finite-sum lemmas into the
+central contradiction for a fixed split. It deliberately takes the
+partition's weighted-sum identity as an explicit premise: the remaining
+work is to derive that identity and the suffix weight bound from a sorted
+indexed list and its coverage witness.
+-/
+
+/-- A fixed prefix/suffix split cannot represent the critical deficit
+2*r*P+1 when the prefix has total weight P, each prefix deficit is
+bounded by 2*r, and every suffix weight is strictly larger than the
+critical deficit. This is the finite-set core of the necessity argument. -/
+theorem prefix_suffix_deficit_split_contradiction
+    {α : Type} [DecidableEq α]
+    (prefixSet suffix : Finset α)
+    (r P D : ℤ)
+    (weights deficits : α → ℤ)
+    (hr : 0 ≤ r)
+    (hP : 0 ≤ P)
+    (hD : D = 2 * r * P + 1)
+    (hprefixWeightSum : (∑ i ∈ prefixSet, weights i) = P)
+    (hprefixWeightNonnegative : ∀ i ∈ prefixSet, 0 ≤ weights i)
+    (hprefixDeficitNonnegative : ∀ i ∈ prefixSet, 0 ≤ deficits i)
+    (hprefixDeficitBound : ∀ i ∈ prefixSet, deficits i ≤ 2 * r)
+    (hsuffixWeight : ∀ i ∈ suffix, D < weights i)
+    (hsuffixDeficitNonnegative : ∀ i ∈ suffix, 0 ≤ deficits i)
+    (hsplit :
+      (∑ i ∈ prefixSet, deficits i * weights i) +
+        (∑ i ∈ suffix, deficits i * weights i) = D) :
+    False := by
+  have hDpositive : 0 < D := by
+    rw [hD]
+    nlinarith
+  have hprefixNonnegative :
+      0 ≤ (∑ i ∈ prefixSet, deficits i * weights i) := by
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (hprefixDeficitNonnegative i hi)
+      (hprefixWeightNonnegative i hi)
+  have hprefixBound :
+      (∑ i ∈ prefixSet, deficits i * weights i) ≤ 2 * r * P := by
+    rw [← hprefixWeightSum]
+    exact nonnegative_prefix_deficit_le_capacity prefixSet r weights deficits
+      hprefixWeightNonnegative hprefixDeficitBound
+  have hsuffixCase :
+      (∑ i ∈ suffix, deficits i * weights i) = 0 ∨
+        D < (∑ i ∈ suffix, deficits i * weights i) :=
+    nonnegative_deficit_sum_zero_or_gt suffix D weights deficits
+      hDpositive hsuffixWeight hsuffixDeficitNonnegative
+  have htotal :
+      (∑ i ∈ prefixSet, deficits i * weights i) +
+        (∑ i ∈ suffix, deficits i * weights i) = 2 * r * P + 1 := by
+    simpa [hD] using hsplit
+  exact deficit_from_maximum_arithmetic_contradiction
+    r P (∑ i ∈ prefixSet, deficits i * weights i)
+      (∑ i ∈ suffix, deficits i * weights i)
+      hprefixNonnegative hprefixBound htotal (by simpa [hD] using hsuffixCase)
 
 
 end AksiLatticeFormal
