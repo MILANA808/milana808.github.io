@@ -5990,4 +5990,49 @@ theorem python_suffix_residue_indexed_run_complete
     p r weights weights.length (by omega)]
   simpa using python_suffix_residue_loop_state_terminal p r weights
 
+
+/-!
+## Synchronized contract for all three suffix tables
+
+The capacity, GCD, and residue builders traverse the same weight list in
+the same descending cursor order. Package their indexed states into one
+product state so later pruning proofs can consume a single synchronized
+invariant rather than three unrelated loop facts. This combines the Lean
+list/Finset models; it does not assert interpreter-level Python equivalence.
+-/
+
+/-- Product state of the three suffix-table builders after k writes. -/
+def pythonSuffixTablesIndexedRun (r p : ℕ) (weights : List ℤ) (k : ℕ) :
+    (List ℤ × List ℕ) × List (Finset (ZMod p)) :=
+  ((pythonSuffixCapacityIndexedRun (r : ℤ) weights k,
+    pythonSuffixGcdIndexedRun weights k),
+    pythonSuffixResidueIndexedRun p r weights k)
+
+/-- All three intermediate table states share the same descending cursor. -/
+theorem python_suffix_tables_indexed_run_eq_loop_state
+    (r p : ℕ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixTablesIndexedRun r p weights k =
+      ((pythonSuffixCapacityLoopState (r : ℤ) weights (weights.length - k),
+        pythonSuffixGcdLoopState weights (weights.length - k)),
+        pythonSuffixResidueLoopState p r weights (weights.length - k)) := by
+  simp [pythonSuffixTablesIndexedRun,
+    python_suffix_capacity_indexed_run_eq_loop_state
+      (r : ℤ) weights k hk,
+    python_suffix_gcd_indexed_run_eq_loop_state weights k hk,
+    python_suffix_residue_indexed_run_eq_loop_state p r weights k hk]
+
+/-- At the terminal cursor, the synchronized product state is exactly the
+triple of complete recursive suffix tables. -/
+theorem python_suffix_tables_indexed_run_complete
+    (r p : ℕ) (weights : List ℤ) :
+    pythonSuffixTablesIndexedRun r p weights weights.length =
+      ((pythonSuffixCapacityTable (r : ℤ) weights,
+        pythonSuffixGcdTable weights),
+        suffixResidueTable p r weights) := by
+  simp [pythonSuffixTablesIndexedRun,
+    python_suffix_capacity_indexed_run_complete (r : ℤ) weights,
+    python_suffix_gcd_indexed_run_complete weights,
+    python_suffix_residue_indexed_run_complete p r weights]
+
 end AksiLatticeFormal
