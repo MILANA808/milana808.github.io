@@ -5836,8 +5836,7 @@ theorem python_suffix_capacity_indexed_run_eq_loop_state
       pythonSuffixCapacityLoopState r weights (weights.length - k) := by
   induction k with
   | zero =>
-      simpa [pythonSuffixCapacityIndexedRun] using
-        (python_suffix_capacity_loop_state_initial r weights)
+      exact (python_suffix_capacity_loop_state_initial r weights).symm
   | succ k ih =>
       have hklt : k < weights.length := by omega
       have hih : pythonSuffixCapacityIndexedRun r weights k =
@@ -5850,10 +5849,11 @@ theorem python_suffix_capacity_indexed_run_eq_loop_state
       have hnext : weights.length - k = n + 1 := by
         dsimp [n]
         omega
-      simp only [pythonSuffixCapacityIndexedRun, dif_pos hklt]
-      rw [hih, ← hnext]
-      exact python_suffix_capacity_loop_state_indexed_iteration_of_cursor
-        r weights n hn
+      simp [pythonSuffixCapacityIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+          r weights n hn)
 
 /-- Running exactly weights.length indexed capacity updates produces
 the complete recursive suffix-capacity table. -/
@@ -5863,6 +5863,6 @@ theorem python_suffix_capacity_indexed_run_complete
       pythonSuffixCapacityTable r weights := by
   rw [python_suffix_capacity_indexed_run_eq_loop_state
     r weights weights.length (by omega)]
-  exact python_suffix_capacity_loop_state_terminal r weights
+  simpa using python_suffix_capacity_loop_state_terminal r weights
 
 end AksiLatticeFormal
