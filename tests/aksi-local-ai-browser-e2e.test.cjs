@@ -47,7 +47,11 @@ const { chromium } = require("playwright");
 
     await page.goto("http://127.0.0.1:4173/aksi-local-ai/", { waitUntil: "networkidle" });
     await page.locator("#load").click();
-    await page.waitForFunction(() => document.querySelector("#load")?.disabled === false);
+    await page.waitForFunction(() => document.querySelector("#load")?.disabled === true);
+    await page.waitForFunction(() => {
+      const state = document.querySelector("#state")?.textContent;
+      return state === "Готова" || state === "Ошибка загрузки";
+    });
     const loadState = await page.locator("#state").textContent();
     if (loadState !== "Готова") {
       const detail = await page.locator("#progressText").textContent();
