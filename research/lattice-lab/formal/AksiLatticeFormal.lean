@@ -5722,6 +5722,8 @@ end AksiLatticeFormal
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
 #print axioms AksiLatticeFormal.ascending_gap_implies_bounded_signed_coverage
 
+namespace AksiLatticeFormal
+
 /-! ## Total cursor decomposition for descending suffix loops -/
 
 /-- Every in-range cursor splits a list into its current element and the
@@ -5792,3 +5794,5 @@ theorem python_suffix_residue_loop_state_indexed_iteration_of_cursor
   exact python_suffix_residue_loop_state_indexed_iteration
     p r weights (weights.drop (n + 1)) n (weights[n]'hcursor)
     hdrop rfl
+
+end AksiLatticeFormal
