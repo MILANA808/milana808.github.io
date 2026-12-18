@@ -5377,6 +5377,19 @@ They do not yet identify Python's runtime list mutation with this state
 transition; that bridge remains a separate proof obligation.
 -/
 
+/-- Updating the last cell of a replicated prefix replaces that cell
+with the supplied value and leaves the suffix untouched. -/
+theorem list_replicate_append_set_last
+    {α : Type} (n : ℕ) (a b : α) (xs : List α) :
+    (List.replicate (n + 1) a ++ xs).set n b =
+      List.replicate n a ++ b :: xs := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      simp only [Nat.succ_eq_add_one, List.replicate_succ, List.cons_append,
+        List.set]
+      rw [ih]
+
 /-- Capacity-table state specified at the next descending-loop index. -/
 def pythonSuffixCapacityLoopState
     (r : ℤ) (weights : List ℤ) (next : ℕ) : List ℤ :=
