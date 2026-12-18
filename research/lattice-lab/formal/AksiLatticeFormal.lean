@@ -5250,6 +5250,66 @@ theorem python_suffix_capacity_indexed_write_computes_prepend
       listSuffixCapacity r [weight] := by
   simp [hnext, listSuffixCapacity]
 
+
+/-!
+## Generalized indexed suffix-table step contracts
+
+The one-step arithmetic contracts above were restricted to the empty suffix.
+These generalized forms state the recurrence for an arbitrary remaining
+suffix. The GCD table receives the same explicit indexed-write contract as
+the capacity table. These lemmas still describe one iteration; they do not
+claim an invariant for the complete Python loop.
+-/
+
+/-- Prepending one weight applies the capacity recurrence to any suffix. -/
+theorem python_suffix_capacity_indexed_write_computes_prepend_suffix
+    (r weight tailCapacity : ℤ) (suffix : List ℤ)
+    (hnext : tailCapacity = listSuffixCapacity r suffix) :
+    r * |weight| + tailCapacity =
+      listSuffixCapacity r (weight :: suffix) := by
+  simp [hnext, listSuffixCapacity]
+
+/-- Prepending one weight applies the suffix-GCD recurrence to any suffix. -/
+theorem python_suffix_gcd_indexed_write_computes_prepend_suffix
+    (weight : ℤ) (tailGcd : ℕ) (suffix : List ℤ)
+    (hnext : tailGcd = listWeightGcd suffix) :
+    Nat.gcd weight.natAbs tailGcd =
+      listWeightGcd (weight :: suffix) := by
+  simp [hnext, listWeightGcd]
+
+/-- One concrete indexed assignment in the right-to-left GCD loop. -/
+def pythonSuffixGcdIndexedWrite
+    (table : List ℕ) (i : ℕ) (value : ℕ) : List ℕ :=
+  table.set i value
+
+/-- The GCD indexed assignment writes the requested value at its target. -/
+theorem python_suffix_gcd_indexed_write_target
+    (table : List ℕ) (i : ℕ) (value : ℕ)
+    (hi : i < table.length) :
+    (pythonSuffixGcdIndexedWrite table i value)[i]? = some value := by
+  simp [pythonSuffixGcdIndexedWrite, hi]
+
+/-- A GCD indexed assignment leaves every distinct cell unchanged. -/
+theorem python_suffix_gcd_indexed_write_other
+    (table : List ℕ) (i j : ℕ) (value : ℕ)
+    (hji : j ≠ i) :
+    (pythonSuffixGcdIndexedWrite table i value)[j]? = table[j]? := by
+  simp [pythonSuffixGcdIndexedWrite, Ne.symm hji]
+
+/-- Indexed capacity writes preserve the table length. -/
+theorem python_suffix_capacity_indexed_write_length
+    (table : List ℤ) (i : ℕ) (value : ℤ) :
+    (pythonSuffixCapacityIndexedWrite table i value).length =
+      table.length := by
+  simp [pythonSuffixCapacityIndexedWrite]
+
+/-- Indexed GCD writes preserve the table length. -/
+theorem python_suffix_gcd_indexed_write_length
+    (table : List ℕ) (i : ℕ) (value : ℕ) :
+    (pythonSuffixGcdIndexedWrite table i value).length =
+      table.length := by
+  simp [pythonSuffixGcdIndexedWrite]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
