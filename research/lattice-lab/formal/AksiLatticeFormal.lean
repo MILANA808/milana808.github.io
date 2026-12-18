@@ -5528,7 +5528,7 @@ theorem python_suffix_capacity_loop_state_right_neighbor
     (r : ℤ) (weights : List ℤ) (n : ℕ) :
     (pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]? =
       (pythonSuffixCapacityTable r (weights.drop (n + 1)))[0]? := by
-  simp [pythonSuffixCapacityLoopState]
+  simp [pythonSuffixCapacityLoopState, List.getElem?_append]
 
 /-- In the GCD loop state, the right-neighbor lookup is the first cell of
 the remaining suffix-GCD table. -/
@@ -5536,7 +5536,7 @@ theorem python_suffix_gcd_loop_state_right_neighbor
     (weights : List ℤ) (n : ℕ) :
     (pythonSuffixGcdLoopState weights (n + 1))[n + 1]? =
       (pythonSuffixGcdTable (weights.drop (n + 1)))[0]? := by
-  simp [pythonSuffixGcdLoopState]
+  simp [pythonSuffixGcdLoopState, List.getElem?_append]
 
 end AksiLatticeFormal
 
