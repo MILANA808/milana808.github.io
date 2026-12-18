@@ -23,7 +23,7 @@ test("caps the number and length of imported records", () => {
     memory: Array.from({ length: 20 }, (_, i) => ({ title: String(i), body: "x".repeat(5000) })),
     evidence: Array.from({ length: 20 }, (_, i) => ({ title: String(i), url: "https://example.test", excerpt: "y".repeat(5000) }))
   });
-  const payload = JSON.parse(result.split("\n")[2]);
+  const payload = JSON.parse(result.split("\n")[3]);
   assert.ok(payload.user_memory.length <= LIMITS.memoryItems);
   assert.ok(payload.source_excerpts.length <= LIMITS.evidenceItems);
   for (const item of payload.user_memory) assert.ok(item.body.length <= LIMITS.body);
@@ -37,6 +37,6 @@ test("returns no context when nothing was retrieved", () => {
 
 test("serializes deterministic calculator output as a separate data field", () => {
   const result = buildUntrustedContext({ calculation: { expression: "2+2", result: 4 } });
-  const payload = JSON.parse(result.split("\n")[2]);
+  const payload = JSON.parse(result.split("\n")[3]);
   assert.deepEqual(payload.deterministic_calculation, { expression: "2+2", result: "4" });
 });
