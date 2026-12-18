@@ -5743,5 +5743,52 @@ theorem list_drop_cursor_eq_cons_drop_succ
           have htail : n < tail.length := by
             simp only [List.length_cons] at hcursor
             omega
-          simpa [List.drop] using ih tail htail
+          simp [List.drop, ih tail htail]
 
+
+
+/-! ## Cursor-derived one-step contracts for all suffix tables
+
+These corollaries derive the current element and the next suffix directly
+from the in-range cursor. Callers no longer need to provide separate
+suffix/drop equations.
+-/
+
+/-- Capacity-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+    (r : ℤ) (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |(weights[n]'hcursor)| +
+        ((pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]?).getD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_capacity_loop_state_indexed_iteration
+    r weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
+
+/-- GCD-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_gcd_loop_state_indexed_iteration_of_cursor
+    (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd (weights[n]'hcursor).natAbs
+        (((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0)) =
+      pythonSuffixGcdLoopState weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_gcd_loop_state_indexed_iteration
+    weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
+
+/-- Residue-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_residue_loop_state_indexed_iteration_of_cursor
+    (p r : ℕ) (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r (weights[n]'hcursor)
+        (((pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]?).getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_residue_loop_state_indexed_iteration
+    p r weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
