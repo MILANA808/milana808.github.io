@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="AKSI Local AI — бесплатная открытая языковая модель, работающая на устройстве пользователя.">
+<title>AKSI · Local AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--line:#293753;--text:#eef3ff;--muted:#a3b1ca;--cyan:#73e7ff;--violet:#b8a2ff;--green:#83e9b9;--amber:#ffd48a;--red:#ff9eaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#30265a 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:20px 14px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;letter-spacing:.12em}.pill{font-size:11px;color:var(--green);border:1px solid #83e9b955;border-radius:99px;padding:5px 9px}
+h1{font-size:clamp(34px,7vw,54px);line-height:1;margin:30px 0 12px;letter-spacing:-.04em}.lead{color:var(--muted);max-width:720px}
+.panel{margin-top:16px;background:#121a2beF;border:1px solid var(--line);border-radius:16px;overflow:hidden}.head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.pad{padding:14px}.status{font-size:12px;color:var(--amber)}.note{font-size:12px;color:var(--muted)}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#ffd48a0c;color:#d4d9e8;font-size:12px;border-radius:0 9px 9px 0}
+button,textarea{font:inherit}button{background:#1b2942;color:var(--text);border:1px solid #405273;border-radius:10px;padding:10px 13px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button.primary{background:linear-gradient(110deg,#5d48c9,#167e9e);border-color:#8f9bff66;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{height:7px;background:#25314a;border-radius:9px;overflow:hidden;margin-top:12px}.bar span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9b83ff,#6be6ff);transition:width .2s}
+.chat{height:min(55vh,560px);min-height:260px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.msg{white-space:pre-wrap;overflow-wrap:anywhere;max-width:96%;padding:11px 13px;border:1px solid #30405d;border-radius:12px;background:#0d1525}.msg.user{align-self:flex-end;background:#282044}.msg.assistant{align-self:flex-start}.meta{font-size:10px;color:var(--cyan);letter-spacing:.1em;margin-bottom:5px}
+.compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}textarea{flex:1;min-width:0;min-height:50px;max-height:180px;resize:vertical;background:#080e1a;color:var(--text);border:1px solid #405273;border-radius:10px;padding:11px}
+a{color:var(--cyan);text-decoration:none}.footer{margin-top:24px;color:#8594b1;font-size:11px;text-align:center}
+@media(max-width:520px){main{padding:14px 10px 36px}.compose{flex-direction:column}.compose button{width:100%}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<header class="top"><a class="brand" href="/">⟡ AKSI MATRIX</a><span class="pill">LOCAL-FIRST · OPEN MODEL</span></header>
+<h1>AKSI <span style="color:var(--cyan)">Local AI</span></h1>
+<p class="lead">Отдельный бесплатный генеративный движок: открытая модель загружается в браузер и отвечает на самом устройстве. Серверные платные API не используются.</p>
+<section class="panel">
+ <div class="head"><b>МОДЕЛЬ НА ЭТОМ УСТРОЙСТВЕ</b><span id="state" class="status">Не загружена</span></div>
+ <div class="pad">
+  <div class="warning">Первая загрузка требует интернета и может скачать около 0,5 ГБ весов модели. После загрузки библиотека использует браузерный кэш. Вычисления идут на устройстве; скорость и возможность запуска зависят от памяти и мощности телефона/компьютера. На iPhone запуск не гарантирован: браузер может ограничить память или WASM.</div>
+  <div class="row" style="margin-top:13px"><button id="load" class="primary">Загрузить бесплатную модель</button><button id="unload">Выгрузить модель</button><span id="engine" class="note">Runtime: не инициализирован</span></div>
+  <div class="bar"><span id="progress"></span></div><div id="progressText" class="note" style="margin-top:6px">Модель не загружена. Никаких запросов к платным API нет.</div>
+ </div>
+</section>
+<section class="panel">
+ <div class="head"><b>ДИАЛОГ AKSI</b><span class="note">История хранится только в этом браузере</span></div>
+ <div id="chat" class="chat" aria-live="polite"><div class="msg assistant"><div class="meta">AKSI LOCAL</div>Загрузи модель, затем задай вопрос. Это открытая базовая модель, а не специально обученная нейросеть AKSI.</div></div>
+ <form id="form" class="compose"><textarea id="prompt" rows="2" placeholder="Напиши вопрос…" required></textarea><button id="send" class="primary" type="submit" disabled>Отправить ↗</button></form>
+ <div class="pad row"><button id="clear">Очистить диалог</button><span class="note">Без backend. Без ключей. Без платных API.</span></div>
+</section>
+<section class="panel"><div class="head"><b>ЧЕСТНЫЕ ГРАНИЦЫ</b></div><div class="pad note">
+<ul>
+<li>Модель: Qwen2.5-0.5B-Instruct, открытые ONNX-веса сообщества ONNX Community.</li>
+<li>Модель небольшая: качество рассуждений и русского языка ограничено по сравнению с крупными моделями.</li>
+<li>Весовые файлы загружаются с Hugging Face; сам вывод выполняется локально в браузере.</li>
+<li>Контекст чата локальный и не синхронизируется с backend или другими устройствами.</li>
+<li>Ответ модели не является доказательством факта. Для проверяемых утверждений нужны источники и отдельная проверка.</li>
+</ul>
+<p>Модель и формат: <a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener noreferrer">Qwen2.5-0.5B-Instruct на Hugging Face</a>. Runtime: <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener noreferrer">Transformers.js</a>.</p>
+</div></section>
+<div class="footer"><a href="/">AKSI MATRIX</a> · локальная генерация без платных API</div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const MODEL="onnx-community/Qwen2.5-0.5B-Instruct";
+const HISTORY_KEY="aksi-local-ai-history-v1";
+let generator=null, loading=null, messages=[];
+try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(saved))messages=saved.slice(-30)}catch{}
+function status(s){$("state").textContent=s}
+function progress(p,t){$("progress").style.width=Math.max(0,Math.min(100,p))+"%";$("progressText").textContent=t}
+function render(){const root=$("chat");root.replaceChildren();if(!messages.length){const el=document.createElement("div");el.className="msg assistant";el.textContent="Модель готова. Задай вопрос.";root.append(el)}else messages.forEach(m=>{const el=document.createElement("div");el.className="msg "+m.role;const meta=document.createElement("div");meta.className="meta";meta.textContent=m.role==="user"?"ТЫ":"AKSI · ЛОКАЛЬНАЯ МОДЕЛЬ";const body=document.createElement("div");body.textContent=m.content;el.append(meta,body);root.append(el)});root.scrollTop=root.scrollHeight}
+function save(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(messages.slice(-30)))}catch{}}
+async function load(){
+ if(generator)return;if(loading)return loading;
+ $("load").disabled=true;status("Загружаю…");progress(1,"Загружаю runtime Transformers.js…");
+ loading=(async()=>{
+  const mod=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
+  const {pipeline,env}=mod;env.useBrowserCache=true;env.allowRemoteModels=true;env.allowLocalModels=false;
+  const device=navigator.gpu?"webgpu":"wasm";$("engine").textContent="Runtime: Transformers.js · "+device;
+  generator=await pipeline("text-generation",MODEL,{dtype:"q4f16",device,progress_callback:(x)=>{
+   if(x&&typeof x.progress==="number")progress(x.progress*100,(x.file||"Загрузка модели")+" · "+Math.round(x.progress*100)+"%");
+   else if(x&&x.status)progress(8,String(x.status));
+  }});
+  progress(100,"Модель загружена. Генерация выполняется на этом устройстве.");status("Готова");$("send").disabled=false;
+ })().catch(e=>{generator=null;status("Ошибка загрузки");progress(0,"Не удалось загрузить модель: "+String(e.message||e));throw e}).finally(()=>{$("load").disabled=false;loading=null});
+ return loading;
+}
+$("load").addEventListener("click",()=>load().catch(()=>{}));
+$("unload").addEventListener("click",()=>{generator=null;$("send").disabled=true;status("Выгружена из памяти");progress(0,"Модель выгружена из оперативной памяти. Кэш браузера не очищен.")});
+$("clear").addEventListener("click",()=>{messages=[];save();render()});
+$("form").addEventListener("submit",async e=>{
+ e.preventDefault();const q=$("prompt").value.trim();if(!q||!generator)return;
+ $("prompt").value="";messages.push({role:"user",content:q});render();save();$("send").disabled=true;status("Генерирую локально…");
+ try{
+  const chat=[{role:"system",content:"Ты АКСИ — персональный помощник. Отвечай по-русски, прямо и ясно. Не выдумывай факты и источники. Отделяй факт от предположения. Если данных недостаточно, скажи об этом."},...messages.slice(-10)];
+  const result=await generator(chat,{max_new_tokens:256,do_sample:false,return_full_text:false});
+  const generated=result?.[0]?.generated_text;
+  let answer="";
+  if(typeof generated==="string")answer=generated;
+  else if(Array.isArray(generated)){const last=generated[generated.length-1];answer=typeof last?.content==="string"?last.content:""}
+  if(!answer.trim())throw Error("Модель вернула пустой ответ");
+  messages.push({role:"assistant",content:answer.trim()});messages=messages.slice(-30);save();render();status("Готова · локальный ответ");
+ }catch(err){messages.push({role:"assistant",content:"Ошибка локальной генерации: "+String(err.message||err)});render();status("Ошибка генерации")}
+ finally{$("send").disabled=false;$("prompt").focus()}
+});
+render();
+</script>
+</body></html>
