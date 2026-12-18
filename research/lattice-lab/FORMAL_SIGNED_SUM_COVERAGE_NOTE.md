@@ -81,17 +81,20 @@ No Python bytecode equivalence, interpreter refinement, or end-to-end implementa
 
 ## 4. Reproducibility
 
-The formal claims in Sections 1–2 are grounded in this verified baseline:
+The complete Lean source, including the suffix-table state-transition contracts, was verified at this exact revision:
 
 - Repository: [MILANA808/milana808.github.io](https://github.com/MILANA808/milana808.github.io)
 - Source: `research/lattice-lab/formal/AksiLatticeFormal.lean`
-- Verified baseline commit: `0356d8c3c25df3d271ad85ae7b7dd1d72cf6fb95`
+- Exact verified commit: `428ee01340b413399e0718c6d81403fcf796e3b0`
 - Toolchain: Lean 4.34.1; Mathlib dependency pinned by the project manifest
-- Build: `lake build --wfail` — passed
-- LeanChecker — passed
-- Axiom audit — 654 declarations under `AksiLatticeFormal`; dependencies confined to `[propext, Classical.choice, Quot.sound]`
-- Pipeline: [run 50351270039](https://github.com/MILANA808/milana808.github.io/actions/runs/50351270039)
-- Research Lab checks: [run 50351270087](https://github.com/MILANA808/milana808.github.io/actions/runs/50351270087)
+- Lean build with `--wfail`: passed (8,925 build jobs)
+- LeanChecker: passed
+- Axiom audit: 659 declarations under `AksiLatticeFormal`; all dependencies within `[propext, Classical.choice, Quot.sound]`
+- Signed-sum Python regression: 14 tests passed
+- Velvet mutable-DFS pilot build: passed (8,964 build jobs)
+- Source scan at this exact SHA: no `sorry`, `admit`, or `sorryAx` tokens found
+- Automated proof pipeline: [run 50395853684](https://github.com/MILANA808/milana808.github.io/actions/runs/50395853684)
+- Research Lab: [run 50395853572](https://github.com/MILANA808/milana808.github.io/actions/runs/50395853572)
 
 To reproduce from the formal project directory:
 
@@ -100,8 +103,7 @@ lake update
 lake build --wfail
 ```
 
-The automated pipeline additionally runs LeanChecker and the configured axiom audit. Record results against the exact commit SHA tested; do not transfer a green result from one revision to another.
-
+The automated pipeline additionally runs LeanChecker and the configured axiom audit. The CI result verifies this exact Lean revision and the configured auxiliary checks; it does not prove Python interpreter equivalence or end-to-end correctness of the mutable search implementation. Record results against the exact commit SHA tested; do not transfer a green result from one revision to another.
 ## 5. Scope
 
 The contribution documented here is a machine-checked formalization of a bounded signed-sum coverage criterion and sound interval-pruning principles, accompanied by an explicit account of the remaining implementation-refinement gap. The theorem holds under its stated hypotheses; it does not imply that arbitrary signed-sum instances satisfy those hypotheses, nor that the search program is verified end to end.
