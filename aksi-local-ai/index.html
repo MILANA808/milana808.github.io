@@ -38,6 +38,19 @@ a{color:var(--cyan);text-decoration:none}.footer{margin-top:24px;color:#8594b1;f
  <form id="form" class="compose"><textarea id="prompt" rows="2" placeholder="Напиши вопрос…" required></textarea><button id="send" class="primary" type="submit" disabled>Отправить ↗</button></form>
  <div class="pad row"><button id="clear">Очистить диалог</button><span class="note">Без backend. Без ключей. Без платных API.</span></div>
 </section>
+<section class="panel">
+ <div class="head"><b>ЛОКАЛЬНЫЕ ИСТОЧНИКИ</b><span id="evidenceStatus" class="note">0 заметок-источников</span></div>
+ <div class="pad">
+  <p class="note">Добавляй URL и выдержку из документа. Они будут подбираться к релевантным вопросам и передаваться модели с пометкой «не проверено». Само добавление не подтверждает достоверность источника.</p>
+  <form id="evidenceForm">
+   <input id="evidenceTitle" placeholder="Название источника" required style="width:100%;margin:5px 0;padding:10px;background:#080e1a;color:var(--text);border:1px solid #405273;border-radius:9px">
+   <input id="evidenceUrl" type="url" placeholder="https://…" required style="width:100%;margin:5px 0;padding:10px;background:#080e1a;color:var(--text);border:1px solid #405273;border-radius:9px">
+   <textarea id="evidenceText" rows="3" placeholder="Короткая выдержка / факт для поиска…" required style="width:100%;margin:5px 0"></textarea>
+   <button class="primary" type="submit">Сохранить локальную заметку</button>
+  </form>
+  <div id="evidenceList" class="note" style="margin-top:10px"></div>
+ </div>
+</section>
 <section class="panel"><div class="head"><b>ЧЕСТНЫЕ ГРАНИЦЫ</b></div><div class="pad note">
 <ul>
 <li>Модель: Qwen2.5-0.5B-Instruct, открытые ONNX-веса сообщества ONNX Community.</li>
@@ -85,6 +98,40 @@ function refreshMemoryStatus(){
  const n=readPersonalMemory().length;
  $("memoryStatus").textContent=n+" записей из Personal Intelligence · локально";
 }
+const EVIDENCE_KEY="aksi-local-evidence-v1";
+function readEvidence(){try{const x=JSON.parse(localStorage.getItem(EVIDENCE_KEY)||"[]");return Array.isArray(x)?x.slice(-100):[]}catch{return []}}
+function refreshEvidence(){
+ const rows=readEvidence();$("evidenceStatus").textContent=rows.length+" локальных заметок";
+ const root=$("evidenceList");root.replaceChildren();
+ rows.slice(-8).reverse().forEach((x)=>{const p=document.createElement("p");const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title;a.append(" ↗");p.append(a,document.createTextNode(" · не проверено"));root.append(p)});
+}
+$("evidenceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("evidenceTitle").value.trim(),url=$("evidenceUrl").value.trim(),excerpt=$("evidenceText").value.trim();
+ try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw Error("Только HTTP(S)")}
+ catch{$("evidenceStatus").textContent="Нужен корректный HTTP(S) URL";return}
+ if(!title||!excerpt)return;
+ const rows=readEvidence();rows.push({title,url,excerpt,addedAt:new Date().toISOString(),verified:false});
+ localStorage.setItem(EVIDENCE_KEY,JSON.stringify(rows.slice(-100)));
+ $("evidenceTitle").value="";$("evidenceUrl").value="";$("evidenceText").value="";
+ refreshEvidence();
+});
+function retrieveEvidence(query){
+ const q=new Set(terms(query));
+ return readEvidence().map(x=>({...x,score:terms(x.title+" "+x.excerpt).reduce((n,w)=>n+(q.has(w)?1:0),0)}))
+  .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+}
+function safeCalculate(expression){
+ const s=String(expression||"").replace(/,/g,".").trim();
+ if(!s||s.length>100||!/^[0-9+*/().\\s-]+$/.test(s))return null;
+ const tokens=s.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+*/-]/g);
+ if(!tokens||tokens.join("")!==s.replace(/\\s/g,""))return null;
+ let pos=0;
+ function primary(){const t=tokens[pos++];if(t==="("){const v=add();if(tokens[pos++]!==")")throw Error("скобки");return v}if(t==="-")return -primary();if(t==="+")return primary();const n=Number(t);if(!Number.isFinite(n))throw Error("число");return n}
+ function mul(){let v=primary();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],r=primary();if(op==="/"&&r===0)throw Error("деление на ноль");v=op==="*"?v*r:v/r}return v}
+ function add(){let v=mul();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],r=mul();v=op==="+"?v+r:v-r}return v}
+ try{const value=add();if(pos!==tokens.length||!Number.isFinite(value))return null;return Object.is(value,-0)?0:value}catch{return null}
+}
 async function load(){
  if(generator)return;if(loading)return loading;
  $("load").disabled=true;status("Загружаю…");progress(1,"Загружаю runtime Transformers.js…");
@@ -117,9 +164,11 @@ $("form").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("prompt").value.trim();if(!q||!generator)return;
  $("prompt").value="";messages.push({role:"user",content:q});render();save();$("send").disabled=true;status("Генерирую локально…");
  try{
-  const memory=retrieveMemory(q);
-  const memoryBlock=memory.length?"\n\nРЕЛЕВАНТНАЯ ПАМЯТЬ ПОЛЬЗОВАТЕЛЯ (это пользовательские заметки, они могут быть неполными или ошибочными; не выдавай их за независимо проверенные факты):\n"+memory.map((x,i)=>(i+1)+". ["+x.category+"; источник: "+x.source+"] "+x.title+": "+x.body).join("\n"):"";
-  const system="Ты АКСИ — персональный помощник. Отвечай по-русски, прямо и ясно. Не выдумывай факты и источники. Отделяй факт от предположения. Если данных недостаточно, скажи об этом. Учитывай предоставленную релевантную память, но помечай её как пользовательский контекст, а не подтверждённое доказательство."+memoryBlock;
+  const memory=retrieveMemory(q), evidence=retrieveEvidence(q), calculation=safeCalculate(q);
+  const memoryBlock=memory.length?"\n\nПАМЯТЬ ПОЛЬЗОВАТЕЛЯ (не независимо проверена):\n"+memory.map((x,i)=>(i+1)+". ["+x.category+"; "+x.source+"] "+x.title+": "+x.body).join("\n"):"";
+  const evidenceBlock=evidence.length?"\n\nЗАМЕТКИ ОБ ИСТОЧНИКАХ (пользовательские выдержки; URL не проверялись автоматически, достоверность не подтверждена):\n"+evidence.map((x,i)=>(i+1)+". "+x.title+" — "+x.url+"\nВыдержка: "+x.excerpt).join("\n"):"";
+  const toolBlock=calculation!==null?"\n\nЛОКАЛЬНЫЙ ИНСТРУМЕНТ-КАЛЬКУЛЯТОР: выражение "+q+"; результат "+calculation+". Это вычисление простого арифметического выражения, не внешняя проверка.":"";
+  const system="Ты АКСИ — персональный помощник. Отвечай по-русски, прямо и ясно. Не выдумывай факты и источники. Отделяй факт от предположения. Если данных недостаточно, скажи об этом. Учитывай память как пользовательский контекст. Не называй выдержки доказательствами без проверки. Не утверждай, что открывала URL или проверяла источник, если этого не было."+memoryBlock+evidenceBlock+toolBlock;
   const chat=[{role:"system",content:system},...messages.slice(-10)];
   const result=await generator(chat,{max_new_tokens:256,do_sample:false,return_full_text:false});
   const generated=result?.[0]?.generated_text;
@@ -132,7 +181,8 @@ $("form").addEventListener("submit",async e=>{
  finally{$("send").disabled=false;$("prompt").focus()}
 });
 refreshMemoryStatus();
-window.addEventListener("storage",refreshMemoryStatus);
+refreshEvidence();
+window.addEventListener("storage",()=>{refreshMemoryStatus();refreshEvidence()});
 render();
 </script>
 </body></html>
