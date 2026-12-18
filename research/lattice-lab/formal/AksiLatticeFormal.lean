@@ -5393,7 +5393,7 @@ theorem python_suffix_capacity_loop_state_initial (r : ℤ) (weights : List ℤ)
     pythonSuffixCapacityLoopState r weights weights.length =
       pythonSuffixCapacityInitialTable weights.length := by
   simp [pythonSuffixCapacityLoopState, pythonSuffixCapacityInitialTable,
-    pythonSuffixCapacityTable]
+    pythonSuffixCapacityTable, List.replicate_succ]
 
 /-- The GCD loop-state specification agrees with Python's all-zero
 initial allocation when the cursor is at the end of the weights. -/
@@ -5401,7 +5401,7 @@ theorem python_suffix_gcd_loop_state_initial (weights : List ℤ) :
     pythonSuffixGcdLoopState weights weights.length =
       pythonSuffixGcdInitialTable weights.length := by
   simp [pythonSuffixGcdLoopState, pythonSuffixGcdInitialTable,
-    pythonSuffixGcdTable]
+    pythonSuffixGcdTable, List.replicate_succ]
 
 /-- At cursor zero, the capacity loop-state specification is the complete
 recursive suffix-capacity table. -/
@@ -5422,7 +5422,6 @@ followed by the already-specified right suffix. The caller supplies the
 drop decomposition, keeping list-index arithmetic explicit. -/
 theorem python_suffix_capacity_loop_state_step
     (r : ℤ) (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
-    (hnext : 0 < next)
     (hdrop : weights.drop (next - 1) = weight :: suffix)
     (hsuffix : suffix = weights.drop next) :
     pythonSuffixCapacityTable r (weights.drop (next - 1)) =
@@ -5436,12 +5435,11 @@ theorem python_suffix_capacity_loop_state_step
 followed by the already-specified right suffix. -/
 theorem python_suffix_gcd_loop_state_step
     (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
-    (hnext : 0 < next)
     (hdrop : weights.drop (next - 1) = weight :: suffix)
     (hsuffix : suffix = weights.drop next) :
     pythonSuffixGcdTable (weights.drop (next - 1)) =
       Nat.gcd weight.natAbs
-        (pythonSuffixGcdTable (weights.drop next)).headD 0 ::
+        ((pythonSuffixGcdTable (weights.drop next)).headD 0) ::
         pythonSuffixGcdTable (weights.drop next) := by
   rw [hdrop, hsuffix]
   rfl
