@@ -5712,64 +5712,6 @@ theorem python_suffix_residue_loop_state_indexed_iteration
     p r weights suffix n weight hdrop hsuffix
 
 
-/-!
-## Loop-wide induction for the indexed suffix-GCD builder
-
-This mirrors the capacity-loop construction, but the accumulator is a
-natural-number GCD table. Each descending write reads the right neighbor
-from the current state and writes the GCD of the current absolute weight
-with that neighbor. The theorem is about the finite list-state model.
--/
-
-/-- Execute the first k descending writes of the suffix-GCD loop. -/
-def pythonSuffixGcdIndexedRun (weights : List ℤ) :
-    ℕ → List ℕ
-  | 0 => pythonSuffixGcdInitialTable weights.length
-  | k + 1 =>
-      if hk : k < weights.length then
-        let n := weights.length - (k + 1)
-        (pythonSuffixGcdIndexedRun weights k).set n
-          (Nat.gcd (weights[n]'(by dsimp [n]; omega)).natAbs
-            ((pythonSuffixGcdIndexedRun weights k)[n + 1]?).getD 0)
-      else
-        pythonSuffixGcdIndexedRun weights k
-
-/-- After k descending writes, the GCD list is the cursor-indexed state. -/
-theorem python_suffix_gcd_indexed_run_eq_loop_state
-    (weights : List ℤ) (k : ℕ)
-    (hk : k ≤ weights.length) :
-    pythonSuffixGcdIndexedRun weights k =
-      pythonSuffixGcdLoopState weights (weights.length - k) := by
-  induction k with
-  | zero =>
-      exact (python_suffix_gcd_loop_state_initial weights).symm
-  | succ k ih =>
-      have hklt : k < weights.length := by omega
-      have hih : pythonSuffixGcdIndexedRun weights k =
-          pythonSuffixGcdLoopState weights (weights.length - k) :=
-        ih (by omega)
-      let n := weights.length - (k + 1)
-      have hn : n < weights.length := by
-        dsimp [n]
-        omega
-      have hnext : weights.length - k = n + 1 := by
-        dsimp [n]
-        omega
-      simp [pythonSuffixGcdIndexedRun, hklt]
-      rw [hih]
-      simpa [n, hnext] using
-        (python_suffix_gcd_loop_state_indexed_iteration_of_cursor
-          weights n hn)
-
-/-- Running exactly weights.length indexed GCD updates produces the
-complete recursive suffix-GCD table. -/
-theorem python_suffix_gcd_indexed_run_complete
-    (weights : List ℤ) :
-    pythonSuffixGcdIndexedRun weights weights.length =
-      pythonSuffixGcdTable weights := by
-  rw [python_suffix_gcd_indexed_run_eq_loop_state
-    weights weights.length (by omega)]
-  simpa using python_suffix_gcd_loop_state_terminal weights
 
 end AksiLatticeFormal
 
@@ -5924,5 +5866,68 @@ theorem python_suffix_capacity_indexed_run_complete
   rw [python_suffix_capacity_indexed_run_eq_loop_state
     r weights weights.length (by omega)]
   simpa using python_suffix_capacity_loop_state_terminal r weights
+
+end AksiLatticeFormal
+
+namespace AksiLatticeFormal
+
+/-!
+## Loop-wide induction for the indexed suffix-GCD builder
+
+The preceding cursor theorem proves one right-to-left write. This section
+executes those writes in order and identifies every intermediate list with
+the cursor-indexed mathematical suffix state. This remains a Lean list-state
+model, not a proof of Python interpreter execution.
+-/
+
+/-- Execute the first k descending writes of the suffix-GCD loop. -/
+def pythonSuffixGcdIndexedRun (weights : List ℤ) :
+    ℕ → List ℕ
+  | 0 => pythonSuffixGcdInitialTable weights.length
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixGcdIndexedRun weights k).set n
+          (Nat.gcd (weights[n]'(by dsimp [n]; omega)).natAbs
+            (((pythonSuffixGcdIndexedRun weights k)[n + 1]?).getD 0))
+      else
+        pythonSuffixGcdIndexedRun weights k
+
+/-- After k descending writes, the GCD list is the cursor-indexed state. -/
+theorem python_suffix_gcd_indexed_run_eq_loop_state
+    (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixGcdIndexedRun weights k =
+      pythonSuffixGcdLoopState weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      exact (python_suffix_gcd_loop_state_initial weights).symm
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixGcdIndexedRun weights k =
+          pythonSuffixGcdLoopState weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp [pythonSuffixGcdIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_gcd_loop_state_indexed_iteration_of_cursor
+          weights n hn)
+
+/-- Running exactly weights.length indexed GCD updates produces the
+complete recursive suffix-GCD table. -/
+theorem python_suffix_gcd_indexed_run_complete
+    (weights : List ℤ) :
+    pythonSuffixGcdIndexedRun weights weights.length =
+      pythonSuffixGcdTable weights := by
+  rw [python_suffix_gcd_indexed_run_eq_loop_state
+    weights weights.length (by omega)]
+  simpa using python_suffix_gcd_loop_state_terminal weights
 
 end AksiLatticeFormal
