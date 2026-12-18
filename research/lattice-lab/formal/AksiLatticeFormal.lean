@@ -5386,8 +5386,8 @@ theorem list_replicate_append_set_last
   induction n with
   | zero => rfl
   | succ n ih =>
-      simp only [Nat.succ_eq_add_one, List.replicate_succ, List.cons_append,
-        List.set]
+      change a :: ((List.replicate (n + 1) a ++ xs).set n b) =
+        a :: (List.replicate n a ++ b :: xs)
       rw [ih]
 
 /-- Capacity-table state specified at the next descending-loop index. -/
