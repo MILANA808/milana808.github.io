@@ -5122,6 +5122,134 @@ theorem operational_push_keeps_advanced_parent
   rfl
 
 
+
+/-!
+## Reverse-fold refinement for Python suffix capacity and GCD tables
+
+The Python implementation constructs both tables by starting with the
+empty-suffix value and scanning the weights from right to left. These
+folds model that exact iteration order. The per-index theorems identify
+every produced entry with the corresponding mathematical suffix, including
+the terminal empty suffix.
+-/
+
+/-- Capacity table built by the same reverse-order fold as Python. -/
+def pythonSuffixCapacityReverseFold (r : ℤ) (weights : List ℤ) :
+    List ℤ :=
+  weights.reverse.foldl
+    (fun table weight => (r * |weight| + table.headD 0) :: table)
+    [0]
+
+/-- The concrete reverse-order fold has exactly the recursive capacity
+table specification. -/
+theorem python_suffix_capacity_reverse_fold_eq
+    (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityReverseFold r weights =
+      pythonSuffixCapacityTable r weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixCapacityReverseFold, pythonSuffixCapacityTable]
+  | cons weight weights ih =>
+      simp only [pythonSuffixCapacityReverseFold, List.reverse_cons]
+      rw [List.foldl_append]
+      simp only [List.foldl_cons, List.foldl_nil]
+      change
+        (r * |weight| +
+          (pythonSuffixCapacityReverseFold r weights).headD 0) ::
+          pythonSuffixCapacityReverseFold r weights =
+        pythonSuffixCapacityTable r (weight :: weights)
+      rw [ih]
+      rfl
+
+/-- Every entry produced by the capacity reverse fold is the capacity of
+the suffix beginning at that index. -/
+theorem python_suffix_capacity_reverse_fold_get_eq_drop
+    (r : ℤ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixCapacityReverseFold r weights)[i]? =
+      some (listSuffixCapacity r (weights.drop i)) := by
+  rw [python_suffix_capacity_reverse_fold_eq]
+  exact python_suffix_capacity_table_get_eq_drop r weights i hi
+
+/-- GCD table built by the same reverse-order fold as Python. -/
+def pythonSuffixGcdReverseFold (weights : List ℤ) : List ℕ :=
+  weights.reverse.foldl
+    (fun table weight => Nat.gcd weight.natAbs (table.headD 0) :: table)
+    [0]
+
+/-- The concrete reverse-order GCD fold has exactly the recursive table
+specification, including the terminal zero. -/
+theorem python_suffix_gcd_reverse_fold_eq
+    (weights : List ℤ) :
+    pythonSuffixGcdReverseFold weights = pythonSuffixGcdTable weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixGcdReverseFold, pythonSuffixGcdTable]
+  | cons weight weights ih =>
+      simp only [pythonSuffixGcdReverseFold, List.reverse_cons]
+      rw [List.foldl_append]
+      simp only [List.foldl_cons, List.foldl_nil]
+      change
+        Nat.gcd weight.natAbs
+          ((pythonSuffixGcdReverseFold weights).headD 0) ::
+          pythonSuffixGcdReverseFold weights =
+        pythonSuffixGcdTable (weight :: weights)
+      rw [ih]
+      rfl
+
+/-- Every entry produced by the GCD reverse fold is the GCD of the
+matching remaining suffix. -/
+theorem python_suffix_gcd_reverse_fold_get_eq_drop
+    (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixGcdReverseFold weights)[i]? =
+      some (listWeightGcd (weights.drop i)) := by
+  rw [python_suffix_gcd_reverse_fold_eq]
+  exact python_suffix_gcd_table_get_eq_drop weights i hi
+
+
+/-!
+## Indexed-write contract for the Python suffix-capacity loop
+
+The reverse-fold theorems above characterize the mathematical table. The
+Python helper, however, mutates one indexed list cell per iteration. The
+following local contract isolates that concrete write: the newly written
+cell receives the value computed from its already-built right neighbor, and
+all other cells remain unchanged. This is a one-iteration bridge, not yet
+the invariant for the entire loop.
+-/
+
+/-- One concrete indexed assignment in the right-to-left capacity loop. -/
+def pythonSuffixCapacityIndexedWrite
+    (table : List ℤ) (i : ℕ) (value : ℤ) : List ℤ :=
+  table.set i value
+
+/-- The indexed assignment writes the requested value at its target cell. -/
+theorem python_suffix_capacity_indexed_write_target
+    (table : List ℤ) (i : ℕ) (value : ℤ)
+    (hi : i < table.length) :
+    (pythonSuffixCapacityIndexedWrite table i value)[i]? = some value := by
+  simp [pythonSuffixCapacityIndexedWrite, hi]
+
+/-- An indexed assignment leaves every distinct cell unchanged. -/
+theorem python_suffix_capacity_indexed_write_other
+    (table : List ℤ) (i j : ℕ) (value : ℤ)
+    (hji : j ≠ i) :
+    (pythonSuffixCapacityIndexedWrite table i value)[j]? = table[j]? := by
+  simp [pythonSuffixCapacityIndexedWrite, Ne.symm hji]
+
+/--
+If the right-neighbor cell already stores the capacity of the remaining
+suffix, the Python update expression computes the capacity for the suffix
+with the current weight prepended.
+-/
+theorem python_suffix_capacity_indexed_write_computes_prepend
+    (r weight tailCapacity : ℤ)
+    (hnext : tailCapacity = listSuffixCapacity r []) :
+    r * |weight| + tailCapacity =
+      listSuffixCapacity r [weight] := by
+  simp [hnext, listSuffixCapacity]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
