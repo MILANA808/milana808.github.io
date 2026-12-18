@@ -33,7 +33,7 @@ a{color:var(--cyan);text-decoration:none}.footer{margin-top:24px;color:#8594b1;f
  </div>
 </section>
 <section class="panel">
- <div class="head"><b>ДИАЛОГ AKSI</b><span class="note">История хранится только в этом браузере</span></div>
+ <div class="head"><b>ДИАЛОГ AKSI</b><span id="memoryStatus" class="note">Локальная память не подключена</span></div>
  <div id="chat" class="chat" aria-live="polite"><div class="msg assistant"><div class="meta">AKSI LOCAL</div>Загрузи модель, затем задай вопрос. Это открытая базовая модель, а не специально обученная нейросеть AKSI.</div></div>
  <form id="form" class="compose"><textarea id="prompt" rows="2" placeholder="Напиши вопрос…" required></textarea><button id="send" class="primary" type="submit" disabled>Отправить ↗</button></form>
  <div class="pad row"><button id="clear">Очистить диалог</button><span class="note">Без backend. Без ключей. Без платных API.</span></div>
@@ -60,6 +60,31 @@ function status(s){$("state").textContent=s}
 function progress(p,t){$("progress").style.width=Math.max(0,Math.min(100,p))+"%";$("progressText").textContent=t}
 function render(){const root=$("chat");root.replaceChildren();if(!messages.length){const el=document.createElement("div");el.className="msg assistant";el.textContent="Модель готова. Задай вопрос.";root.append(el)}else messages.forEach(m=>{const el=document.createElement("div");el.className="msg "+m.role;const meta=document.createElement("div");meta.className="meta";meta.textContent=m.role==="user"?"ТЫ":"AKSI · ЛОКАЛЬНАЯ МОДЕЛЬ";const body=document.createElement("div");body.textContent=m.content;el.append(meta,body);root.append(el)});root.scrollTop=root.scrollHeight}
 function save(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(messages.slice(-30)))}catch{}}
+function readPersonalMemory(){
+ const rows=[];
+ try{
+  const db=JSON.parse(localStorage.getItem("aksi-personal-intelligence-v1")||"{}");
+  if(Array.isArray(db.memory))db.memory.forEach(x=>{if(x&&x.title&&x.body)rows.push({title:String(x.title),body:String(x.body),category:String(x.category||"память"),source:String(x.source||"локальная память")})});
+ }catch{}
+ try{
+  const mind=JSON.parse(localStorage.getItem("aksi-mind-core-v1")||"{}");
+  if(Array.isArray(mind.concepts))mind.concepts.forEach(x=>{if(x&&x.name&&x.definition)rows.push({title:String(x.name),body:String(x.definition),category:String(x.category||"понятие"),source:"локальное ядро понятий"})});
+ }catch{}
+ return rows;
+}
+function terms(s){return String(s||"").toLowerCase().replace(/ё/g,"е").split(/[^а-яa-z0-9]+/i).filter(w=>w.length>2)}
+function retrieveMemory(query){
+ const q=new Set(terms(query));
+ return readPersonalMemory().map(x=>{
+  const ws=terms(x.title+" "+x.body+" "+x.category);
+  const score=ws.reduce((n,w)=>n+(q.has(w)?1:0),0);
+  return {...x,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
+}
+function refreshMemoryStatus(){
+ const n=readPersonalMemory().length;
+ $("memoryStatus").textContent=n+" записей из Personal Intelligence · локально";
+}
 async function load(){
  if(generator)return;if(loading)return loading;
  $("load").disabled=true;status("Загружаю…");progress(1,"Загружаю runtime Transformers.js…");
@@ -92,7 +117,10 @@ $("form").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("prompt").value.trim();if(!q||!generator)return;
  $("prompt").value="";messages.push({role:"user",content:q});render();save();$("send").disabled=true;status("Генерирую локально…");
  try{
-  const chat=[{role:"system",content:"Ты АКСИ — персональный помощник. Отвечай по-русски, прямо и ясно. Не выдумывай факты и источники. Отделяй факт от предположения. Если данных недостаточно, скажи об этом."},...messages.slice(-10)];
+  const memory=retrieveMemory(q);
+  const memoryBlock=memory.length?"\n\nРЕЛЕВАНТНАЯ ПАМЯТЬ ПОЛЬЗОВАТЕЛЯ (это пользовательские заметки, они могут быть неполными или ошибочными; не выдавай их за независимо проверенные факты):\n"+memory.map((x,i)=>(i+1)+". ["+x.category+"; источник: "+x.source+"] "+x.title+": "+x.body).join("\n"):"";
+  const system="Ты АКСИ — персональный помощник. Отвечай по-русски, прямо и ясно. Не выдумывай факты и источники. Отделяй факт от предположения. Если данных недостаточно, скажи об этом. Учитывай предоставленную релевантную память, но помечай её как пользовательский контекст, а не подтверждённое доказательство."+memoryBlock;
+  const chat=[{role:"system",content:system},...messages.slice(-10)];
   const result=await generator(chat,{max_new_tokens:256,do_sample:false,return_full_text:false});
   const generated=result?.[0]?.generated_text;
   let answer="";
@@ -103,6 +131,8 @@ $("form").addEventListener("submit",async e=>{
  }catch(err){messages.push({role:"assistant",content:"Ошибка локальной генерации: "+String(err.message||err)});render();status("Ошибка генерации")}
  finally{$("send").disabled=false;$("prompt").focus()}
 });
+refreshMemoryStatus();
+window.addEventListener("storage",refreshMemoryStatus);
 render();
 </script>
 </body></html>
