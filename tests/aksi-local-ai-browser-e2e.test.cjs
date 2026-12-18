@@ -54,6 +54,14 @@ const { chromium } = require("playwright");
     );
 
     await page.goto("http://127.0.0.1:4173/aksi-local-ai/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => window.__AKSI_LOCAL_AI_READY__ === true, null, { timeout: 15000 }).catch(async error => {
+      const snapshot = await page.evaluate(() => ({
+        readyState: document.readyState,
+        moduleScripts: [...document.querySelectorAll('script[type="module"]')].map(script => script.src || "inline"),
+        state: document.querySelector("#state")?.textContent
+      }));
+      throw new Error("Local AI module did not finish initialization: " + JSON.stringify({ snapshot, browserDiagnostics, pageErrors }) + " — " + error.message);
+    });
     await page.locator("#load").click();
     await page.waitForFunction(() => document.querySelector("#state")?.textContent !== "Не загружена", null, { timeout: 15000 }).catch(async error => {
       const snapshot = await page.evaluate(() => ({
