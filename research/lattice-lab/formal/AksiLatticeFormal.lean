@@ -2066,7 +2066,7 @@ def pythonViableTargetCheck
 
 /-- With the Python API's validated modulus bound, the ordered Boolean
 implementation accepts exactly the targets accepted by the mathematical
-viability predicate. -/
+viability predicate. The proof splits the short-circuit branches explicitly. -/
 theorem python_viable_target_check_eq_true_iff
     (r : ℕ) (weights : List ℤ) (index : ℕ)
     (partialSum target : ℤ) (moduli : List ℕ)
@@ -2074,22 +2074,51 @@ theorem python_viable_target_check_eq_true_iff
     pythonViableTargetCheck r weights index partialSum target moduli = true ↔
       pythonViableTarget r weights index partialSum target moduli := by
   classical
-  simp only [pythonViableTargetCheck, pythonViableTarget,
-    if_pos, if_neg, decide_eq_true_eq,
-    python_gcd_divisibility_check_bool_eq_true_iff]
-  constructor
-  · intro h
-    rcases h with ⟨hlower, hupper, hgcd, hres⟩
-    refine ⟨?_, ?_, hgcd, ?_⟩
-    · exact hlower
-    · exact hupper
-    · intro p hp hpos
-      exact hres p hp (by omega)
-  · rintro ⟨hlower, hupper, hgcd, hres⟩
-    refine ⟨hlower, hupper, hgcd, ?_⟩
-    intro p hp
-    apply hres p hp
-    exact (by omega : 0 < p)
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  let capacity := listSuffixCapacity (r : ℤ) suffix
+  change
+    (if decide (residual < -capacity) then false
+     else if decide (capacity < residual) then false
+     else if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual)
+       then false
+       else moduli.all (fun p =>
+         decide (Int.toNat (residual % (p : ℤ)) ∈
+           pythonSuffixResidues p r suffix))) = true ↔
+    (-capacity ≤ residual ∧ residual ≤ capacity ∧
+      pythonGcdDivisibilityCheck (listWeightGcd suffix) residual ∧
+      ∀ p ∈ moduli, 0 < p →
+        Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix)
+  by_cases hlow : residual < -capacity
+  · simp [hlow]
+  · by_cases hhigh : capacity < residual
+    · simp [hlow, hhigh]
+    · have hlow' : -capacity ≤ residual := by omega
+      have hhigh' : residual ≤ capacity := by omega
+      constructor
+      · intro h
+        have hgcd :
+            pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true := by
+          by_contra hfalse
+          simp [hlow, hhigh, hfalse] at h
+        have hspec :=
+          (python_gcd_divisibility_check_bool_eq_true_iff
+            (listWeightGcd suffix) residual).mp hgcd
+        refine ⟨hlow', hhigh', hspec, ?_⟩
+        intro p hp hpos
+        have hall := List.all_eq_true.mp h
+        have hp' := hall p hp
+        exact (decide_eq_true_eq.mp hp')
+      · rintro ⟨_, _, hgcd, hres⟩
+        have hgcdBool :
+            pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true :=
+          (python_gcd_divisibility_check_bool_eq_true_iff
+            (listWeightGcd suffix) residual).mpr hgcd
+        apply Bool.eq_true_of_decide
+        simp [hlow, hhigh, hgcdBool, List.all_eq_true,
+          decide_eq_true_eq]
+        intro p hp
+        exact hres p hp (by omega)
 
 /-- The first capacity rejection is an actual short-circuit branch. -/
 theorem python_viable_target_check_rejects_below_capacity
@@ -2104,17 +2133,14 @@ theorem python_viable_target_check_rejects_below_capacity
 /-- The upper-capacity rejection is reached after the lower bound passes. -/
 theorem python_viable_target_check_rejects_above_capacity
     (r : ℕ) (weights : List ℤ) (index : ℕ)
-    (partialSum target : ℤ) (moduli : List ℕ)
-    (hlower :
-      -listSuffixCapacity (r : ℤ) (weights.drop index) ≤
-        target - partialSum)
+    (partialSum target : ℤ)
     (habove :
       listSuffixCapacity (r : ℤ) (weights.drop index) <
         target - partialSum) :
     pythonViableTargetCheck r weights index partialSum target moduli = false := by
-  simp [pythonViableTargetCheck, hlower, habove]
+  simp [pythonViableTargetCheck, habove]
 
-/-- GCD rejection is reached only after both interval bounds pass. -/
+/-- GCD rejection after both interval bounds pass. -/
 theorem python_viable_target_check_rejects_gcd
     (r : ℕ) (weights : List ℤ) (index : ℕ)
     (partialSum target : ℤ) (moduli : List ℕ)
@@ -2134,7 +2160,13 @@ theorem python_viable_target_check_rejects_gcd
     cases hcheck : pythonGcdDivisibilityCheckBool
         (listWeightGcd (weights.drop index)) (target - partialSum) <;>
       simp_all [python_gcd_divisibility_check_bool_eq_true_iff]
-  simp [pythonViableTargetCheck, hlower, hupper, hgcdBool]
+  have hnotlow :
+      ¬ target - partialSum <
+        -listSuffixCapacity (r : ℤ) (weights.drop index) := by omega
+  have hnotupper :
+      ¬ listSuffixCapacity (r : ℤ) (weights.drop index) <
+        target - partialSum := by omega
+  simp [pythonViableTargetCheck, hnotlow, hnotupper, hgcdBool]
 
 /-!
 ## Adjacent-interval bridge for bounded signed-sum coverage
