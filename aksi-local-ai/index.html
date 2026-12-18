@@ -63,8 +63,10 @@ a{color:var(--cyan);text-decoration:none}.footer{margin-top:24px;color:#8594b1;f
 </div></section>
 <div class="footer"><a href="/">AKSI MATRIX</a> · локальная генерация без платных API</div>
 </main>
+<script src="./context.js"></script>
 <script type="module">
-import {buildUntrustedContext} from "./context.js";
+const buildUntrustedContext=window.AKSI_BUILD_UNTRUSTED_CONTEXT;
+if(typeof buildUntrustedContext!=="function")throw new Error("AKSI context builder failed to initialize");
 const $=id=>document.getElementById(id);
 const MODEL="onnx-community/Qwen2.5-0.5B-Instruct";
 const HISTORY_KEY="aksi-local-ai-history-v1";
