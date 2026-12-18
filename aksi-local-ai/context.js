@@ -71,3 +71,7 @@ function buildUntrustedContext({ memory = [], evidence = [], calculation = null 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { buildUntrustedContext, LIMITS };
 }
+if (typeof window !== "undefined") {
+  window.AKSI_BUILD_UNTRUSTED_CONTEXT = buildUntrustedContext;
+  window.AKSI_CONTEXT_LIMITS = LIMITS;
+}
