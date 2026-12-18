@@ -5191,7 +5191,7 @@ theorem python_suffix_gcd_reverse_fold_eq
       simp only [List.foldl_cons, List.foldl_nil]
       change
         Nat.gcd weight.natAbs
-          (pythonSuffixGcdReverseFold weights).headD 0 ::
+          ((pythonSuffixGcdReverseFold weights).headD 0) ::
           pythonSuffixGcdReverseFold weights =
         pythonSuffixGcdTable (weight :: weights)
       rw [ih]
