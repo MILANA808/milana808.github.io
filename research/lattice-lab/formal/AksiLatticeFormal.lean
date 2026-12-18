@@ -637,6 +637,74 @@ def listSuffixCapacity (r : ℤ) : List ℤ → ℤ
   | [] => 0
   | w :: ws => r * |w| + listSuffixCapacity r ws
 
+/-- Forward representation of Python's right-to-left suffix-capacity
+table, including the terminal zero. -/
+def pythonSuffixCapacityTable (r : ℤ) : List ℤ → List ℤ
+  | [] => [0]
+  | weight :: weights =>
+      let tailTable := pythonSuffixCapacityTable r weights
+      (r * |weight| + tailTable.headD 0) :: tailTable
+
+/-- The first table entry is the capacity of the complete suffix. -/
+theorem python_suffix_capacity_table_head_eq_list_suffix_capacity
+    (r : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacityTable r weights).headD 0 =
+      listSuffixCapacity r weights := by
+  induction weights with
+  | nil =>
+      simp [pythonSuffixCapacityTable, listSuffixCapacity]
+  | cons weight weights ih =>
+      change r * |weight| +
+        (pythonSuffixCapacityTable r weights).headD 0 =
+        r * |weight| + listSuffixCapacity r weights
+      rw [ih]
+
+/-- The capacity table contains one entry for every suffix and a terminal
+zero for the empty suffix. -/
+theorem python_suffix_capacity_table_length
+    (r : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacityTable r weights).length = weights.length + 1 := by
+  induction weights with
+  | nil => simp [pythonSuffixCapacityTable]
+  | cons weight weights ih =>
+      simp [pythonSuffixCapacityTable, ih]
+
+/-- Every capacity-table index is exactly the capacity of the corresponding
+remaining suffix, including the terminal empty suffix. -/
+theorem python_suffix_capacity_table_get_eq_drop
+    (r : ℤ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) :
+    (pythonSuffixCapacityTable r weights)[i]? =
+      some (listSuffixCapacity r (weights.drop i)) := by
+  induction weights generalizing i with
+  | nil =>
+      have hzero : i = 0 := by
+        have hi' : i ≤ 0 := by simpa using hi
+        exact Nat.eq_zero_of_le_zero hi'
+      subst i
+      simp [pythonSuffixCapacityTable, listSuffixCapacity]
+  | cons weight weights ih =>
+      cases i with
+      | zero =>
+          change some (r * |weight| +
+            (pythonSuffixCapacityTable r weights).headD 0) =
+            some (r * |weight| + listSuffixCapacity r weights)
+          congr 1
+          rw [python_suffix_capacity_table_head_eq_list_suffix_capacity]
+      | succ i =>
+          have hi' : i ≤ weights.length := by simpa using hi
+          simpa [pythonSuffixCapacityTable, List.drop] using ih i hi'
+
+/-- One right-to-left capacity-table iteration prepends the current
+absolute contribution to the already-computed tail capacity. -/
+theorem python_suffix_capacity_table_step
+    (r : ℤ) (weight : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityTable r (weight :: weights) =
+      (r * |weight| +
+        (pythonSuffixCapacityTable r weights).headD 0) ::
+        pythonSuffixCapacityTable r weights := by
+  rfl
+
 /-- Closed form of the suffix-capacity recurrence. -/
 theorem listSuffixCapacity_eq_sum_abs (r : ℤ) (ws : List ℤ) :
     listSuffixCapacity r ws = r * (ws.map Int.natAbs).sum := by
@@ -1936,6 +2004,169 @@ theorem python_gcd_predicate_rejection_is_sound
 
 
 
+/--
+The exact conjunction tested by Python's `viable_targets` for one target.
+The suffix is selected by the current index; the residual must lie inside
+the remaining absolute capacity, pass the suffix-GCD divisibility check,
+and belong to every configured suffix-residue set. Moduli are required to
+be positive here; the Python API imposes the stronger bound `p >= 2`.
+-/
+def pythonViableTarget
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) : Prop :=
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  (-listSuffixCapacity (r : ℤ) suffix ≤ residual) ∧
+  residual ≤ listSuffixCapacity (r : ℤ) suffix ∧
+  pythonGcdDivisibilityCheck (listWeightGcd suffix) residual ∧
+  ∀ p ∈ moduli, 0 < p →
+    Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix
+
+
+/-!
+## Executable-order model of Python's viable-target checks
+
+The Python implementation checks one target in this order:
+remaining-capacity lower bound, remaining-capacity upper bound,
+suffix-GCD divisibility, then modular residue membership in the configured
+modulus order. The GCD branch uses an explicit Bool implementation rather
+than asking Lean to synthesize Decidable for a proposition-valued helper.
+The modular list uses List.all, preserving short-circuit order.
+-/
+
+/-- Executable counterpart of Python's zero/nonzero suffix-GCD test. -/
+def pythonGcdDivisibilityCheckBool (g : ℕ) (x : ℤ) : Bool :=
+  if g == 0 then x == 0 else x % (g : ℤ) == 0
+
+/-- The executable GCD test agrees exactly with its proposition-level spec. -/
+theorem python_gcd_divisibility_check_bool_eq_true_iff
+    (g : ℕ) (x : ℤ) :
+    pythonGcdDivisibilityCheckBool g x = true ↔
+      pythonGcdDivisibilityCheck g x := by
+  cases g with
+  | zero =>
+      simp [pythonGcdDivisibilityCheckBool, pythonGcdDivisibilityCheck]
+  | succ g =>
+      simp [pythonGcdDivisibilityCheckBool, pythonGcdDivisibilityCheck]
+
+/-- Boolean decision procedure for the concrete ordered viability checks.
+The nested conditionals preserve Python's short-circuit order. -/
+def pythonViableTargetCheck
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) : Bool :=
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  let capacity := listSuffixCapacity (r : ℤ) suffix
+  if decide (residual < -capacity) then false
+  else if decide (capacity < residual) then false
+  else if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual) then false
+  else moduli.all (fun p =>
+    decide (Int.toNat (residual % (p : ℤ)) ∈
+      pythonSuffixResidues p r suffix))
+
+/-- With the Python API's validated modulus bound, the ordered Boolean
+implementation accepts exactly the targets accepted by the mathematical
+viability predicate. The proof splits the short-circuit branches explicitly. -/
+theorem python_viable_target_check_eq_true_iff
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableTargetCheck r weights index partialSum target moduli = true ↔
+      pythonViableTarget r weights index partialSum target moduli := by
+  classical
+  let suffix := weights.drop index
+  let residual := target - partialSum
+  let capacity := listSuffixCapacity (r : ℤ) suffix
+  change
+    (if decide (residual < -capacity) then false
+     else if decide (capacity < residual) then false
+     else if !(pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual)
+       then false
+       else moduli.all (fun p =>
+         decide (Int.toNat (residual % (p : ℤ)) ∈
+           pythonSuffixResidues p r suffix))) = true ↔
+    (-capacity ≤ residual ∧ residual ≤ capacity ∧
+      pythonGcdDivisibilityCheck (listWeightGcd suffix) residual ∧
+      ∀ p ∈ moduli, 0 < p →
+        Int.toNat (residual % (p : ℤ)) ∈ pythonSuffixResidues p r suffix)
+  by_cases hlow : residual < -capacity
+  · simp [hlow]
+  · by_cases hhigh : capacity < residual
+    · simp [hlow, hhigh]
+    · have hlow' : -capacity ≤ residual := by omega
+      have hhigh' : residual ≤ capacity := by omega
+      constructor
+      · intro h
+        simp [hlow, hhigh] at h
+        rcases h with ⟨hgcd, hall⟩
+        have hspec :=
+          (python_gcd_divisibility_check_bool_eq_true_iff
+            (listWeightGcd suffix) residual).mp hgcd
+        refine ⟨hlow', hhigh', hspec, ?_⟩
+        intro p hp hpos
+        have hp' := hall p hp
+        exact hp'
+      · rintro ⟨_, _, hgcd, hres⟩
+        have hgcdBool :
+            pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true :=
+          (python_gcd_divisibility_check_bool_eq_true_iff
+            (listWeightGcd suffix) residual).mpr hgcd
+        simp [hlow, hhigh, hgcdBool, List.all_eq_true,
+          decide_eq_true_eq]
+        intro p hp
+        have hp_pos : 0 < p := by
+          have hp_bound := hmoduli p hp
+          omega
+        exact hres p hp hp_pos
+
+/-- The first capacity rejection is an actual short-circuit branch. -/
+theorem python_viable_target_check_rejects_below_capacity
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hbelow :
+      target - partialSum <
+        -listSuffixCapacity (r : ℤ) (weights.drop index)) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  simp [pythonViableTargetCheck, hbelow]
+
+/-- The upper-capacity rejection is reached after the lower bound passes. -/
+theorem python_viable_target_check_rejects_above_capacity
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ)
+    (habove :
+      listSuffixCapacity (r : ℤ) (weights.drop index) <
+        target - partialSum) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  simp [pythonViableTargetCheck, habove]
+
+/-- GCD rejection after both interval bounds pass. -/
+theorem python_viable_target_check_rejects_gcd
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (hlower :
+      -listSuffixCapacity (r : ℤ) (weights.drop index) ≤
+        target - partialSum)
+    (hupper :
+      target - partialSum ≤
+        listSuffixCapacity (r : ℤ) (weights.drop index))
+    (hgcd :
+      ¬ pythonGcdDivisibilityCheck
+        (listWeightGcd (weights.drop index)) (target - partialSum)) :
+    pythonViableTargetCheck r weights index partialSum target moduli = false := by
+  have hgcdBool :
+      pythonGcdDivisibilityCheckBool
+        (listWeightGcd (weights.drop index)) (target - partialSum) = false := by
+    cases hcheck : pythonGcdDivisibilityCheckBool
+        (listWeightGcd (weights.drop index)) (target - partialSum) <;>
+      simp_all [python_gcd_divisibility_check_bool_eq_true_iff]
+  have hnotlow :
+      ¬ target - partialSum <
+        -listSuffixCapacity (r : ℤ) (weights.drop index) := by omega
+  have hnotupper :
+      ¬ listSuffixCapacity (r : ℤ) (weights.drop index) <
+        target - partialSum := by omega
+  simp [pythonViableTargetCheck, hnotlow, hnotupper, hgcdBool]
+
 /-!
 ## Adjacent-interval bridge for bounded signed-sum coverage
 
@@ -2253,6 +2484,436 @@ theorem listWeightedSum_reverse
                   rw [ih cs htail]
             _ = listWeightedSum (w :: ws) (c :: cs) := by
                   simp [listWeightedSum, add_comm]
+
+
+
+/--
+Translating every signed coefficient by r adds exactly r times the
+sum of the weights to the weighted sum.  This is the algebraic bridge
+from coefficients in [-r,r] to nonnegative digits in [0,2r].
+-/
+theorem listWeightedSum_add_constant_shift
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => c + r)) =
+      listWeightedSum weights coefficients + r * weights.sum := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen
+  | cons w ws ih =>
+      cases coefficients with
+      | nil => simp at hlen
+      | cons c cs =>
+          have htail : ws.length = cs.length := by
+            simp at hlen
+            omega
+          simp only [List.map_cons, listWeightedSum, List.sum_cons]
+          rw [ih cs htail]
+          ring
+
+
+/-- Every coefficient generated by the bounded search lies in [-r, r]. -/
+theorem bounded_coefficient_lists_mem_bounds
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      ∀ coefficient ∈ coefficients,
+        -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+  induction weights with
+  | nil =>
+      intro coefficients hcoeff coefficient hmem
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp at hmem
+  | cons weight weights ih =>
+      intro coefficients hcoeff coefficient hmem
+      have hcoeff' :
+          coefficients ∈
+            ((Finset.univ : Finset (Fin (2 * r + 1))).product
+              (boundedCoefficientLists r weights)).image
+              (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+        simpa only [boundedCoefficientLists] using hcoeff
+      rcases Finset.mem_image.mp hcoeff' with ⟨pair, hp, hEq⟩
+      rcases pair with ⟨head, tail⟩
+      have htail : tail ∈ boundedCoefficientLists r weights :=
+        (Finset.mem_product.mp hp).2
+      subst coefficients
+      simp only [List.mem_cons] at hmem
+      rcases hmem with hhead | htailMem
+      · subst coefficient
+        have hvalNonneg : 0 ≤ (head.val : ℤ) := by
+          exact_mod_cast Nat.zero_le head.val
+        have hvalBound : (head.val : ℤ) ≤ 2 * (r : ℤ) := by
+          have hlt := head.isLt
+          omega
+        constructor <;> omega
+      · exact ih tail htail coefficient htailMem
+
+/--
+After shifting a generated signed coefficient list by r, every digit is
+in the nonnegative bounded range [0, 2r].
+-/
+theorem bounded_coefficient_lists_shifted_mem_bounds
+    (r : ℕ) (weights : List ℤ) :
+    ∀ coefficients ∈ boundedCoefficientLists r weights,
+      ∀ digit ∈ coefficients.map (fun c => c + (r : ℤ)),
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+  intro coefficients hcoeff digit hdigit
+  rcases List.mem_map.mp hdigit with ⟨coefficient, hmem, rfl⟩
+  have hbounds :=
+    bounded_coefficient_lists_mem_bounds r weights coefficients hcoeff
+      coefficient hmem
+  constructor <;> omega
+
+
+
+/-- Nonnegative digit lists with each digit in [0, 2r]. -/
+def boundedDigitLists (r : ℕ) : List ℤ → Finset (List ℤ)
+  | [] => {[]}
+  | _ :: weights =>
+      ((Finset.univ : Finset (Fin (2 * r + 1))).product
+        (boundedDigitLists r weights)).image
+        (fun pair => ((pair.1.val : ℤ) :: pair.2))
+
+/--
+The coefficient shift is a bijection between the existing signed
+coefficient search space and the nonnegative digit search space.
+-/
+theorem bounded_digit_lists_eq_shifted
+    (r : ℕ) (weights : List ℤ) :
+    boundedDigitLists r weights =
+      (boundedCoefficientLists r weights).image
+        (fun coefficients => coefficients.map (fun c => c + (r : ℤ))) := by
+  induction weights with
+  | nil =>
+      simp [boundedDigitLists, boundedCoefficientLists]
+  | cons weight weights ih =>
+      classical
+      ext digits
+      constructor
+      · intro hdigits
+        have hdigits' :
+            digits ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedDigitLists r weights)).image
+                (fun pair => ((pair.1.val : ℤ) :: pair.2)) := by
+          simpa only [boundedDigitLists] using hdigits
+        rcases Finset.mem_image.mp hdigits' with ⟨pair, hp, hEq⟩
+        rcases pair with ⟨head, tailDigits⟩
+        have htailDigits : tailDigits ∈ boundedDigitLists r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailShift :
+            tailDigits ∈
+              (boundedCoefficientLists r weights).image
+                (fun coefficients => coefficients.map
+                  (fun c => c + (r : ℤ))) := by
+          rw [← ih]
+          exact htailDigits
+        rcases Finset.mem_image.mp htailShift with
+          ⟨tailCoefficients, htailCoefficients, htailEq⟩
+        have hcoefficients :
+            (((head.val : ℤ) - (r : ℤ)) :: tailCoefficients) ∈
+              boundedCoefficientLists r (weight :: weights) := by
+          apply Finset.mem_image.mpr
+          refine ⟨(head, tailCoefficients),
+            Finset.mem_product.mpr ⟨Finset.mem_univ _, htailCoefficients⟩, rfl⟩
+        apply Finset.mem_image.mpr
+        refine ⟨((head.val : ℤ) - (r : ℤ)) :: tailCoefficients,
+          hcoefficients, ?_⟩
+        simp only [List.map_cons]
+        rw [htailEq]
+        simpa [sub_add_cancel] using hEq
+      · intro hdigits
+        rcases Finset.mem_image.mp hdigits with
+          ⟨coefficients, hcoefficients, hEq⟩
+        have hcoefficients' :
+            coefficients ∈
+              ((Finset.univ : Finset (Fin (2 * r + 1))).product
+                (boundedCoefficientLists r weights)).image
+                (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+          simpa only [boundedCoefficientLists] using hcoefficients
+        rcases Finset.mem_image.mp hcoefficients' with
+          ⟨pair, hp, hCoefficientsEq⟩
+        rcases pair with ⟨head, tailCoefficients⟩
+        have htailCoefficients : tailCoefficients ∈
+            boundedCoefficientLists r weights :=
+          (Finset.mem_product.mp hp).2
+        have htailDigits : tailCoefficients.map
+            (fun c => c + (r : ℤ)) ∈ boundedDigitLists r weights := by
+          rw [ih]
+          apply Finset.mem_image.mpr
+          exact ⟨tailCoefficients, htailCoefficients, rfl⟩
+        apply Finset.mem_image.mpr
+        refine ⟨(head, tailCoefficients.map
+          (fun c => c + (r : ℤ))),
+          Finset.mem_product.mpr ⟨Finset.mem_univ _, htailDigits⟩, ?_⟩
+        rw [← hCoefficientsEq] at hEq
+        simpa [List.map_cons] using hEq
+
+
+
+/-- The weighted sum after shifting all coefficients by r. -/
+theorem listWeightedSum_map_add_constant
+    (r : ℤ) (weights coefficients : List ℤ)
+    (hlen : weights.length = coefficients.length) :
+    listWeightedSum weights (coefficients.map (fun c => c + r)) =
+      listWeightedSum weights coefficients + r * weights.sum :=
+  listWeightedSum_add_constant_shift r weights coefficients hlen
+
+/--
+Coverage of the signed coefficient interval is equivalent to coverage
+of the translated nonnegative digit interval.  This isolates the standard
+coin-system problem from the signed-coefficient notation.
+-/
+theorem bounded_signed_coverage_iff_digit_coverage
+    (r : ℕ) (weights : List ℤ) :
+    (∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) ↔
+    (∀ target : ℤ,
+      0 ≤ target →
+      target ≤ 2 * ((r : ℤ) * weights.sum) →
+      ∃ digits ∈ boundedDigitLists r weights,
+        listWeightedSum weights digits = target) := by
+  constructor
+  · intro hsigned target hlo hhi
+    let signedTarget := target - (r : ℤ) * weights.sum
+    have hsignedLo : -((r : ℤ) * weights.sum) ≤ signedTarget := by
+      dsimp [signedTarget]
+      omega
+    have hsignedHi : signedTarget ≤ (r : ℤ) * weights.sum := by
+      dsimp [signedTarget]
+      omega
+    obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+      hsigned signedTarget hsignedLo hsignedHi
+    have hlen := bounded_coefficient_lists_length r weights
+      coefficients hcoefficients
+    have hdigits : coefficients.map (fun c => c + (r : ℤ)) ∈
+        boundedDigitLists r weights := by
+      rw [bounded_digit_lists_eq_shifted]
+      exact Finset.mem_image.mpr ⟨coefficients, hcoefficients, rfl⟩
+    refine ⟨coefficients.map (fun c => c + (r : ℤ)), hdigits, ?_⟩
+    rw [listWeightedSum_map_add_constant (r : ℤ) weights coefficients hlen.symm]
+    dsimp [signedTarget] at hvalue
+    rw [hvalue]
+    ring
+  · intro hdigit target hlo hhi
+    let digitTarget := target + (r : ℤ) * weights.sum
+    have hdigitLo : 0 ≤ digitTarget := by
+      dsimp [digitTarget]
+      nlinarith
+    have hdigitHi : digitTarget ≤ 2 * ((r : ℤ) * weights.sum) := by
+      dsimp [digitTarget]
+      nlinarith
+    obtain ⟨digits, hdigits, hvalue⟩ :=
+      hdigit digitTarget hdigitLo hdigitHi
+    rw [bounded_digit_lists_eq_shifted] at hdigits
+    rcases Finset.mem_image.mp hdigits with
+      ⟨coefficients, hcoefficients, hdigitsEq⟩
+    have hlen := bounded_coefficient_lists_length r weights
+      coefficients hcoefficients
+    have hsumShift := listWeightedSum_map_add_constant
+      (r : ℤ) weights coefficients hlen.symm
+    have hdigitsValue : listWeightedSum weights
+        (coefficients.map (fun c => c + (r : ℤ))) = digitTarget := by
+      rw [hdigitsEq]
+      exact hvalue
+    refine ⟨coefficients, hcoefficients, ?_⟩
+    dsimp [digitTarget] at hdigitsValue
+    rw [hsumShift] at hdigitsValue
+    linarith
+
+
+
+/-- Every digit generated by the nonnegative oracle lies in [0, 2r]. -/
+theorem bounded_digit_lists_mem_bounds
+    (r : ℕ) (weights : List ℤ) :
+    ∀ digits ∈ boundedDigitLists r weights,
+      ∀ digit ∈ digits,
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+  intro digits hdigits digit hmem
+  rw [bounded_digit_lists_eq_shifted] at hdigits
+  rcases Finset.mem_image.mp hdigits with
+    ⟨coefficients, hcoefficients, hEq⟩
+  have hmem' : digit ∈
+      coefficients.map (fun c => c + (r : ℤ)) := by
+    rw [hEq]
+    exact hmem
+  exact bounded_coefficient_lists_shifted_mem_bounds
+    r weights coefficients hcoefficients digit hmem'
+
+/-- The nonnegative digit oracle preserves the weight-list length. -/
+theorem bounded_digit_lists_length
+    (r : ℕ) (weights digits : List ℤ)
+    (hdigits : digits ∈ boundedDigitLists r weights) :
+    digits.length = weights.length := by
+  rw [bounded_digit_lists_eq_shifted] at hdigits
+  rcases Finset.mem_image.mp hdigits with
+    ⟨coefficients, hcoefficients, hEq⟩
+  rw [← hEq]
+  simp [bounded_coefficient_lists_length r weights coefficients hcoefficients]
+
+/-- The dot product splits over concatenated aligned lists. -/
+theorem listWeightedSum_append
+    (weights₁ weights₂ coefficients₁ coefficients₂ : List ℤ)
+    (hlen₁ : weights₁.length = coefficients₁.length)
+    (_hlen₂ : weights₂.length = coefficients₂.length) :
+    listWeightedSum (weights₁ ++ weights₂) (coefficients₁ ++ coefficients₂) =
+      listWeightedSum weights₁ coefficients₁ +
+        listWeightedSum weights₂ coefficients₂ := by
+  induction weights₁ generalizing coefficients₁ with
+  | nil =>
+      cases coefficients₁ with
+      | nil => simp [listWeightedSum]
+      | cons c cs => simp at hlen₁
+  | cons w ws ih =>
+      cases coefficients₁ with
+      | nil => simp at hlen₁
+      | cons c cs =>
+          have htail : ws.length = cs.length := by
+            simp at hlen₁
+            omega
+          simp only [List.cons_append, listWeightedSum]
+          rw [ih cs htail]
+          ring
+
+
+/--
+A bounded coefficient list is characterized exactly by its length and
+the coordinate-wise interval [-r,r]. This characterization is independent
+of the values and order of the associated weights.
+-/
+theorem bounded_coefficient_lists_iff_length_and_bounds
+    (r : ℕ) (weights coefficients : List ℤ) :
+    coefficients ∈ boundedCoefficientLists r weights ↔
+      coefficients.length = weights.length ∧
+        ∀ coefficient ∈ coefficients,
+          -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+  induction weights generalizing coefficients with
+  | nil =>
+      constructor
+      · intro hcoeff
+        have hnil : coefficients = [] := by
+          simpa [boundedCoefficientLists] using hcoeff
+        subst coefficients
+        simp
+      · rintro ⟨hlen, _⟩
+        have hnil : coefficients = [] := by
+          cases coefficients with
+          | nil => rfl
+          | cons head tail => simp at hlen
+        subst coefficients
+        simp [boundedCoefficientLists]
+  | cons weight weights ih =>
+      constructor
+      · intro hcoeff
+        obtain ⟨head, tail, hEq, hheadLo, hheadHi, htail⟩ :=
+          bounded_coefficient_lists_cons_decomposition
+            r weight weights coefficients hcoeff
+        subst coefficients
+        have htail' := (ih tail).mp htail
+        constructor
+        · simp [htail'.1]
+        · intro coefficient hmem
+          simp only [List.mem_cons] at hmem
+          rcases hmem with hhead | htailMem
+          · subst coefficient
+            exact ⟨hheadLo, hheadHi⟩
+          · exact htail'.2 coefficient htailMem
+      · rintro ⟨hlen, hbounds⟩
+        cases coefficients with
+        | nil =>
+            simp at hlen
+        | cons head tail =>
+            have htailLen : tail.length = weights.length := by
+              simp at hlen
+              omega
+            have hheadBounds := hbounds head (by simp)
+            have htailBounds :
+                ∀ coefficient ∈ tail,
+                  -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+              intro coefficient hmem
+              exact hbounds coefficient (by simp [hmem])
+            have htailMem := (ih tail).mpr ⟨htailLen, htailBounds⟩
+            obtain ⟨index, hindex⟩ :=
+              centered_coefficient_representation_complete
+                r head hheadBounds.1 hheadBounds.2
+            apply Finset.mem_image.mpr
+            refine ⟨(index, tail),
+              Finset.mem_product.mpr ⟨Finset.mem_univ _, htailMem⟩, ?_⟩
+            simp [hindex]
+
+/--
+Reversing a bounded coefficient list preserves admissibility when the
+weight list is reversed as well.
+-/
+theorem bounded_coefficient_lists_reverse_iff
+    (r : ℕ) (weights coefficients : List ℤ) :
+    coefficients ∈ boundedCoefficientLists r weights ↔
+      coefficients.reverse ∈ boundedCoefficientLists r weights.reverse := by
+  rw [bounded_coefficient_lists_iff_length_and_bounds,
+    bounded_coefficient_lists_iff_length_and_bounds]
+  constructor
+  · rintro ⟨hlen, hbounds⟩
+    constructor
+    · simp [hlen]
+    · intro coefficient hmem
+      exact hbounds coefficient (List.mem_reverse.mp hmem)
+  · rintro ⟨hlen, hbounds⟩
+    constructor
+    · simpa using hlen
+    · intro coefficient hmem
+      exact hbounds coefficient (List.mem_reverse.mpr hmem)
+
+/-- A digit list with entries in [0,2r] has weighted sum between zero
+and 2r times the sum of nonnegative weights. -/
+theorem listWeightedSum_digit_capacity
+    (r : ℕ) (weights digits : List ℤ)
+    (hlen : weights.length = digits.length)
+    (hweights : ∀ weight ∈ weights, 0 ≤ weight)
+    (hdigits : ∀ digit ∈ digits,
+      0 ≤ digit ∧ digit ≤ 2 * (r : ℤ)) :
+    0 ≤ listWeightedSum weights digits ∧
+      listWeightedSum weights digits ≤
+        2 * (r : ℤ) * weights.sum := by
+  induction weights generalizing digits with
+  | nil =>
+      cases digits with
+      | nil => simp [listWeightedSum]
+      | cons digit rest => simp at hlen
+  | cons weight weights ih =>
+      cases digits with
+      | nil => simp at hlen
+      | cons digit digits =>
+          have htailLen : weights.length = digits.length := by
+            simp at hlen
+            omega
+          have hweight : 0 ≤ weight := hweights weight (by simp)
+          have hdigitBounds := hdigits digit (by simp)
+          have htailWeights : ∀ item ∈ weights, 0 ≤ item := by
+            intro item hitem
+            exact hweights item (by simp [hitem])
+          have htailDigits : ∀ item ∈ digits,
+              0 ≤ item ∧ item ≤ 2 * (r : ℤ) := by
+            intro item hitem
+            exact hdigits item (by simp [hitem])
+          have htail := ih digits htailLen htailWeights htailDigits
+          constructor
+          · simp only [listWeightedSum]
+            exact add_nonneg (mul_nonneg hdigitBounds.1 hweight) htail.1
+          · simp only [listWeightedSum, List.sum_cons] at *
+            have hscaled :
+                digit * weight ≤ (2 * (r : ℤ)) * weight :=
+              mul_le_mul_of_nonneg_right hdigitBounds.2 hweight
+            calc
+              digit * weight + listWeightedSum weights digits
+                  ≤ (2 * (r : ℤ)) * weight +
+                    (2 * (r : ℤ)) * weights.sum :=
+                      add_le_add hscaled htail.2
+              _ = (2 * (r : ℤ)) * (weight + weights.sum) := by ring
 
 
 /-!
@@ -2962,6 +3623,222 @@ theorem bounded_signed_sum_gcd_dvd
     weights coefficients (listWeightGcd weights : ℤ)
     (list_weight_gcd_common_divisor weights)
 
+/--
+Every bounded coefficient suffix lies inside the exact absolute capacity
+used by Python's interval filter. Unlike the older positive-weight interval
+lemma, this statement permits negative, zero, duplicate, and unsorted weights.
+-/
+theorem bounded_coefficient_list_suffix_capacity
+    (r : ℕ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights) :
+    -listSuffixCapacity (r : ℤ) weights ≤
+        listWeightedSum weights coefficients ∧
+      listWeightedSum weights coefficients ≤
+        listSuffixCapacity (r : ℤ) weights := by
+  induction weights generalizing coefficients with
+  | nil =>
+      simp [boundedCoefficientLists] at hcoeff
+      subst coefficients
+      simp [listSuffixCapacity, listWeightedSum]
+  | cons weight weights ih =>
+      obtain ⟨head, tail, hsplit, hheadLo, hheadHi, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight weights coefficients hcoeff
+      subst coefficients
+      have hhead := coefficient_contribution_bounds
+        (r : ℤ) head weight (by omega) hheadLo hheadHi
+      have htailBounds := ih tail htail
+      constructor
+      · simp only [listSuffixCapacity, listWeightedSum]
+        nlinarith
+      · simp only [listSuffixCapacity, listWeightedSum]
+        nlinarith
+
+/--
+A genuine bounded suffix completion always survives every component of
+Python's combined viability predicate: interval capacity, suffix GCD, and
+each positive modular residue filter. This is the no-false-negative
+direction needed before proving the concrete DFS loop invariant.
+-/
+theorem python_viable_target_of_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ)
+    (coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    pythonViableTarget r weights index partialSum target moduli := by
+  let suffix := weights.drop index
+  have hcapacity := bounded_coefficient_list_suffix_capacity r suffix coefficients hcoeff
+  have hresidual :
+      target - partialSum = listWeightedSum suffix coefficients := by
+    dsimp [suffix]
+    omega
+  have hcapacityLo :
+      -listSuffixCapacity (r : ℤ) suffix ≤ target - partialSum := by
+    rw [hresidual]
+    exact hcapacity.1
+  have hcapacityHi :
+      target - partialSum ≤ listSuffixCapacity (r : ℤ) suffix := by
+    rw [hresidual]
+    exact hcapacity.2
+  have hdiv :
+      (listWeightGcd suffix : ℤ) ∣ target - partialSum := by
+    rw [hresidual]
+    exact bounded_signed_sum_gcd_dvd r suffix coefficients hcoeff
+  have hmodular :
+      ∀ p ∈ moduli, 0 < p →
+        Int.toNat ((target - partialSum) % (p : ℤ)) ∈
+          pythonSuffixResidues p r suffix := by
+    intro p hpmod hp
+    rw [hresidual]
+    exact Finset.mem_image.mpr ⟨coefficients, hcoeff, rfl⟩
+  have hgcd :
+      pythonGcdDivisibilityCheck (listWeightGcd suffix)
+        (target - partialSum) := by
+    exact (python_gcd_divisibility_check_iff_dvd
+      (listWeightGcd suffix) (target - partialSum)).2 hdiv
+  dsimp [pythonViableTarget, suffix]
+  exact ⟨hcapacityLo, hcapacityHi, hgcd, hmodular⟩
+
+/-- Python's candidate update as a stable filter by the complete viability
+predicate. This keeps the original candidate order exactly as the list
+comprehension in `viable_targets`. -/
+noncomputable def pythonViableCandidates
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ := by
+  classical
+  exact candidates.filter (fun target =>
+    decide (pythonViableTarget r weights index partialSum target moduli))
+
+/-- Exact membership specification for the complete Python viability filter. -/
+theorem python_viable_candidates_mem_iff
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
+    target ∈ pythonViableCandidates r weights index partialSum moduli candidates ↔
+    target ∈ candidates ∧
+      pythonViableTarget r weights index partialSum target moduli := by
+  classical
+  simp [pythonViableCandidates, pythonViableTarget]
+
+
+/-- The same stable candidate filter, now driven by the ordered Boolean
+checker that mirrors Python's short-circuit implementation. -/
+def pythonViableCandidatesExecutable
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ :=
+  candidates.filter (fun target =>
+    pythonViableTargetCheck r weights index partialSum target moduli = true)
+
+/-- Under the Python API's validated modulus constraint, filtering with the
+concrete ordered Boolean checker returns exactly the same ordered candidates
+as the proposition-level viability specification. -/
+theorem python_viable_candidates_executable_eq_spec
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableCandidatesExecutable r weights index partialSum moduli candidates =
+      pythonViableCandidates r weights index partialSum moduli candidates := by
+  classical
+  induction candidates with
+  | nil =>
+      rfl
+  | cons target rest ih =>
+      have ih' :
+          List.filter
+              (fun x => decide (pythonViableTargetCheck
+                r weights index partialSum x moduli = true)) rest =
+            List.filter
+              (fun x => decide (pythonViableTarget
+                r weights index partialSum x moduli)) rest := by
+        simpa only [pythonViableCandidatesExecutable, pythonViableCandidates] using ih
+      simp only [pythonViableCandidatesExecutable, pythonViableCandidates,
+        List.filter_cons]
+      rw [ih']
+      have hcheck := python_viable_target_check_eq_true_iff
+        r weights index partialSum target moduli hmoduli
+      simp [hcheck]
+
+
+/--
+If a target was present in the parent's candidate list but is removed by
+Python's complete viability filter, then no bounded coefficient suffix can
+complete the current partial sum to that target. This turns the no-false-
+negative theorem above into a branch-rejection correctness contract.
+-/
+theorem python_viable_candidate_rejection_has_no_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hcandidate : target ∈ candidates)
+    (hrejected :
+      target ∉ pythonViableCandidates r weights index partialSum moduli candidates) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r (weights.drop index),
+      partialSum + listWeightedSum (weights.drop index) coefficients = target := by
+  have hnotViable :
+      ¬ pythonViableTarget r weights index partialSum target moduli := by
+    intro hviable
+    apply hrejected
+    exact (python_viable_candidates_mem_iff
+      r weights index partialSum target moduli candidates).2
+      ⟨hcandidate, hviable⟩
+  rintro ⟨coefficients, hcoefficients, hcompletion⟩
+  exact hnotViable
+    (python_viable_target_of_bounded_completion
+      r weights index partialSum target moduli coefficients
+      hcoefficients hcompletion)
+
+/-- The complete viability update is an order-preserving subsequence
+of its input candidate list, exactly as Python's list comprehension is. -/
+theorem python_viable_candidates_sublist
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) :
+    List.Sublist (pythonViableCandidates r weights index partialSum moduli candidates) candidates := by
+  classical
+  exact List.filter_sublist
+
+/--
+A bounded completion already represented in the parent candidate list is
+never lost by the complete Python viability filter. This is the direct
+preservation form of the no-false-negative theorem, suitable for a frame
+candidate invariant: filtering may retain false positives, but it cannot
+remove a target that has a genuine bounded suffix completion.
+-/
+theorem python_viable_candidates_preserve_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (coefficients : List ℤ)
+    (hcandidate : target ∈ candidates)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    target ∈ pythonViableCandidates r weights index partialSum moduli candidates := by
+  apply (python_viable_candidates_mem_iff
+    r weights index partialSum target moduli candidates).2
+  exact ⟨hcandidate,
+    python_viable_target_of_bounded_completion
+      r weights index partialSum target moduli coefficients hcoeff hcompletion⟩
+
+
+/-- A genuine bounded suffix completion is retained by the concrete ordered
+Boolean candidate filter that mirrors Python's short-circuit implementation. -/
+theorem python_viable_candidates_executable_preserve_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (coefficients : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hcandidate : target ∈ candidates)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    target ∈ pythonViableCandidatesExecutable
+      r weights index partialSum moduli candidates := by
+  rw [python_viable_candidates_executable_eq_spec
+    r weights index partialSum moduli candidates hmoduli]
+  exact python_viable_candidates_preserve_bounded_completion
+    r weights index partialSum target moduli candidates
+    coefficients hcandidate hcoeff hcompletion
+
+
 /-- Soundness direction for the signed-sum set: every generated sum lies
 in the GCD lattice and in the exact outer interval. -/
 theorem bounded_signed_sum_sound
@@ -3165,5 +4042,1093 @@ theorem bounded_signed_sum_exact_characterization
       _ = value := hvalue.symm
 
 
+/-- A nonnegative weighted sum when all participating weights and digits are nonnegative. -/
+private theorem listWeightedSum_nonneg
+    (w d : List ℤ)
+    (hw_nonneg : ∀ x ∈ w, 0 ≤ x)
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x) :
+    0 ≤ listWeightedSum w d := by
+  induction w generalizing d with
+  | nil =>
+      simp [listWeightedSum]
+  | cons a as ih =>
+      cases d with
+      | nil =>
+          simp [listWeightedSum]
+      | cons b bs =>
+          have ha : 0 ≤ a := hw_nonneg a (by simp)
+          have hb : 0 ≤ b := hd_nonneg b (by simp)
+          have hwa : ∀ x ∈ as, 0 ≤ x := by
+            intro x hx
+            exact hw_nonneg x (by simp [hx])
+          have hdb : ∀ x ∈ bs, 0 ≤ x := by
+            intro x hx
+            exact hd_nonneg x (by simp [hx])
+          simp only [listWeightedSum]
+          exact add_nonneg (mul_nonneg hb ha) (ih bs hwa hdb)
+
+/-- Each aligned nonnegative summand is bounded above by the full weighted sum. -/
+private theorem listWeightedSum_ge_getElem
+    (w d : List ℤ)
+    (hlen : w.length = d.length)
+    (hw_nonneg : ∀ x ∈ w, 0 ≤ x)
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x)
+    (i : Fin d.length) :
+    w[i.val]'(by omega) * d[i] ≤ listWeightedSum w d := by
+  induction w generalizing d i with
+  | nil =>
+      cases d with
+      | nil => exact Fin.elim0 i
+      | cons b bs => simp at hlen
+  | cons a as ih =>
+      cases d with
+      | nil =>
+          simp at hlen
+      | cons b bs =>
+          have htailLen : as.length = bs.length := by
+            simp at hlen
+            omega
+          have ha : 0 ≤ a := hw_nonneg a (by simp)
+          have hb : 0 ≤ b := hd_nonneg b (by simp)
+          have hwa : ∀ x ∈ as, 0 ≤ x := by
+            intro x hx
+            exact hw_nonneg x (by simp [hx])
+          have hdb : ∀ x ∈ bs, 0 ≤ x := by
+            intro x hx
+            exact hd_nonneg x (by simp [hx])
+          refine Fin.cases ?_ (fun j => ?_) i
+          · simp only [listWeightedSum]
+            have htail : 0 ≤ listWeightedSum as bs :=
+              listWeightedSum_nonneg as bs hwa hdb
+            simpa [mul_comm] using (le_add_of_nonneg_right (a := b * a) htail)
+          · have hrec := ih bs htailLen hwa hdb j
+            have hprod : 0 ≤ b * a := mul_nonneg hb ha
+            calc
+              as[j] * bs[j] ≤ b * a + (as[j] * bs[j]) :=
+                le_add_of_nonneg_left hprod
+              _ ≤ b * a + listWeightedSum as bs :=
+                by simpa [add_comm] using (add_le_add_left hrec (b * a))
+
+/-- In an ascending list, its head is no greater than any indexed element. -/
+private theorem list_headD_le_getElem
+    (w : List ℤ)
+    (hw_sorted : w.Pairwise (· ≤ ·))
+    (i : Fin w.length) :
+    w.headD 0 ≤ w[i] := by
+  cases w with
+  | nil =>
+      exact Fin.elim0 i
+  | cons a as =>
+      cases hw_sorted with
+      | cons hrel htail =>
+          refine Fin.cases ?_ (fun j => ?_) i
+          · simp
+          · have hjmem : as[j] ∈ as := List.getElem_mem (l := as) j.isLt
+            have hle : a ≤ as[j] := hrel _ hjmem
+            simpa using hle
+
+/--
+A positive digit at any position forces the weighted sum to be at least
+the first weight, provided the weights are positive and ascending.
+-/
+theorem listWeightedSum_ge_head_of_exists_pos
+    (w d : List ℤ)
+    (hlen : w.length = d.length)
+    (hw_pos : ∀ x ∈ w, 0 < x)
+    (hw_sorted : w.Pairwise (· ≤ ·))
+    (hd_nonneg : ∀ x ∈ d, 0 ≤ x)
+    (hex : ∃ (i : Fin d.length), 0 < d[i])
+    : w.headD 0 ≤ listWeightedSum w d := by
+  obtain ⟨i, hi⟩ := hex
+  have hw_nonneg : ∀ x ∈ w, 0 ≤ x := by
+    intro x hx
+    exact le_of_lt (hw_pos x hx)
+  have hw_i_pos : 0 < w[i.val]'(by omega) :=
+    hw_pos _ (List.getElem_mem (l := w) (by omega))
+  have hw_i_nonneg : 0 ≤ w[i.val]'(by omega) :=
+    le_of_lt hw_i_pos
+  have hd_i_nonneg : 0 ≤ d[i] :=
+    hd_nonneg _ (List.getElem_mem (l := d) i.isLt)
+  have hd_i_one : 1 ≤ d[i] := by
+    omega
+  have hmul : w[i.val]'(by omega) ≤ w[i.val]'(by omega) * d[i] := by
+    have h := Int.mul_le_mul_of_nonneg_left hd_i_one hw_i_nonneg
+    simpa using h
+  have hhead : w.headD 0 ≤ w[i.val]'(by omega) :=
+    list_headD_le_getElem w hw_sorted ⟨i.val, by omega⟩
+  have hterm : w[i.val]'(by omega) * d[i] ≤ listWeightedSum w d :=
+    listWeightedSum_ge_getElem w d hlen hw_nonneg hd_nonneg i
+  calc
+    w.headD 0 ≤ w[i.val]'(by omega) := hhead
+    _ ≤ w[i.val]'(by omega) * d[i] := hmul
+    _ ≤ listWeightedSum w d := hterm
+
+
+
+/-- A zero coefficient list contributes zero to every aligned weighted sum. -/
+private theorem listWeightedSum_zero_of_digits_zero
+    (weights digits : List ℤ)
+    (hdigits : ∀ digit ∈ digits, digit = 0) :
+    listWeightedSum weights digits = 0 := by
+  induction weights generalizing digits with
+  | nil =>
+      simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases digits with
+      | nil =>
+          simp [listWeightedSum]
+      | cons digit digits =>
+          have hdigit : digit = 0 := hdigits digit (by simp)
+          have htail : ∀ item ∈ digits, item = 0 := by
+            intro item hitem
+            exact hdigits item (by simp [hitem])
+          simp [listWeightedSum, hdigit, ih digits htail]
+
+/--
+First-missing-target obstruction for nonnegative bounded digits.
+
+If the first weight in the remaining suffix is larger than the entire
+digit capacity of the prefix plus one, then the target immediately above
+that prefix capacity cannot be represented.  A positive suffix digit
+would force the suffix contribution to be at least its first weight;
+if every suffix digit is zero, the prefix capacity bound applies.
+-/
+theorem listWeightedSum_first_missing_of_gap
+    (r : ℕ)
+    (prefixWeights suffixWeights prefixDigits suffixDigits : List ℤ)
+    (hprefix_len : prefixWeights.length = prefixDigits.length)
+    (hsuffix_len : suffixWeights.length = suffixDigits.length)
+    (hprefix_nonneg : ∀ weight ∈ prefixWeights, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffixWeights, 0 < weight)
+    (hsuffix_sorted : suffixWeights.Pairwise (· ≤ ·))
+    (hprefix_digits :
+      ∀ digit ∈ prefixDigits,
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ))
+    (hsuffix_digits :
+      ∀ digit ∈ suffixDigits,
+        0 ≤ digit ∧ digit ≤ 2 * (r : ℤ))
+    (hgap :
+      2 * (r : ℤ) * prefixWeights.sum + 1 < suffixWeights.headD 0) :
+    listWeightedSum (prefixWeights ++ suffixWeights)
+      (prefixDigits ++ suffixDigits) ≠
+        2 * (r : ℤ) * prefixWeights.sum + 1 := by
+  intro hrepresented
+  have hprefix_capacity :=
+    listWeightedSum_digit_capacity r prefixWeights prefixDigits
+      hprefix_len hprefix_nonneg hprefix_digits
+  have hsuffix_nonneg : ∀ digit ∈ suffixDigits, 0 ≤ digit := by
+    intro digit hdigit
+    exact (hsuffix_digits digit hdigit).1
+  rw [listWeightedSum_append prefixWeights suffixWeights
+    prefixDigits suffixDigits hprefix_len hsuffix_len] at hrepresented
+  by_cases hex : ∃ digit ∈ suffixDigits, 0 < digit
+  · have hex_indexed : ∃ i : Fin suffixDigits.length, 0 < suffixDigits[i] := by
+      rcases hex with ⟨digit, hdigit_mem, hdigit_pos⟩
+      rcases List.mem_iff_getElem.mp hdigit_mem with ⟨i, hi⟩
+      rcases hi with ⟨hbound, heq⟩
+      have hpos : 0 < suffixDigits[i] := by
+        rw [heq]
+        exact hdigit_pos
+      exact ⟨⟨i, hbound⟩, hpos⟩
+    have htail_lower :=
+      listWeightedSum_ge_head_of_exists_pos
+        suffixWeights suffixDigits hsuffix_len
+        hsuffix_pos hsuffix_sorted hsuffix_nonneg hex_indexed
+    omega
+  · have hzero : ∀ digit ∈ suffixDigits, digit = 0 := by
+      intro digit hdigit
+      have hnonneg := hsuffix_nonneg digit hdigit
+      have hnotpos : ¬ 0 < digit := by
+        intro hpos
+        exact hex ⟨digit, hdigit, hpos⟩
+      omega
+    have htail_zero :=
+      listWeightedSum_zero_of_digits_zero
+        suffixWeights suffixDigits hzero
+    rw [htail_zero] at hrepresented
+    omega
+
+
+
+/--
+A complete signed interval representation rules out every local ascending
+gap.  The proof translates signed coverage to digit coverage, then applies
+the first-missing-target obstruction to the prefix/suffix split.
+The condition r > 0 is essential: for r = 0 the translated digit interval
+collapses and this argument does not establish a positive-capacity bound.
+-/
+theorem bounded_signed_coverage_forces_no_gap_at_split
+    (r : ℕ) (prefixWeights suffixWeights : List ℤ)
+    (hprefix_nonneg : ∀ weight ∈ prefixWeights, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffixWeights, 0 < weight)
+    (hsuffix_sorted : suffixWeights.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * (prefixWeights ++ suffixWeights).sum) ≤ target →
+        target ≤ (r : ℤ) * (prefixWeights ++ suffixWeights).sum →
+        ∃ coefficients ∈
+          boundedCoefficientLists r (prefixWeights ++ suffixWeights),
+          listWeightedSum (prefixWeights ++ suffixWeights) coefficients =
+            target) :
+    ¬ (2 * (r : ℤ) * prefixWeights.sum + 1 <
+        suffixWeights.headD 0) := by
+  let weights := prefixWeights ++ suffixWeights
+  have hsignedCoverage :
+      (∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target) := by
+    intro target hlo hhi
+    simpa [weights] using hcoverage target (by simpa [weights] using hlo)
+      (by simpa [weights] using hhi)
+  have hdigitCoverage :=
+    (bounded_signed_coverage_iff_digit_coverage r weights).mp
+      hsignedCoverage
+  have hprefix_sum_nonneg : 0 ≤ prefixWeights.sum := by
+    have hsum_nonneg :
+        ∀ items : List ℤ,
+          (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+      intro items
+      induction items with
+      | nil =>
+          intro _
+          simp
+      | cons item items ih =>
+          intro hall
+          simp only [List.sum_cons]
+          apply add_nonneg
+          · exact hall item (by simp)
+          · apply ih
+            intro next hnext
+            exact hall next (by simp [hnext])
+    exact hsum_nonneg prefixWeights hprefix_nonneg
+  intro hgap
+  cases suffixWeights with
+  | nil =>
+      simp at hgap
+      have hproduct : 0 ≤ 2 * (r : ℤ) * prefixWeights.sum :=
+        mul_nonneg (by omega) hprefix_sum_nonneg
+      nlinarith
+  | cons first rest =>
+      have hfirst_pos : 0 < first := hsuffix_pos first (by simp)
+      have hrest_pos : ∀ item ∈ rest, 0 < item := by
+        intro item hitem
+        exact hsuffix_pos item (by simp [hitem])
+      have hrest_nonneg : 0 ≤ rest.sum := by
+        have hsum_nonneg :
+            ∀ items : List ℤ,
+              (∀ item ∈ items, 0 ≤ item) → 0 ≤ items.sum := by
+          intro items
+          induction items with
+          | nil =>
+              intro _
+              simp
+          | cons item items ih =>
+              intro hall
+              simp only [List.sum_cons]
+              apply add_nonneg
+              · exact hall item (by simp)
+              · apply ih
+                intro next hnext
+                exact hall next (by simp [hnext])
+        apply hsum_nonneg
+        intro item hitem
+        exact le_of_lt (hrest_pos item hitem)
+      have hfirst_le_sum : first ≤ (first :: rest).sum := by
+        simp only [List.sum_cons]
+        omega
+      have hgap' :
+          2 * (r : ℤ) * prefixWeights.sum + 1 < first := by
+        simpa using hgap
+      have hr_one : 1 ≤ (r : ℤ) := by
+        exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hr))
+      have htarget_nonneg :
+          0 ≤ 2 * (r : ℤ) * prefixWeights.sum + 1 := by
+        nlinarith
+      have hfactor_nonneg : 0 ≤ 2 * (r : ℤ) - 1 := by
+        omega
+      have hsuffix_sum_nonneg : 0 ≤ (first :: rest).sum := by
+        simp only [List.sum_cons]
+        omega
+      have hsuffix_sum_cap :
+          (first :: rest).sum ≤
+            2 * (r : ℤ) * (first :: rest).sum := by
+        nlinarith [
+          mul_nonneg hfactor_nonneg hsuffix_sum_nonneg
+        ]
+      have hprefix_cap_nonneg :
+          0 ≤ 2 * (r : ℤ) * prefixWeights.sum := by
+        exact mul_nonneg (by omega) hprefix_sum_nonneg
+      have htarget_lt_suffix_sum :
+          2 * (r : ℤ) * prefixWeights.sum + 1 <
+            (first :: rest).sum :=
+        lt_of_lt_of_le hgap' hfirst_le_sum
+      have htarget_upper :
+          2 * (r : ℤ) * prefixWeights.sum + 1 ≤
+            2 * ((r : ℤ) * (prefixWeights ++ first :: rest).sum) := by
+        rw [List.sum_append]
+        nlinarith [hprefix_cap_nonneg, hsuffix_sum_cap,
+          htarget_lt_suffix_sum]
+      obtain ⟨digits, hdigits, hvalue⟩ :=
+        hdigitCoverage
+          (2 * (r : ℤ) * prefixWeights.sum + 1)
+          htarget_nonneg htarget_upper
+      have hdigits_len :
+          digits.length = (prefixWeights ++ first :: rest).length :=
+        bounded_digit_lists_length r (prefixWeights ++ first :: rest)
+          digits hdigits
+      have hprefix_le_digits :
+          prefixWeights.length ≤ digits.length := by
+        simp only [List.length_append, List.length_cons] at hdigits_len
+        omega
+      let prefixDigits := digits.take prefixWeights.length
+      let suffixDigits := digits.drop prefixWeights.length
+      have hdigits_split : digits = prefixDigits ++ suffixDigits := by
+        simp [prefixDigits, suffixDigits, List.take_append_drop]
+      have hprefix_digits_len :
+          prefixDigits.length = prefixWeights.length := by
+        simp [prefixDigits, Nat.min_eq_left hprefix_le_digits]
+      have hsuffix_digits_len :
+          suffixDigits.length = (first :: rest).length := by
+        have hlen' :
+            digits.length =
+              prefixWeights.length + (first :: rest).length := by
+          simpa using hdigits_len
+        rw [List.length_drop, hdigits_len]
+        simp [List.length_append]
+      have hdigit_bounds :=
+        bounded_digit_lists_mem_bounds r (prefixWeights ++ first :: rest)
+          digits hdigits
+      have hprefix_digits :
+          ∀ digit ∈ prefixDigits,
+            0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+        intro digit hdigit
+        have hmem : digit ∈ digits := by
+          rw [hdigits_split]
+          exact List.mem_append.mpr (Or.inl hdigit)
+        exact hdigit_bounds digit hmem
+      have hsuffix_digits :
+          ∀ digit ∈ suffixDigits,
+            0 ≤ digit ∧ digit ≤ 2 * (r : ℤ) := by
+        intro digit hdigit
+        have hmem : digit ∈ digits := by
+          rw [hdigits_split]
+          exact List.mem_append.mpr (Or.inr hdigit)
+        exact hdigit_bounds digit hmem
+      have hvalue_full :
+          listWeightedSum (prefixWeights ++ first :: rest)
+            (prefixDigits ++ suffixDigits) =
+              2 * (r : ℤ) * prefixWeights.sum + 1 := by
+        simpa [weights, hdigits_split] using hvalue
+      exact
+        (listWeightedSum_first_missing_of_gap r
+          prefixWeights (first :: rest) prefixDigits suffixDigits
+          hprefix_digits_len.symm hsuffix_digits_len.symm
+          hprefix_nonneg
+          (by
+            intro weight hweight
+            exact hsuffix_pos weight (by simp [hweight]))
+          (by simpa using hsuffix_sorted)
+          hprefix_digits hsuffix_digits hgap')
+          hvalue_full
+
+
+/--
+Full interval coverage forces every successive positive ascending weight
+to satisfy the unit-GCD no-gap bound. The prefix is carried explicitly:
+the local obstruction is applied at each recursive suffix, while the
+coverage hypothesis remains about the complete concatenated list.
+-/
+theorem bounded_signed_coverage_implies_ascending_gap_aux
+    (r : ℕ) (priorWeights suffix : List ℤ)
+    (hprefix_nonneg : ∀ weight ∈ priorWeights, 0 ≤ weight)
+    (hsuffix_pos : ∀ weight ∈ suffix, 0 < weight)
+    (hsuffix_sorted : suffix.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * (priorWeights ++ suffix).sum) ≤ target →
+        target ≤ (r : ℤ) * (priorWeights ++ suffix).sum →
+        ∃ coefficients ∈ boundedCoefficientLists r (priorWeights ++ suffix),
+          listWeightedSum (priorWeights ++ suffix) coefficients = target) :
+    AscendingGapBounded r 1 priorWeights.sum suffix := by
+  induction suffix generalizing priorWeights hprefix_nonneg with
+  | nil =>
+      simp [AscendingGapBounded]
+  | cons weight rest ih =>
+      have hlocal :=
+        bounded_signed_coverage_forces_no_gap_at_split
+          r priorWeights (weight :: rest)
+          hprefix_nonneg hsuffix_pos hsuffix_sorted hr hcoverage
+      have hbound :
+          weight ≤ 2 * ((r : ℤ) * priorWeights.sum) + 1 := by
+        have hnot :
+            ¬ (2 * ((r : ℤ) * priorWeights.sum) + 1 < weight) := by
+          simpa [mul_assoc] using hlocal
+        omega
+      cases hsuffix_sorted with
+      | cons _ hrest_sorted =>
+          have hprefix_nonneg' :
+              ∀ item ∈ priorWeights ++ [weight], 0 ≤ item := by
+            intro item hitem
+            rcases List.mem_append.mp hitem with hprefix | hlast
+            · exact hprefix_nonneg item hprefix
+            · simp only [List.mem_singleton] at hlast
+              subst item
+              exact le_of_lt (hsuffix_pos weight (by simp))
+          have hrest_pos : ∀ item ∈ rest, 0 < item := by
+            intro item hitem
+            exact hsuffix_pos item (by simp [hitem])
+          have happend :
+              (priorWeights ++ [weight]) ++ rest = priorWeights ++ (weight :: rest) := by
+            simp [List.append_assoc]
+          have hcoverage' :
+              ∀ target : ℤ,
+                -((r : ℤ) * ((priorWeights ++ [weight]) ++ rest).sum) ≤ target →
+                target ≤ (r : ℤ) * ((priorWeights ++ [weight]) ++ rest).sum →
+                ∃ coefficients ∈
+                    boundedCoefficientLists r ((priorWeights ++ [weight]) ++ rest),
+                  listWeightedSum ((priorWeights ++ [weight]) ++ rest) coefficients =
+                    target := by
+            intro target hlo hhi
+            have hlo' :
+                -((r : ℤ) * (priorWeights ++ (weight :: rest)).sum) ≤ target := by
+              simpa [happend] using hlo
+            have hhi' :
+                target ≤ (r : ℤ) * (priorWeights ++ (weight :: rest)).sum := by
+              simpa [happend] using hhi
+            obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+              hcoverage target hlo' hhi'
+            refine ⟨coefficients, ?_, ?_⟩
+            · simpa [happend] using hcoefficients
+            · simpa [happend] using hvalue
+          have htailGap :=
+            ih (priorWeights ++ [weight]) hprefix_nonneg' hrest_pos
+              hrest_sorted hcoverage'
+          refine ⟨hbound, ?_⟩
+          simpa [List.sum_append] using htailGap
+
+/--
+For a positive ascending list, complete signed-interval coverage implies
+the recursive unit-GCD no-gap inequalities at every position.
+This is the global consequence of the local first-missing-target theorem.
+-/
+theorem bounded_signed_coverage_implies_ascending_gap
+    (r : ℕ) (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (hr : 0 < r)
+    (hcoverage :
+      ∀ target : ℤ,
+        -((r : ℤ) * weights.sum) ≤ target →
+        target ≤ (r : ℤ) * weights.sum →
+        ∃ coefficients ∈ boundedCoefficientLists r weights,
+          listWeightedSum weights coefficients = target) :
+    AscendingGapBounded r 1 0 weights := by
+  have hprefix_nonneg : ∀ weight ∈ ([] : List ℤ), 0 ≤ weight := by
+    simp
+  simpa using
+    bounded_signed_coverage_implies_ascending_gap_aux
+      r [] weights hprefix_nonneg hpos hordered hr hcoverage
+
+
+
+/--
+For a nonempty positive ascending list with unit first weight, the
+ascending no-gap inequalities are sufficient for complete signed-sum
+coverage.  The proof reuses the established GCD-normalized constructive
+coverage theorem, then reverses its coefficient witness back to the
+original ascending weight order.
+-/
+theorem ascending_gap_implies_bounded_signed_coverage
+    (r : ℕ) (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (_hr : 0 < r)
+    (hgap : AscendingGapBounded r 1 0 weights) :
+    ∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hgapHead : head ≤ 1 := by
+        simpa [AscendingGapBounded] using hgap.1
+      have hheadPos : 0 < head := hpos head (by simp)
+      have hhead : head = 1 := by omega
+      have hGcd : listWeightGcd (head :: tail) = 1 := by
+        simpa [hhead] using
+          (show listWeightGcd (1 :: tail) = 1 by simp [listWeightGcd])
+      rw [hhead] at hGcd
+      have hfirst :
+          (head :: tail).head? = some (listWeightGcd (head :: tail) : ℤ) := by
+        simp [hhead, hGcd]
+      have hnormalized :
+          gcdNormalizedWeights (head :: tail) = head :: tail := by
+        simp [gcdNormalizedWeights, hhead, hGcd]
+      have hgapGcd :
+          AscendingGapBounded r (listWeightGcd (head :: tail) : ℤ)
+            0 (head :: tail) := by
+        simpa [hhead, hGcd] using hgap
+      intro target hlo hhi
+      obtain ⟨coefficients, hcoefficients, hvalue⟩ :=
+        bounded_signed_sum_coverage_of_ascending_gcd_conditions
+          r (head :: tail) target (by simp) hpos hfirst hordered hgapGcd
+          (by simpa [hnormalized] using hlo)
+          (by simpa [hnormalized] using hhi)
+      have hlen :
+          coefficients.length = (head :: tail).reverse.length :=
+        bounded_coefficient_lists_length r (head :: tail).reverse
+          coefficients hcoefficients
+      have hcoefficientsReverse :
+          coefficients.reverse ∈ boundedCoefficientLists r (head :: tail) := by
+        have h := (bounded_coefficient_lists_reverse_iff r
+          (head :: tail).reverse coefficients).mp hcoefficients
+        simpa using h
+      have hsumReverse :
+          listWeightedSum (head :: tail) coefficients.reverse =
+            listWeightedSum (head :: tail).reverse coefficients := by
+        simpa using
+          (listWeightedSum_reverse (head :: tail).reverse coefficients hlen.symm)
+      refine ⟨coefficients.reverse, hcoefficientsReverse, ?_⟩
+      rw [hsumReverse]
+      simpa [hhead, hGcd] using hvalue
+
+/-!
+The complete characterization for positive, ascending, nonempty integer
+weights and a positive coefficient radius: bounded signed-sum coverage
+holds exactly when the recursive no-gap inequalities hold.
+-/
+theorem bounded_signed_coverage_iff_ascending_gap
+    (r : ℕ) (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight)
+    (hordered : weights.Pairwise (· ≤ ·))
+    (hr : 0 < r) :
+    (∀ target : ℤ,
+      -((r : ℤ) * weights.sum) ≤ target →
+      target ≤ (r : ℤ) * weights.sum →
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) ↔
+      AscendingGapBounded r 1 0 weights := by
+  constructor
+  · intro hcoverage
+    exact bounded_signed_coverage_implies_ascending_gap
+      r weights hpos hordered hr hcoverage
+  · intro hgap
+    exact ascending_gap_implies_bounded_signed_coverage
+      r weights hne hpos hordered hr hgap
+
+#print axioms listWeightedSum_digit_capacity
+#print axioms ascending_gap_implies_bounded_signed_coverage
+#print axioms bounded_signed_coverage_iff_ascending_gap
+
+
+/-!
+## Explicit-stack structural transition model
+
+This small abstract machine isolates the structural part of the Python DFS:
+the top frame describes the active coefficient prefix, pushing creates one
+child frame for one new coefficient, advancing changes only the top cursor,
+and popping a non-root frame restores its parent prefix.  It deliberately
+does not yet claim the arithmetic/pruning or Python-runtime refinement.
+-/
+
+/-- A frame carries the active prefix and the next coefficient cursor. -/
+structure DFSAbstractFrame where
+  prefixPath : List ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/--
+The stack is stored top-first.  The active path is exactly the prefix stored
+in the top frame; every child frame was created by appending one coefficient
+to its parent's prefix.
+-/
+inductive DFSStackMatchesPath :
+    List DFSAbstractFrame → List ℤ → Prop
+  | root (cursor : ℤ) :
+      DFSStackMatchesPath
+        [{ prefixPath := [], nextCoefficient := cursor }] []
+  | child {frames : List DFSAbstractFrame} {path : List ℤ}
+      (cursor coefficient : ℤ)
+      (hparent : DFSStackMatchesPath frames path) :
+      DFSStackMatchesPath
+        ({ prefixPath := path ++ [coefficient],
+           nextCoefficient := cursor } :: frames)
+        (path ++ [coefficient])
+
+/-- Advance only the top frame's coefficient cursor by one. -/
+def advanceDFSFrame (frame : DFSAbstractFrame) : DFSAbstractFrame :=
+  { frame with nextCoefficient := frame.nextCoefficient + 1 }
+
+/-- The concrete stack-level cursor update, leaving the parent frames intact. -/
+def advanceDFSStack : List DFSAbstractFrame → List DFSAbstractFrame
+  | [] => []
+  | frame :: rest => advanceDFSFrame frame :: rest
+
+/-- Cursor advancement preserves stack/path correspondence. -/
+theorem advance_dfs_cursor_preserves_stack_path
+    (frames : List DFSAbstractFrame) (path : List ℤ)
+    (h : DFSStackMatchesPath frames path) :
+    DFSStackMatchesPath (advanceDFSStack frames) path := by
+  cases h with
+  | root cursor =>
+      simpa [advanceDFSStack, advanceDFSFrame] using
+        (DFSStackMatchesPath.root (cursor + 1))
+  | @child parentFrames parentPath cursor coefficient hparent =>
+      simpa [advanceDFSStack, advanceDFSFrame] using
+        (DFSStackMatchesPath.child (cursor + 1) coefficient hparent)
+
+/-- Pushing one coefficient creates a child frame for the extended path. -/
+theorem push_dfs_child_preserves_stack_path
+    (frames : List DFSAbstractFrame) (path : List ℤ)
+    (h : DFSStackMatchesPath frames path)
+    (cursor coefficient : ℤ) :
+    DFSStackMatchesPath
+      ({ prefixPath := path ++ [coefficient],
+         nextCoefficient := cursor } :: frames)
+      (path ++ [coefficient]) :=
+  DFSStackMatchesPath.child cursor coefficient h
+
+/--
+Popping a non-root frame restores the parent's path.  Requiring two frames
+makes the root case impossible: a root frame is the sole frame.
+-/
+theorem pop_dfs_child_restores_parent_path
+    (top parent : DFSAbstractFrame)
+    (rest : List DFSAbstractFrame)
+    (path : List ℤ)
+    (h : DFSStackMatchesPath (top :: parent :: rest) path) :
+    DFSStackMatchesPath (parent :: rest) path.dropLast := by
+  cases h with
+  | child cursor coefficient hparent =>
+      simpa using hparent
+
+
+/-!
+## Enriched explicit-stack frame model
+
+Unlike the earlier structural pilot, this frame records the concrete DFS
+coordinate and accumulated weighted prefix sum as well as the coefficient
+cursor. The stack is represented top-first (the reverse of Python's list),
+so pushing a child is a head insertion. This is still a transition model,
+not yet a theorem that Python execution refines it.
+-/
+
+/-- Weighted sum of two lists, stopping when either list is exhausted. -/
+def dfsWeightedPrefixSum : List ℤ → List ℤ → ℤ
+  | [], _ => 0
+  | _, [] => 0
+  | weight :: weights, coefficient :: coefficients =>
+      coefficient * weight + dfsWeightedPrefixSum weights coefficients
+
+
+/--
+The operational prefix-sum update used by the iterative DFS: when the
+already-consumed weight and coefficient prefixes have equal length, adding
+one coefficient at the next weight changes the accumulated sum by exactly
+coefficient * weight. The remaining weight suffix is irrelevant to this
+one-step update.
+-/
+theorem dfsWeightedPrefixSum_append_one
+    (prefixWeights suffixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hprefix : prefixWeights.length = prefixCoefficients.length) :
+    dfsWeightedPrefixSum
+      (prefixWeights ++ weight :: suffixWeights)
+      (prefixCoefficients ++ [coefficient]) =
+      dfsWeightedPrefixSum prefixWeights prefixCoefficients +
+        coefficient * weight := by
+  induction prefixWeights generalizing prefixCoefficients with
+  | nil =>
+      cases prefixCoefficients with
+      | nil =>
+          have hzero : dfsWeightedPrefixSum suffixWeights ([] : List ℤ) = 0 := by
+            cases suffixWeights <;> rfl
+          simp [dfsWeightedPrefixSum, hzero]
+      | cons coefficient' coefficients' => simp at hprefix
+  | cons prefixWeight prefixWeights' ih =>
+      cases prefixCoefficients with
+      | nil => simp at hprefix
+      | cons prefixCoefficient prefixCoefficients' =>
+          have htail : prefixWeights'.length = prefixCoefficients'.length := by
+            simp at hprefix
+            omega
+          simp only [List.cons_append, dfsWeightedPrefixSum]
+          rw [ih prefixCoefficients' htail]
+          ring
+
+/-- The same update expressed as an explicit state transition. -/
+def dfsAdvancePartialSum
+    (partialSum coefficient weight : ℤ) : ℤ :=
+  partialSum + coefficient * weight
+
+/--
+A child frame's recomputed prefix sum equals the incremental state update.
+This is the arithmetic bridge needed before the stack invariant can be
+strengthened to mirror the concrete Python loop.
+-/
+theorem dfs_weighted_child_partial_sum_incremental
+    (prefixWeights suffixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hprefix : prefixWeights.length = prefixCoefficients.length) :
+    dfsWeightedPrefixSum
+      (prefixWeights ++ weight :: suffixWeights)
+      (prefixCoefficients ++ [coefficient]) =
+      dfsAdvancePartialSum
+        (dfsWeightedPrefixSum prefixWeights prefixCoefficients)
+        coefficient weight := by
+  exact dfsWeightedPrefixSum_append_one
+    prefixWeights suffixWeights prefixCoefficients weight coefficient hprefix
+
+/-- State stored in one explicit DFS frame. -/
+structure DFSRefinementFrame where
+  prefixPath : List ℤ
+  depth : ℕ
+  partialSum : ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/--
+Every frame on the active stack describes the same active prefix as its
+parent relation, with depth and weighted sum recorded explicitly. The
+top-first stack's head is the active frame.
+-/
+inductive DFSRefinementStackMatchesPath (weights : List ℤ) :
+    List DFSRefinementFrame → List ℤ → Prop
+  | root (cursor : ℤ) :
+      DFSRefinementStackMatchesPath weights
+        [{ prefixPath := [], depth := 0, partialSum := 0,
+           nextCoefficient := cursor }] []
+  | child {frames : List DFSRefinementFrame} {path : List ℤ}
+      (cursor coefficient : ℤ)
+      (hbound : path.length < weights.length)
+      (hparent : DFSRefinementStackMatchesPath weights frames path) :
+      DFSRefinementStackMatchesPath weights
+        ({ prefixPath := path ++ [coefficient],
+           depth := path.length + 1,
+           partialSum := dfsWeightedPrefixSum weights (path ++ [coefficient]),
+           nextCoefficient := cursor } :: frames)
+        (path ++ [coefficient])
+
+/-- Advancing the active frame changes only its next-coefficient cursor. -/
+def advanceDFSRefinementFrame
+    (frame : DFSRefinementFrame) : DFSRefinementFrame :=
+  { frame with nextCoefficient := frame.nextCoefficient + 1 }
+
+/-- The top-first stack update used for one coefficient-cursor advance. -/
+def advanceDFSRefinementStack :
+    List DFSRefinementFrame → List DFSRefinementFrame
+  | [] => []
+  | frame :: rest => advanceDFSRefinementFrame frame :: rest
+
+/-- Cursor advancement preserves the enriched stack/path relation. -/
+theorem advance_dfs_refinement_cursor_preserves
+    (weights : List ℤ) (frames : List DFSRefinementFrame)
+    (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights frames path) :
+    DFSRefinementStackMatchesPath weights
+      (advanceDFSRefinementStack frames) path := by
+  cases h with
+  | root cursor =>
+      simpa [advanceDFSRefinementStack, advanceDFSRefinementFrame] using
+        (DFSRefinementStackMatchesPath.root (weights := weights) (cursor + 1))
+  | @child parentFrames parentPath cursor coefficient hbound hparent =>
+      simpa [advanceDFSRefinementStack, advanceDFSRefinementFrame] using
+        (DFSRefinementStackMatchesPath.child
+          (weights := weights) (cursor + 1) coefficient hbound hparent)
+
+/-- Pushing an internal child records its exact prefix depth and sum. -/
+theorem push_dfs_refinement_child_preserves
+    (weights : List ℤ) (frames : List DFSRefinementFrame)
+    (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights frames path)
+    (hbound : path.length < weights.length)
+    (cursor coefficient : ℤ) :
+    DFSRefinementStackMatchesPath weights
+      ({ prefixPath := path ++ [coefficient],
+         depth := path.length + 1,
+         partialSum := dfsWeightedPrefixSum weights (path ++ [coefficient]),
+         nextCoefficient := cursor } :: frames)
+      (path ++ [coefficient]) :=
+  DFSRefinementStackMatchesPath.child
+    (weights := weights) cursor coefficient hbound h
+
+/-- Popping an active child restores the parent's path and frame stack. -/
+theorem pop_dfs_refinement_child_restores
+    (weights : List ℤ) (top parent : DFSRefinementFrame)
+    (rest : List DFSRefinementFrame) (path : List ℤ)
+    (h : DFSRefinementStackMatchesPath weights (top :: parent :: rest) path) :
+    DFSRefinementStackMatchesPath weights
+      (parent :: rest) path.dropLast := by
+  cases h with
+  | child cursor coefficient hbound hparent =>
+      simpa using hparent
+
+
+/-!
+## Operational transition skeleton matching the Python DFS representation
+
+Python stores frames bottom-first and reads the active frame at the end of
+the list. The formal state below stores the reverse (active-first) order.
+This makes the correspondence explicit: Python push becomes cons, and
+Python pop becomes tail. The path remains the shared active coefficient
+prefix, as in the implementation.
+-/
+
+/-- Operational frame fields used by the concrete Python loop. -/
+structure DFSOperationalFrame where
+  index : ℕ
+  partialSum : ℤ
+  candidates : List ℤ
+  nextCoefficient : ℤ
+  deriving DecidableEq, Repr
+
+/-- Active-first representation of the Python stack plus its mutable path. -/
+structure DFSOperationalState where
+  frames : List DFSOperationalFrame
+  path : List ℤ
+  deriving DecidableEq, Repr
+
+/-- Convert Python's bottom-first frame order to the active-first Lean order. -/
+def pythonStackToLeanStack (pythonFrames : List DFSOperationalFrame) :
+    List DFSOperationalFrame :=
+  pythonFrames.reverse
+
+/-- A Python append/push is a cons after reversing the stack. -/
+theorem python_push_matches_lean_cons
+    (pythonFrames : List DFSOperationalFrame) (child : DFSOperationalFrame) :
+    pythonStackToLeanStack (pythonFrames ++ [child]) =
+      child :: pythonStackToLeanStack pythonFrames := by
+  simp [pythonStackToLeanStack]
+
+/-- A Python pop of a nonempty stack is a tail after reversing it. -/
+theorem python_pop_matches_lean_tail
+    (pythonFrames : List DFSOperationalFrame) :
+    pythonStackToLeanStack pythonFrames.dropLast =
+      (pythonStackToLeanStack pythonFrames).drop 1 := by
+  induction pythonFrames using List.reverseRecOn with
+  | nil => simp [pythonStackToLeanStack]
+  | append_singleton rest last ih =>
+      simp [pythonStackToLeanStack]
+
+/-- Increment only the active frame's coefficient cursor. -/
+def advanceOperationalFrames :
+    List DFSOperationalFrame → List DFSOperationalFrame
+  | [] => []
+  | frame :: rest =>
+      { frame with nextCoefficient := frame.nextCoefficient + 1 } :: rest
+
+/-- Python increments the parent cursor before considering a child. -/
+def operationalAdvance (state : DFSOperationalState) :
+    DFSOperationalState :=
+  { state with frames := advanceOperationalFrames state.frames }
+
+/-- Push a viable nonterminal child after advancing the parent's cursor. -/
+def operationalPushChild
+    (state : DFSOperationalState) (child : DFSOperationalFrame)
+    (coefficient : ℤ) : DFSOperationalState :=
+  { frames := child :: advanceOperationalFrames state.frames
+    path := state.path ++ [coefficient] }
+
+/-- Exhaust the active frame; the caller establishes the non-root case. -/
+def operationalPop (state : DFSOperationalState) : DFSOperationalState :=
+  { frames := state.frames.drop 1
+    path := state.path.dropLast }
+
+/-- The basic stack/path shape invariant for a live nonterminal DFS state. -/
+def OperationalStackPathShape (state : DFSOperationalState) : Prop :=
+  state.frames.length = state.path.length + 1
+
+/-- Advancing the active frame preserves the number of frames. -/
+theorem advanceOperationalFrames_length (frames : List DFSOperationalFrame) :
+    (advanceOperationalFrames frames).length = frames.length := by
+  cases frames <;> rfl
+
+/-- Cursor advancement does not change the stack/path shape invariant. -/
+theorem operational_advance_preserves_shape
+    (state : DFSOperationalState)
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape (operationalAdvance state) := by
+  change (advanceOperationalFrames state.frames).length =
+    state.path.length + 1
+  rw [advanceOperationalFrames_length]
+  exact hshape
+
+/-- Pushing one child adds one frame and one coefficient to the active path. -/
+theorem operational_push_child_preserves_shape
+    (state : DFSOperationalState) (child : DFSOperationalFrame)
+    (coefficient : ℤ)
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape
+      (operationalPushChild state child coefficient) := by
+  change
+    (child :: advanceOperationalFrames state.frames).length =
+      (state.path ++ [coefficient]).length + 1
+  simp only [List.length_cons, List.length_append, List.length_nil]
+  rw [advanceOperationalFrames_length]
+  change state.frames.length = state.path.length + 1 at hshape
+  omega
+
+/--
+Popping a child restores the parent's path prefix and removes exactly one
+active frame. The hypotheses expose the concrete non-root stack/path shape.
+-/
+theorem operational_pop_child_preserves_shape
+    (state : DFSOperationalState)
+    (child parent : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame) (pathPrefix : List ℤ)
+    (coefficient : ℤ)
+    (hframes : state.frames = child :: parent :: rest)
+    (hpath : state.path = pathPrefix ++ [coefficient])
+    (hshape : OperationalStackPathShape state) :
+    OperationalStackPathShape (operationalPop state) := by
+  have hlength : rest.length = pathPrefix.length := by
+    change state.frames.length = state.path.length + 1 at hshape
+    rw [hframes, hpath] at hshape
+    have hframesLength :
+        (child :: parent :: rest).length = rest.length + 2 := by
+      simp
+    have hpathLength :
+        (pathPrefix ++ [coefficient]).length = pathPrefix.length + 1 := by
+      simp
+    rw [hframesLength, hpathLength] at hshape
+    omega
+  have hframesDrop :
+      (child :: parent :: rest).drop 1 = parent :: rest := by
+    rfl
+  have hpathDrop :
+      (pathPrefix ++ [coefficient]).dropLast = pathPrefix := by
+    simp
+  change (state.frames.drop 1).length = (state.path.dropLast).length + 1
+  rw [hframes, hpath, hframesDrop, hpathDrop]
+  simp [hlength]
+
+
+/-!
+## Exact coefficient-cursor exhaustion
+
+The cursor starts at the negative radius and is incremented once for each
+coefficient selected. At radius plus one, the closed interval of already
+visited candidates is exactly the full bounded coefficient alphabet.
+This isolates the arithmetic part of branch exhaustion. The local
+incremental partial-sum identity is now proved by
+`dfsWeightedPrefixSum_append_one` and
+`dfs_weighted_child_partial_sum_incremental`; integrating that identity
+into one invariant for the concrete operational stack remains open.
+-/
+
+/-- Coefficients strictly below the next cursor have already been visited. -/
+def dfsVisitedCoefficientRange (radius cursor : ℤ) : Finset ℤ :=
+  Finset.Icc (-radius) (cursor - 1)
+
+/-- Reaching cursor radius plus one means the complete coefficient alphabet ran. -/
+theorem dfs_cursor_exhaustion_exact (radius : ℤ) :
+    dfsVisitedCoefficientRange radius (radius + 1) =
+      Finset.Icc (-radius) radius := by
+  ext coefficient
+  simp [dfsVisitedCoefficientRange]
+
+/-- Advancing a currently valid candidate keeps the cursor in its terminal range. -/
+theorem dfs_cursor_advance_bounds
+    (radius cursor : ℤ)
+    (hlower : -radius ≤ cursor)
+    (hupper : cursor ≤ radius) :
+    -radius ≤ cursor + 1 ∧ cursor + 1 ≤ radius + 1 := by
+  omega
+
+
+/-!
+## Operational frame refinement: index, weighted prefix, and stable candidates
+
+The concrete Python list-comprehension in `viable_targets` retains candidates
+in their original order. A child frame advances the index by one and updates
+the partial sum by exactly the selected coefficient times the next weight.
+The following local contract connects those runtime operations to the
+weighted-prefix specification. It is deliberately stated independently of
+the search policy: the caller supplies the exact Boolean viability predicate
+used for the current suffix tables.
+-/
+
+/-- The prefix data represented by one operational Python DFS frame. -/
+def OperationalFrameMatchesPrefix
+    (frame : DFSOperationalFrame)
+    (prefixWeights prefixCoefficients : List ℤ) : Prop :=
+  frame.index = prefixWeights.length ∧
+  prefixWeights.length = prefixCoefficients.length ∧
+  frame.partialSum = dfsWeightedPrefixSum prefixWeights prefixCoefficients
+
+/-- Python's list-comprehension candidate update, represented as a stable filter. -/
+def pythonStableCandidateFilter
+    (keep : ℤ → Bool) (candidates : List ℤ) : List ℤ :=
+  candidates.filter keep
+
+/-- Exact membership contract for Python's order-preserving candidate filter. -/
+theorem python_stable_candidate_filter_spec
+    (keep : ℤ → Bool) (candidates : List ℤ) (target : ℤ) :
+    target ∈ pythonStableCandidateFilter keep candidates ↔
+      target ∈ candidates ∧ keep target = true := by
+  simp [pythonStableCandidateFilter]
+
+/--
+If the parent frame correctly represents an equal-length weight/coefficient
+prefix, then a child whose cursor advances by one and whose partial sum uses
+the Python incremental update represents the extended prefix exactly.
+This is the arithmetic step needed when pushing a viable nonterminal child.
+-/
+theorem operational_child_frame_matches_extended_prefix
+    (parent child : DFSOperationalFrame)
+    (prefixWeights prefixCoefficients : List ℤ)
+    (weight coefficient : ℤ)
+    (hparent : OperationalFrameMatchesPrefix
+      parent prefixWeights prefixCoefficients)
+    (hchildIndex : child.index = prefixWeights.length + 1)
+    (hchildSum : child.partialSum =
+      parent.partialSum + coefficient * weight) :
+    OperationalFrameMatchesPrefix
+      child (prefixWeights ++ [weight]) (prefixCoefficients ++ [coefficient]) := by
+  rcases hparent with ⟨hindex, hlength, hsum⟩
+  constructor
+  · simpa using hchildIndex
+  constructor
+  · simp [hlength]
+  · rw [dfsWeightedPrefixSum_append_one
+      prefixWeights [] prefixCoefficients weight coefficient hlength]
+    rw [hchildSum, hsum]
+
+/--
+A Python child push is valid only after the parent cursor has already been
+advanced. This equation records that exact evaluation order: the pushed
+child is at the head of the active-first Lean stack and the advanced parent
+is retained immediately beneath it.
+-/
+theorem operational_push_keeps_advanced_parent
+    (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (coefficient : ℤ) :
+    operationalPushChild
+      { frames := parent :: rest, path := [] }
+      child coefficient =
+      { frames := child ::
+          ({ parent with nextCoefficient := parent.nextCoefficient + 1 } :: rest),
+        path := [coefficient] } := by
+  rfl
+
 
 end AksiLatticeFormal
+
+#print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
+#print axioms AksiLatticeFormal.listWeightedSum_add_constant_shift
+#print axioms AksiLatticeFormal.bounded_signed_coverage_iff_digit_coverage
+#print axioms AksiLatticeFormal.bounded_signed_coverage_forces_no_gap_at_split
+
+#print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap_aux
+#print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
+#print axioms AksiLatticeFormal.ascending_gap_implies_bounded_signed_coverage
