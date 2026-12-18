@@ -66,11 +66,21 @@ async function load(){
  loading=(async()=>{
   const mod=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
   const {pipeline,env}=mod;env.useBrowserCache=true;env.allowRemoteModels=true;env.allowLocalModels=false;
-  const device=navigator.gpu?"webgpu":"wasm";$("engine").textContent="Runtime: Transformers.js · "+device;
-  generator=await pipeline("text-generation",MODEL,{dtype:"q4f16",device,progress_callback:(x)=>{
+  const onProgress=(x)=>{
    if(x&&typeof x.progress==="number")progress(x.progress*100,(x.file||"Загрузка модели")+" · "+Math.round(x.progress*100)+"%");
    else if(x&&x.status)progress(8,String(x.status));
-  }});
+  };
+  if(navigator.gpu){
+   $("engine").textContent="Runtime: Transformers.js · WebGPU";
+   try{generator=await pipeline("text-generation",MODEL,{dtype:"q4f16",device:"webgpu",progress_callback:onProgress})}
+   catch(gpuError){
+    $("engine").textContent="WebGPU недоступен для этой модели; пробую WASM";
+    generator=await pipeline("text-generation",MODEL,{dtype:"q4",device:"wasm",progress_callback:onProgress});
+   }
+  }else{
+   $("engine").textContent="Runtime: Transformers.js · WASM";
+   generator=await pipeline("text-generation",MODEL,{dtype:"q4",device:"wasm",progress_callback:onProgress});
+  }
   progress(100,"Модель загружена. Генерация выполняется на этом устройстве.");status("Готова");$("send").disabled=false;
  })().catch(e=>{generator=null;status("Ошибка загрузки");progress(0,"Не удалось загрузить модель: "+String(e.message||e));throw e}).finally(()=>{$("load").disabled=false;loading=null});
  return loading;
