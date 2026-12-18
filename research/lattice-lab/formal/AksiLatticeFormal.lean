@@ -5621,6 +5621,96 @@ theorem python_suffix_gcd_loop_state_indexed_iteration
   exact python_suffix_gcd_loop_state_set_step
     weights suffix n weight hdrop hsuffix
 
+
+/-!
+## Indexed mutable-state contract for the suffix-residue table
+
+The Python residue helper allocates an array of empty sets, initializes the
+terminal empty-suffix entry to {0}, and fills earlier cells from right to
+left. This state specification makes the unfilled prefix and completed
+suffix explicit. The indexed transition below proves the abstract list
+update at one cursor; it does not yet identify Python's mutable set objects
+or interpreter execution with Lean.
+-/
+
+/-- Residue-table state at descending cursor `next`: the prefix remains
+uninitialized and the suffix from `next` onward has its exact DP table. -/
+def pythonSuffixResidueLoopState (p r : ℕ) (weights : List ℤ)
+    (next : ℕ) : List (Finset (ZMod p)) :=
+  List.replicate next ∅ ++ suffixResidueTable p r (weights.drop next)
+
+/-- The terminal empty-suffix cell is the initialized {0} entry. -/
+theorem python_suffix_residue_loop_state_initial
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueLoopState p r weights weights.length =
+      List.replicate weights.length ∅ ++ [{0}] := by
+  simp [pythonSuffixResidueLoopState, suffixResidueTable]
+
+/-- At cursor zero the residue state is the complete reverse-filled table. -/
+theorem python_suffix_residue_loop_state_terminal
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueLoopState p r weights 0 =
+      suffixResidueTable p r weights := by
+  simp [pythonSuffixResidueLoopState]
+
+/-- One indexed write transforms the residue-table state for the completed
+suffix into the state for the suffix including the current weight. -/
+theorem python_suffix_residue_loop_state_set_step
+    (p r : ℕ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r weight
+        ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  change
+    (List.replicate (n + 1) ∅ ++
+      suffixResidueTable p r (weights.drop (n + 1))).set n
+        (suffixResidueStep p r weight
+          ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0})) =
+      List.replicate n ∅ ++ suffixResidueTable p r (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- The right-neighbor cell in the indexed residue state is the first
+entry of the already-completed suffix table. -/
+theorem python_suffix_residue_loop_state_right_neighbor
+    (p r : ℕ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]? =
+      (suffixResidueTable p r (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixResidueLoopState, List.getElem?_append]
+
+/-- The residue loop's right-neighbor lookup is present and equals the
+head-with-default value used by the DP recurrence. -/
+theorem python_suffix_residue_loop_state_right_neighbor_read
+    (p r : ℕ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]? =
+      some ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0}) := by
+  rw [python_suffix_residue_loop_state_right_neighbor]
+  cases htable : suffixResidueTable p r (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := suffix_residue_table_length p r (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp
+
+/-- Residue-table read-compute-write iteration, driven by the actual
+optional right-neighbor lookup in the indexed loop state. -/
+theorem python_suffix_residue_loop_state_indexed_iteration
+    (p r : ℕ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r weight
+        (((pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]?).getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  rw [python_suffix_residue_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_residue_loop_state_set_step
+    p r weights suffix n weight hdrop hsuffix
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
