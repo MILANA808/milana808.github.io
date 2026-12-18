@@ -5501,13 +5501,13 @@ theorem python_suffix_gcd_loop_state_set_step
     (hsuffix : suffix = weights.drop (n + 1)) :
     (pythonSuffixGcdLoopState weights (n + 1)).set n
       (Nat.gcd weight.natAbs
-        (pythonSuffixGcdTable (weights.drop (n + 1))).headD 0 0) =
+        ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0)) =
       pythonSuffixGcdLoopState weights n := by
   change
     (List.replicate (n + 1) 0 ++
       pythonSuffixGcdTable (weights.drop (n + 1))).set n
         (Nat.gcd weight.natAbs
-          (pythonSuffixGcdTable (weights.drop (n + 1))).headD 0 0) =
+          ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0)) =
       List.replicate n 0 ++ pythonSuffixGcdTable (weights.drop n)
   rw [list_replicate_append_set_last]
   rw [hdrop, hsuffix]
