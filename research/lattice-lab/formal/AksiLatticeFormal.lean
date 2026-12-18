@@ -5561,7 +5561,7 @@ theorem python_suffix_capacity_loop_state_right_neighbor_read
       rw [htable] at hlen
       simp at hlen
   | cons head tail =>
-      simp [htable]
+      simp
 
 /-- The GCD loop's right-neighbor lookup is in bounds and returns the
 head value consumed by the GCD recurrence. -/
