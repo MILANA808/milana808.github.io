@@ -5797,3 +5797,72 @@ theorem python_suffix_residue_loop_state_indexed_iteration_of_cursor
     hdrop rfl
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-!
+## Loop-wide induction for the indexed suffix-capacity builder
+
+The preceding cursor theorem proves one right-to-left write. This section
+defines the complete finite sequence of those writes, starting from the
+all-zero allocation, and proves by induction that every intermediate
+mutable-list state equals the corresponding cursor-indexed suffix state.
+The model is over Lean lists; it is not a proof of Python interpreter
+execution.
+-/
+
+/-- Execute the first n descending writes of the capacity loop.
+When all weights have been visited, the resulting list is the complete
+suffix-capacity table. -/
+def pythonSuffixCapacityIndexedRun (r : ℤ) (weights : List ℤ) :
+    ℕ → List ℤ
+  | 0 => pythonSuffixCapacityInitialTable weights.length
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixCapacityIndexedRun r weights k).set n
+          (r * |weights[n]'(by dsimp [n]; omega)| +
+            ((pythonSuffixCapacityIndexedRun r weights k)[n + 1]?).getD 0)
+      else
+        pythonSuffixCapacityIndexedRun r weights k
+
+/-- After k descending writes, the capacity list is exactly the
+cursor-indexed state whose uninitialized prefix has length length-k. -/
+theorem python_suffix_capacity_indexed_run_eq_loop_state
+    (r : ℤ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixCapacityIndexedRun r weights k =
+      pythonSuffixCapacityLoopState r weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      simpa [pythonSuffixCapacityIndexedRun] using
+        (python_suffix_capacity_loop_state_initial r weights)
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixCapacityIndexedRun r weights k =
+          pythonSuffixCapacityLoopState r weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp only [pythonSuffixCapacityIndexedRun, dif_pos hklt]
+      rw [hih, ← hnext]
+      exact python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+        r weights n hn
+
+/-- Running exactly weights.length indexed capacity updates produces
+the complete recursive suffix-capacity table. -/
+theorem python_suffix_capacity_indexed_run_complete
+    (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityIndexedRun r weights weights.length =
+      pythonSuffixCapacityTable r weights := by
+  rw [python_suffix_capacity_indexed_run_eq_loop_state
+    r weights weights.length (by omega)]
+  exact python_suffix_capacity_loop_state_terminal r weights
+
+end AksiLatticeFormal
