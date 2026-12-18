@@ -3744,9 +3744,17 @@ theorem python_viable_candidates_executable_eq_spec
   | nil =>
       rfl
   | cons target rest ih =>
+      have ih' :
+          List.filter
+              (fun x => decide (pythonViableTargetCheck
+                r weights index partialSum x moduli = true)) rest =
+            List.filter
+              (fun x => decide (pythonViableTarget
+                r weights index partialSum x moduli)) rest := by
+        simpa only [pythonViableCandidatesExecutable, pythonViableCandidates] using ih
       simp only [pythonViableCandidatesExecutable, pythonViableCandidates,
         List.filter_cons]
-      rw [ih]
+      rw [ih']
       have hcheck := python_viable_target_check_eq_true_iff
         r weights index partialSum target moduli hmoduli
       simp [hcheck]
