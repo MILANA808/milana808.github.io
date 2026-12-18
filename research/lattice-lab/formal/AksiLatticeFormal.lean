@@ -5310,6 +5310,60 @@ theorem python_suffix_gcd_indexed_write_length
       table.length := by
   simp [pythonSuffixGcdIndexedWrite]
 
+
+/-!
+## Exact zero-table initialization used by the Python suffix loops
+
+Both Python helpers allocate a table of length len(weights)+1 filled with
+zero before scanning right-to-left. These definitions and lookup lemmas
+record that initialization, including the terminal empty-suffix cell.
+They do not yet establish the invariant after every loop iteration.
+-/
+
+/-- Initial capacity table corresponding to Python's [0] * (n + 1). -/
+def pythonSuffixCapacityInitialTable (n : ℕ) : List ℤ :=
+  List.replicate (n + 1) 0
+
+/-- Initial GCD table corresponding to Python's [0] * (n + 1). -/
+def pythonSuffixGcdInitialTable (n : ℕ) : List ℕ :=
+  List.replicate (n + 1) 0
+
+/-- Capacity initialization has exactly one cell per suffix, including
+the terminal empty suffix. -/
+theorem python_suffix_capacity_initial_table_length (n : ℕ) :
+    (pythonSuffixCapacityInitialTable n).length = n + 1 := by
+  simp [pythonSuffixCapacityInitialTable]
+
+/-- Every in-range capacity cell is initially zero. -/
+theorem python_suffix_capacity_initial_table_get
+    (n i : ℕ) (hi : i < n + 1) :
+    (pythonSuffixCapacityInitialTable n)[i]? = some 0 := by
+  simp [pythonSuffixCapacityInitialTable, hi]
+
+/-- The terminal capacity cell is zero, matching the empty suffix. -/
+theorem python_suffix_capacity_initial_table_terminal (n : ℕ) :
+    (pythonSuffixCapacityInitialTable n)[n]? =
+      some (listSuffixCapacity 0 []) := by
+  simp [pythonSuffixCapacityInitialTable, listSuffixCapacity]
+
+/-- GCD initialization has exactly one cell per suffix, including
+the terminal empty suffix. -/
+theorem python_suffix_gcd_initial_table_length (n : ℕ) :
+    (pythonSuffixGcdInitialTable n).length = n + 1 := by
+  simp [pythonSuffixGcdInitialTable]
+
+/-- Every in-range GCD cell is initially zero. -/
+theorem python_suffix_gcd_initial_table_get
+    (n i : ℕ) (hi : i < n + 1) :
+    (pythonSuffixGcdInitialTable n)[i]? = some 0 := by
+  simp [pythonSuffixGcdInitialTable, hi]
+
+/-- The terminal GCD cell is zero, matching the empty suffix. -/
+theorem python_suffix_gcd_initial_table_terminal (n : ℕ) :
+    (pythonSuffixGcdInitialTable n)[n]? =
+      some (listWeightGcd []) := by
+  simp [pythonSuffixGcdInitialTable, listWeightGcd]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
