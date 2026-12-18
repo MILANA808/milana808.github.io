@@ -5578,6 +5578,49 @@ theorem python_suffix_gcd_loop_state_right_neighbor_read
   | cons head tail =>
       simp
 
+
+/-!
+## Read-compute-write transition using the actual right-neighbor lookup
+
+The previous contracts separately established that the right-neighbor
+lookup is present and that an indexed write preserves the suffix/prefix
+state. These two transition theorems compose those facts into one operation:
+read cell n+1 from the current state, compute the recurrence value, and
+write cell n. This closes the one-iteration bridge for the capacity and
+GCD arrays. The loop-wide induction and its connection to Python execution
+remain separate obligations.
+-/
+
+/-- Capacity iteration driven by the right-neighbor cell actually read
+from the current loop state. -/
+theorem python_suffix_capacity_loop_state_indexed_iteration
+    (r : ℤ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |weight| +
+        ((pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]?).getD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  rw [python_suffix_capacity_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_capacity_loop_state_set_step
+    r weights suffix n weight hdrop hsuffix
+
+/-- GCD iteration driven by the right-neighbor cell actually read
+from the current loop state. -/
+theorem python_suffix_gcd_loop_state_indexed_iteration
+    (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd weight.natAbs
+        ((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0) =
+      pythonSuffixGcdLoopState weights n := by
+  rw [python_suffix_gcd_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_gcd_loop_state_set_step
+    weights suffix n weight hdrop hsuffix
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
