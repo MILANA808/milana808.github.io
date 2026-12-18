@@ -5513,6 +5513,31 @@ theorem python_suffix_gcd_loop_state_set_step
   rw [hdrop, hsuffix]
   rfl
 
+
+/-!
+## Right-neighbor lookup bridge for the descending suffix loops
+
+The Python assignments read `table[i + 1]`, not an abstract recursive
+head. These lemmas identify that concrete right-neighbor lookup in the
+cursor-indexed state with the first cell of the already-built suffix.
+-/
+
+/-- In the capacity loop state, the cell immediately to the right of the
+current write position is the head cell of the remaining suffix table. -/
+theorem python_suffix_capacity_loop_state_right_neighbor
+    (r : ℤ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]? =
+      (pythonSuffixCapacityTable r (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixCapacityLoopState]
+
+/-- In the GCD loop state, the right-neighbor lookup is the first cell of
+the remaining suffix-GCD table. -/
+theorem python_suffix_gcd_loop_state_right_neighbor
+    (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixGcdLoopState weights (n + 1))[n + 1]? =
+      (pythonSuffixGcdTable (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixGcdLoopState]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
