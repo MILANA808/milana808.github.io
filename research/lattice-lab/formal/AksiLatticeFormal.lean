@@ -5364,6 +5364,88 @@ theorem python_suffix_gcd_initial_table_terminal (n : ℕ) :
       some (listWeightGcd []) := by
   simp [pythonSuffixGcdInitialTable, listWeightGcd]
 
+
+/-!
+## Descending-loop state characterization: exact suffix/prefix split
+
+At cursor `next`, the cells before `next` are still zero and the cells
+from `next` onward are the mathematical suffix table for
+`weights.drop next`. This is the intended inductive state shape for the
+Python descending loops. The lemmas below establish initialization,
+terminal characterization, and the mathematical one-step decomposition.
+They do not yet identify Python's runtime list mutation with this state
+transition; that bridge remains a separate proof obligation.
+-/
+
+/-- Capacity-table state specified at the next descending-loop index. -/
+def pythonSuffixCapacityLoopState
+    (r : ℤ) (weights : List ℤ) (next : ℕ) : List ℤ :=
+  List.replicate next 0 ++ pythonSuffixCapacityTable r (weights.drop next)
+
+/-- GCD-table state specified at the next descending-loop index. -/
+def pythonSuffixGcdLoopState
+    (weights : List ℤ) (next : ℕ) : List ℕ :=
+  List.replicate next 0 ++ pythonSuffixGcdTable (weights.drop next)
+
+/-- The capacity loop-state specification agrees with Python's all-zero
+initial allocation when the cursor is at the end of the weights. -/
+theorem python_suffix_capacity_loop_state_initial (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityLoopState r weights weights.length =
+      pythonSuffixCapacityInitialTable weights.length := by
+  simp [pythonSuffixCapacityLoopState, pythonSuffixCapacityInitialTable,
+    pythonSuffixCapacityTable]
+
+/-- The GCD loop-state specification agrees with Python's all-zero
+initial allocation when the cursor is at the end of the weights. -/
+theorem python_suffix_gcd_loop_state_initial (weights : List ℤ) :
+    pythonSuffixGcdLoopState weights weights.length =
+      pythonSuffixGcdInitialTable weights.length := by
+  simp [pythonSuffixGcdLoopState, pythonSuffixGcdInitialTable,
+    pythonSuffixGcdTable]
+
+/-- At cursor zero, the capacity loop-state specification is the complete
+recursive suffix-capacity table. -/
+theorem python_suffix_capacity_loop_state_terminal
+    (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityLoopState r weights 0 =
+      pythonSuffixCapacityTable r weights := by
+  simp [pythonSuffixCapacityLoopState]
+
+/-- At cursor zero, the GCD loop-state specification is the complete
+recursive suffix-GCD table. -/
+theorem python_suffix_gcd_loop_state_terminal (weights : List ℤ) :
+    pythonSuffixGcdLoopState weights 0 = pythonSuffixGcdTable weights := by
+  simp [pythonSuffixGcdLoopState]
+
+/-- One mathematical capacity-loop iteration exposes the current weight
+followed by the already-specified right suffix. The caller supplies the
+drop decomposition, keeping list-index arithmetic explicit. -/
+theorem python_suffix_capacity_loop_state_step
+    (r : ℤ) (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
+    (hnext : 0 < next)
+    (hdrop : weights.drop (next - 1) = weight :: suffix)
+    (hsuffix : suffix = weights.drop next) :
+    pythonSuffixCapacityTable r (weights.drop (next - 1)) =
+      (r * |weight| +
+        (pythonSuffixCapacityTable r (weights.drop next)).headD 0) ::
+        pythonSuffixCapacityTable r (weights.drop next) := by
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- One mathematical GCD-loop iteration exposes the current weight
+followed by the already-specified right suffix. -/
+theorem python_suffix_gcd_loop_state_step
+    (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
+    (hnext : 0 < next)
+    (hdrop : weights.drop (next - 1) = weight :: suffix)
+    (hsuffix : suffix = weights.drop next) :
+    pythonSuffixGcdTable (weights.drop (next - 1)) =
+      Nat.gcd weight.natAbs
+        (pythonSuffixGcdTable (weights.drop next)).headD 0 ::
+        pythonSuffixGcdTable (weights.drop next) := by
+  rw [hdrop, hsuffix]
+  rfl
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
