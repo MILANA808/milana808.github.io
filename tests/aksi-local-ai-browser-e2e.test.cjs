@@ -32,6 +32,7 @@ const { chromium } = require("playwright");
       route.fulfill({
         status: 200,
         contentType: "application/javascript",
+        headers: { "Access-Control-Allow-Origin": "*" },
         body: `
           export const env = {};
           export async function pipeline() {
@@ -46,6 +47,12 @@ const { chromium } = require("playwright");
 
     await page.goto("http://127.0.0.1:4173/aksi-local-ai/", { waitUntil: "networkidle" });
     await page.locator("#load").click();
+    await page.waitForFunction(() => document.querySelector("#load")?.disabled === false);
+    const loadState = await page.locator("#state").textContent();
+    if (loadState !== "Готова") {
+      const detail = await page.locator("#progressText").textContent();
+      throw new Error("Mock runtime failed to initialize: " + loadState + " — " + detail);
+    }
     await page.waitForFunction(() => document.querySelector("#send")?.disabled === false);
 
     await page.locator("#prompt").fill("Какая налоговая ставка указана в заметке?");
