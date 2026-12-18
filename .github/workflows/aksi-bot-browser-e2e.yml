@@ -40,3 +40,5 @@ jobs:
           exit 1
       - name: Test offline bot arithmetic and polynomial proof flows
         run: node tests/aksi-bot-browser-e2e.test.cjs
+      - name: Test Local AI prompt context assembly with mocked model runtime
+        run: node tests/aksi-local-ai-browser-e2e.test.cjs
