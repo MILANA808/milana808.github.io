@@ -40,3 +40,5 @@ jobs:
           exit 1
       - name: Test offline bot arithmetic and polynomial proof flows
         run: node tests/aksi-bot-browser-e2e.test.cjs
+      - name: Test isolated two-party Browser Actions approval flow
+        run: node tests/browser-actions-two-party-playwright.e2e.cjs

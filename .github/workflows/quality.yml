@@ -10,9 +10,10 @@ on:
 permissions:
   contents: read
 
+# Preserve each PR quality result; rapid pushes must not cancel the previous audit.
 concurrency:
   group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
