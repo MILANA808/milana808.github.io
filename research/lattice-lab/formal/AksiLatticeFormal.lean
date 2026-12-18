@@ -3810,6 +3810,26 @@ theorem python_viable_candidates_preserve_bounded_completion
       r weights index partialSum target moduli coefficients hcoeff hcompletion⟩
 
 
+/-- A genuine bounded suffix completion is retained by the concrete ordered
+Boolean candidate filter that mirrors Python's short-circuit implementation. -/
+theorem python_viable_candidates_executable_preserve_bounded_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (coefficients : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hcandidate : target ∈ candidates)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weights.drop index))
+    (hcompletion :
+      partialSum + listWeightedSum (weights.drop index) coefficients = target) :
+    target ∈ pythonViableCandidatesExecutable
+      r weights index partialSum moduli candidates := by
+  rw [python_viable_candidates_executable_eq_spec
+    r weights index partialSum moduli candidates hmoduli]
+  exact python_viable_candidates_preserve_bounded_completion
+    r weights index partialSum target moduli candidates
+    coefficients hcandidate hcoeff hcompletion
+
+
 /-- Soundness direction for the signed-sum set: every generated sum lies
 in the GCD lattice and in the exact outer interval. -/
 theorem bounded_signed_sum_sound
