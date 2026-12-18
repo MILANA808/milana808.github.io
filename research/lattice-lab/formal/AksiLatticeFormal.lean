@@ -5207,6 +5207,49 @@ theorem python_suffix_gcd_reverse_fold_get_eq_drop
   rw [python_suffix_gcd_reverse_fold_eq]
   exact python_suffix_gcd_table_get_eq_drop weights i hi
 
+
+/-!
+## Indexed-write contract for the Python suffix-capacity loop
+
+The reverse-fold theorems above characterize the mathematical table. The
+Python helper, however, mutates one indexed list cell per iteration. The
+following local contract isolates that concrete write: the newly written
+cell receives the value computed from its already-built right neighbor, and
+all other cells remain unchanged. This is a one-iteration bridge, not yet
+the invariant for the entire loop.
+-/
+
+/-- One concrete indexed assignment in the right-to-left capacity loop. -/
+def pythonSuffixCapacityIndexedWrite
+    (table : List ℤ) (i : ℕ) (value : ℤ) : List ℤ :=
+  table.set i value
+
+/-- The indexed assignment writes the requested value at its target cell. -/
+theorem python_suffix_capacity_indexed_write_target
+    (table : List ℤ) (i : ℕ) (value : ℤ)
+    (hi : i < table.length) :
+    (pythonSuffixCapacityIndexedWrite table i value)[i]? = some value := by
+  simp [pythonSuffixCapacityIndexedWrite, hi]
+
+/-- An indexed assignment leaves every distinct cell unchanged. -/
+theorem python_suffix_capacity_indexed_write_other
+    (table : List ℤ) (i j : ℕ) (value : ℤ)
+    (hji : j ≠ i) :
+    (pythonSuffixCapacityIndexedWrite table i value)[j]? = table[j]? := by
+  simp [pythonSuffixCapacityIndexedWrite, hji]
+
+/--
+If the right-neighbor cell already stores the capacity of the remaining
+suffix, the Python update expression computes the capacity for the suffix
+with the current weight prepended.
+-/
+theorem python_suffix_capacity_indexed_write_computes_prepend
+    (r weight tailCapacity : ℤ)
+    (hnext : tailCapacity = listSuffixCapacity r []) :
+    r * |weight| + tailCapacity =
+      listSuffixCapacity r [weight] := by
+  simp [hnext, listSuffixCapacity]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
