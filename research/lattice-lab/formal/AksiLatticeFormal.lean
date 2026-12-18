@@ -3722,6 +3722,35 @@ theorem python_viable_candidates_mem_iff
   simp [pythonViableCandidates, pythonViableTarget]
 
 
+/-- The same stable candidate filter, now driven by the ordered Boolean
+checker that mirrors Python's short-circuit implementation. -/
+def pythonViableCandidatesExecutable
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ) : List ℤ :=
+  candidates.filter (fun target =>
+    pythonViableTargetCheck r weights index partialSum target moduli = true)
+
+/-- Under the Python API's validated modulus constraint, filtering with the
+concrete ordered Boolean checker returns exactly the same ordered candidates
+as the proposition-level viability specification. -/
+theorem python_viable_candidates_executable_eq_spec
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableCandidatesExecutable r weights index partialSum moduli candidates =
+      pythonViableCandidates r weights index partialSum moduli candidates := by
+  classical
+  induction candidates with
+  | nil =>
+      rfl
+  | cons target rest ih =>
+      simp only [pythonViableCandidatesExecutable, pythonViableCandidates,
+        List.filter_cons, ih]
+      have hcheck := python_viable_target_check_eq_true_iff
+        r weights index partialSum target moduli hmoduli
+      simp [hcheck]
+
+
 /--
 If a target was present in the parent's candidate list but is removed by
 Python's complete viability filter, then no bounded coefficient suffix can
