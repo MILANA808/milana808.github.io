@@ -2104,8 +2104,7 @@ theorem python_viable_target_check_eq_true_iff
             (listWeightGcd suffix) residual).mp hgcd
         refine ⟨hlow', hhigh', hspec, ?_⟩
         intro p hp hpos
-        have hall' := List.all_eq_true.mp hall
-        have hp' := hall' p hp
+        have hp' := hall p hp
         exact (decide_eq_true_eq.mp hp')
       · rintro ⟨_, _, hgcd, hres⟩
         have hgcdBool :
@@ -2115,7 +2114,10 @@ theorem python_viable_target_check_eq_true_iff
         simp [hlow, hhigh, hgcdBool, List.all_eq_true,
           decide_eq_true_eq]
         intro p hp
-        exact hres p hp (by omega)
+        have hp_pos : 0 < p := by
+          have hp_bound := hmoduli p hp
+          omega
+        exact hres p hp hp_pos
 
 /-- The first capacity rejection is an actual short-circuit branch. -/
 theorem python_viable_target_check_rejects_below_capacity
