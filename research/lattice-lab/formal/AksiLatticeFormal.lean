@@ -2097,24 +2097,21 @@ theorem python_viable_target_check_eq_true_iff
       have hhigh' : residual ≤ capacity := by omega
       constructor
       · intro h
-        have hgcd :
-            pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true := by
-          by_contra hfalse
-          simp [hlow, hhigh, hfalse] at h
+        simp [hlow, hhigh] at h
+        rcases h with ⟨hgcd, hall⟩
         have hspec :=
           (python_gcd_divisibility_check_bool_eq_true_iff
             (listWeightGcd suffix) residual).mp hgcd
         refine ⟨hlow', hhigh', hspec, ?_⟩
         intro p hp hpos
-        have hall := List.all_eq_true.mp h
-        have hp' := hall p hp
+        have hall' := List.all_eq_true.mp hall
+        have hp' := hall' p hp
         exact (decide_eq_true_eq.mp hp')
       · rintro ⟨_, _, hgcd, hres⟩
         have hgcdBool :
             pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true :=
           (python_gcd_divisibility_check_bool_eq_true_iff
             (listWeightGcd suffix) residual).mpr hgcd
-        apply Bool.eq_true_of_decide
         simp [hlow, hhigh, hgcdBool, List.all_eq_true,
           decide_eq_true_eq]
         intro p hp
