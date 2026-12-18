@@ -5538,6 +5538,46 @@ theorem python_suffix_gcd_loop_state_right_neighbor
       (pythonSuffixGcdTable (weights.drop (n + 1)))[0]? := by
   simp [pythonSuffixGcdLoopState, List.getElem?_append]
 
+
+/-!
+## Totality of the concrete right-neighbor reads
+
+The Python loop reads an actual cell at index `i + 1`. The previous
+lemmas identified the optional lookup with index zero of the suffix table.
+These corollaries show that the lookup is present (not `None`) and equals
+the recursive table head used by the Lean recurrence.
+-/
+
+/-- The capacity loop's right-neighbor lookup is in bounds and returns
+the head value consumed by the capacity recurrence. -/
+theorem python_suffix_capacity_loop_state_right_neighbor_read
+    (r : ℤ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]? =
+      some ((pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) := by
+  rw [python_suffix_capacity_loop_state_right_neighbor]
+  cases htable : pythonSuffixCapacityTable r (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := python_suffix_capacity_table_length r (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp [htable]
+
+/-- The GCD loop's right-neighbor lookup is in bounds and returns the
+head value consumed by the GCD recurrence. -/
+theorem python_suffix_gcd_loop_state_right_neighbor_read
+    (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixGcdLoopState weights (n + 1))[n + 1]? =
+      some ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0) := by
+  rw [python_suffix_gcd_loop_state_right_neighbor]
+  cases htable : pythonSuffixGcdTable (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := python_suffix_gcd_table_length (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp [htable]
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
