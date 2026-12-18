@@ -5930,4 +5930,64 @@ theorem python_suffix_gcd_indexed_run_complete
     weights weights.length (by omega)]
   simpa using python_suffix_gcd_loop_state_terminal weights
 
+
+/-!
+## Loop-wide induction for the indexed suffix-residue builder
+
+As for capacity and GCD, the finite indexed run records every descending
+write and proves that its intermediate list is the corresponding
+cursor-indexed residue state. The result is a Lean Finset/ZMod list model;
+it is not a proof of Python interpreter execution.
+-/
+
+/-- Execute the first k descending writes of the suffix-residue loop. -/
+def pythonSuffixResidueIndexedRun (p r : ℕ) (weights : List ℤ) :
+    ℕ → List (Finset (ZMod p))
+  | 0 => List.replicate weights.length ∅ ++ [{0}]
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixResidueIndexedRun p r weights k).set n
+          (suffixResidueStep p r (weights[n]'(by dsimp [n]; omega))
+            (((pythonSuffixResidueIndexedRun p r weights k)[n + 1]?).getD {0}))
+      else
+        pythonSuffixResidueIndexedRun p r weights k
+
+/-- After k descending writes, the residue list is the cursor-indexed state. -/
+theorem python_suffix_residue_indexed_run_eq_loop_state
+    (p r : ℕ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixResidueIndexedRun p r weights k =
+      pythonSuffixResidueLoopState p r weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      exact (python_suffix_residue_loop_state_initial p r weights).symm
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixResidueIndexedRun p r weights k =
+          pythonSuffixResidueLoopState p r weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp [pythonSuffixResidueIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_residue_loop_state_indexed_iteration_of_cursor
+          p r weights n hn)
+
+/-- Running exactly weights.length indexed residue updates produces the
+complete recursive suffix-residue table. -/
+theorem python_suffix_residue_indexed_run_complete
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueIndexedRun p r weights weights.length =
+      suffixResidueTable p r weights := by
+  rw [python_suffix_residue_indexed_run_eq_loop_state
+    p r weights weights.length (by omega)]
+  simpa using python_suffix_residue_loop_state_terminal p r weights
+
 end AksiLatticeFormal
