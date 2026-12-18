@@ -2105,7 +2105,7 @@ theorem python_viable_target_check_eq_true_iff
         refine ⟨hlow', hhigh', hspec, ?_⟩
         intro p hp hpos
         have hp' := hall p hp
-        exact (decide_eq_true_eq.mp hp')
+        exact (decide_eq_true_eq.mpr hp')
       · rintro ⟨_, _, hgcd, hres⟩
         have hgcdBool :
             pythonGcdDivisibilityCheckBool (listWeightGcd suffix) residual = true :=
