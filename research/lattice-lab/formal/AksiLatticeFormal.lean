@@ -5721,3 +5721,27 @@ end AksiLatticeFormal
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap_aux
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
 #print axioms AksiLatticeFormal.ascending_gap_implies_bounded_signed_coverage
+
+/-! ## Total cursor decomposition for descending suffix loops -/
+
+/-- Every in-range cursor splits a list into its current element and the
+remaining suffix. This removes the caller-supplied drop decomposition from
+the one-step loop contracts. -/
+theorem list_drop_cursor_eq_cons_drop_succ
+    {α : Type} (weights : List α) (n : ℕ)
+    (hcursor : n < weights.length) :
+    weights.drop n = weights[n]! :: weights.drop (n + 1) := by
+  induction n generalizing weights with
+  | zero =>
+      cases weights with
+      | nil => simp at hcursor
+      | cons head tail => simp [List.drop]
+  | succ n ih =>
+      cases weights with
+      | nil => simp at hcursor
+      | cons head tail =>
+          have htail : n < tail.length := by
+            simp only [List.length_cons] at hcursor
+            omega
+          simpa [List.drop] using ih tail htail
+
