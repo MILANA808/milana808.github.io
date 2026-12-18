@@ -2255,4 +2255,306 @@ theorem listWeightedSum_reverse
                   simp [listWeightedSum, add_comm]
 
 
+/-!
+## Bridge from ascending weights to the recursive coverage invariant
+
+The input list is ordered from smallest to largest.  The accumulated parameter
+stores the sum of all earlier weights.  Reversing the list then puts the
+largest weight first, matching `SignedSumCoverageAdmissible`.
+-/
+
+/-- A positive ascending list whose next weight never leaves an integer gap. -/
+def AscendingNoGap (r : ℕ) : ℤ → List ℤ → Prop
+  | _, [] => True
+  | accumulated, weight :: weights =>
+      0 < weight ∧
+      0 ≤ (weight :: weights).sum ∧
+      weight ≤ 2 * ((r : ℤ) * accumulated) + 1 ∧
+      AscendingNoGap r (accumulated + weight) weights
+
+/-- Split the ascending-list invariant immediately before its last weight. -/
+theorem ascendingNoGap_append_singleton
+    (r : ℕ) (accumulated : ℤ) (weights : List ℤ) (last : ℤ)
+    (h : AscendingNoGap r accumulated (weights ++ [last])) :
+    AscendingNoGap r accumulated weights ∧
+      0 < last ∧
+      last ≤ 2 * ((r : ℤ) * (accumulated + weights.sum)) + 1 := by
+  induction weights generalizing accumulated with
+  | nil =>
+      rcases h with ⟨hlast, _, hbound, _⟩
+      refine ⟨trivial, hlast, ?_⟩
+      simpa using hbound
+  | cons weight weights ih =>
+      simp only [List.cons_append, AscendingNoGap, List.sum_cons] at h
+      rcases h with ⟨hweight, _, hbound, htail⟩
+      have htail' := ih (accumulated + weight) htail
+      rcases htail' with ⟨hweights, hlast, hlastbound⟩
+      have hweightsNonneg : 0 ≤ weights.sum := by
+        cases weights with
+        | nil => simp
+        | cons next rest =>
+            rcases hweights with ⟨_, hnonneg, _, _⟩
+            exact hnonneg
+      have hconsNonneg : 0 ≤ (weight :: weights).sum := by
+        simp only [List.sum_cons]
+        omega
+      refine ⟨⟨hweight, hconsNonneg, hbound, hweights⟩, hlast, ?_⟩
+      simpa [List.sum_cons, add_assoc] using hlastbound
+
+/--
+Every ascending no-gap list, when reversed, satisfies the recursive
+admissibility predicate used by the already-proved interval coverage theorem.
+-/
+theorem ascendingNoGap_to_admissible
+    (r : ℕ) (weights : List ℤ)
+    (h : AscendingNoGap r 0 weights) :
+    SignedSumCoverageAdmissible r weights.reverse := by
+  revert h
+  induction weights using List.reverseRecOn with
+  | nil =>
+      intro h
+      simp [SignedSumCoverageAdmissible]
+  | append_singleton weights last ih =>
+      intro h
+      have hsplit :=
+        ascendingNoGap_append_singleton r 0 weights last h
+      rcases hsplit with ⟨hprefix, hlastpos, hlastbound⟩
+      have htail := ih hprefix
+      have hsum : weights.reverse.sum = weights.sum := by
+        simp
+      have hnonneg : 0 ≤ weights.reverse.sum := by
+        rw [hsum]
+        cases weights with
+        | nil => simp
+        | cons first rest =>
+            rcases hprefix with ⟨_, hsumWeights, _, _⟩
+            exact hsumWeights
+      have hgap :
+          last ≤ 2 * ((r : ℤ) * weights.reverse.sum) + 1 := by
+        simpa [hsum] using hlastbound
+      simpa [SignedSumCoverageAdmissible, List.reverse_append] using
+        (show 0 < last ∧
+          0 ≤ weights.reverse.sum ∧
+          last ≤ 2 * ((r : ℤ) * weights.reverse.sum) + 1 ∧
+          SignedSumCoverageAdmissible r weights.reverse from
+          ⟨hlastpos, hnonneg, hgap, htail⟩)
+
+/-- Small concrete instance of the ascending-to-reversed-admissible bridge. -/
+example : SignedSumCoverageAdmissible 1 ([1, 2, 5].reverse) := by
+  apply ascendingNoGap_to_admissible
+  norm_num [AscendingNoGap]
+
+
+
+/-!
+## Scaling witnesses across a common positive factor
+
+These lemmas isolate the coefficient-witness transport needed after
+normalizing all weights by their positive GCD.  The coefficient bounds
+depend only on the list length, so scaling weights leaves the finite
+coefficient search space unchanged.
+-/
+
+/-- The bounded coefficient search space depends on list length, not values. -/
+theorem boundedCoefficientLists_scale_weights
+    (r : ℕ) (factor : ℤ) (weights : List ℤ) :
+    boundedCoefficientLists r (weights.map (fun weight => factor * weight)) =
+      boundedCoefficientLists r weights := by
+  induction weights with
+  | nil => rfl
+  | cons weight weights ih =>
+      simp [boundedCoefficientLists, ih]
+
+/-- Scaling every weight scales every matching weighted sum by the same factor. -/
+theorem listWeightedSum_scale_weights
+    (factor : ℤ) (weights coefficients : List ℤ) :
+    listWeightedSum (weights.map (fun weight => factor * weight)) coefficients =
+      factor * listWeightedSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil =>
+      cases coefficients <;> simp [listWeightedSum]
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil => simp [listWeightedSum]
+      | cons coefficient coefficients =>
+          simp only [List.map_cons, listWeightedSum]
+          rw [ih]
+          ring
+
+/--
+A bounded representation of q by normalized weights transports to a
+bounded representation of factor*q by the weights scaled by factor.
+No positivity assumption is needed for this witness identity.
+-/
+theorem bounded_signed_sum_coverage_scale_weights
+    (r : ℕ) (factor : ℤ) (weights : List ℤ) (target : ℤ)
+    (hcover :
+      ∃ coefficients ∈ boundedCoefficientLists r weights,
+        listWeightedSum weights coefficients = target) :
+    ∃ coefficients ∈
+        boundedCoefficientLists r (weights.map (fun weight => factor * weight)),
+      listWeightedSum (weights.map (fun weight => factor * weight)) coefficients =
+        factor * target := by
+  obtain ⟨coefficients, hmem, hsum⟩ := hcover
+  refine ⟨coefficients, ?_, ?_⟩
+  · simpa [boundedCoefficientLists_scale_weights] using hmem
+  · rw [listWeightedSum_scale_weights, hsum]
+
+
+/-!
+## End-to-end coverage transport from ascending normalized weights
+
+This theorem combines the ascending no-gap bridge, interval coverage, and
+scaling-witness transport.  The normalized list is ascending; the actual
+weight list is its reverse, scaled by a common integer factor.
+-/
+
+/-- Every multiple of a common factor in the normalized signed interval has
+a bounded representation by the correspondingly scaled (reversed) weights. -/
+theorem bounded_signed_sum_coverage_of_scaled_ascending
+    (r : ℕ) (factor : ℤ) (normalized : List ℤ) (target : ℤ)
+    (hnoGap : AscendingNoGap r 0 normalized)
+    (hlo : -((r : ℤ) * normalized.sum) ≤ target)
+    (hhi : target ≤ (r : ℤ) * normalized.sum) :
+    ∃ coefficients ∈
+        boundedCoefficientLists r
+          (normalized.reverse.map (fun weight => factor * weight)),
+      listWeightedSum
+          (normalized.reverse.map (fun weight => factor * weight))
+          coefficients = factor * target := by
+  have hadmissible :
+      SignedSumCoverageAdmissible r normalized.reverse :=
+    ascendingNoGap_to_admissible r normalized hnoGap
+  have hcover :=
+    bounded_signed_sum_coverage_of_admissible
+      r normalized.reverse hadmissible target
+      (by simpa using hlo) (by simpa using hhi)
+  exact bounded_signed_sum_coverage_scale_weights
+    r factor normalized.reverse target hcover
+
+
+/-!
+## GCD factorization interface for the end-to-end coverage theorem
+
+This interface separates the arithmetic normalization obligation from the
+coverage argument: once an ascending weight list is exhibited as a positive
+common factor times an ascending normalized list satisfying AscendingNoGap,
+the bounded signed-sum witness follows.
+-/
+
+/-- Coverage for an ascending list with an explicit positive common-factor
+factorization. The caller must separately establish that the factor is the
+actual list GCD and that the normalized list satisfies the no-gap condition. -/
+theorem bounded_signed_sum_coverage_of_factorization
+    (r : ℕ) (factor : ℤ) (weights normalized : List ℤ) (target : ℤ)
+    (_hfactor_pos : 0 < factor)
+    (hweights : weights = normalized.map (fun weight => factor * weight))
+    (hnoGap : AscendingNoGap r 0 normalized)
+    (hlo : -((r : ℤ) * normalized.sum) ≤ target)
+    (hhi : target ≤ (r : ℤ) * normalized.sum) :
+    ∃ coefficients ∈ boundedCoefficientLists r weights.reverse,
+      listWeightedSum weights.reverse coefficients = factor * target := by
+  have hreverse :
+      weights.reverse =
+        normalized.reverse.map (fun weight => factor * weight) := by
+    rw [hweights]
+    simp
+  rw [hreverse]
+  exact bounded_signed_sum_coverage_of_scaled_ascending
+    r factor normalized target hnoGap hlo hhi
+
+
+/-!
+## Automatic quotient normalization by the computed list GCD
+
+The quotient list is now constructed directly from the weights and their
+computed GCD.  The reconstruction theorem below proves that multiplying
+each quotient by that GCD recovers the original list exactly.
+-/
+
+/-- Divide every weight by the positive GCD computed from the full list. -/
+def gcdNormalizedWeights (weights : List ℤ) : List ℤ :=
+  weights.map (fun weight => weight / (listWeightGcd weights : ℤ))
+
+/-- The computed positive list GCD reconstructs every weight from its quotient. -/
+theorem list_weight_gcd_quotient_factorization
+    (weights : List ℤ)
+    (_hg : 0 < (listWeightGcd weights : ℤ)) :
+    weights =
+      (gcdNormalizedWeights weights).map
+        (fun quotient => (listWeightGcd weights : ℤ) * quotient) := by
+  unfold gcdNormalizedWeights
+  rw [List.map_map]
+  symm
+  simp only [Function.comp]
+  change List.map (fun weight =>
+    (listWeightGcd weights : ℤ) *
+      (weight / (listWeightGcd weights : ℤ))) weights =
+    List.map id weights
+  apply List.map_congr_left
+  intro weight hweight
+  have hdiv :
+      (listWeightGcd weights : ℤ) ∣ weight :=
+    list_weight_gcd_common_divisor weights weight hweight
+  have hcancel :=
+    Int.ediv_mul_cancel hdiv
+  calc
+    (listWeightGcd weights : ℤ) *
+        (weight / (listWeightGcd weights : ℤ)) =
+        (weight / (listWeightGcd weights : ℤ)) *
+          (listWeightGcd weights : ℤ) := by ring
+    _ = weight := hcancel
+
+
+/-- The GCD of a nonempty list of positive integers is positive. -/
+theorem list_weight_gcd_pos_of_all_pos
+    (weights : List ℤ)
+    (hne : weights ≠ [])
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    0 < listWeightGcd weights := by
+  cases weights with
+  | nil =>
+      contradiction
+  | cons head tail =>
+      have hhead : 0 < head := hpos head (by simp)
+      have hheadAbs : 0 < head.natAbs :=
+        Int.natAbs_pos.mpr (ne_of_gt hhead)
+      simpa [listWeightGcd] using
+        (Nat.gcd_pos_of_pos_left (listWeightGcd tail) hheadAbs)
+
+/-- Every quotient by the computed GCD remains positive when all
+original weights are positive. -/
+theorem gcdNormalizedWeights_pos_of_all_pos
+    (weights : List ℤ)
+    (hpos : ∀ weight ∈ weights, 0 < weight) :
+    ∀ quotient ∈ gcdNormalizedWeights weights, 0 < quotient := by
+  intro quotient hquotient
+  have hne : weights ≠ [] := by
+    intro hempty
+    subst weights
+    simp [gcdNormalizedWeights] at hquotient
+  have hgnat : 0 < listWeightGcd weights :=
+    list_weight_gcd_pos_of_all_pos weights hne hpos
+  have hg : 0 < (listWeightGcd weights : ℤ) := by
+    exact_mod_cast hgnat
+  rcases List.mem_map.mp hquotient with ⟨weight, hweight, rfl⟩
+  have hw : 0 < weight := hpos weight hweight
+  have hdiv : (listWeightGcd weights : ℤ) ∣ weight :=
+    list_weight_gcd_common_divisor weights weight hweight
+  have hcancel := Int.ediv_mul_cancel hdiv
+  by_contra hq
+  have hqle : weight / (listWeightGcd weights : ℤ) ≤ 0 :=
+    le_of_not_gt hq
+  have hmul :
+      (weight / (listWeightGcd weights : ℤ)) *
+        (listWeightGcd weights : ℤ) ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hqle (le_of_lt hg)
+  rw [hcancel] at hmul
+  omega
+
+
+/-- Concrete sanity check: the GCD quotient of [2, 4] is [1, 2]. -/
+example : gcdNormalizedWeights [2, 4] = [1, 2] := by
+  norm_num [gcdNormalizedWeights, listWeightGcd]
+
 end AksiLatticeFormal
