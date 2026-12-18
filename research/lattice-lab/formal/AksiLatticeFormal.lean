@@ -5614,7 +5614,7 @@ theorem python_suffix_gcd_loop_state_indexed_iteration
     (hsuffix : suffix = weights.drop (n + 1)) :
     (pythonSuffixGcdLoopState weights (n + 1)).set n
       (Nat.gcd weight.natAbs
-        ((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0) =
+        (((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0)) =
       pythonSuffixGcdLoopState weights n := by
   rw [python_suffix_gcd_loop_state_right_neighbor_read]
   simp only [Option.getD_some]
