@@ -6036,3 +6036,36 @@ theorem python_suffix_tables_indexed_run_complete
     python_suffix_residue_indexed_run_complete p r weights]
 
 end AksiLatticeFormal
+
+/-!
+## Synchronized suffix-table lookup contract
+
+This composes the per-index capacity and GCD table invariants with the
+residue-table exhaustive specification.  At every valid suffix index, the
+three stored mathematical table values simultaneously denote the exact
+capacity, GCD, and Python-style canonical residue set of that suffix.
+This is the lookup-level bridge needed before refining concrete mutable
+Python arrays and sets.
+-/
+
+/-- The three recursive suffix tables, read at the same index, equal the
+capacity, GCD, and Python-style residue specification for that suffix. -/
+theorem python_suffix_tables_get_eq_viability_components
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    ((pythonSuffixCapacityTable (r : ℤ) weights)[i]?.getD 0,
+      (pythonSuffixGcdTable weights)[i]?.getD 0,
+      Finset.image (fun residue : ZMod p => residue.val)
+        ((suffixResidueTable p r weights)[i]?.getD ∅)) =
+      (listSuffixCapacity (r : ℤ) (weights.drop i),
+        listWeightGcd (weights.drop i),
+        pythonSuffixResidues p r (weights.drop i)) := by
+  have hcapacity :=
+    python_suffix_capacity_table_get_eq_drop (r : ℤ) weights i hi
+  have hgcd := python_suffix_gcd_table_get_eq_drop weights i hi
+  have hresidue :=
+    suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
+  simp only [hcapacity, hgcd, hresidue, Option.getD_some]
+  exact zmod_exhaustive_image_val_eq_python_suffix_residues
+    p r (weights.drop i) hp
+
