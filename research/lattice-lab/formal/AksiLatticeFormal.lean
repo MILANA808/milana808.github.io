@@ -5745,7 +5745,8 @@ theorem list_drop_cursor_eq_cons_drop_succ
           have htail : n < tail.length := by
             simp only [List.length_cons] at hcursor
             omega
-          simpa only [List.getElem_cons_succ] using ih tail htail
+          change tail.drop n = tail[n] :: tail.drop (n + 1)
+          exact ih tail htail
 
 
 
