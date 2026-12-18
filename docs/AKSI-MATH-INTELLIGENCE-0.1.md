@@ -89,7 +89,7 @@ This result is exact in Q; no floating-point rounding is involved.
 
 ## 7. Next mathematically meaningful milestone
 
-The next module should be a polynomial identity checker over Q[x_1,...,x_n]. It can prove an identity for all real substitutions when both sides normalize to the same polynomial, for example:
+The polynomial identity checker is now present as a bounded prototype in `aksi-polynomial-proof.js`. It proves identities for all real substitutions within its accepted grammar when both sides normalize to the same polynomial, for example:
 
 \[
 (x+y)^2=x^2+2xy+y^2.
