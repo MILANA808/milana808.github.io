@@ -5470,6 +5470,49 @@ theorem python_suffix_gcd_loop_state_step
   rw [hdrop, hsuffix]
   rfl
 
+
+/-- A capacity-table indexed write at the current descending cursor
+preserves the specified suffix/prefix state, provided the suffix drop
+decomposition identifies the current weight. This is the abstract
+List.set bridge; it does not yet model Python execution. -/
+theorem python_suffix_capacity_loop_state_set_step
+    (r : ℤ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |weight| +
+        (pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  change
+    (List.replicate (n + 1) 0 ++
+      pythonSuffixCapacityTable r (weights.drop (n + 1))).set n
+        (r * |weight| +
+          (pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) =
+      List.replicate n 0 ++ pythonSuffixCapacityTable r (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- The analogous indexed-write preservation theorem for the suffix GCD
+table. -/
+theorem python_suffix_gcd_loop_state_set_step
+    (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd weight.natAbs
+        (pythonSuffixGcdTable (weights.drop (n + 1))).headD 0) =
+      pythonSuffixGcdLoopState weights n := by
+  change
+    (List.replicate (n + 1) 0 ++
+      pythonSuffixGcdTable (weights.drop (n + 1))).set n
+        (Nat.gcd weight.natAbs
+          (pythonSuffixGcdTable (weights.drop (n + 1))).headD 0) =
+      List.replicate n 0 ++ pythonSuffixGcdTable (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
