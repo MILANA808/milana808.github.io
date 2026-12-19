@@ -1,0 +1,195 @@
+# AKSI: исследовательский протокол и аудит направления
+
+**Дата:** 2026-12-19  
+**Статус:** рабочий исследовательский документ; не является публикацией и не заявляет новизну.  
+**Область:** signed-sum coverage, формальная спецификация решателя, refinement Python/Lean, исследовательская архитектура AKSI.
+
+## 0. Обязательный рабочий промт
+
+Действуй как строгий исследователь и инженер формальной верификации. Цель — воспроизводимые результаты, а не впечатление прогресса.
+
+### Непереговорные правила
+
+1. Сначала спецификация, затем код. До изменения Lean/Python запиши математическое утверждение, область применимости, предпосылки, ожидаемый результат и способ проверки.
+2. Проверяй литературу до заявления новизны. Ищи эквивалентные формулировки, преобразования переменных, более общие теоремы, смежные алгоритмы и формализации. Записывай дату поиска и источники.
+3. Разделяй уровни: математическая теорема; формальная модель; доказательство Lean; refinement конкретной реализации; тесты; научная новизна; продуктовая возможность. Успех на одном уровне не доказывает остальные.
+4. Никаких догадок о CI. Для каждого результата указывай точный исходный SHA, run ID, event, PR head SHA, проверенный merge SHA (если GitHub использовал synthetic merge), статусы lake build --wfail, LeanChecker, axiom audit, тестов и source scan.
+5. Python-тесты не являются доказательством. Модель списка не доказывает мутабельные массивы/множества. Контракт одного перехода не доказывает цикл целиком. Зеленый CI не доказывает новизну.
+6. Не маскируй ошибки. Сохраняй неудачные попытки и точные причины; исправляй первопричину, а не добавляй лемму, обходящую симптом.
+7. Минимизируй изменение. Один смысловой шаг на коммит; до записи проверь сигнатуры, namespace, порядок объявлений, импорты и соответствие реальному Python-коду.
+8. Не сливай Draft PR без отдельного разрешения владельца проекта.
+9. Не объявляй AKSI самостоятельным математическим ИИ. Для этого нужны работающая система генерации гипотез/планирования/проверки/обновления знаний и независимые измеримые эксперименты.
+10. Веди журнал: дата, цель, изменённые файлы, SHA, CI, вывод, ограничения и следующий критерий завершения.
+
+### Шаблон перед каждым изменением
+
+- Вопрос/дефект:
+- Точная текущая спецификация:
+- Предположения и ограничения:
+- Известные результаты/источники:
+- План доказательства:
+- Какие части реализации затрагиваются:
+- Контрпример/тест, способный опровергнуть утверждение:
+- Какой exact-SHA CI необходим:
+- Критерий остановки/отката:
+
+## 1. Краткий вывод аудита
+
+Предыдущая стратегия чрезмерно дробила доказательства таблиц и локальных DFS-переходов. Эти результаты полезны, но не были достаточно рано объединены вокруг одной спецификации всей процедуры. Следующий этап — specification-first refinement, а не добавление очередной независимой леммы.
+
+Вторая проблема — риск спутать известную математику с новым вкладом. Условие отсутствия разрывов для последовательностей сумм имеет классический аналог в критерии Брауна. Сдвиг signed-коэффициентов в ограниченные неотрицательные цифры показывает прямую связь с bounded-multiplicity subset sums. Это делает условие содержательным формальным обобщением/переформулировкой известного interval-filling аргумента, но само по себе ещё не доказывает новизну.
+
+## 2. Математическая постановка и связь с Brown
+
+Для положительных весов и коэффициентов c_i ∈ {-r,…,r} положим d_i = c_i + r. Тогда d_i ∈ {0,…,2r} и
+
+Σ c_i w_i = Σ d_i w_i - r Σ w_i.
+
+Поэтому покрытие всех значений signed-суммы на симметричном интервале эквивалентно покрытию всех целых значений от 0 до 2r Σ w_i суммами Σ d_i w_i, где каждая координата имеет ограниченную кратность 0,…,2r.
+
+При добавлении очередного положительного веса w_k предыдущий непрерывный интервал имеет верхнюю границу S_k = 2r Σ_{i<k} w_i. Интервальный аргумент не допускает разрыва, если w_k ≤ S_k + 1, то есть
+
+w_k ≤ 1 + 2r Σ_{i<k} w_i.
+
+Это объясняет происхождение нашего условия. Это не означает автоматически, что точный конечный signed theorem уже опубликован в той же форме; также это не означает, что он новый. Нужен отдельный поиск именно по bounded-multiplicity complete sequences, restricted sumsets, h-fold sumsets и integer interval tilings.
+
+### Что уже известно по проверенным источникам
+
+- Brown's criterion для неубывающих положительных последовательностей с единичным использованием каждого индекса: a_k ≤ 1 + Σ_{i<k} a_i при начальном a_0 = 1 характеризует sum-completeness. Это классический результат Brown; формулировка и доказательство приведены, например, в Schissel (1989), Characterizations of Three Types of Completeness: https://www.fq.math.ca/Scanned/27-5/schissel.pdf
+- В 2026 году Nikhil R. опубликовал A Short Note on Sum-Complete Sequences (12 Dec 2026), где описывает interval-filling доказательство Brown condition и Lean 4 формализацию: https://concord-z.pages.dev/posts/complete_sequences/
+- В связанной Lean-разработке CompleteSeqs/Brown.lean формализованы BrownRepresentableBelow и BrownImpliesSumComplete; файл помечает результат как достаточность Brown condition и использует неотрицательные натуральные значения: https://github.com/nikhilr612/complete-seqs/blob/1e4be736619710fc82b5c80cafc0c43e8eaf3920/CompleteSeqs/Brown.lean
+- Следовательно, interval-filling индукция и её Lean-формализация не являются новыми сами по себе. Наше возможное отличие — bounded multiplicity 0…2r, симметричная signed-интерпретация и интеграция с pruning/search; требуется дальнейшее библиографическое подтверждение.
+
+### Границы сравнения
+
+Текущая основная Lean-характеристика AKSI относится к конечному списку положительных неубывающих весов и покрытию всего интервала signed-сумм. Python-функция find_signed_representation решает другую, более операционную задачу: ищет один из target ±scale, поддерживает отрицательные/нулевые/повторяющиеся/неотсортированные веса, строит suffix capacity/GCD/residue tables и использует explicit-stack DFS. Нельзя выдавать теорему о покрытии интервала для положительных отсортированных весов за доказательство корректности этой общей Python-функции.
+
+## 3. Сравнительная карта: известное / наше / открыто
+
+| Область | Известный результат | Что есть в AKSI | Что остаётся доказать / выяснить |
+|---|---|---|---|
+| Unit multiplicity subset sums | Brown criterion; interval filling | Формализация родственной gap-характеристики | Точная библиографическая связь и корректное позиционирование |
+| Bounded multiplicity 0…2r | Смежная теория restricted sums / multisets; точная эквивалентная формулировка пока не установлена этим поиском | Сдвиг d_i=c_i+r и Lean signed coverage theorem | Поиск точного аналога; определить, известный это corollary или новое уточнение |
+| Suffix capacity | Стандартная интервальная верхняя оценка | Lean soundness и suffix-table loop models | Refinement реальных Python list writes |
+| Suffix GCD | Стандартное необходимое условие делимости | Lean модели и loop-wide contracts | Refinement Python math.gcd и таблицы |
+| Modular residues | Стандартное residue DP pruning | Lean ZMod/Finset модели и suffix table contracts | Refinement Python set и операции % |
+| Candidate filtering | Стандартный stable filter/short-circuit pattern | Локальные спецификации и некоторые мосты | Доказать фактический порядок проверок и точное соответствие коду |
+| DFS | DFS correctness и refinement framework известны; см. Lammich–Neumann (2015) | Локальные frame/push/pop contracts и operational state | Один индуктивный invariant всей машины, все ветви, termination, witness order |
+| Python implementation | Refinement imperative mutable state — известная методика | Тесты с независимым brute-force oracle | Формально связать Python execution с Lean abstract machine |
+| AKSI as mathematical AI | Автоматическое доказательство, synthesis, hypothesis generation — отдельные области | Есть проверяемый математический исследовательский полигон | Спецификация агента, benchmark, baseline comparison, ablations и независимая оценка |
+
+## 4. DFS: как не повторять существующую работу
+
+Формальная корректность DFS сама по себе давно известна. Lammich & Neumann (2015) описали framework в Isabelle/HOL, который идёт от абстрактного алгоритма к tail-recursive/эффективным структурам данных и executable implementation, включая сложные DFS-based algorithms: https://doi.org/10.1145/2676724.2693165
+
+Есть и Lean 4 пример корректности DFS для достижимости в конечных графах: https://github.com/arnavdandu/dfs-lean
+
+Наш объект не является обычным graph reachability DFS. Поэтому эти работы — не замена нашего доказательства, а архитектурные ориентиры. Не нужно заново «доказывать DFS вообще». Нужно определить инварианты, специфичные для bounded signed-sum search: кандидаты-цели, partial sum, suffix index, cursor, mutable path, candidate monotonicity, pruning certificates и порядок первого witness.
+
+## 5. Единая спецификация: рекомендуемая архитектура доказательства
+
+Сначала определить абстрактную машину с состоянием:
+
+MachineState = (input, tables, stack, path, result, phase)
+
+Каждый frame должен содержать как минимум:
+
+Frame = (index, partialSum, orderedCandidates, nextCoefficient)
+
+Инвариант должен связывать:
+
+1. Таблицы: каждая ячейка i равна математической спецификации соответствующего суффикса.
+2. Индекс: индекс кадра совпадает с длиной активного prefix.
+3. Частичную сумму: partialSum = Σ_{j<i} path[j] * weights[j].
+4. Кандидатов: список сохраняет исходный порядок; каждый удалённый target имеет доказанный сертификат невозможности завершения; ни один достижимый target не теряется.
+5. Курсор: коэффициенты меньше nextCoefficient уже рассмотрены ровно один раз; остальные ещё не рассмотрены; диапазон [-r,r].
+6. Стек/путь: каждый non-root frame создан конкретным коэффициентом родителя; pop удаляет ровно соответствующий коэффициент.
+7. Первый witness: DFS-обход совпадает с заданным лексикографическим порядком Python.
+
+Переходы следует определить явно:
+- AdvanceCursor
+- RejectChild
+- AcceptTerminal
+- PushChild
+- PopExhaustedFrame
+- FinishNoWitness
+
+Затем доказать:
+- Init удовлетворяет invariant;
+- каждый переход сохраняет invariant;
+- measure строго уменьшается/ограничивает число оставшихся ветвей;
+- отсутствие активных кадров эквивалентно исчерпанию пространства поиска;
+- любой возвращённый witness валиден;
+- если witness существует, алгоритм его находит;
+- возвращённый witness — первый по заявленному порядку.
+
+Отдельным слоем строится data refinement от Python list/tuple/set/int operations к абстрактным спискам/Finset/целым. Не смешивать семантический invariant и representation invariant.
+
+## 6. Порядок работ и критерии завершения
+
+### Этап A — novelty audit
+- Найти первоисточник Brown & Weiss (1961), статьи по bounded multiplicity complete sequences, restricted sumsets и bounded digit expansions.
+- Проверить exact equivalence между нашим theorem и известными результатами.
+- Сопоставить гипотезы: finite/infinite, positive/nonnegative, sorted/arbitrary order, unit/bounded multiplicity, exact interval/asymptotic completeness.
+- Выход: literature matrix с библиографией и формулировками. До этого novelty status = unknown / not established.
+
+### Этап B — frozen executable specification
+- Зафиксировать точный Python source SHA.
+- Переписать semantics без implementation shortcuts.
+- Указать входные предусловия, ошибки валидации, target ordering, modulus ordering/deduplication, short-circuit semantics и first-witness order.
+- Выход: одна спецификация, от которой происходят Lean model и Python implementation.
+
+### Этап C — abstract machine and invariant
+- Сначала доказать переходы абстрактной машины.
+- Использовать маленькие lemmas только как вспомогательные части одного theorem.
+- Запретить бессвязные вспомогательные леммы без указания, какую строку/операцию спецификации они закрывают.
+- Выход: inductive invariant + preservation for every transition.
+
+### Этап D — data refinement
+- Доказать соответствие suffix table builders, mutable path and stack operations, candidate filter и Python integer/set semantics.
+- Сначала использовать refinement relations для каждого concrete structure; затем composition.
+- Выход: theorem ConcretePythonModel refines AbstractMachine (название условное, не создавать его до спецификации).
+
+### Этап E — end-to-end correctness
+- Termination/exhaustion.
+- Soundness/completeness.
+- First-witness ordering.
+- Independent oracle/property tests остаются дополнительным слоем.
+- Выход: exact-SHA CI с Lean --wfail, LeanChecker, axiom audit, source scan, tests и сохранённым отчётом.
+
+### Этап F — AKSI research contribution
+Только после завершения конкретного solver benchmark проектировать общую систему AKSI: problem formalization → method selection → hypothesis generation → independent checking → evidence ledger → knowledge update. Для доказательства нового AI-подхода потребуются сравнимые задачи, baselines, ablations, error rates, reproducible artifacts и независимая оценка. Signed-sum solver — тестовый полигон, не доказательство AGI/ASI.
+
+## 7. Текущий репозиторий и статус на момент записи
+
+- Основной репозиторий: https://github.com/MILANA808/milana808.github.io
+- Текущий рабочий PR: https://github.com/MILANA808/milana808.github.io/pull/425
+- PR #425: Open, Draft, not merged.
+- PR head SHA на момент проверки: 0f376fb8f9c005e580725db95d6c67ceba505bb5.
+- Pipeline #274: https://github.com/MILANA808/milana808.github.io/actions/runs/50414995807
+- На момент аудита Python exhaustive regression и Velvet pilot завершились success; Lean job ещё выполнялся на шаге formalization build. Поэтому результат нового lookup theorem не объявляется подтверждённым.
+- Ветка содержит suffix capacity/GCD/residue table loop models, synchronized product-state theorem, lookup-level composition, viability checks, stable candidate filter и local DFS contracts. Это не complete Python refinement.
+- В PR description перечислены границы доказанных частей и открытые обязательства. Не трактовать старые CI run IDs как доказательство текущего head, если exact head SHA не совпадает.
+
+## 8. Журнал действий
+
+| Дата | Действие | Результат | Ограничение |
+|---|---|---|---|
+| 2026-12-19 | Прочитан предоставленный пользователем аудит направления | Принята стратегия novelty-first и specification-first | Источник — пользовательский документ, не независимое подтверждение всех его утверждений |
+| 2026-12-19 | Проверена статья A Short Note on Sum-Complete Sequences (12 Dec 2026) | Подтверждены Brown criterion, interval filling и Lean 4 формализация; открыт Brown.lean | Не найдено доказательство, что статья рассматривает bounded multiplicity 2r |
+| 2026-12-19 | Проверен Schissel (1989) | Brown criterion для nondecreasing sequence с первым членом 1 подтверждён | Это unit multiplicity, не полная signed-sum задача AKSI |
+| 2026-12-19 | Проверен Lammich–Neumann (2015) | DFS refinement framework в Isabelle/HOL подтверждён | Не доказывает нашу конкретную Python реализацию |
+| 2026-12-19 | Проверен публичный Lean DFS repository | Найден Lean 4 reachability correctness example | Graph reachability ≠ bounded signed-sum solver |
+| 2026-12-19 | Проверен PR #425 / Pipeline #274 | PR Draft; Python и Velvet jobs success; Lean job in progress | Не объявлять новый theorem проверенным до завершения нужных шагов |
+
+## 9. Ссылки
+
+1. Brown criterion / Schissel (1989): https://www.fq.math.ca/Scanned/27-5/schissel.pdf
+2. Nikhil R., A Short Note on Sum-Complete Sequences (2026-12-12): https://concord-z.pages.dev/posts/complete_sequences/
+3. Lean formalization, Brown.lean: https://github.com/nikhilr612/complete-seqs/blob/1e4be736619710fc82b5c80cafc0c43e8eaf3920/CompleteSeqs/Brown.lean
+4. Lammich & Neumann (2015), DOI 10.1145/2676724.2693165: https://doi.org/10.1145/2676724.2693165
+5. Lean 4 DFS example: https://github.com/arnavdandu/dfs-lean
+6. Archive of Formal Proofs, DFS Framework: https://isa-afp.org/entries/DFS_Framework.html
+
+---
+**Правило статуса:** пока нет библиографического поиска по точной bounded-multiplicity формулировке и exact-SHA end-to-end refinement, научная новизна и полная корректность реализации остаются неустановленными.
