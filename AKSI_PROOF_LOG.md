@@ -150,3 +150,14 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Corrected the push child-sum subgoal to use the exact constructor equality `hsum` without rewriting its coefficient.
 - Corrected the pop cursor-membership embedding: the surviving parent is the second element of the old stack; the remaining tail is the third disjunct.
 - These are source-level corrections only. The preservation theorem remains unverified until the exact-head Lean build and all mandatory CI gates complete.
+
+
+## Hash chain v1
+
+- chain_start: 0a3e491d21bdfc2a29f7d621c965264d2decd4290eadd7fc27a4d7f1bcca9576
+
+## Entry 1 (2026-12-19)
+- prev_hash: 0a3e491d21bdfc2a29f7d621c965264d2decd4290eadd7fc27a4d7f1bcca9576
+- commit_sha: e7f70755905f59b90c6927247488b059d3390db3
+- content_hash: 5497d316418ef2436b111a6abe23f73ee2c5a0bce94a01c6a67ece4e0be6479e
+- summary: A2 advance invariant transport through the four cursor-irrelevance equivalences; verification pending.
