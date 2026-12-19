@@ -58,7 +58,8 @@ w_k ≤ 1 + 2r Σ_{i<k} w_i.
 - Brown's criterion для неубывающих положительных последовательностей с единичным использованием каждого индекса: a_k ≤ 1 + Σ_{i<k} a_i при начальном a_0 = 1 характеризует sum-completeness. Это классический результат Brown; формулировка и доказательство приведены, например, в Schissel (1989), Characterizations of Three Types of Completeness: https://www.fq.math.ca/Scanned/27-5/schissel.pdf
 - В 2026 году Nikhil R. опубликовал A Short Note on Sum-Complete Sequences (12 Dec 2026), где описывает interval-filling доказательство Brown condition и Lean 4 формализацию: https://concord-z.pages.dev/posts/complete_sequences/
 - В связанной Lean-разработке CompleteSeqs/Brown.lean формализованы BrownRepresentableBelow и BrownImpliesSumComplete; файл помечает результат как достаточность Brown condition и использует неотрицательные натуральные значения: https://github.com/nikhilr612/complete-seqs/blob/1e4be736619710fc82b5c80cafc0c43e8eaf3920/CompleteSeqs/Brown.lean
-- Следовательно, interval-filling индукция и её Lean-формализация не являются новыми сами по себе. Наше возможное отличие — bounded multiplicity 0…2r, симметричная signed-интерпретация и интеграция с pruning/search; требуется дальнейшее библиографическое подтверждение.
+- В аддитивной комбинаторике используется и более общий язык generalized h-fold sumsets с индивидуальными ограничениями на кратности. Например, статья в INTEGERS 24 (2024) описывает множества сумм с коэффициентами 0 ≤ s_a ≤ r_a и фиксированной общей суммой коэффициентов h: https://math.colgate.edu/~integers/y116/y116.pdf. Это близкая область, но ограничение на общий вес h отличается от нашей независимой покоординатной коробки 0 ≤ d_i ≤ 2r; найденная статья не устанавливает точную эквивалентность нашей gap-характеристике.
+- Следовательно, interval-filling индукция и её Lean-формализация не являются новыми сами по себе. Наше возможное отличие — bounded multiplicity 0…2r с независимым ограничением на каждой координате, симметричная signed-интерпретация и интеграция с pruning/search; требуется дальнейшее библиографическое подтверждение.
 
 ### Границы сравнения
 
@@ -180,6 +181,7 @@ Frame = (index, partialSum, orderedCandidates, nextCoefficient)
 | 2026-12-19 | Проверен Schissel (1989) | Brown criterion для nondecreasing sequence с первым членом 1 подтверждён | Это unit multiplicity, не полная signed-sum задача AKSI |
 | 2026-12-19 | Проверен Lammich–Neumann (2015) | DFS refinement framework в Isabelle/HOL подтверждён | Не доказывает нашу конкретную Python реализацию |
 | 2026-12-19 | Проверен публичный Lean DFS repository | Найден Lean 4 reachability correctness example | Graph reachability ≠ bounded signed-sum solver |
+| 2026-12-19 | Найдена работа по generalized h-fold sumsets (INTEGERS 24, 2024) | Подтверждена активная теория ограниченных кратностей | Её fixed-total-h модель не совпадает автоматически с независимыми покоординатными пределами AKSI |
 | 2026-12-19 | Проверен PR #425 / Pipeline #274 | PR Draft; Python и Velvet jobs success; Lean job in progress | Не объявлять новый theorem проверенным до завершения нужных шагов |
 
 ## 9. Ссылки
@@ -190,6 +192,7 @@ Frame = (index, partialSum, orderedCandidates, nextCoefficient)
 4. Lammich & Neumann (2015), DOI 10.1145/2676724.2693165: https://doi.org/10.1145/2676724.2693165
 5. Lean 4 DFS example: https://github.com/arnavdandu/dfs-lean
 6. Archive of Formal Proofs, DFS Framework: https://isa-afp.org/entries/DFS_Framework.html
+7. Generalized h-fold sumsets with coordinate multiplicity bounds, INTEGERS 24 (2024): https://math.colgate.edu/~integers/y116/y116.pdf
 
 ---
 **Правило статуса:** пока нет библиографического поиска по точной bounded-multiplicity формулировке и exact-SHA end-to-end refinement, научная новизна и полная корректность реализации остаются неустановленными.
