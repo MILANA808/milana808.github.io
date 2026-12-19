@@ -6439,7 +6439,7 @@ theorem list_eq_prefix_of_append_singleton_eq
   rw [h]
   induction pathPrefix with
   | nil => rfl
-  | cons head tail ih => simp [ih]
+  | cons head tail ih => simp [List.dropLast]
 
 /-- Pushing a child preserves the already-advanced-parent cursor relation
 for an arbitrary existing path (not only the empty root path). -/
@@ -6460,13 +6460,22 @@ theorem operational_push_child_preserves_parent_cursor_advanced
         (child :: ({ parent with
           nextCoefficient := parent.nextCoefficient + 1 } :: rest))
         (path ++ [coefficient])
+      have hcursorAdv' :
+          OperationalFramesParentCursorAdvanced
+            ({ parent with
+              nextCoefficient := parent.nextCoefficient + 1 } :: rest) path :=
+        (operational_frames_parent_cursor_advanced_top_cursor_irrel
+          parent rest path (parent.nextCoefficient + 1)).2 hcursorAdv
       change ∃ pathPrefix selectedCoefficient,
         path ++ [coefficient] = pathPrefix ++ [selectedCoefficient] ∧
-        ( { parent with
-            nextCoefficient := parent.nextCoefficient + 1 } ).nextCoefficient =
+        ({ parent with
+          nextCoefficient := parent.nextCoefficient + 1 }).nextCoefficient =
           selectedCoefficient + 1 ∧
-        OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix
-      refine ⟨path, coefficient, by simp, ?_, hcursorAdv⟩
+        OperationalFramesParentCursorAdvanced
+          ({ parent with
+            nextCoefficient := parent.nextCoefficient + 1 } :: rest)
+          pathPrefix
+      refine ⟨path, coefficient, by simp, ?_, hcursorAdv'⟩
       simp [hcoefficient]
 
 #print axioms operational_frames_match_path_top_cursor_irrel
