@@ -143,3 +143,10 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Push uses `operational_child_frame_matches_extended_prefix`, `operational_push_child_preserves_shape`, and `python_viable_candidate_rejection_executable_has_no_completion`; `hmoduli` is passed directly to the pruning proof.
 - No changes to `DFSOperationalStateInvariant`, `initial_state_invariant`, `OperationalFrames*`, or Python.
 - Exact-head build, LeanChecker, and axiom audit pending. No proof claim until all gates pass.
+
+
+### A2 proof review — source-level corrections
+
+- Corrected the push child-sum subgoal to use the exact constructor equality `hsum` without rewriting its coefficient.
+- Corrected the pop cursor-membership embedding: the surviving parent is the second element of the old stack; the remaining tail is the third disjunct.
+- These are source-level corrections only. The preservation theorem remains unverified until the exact-head Lean build and all mandatory CI gates complete.
