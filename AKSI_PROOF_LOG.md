@@ -195,3 +195,14 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 Pipeline #298: FAIL (PR head 436dd24702daedbd1a7cd589e20b7029a7c46c62; merge 9e111a6836e3c724c352b8a45ccdce73ecc222e6). Lean build failed: L4 reserved binder prefix at lines 6437–6440; downstream unknown constant at 6476; L6 axiom output included sorryAx. LeanChecker and axiom audit skipped. Velvet pilot, finite regression and verification report succeeded.
 
 A′ Lean commit a345a7b8ddb2ba339da501c6f64d815fed29278d: renamed L4 binder prefix to pathPrefix only. L6 body contains no sorry/admit/sorryAx or axiom declaration; unchanged pending rebuild. L1/L2/both L3 and advance unchanged. CI result pending: no workflow run returned at the single status query. A not yet accepted. No B/C/D or DFSReachable started.
+
+
+## A2 — advance preservation attempt B (2026-12-19)
+
+- Lean source commit B: `e7f70755905f59b90c6927247488b059d3390db3`.
+- Parent Lean SHA: `4d9008d5208a896457767e91ed1e9b49c51a9e1c`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Advance branch now transports MatchPath, ParentCursorAdvanced, CandidateProvenance, and PruningSound through the exact top-cursor irrelevance equivalences. The theorem statements have the form `newCursor ↔ oldCursor`; therefore `.2` transports the old invariant to the updated frame.
+- The advanced cursor bounds are discharged from the existing lower cursor invariant and the constructor guard `frame.nextCoefficient ≤ r`.
+- No L1/L2/L3/L4/L6 helper lemma, DFSStep, invariant definition, OperationalFrames* definition, Python file, pop branch, push branch, or DFSReachable declaration was changed.
+- No `sorry`, `admit`, or axiom declaration was introduced by this change.
+- Verification status at journal time: pending exact-head CI. No proof acceptance is claimed until the required build, LeanChecker, and axiom audit complete.
