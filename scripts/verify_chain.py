@@ -2,7 +2,8 @@
 """Read-only verifier for the append-only AKSI_PROOF_LOG.md hash chain.
 
 The chain starts by hashing the complete journal prefix that predates the
-first "## Hash chain v1" heading. Each Entry's prev_hash points to that
+first "## Hash chain v1" heading, normalizing terminal separator newlines
+to one newline. Each Entry's prev_hash points to that
 chain_start (for Entry 1) or to the SHA-256 of the complete preceding Entry
 Markdown block (for later entries). content_hash is checked against the
 Lean source blob at commit_sha using read-only `git show`.
@@ -55,7 +56,8 @@ def main() -> int:
         return fail("chain_start SHA-256 is missing or malformed")
 
     chain_start = chain_start_match.group(1)
-    prefix_hash = sha256(prefix.encode("utf-8"))
+    normalized_prefix = prefix.rstrip("\n") + "\n"
+    prefix_hash = sha256(normalized_prefix.encode("utf-8"))
     if chain_start != prefix_hash:
         return fail(
             f"chain_start mismatch: journal prefix hashes to {prefix_hash}"
