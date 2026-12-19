@@ -5781,7 +5781,7 @@ def OperationalFramesCandidateProvenance
 has no bounded completion from that frame's exact suffix and partial sum.
 Retained candidates are not required to have a completion. -/
 def OperationalFramesPruningSound
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) :
     List DFSOperationalFrame → List ℤ → Prop
   | [], _ => False
   | [root], _ =>
@@ -5801,7 +5801,7 @@ def OperationalFramesPruningSound
               child.partialSum +
                 listWeightedSum (weights.drop child.index) coefficients = target) ∧
         OperationalFramesPruningSound
-          r weights scale moduli (parent :: rest) prefix
+          r weights scale (parent :: rest) prefix
 
 /-- Executable rejection soundness: the ordered Boolean filter is equal
 to the proposition-level viability filter under the validated Python
@@ -5861,7 +5861,7 @@ def DFSOperationalStateInvariant
   OperationalFramesCandidateProvenance
     r weights scale moduli s.frames s.path ∧
   OperationalFramesPruningSound
-    r weights scale moduli s.frames s.path ∧
+    r weights scale s.frames s.path ∧
   (s.frames.length > 1 → s.path ≠ [])
 
 /-- A1 initialization theorem. The hypotheses describe precisely the
@@ -5898,6 +5898,10 @@ theorem initial_state_invariant
       r weights 0 0 target moduli
       (pythonSignedInitialTargets scale) hmoduli htarget hrejected
   · simp [dfsOperationalInitialState, hinitial]
+
+
+#print axioms DFSOperationalStateInvariant
+#print axioms initial_state_invariant
 
 end AksiLatticeFormal
 
