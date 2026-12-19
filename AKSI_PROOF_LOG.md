@@ -42,3 +42,17 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - LeanChecker has not been run and A1 is not claimed proven.
 - Verification target: run `lake build --wfail` on the new exact commit; expected outcome is that the reserved-token parser errors disappear while the known mathematical proof errors remain.
 
+
+
+## A1 monitoring result — syntax-only correction at exact SHA
+
+- Verified head: `2e93081e8224ee05dcbab1193232c449f45485af` (PR #427; approved base `0f376fb8f9c005e580725db95d6c67ceba505bb5`).
+- Pipeline run: [50422875328](https://github.com/MILANA808/milana808.github.io/actions/runs/50422875328), completed with overall conclusion `failure`.
+- Job results: Signed-sum coverage finite exhaustive regression — `success`; Lean build, checker, and axiom audit — `failure`; Velvet mutable DFS invariant pilot — `success`; verification report and failure tracking — `success`.
+- Syntax correction outcome: the prior parser errors `unexpected token 'prefix'` (three binder locations and associated parser cascades) are absent from this build log. The `introN` failure reported on the preceding SHA is also absent.
+- Remaining Lean errors: `AksiLatticeFormal.lean:5889:20` — `omega could not prove the goal` (reported counterexample constraints include `a ≥ 0`, `a + b ≤ -1`, with `a := ↑r`; and `b ≥ 0`, `a - b ≥ 2`, with the frame cursor and `b := ↑r`). `AksiLatticeFormal.lean:5892:2` — unsolved goals, case `refine_5`, for `OperationalFramesCandidateProvenance` in the initial-state theorem.
+- The build emitted `#print axioms`: `DFSOperationalStateInvariant` depends on `[propext, Classical.choice, Quot.sound]`; `initial_state_invariant` depends on `[propext, sorryAx, Classical.choice, Quot.sound]`. Thus `sorryAx` remains in the elaborated theorem.
+- LeanChecker and the separate axiom-audit step were skipped because `lake build --wfail` failed. No successful LeanChecker or audit result is claimed. A source scan found no literal `sorry`, `admit`, or `sorryAx` tokens in the Lean file, but the elaborated theorem still reports `sorryAx`.
+- Conclusion: the reserved-identifier syntax errors are resolved at this SHA, but `lake build --wfail` still fails on mathematical proof obligations. A1 is **not proven**.
+- Scope of this record: journal-only monitoring entry. No Lean or Python source was changed. PR #427 and #428 remain Draft; PR #425/#426 remain excluded.
+
