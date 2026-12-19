@@ -18,6 +18,7 @@ permissions:
   actions: read
   checks: read
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -29,6 +30,23 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
+      - name: Ensure the frozen-change label exists
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            try {
+              await github.rest.issues.createLabel({
+                owner, repo,
+                name: "aksi-frozen-change",
+                color: "b60205",
+                description: "Frozen formal-proof or DFS source change; requires two human approvals."
+              });
+            } catch (error) {
+              if (error.status !== 422) throw error;
+              core.info("Label aksi-frozen-change already exists.");
+            }
+
       - name: Evaluate path, base, CI, and human approval gates
         id: gate
         uses: actions/github-script@v8
