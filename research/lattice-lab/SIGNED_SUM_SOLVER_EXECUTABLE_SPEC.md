@@ -186,6 +186,7 @@ def OperationalFramesMatchPath
       OperationalFrameMatchesPrefix
         frame (weights.take path.length) path
   | frame :: parent :: rest, path =>
+      path ≠ [] ∧
       OperationalFrameMatchesPrefix
         frame (weights.take path.length) path ∧
       OperationalFramesMatchPath weights
