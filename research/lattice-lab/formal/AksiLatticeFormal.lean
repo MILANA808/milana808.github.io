@@ -6493,7 +6493,7 @@ theorem dfs_step_preserves_invariant
             apply hcursorInv f
             simp at hf ⊢
             rcases hf with hf | hf
-            · exact Or.inr hf
+            · exact Or.inr (Or.inl hf)
             · exact Or.inr (Or.inr hf)
           · intro hframesLong
             intro hdropNil
@@ -6549,9 +6549,8 @@ theorem dfs_step_preserves_invariant
             rw [hprefixLength]
             simpa [hparentIndexPath] using hindex
           have hchildSum :
-              child.partialSum = parent.partialSum + coefficient * weight := by
-            rw [hcoefficient]
-            exact hsum
+              child.partialSum = parent.partialSum + coefficient * weight :=
+            hsum
           have hchildMatch :
               OperationalFrameMatchesPrefix child
                 (weights.take path.length ++ [weight])
