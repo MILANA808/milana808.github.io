@@ -1,0 +1,93 @@
+name: AKSI Lean build provenance attestations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/lattice-lab/formal/**"
+      - ".github/workflows/aksi-attestations.yml"
+  pull_request:
+    paths:
+      - "research/lattice-lab/formal/**"
+      - ".github/workflows/aksi-attestations.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aksi-attestations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-build-artifact:
+    name: Lean build artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact triggering SHA
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd research/lattice-lab/formal
+          lake update
+          lake exe cache get
+          lake build --wfail
+
+      - name: Record source SHA and build job identity
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          BUILD_JOB_NAME: Lean build artifact
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const metadata = {
+            source_sha: process.env.SOURCE_SHA,
+            workflow_name: process.env.WORKFLOW_NAME,
+            build_job_name: process.env.BUILD_JOB_NAME,
+            lean_toolchain: "leanprover/lean4:v4.34.1",
+            build_command: "lake build --wfail"
+          };
+          fs.writeFileSync("aksi-lean-build-metadata.json",
+            JSON.stringify(metadata, null, 2) + "\n");
+          NODE
+
+      - name: Upload Lean build artifact and metadata
+        uses: actions/upload-artifact@v6
+        with:
+          name: aksi-lean-build-${{ github.sha }}
+          path: |
+            research/lattice-lab/formal/.lake/build/lib/lean/AksiLatticeFormal.olean
+            aksi-lean-build-metadata.json
+          if-no-files-found: error
+          retention-days: 30
+
+  attest-build:
+    name: Attest Lean build provenance
+    needs: lean-build-artifact
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      attestations: write
+      contents: read
+      id-token: write
+    steps:
+      - name: Download artifact from Lean build job
+        uses: actions/download-artifact@v6
+        with:
+          name: aksi-lean-build-${{ github.sha }}
+          path: attestation-subject
+
+      - name: Generate SLSA build provenance attestation
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: attestation-subject/*
