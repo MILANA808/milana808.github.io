@@ -5713,6 +5713,233 @@ theorem python_suffix_residue_loop_state_indexed_iteration
 
 
 
+
+/-!
+## A1 — unified operational DFS state invariant
+
+This definition is authored on the approved baseline. It does not import
+the later PR #425 implementation. The recursive stack/path relation follows
+the independently retrieved executable specification and explicitly
+requires a nonempty path whenever a child has a parent.
+-/
+
+/-- Recursive correspondence between the active-first operational stack
+and the root-to-active coefficient path. Every recursive parent step
+consumes exactly one path coefficient. -/
+def OperationalFramesMatchPath (weights : List ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [frame], path =>
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path
+  | frame :: parent :: rest, path =>
+      path ≠ [] ∧
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path ∧
+      OperationalFramesMatchPath weights
+        (parent :: rest) path.dropLast
+
+/-- The active child's final path coefficient is the coefficient that
+created it. Its parent cursor has already advanced to coefficient + 1
+before the child is processed. -/
+def OperationalFramesParentCursorAdvanced :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [_], _ => True
+  | _child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        parent.nextCoefficient = coefficient + 1 ∧
+        OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix
+
+/-- The solver's ordered initial target list: zero is deduplicated, while
+nonzero scale preserves the concrete (+scale, -scale) order. -/
+def pythonSignedInitialTargets (scale : ℤ) : List ℤ :=
+  if scale = 0 then [0] else [scale, -scale]
+
+/-- Every frame's candidates are the stable executable viability filter
+of its parent's ordered candidates. The root is filtered from the exact
+ordered initial target list. -/
+def OperationalFramesCandidateProvenance
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], _ =>
+      root.candidates =
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale)
+  | child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        child.candidates =
+          pythonViableCandidatesExecutable r weights child.index
+            child.partialSum moduli parent.candidates ∧
+        OperationalFramesCandidateProvenance
+          r weights scale moduli (parent :: rest) pathPrefix
+
+/-- Every candidate removed by a root or parent-to-child viability filter
+has no bounded completion from that frame's exact suffix and partial sum.
+Retained candidates are not required to have a completion. -/
+def OperationalFramesPruningSound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], _ =>
+      ∀ target ∈ pythonSignedInitialTargets scale,
+        target ∉ root.candidates →
+          ¬ ∃ coefficients ∈ boundedCoefficientLists r
+              (weights.drop root.index),
+            root.partialSum +
+              listWeightedSum (weights.drop root.index) coefficients = target
+  | child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        (∀ target ∈ parent.candidates,
+          target ∉ child.candidates →
+            ¬ ∃ coefficients ∈ boundedCoefficientLists r
+                (weights.drop child.index),
+              child.partialSum +
+                listWeightedSum (weights.drop child.index) coefficients = target) ∧
+        OperationalFramesPruningSound
+          r weights scale (parent :: rest) pathPrefix
+
+/-- Executable rejection soundness: the ordered Boolean filter is equal
+to the proposition-level viability filter under the validated Python
+modulus constraint, so a rejected candidate has no bounded completion. -/
+theorem python_viable_candidate_rejection_executable_has_no_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hcandidate : target ∈ candidates)
+    (hrejected :
+      target ∉ pythonViableCandidatesExecutable
+        r weights index partialSum moduli candidates) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r (weights.drop index),
+      partialSum + listWeightedSum (weights.drop index) coefficients = target := by
+  have hspec :
+      target ∉ pythonViableCandidates r weights index partialSum moduli candidates := by
+    rw [← python_viable_candidates_executable_eq_spec
+      r weights index partialSum moduli candidates hmoduli]
+    exact hrejected
+  exact python_viable_candidate_rejection_has_no_completion
+    r weights index partialSum target moduli candidates hcandidate hspec
+
+/-- Initial live DFS state. As in the Python implementation, an empty
+initial candidate list produces no live stack; otherwise the root cursor
+starts at -r and the path is empty. -/
+def dfsOperationalInitialState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSOperationalState :=
+  if pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) = [] then
+    { frames := [], path := [] }
+  else
+    { frames :=
+        [{ index := 0,
+           partialSum := 0,
+           candidates :=
+             pythonViableCandidatesExecutable r weights 0 0 moduli
+               (pythonSignedInitialTargets scale),
+           nextCoefficient := -(r : ℤ) }],
+      path := [] }
+
+/-- Unified A1 invariant for a live nonempty-input DFS execution.
+It records the recursive stack/path relation, stack shape, cursor range,
+parent-before-child advancement, stable candidate provenance, and
+soundness of every removed candidate. -/
+def DFSOperationalStateInvariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (moduli : List ℕ) (s : DFSOperationalState) : Prop :=
+  weights ≠ [] ∧
+  moduli.Nodup ∧
+  OperationalFramesMatchPath weights s.frames s.path ∧
+  OperationalStackPathShape s ∧
+  (∀ frame ∈ s.frames,
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1) ∧
+  OperationalFramesParentCursorAdvanced s.frames s.path ∧
+  OperationalFramesCandidateProvenance
+    r weights scale moduli s.frames s.path ∧
+  OperationalFramesPruningSound
+    r weights scale s.frames s.path ∧
+  (s.frames.length > 1 → s.path ≠ [])
+
+/-- Pointwise-equivalent Boolean predicates produce the same stable list
+filter. The induction follows `List.filter_cons`, preserving the order of
+surviving elements. -/
+theorem list_filter_eq_of_pointwise_eq
+    {α : Type} (xs : List α) (p q : α → Bool)
+    (h : ∀ x ∈ xs, p x = q x) :
+    xs.filter p = xs.filter q := by
+  induction xs with
+  | nil =>
+      rfl
+  | cons x xs ih =>
+      have hx : p x = q x := h x (by simp)
+      have htail : ∀ y ∈ xs, p y = q y := by
+        intro y hy
+        exact h y (by simp [hy])
+      simp only [List.filter_cons, hx]
+      rw [ih htail]
+
+
+/-- A1 initialization theorem. The hypotheses describe precisely the
+nonempty-input DFS branch: validated, already-deduplicated moduli and at
+least one initially viable target. -/
+theorem initial_state_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ []) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (dfsOperationalInitialState r weights scale moduli) := by
+  classical
+  unfold DFSOperationalStateInvariant
+  refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+      dfsOperationalInitialState, hinitial, dfsWeightedPrefixSum]
+  · simp [OperationalStackPathShape, dfsOperationalInitialState, hinitial]
+  · intro frame hframe
+    simp [dfsOperationalInitialState, hinitial] at hframe
+    subst frame
+    change (-(r : ℤ) ≤ -(r : ℤ)) ∧ (-(r : ℤ) ≤ (r : ℤ) + 1)
+    omega
+  · simp [OperationalFramesParentCursorAdvanced,
+      dfsOperationalInitialState, hinitial]
+  · have hinitial' :
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (if scale = 0 then [0] else [scale, -scale]) ≠ [] := by
+      simpa [pythonSignedInitialTargets] using hinitial
+    have horderedFilter :
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale) =
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale) := by
+      unfold pythonViableCandidatesExecutable
+      exact list_filter_eq_of_pointwise_eq
+        (pythonSignedInitialTargets scale)
+        (fun target =>
+          pythonViableTargetCheck r weights 0 0 target moduli = true)
+        (fun target =>
+          pythonViableTargetCheck r weights 0 0 target moduli = true)
+        (by intro target htarget; rfl)
+    simp [OperationalFramesCandidateProvenance,
+      dfsOperationalInitialState, hinitial', pythonSignedInitialTargets]
+  · simp only [dfsOperationalInitialState, hinitial]
+    intro target htarget hrejected
+    exact python_viable_candidate_rejection_executable_has_no_completion
+      r weights 0 0 target moduli
+      (pythonSignedInitialTargets scale) hmoduli htarget hrejected
+  · simp [dfsOperationalInitialState, hinitial]
+
+
+-- Exact A1 acceptance declarations; audited on the final branch head.
+#print axioms DFSOperationalStateInvariant
+#print axioms initial_state_invariant
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
@@ -6070,5 +6297,314 @@ theorem python_suffix_tables_get_eq_viability_components
         listWeightGcd (weights.drop i), residues))
     (zmod_exhaustive_image_val_eq_python_suffix_residues
       p r (weights.drop i) hp)
+
+
+/-! ## A2 — operational DFS transitions -/
+
+/-- Nonterminal operational transitions; terminal success and root exhaustion
+are separate events. -/
+inductive DFSStep
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    DFSOperationalState → DFSOperationalState → Prop where
+  /-- Both guards use the OLD cursor before operationalAdvance, the
+  coefficient selected by Python. -/
+  | advance
+      (s : DFSOperationalState)
+      (frame : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (weight : ℤ)
+      (hframes : s.frames = frame :: rest)
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hnotPush :
+        ¬ (frame.index + 1 < weights.length ∧
+          pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates ≠ []))
+      (hnotSuccess :
+        ¬ (frame.index + 1 = weights.length ∧
+          ∃ target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates,
+            frame.partialSum + frame.nextCoefficient * weight = target)) :
+      DFSStep r weights moduli s (operationalAdvance s)
+
+  /-- The coefficient is the OLD parent cursor. operationalPushChild
+  increments that cursor itself before adding the child. -/
+  | push
+      (s : DFSOperationalState)
+      (parent child : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (coefficient weight : ℤ)
+      (hframes : s.frames = parent :: rest)
+      (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+      (hcoefficient : coefficient = parent.nextCoefficient)
+      (hweight : weights[parent.index]? = some weight)
+      (hindex : child.index = parent.index + 1)
+      (hsum : child.partialSum =
+        parent.partialSum + coefficient * weight)
+      (hchildCursor : child.nextCoefficient = -(r : ℤ))
+      (hcandidates : child.candidates =
+        pythonViableCandidatesExecutable
+          r weights child.index child.partialSum
+          moduli parent.candidates)
+      (hnonterminal : child.index < weights.length)
+      (hviable : child.candidates ≠ []) :
+      DFSStep r weights moduli s
+        (operationalPushChild s child coefficient)
+
+  /-- Python uses next_coefficient > radius. Under the cursor invariant
+  nextCoefficient ≤ r + 1, this is equivalent to nextCoefficient = r + 1.
+  Root completion is excluded. -/
+  | pop
+      (s : DFSOperationalState)
+      (child parent : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (hframes : s.frames = child :: parent :: rest)
+      (hcursor : child.nextCoefficient = (r : ℤ) + 1) :
+      DFSStep r weights moduli s (operationalPop s)
+
+#print axioms DFSStep
+
+
+/-- If the optional lookup at n returns x, taking one more list cell
+is equivalent to appending that exact value to the previous prefix. -/
+theorem list_take_succ_eq_append_of_getElem?_eq_some
+    {α : Type} (weights : List α) (n : ℕ) (x : α)
+    (h : weights[n]? = some x) :
+    weights.take (n + 1) = weights.take n ++ [x] := by
+  induction weights generalizing n with
+  | nil =>
+      simp at h
+  | cons head tail ih =>
+      cases n with
+      | zero =>
+          simp at h
+          subst x
+          rfl
+      | succ n =>
+          have h' : tail[n]? = some x := by
+            simpa using h
+          change head :: tail.take (n + 1) =
+            head :: (tail.take n ++ [x])
+          exact congrArg (List.cons head) (ih h')
+
+/-! ## A2 — preservation of the unified operational DFS invariant -/
+
+/-- Every approved nonterminal operational transition preserves the A1
+invariant. The modulus-validity hypothesis is used only to justify that
+an executable candidate rejected by the child filter has no completion. -/
+theorem dfs_step_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli s)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSOperationalStateInvariant r weights scale moduli s' := by
+  classical
+  cases hstep with
+  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+              operationalAdvance, advanceOperationalFrames] using hmatch
+          · exact operational_advance_preserves_shape
+              ⟨frame :: rest, path⟩ hshape
+          · intro f hf
+            simp only [operationalAdvance, advanceOperationalFrames,
+              List.mem_cons] at hf
+            rcases hf with hf | hf
+            · cases hf
+              have hold := hcursorInv frame (by simp)
+              constructor <;> omega
+            · exact hcursorInv f (by simp [hf])
+          · simpa [OperationalFramesParentCursorAdvanced,
+              operationalAdvance, advanceOperationalFrames] using hparent
+          · simpa [OperationalFramesCandidateProvenance,
+              operationalAdvance, advanceOperationalFrames] using hprovenance
+          · simpa [OperationalFramesPruningSound,
+              operationalAdvance, advanceOperationalFrames] using hpruning
+          · exact hpath
+
+  | pop s child parent rest hframes hcursor =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          change path ≠ [] ∧
+            OperationalFrameMatchesPrefix child (weights.take path.length) path ∧
+            OperationalFramesMatchPath weights (parent :: rest) path.dropLast
+            at hmatch
+          rcases hmatch with ⟨hpathNonempty, hchildMatch, hmatchRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              parent.nextCoefficient = coefficient + 1 ∧
+              OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix)
+            at hparent
+          rcases hparent with
+            ⟨pathPrefix, coefficient, hpathEq, hparentCursor, hparentRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              child.candidates =
+                pythonViableCandidatesExecutable r weights child.index
+                  child.partialSum moduli parent.candidates ∧
+              OperationalFramesCandidateProvenance
+                r weights scale moduli (parent :: rest) pathPrefix)
+            at hprovenance
+          rcases hprovenance with
+            ⟨provPrefix, provCoefficient, hprovPath, hchildCandidates, hprovRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              (∀ target ∈ parent.candidates,
+                target ∉ child.candidates →
+                  ¬ ∃ coefficients ∈ boundedCoefficientLists r
+                      (weights.drop child.index),
+                    child.partialSum +
+                      listWeightedSum (weights.drop child.index) coefficients = target) ∧
+              OperationalFramesPruningSound
+                r weights scale (parent :: rest) pathPrefix)
+            at hpruning
+          rcases hpruning with
+            ⟨prunePrefix, pruneCoefficient, hprunePath, hchildPruning, hpruneRest⟩
+          refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
+            hparentRest, hprovRest, hpruneRest, ?_⟩
+          · change (parent :: rest).length = path.dropLast.length + 1
+            have hdropLength : path.dropLast.length + 1 = path.length := by
+              cases path with
+              | nil => contradiction
+              | cons head tail => simp
+            simp at hshape
+            omega
+          · intro f hf
+            apply hcursorInv f
+            simp at hf ⊢
+            rcases hf with hf | hf
+            · exact Or.inr (Or.inl hf)
+            · exact Or.inr (Or.inr hf)
+          · intro hframesLong
+            intro hdropNil
+            have hnewShape : (parent :: rest).length =
+                path.dropLast.length + 1 := by
+              change (parent :: rest).length =
+                path.dropLast.length + 1
+              have hdropLength : path.dropLast.length + 1 = path.length := by
+                cases path with
+                | nil => contradiction
+                | cons head tail => simp
+              simp at hshape
+              omega
+            simp [hdropNil] at hnewShape
+            simp at hframesLong
+            omega
+
+  | push s parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          have hparentMatch :
+              OperationalFrameMatchesPrefix parent
+                (weights.take path.length) path := by
+            cases rest with
+            | nil =>
+                simpa [OperationalFramesMatchPath] using hmatch
+            | cons next tail =>
+                change path ≠ [] ∧
+                  OperationalFrameMatchesPrefix parent
+                    (weights.take path.length) path ∧
+                  OperationalFramesMatchPath weights (next :: tail) path.dropLast
+                  at hmatch
+                exact hmatch.2.1
+          rcases hparentMatch with ⟨hparentIndex, hprefixLength, hparentSum⟩
+          have hparentIndexPath : parent.index = path.length := by
+            simpa using hparentIndex.trans hprefixLength
+          have hweightPath : weights[path.length]? = some weight := by
+            simpa [hparentIndexPath] using hweight
+          have htake :
+              weights.take (path.length + 1) =
+                weights.take path.length ++ [weight] :=
+            list_take_succ_eq_append_of_getElem?_eq_some
+              weights path.length weight hweightPath
+          have hchildIndex :
+              child.index = (weights.take path.length).length + 1 := by
+            rw [hprefixLength]
+            simpa [hparentIndexPath] using hindex
+          have hchildSum :
+              child.partialSum = parent.partialSum + coefficient * weight :=
+            hsum
+          have hchildMatch :
+              OperationalFrameMatchesPrefix child
+                (weights.take path.length ++ [weight])
+                (path ++ [coefficient]) :=
+            operational_child_frame_matches_extended_prefix
+              parent child (weights.take path.length) path weight coefficient
+              hparentMatch hchildIndex hchildSum
+          have hmatchAdvanced :
+              OperationalFramesMatchPath weights
+                (advanceOperationalFrames (parent :: rest)) path := by
+            simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+              advanceOperationalFrames] using hmatch
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · change OperationalFramesMatchPath weights
+              (child :: advanceOperationalFrames (parent :: rest))
+              (path ++ [coefficient])
+            simp only [OperationalFramesMatchPath]
+            refine ⟨by simp, ?_, ?_⟩
+            · simpa [htake] using hchildMatch
+            · simpa using hmatchAdvanced
+          · exact operational_push_child_preserves_shape
+              ⟨parent :: rest, path⟩ child coefficient hshape
+          · intro f hf
+            simp only [operationalPushChild, advanceOperationalFrames,
+              List.mem_cons] at hf
+            rcases hf with hf | hf
+            · cases hf
+              rw [hchildCursor]
+              constructor <;> omega
+            · simp only [advanceOperationalFrames, List.mem_cons] at hf
+              rcases hf with hf | hf
+              · cases hf
+                have hold := hcursorInv parent (by simp)
+                constructor <;> omega
+              · exact hcursorInv f (by simp [hf])
+          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+            · simp [operationalPushChild, advanceOperationalFrames,
+                hcoefficient]
+            · simpa [OperationalFramesParentCursorAdvanced,
+                advanceOperationalFrames] using hparent
+          · refine ⟨path, coefficient, by simp, hcandidates, ?_⟩
+            simpa [OperationalFramesCandidateProvenance,
+              advanceOperationalFrames] using hprovenance
+          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+            · intro target htarget hrejected
+              exact python_viable_candidate_rejection_executable_has_no_completion
+                r weights child.index child.partialSum target moduli
+                parent.candidates hmoduli htarget
+                (by simpa [hcandidates] using hrejected)
+            · simpa [OperationalFramesPruningSound,
+                advanceOperationalFrames] using hpruning
+          · intro _
+            simp
+
+#print axioms dfs_step_preserves_invariant
 
 end AksiLatticeFormal
