@@ -188,3 +188,10 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Exact Lean source commit: `4658ed698d17c4fc9a163145f45787931c46d3b6` (to be superseded by this consolidated amended commit). No local `lake` executable is available in this execution environment; exact-head CI and all `#print axioms` outputs are pending. This is not a proof claim. Stop after commit A; do not begin advance/pop/push repairs until this helper-only commit passes.
 
 - The six new declarations each have an explicit `#print axioms` command in the Lean source; their actual outputs remain pending the exact-head build.
+
+
+## A2 — A′ correction (2026-12-19)
+
+Pipeline #298: FAIL (PR head 436dd24702daedbd1a7cd589e20b7029a7c46c62; merge 9e111a6836e3c724c352b8a45ccdce73ecc222e6). Lean build failed: L4 reserved binder prefix at lines 6437–6440; downstream unknown constant at 6476; L6 axiom output included sorryAx. LeanChecker and axiom audit skipped. Velvet pilot, finite regression and verification report succeeded.
+
+A′ Lean commit a345a7b8ddb2ba339da501c6f64d815fed29278d: renamed L4 binder prefix to pathPrefix only. L6 body contains no sorry/admit/sorryAx or axiom declaration; unchanged pending rebuild. L1/L2/both L3 and advance unchanged. CI result pending: no workflow run returned at the single status query. A not yet accepted. No B/C/D or DFSReachable started.
