@@ -5864,6 +5864,25 @@ def DFSOperationalStateInvariant
     r weights scale s.frames s.path ∧
   (s.frames.length > 1 → s.path ≠ [])
 
+/-- Pointwise-equivalent Boolean predicates produce the same stable list
+filter. The induction follows `List.filter_cons`, preserving the order of
+surviving elements. -/
+theorem list_filter_eq_of_pointwise_eq
+    {α : Type} (xs : List α) (p q : α → Bool)
+    (h : ∀ x ∈ xs, p x = q x) :
+    xs.filter p = xs.filter q := by
+  induction xs with
+  | nil =>
+      rfl
+  | cons x xs ih =>
+      have hx : p x = q x := h x (by simp)
+      have htail : ∀ y ∈ xs, p y = q y := by
+        intro y hy
+        exact h y (by simp [hy])
+      simp only [List.filter_cons, hx]
+      rw [ih htail]
+
+
 /-- A1 initialization theorem. The hypotheses describe precisely the
 nonempty-input DFS branch: validated, already-deduplicated moduli and at
 least one initially viable target. -/
@@ -5894,8 +5913,22 @@ theorem initial_state_invariant
         pythonViableCandidatesExecutable r weights 0 0 moduli
           (if scale = 0 then [0] else [scale, -scale]) ≠ [] := by
       simpa [pythonSignedInitialTargets] using hinitial
-    simp [OperationalFramesCandidateProvenance,
+    have horderedFilter :
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale) =
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale) := by
+      unfold pythonViableCandidatesExecutable
+      exact list_filter_eq_of_pointwise_eq
+        (pythonSignedInitialTargets scale)
+        (fun target =>
+          pythonViableTargetCheck r weights 0 0 target moduli = true)
+        (fun target =>
+          pythonViableTargetCheck r weights 0 0 target moduli = true)
+        (by intro target htarget; rfl)
+    simpa [OperationalFramesCandidateProvenance,
       dfsOperationalInitialState, hinitial', pythonSignedInitialTargets]
+      using horderedFilter
   · simp only [OperationalFramesPruningSound,
       dfsOperationalInitialState, hinitial]
     intro target htarget hrejected

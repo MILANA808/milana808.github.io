@@ -77,3 +77,11 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Repair: introduced only a normalized form `hinitial'`, proved by `simpa [pythonSignedInitialTargets] using hinitial`, then simplified the initial state and provenance with that matching hypothesis. Once the nonempty branch reduces, the root record's `candidates` field is definitionally the very same executable `List.filter` result required by the provenance definition; simplification closes the exact list equality, preserving order and duplicates exactly.
 - No `List.mem_filter` or induction lemma is needed for this particular root obligation: the proposition is equality with the identical filter expression, not a pointwise membership claim. The child-recursion clause of the definition is not exercised by a one-frame initial state. No definition was weakened or rewritten.
 - Both stages have now been committed separately. Exact-head pipeline, no-placeholder scan, `#print axioms`, LeanChecker, and axiom audit remain to be checked on the final stage-2 SHA. A1 is not claimed proven.
+
+
+### Stage 2 proof refinement — explicit stable-filter induction
+
+- Follow-up to stage-2 commit `cdda5840c2a1a124cd4d37c9f4a272531e9e610c`; the stage-1 commit remains separate and unchanged.
+- Added `list_filter_eq_of_pointwise_eq`, proved by induction over the input list and `List.filter_cons`. The induction proves that pointwise-equivalent Boolean predicates yield identical filtered lists while retaining the original relative order of surviving elements.
+- The root candidate provenance obligation now invokes this lemma on the exact ordered initial target list and the executable viability predicate. Both predicates are definitionally identical here; the helper makes the order-preserving filter reasoning explicit rather than relying solely on simplification of a copied expression.
+- No changes to `OperationalFramesCandidateProvenance`, the executable filter, Python code, or theorem assumptions. Final build/checker/axiom status is pending the exact new SHA.
