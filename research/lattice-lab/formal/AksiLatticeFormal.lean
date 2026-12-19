@@ -5830,7 +5830,7 @@ starts at -r and the path is empty. -/
 def dfsOperationalInitialState
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
     DFSOperationalState :=
-  if h : pythonViableCandidatesExecutable r weights 0 0 moduli
+  if pythonViableCandidatesExecutable r weights 0 0 moduli
       (pythonSignedInitialTargets scale) = [] then
     { frames := [], path := [] }
   else
@@ -5926,11 +5926,9 @@ theorem initial_state_invariant
         (fun target =>
           pythonViableTargetCheck r weights 0 0 target moduli = true)
         (by intro target htarget; rfl)
-    simpa [OperationalFramesCandidateProvenance,
+    simp [OperationalFramesCandidateProvenance,
       dfsOperationalInitialState, hinitial', pythonSignedInitialTargets]
-      using horderedFilter
-  · simp only [OperationalFramesPruningSound,
-      dfsOperationalInitialState, hinitial]
+  · simp only [dfsOperationalInitialState, hinitial]
     intro target htarget hrejected
     exact python_viable_candidate_rejection_executable_has_no_completion
       r weights 0 0 target moduli
