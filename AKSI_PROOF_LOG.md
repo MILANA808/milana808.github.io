@@ -176,3 +176,15 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - LeanChecker: SKIPPED because the Lean build failed. Axiom audit: SKIPPED because the Lean build failed. Placeholder scan step: SKIPPED because the Lean build failed. No successful result is claimed for any of these gates; the source placeholder scan was not run by this pipeline.
 - Conclusion: A2 preservation is **NOT PROVEN** at this run/SHA. The mandatory `lake build --wfail` failed with one helper-lemma application mismatch and case-pattern/substitution errors in advance, pop, and push; the theorem's axiom report contains `sorryAx`. No `DFSReachable` or `dfs_reachable_index_bound` work was started.
 - Scope of this entry: journal-only record after Pipeline #293 completed. No Lean source, Python source, or other project file was changed.
+
+
+## A2 helper lemmas — commit A (verification pending)
+
+- Parent: `6012b20fe21df60faecfd75359f2bcc6440ea742`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Added four cursor-irrelevance lemmas: `operational_frames_match_path_top_cursor_irrel`, `operational_frames_parent_cursor_advanced_top_cursor_irrel`, `operational_frames_candidate_provenance_top_cursor_irrel`, and `operational_frames_pruning_sound_top_cursor_irrel`. Each states equivalence after changing only the active/top frame's `nextCoefficient`; the definitions confirm the corresponding predicates do not inspect that field at the top frame.
+- Added `list_eq_prefix_of_append_singleton_eq`: from `path = prefix ++ [x]`, derives `prefix = path.dropLast`.
+- Added `operational_push_child_preserves_parent_cursor_advanced` for arbitrary `s.path`. It uses the old stack relation as the recursive tail obligation and the equality `coefficient = parent.nextCoefficient` to establish the newly incremented parent's cursor.
+- No `DFSStep`, `DFSOperationalStateInvariant`, `initial_state_invariant`, `OperationalFrames*` definitions, or Python source was modified. No `sorry`, `admit`, or axiom was introduced. No DFSReachable work was started.
+- Exact Lean source commit: `4658ed698d17c4fc9a163145f45787931c46d3b6` (to be superseded by this consolidated amended commit). No local `lake` executable is available in this execution environment; exact-head CI and all `#print axioms` outputs are pending. This is not a proof claim. Stop after commit A; do not begin advance/pop/push repairs until this helper-only commit passes.
+
+- The six new declarations each have an explicit `#print axioms` command in the Lean source; their actual outputs remain pending the exact-head build.

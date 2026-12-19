@@ -6391,6 +6391,91 @@ theorem list_take_succ_eq_append_of_getElem?_eq_some
             head :: (tail.take n ++ [x])
           exact congrArg (List.cons head) (ih n h')
 
+/-- The active frame's cursor is irrelevant to its path/prefix match. -/
+theorem operational_frames_match_path_top_cursor_irrel
+    (weights : List ℤ) (frame : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame) (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesMatchPath weights
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesMatchPath weights (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesMatchPath, OperationalFrameMatchesPrefix]
+
+/-- The top frame's cursor is irrelevant to the parent-cursor relation:
+the relation reads the second frame's cursor. -/
+theorem operational_frames_parent_cursor_advanced_top_cursor_irrel
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesParentCursorAdvanced
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesParentCursorAdvanced (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesParentCursorAdvanced]
+
+/-- Candidate provenance does not inspect the active frame's cursor. -/
+theorem operational_frames_candidate_provenance_top_cursor_irrel
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesCandidateProvenance r weights scale moduli
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesCandidateProvenance r weights scale moduli
+        (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesCandidateProvenance]
+
+/-- Pruning soundness does not inspect the active frame's cursor. -/
+theorem operational_frames_pruning_sound_top_cursor_irrel
+    (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesPruningSound r weights scale
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesPruningSound r weights scale
+        (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesPruningSound]
+
+/-- If path is a prefix followed by one coefficient, that prefix is path.dropLast. -/
+theorem list_eq_prefix_of_append_singleton_eq
+    {α : Type} (path prefix : List α) (x : α)
+    (h : path = prefix ++ [x]) : prefix = path.dropLast := by
+  rw [h]
+  induction prefix with
+  | nil => rfl
+  | cons head tail ih => simp [ih]
+
+/-- Pushing a child preserves the already-advanced-parent cursor relation
+for an arbitrary existing path (not only the empty root path). -/
+theorem operational_push_child_preserves_parent_cursor_advanced
+    (s : DFSOperationalState) (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame) (coefficient : ℤ)
+    (hframes : s.frames = parent :: rest)
+    (hcursorAdv : OperationalFramesParentCursorAdvanced s.frames s.path)
+    (hcoefficient : coefficient = parent.nextCoefficient) :
+    OperationalFramesParentCursorAdvanced
+      (operationalPushChild s child coefficient).frames
+      (operationalPushChild s child coefficient).path := by
+  cases s with
+  | mk frames path =>
+      simp at hframes
+      subst frames
+      change OperationalFramesParentCursorAdvanced
+        (child :: ({ parent with
+          nextCoefficient := parent.nextCoefficient + 1 } :: rest))
+        (path ++ [coefficient])
+      change ∃ pathPrefix selectedCoefficient,
+        path ++ [coefficient] = pathPrefix ++ [selectedCoefficient] ∧
+        ( { parent with
+            nextCoefficient := parent.nextCoefficient + 1 } ).nextCoefficient =
+          selectedCoefficient + 1 ∧
+        OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix
+      refine ⟨path, coefficient, by simp, ?_, hcursorAdv⟩
+      simp [hcoefficient]
+
+#print axioms operational_frames_match_path_top_cursor_irrel
+#print axioms operational_frames_parent_cursor_advanced_top_cursor_irrel
+#print axioms operational_frames_candidate_provenance_top_cursor_irrel
+#print axioms operational_frames_pruning_sound_top_cursor_irrel
+#print axioms list_eq_prefix_of_append_singleton_eq
+#print axioms operational_push_child_preserves_parent_cursor_advanced
+
 /-! ## A2 — preservation of the unified operational DFS invariant -/
 
 /-- Every approved nonterminal operational transition preserves the A1
