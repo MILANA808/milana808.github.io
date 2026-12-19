@@ -5065,6 +5065,62 @@ def OperationalFrameMatchesPrefix
   prefixWeights.length = prefixCoefficients.length ∧
   frame.partialSum = dfsWeightedPrefixSum prefixWeights prefixCoefficients
 
+/--
+Step 1 / `I_stack_path`: a stack-wide relation between the active-first
+operational frames and the root-to-active coefficient path. The singleton
+base case is the root: it must represent the empty prefix. Each recursive
+step consumes exactly the final coefficient used to create the active child.
+This definition is intentionally independent of cursor and candidate fields;
+those are separate invariant layers.
+-/
+def OperationalFramesMatchPath (weights : List ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], path =>
+      path = [] ∧ OperationalFrameMatchesPrefix root [] []
+  | child :: parent :: rest, path =>
+      ∃ prefix coefficient,
+        path = prefix ++ [coefficient] ∧
+        path ≠ [] ∧
+        OperationalFrameMatchesPrefix
+          child (weights.take path.length) path ∧
+        OperationalFramesMatchPath weights (parent :: rest) prefix
+
+/--
+Step 1 / `I_stack_path`: the recursive frame/path relation entails the
+required live-state shape equation `frames.length = path.length + 1`.
+-/
+theorem operational_frames_match_path_implies_shape
+    (weights : List ℤ) :
+    ∀ (frames : List DFSOperationalFrame) (path : List ℤ),
+      OperationalFramesMatchPath weights frames path →
+        frames.length = path.length + 1 := by
+  intro frames
+  induction frames with
+  | nil =>
+      intro path h
+      simp [OperationalFramesMatchPath] at h
+  | cons child tail ih =>
+      intro path h
+      cases tail with
+      | nil =>
+          simp only [OperationalFramesMatchPath] at h
+          rcases h with ⟨hpath, _⟩
+          subst path
+          simp
+      | cons parent rest =>
+          simp only [OperationalFramesMatchPath] at h
+          rcases h with ⟨prefix, coefficient, hpath, _hnonempty,
+            _hchild, hparent⟩
+          subst path
+          have hlen : (parent :: rest).length = prefix.length + 1 :=
+            ih prefix hparent
+          have hrest : rest.length = prefix.length := by
+            have hlen' : rest.length + 1 = prefix.length + 1 := by
+              simpa using hlen
+            omega
+          simp [hrest]
+
 /-- Python's list-comprehension candidate update, represented as a stable filter. -/
 def pythonStableCandidateFilter
     (keep : ℤ → Bool) (candidates : List ℤ) : List ℤ :=
