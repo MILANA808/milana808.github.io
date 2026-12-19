@@ -167,41 +167,77 @@ For every live state, the desired invariant is a conjunction of:
 
 Termination additionally requires a finite ranking argument over the remaining coefficient choices across the finite tree. Merely showing each individual cursor increases is not yet a global termination proof.
 
-### 5.1 Concrete recursive shape for the unified invariant
+### 5.1 Correct recursive stack/path relation
 
-The existing Lean representation permits a more precise stack-wide relation without changing the Python algorithm. Define the relation recursively over the **active-first** frame list and the active path:
-
-- Empty frame list: invalid for a live search state.
-- One frame `[F]`: `F` represents the complete current path, so its index is `path.length`, its prefix weights are `weights.take path.length`, and its partial sum is the weighted prefix sum for `path`.
-- At least two frames `F :: parent :: rest`: first require `F` to represent the current `path`; then require the remaining stack `parent :: rest` to represent `path.dropLast`.
-
-In Lean-shaped notation (specification only, **not yet compiled code**):
+The relation must have a **root base case**, not merely a singleton-frame case for an arbitrary remaining path. The earlier formulation that allowed `[frame]` with any `path` was insufficient: it could admit a short stack whose singleton root represented a nonempty prefix, so it did not imply `frames.length = path.length + 1`. The corrected specification is:
 
 ```lean
-def OperationalFramesMatchPath
-    (weights : List ℤ) :
+def OperationalFramesMatchPath (weights : List ℤ) :
     List DFSOperationalFrame → List ℤ → Prop
   | [], _ => False
-  | [frame], path =>
-      OperationalFrameMatchesPrefix
-        frame (weights.take path.length) path
-  | frame :: parent :: rest, path =>
+  | [root], path =>
+      path = [] ∧ OperationalFrameMatchesPrefix root [] []
+  | child :: parent :: rest, path =>
       path ≠ [] ∧
       OperationalFrameMatchesPrefix
-        frame (weights.take path.length) path ∧
+        child (weights.take path.length) path ∧
       OperationalFramesMatchPath weights
         (parent :: rest) path.dropLast
 ```
 
-The nonempty-path guard is essential: without it, extra zero-depth frames could satisfy the frame-prefix equations and the relation would not imply the shape equation. With the guard, every recursive parent step consumes exactly one path coefficient, so the relation forces one more frame than path entries. The recursion encodes the existing active-first convention directly:
-- the active frame's index equals the full active path length;
-- each parent frame is associated with the path with its final coefficient removed;
-- the root frame is associated with the empty prefix;
-- the existing `OperationalFrameMatchesPrefix` supplies the exact weighted-sum equation at every level.
+This is a **specification sketch**, not a compiled Lean declaration. Its singleton case forces the final remaining path to be empty and the root frame to represent index zero and sum zero. Every recursive parent step consumes one path coefficient. Thus the intended consequence is exactly `frames.length = path.length + 1`, with the active frame representing the full path and the root representing the empty prefix.
 
-The intended state invariant should include this relation together with `OperationalStackPathShape`, cursor bounds/history, parent-advanced-before-child, and candidate provenance. The recursive relation does **not** by itself prove cursor history, candidate correctness, pruning completeness, or first-witness order.
+### 5.2 Transition-by-transition semantic audit
 
-A useful first theorem is that this recursive relation implies `OperationalStackPathShape`. The next transition lemmas should then be proved against the whole relation, not merely against a standalone frame. For push, the child must match `path ++ [coefficient]` while the advanced parent stack matches the old path; for pop, dropping the active frame and `path.dropLast` must recover the previous parent relation. These are proof obligations, not results currently established by CI.
+**Stack orientation.** Python stores bottom-first and mutates with `stack.append(child)` / `stack.pop()`. Reversing the list maps append to `child :: frames` and dropping the last Python element to dropping the active head in Lean. Existing Lean equations `python_push_matches_lean_cons` and `python_pop_matches_lean_tail` establish these list-shape correspondences.
+
+**Case B/C/D cursor order.** Python writes the parent frame with `next_coefficient + 1` before it computes viability or pushes a child. Therefore the Lean push transition must be exactly `child :: advanceOperationalFrames state.frames`; it must not be `child :: state.frames`. Existing `operationalPushChild` has the correct update order. Rejected branches keep only the advanced parent stack; terminal branches also leave the path unchanged.
+
+**Parent cursor boundary correction.** For a child created using coefficient `c`, the suspended parent cursor is `c + 1`. Since `c` may equal `r`, `parent.nextCoefficient = r + 1` is valid while that child is active. The proposed condition that `parent.cursor > r` is impossible before child exhaustion is false. The correct invariant is the exact synchronization equation `parent.nextCoefficient = c + 1`, together with `-r ≤ cursor ≤ r + 1` for every frame. A parent with cursor `r + 1` is suspended until its child is popped; it is not processed while the child remains above it.
+
+**Terminal child.** Python does not push a terminal frame and does not append the final coefficient to the mutable `path`; it returns `tuple(path) + (coefficient,)`. The target loop preserves candidate order, but a fixed coefficient vector has one exact weighted sum. For nonzero scale, it cannot equal both distinct values `scale` and `-scale`; for zero scale, the input target list is already deduplicated to `(0,)`. Thus target-list order does not override the lexicographic order of coefficient vectors.
+
+**Empty input.** When `weights = []`, Python does not construct a DFS stack. It returns `(0, ())` exactly when `scale = 0`, otherwise `None`. This is a direct terminal branch, not a live state satisfying the stack/path invariant. The nonempty initialization theorem must therefore assume `weights ≠ []` and a nonempty root candidate list; the empty-input result needs its own theorem.
+
+### 5.3 Five-layer invariant: intended Lean signature
+
+The invariant must include `moduli`, because the concrete candidate predicate depends on the configured modulus sequence. The API-level validation/deduplication of arbitrary Python iterables is a separate refinement obligation; at the current mathematical Lean layer, use `r : ℕ`, `weights : List ℤ`, and validated `moduli : List ℕ` with `∀ p ∈ moduli, 2 ≤ p`.
+
+```lean
+def DFSOperationalStateInvariant
+    (r : ℕ) (weights : List ℤ) (initialTargets : List ℤ)
+    (moduli : List ℕ) (state : DFSOperationalState) : Prop := ...
+```
+
+The body is to be the conjunction of these five explicitly named layers:
+
+1. `I_stack_path`: `OperationalFramesMatchPath weights state.frames state.path`, with the corrected root base case above.
+2. `I_cursor`: every frame cursor is in `[-(r : ℤ), (r : ℤ) + 1]`.
+3. `I_parent_sync`: recursively, if `child :: parent :: rest` is active over `prefix ++ [c]`, then `parent.nextCoefficient = c + 1`; recurse on `parent :: rest` over `prefix`. In particular `c = r` and parent cursor `r + 1` are permitted.
+4. `I_candidates`: the root candidates equal the executable stable viability filter of `initialTargets` at `(index, partialSum) = (0, 0)`; every child candidate list equals the executable stable filter of its parent's candidates at the child's `(index, partialSum)`. Preserve list order; do not replace this with set equality.
+5. `I_sound_pruning`: every target removed from a parent candidate list by a child's viability filter has no bounded coefficient completion in that child's suffix. At the root, every initial target removed by the root filter has no bounded full-vector completion.
+
+The sound-pruning field is a **no-false-negative** property about rejected candidates. It must not be misstated as saying every retained candidate has a completion: capacity, GCD, and each modular residue test are necessary conditions, not jointly sufficient conditions.
+
+### 5.4 Existing Lean facts that discharge parts of the invariant
+
+At Lean source blob `3e7ef79b2a7818b65728b24b6a079d7dbe45d23f`, the source already contains:
+- `python_viable_target_of_bounded_completion`: every genuine bounded suffix completion passes capacity, GCD, and every modular residue condition.
+- `python_viable_candidate_rejection_has_no_completion`: a candidate rejected by the proposition-level stable filter has no bounded suffix completion.
+- `python_viable_candidates_executable_eq_spec`: the ordered Boolean checker and proposition-level filter produce the same ordered list under `2 ≤ p` for each modulus.
+- `python_viable_candidates_executable_preserve_bounded_completion`: a genuine completion already in the parent candidate list survives the executable child filter.
+- `python_stable_candidate_filter_spec` and `python_viable_candidates_mem_iff`: exact membership/order-preserving filter contracts.
+
+These are reusable proof components for `I_candidates` and `I_sound_pruning`; they do not establish that the current mutable Python DFS stack satisfies the proposed invariant.
+
+### 5.5 Boundary-case and ordering obligations
+
+- `r = 0`: the coefficient alphabet is `{0}`; the cursor starts at `0` and advances to `1 = r + 1`. The parent synchronization equation remains valid.
+- Negative, zero, repeated, and unsorted weights: capacity uses absolute values, GCD uses absolute values, and residue tables use the exact signed weight modulo each modulus. No positivity or sorting premise may be introduced into the DFS invariant.
+- `scale = 0`: the initial target list is the singleton `(0,)`, not `(0, 0)`.
+- `weights = []`: use the direct-result theorem described above; do not invent a root frame.
+- Terminal return: prove `dfsWeightedPrefixSum` extension (or the corresponding `listWeightedSum` append identity) to show the returned tuple sums exactly to the selected target, and then show the selected target is in the original signed target list.
+- Firstness: prove the loop visits coefficient vectors in lexicographic order. The target tuple's internal order is not a tie-breaker between different coefficient vectors.
 
 ## 6. What the current Lean source actually establishes
 
