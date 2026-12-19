@@ -5747,10 +5747,10 @@ def OperationalFramesParentCursorAdvanced :
   | [], _ => False
   | [_], _ => True
   | _child :: parent :: rest, path =>
-      ∃ prefix coefficient,
-        path = prefix ++ [coefficient] ∧
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
         parent.nextCoefficient = coefficient + 1 ∧
-        OperationalFramesParentCursorAdvanced (parent :: rest) prefix
+        OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix
 
 /-- The solver's ordered initial target list: zero is deduplicated, while
 nonzero scale preserves the concrete (+scale, -scale) order. -/
@@ -5769,13 +5769,13 @@ def OperationalFramesCandidateProvenance
         pythonViableCandidatesExecutable r weights 0 0 moduli
           (pythonSignedInitialTargets scale)
   | child :: parent :: rest, path =>
-      ∃ prefix coefficient,
-        path = prefix ++ [coefficient] ∧
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
         child.candidates =
           pythonViableCandidatesExecutable r weights child.index
             child.partialSum moduli parent.candidates ∧
         OperationalFramesCandidateProvenance
-          r weights scale moduli (parent :: rest) prefix
+          r weights scale moduli (parent :: rest) pathPrefix
 
 /-- Every candidate removed by a root or parent-to-child viability filter
 has no bounded completion from that frame's exact suffix and partial sum.
@@ -5792,8 +5792,8 @@ def OperationalFramesPruningSound
             root.partialSum +
               listWeightedSum (weights.drop root.index) coefficients = target
   | child :: parent :: rest, path =>
-      ∃ prefix coefficient,
-        path = prefix ++ [coefficient] ∧
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
         (∀ target ∈ parent.candidates,
           target ∉ child.candidates →
             ¬ ∃ coefficients ∈ boundedCoefficientLists r
@@ -5801,7 +5801,7 @@ def OperationalFramesPruningSound
               child.partialSum +
                 listWeightedSum (weights.drop child.index) coefficients = target) ∧
         OperationalFramesPruningSound
-          r weights scale (parent :: rest) prefix
+          r weights scale (parent :: rest) pathPrefix
 
 /-- Executable rejection soundness: the ordered Boolean filter is equal
 to the proposition-level viability filter under the validated Python
