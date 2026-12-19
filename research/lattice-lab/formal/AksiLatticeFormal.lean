@@ -6298,4 +6298,74 @@ theorem python_suffix_tables_get_eq_viability_components
     (zmod_exhaustive_image_val_eq_python_suffix_residues
       p r (weights.drop i) hp)
 
+
+/-! ## A2 — operational DFS transitions -/
+
+/-- Nonterminal operational transitions; terminal success and root exhaustion
+are separate events. -/
+inductive DFSStep
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    DFSOperationalState → DFSOperationalState → Prop where
+  /-- Both guards use the OLD cursor before operationalAdvance, the
+  coefficient selected by Python. -/
+  | advance
+      (s : DFSOperationalState)
+      (frame : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (weight : ℤ)
+      (hframes : s.frames = frame :: rest)
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hnotPush :
+        ¬ (frame.index + 1 < weights.length ∧
+          pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates ≠ []))
+      (hnotSuccess :
+        ¬ (frame.index + 1 = weights.length ∧
+          ∃ target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates,
+            frame.partialSum + frame.nextCoefficient * weight = target)) :
+      DFSStep r weights moduli s (operationalAdvance s)
+
+  /-- The coefficient is the OLD parent cursor. operationalPushChild
+  increments that cursor itself before adding the child. -/
+  | push
+      (s : DFSOperationalState)
+      (parent child : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (coefficient weight : ℤ)
+      (hframes : s.frames = parent :: rest)
+      (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+      (hcoefficient : coefficient = parent.nextCoefficient)
+      (hweight : weights[parent.index]? = some weight)
+      (hindex : child.index = parent.index + 1)
+      (hsum : child.partialSum =
+        parent.partialSum + coefficient * weight)
+      (hchildCursor : child.nextCoefficient = -(r : ℤ))
+      (hcandidates : child.candidates =
+        pythonViableCandidatesExecutable
+          r weights child.index child.partialSum
+          moduli parent.candidates)
+      (hnonterminal : child.index < weights.length)
+      (hviable : child.candidates ≠ []) :
+      DFSStep r weights moduli s
+        (operationalPushChild s child coefficient)
+
+  /-- Python uses next_coefficient > radius. Under the cursor invariant
+  nextCoefficient ≤ r + 1, this is equivalent to nextCoefficient = r + 1.
+  Root completion is excluded. -/
+  | pop
+      (s : DFSOperationalState)
+      (child parent : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (hframes : s.frames = child :: parent :: rest)
+      (hcursor : child.nextCoefficient = (r : ℤ) + 1) :
+      DFSStep r weights moduli s (operationalPop s)
+
+#print axioms DFSStep
+
 end AksiLatticeFormal

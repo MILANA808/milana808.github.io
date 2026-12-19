@@ -127,3 +127,9 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Placeholder scan result: `No sorry/admit/sorryAx placeholders found.` Thus the Lean file contains no literal `sorry`, `admit`, or `sorryAx` token according to the CI scan.
 - Conclusion: A1 is **PROVEN under the stated acceptance criteria for this exact PR head**: `lake build --wfail` SUCCESS; LeanChecker SUCCESS; axiom audit SUCCESS; `initial_state_invariant` has no `sorryAx`; source placeholder scan is clean. This is a formal result for the declarations in the Lean source, not by itself a proof that the Lean model refines every behavior of the Python executable.
 - No Lean or Python source was changed in this monitoring step. Journal-only update. PR #427 and #428 remain open Drafts and unmerged; PR #425/#426 remain excluded.
+
+## A2 — DFSStep (commit 1)
+
+- Added only the approved three-constructor relation and its #print axioms command. The advance guards use the old cursor; push increments the parent exactly once.
+- terminalSuccess and the index-bound lemma are not added. No Python or A1 definitions changed.
+- Exact-head build, LeanChecker and axiom audit pending; no verification claim yet.
