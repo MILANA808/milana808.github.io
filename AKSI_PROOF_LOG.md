@@ -66,3 +66,14 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Diagnosis from the exact Lean diagnostic: `omega` treated the projection `({ ..., nextCoefficient := -(r : ℤ) } : DFSOperationalFrame).nextCoefficient` as an opaque integer variable. Its countermodels therefore varied the projection independently of `r`; this was not a missing semantic input hypothesis. The record projection is definitionally equal to `-(r : ℤ)`.
 - Repair: after substituting the root frame, the proof now changes the goal explicitly to `(-(r : ℤ) ≤ -(r : ℤ)) ∧ (-(r : ℤ) ≤ (r : ℤ) + 1)` and invokes `omega`. This uses only the existing fact `r : ℕ`; it adds no assumption and changes no invariant meaning.
 - Stage 2 provenance obligation is deliberately untouched and remains open at this stage. No claim that A1 is proven.
+
+
+## A1 stage 2 — initial candidate provenance
+
+- Parent commit: `73488c09b3d9b853a3c8039f99c8f3d1982099c9`; stage 1 is isolated in its preceding commit `73488c09b3d9b853a3c8039f99c8f3d1982099c9`.
+- Scope: only the initial-state candidate-provenance proof was changed. The definition `OperationalFramesCandidateProvenance`, the executable filter, all Python code, and the cursor proof are unchanged.
+- Exact obligation: in the singleton-root branch, prove `root.candidates = pythonViableCandidatesExecutable r weights 0 0 moduli (pythonSignedInitialTargets scale)` for the root frame created by `dfsOperationalInitialState`.
+- Diagnosis: the prior simplifier unfolded `pythonSignedInitialTargets` in the goal, but the available nonemptiness hypothesis `hinitial` still mentioned the opaque helper. Consequently the dependent `if` in `dfsOperationalInitialState` did not reduce, and the provenance definition remained applied to an unreduced conditional state.
+- Repair: introduced only a normalized form `hinitial'`, proved by `simpa [pythonSignedInitialTargets] using hinitial`, then simplified the initial state and provenance with that matching hypothesis. Once the nonempty branch reduces, the root record's `candidates` field is definitionally the very same executable `List.filter` result required by the provenance definition; simplification closes the exact list equality, preserving order and duplicates exactly.
+- No `List.mem_filter` or induction lemma is needed for this particular root obligation: the proposition is equality with the identical filter expression, not a pointwise membership claim. The child-recursion clause of the definition is not exercised by a one-frame initial state. No definition was weakened or rewritten.
+- Both stages have now been committed separately. Exact-head pipeline, no-placeholder scan, `#print axioms`, LeanChecker, and axiom audit remain to be checked on the final stage-2 SHA. A1 is not claimed proven.

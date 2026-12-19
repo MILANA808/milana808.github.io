@@ -5890,8 +5890,12 @@ theorem initial_state_invariant
     omega
   · simp [OperationalFramesParentCursorAdvanced,
       dfsOperationalInitialState, hinitial]
-  · simp [OperationalFramesCandidateProvenance,
-      dfsOperationalInitialState, hinitial, pythonSignedInitialTargets]
+  · have hinitial' :
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (if scale = 0 then [0] else [scale, -scale]) ≠ [] := by
+      simpa [pythonSignedInitialTargets] using hinitial
+    simp [OperationalFramesCandidateProvenance,
+      dfsOperationalInitialState, hinitial', pythonSignedInitialTargets]
   · simp only [OperationalFramesPruningSound,
       dfsOperationalInitialState, hinitial]
     intro target htarget hrejected
