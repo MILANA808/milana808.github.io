@@ -6507,9 +6507,22 @@ theorem dfs_step_preserves_invariant
           rcases hinv with
             ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
               hparent, hprovenance, hpruning, hpath⟩
+          have hmatchAdvance :=
+            (operational_frames_match_path_top_cursor_irrel
+              weights frame rest path (frame.nextCoefficient + 1)).2 hmatch
+          have hparentAdvance :=
+            (operational_frames_parent_cursor_advanced_top_cursor_irrel
+              frame rest path (frame.nextCoefficient + 1)).2 hparent
+          have hprovenanceAdvance :=
+            (operational_frames_candidate_provenance_top_cursor_irrel
+              r weights scale moduli frame rest path
+              (frame.nextCoefficient + 1)).2 hprovenance
+          have hpruningAdvance :=
+            (operational_frames_pruning_sound_top_cursor_irrel
+              r weights scale frame rest path
+              (frame.nextCoefficient + 1)).2 hpruning
           refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-          · simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
-              operationalAdvance, advanceOperationalFrames] using hmatch
+          · simpa [operationalAdvance, advanceOperationalFrames] using hmatchAdvance
           · exact operational_advance_preserves_shape
               ⟨frame :: rest, path⟩ hshape
           · intro f hf
@@ -6518,14 +6531,15 @@ theorem dfs_step_preserves_invariant
             rcases hf with hf | hf
             · cases hf
               have hold := hcursorInv frame (by simp)
-              constructor <;> omega
+              have hnewLower : -(r : ℤ) ≤ frame.nextCoefficient + 1 := by
+                omega
+              have hnewUpper : frame.nextCoefficient + 1 ≤ (r : ℤ) + 1 := by
+                omega
+              exact ⟨hnewLower, hnewUpper⟩
             · exact hcursorInv f (by simp [hf])
-          · simpa [OperationalFramesParentCursorAdvanced,
-              operationalAdvance, advanceOperationalFrames] using hparent
-          · simpa [OperationalFramesCandidateProvenance,
-              operationalAdvance, advanceOperationalFrames] using hprovenance
-          · simpa [OperationalFramesPruningSound,
-              operationalAdvance, advanceOperationalFrames] using hpruning
+          · simpa [operationalAdvance, advanceOperationalFrames] using hparentAdvance
+          · simpa [operationalAdvance, advanceOperationalFrames] using hprovenanceAdvance
+          · simpa [operationalAdvance, advanceOperationalFrames] using hpruningAdvance
           · exact hpath
 
   | pop child parent rest hframes hcursor =>
