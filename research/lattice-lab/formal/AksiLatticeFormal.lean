@@ -5900,6 +5900,7 @@ theorem initial_state_invariant
   · simp [dfsOperationalInitialState, hinitial]
 
 
+-- Exact A1 acceptance declarations; audited on the final branch head.
 #print axioms DFSOperationalStateInvariant
 #print axioms initial_state_invariant
 
