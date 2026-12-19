@@ -167,6 +167,41 @@ For every live state, the desired invariant is a conjunction of:
 
 Termination additionally requires a finite ranking argument over the remaining coefficient choices across the finite tree. Merely showing each individual cursor increases is not yet a global termination proof.
 
+### 5.1 Concrete recursive shape for the unified invariant
+
+The existing Lean representation permits a more precise stack-wide relation without changing the Python algorithm. Define the relation recursively over the **active-first** frame list and the active path:
+
+- Empty frame list: invalid for a live search state.
+- One frame `[F]`: `F` represents the complete current path, so its index is `path.length`, its prefix weights are `weights.take path.length`, and its partial sum is the weighted prefix sum for `path`.
+- At least two frames `F :: parent :: rest`: first require `F` to represent the current `path`; then require the remaining stack `parent :: rest` to represent `path.dropLast`.
+
+In Lean-shaped notation (specification only, **not yet compiled code**):
+
+```lean
+def OperationalFramesMatchPath
+    (weights : List ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [frame], path =>
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path
+  | frame :: parent :: rest, path =>
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path ∧
+      OperationalFramesMatchPath weights
+        (parent :: rest) path.dropLast
+```
+
+This recursion encodes the existing active-first convention directly:
+- the active frame's index equals the full active path length;
+- each parent frame is associated with the path with its final coefficient removed;
+- the root frame is associated with the empty prefix;
+- the existing `OperationalFrameMatchesPrefix` supplies the exact weighted-sum equation at every level.
+
+The intended state invariant should include this relation together with `OperationalStackPathShape`, cursor bounds/history, parent-advanced-before-child, and candidate provenance. The recursive relation does **not** by itself prove cursor history, candidate correctness, pruning completeness, or first-witness order.
+
+A useful first theorem is that this recursive relation implies `OperationalStackPathShape`. The next transition lemmas should then be proved against the whole relation, not merely against a standalone frame. For push, the child must match `path ++ [coefficient]` while the advanced parent stack matches the old path; for pop, dropping the active frame and `path.dropLast` must recover the previous parent relation. These are proof obligations, not results currently established by CI.
+
 ## 6. What the current Lean source actually establishes
 
 At the cited Lean source SHA, the following relevant declarations exist:
