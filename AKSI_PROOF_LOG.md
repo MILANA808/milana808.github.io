@@ -85,3 +85,23 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Added `list_filter_eq_of_pointwise_eq`, proved by induction over the input list and `List.filter_cons`. The induction proves that pointwise-equivalent Boolean predicates yield identical filtered lists while retaining the original relative order of surviving elements.
 - The root candidate provenance obligation now invokes this lemma on the exact ordered initial target list and the executable viability predicate. Both predicates are definitionally identical here; the helper makes the order-preserving filter reasoning explicit rather than relying solely on simplification of a copied expression.
 - No changes to `OperationalFramesCandidateProvenance`, the executable filter, Python code, or theorem assumptions. Final build/checker/axiom status is pending the exact new SHA.
+
+
+## A1 pipeline #286 — final result for stage-2 SHA
+
+- Tested PR head SHA: `992e9de4e1f860511f95d4defc4c09a8474b2bab`; CI checked merge commit `18d2917126de68a3c532d5973e43a3120e8711f6` (merge of that head into approved base `0f376fb8f9c005e580725db95d6c67ceba505bb5`). Pipeline: https://github.com/MILANA808/milana808.github.io/actions/runs/50425276495
+- Job results: Signed-sum coverage finite exhaustive regression — SUCCESS; Velvet mutable DFS invariant pilot — SUCCESS; Lean build, checker, and axiom audit — FAIL; Verification report and failure tracking — SUCCESS.
+- `lake build --wfail` compiled/elaborated `AksiLatticeFormal.lean` far enough to emit the requested axiom reports, but the build target failed. Exact Lean log diagnostics:
+  - `warning: AksiLatticeFormal.lean:5833:5: Variable name `h` is not explicitly referenced.`
+  - `warning: AksiLatticeFormal.lean:5929:4: try 'simp' instead of 'simpa'`
+  - `warning: AksiLatticeFormal.lean:5932:15: This simp argument is unused: OperationalFramesPruningSound`
+  - Terminal build lines: `Some required targets logged failures:`, `- AksiLatticeFormal`, `error: build failed`, `lake build failed`.
+- There is no location-specific Lean error reported for the cursor-bound proof or the candidate-provenance proof. Both declarations were elaborated sufficiently for the compiler to emit the axiom reports. The former `omega` goal is therefore no longer the reported blocker; the `OperationalFramesCandidateProvenance` initialization goal is likewise not reported as an unsolved goal. The three warnings above are the logged blockers under `--wfail`, including an unused-variable warning at line 5833 and linter warnings in the new proof region.
+- Exact `#print axioms` output from the CI log:
+  - `'AksiLatticeFormal.DFSOperationalStateInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  - `'AksiLatticeFormal.initial_state_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  Neither output contains `sorryAx`.
+- LeanChecker: requested by the action, but its step was **SKIPPED** because the build failed; no LeanChecker SUCCESS is available. Axiom audit: requested, but its step was **SKIPPED** for the same reason; no successful audit is available.
+- Source scan of `AksiLatticeFormal.lean` at this SHA found no literal `sorry`, `admit`, or `sorryAx` tokens.
+- Conclusion: A1 is **NOT PROVEN** at this SHA. Although both requested declarations have axiom reports without `sorryAx`, the mandatory `lake build --wfail` result is FAIL and LeanChecker did not run successfully. Axiom audit also did not run. No Lean or Python source was changed in this monitoring step.
+- PR #427 and PR #428 remain open Drafts; PR #425/#426 were not used.
