@@ -6389,7 +6389,7 @@ theorem list_take_succ_eq_append_of_getElem?_eq_some
             simpa using h
           change head :: tail.take (n + 1) =
             head :: (tail.take n ++ [x])
-          exact congrArg (List.cons head) (ih h')
+          exact congrArg (List.cons head) (ih n h')
 
 /-! ## A2 — preservation of the unified operational DFS invariant -/
 
@@ -6405,7 +6405,7 @@ theorem dfs_step_preserves_invariant
     DFSOperationalStateInvariant r weights scale moduli s' := by
   classical
   cases hstep with
-  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       cases s with
       | mk frames path =>
           simp at hframes
@@ -6434,7 +6434,7 @@ theorem dfs_step_preserves_invariant
               operationalAdvance, advanceOperationalFrames] using hpruning
           · exact hpath
 
-  | pop s child parent rest hframes hcursor =>
+  | pop child parent rest hframes hcursor =>
       cases s with
       | mk frames path =>
           simp at hframes
@@ -6511,7 +6511,7 @@ theorem dfs_step_preserves_invariant
             simp at hframesLong
             omega
 
-  | push s parent child rest coefficient weight hframes hcursor
+  | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       cases s with
