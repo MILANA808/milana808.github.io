@@ -6389,7 +6389,101 @@ theorem list_take_succ_eq_append_of_getElem?_eq_some
             simpa using h
           change head :: tail.take (n + 1) =
             head :: (tail.take n ++ [x])
-          exact congrArg (List.cons head) (ih h')
+          exact congrArg (List.cons head) (ih n h')
+
+/-- The active frame's cursor is irrelevant to its path/prefix match. -/
+theorem operational_frames_match_path_top_cursor_irrel
+    (weights : List ℤ) (frame : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame) (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesMatchPath weights
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesMatchPath weights (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesMatchPath, OperationalFrameMatchesPrefix]
+
+/-- The top frame's cursor is irrelevant to the parent-cursor relation:
+the relation reads the second frame's cursor. -/
+theorem operational_frames_parent_cursor_advanced_top_cursor_irrel
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesParentCursorAdvanced
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesParentCursorAdvanced (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesParentCursorAdvanced]
+
+/-- Candidate provenance does not inspect the active frame's cursor. -/
+theorem operational_frames_candidate_provenance_top_cursor_irrel
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesCandidateProvenance r weights scale moduli
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesCandidateProvenance r weights scale moduli
+        (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesCandidateProvenance]
+
+/-- Pruning soundness does not inspect the active frame's cursor. -/
+theorem operational_frames_pruning_sound_top_cursor_irrel
+    (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (cursor : ℤ) :
+    OperationalFramesPruningSound r weights scale
+        ({ frame with nextCoefficient := cursor } :: rest) path ↔
+      OperationalFramesPruningSound r weights scale
+        (frame :: rest) path := by
+  cases rest <;> simp [OperationalFramesPruningSound]
+
+/-- If path is a prefix followed by one coefficient, that prefix is path.dropLast. -/
+theorem list_eq_prefix_of_append_singleton_eq
+    {α : Type} (path pathPrefix : List α) (x : α)
+    (h : path = pathPrefix ++ [x]) : pathPrefix = path.dropLast := by
+  rw [h]
+  induction pathPrefix with
+  | nil => rfl
+  | cons head tail ih => simp [List.dropLast]
+
+/-- Pushing a child preserves the already-advanced-parent cursor relation
+for an arbitrary existing path (not only the empty root path). -/
+theorem operational_push_child_preserves_parent_cursor_advanced
+    (s : DFSOperationalState) (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame) (coefficient : ℤ)
+    (hframes : s.frames = parent :: rest)
+    (hcursorAdv : OperationalFramesParentCursorAdvanced s.frames s.path)
+    (hcoefficient : coefficient = parent.nextCoefficient) :
+    OperationalFramesParentCursorAdvanced
+      (operationalPushChild s child coefficient).frames
+      (operationalPushChild s child coefficient).path := by
+  cases s with
+  | mk frames path =>
+      simp at hframes
+      subst frames
+      change OperationalFramesParentCursorAdvanced
+        (child :: ({ parent with
+          nextCoefficient := parent.nextCoefficient + 1 } :: rest))
+        (path ++ [coefficient])
+      have hcursorAdv' :
+          OperationalFramesParentCursorAdvanced
+            ({ parent with
+              nextCoefficient := parent.nextCoefficient + 1 } :: rest) path :=
+        (operational_frames_parent_cursor_advanced_top_cursor_irrel
+          parent rest path (parent.nextCoefficient + 1)).2 hcursorAdv
+      change ∃ pathPrefix selectedCoefficient,
+        path ++ [coefficient] = pathPrefix ++ [selectedCoefficient] ∧
+        ({ parent with
+          nextCoefficient := parent.nextCoefficient + 1 }).nextCoefficient =
+          selectedCoefficient + 1 ∧
+        OperationalFramesParentCursorAdvanced
+          ({ parent with
+            nextCoefficient := parent.nextCoefficient + 1 } :: rest)
+          pathPrefix
+      refine ⟨path, coefficient, by simp, ?_, hcursorAdv'⟩
+      simp [hcoefficient]
+
+#print axioms operational_frames_match_path_top_cursor_irrel
+#print axioms operational_frames_parent_cursor_advanced_top_cursor_irrel
+#print axioms operational_frames_candidate_provenance_top_cursor_irrel
+#print axioms operational_frames_pruning_sound_top_cursor_irrel
+#print axioms list_eq_prefix_of_append_singleton_eq
+#print axioms operational_push_child_preserves_parent_cursor_advanced
 
 /-! ## A2 — preservation of the unified operational DFS invariant -/
 
@@ -6405,7 +6499,7 @@ theorem dfs_step_preserves_invariant
     DFSOperationalStateInvariant r weights scale moduli s' := by
   classical
   cases hstep with
-  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       cases s with
       | mk frames path =>
           simp at hframes
@@ -6413,9 +6507,22 @@ theorem dfs_step_preserves_invariant
           rcases hinv with
             ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
               hparent, hprovenance, hpruning, hpath⟩
+          have hmatchAdvance :=
+            (operational_frames_match_path_top_cursor_irrel
+              weights frame rest path (frame.nextCoefficient + 1)).2 hmatch
+          have hparentAdvance :=
+            (operational_frames_parent_cursor_advanced_top_cursor_irrel
+              frame rest path (frame.nextCoefficient + 1)).2 hparent
+          have hprovenanceAdvance :=
+            (operational_frames_candidate_provenance_top_cursor_irrel
+              r weights scale moduli frame rest path
+              (frame.nextCoefficient + 1)).2 hprovenance
+          have hpruningAdvance :=
+            (operational_frames_pruning_sound_top_cursor_irrel
+              r weights scale frame rest path
+              (frame.nextCoefficient + 1)).2 hpruning
           refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-          · simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
-              operationalAdvance, advanceOperationalFrames] using hmatch
+          · simpa [operationalAdvance, advanceOperationalFrames] using hmatchAdvance
           · exact operational_advance_preserves_shape
               ⟨frame :: rest, path⟩ hshape
           · intro f hf
@@ -6424,17 +6531,18 @@ theorem dfs_step_preserves_invariant
             rcases hf with hf | hf
             · cases hf
               have hold := hcursorInv frame (by simp)
-              constructor <;> omega
+              have hnewLower : -(r : ℤ) ≤ frame.nextCoefficient + 1 := by
+                omega
+              have hnewUpper : frame.nextCoefficient + 1 ≤ (r : ℤ) + 1 := by
+                omega
+              exact ⟨hnewLower, hnewUpper⟩
             · exact hcursorInv f (by simp [hf])
-          · simpa [OperationalFramesParentCursorAdvanced,
-              operationalAdvance, advanceOperationalFrames] using hparent
-          · simpa [OperationalFramesCandidateProvenance,
-              operationalAdvance, advanceOperationalFrames] using hprovenance
-          · simpa [OperationalFramesPruningSound,
-              operationalAdvance, advanceOperationalFrames] using hpruning
+          · simpa [operationalAdvance, advanceOperationalFrames] using hparentAdvance
+          · simpa [operationalAdvance, advanceOperationalFrames] using hprovenanceAdvance
+          · simpa [operationalAdvance, advanceOperationalFrames] using hpruningAdvance
           · exact hpath
 
-  | pop s child parent rest hframes hcursor =>
+  | pop child parent rest hframes hcursor =>
       cases s with
       | mk frames path =>
           simp at hframes
@@ -6511,7 +6619,7 @@ theorem dfs_step_preserves_invariant
             simp at hframesLong
             omega
 
-  | push s parent child rest coefficient weight hframes hcursor
+  | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       cases s with

@@ -161,3 +161,16 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - commit_sha: e7f70755905f59b90c6927247488b059d3390db3
 - content_hash: 5497d316418ef2436b111a6abe23f73ee2c5a0bce94a01c6a67ece4e0be6479e
 - summary: A2 advance invariant transport through the four cursor-irrelevance equivalences; verification pending.
+
+## Entry 2 (2026-12-19)
+- prev_hash: 8ef6bd69dff2ca0078ea5b71e12b5c1872b695ae4fadb913fab8f990ef48f147
+- commit_sha: a534497bc630b01d40f1f56accf7123a8192c48b
+- content_hash: 5497d316418ef2436b111a6abe23f73ee2c5a0bce94a01c6a67ece4e0be6479e
+- summary: A2 B — advance preservation attempt recorded on the journal commit. This entry continues the existing hash chain without changing the prior journal prefix or Entry 1.
+- Lean source commit B: `e7f70755905f59b90c6927247488b059d3390db3`.
+- Parent Lean SHA: `4d9008d5208a896457767e91ed1e9b49c51a9e1c`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Advance branch transports MatchPath, ParentCursorAdvanced, CandidateProvenance, and PruningSound through the four top-cursor irrelevance equivalences; the equivalence direction `newCursor ↔ oldCursor` is used to transfer the old invariant to the updated frame.
+- Advanced cursor bounds follow from the existing lower cursor invariant and the constructor guard `frame.nextCoefficient ≤ r`.
+- Scope preserved: L1/L2/L3/L4/L6, DFSStep, DFSOperationalStateInvariant, initial_state_invariant, OperationalFrames* definitions, and Python were not changed by B; pop, push, and DFSReachable were not started.
+- No `sorry`, `admit`, or axiom declaration was introduced by B.
+- Verification status at journal time: pending exact-head CI; no proof acceptance claimed.
