@@ -6368,4 +6368,244 @@ inductive DFSStep
 
 #print axioms DFSStep
 
+
+/-- If the optional lookup at n returns x, taking one more list cell
+is equivalent to appending that exact value to the previous prefix. -/
+theorem list_take_succ_eq_append_of_getElem?_eq_some
+    {α : Type} (weights : List α) (n : ℕ) (x : α)
+    (h : weights[n]? = some x) :
+    weights.take (n + 1) = weights.take n ++ [x] := by
+  induction weights generalizing n with
+  | nil =>
+      simp at h
+  | cons head tail ih =>
+      cases n with
+      | zero =>
+          simp at h
+          subst x
+          rfl
+      | succ n =>
+          have h' : tail[n]? = some x := by
+            simpa using h
+          change head :: tail.take (n + 1) =
+            head :: (tail.take n ++ [x])
+          exact congrArg (List.cons head) (ih h')
+
+/-! ## A2 — preservation of the unified operational DFS invariant -/
+
+/-- Every approved nonterminal operational transition preserves the A1
+invariant. The modulus-validity hypothesis is used only to justify that
+an executable candidate rejected by the child filter has no completion. -/
+theorem dfs_step_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli s)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSOperationalStateInvariant r weights scale moduli s' := by
+  classical
+  cases hstep with
+  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+              operationalAdvance, advanceOperationalFrames] using hmatch
+          · exact operational_advance_preserves_shape
+              ⟨frame :: rest, path⟩ hshape
+          · intro f hf
+            simp only [operationalAdvance, advanceOperationalFrames,
+              List.mem_cons] at hf
+            rcases hf with hf | hf
+            · cases hf
+              have hold := hcursorInv frame (by simp)
+              constructor <;> omega
+            · exact hcursorInv f (by simp [hf])
+          · simpa [OperationalFramesParentCursorAdvanced,
+              operationalAdvance, advanceOperationalFrames] using hparent
+          · simpa [OperationalFramesCandidateProvenance,
+              operationalAdvance, advanceOperationalFrames] using hprovenance
+          · simpa [OperationalFramesPruningSound,
+              operationalAdvance, advanceOperationalFrames] using hpruning
+          · exact hpath
+
+  | pop s child parent rest hframes hcursor =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          change path ≠ [] ∧
+            OperationalFrameMatchesPrefix child (weights.take path.length) path ∧
+            OperationalFramesMatchPath weights (parent :: rest) path.dropLast
+            at hmatch
+          rcases hmatch with ⟨hpathNonempty, hchildMatch, hmatchRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              parent.nextCoefficient = coefficient + 1 ∧
+              OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix)
+            at hparent
+          rcases hparent with
+            ⟨pathPrefix, coefficient, hpathEq, hparentCursor, hparentRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              child.candidates =
+                pythonViableCandidatesExecutable r weights child.index
+                  child.partialSum moduli parent.candidates ∧
+              OperationalFramesCandidateProvenance
+                r weights scale moduli (parent :: rest) pathPrefix)
+            at hprovenance
+          rcases hprovenance with
+            ⟨provPrefix, provCoefficient, hprovPath, hchildCandidates, hprovRest⟩
+          change
+            (∃ pathPrefix coefficient,
+              path = pathPrefix ++ [coefficient] ∧
+              (∀ target ∈ parent.candidates,
+                target ∉ child.candidates →
+                  ¬ ∃ coefficients ∈ boundedCoefficientLists r
+                      (weights.drop child.index),
+                    child.partialSum +
+                      listWeightedSum (weights.drop child.index) coefficients = target) ∧
+              OperationalFramesPruningSound
+                r weights scale (parent :: rest) pathPrefix)
+            at hpruning
+          rcases hpruning with
+            ⟨prunePrefix, pruneCoefficient, hprunePath, hchildPruning, hpruneRest⟩
+          refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
+            hparentRest, hprovRest, hpruneRest, ?_⟩
+          · change (parent :: rest).length = path.dropLast.length + 1
+            have hdropLength : path.dropLast.length + 1 = path.length := by
+              cases path with
+              | nil => contradiction
+              | cons head tail => simp
+            simp at hshape
+            omega
+          · intro f hf
+            apply hcursorInv f
+            simp at hf ⊢
+            rcases hf with hf | hf
+            · exact Or.inr hf
+            · exact Or.inr (Or.inr hf)
+          · intro hframesLong
+            intro hdropNil
+            have hnewShape : (parent :: rest).length =
+                path.dropLast.length + 1 := by
+              change (parent :: rest).length =
+                path.dropLast.length + 1
+              have hdropLength : path.dropLast.length + 1 = path.length := by
+                cases path with
+                | nil => contradiction
+                | cons head tail => simp
+              simp at hshape
+              omega
+            simp [hdropNil] at hnewShape
+            simp at hframesLong
+            omega
+
+  | push s parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          rcases hinv with
+            ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
+              hparent, hprovenance, hpruning, hpath⟩
+          have hparentMatch :
+              OperationalFrameMatchesPrefix parent
+                (weights.take path.length) path := by
+            cases rest with
+            | nil =>
+                simpa [OperationalFramesMatchPath] using hmatch
+            | cons next tail =>
+                change path ≠ [] ∧
+                  OperationalFrameMatchesPrefix parent
+                    (weights.take path.length) path ∧
+                  OperationalFramesMatchPath weights (next :: tail) path.dropLast
+                  at hmatch
+                exact hmatch.2.1
+          rcases hparentMatch with ⟨hparentIndex, hprefixLength, hparentSum⟩
+          have hparentIndexPath : parent.index = path.length := by
+            simpa using hparentIndex.trans hprefixLength
+          have hweightPath : weights[path.length]? = some weight := by
+            simpa [hparentIndexPath] using hweight
+          have htake :
+              weights.take (path.length + 1) =
+                weights.take path.length ++ [weight] :=
+            list_take_succ_eq_append_of_getElem?_eq_some
+              weights path.length weight hweightPath
+          have hchildIndex :
+              child.index = (weights.take path.length).length + 1 := by
+            rw [hprefixLength]
+            simpa [hparentIndexPath] using hindex
+          have hchildSum :
+              child.partialSum = parent.partialSum + coefficient * weight := by
+            rw [hcoefficient]
+            exact hsum
+          have hchildMatch :
+              OperationalFrameMatchesPrefix child
+                (weights.take path.length ++ [weight])
+                (path ++ [coefficient]) :=
+            operational_child_frame_matches_extended_prefix
+              parent child (weights.take path.length) path weight coefficient
+              hparentMatch hchildIndex hchildSum
+          have hmatchAdvanced :
+              OperationalFramesMatchPath weights
+                (advanceOperationalFrames (parent :: rest)) path := by
+            simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+              advanceOperationalFrames] using hmatch
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · change OperationalFramesMatchPath weights
+              (child :: advanceOperationalFrames (parent :: rest))
+              (path ++ [coefficient])
+            simp only [OperationalFramesMatchPath]
+            refine ⟨by simp, ?_, ?_⟩
+            · simpa [htake] using hchildMatch
+            · simpa using hmatchAdvanced
+          · exact operational_push_child_preserves_shape
+              ⟨parent :: rest, path⟩ child coefficient hshape
+          · intro f hf
+            simp only [operationalPushChild, advanceOperationalFrames,
+              List.mem_cons] at hf
+            rcases hf with hf | hf
+            · cases hf
+              rw [hchildCursor]
+              constructor <;> omega
+            · simp only [advanceOperationalFrames, List.mem_cons] at hf
+              rcases hf with hf | hf
+              · cases hf
+                have hold := hcursorInv parent (by simp)
+                constructor <;> omega
+              · exact hcursorInv f (by simp [hf])
+          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+            · simp [operationalPushChild, advanceOperationalFrames,
+                hcoefficient]
+            · simpa [OperationalFramesParentCursorAdvanced,
+                advanceOperationalFrames] using hparent
+          · refine ⟨path, coefficient, by simp, hcandidates, ?_⟩
+            simpa [OperationalFramesCandidateProvenance,
+              advanceOperationalFrames] using hprovenance
+          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+            · intro target htarget hrejected
+              exact python_viable_candidate_rejection_executable_has_no_completion
+                r weights child.index child.partialSum target moduli
+                parent.candidates hmoduli htarget
+                (by simpa [hcandidates] using hrejected)
+            · simpa [OperationalFramesPruningSound,
+                advanceOperationalFrames] using hpruning
+          · intro _
+            simp
+
+#print axioms dfs_step_preserves_invariant
+
 end AksiLatticeFormal
