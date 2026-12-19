@@ -174,7 +174,7 @@ Frame = (index, partialSum, orderedCandidates, nextCoefficient)
 - PR #425: Open, Draft, not merged.
 - PR head SHA на момент проверки: 0f376fb8f9c005e580725db95d6c67ceba505bb5.
 - Pipeline #274: https://github.com/MILANA808/milana808.github.io/actions/runs/50414995807
-- На момент аудита Python exhaustive regression и Velvet pilot завершились success; Lean job ещё выполнялся на шаге formalization build. Поэтому результат нового lookup theorem не объявляется подтверждённым.
+- Pipeline #274 завершился success на точном PR head SHA `0f376fb8f9c005e580725db95d6c67ceba505bb5` (event `pull_request`): Lean build `--wfail` success, 8,925 jobs; LeanChecker success; axiom audit 712 declarations with allowlist `[propext, Classical.choice, Quot.sound]`; source scan no `sorry/admit/sorryAx`; Python exhaustive regression, Velvet pilot, and verification report success. Run: https://github.com/MILANA808/milana808.github.io/actions/runs/50414995807. Это подтверждает Lean lookup composition на данном SHA, но не end-to-end Python refinement.
 - Ветка содержит suffix capacity/GCD/residue table loop models, synchronized product-state theorem, lookup-level composition, viability checks, stable candidate filter и local DFS contracts. Это не complete Python refinement.
 - В PR description перечислены границы доказанных частей и открытые обязательства. Не трактовать старые CI run IDs как доказательство текущего head, если exact head SHA не совпадает.
 
@@ -189,7 +189,9 @@ Frame = (index, partialSum, orderedCandidates, nextCoefficient)
 | 2026-12-19 | Проверен публичный Lean DFS repository | Найден Lean 4 reachability correctness example | Graph reachability ≠ bounded signed-sum solver |
 | 2026-12-19 | Найдена работа по generalized h-fold sumsets (INTEGERS 24, 2024) | Подтверждена активная теория ограниченных кратностей | Её fixed-total-h модель не совпадает автоматически с независимыми покоординатными пределами AKSI |
 | 2026-12-19 | Построено точное сведение через расширенный список из 2r копий каждого веса | Gap-bound AKSI совпадает с конечным Brown interval-filling условием на повторённом списке | Это сильный признак, что сама характеристика — прямое следствие Brown, а не новый критерий; требуется внешний математический рецензент для окончательной оценки |
-| 2026-12-19 | Проверен PR #425 / Pipeline #274 | PR Draft; Python и Velvet jobs success; Lean job in progress | Не объявлять новый theorem проверенным до завершения нужных шагов |
+| 2026-12-19 | Проверен PR #425 / Pipeline #274 | Exact head `0f376fb...`; Lean `--wfail`, LeanChecker, axiom audit (712 declarations), placeholder scan, Python regression, Velvet pilot и verification report — success | Не доказывает Python interpreter refinement и полную корректность DFS |
+| 2026-12-19 | Зафиксирована source-derived executable specification | Добавлен `SIGNED_SUM_SOLVER_EXECUTABLE_SPEC.md`: input contract, target order, pruning tables, explicit-stack cases, invariant and proof obligations | Спецификация проверена по исходнику; ещё не является Lean refinement theorem |
+| 2026-12-19 | Обновлены PR descriptions #425 и #426 | #425 отражает завершённый Pipeline #274; #426 содержит оба исследовательских документа и остаётся Draft | Ни один PR не слит |
 
 ## 9. Ссылки
 
@@ -203,3 +205,23 @@ Frame = (index, partialSum, orderedCandidates, nextCoefficient)
 
 ---
 **Правило статуса:** пока нет библиографического поиска по точной bounded-multiplicity формулировке и exact-SHA end-to-end refinement, научная новизна и полная корректность реализации остаются неустановленными.
+
+
+## 10. Follow-up — executable specification
+
+The concrete implementation was re-read directly from `signed_sum_solver.py` (blob SHA `d7faa62fa5409465103e66e350348068309bef98`) and its regression suite (blob SHA `73e1e71d1cc10f3ca0016d8d3f446c7de1ef2efd`). A source-derived contract was added at `research/lattice-lab/SIGNED_SUM_SOLVER_EXECUTABLE_SPEC.md`.
+
+The specification fixes:
+- exact Python type validation (including rejection of `bool`);
+- stable deduplication and order of moduli;
+- target tuple semantics for zero/nonzero scale;
+- exact capacity, GCD, and residue suffix recurrences;
+- ordered short-circuit viability evaluation;
+- all four concrete DFS loop cases (exhausted frame, rejected child, terminal child, internal child);
+- lexicographic first-witness ordering;
+- the ten-part intended stack/path/frame/candidate/cursor invariant;
+- the exact Lean declarations that exist and the semantic links they do not yet establish.
+
+A source comparison shows why the next Lean theorem must be a stack-wide invariant: current shape preservation only proves `frames.length = path.length + 1`; the local frame-prefix theorem handles one frame; and the local push theorem records the parent cursor update. None of those alone relates every frame, the full path, candidate provenance, and cursor history in one reachable-state theorem.
+
+Next code milestone: define one `DFSOperationalStateInvariant`, prove initialization, then prove preservation for advance, rejected child, terminal child, internal push, and pop. Do not change Python merely to fit a weaker Lean model.
