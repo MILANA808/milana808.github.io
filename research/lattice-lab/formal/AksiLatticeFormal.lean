@@ -6434,10 +6434,10 @@ theorem operational_frames_pruning_sound_top_cursor_irrel
 
 /-- If path is a prefix followed by one coefficient, that prefix is path.dropLast. -/
 theorem list_eq_prefix_of_append_singleton_eq
-    {α : Type} (path prefix : List α) (x : α)
-    (h : path = prefix ++ [x]) : prefix = path.dropLast := by
+    {α : Type} (path pathPrefix : List α) (x : α)
+    (h : path = pathPrefix ++ [x]) : pathPrefix = path.dropLast := by
   rw [h]
-  induction prefix with
+  induction pathPrefix with
   | nil => rfl
   | cons head tail ih => simp [ih]
 
