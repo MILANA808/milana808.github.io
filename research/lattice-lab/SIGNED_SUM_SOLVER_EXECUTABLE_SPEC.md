@@ -178,14 +178,15 @@ def OperationalFramesMatchPath (weights : List ℤ) :
   | [root], path =>
       path = [] ∧ OperationalFrameMatchesPrefix root [] []
   | child :: parent :: rest, path =>
-      path ≠ [] ∧
-      OperationalFrameMatchesPrefix
-        child (weights.take path.length) path ∧
-      OperationalFramesMatchPath weights
-        (parent :: rest) path.dropLast
+      ∃ prefix coefficient,
+        path = prefix ++ [coefficient] ∧
+        path ≠ [] ∧
+        OperationalFrameMatchesPrefix
+          child (weights.take path.length) path ∧
+        OperationalFramesMatchPath weights (parent :: rest) prefix
 ```
 
-This is a **specification sketch**, not a compiled Lean declaration. Its singleton case forces the final remaining path to be empty and the root frame to represent index zero and sum zero. Every recursive parent step consumes one path coefficient. Thus the intended consequence is exactly `frames.length = path.length + 1`, with the active frame representing the full path and the root representing the empty prefix.
+This is a **specification sketch**, not a compiled Lean declaration. The Lean implementation uses an existential `prefix` and final `coefficient` with `path = prefix ++ [coefficient]`, then recurses on `prefix`; this is the same decomposition as `path.dropLast`, but makes the one-element path consumption explicit in the induction. The implementation is present in `AksiLatticeFormal.lean` at commit `8fb8796952de7be2abd7a6293e7d79a9345b6e5c`; its proof is **not yet CI-verified**. Its singleton case forces the final remaining path to be empty and the root frame to represent index zero and sum zero. Every recursive parent step consumes one path coefficient. Thus the intended consequence is exactly `frames.length = path.length + 1`, with the active frame representing the full path and the root representing the empty prefix.
 
 ### 5.2 Transition-by-transition semantic audit
 
