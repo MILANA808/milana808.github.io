@@ -6064,7 +6064,11 @@ theorem python_suffix_tables_get_eq_viability_components
   have hresidue :=
     suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
   simp only [hcapacity, hgcd, hresidue, Option.getD_some]
-  exact zmod_exhaustive_image_val_eq_python_suffix_residues
-    p r (weights.drop i) hp
+  exact congrArg
+    (fun residues : Finset ℕ =>
+      (listSuffixCapacity (r : ℤ) (weights.drop i),
+        listWeightGcd (weights.drop i), residues))
+    (zmod_exhaustive_image_val_eq_python_suffix_residues
+      p r (weights.drop i) hp)
 
 end AksiLatticeFormal
