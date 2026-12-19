@@ -44,14 +44,22 @@ jobs:
                 return;
               }
               const linked = run.pull_requests || [];
-              const number = linked[0]?.number;
+              let number = linked[0]?.number;
+              if (!number && run.head_branch) {
+                const candidates = await github.rest.pulls.list({
+                  owner, repo, state: "open", head: `${owner}:${run.head_branch}`, per_page: 100
+                });
+                number = candidates.data.find(candidate =>
+                  candidate.head.ref === run.head_branch
+                )?.number;
+              }
               if (!number) {
                 core.info("Workflow run is not associated with an open PR.");
                 return;
               }
               const response = await github.rest.pulls.get({ owner, repo, pull_number: number });
               pr = response.data;
-              if (pr.head.sha !== linked[0].head.sha) {
+              if (linked[0]?.head?.sha && pr.head.sha !== linked[0].head.sha) {
                 core.info("PR head changed after this workflow run; waiting for CI on the new SHA.");
                 return;
               }
