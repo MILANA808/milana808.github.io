@@ -150,3 +150,29 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Corrected the push child-sum subgoal to use the exact constructor equality `hsum` without rewriting its coefficient.
 - Corrected the pop cursor-membership embedding: the surviving parent is the second element of the old stack; the remaining tail is the third disjunct.
 - These are source-level corrections only. The preservation theorem remains unverified until the exact-head Lean build and all mandatory CI gates complete.
+
+
+## A2 preservation — Pipeline #293 final result
+
+- PR: #429 (Draft). PR head SHA supplied for this run: `6b6e91e567bc5dd0f942cdc2a640a5ef8a68a94b`.
+- Pipeline #293: [run 50484284307](https://github.com/MILANA808/milana808.github.io/actions/runs/50484284307), completed with overall conclusion `failure`.
+- CI checkout SHA: `6dde57f11058a98f662f0c0d3d4dd5d85b7aba46`, the synthetic merge commit of PR head `6b6e91e567bc5dd0f942cdc2a640a5ef8a68a94b` into approved base `0f376fb8f9c005e580725db95d6c67ceba505bb5`. The job log explicitly checked out `refs/remotes/pull/429/merge` and reported `HEAD is now at 6dde57f Merge 6b6e91e567bc5dd0f942cdc2a640a5ef8a68a94b into 0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- All workflow jobs completed:
+  - Velvet mutable DFS invariant pilot — SUCCESS.
+  - Lean build, checker, and axiom audit — FAIL.
+  - Signed-sum coverage finite exhaustive regression — SUCCESS.
+  - Verification report and failure tracking — SUCCESS.
+- The Lean job ran `lake build` with `BUILD_ARGS: --wfail`. It failed while building `AksiLatticeFormal`; exact diagnostics:
+  - `AksiLatticeFormal.lean:6392:46: Application type mismatch: The argument h' has type tail[n]? = some x of sort Prop but is expected to have type ℕ of sort Type in the application ih h'`.
+  - `AksiLatticeFormal.lean:6408:2: Too many variable names provided at alternative advance: 9 provided, but 8 expected`.
+  - `AksiLatticeFormal.lean:6412:10: Tactic subst failed: did not find equation for eliminating 'frames'`.
+  - `AksiLatticeFormal.lean:6437:2: Too many variable names provided at alternative pop: 6 provided, but 5 expected`.
+  - `AksiLatticeFormal.lean:6441:10: Tactic subst failed: did not find equation for eliminating 'frames'`.
+  - `AksiLatticeFormal.lean:6514:2: Too many variable names provided at alternative push: 16 provided, but 15 expected`.
+  - `AksiLatticeFormal.lean:6520:10: Tactic subst failed: did not find equation for eliminating 'frames'`.
+- Exact axiom report emitted for the target theorem:
+  - `info: AksiLatticeFormal.lean:6608:0: 'AksiLatticeFormal.dfs_step_preserves_invariant' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]`
+  This explicitly contains `sorryAx`; the target theorem is not accepted as a completed proof.
+- LeanChecker: SKIPPED because the Lean build failed. Axiom audit: SKIPPED because the Lean build failed. Placeholder scan step: SKIPPED because the Lean build failed. No successful result is claimed for any of these gates; the source placeholder scan was not run by this pipeline.
+- Conclusion: A2 preservation is **NOT PROVEN** at this run/SHA. The mandatory `lake build --wfail` failed with one helper-lemma application mismatch and case-pattern/substitution errors in advance, pop, and push; the theorem's axiom report contains `sorryAx`. No `DFSReachable` or `dfs_reachable_index_bound` work was started.
+- Scope of this entry: journal-only record after Pipeline #293 completed. No Lean source, Python source, or other project file was changed.
