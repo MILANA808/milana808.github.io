@@ -5886,7 +5886,8 @@ theorem initial_state_invariant
   · intro frame hframe
     simp [dfsOperationalInitialState, hinitial] at hframe
     subst frame
-    constructor <;> omega
+    change (-(r : ℤ) ≤ -(r : ℤ)) ∧ (-(r : ℤ) ≤ (r : ℤ) + 1)
+    omega
   · simp [OperationalFramesParentCursorAdvanced,
       dfsOperationalInitialState, hinitial]
   · simp [OperationalFramesCandidateProvenance,

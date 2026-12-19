@@ -56,3 +56,13 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Conclusion: the reserved-identifier syntax errors are resolved at this SHA, but `lake build --wfail` still fails on mathematical proof obligations. A1 is **not proven**.
 - Scope of this record: journal-only monitoring entry. No Lean or Python source was changed. PR #427 and #428 remain Draft; PR #425/#426 remain excluded.
 
+
+
+## A1 stage 1 — root cursor bounds
+
+- Parent commit: `3447b1d330a0d17cbd452b88eaae1650835d157b`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Scope: only the cursor-bound subgoal in `initial_state_invariant` was changed. The syntax correction and all definitions are untouched; Python source is untouched.
+- Context at the former line 5889: after `intro frame hframe`, simplification of the nonempty initial-state branch and `subst frame` identify the only frame with the root record `{ index := 0, partialSum := 0, candidates := ..., nextCoefficient := -(r : ℤ) }`. The two invariant obligations are `-(r : ℤ) ≤ frame.nextCoefficient` and `frame.nextCoefficient ≤ (r : ℤ) + 1`.
+- Diagnosis from the exact Lean diagnostic: `omega` treated the projection `({ ..., nextCoefficient := -(r : ℤ) } : DFSOperationalFrame).nextCoefficient` as an opaque integer variable. Its countermodels therefore varied the projection independently of `r`; this was not a missing semantic input hypothesis. The record projection is definitionally equal to `-(r : ℤ)`.
+- Repair: after substituting the root frame, the proof now changes the goal explicitly to `(-(r : ℤ) ≤ -(r : ℤ)) ∧ (-(r : ℤ) ≤ (r : ℤ) + 1)` and invokes `omega`. This uses only the existing fact `r : ℕ`; it adds no assumption and changes no invariant meaning.
+- Stage 2 provenance obligation is deliberately untouched and remains open at this stage. No claim that A1 is proven.
