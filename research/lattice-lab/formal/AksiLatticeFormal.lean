@@ -5713,6 +5713,197 @@ theorem python_suffix_residue_loop_state_indexed_iteration
 
 
 
+
+/-!
+## A1 — unified operational DFS state invariant
+
+This definition is authored on the approved baseline. It does not import
+the later PR #425 implementation. The recursive stack/path relation follows
+the independently retrieved executable specification and explicitly
+requires a nonempty path whenever a child has a parent.
+-/
+
+/-- Recursive correspondence between the active-first operational stack
+and the root-to-active coefficient path. Every recursive parent step
+consumes exactly one path coefficient. -/
+def OperationalFramesMatchPath (weights : List ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [frame], path =>
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path
+  | frame :: parent :: rest, path =>
+      path ≠ [] ∧
+      OperationalFrameMatchesPrefix
+        frame (weights.take path.length) path ∧
+      OperationalFramesMatchPath weights
+        (parent :: rest) path.dropLast
+
+/-- The active child's final path coefficient is the coefficient that
+created it. Its parent cursor has already advanced to coefficient + 1
+before the child is processed. -/
+def OperationalFramesParentCursorAdvanced :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [_], _ => True
+  | _child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        parent.nextCoefficient = coefficient + 1 ∧
+        OperationalFramesParentCursorAdvanced (parent :: rest) pathPrefix
+
+/-- The solver's ordered initial target list: zero is deduplicated, while
+nonzero scale preserves the concrete (+scale, -scale) order. -/
+def pythonSignedInitialTargets (scale : ℤ) : List ℤ :=
+  if scale = 0 then [0] else [scale, -scale]
+
+/-- Every frame's candidates are the stable executable viability filter
+of its parent's ordered candidates. The root is filtered from the exact
+ordered initial target list. -/
+def OperationalFramesCandidateProvenance
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], _ =>
+      root.candidates =
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale)
+  | child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        child.candidates =
+          pythonViableCandidatesExecutable r weights child.index
+            child.partialSum moduli parent.candidates ∧
+        OperationalFramesCandidateProvenance
+          r weights scale moduli (parent :: rest) pathPrefix
+
+/-- Every candidate removed by a root or parent-to-child viability filter
+has no bounded completion from that frame's exact suffix and partial sum.
+Retained candidates are not required to have a completion. -/
+def OperationalFramesPruningSound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], _ =>
+      ∀ target ∈ pythonSignedInitialTargets scale,
+        target ∉ root.candidates →
+          ¬ ∃ coefficients ∈ boundedCoefficientLists r
+              (weights.drop root.index),
+            root.partialSum +
+              listWeightedSum (weights.drop root.index) coefficients = target
+  | child :: parent :: rest, path =>
+      ∃ pathPrefix coefficient,
+        path = pathPrefix ++ [coefficient] ∧
+        (∀ target ∈ parent.candidates,
+          target ∉ child.candidates →
+            ¬ ∃ coefficients ∈ boundedCoefficientLists r
+                (weights.drop child.index),
+              child.partialSum +
+                listWeightedSum (weights.drop child.index) coefficients = target) ∧
+        OperationalFramesPruningSound
+          r weights scale (parent :: rest) pathPrefix
+
+/-- Executable rejection soundness: the ordered Boolean filter is equal
+to the proposition-level viability filter under the validated Python
+modulus constraint, so a rejected candidate has no bounded completion. -/
+theorem python_viable_candidate_rejection_executable_has_no_completion
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hcandidate : target ∈ candidates)
+    (hrejected :
+      target ∉ pythonViableCandidatesExecutable
+        r weights index partialSum moduli candidates) :
+    ¬ ∃ coefficients ∈ boundedCoefficientLists r (weights.drop index),
+      partialSum + listWeightedSum (weights.drop index) coefficients = target := by
+  have hspec :
+      target ∉ pythonViableCandidates r weights index partialSum moduli candidates := by
+    rw [← python_viable_candidates_executable_eq_spec
+      r weights index partialSum moduli candidates hmoduli]
+    exact hrejected
+  exact python_viable_candidate_rejection_has_no_completion
+    r weights index partialSum target moduli candidates hcandidate hspec
+
+/-- Initial live DFS state. As in the Python implementation, an empty
+initial candidate list produces no live stack; otherwise the root cursor
+starts at -r and the path is empty. -/
+def dfsOperationalInitialState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSOperationalState :=
+  if h : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) = [] then
+    { frames := [], path := [] }
+  else
+    { frames :=
+        [{ index := 0,
+           partialSum := 0,
+           candidates :=
+             pythonViableCandidatesExecutable r weights 0 0 moduli
+               (pythonSignedInitialTargets scale),
+           nextCoefficient := -(r : ℤ) }],
+      path := [] }
+
+/-- Unified A1 invariant for a live nonempty-input DFS execution.
+It records the recursive stack/path relation, stack shape, cursor range,
+parent-before-child advancement, stable candidate provenance, and
+soundness of every removed candidate. -/
+def DFSOperationalStateInvariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (moduli : List ℕ) (s : DFSOperationalState) : Prop :=
+  weights ≠ [] ∧
+  moduli.Nodup ∧
+  OperationalFramesMatchPath weights s.frames s.path ∧
+  OperationalStackPathShape s ∧
+  (∀ frame ∈ s.frames,
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1) ∧
+  OperationalFramesParentCursorAdvanced s.frames s.path ∧
+  OperationalFramesCandidateProvenance
+    r weights scale moduli s.frames s.path ∧
+  OperationalFramesPruningSound
+    r weights scale s.frames s.path ∧
+  (s.frames.length > 1 → s.path ≠ [])
+
+/-- A1 initialization theorem. The hypotheses describe precisely the
+nonempty-input DFS branch: validated, already-deduplicated moduli and at
+least one initially viable target. -/
+theorem initial_state_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ []) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (dfsOperationalInitialState r weights scale moduli) := by
+  classical
+  unfold DFSOperationalStateInvariant
+  refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
+      dfsOperationalInitialState, hinitial, dfsWeightedPrefixSum]
+  · simp [OperationalStackPathShape, dfsOperationalInitialState, hinitial]
+  · intro frame hframe
+    simp [dfsOperationalInitialState, hinitial] at hframe
+    subst frame
+    constructor <;> omega
+  · simp [OperationalFramesParentCursorAdvanced,
+      dfsOperationalInitialState, hinitial]
+  · simp [OperationalFramesCandidateProvenance,
+      dfsOperationalInitialState, hinitial, pythonSignedInitialTargets]
+  · simp only [OperationalFramesPruningSound,
+      dfsOperationalInitialState, hinitial]
+    intro target htarget hrejected
+    exact python_viable_candidate_rejection_executable_has_no_completion
+      r weights 0 0 target moduli
+      (pythonSignedInitialTargets scale) hmoduli htarget hrejected
+  · simp [dfsOperationalInitialState, hinitial]
+
+
+-- Exact A1 acceptance declarations; audited on the final branch head.
+#print axioms DFSOperationalStateInvariant
+#print axioms initial_state_invariant
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos

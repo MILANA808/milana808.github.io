@@ -1,0 +1,44 @@
+# AKSI proof log — signed-sum DFS refinement
+
+## Baseline decision
+
+Исходная точка: 0f376fb8f9c005e580725db95d6c67ceba505bb5. PR #425/#426 исключены из базовой линии. Причина: не проходили Pipeline #274.
+
+- Approved baseline commit: `0f376fb8f9c005e580725db95d6c67ceba505bb5`
+- Baseline verification: Pipeline #274, run [50414995807](https://github.com/MILANA808/milana808.github.io/actions/runs/50414995807), conclusion: success.
+- PR #425 and PR #426: excluded; no code or documentation from those branches is imported.
+- `OperationalFramesMatchPath` from PR #425: not imported. Any new definition must be authored independently on this baseline and checked against the approved executable specification.
+- Working branch: `aksi-formalization-base`, created directly from the approved baseline commit.
+- Git access: GitHub ref/API access is available. A local shell checkout is not available in this execution environment; the remote working branch is the isolated work target.
+- Baseline source blobs checked:
+  - Lean `research/lattice-lab/formal/AksiLatticeFormal.lean`: `3e7ef79b2a7818b65728b24b6a079d7dbe45d23f`
+  - Python `research/lattice-lab/signed_sum_solver.py`: `d7faa62fa5409465103e66e350348068309bef98`
+- Executable specification supplied for this work was retrieved by its exact blob SHA `31e56e446b1b43f41fc5cd42277b523a56eeafb2`. It is not present as a path in the approved baseline tree; it is treated as an external, source-derived specification only, not imported into the baseline.
+
+## A1 — unified DFS operational invariant
+
+Status: implementation committed; exact-SHA verification pending. No A1 proof is claimed accepted yet.
+
+- Lean implementation commit before this log update: `858fc68fd26674a43839ba1cc792587424f65926`.
+- New baseline-local declarations:
+  - `OperationalFramesMatchPath`: active-first recursive frame/path relation; every child-parent recursion requires a nonempty path and consumes its final coefficient.
+  - `OperationalFramesParentCursorAdvanced`: parent cursor equals the creating coefficient plus one.
+  - `OperationalFramesCandidateProvenance`: root and child candidate lists are exact stable executable filters of their respective ordered source lists.
+  - `OperationalFramesPruningSound`: every removed candidate has no bounded completion from that frame's suffix and partial sum; retained candidates need not have a completion.
+  - `DFSOperationalStateInvariant`: combines the recursive stack/path relation, stack shape, cursor bounds, parent advancement, candidate provenance, pruning soundness, nonempty-path condition, nonempty input, and deduplicated moduli.
+  - `initial_state_invariant`: initialization theorem for the nonempty-input DFS branch, under validated deduplicated moduli and a nonempty initial viable-candidate list.
+- The recursive relation was authored anew on the approved baseline; no code was copied from PR #425.
+- `#print axioms DFSOperationalStateInvariant` and `#print axioms initial_state_invariant` commands are included in the Lean source.
+- Pending acceptance: exact-head `lake build --wfail`, LeanChecker, no-placeholder scan, and axiom audit. The exact final commit and all outcomes must be recorded after the run finishes.
+
+
+
+## A1 syntax-only correction — reserved identifier
+
+- Cause: `prefix` is a reserved token in Lean 4 and was used as a binder in the three A1 recursive clauses.
+- Change: renamed that binder and its references to `pathPrefix` in `OperationalFramesParentCursorAdvanced`, `OperationalFramesCandidateProvenance`, and `OperationalFramesPruningSound`.
+- Scope: identifier rename only; no definition, theorem statement, proof tactic, Python source, or mathematical obligation was changed.
+- Outstanding issues intentionally left open: the `omega` goal, the unsolved goals in `initial_state_invariant`, and `sorryAx`. They are not addressed in this syntax-only step.
+- LeanChecker has not been run and A1 is not claimed proven.
+- Verification target: run `lake build --wfail` on the new exact commit; expected outcome is that the reserved-token parser errors disappear while the known mathematical proof errors remain.
+
