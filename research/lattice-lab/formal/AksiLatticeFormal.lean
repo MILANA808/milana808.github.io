@@ -5065,6 +5065,62 @@ def OperationalFrameMatchesPrefix
   prefixWeights.length = prefixCoefficients.length ∧
   frame.partialSum = dfsWeightedPrefixSum prefixWeights prefixCoefficients
 
+/--
+Step 1 / `I_stack_path`: a stack-wide relation between the active-first
+operational frames and the root-to-active coefficient path. The singleton
+base case is the root: it must represent the empty prefix. Each recursive
+step consumes exactly the final coefficient used to create the active child.
+This definition is intentionally independent of cursor and candidate fields;
+those are separate invariant layers.
+-/
+def OperationalFramesMatchPath (weights : List ℤ) :
+    List DFSOperationalFrame → List ℤ → Prop
+  | [], _ => False
+  | [root], path =>
+      path = [] ∧ OperationalFrameMatchesPrefix root [] []
+  | child :: parent :: rest, path =>
+      ∃ prefix coefficient,
+        path = prefix ++ [coefficient] ∧
+        path ≠ [] ∧
+        OperationalFrameMatchesPrefix
+          child (weights.take path.length) path ∧
+        OperationalFramesMatchPath weights (parent :: rest) prefix
+
+/--
+Step 1 / `I_stack_path`: the recursive frame/path relation entails the
+required live-state shape equation `frames.length = path.length + 1`.
+-/
+theorem operational_frames_match_path_implies_shape
+    (weights : List ℤ) :
+    ∀ (frames : List DFSOperationalFrame) (path : List ℤ),
+      OperationalFramesMatchPath weights frames path →
+        frames.length = path.length + 1 := by
+  intro frames
+  induction frames with
+  | nil =>
+      intro path h
+      simp [OperationalFramesMatchPath] at h
+  | cons child tail ih =>
+      intro path h
+      cases tail with
+      | nil =>
+          simp only [OperationalFramesMatchPath] at h
+          rcases h with ⟨hpath, _⟩
+          subst path
+          simp
+      | cons parent rest =>
+          simp only [OperationalFramesMatchPath] at h
+          rcases h with ⟨prefix, coefficient, hpath, _hnonempty,
+            _hchild, hparent⟩
+          subst path
+          have hlen : (parent :: rest).length = prefix.length + 1 :=
+            ih prefix hparent
+          have hrest : rest.length = prefix.length := by
+            have hlen' : rest.length + 1 = prefix.length + 1 := by
+              simpa using hlen
+            omega
+          simp [hrest]
+
 /-- Python's list-comprehension candidate update, represented as a stable filter. -/
 def pythonStableCandidateFilter
     (keep : ℤ → Bool) (candidates : List ℤ) : List ℤ :=
@@ -5364,6 +5420,355 @@ theorem python_suffix_gcd_initial_table_terminal (n : ℕ) :
       some (listWeightGcd []) := by
   simp [pythonSuffixGcdInitialTable, listWeightGcd]
 
+
+/-!
+## Descending-loop state characterization: exact suffix/prefix split
+
+At cursor `next`, the cells before `next` are still zero and the cells
+from `next` onward are the mathematical suffix table for
+`weights.drop next`. This is the intended inductive state shape for the
+Python descending loops. The lemmas below establish initialization,
+terminal characterization, and the mathematical one-step decomposition.
+They do not yet identify Python's runtime list mutation with this state
+transition; that bridge remains a separate proof obligation.
+-/
+
+/-- Updating the last cell of a replicated prefix replaces that cell
+with the supplied value and leaves the suffix untouched. -/
+theorem list_replicate_append_set_last
+    {α : Type} (n : ℕ) (a b : α) (xs : List α) :
+    (List.replicate (n + 1) a ++ xs).set n b =
+      List.replicate n a ++ b :: xs := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      change a :: ((List.replicate (n + 1) a ++ xs).set n b) =
+        a :: (List.replicate n a ++ b :: xs)
+      rw [ih]
+
+/-- Capacity-table state specified at the next descending-loop index. -/
+def pythonSuffixCapacityLoopState
+    (r : ℤ) (weights : List ℤ) (next : ℕ) : List ℤ :=
+  List.replicate next 0 ++ pythonSuffixCapacityTable r (weights.drop next)
+
+/-- GCD-table state specified at the next descending-loop index. -/
+def pythonSuffixGcdLoopState
+    (weights : List ℤ) (next : ℕ) : List ℕ :=
+  List.replicate next 0 ++ pythonSuffixGcdTable (weights.drop next)
+
+/-- Appending one copy to a replicated list is the same as
+prepending that value to the replicated list. -/
+theorem list_replicate_append_singleton_eq_cons
+    {α : Type} (n : ℕ) (a : α) :
+    List.replicate n a ++ [a] = a :: List.replicate n a := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      simp only [List.replicate_succ, List.cons_append]
+      rw [ih]
+
+/-- The capacity loop-state specification agrees with Python's all-zero
+initial allocation when the cursor is at the end of the weights. -/
+theorem python_suffix_capacity_loop_state_initial (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityLoopState r weights weights.length =
+      pythonSuffixCapacityInitialTable weights.length := by
+  simpa [pythonSuffixCapacityLoopState, pythonSuffixCapacityInitialTable,
+    pythonSuffixCapacityTable, List.replicate_succ] using
+      (list_replicate_append_singleton_eq_cons weights.length (0 : ℤ))
+
+/-- The GCD loop-state specification agrees with Python's all-zero
+initial allocation when the cursor is at the end of the weights. -/
+theorem python_suffix_gcd_loop_state_initial (weights : List ℤ) :
+    pythonSuffixGcdLoopState weights weights.length =
+      pythonSuffixGcdInitialTable weights.length := by
+  simpa [pythonSuffixGcdLoopState, pythonSuffixGcdInitialTable,
+    pythonSuffixGcdTable, List.replicate_succ] using
+      (list_replicate_append_singleton_eq_cons weights.length (0 : ℕ))
+
+/-- At cursor zero, the capacity loop-state specification is the complete
+recursive suffix-capacity table. -/
+theorem python_suffix_capacity_loop_state_terminal
+    (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityLoopState r weights 0 =
+      pythonSuffixCapacityTable r weights := by
+  simp [pythonSuffixCapacityLoopState]
+
+/-- At cursor zero, the GCD loop-state specification is the complete
+recursive suffix-GCD table. -/
+theorem python_suffix_gcd_loop_state_terminal (weights : List ℤ) :
+    pythonSuffixGcdLoopState weights 0 = pythonSuffixGcdTable weights := by
+  simp [pythonSuffixGcdLoopState]
+
+/-- One mathematical capacity-loop iteration exposes the current weight
+followed by the already-specified right suffix. The caller supplies the
+drop decomposition, keeping list-index arithmetic explicit. -/
+theorem python_suffix_capacity_loop_state_step
+    (r : ℤ) (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
+    (hdrop : weights.drop (next - 1) = weight :: suffix)
+    (hsuffix : suffix = weights.drop next) :
+    pythonSuffixCapacityTable r (weights.drop (next - 1)) =
+      (r * |weight| +
+        (pythonSuffixCapacityTable r (weights.drop next)).headD 0) ::
+        pythonSuffixCapacityTable r (weights.drop next) := by
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- One mathematical GCD-loop iteration exposes the current weight
+followed by the already-specified right suffix. -/
+theorem python_suffix_gcd_loop_state_step
+    (weights suffix : List ℤ) (next : ℕ) (weight : ℤ)
+    (hdrop : weights.drop (next - 1) = weight :: suffix)
+    (hsuffix : suffix = weights.drop next) :
+    pythonSuffixGcdTable (weights.drop (next - 1)) =
+      Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable (weights.drop next)).headD 0) ::
+        pythonSuffixGcdTable (weights.drop next) := by
+  rw [hdrop, hsuffix]
+  rfl
+
+
+/-- A capacity-table indexed write at the current descending cursor
+preserves the specified suffix/prefix state, provided the suffix drop
+decomposition identifies the current weight. This is the abstract
+List.set bridge; it does not yet model Python execution. -/
+theorem python_suffix_capacity_loop_state_set_step
+    (r : ℤ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |weight| +
+        (pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  change
+    (List.replicate (n + 1) 0 ++
+      pythonSuffixCapacityTable r (weights.drop (n + 1))).set n
+        (r * |weight| +
+          (pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) =
+      List.replicate n 0 ++ pythonSuffixCapacityTable r (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- The analogous indexed-write preservation theorem for the suffix GCD
+table. -/
+theorem python_suffix_gcd_loop_state_set_step
+    (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd weight.natAbs
+        ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0)) =
+      pythonSuffixGcdLoopState weights n := by
+  change
+    (List.replicate (n + 1) 0 ++
+      pythonSuffixGcdTable (weights.drop (n + 1))).set n
+        (Nat.gcd weight.natAbs
+          ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0)) =
+      List.replicate n 0 ++ pythonSuffixGcdTable (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
+
+/-!
+## Right-neighbor lookup bridge for the descending suffix loops
+
+The Python assignments read `table[i + 1]`, not an abstract recursive
+head. These lemmas identify that concrete right-neighbor lookup in the
+cursor-indexed state with the first cell of the already-built suffix.
+-/
+
+/-- In the capacity loop state, the cell immediately to the right of the
+current write position is the head cell of the remaining suffix table. -/
+theorem python_suffix_capacity_loop_state_right_neighbor
+    (r : ℤ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]? =
+      (pythonSuffixCapacityTable r (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixCapacityLoopState, List.getElem?_append]
+
+/-- In the GCD loop state, the right-neighbor lookup is the first cell of
+the remaining suffix-GCD table. -/
+theorem python_suffix_gcd_loop_state_right_neighbor
+    (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixGcdLoopState weights (n + 1))[n + 1]? =
+      (pythonSuffixGcdTable (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixGcdLoopState, List.getElem?_append]
+
+
+/-!
+## Totality of the concrete right-neighbor reads
+
+The Python loop reads an actual cell at index `i + 1`. The previous
+lemmas identified the optional lookup with index zero of the suffix table.
+These corollaries show that the lookup is present (not `None`) and equals
+the recursive table head used by the Lean recurrence.
+-/
+
+/-- The capacity loop's right-neighbor lookup is in bounds and returns
+the head value consumed by the capacity recurrence. -/
+theorem python_suffix_capacity_loop_state_right_neighbor_read
+    (r : ℤ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]? =
+      some ((pythonSuffixCapacityTable r (weights.drop (n + 1))).headD 0) := by
+  rw [python_suffix_capacity_loop_state_right_neighbor]
+  cases htable : pythonSuffixCapacityTable r (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := python_suffix_capacity_table_length r (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp
+
+/-- The GCD loop's right-neighbor lookup is in bounds and returns the
+head value consumed by the GCD recurrence. -/
+theorem python_suffix_gcd_loop_state_right_neighbor_read
+    (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixGcdLoopState weights (n + 1))[n + 1]? =
+      some ((pythonSuffixGcdTable (weights.drop (n + 1))).headD 0) := by
+  rw [python_suffix_gcd_loop_state_right_neighbor]
+  cases htable : pythonSuffixGcdTable (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := python_suffix_gcd_table_length (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp
+
+
+/-!
+## Read-compute-write transition using the actual right-neighbor lookup
+
+The previous contracts separately established that the right-neighbor
+lookup is present and that an indexed write preserves the suffix/prefix
+state. These two transition theorems compose those facts into one operation:
+read cell n+1 from the current state, compute the recurrence value, and
+write cell n. This closes the one-iteration bridge for the capacity and
+GCD arrays. The loop-wide induction and its connection to Python execution
+remain separate obligations.
+-/
+
+/-- Capacity iteration driven by the right-neighbor cell actually read
+from the current loop state. -/
+theorem python_suffix_capacity_loop_state_indexed_iteration
+    (r : ℤ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |weight| +
+        ((pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]?).getD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  rw [python_suffix_capacity_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_capacity_loop_state_set_step
+    r weights suffix n weight hdrop hsuffix
+
+/-- GCD iteration driven by the right-neighbor cell actually read
+from the current loop state. -/
+theorem python_suffix_gcd_loop_state_indexed_iteration
+    (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd weight.natAbs
+        (((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0)) =
+      pythonSuffixGcdLoopState weights n := by
+  rw [python_suffix_gcd_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_gcd_loop_state_set_step
+    weights suffix n weight hdrop hsuffix
+
+
+/-!
+## Indexed mutable-state contract for the suffix-residue table
+
+The Python residue helper allocates an array of empty sets, initializes the
+terminal empty-suffix entry to {0}, and fills earlier cells from right to
+left. This state specification makes the unfilled prefix and completed
+suffix explicit. The indexed transition below proves the abstract list
+update at one cursor; it does not yet identify Python's mutable set objects
+or interpreter execution with Lean.
+-/
+
+/-- Residue-table state at descending cursor `next`: the prefix remains
+uninitialized and the suffix from `next` onward has its exact DP table. -/
+def pythonSuffixResidueLoopState (p r : ℕ) (weights : List ℤ)
+    (next : ℕ) : List (Finset (ZMod p)) :=
+  List.replicate next ∅ ++ suffixResidueTable p r (weights.drop next)
+
+/-- The terminal empty-suffix cell is the initialized {0} entry. -/
+theorem python_suffix_residue_loop_state_initial
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueLoopState p r weights weights.length =
+      List.replicate weights.length ∅ ++ [{0}] := by
+  simp [pythonSuffixResidueLoopState, suffixResidueTable]
+
+/-- At cursor zero the residue state is the complete reverse-filled table. -/
+theorem python_suffix_residue_loop_state_terminal
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueLoopState p r weights 0 =
+      suffixResidueTable p r weights := by
+  simp [pythonSuffixResidueLoopState]
+
+/-- One indexed write transforms the residue-table state for the completed
+suffix into the state for the suffix including the current weight. -/
+theorem python_suffix_residue_loop_state_set_step
+    (p r : ℕ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r weight
+        ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  change
+    (List.replicate (n + 1) ∅ ++
+      suffixResidueTable p r (weights.drop (n + 1))).set n
+        (suffixResidueStep p r weight
+          ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0})) =
+      List.replicate n ∅ ++ suffixResidueTable p r (weights.drop n)
+  rw [list_replicate_append_set_last]
+  rw [hdrop, hsuffix]
+  rfl
+
+/-- The right-neighbor cell in the indexed residue state is the first
+entry of the already-completed suffix table. -/
+theorem python_suffix_residue_loop_state_right_neighbor
+    (p r : ℕ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]? =
+      (suffixResidueTable p r (weights.drop (n + 1)))[0]? := by
+  simp [pythonSuffixResidueLoopState, List.getElem?_append]
+
+/-- The residue loop's right-neighbor lookup is present and equals the
+head-with-default value used by the DP recurrence. -/
+theorem python_suffix_residue_loop_state_right_neighbor_read
+    (p r : ℕ) (weights : List ℤ) (n : ℕ) :
+    (pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]? =
+      some ((suffixResidueTable p r (weights.drop (n + 1))).head?.getD {0}) := by
+  rw [python_suffix_residue_loop_state_right_neighbor]
+  cases htable : suffixResidueTable p r (weights.drop (n + 1)) with
+  | nil =>
+      have hlen := suffix_residue_table_length p r (weights.drop (n + 1))
+      rw [htable] at hlen
+      simp at hlen
+  | cons head tail =>
+      simp
+
+/-- Residue-table read-compute-write iteration, driven by the actual
+optional right-neighbor lookup in the indexed loop state. -/
+theorem python_suffix_residue_loop_state_indexed_iteration
+    (p r : ℕ) (weights suffix : List ℤ) (n : ℕ) (weight : ℤ)
+    (hdrop : weights.drop n = weight :: suffix)
+    (hsuffix : suffix = weights.drop (n + 1)) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r weight
+        (((pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]?).getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  rw [python_suffix_residue_loop_state_right_neighbor_read]
+  simp only [Option.getD_some]
+  exact python_suffix_residue_loop_state_set_step
+    p r weights suffix n weight hdrop hsuffix
+
+
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
@@ -5374,3 +5779,352 @@ end AksiLatticeFormal
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap_aux
 #print axioms AksiLatticeFormal.bounded_signed_coverage_implies_ascending_gap
 #print axioms AksiLatticeFormal.ascending_gap_implies_bounded_signed_coverage
+
+namespace AksiLatticeFormal
+
+/-! ## Total cursor decomposition for descending suffix loops -/
+
+/-- Every in-range cursor splits a list into its current element and the
+remaining suffix. This removes the caller-supplied drop decomposition from
+the one-step loop contracts. -/
+theorem list_drop_cursor_eq_cons_drop_succ
+    {α : Type} (weights : List α) (n : ℕ)
+    (hcursor : n < weights.length) :
+    weights.drop n = weights[n]'hcursor :: weights.drop (n + 1) := by
+  induction n generalizing weights with
+  | zero =>
+      cases weights with
+      | nil => simp at hcursor
+      | cons head tail => simp [List.drop]
+  | succ n ih =>
+      cases weights with
+      | nil => simp at hcursor
+      | cons head tail =>
+          have htail : n < tail.length := by
+            simp only [List.length_cons] at hcursor
+            omega
+          change tail.drop n = tail[n] :: tail.drop (n + 1)
+          exact ih tail htail
+
+
+
+/-! ## Cursor-derived one-step contracts for all suffix tables
+
+These corollaries derive the current element and the next suffix directly
+from the in-range cursor. Callers no longer need to provide separate
+suffix/drop equations.
+-/
+
+/-- Capacity-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+    (r : ℤ) (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixCapacityLoopState r weights (n + 1)).set n
+      (r * |(weights[n]'hcursor)| +
+        ((pythonSuffixCapacityLoopState r weights (n + 1))[n + 1]?).getD 0) =
+      pythonSuffixCapacityLoopState r weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_capacity_loop_state_indexed_iteration
+    r weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
+
+/-- GCD-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_gcd_loop_state_indexed_iteration_of_cursor
+    (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixGcdLoopState weights (n + 1)).set n
+      (Nat.gcd (weights[n]'hcursor).natAbs
+        (((pythonSuffixGcdLoopState weights (n + 1))[n + 1]?).getD 0)) =
+      pythonSuffixGcdLoopState weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_gcd_loop_state_indexed_iteration
+    weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
+
+/-- Residue-table iteration with its current weight derived from the cursor. -/
+theorem python_suffix_residue_loop_state_indexed_iteration_of_cursor
+    (p r : ℕ) (weights : List ℤ) (n : ℕ)
+    (hcursor : n < weights.length) :
+    (pythonSuffixResidueLoopState p r weights (n + 1)).set n
+      (suffixResidueStep p r (weights[n]'hcursor)
+        (((pythonSuffixResidueLoopState p r weights (n + 1))[n + 1]?).getD {0})) =
+      pythonSuffixResidueLoopState p r weights n := by
+  have hdrop := list_drop_cursor_eq_cons_drop_succ weights n hcursor
+  exact python_suffix_residue_loop_state_indexed_iteration
+    p r weights (weights.drop (n + 1)) n (weights[n]'hcursor)
+    hdrop rfl
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-!
+## Loop-wide induction for the indexed suffix-capacity builder
+
+The preceding cursor theorem proves one right-to-left write. This section
+defines the complete finite sequence of those writes, starting from the
+all-zero allocation, and proves by induction that every intermediate
+mutable-list state equals the corresponding cursor-indexed suffix state.
+The model is over Lean lists; it is not a proof of Python interpreter
+execution.
+-/
+
+/-- Execute the first n descending writes of the capacity loop.
+When all weights have been visited, the resulting list is the complete
+suffix-capacity table. -/
+def pythonSuffixCapacityIndexedRun (r : ℤ) (weights : List ℤ) :
+    ℕ → List ℤ
+  | 0 => pythonSuffixCapacityInitialTable weights.length
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixCapacityIndexedRun r weights k).set n
+          (r * |weights[n]'(by dsimp [n]; omega)| +
+            ((pythonSuffixCapacityIndexedRun r weights k)[n + 1]?).getD 0)
+      else
+        pythonSuffixCapacityIndexedRun r weights k
+
+/-- After k descending writes, the capacity list is exactly the
+cursor-indexed state whose uninitialized prefix has length length-k. -/
+theorem python_suffix_capacity_indexed_run_eq_loop_state
+    (r : ℤ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixCapacityIndexedRun r weights k =
+      pythonSuffixCapacityLoopState r weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      exact (python_suffix_capacity_loop_state_initial r weights).symm
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixCapacityIndexedRun r weights k =
+          pythonSuffixCapacityLoopState r weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp [pythonSuffixCapacityIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+          r weights n hn)
+
+/-- Running exactly weights.length indexed capacity updates produces
+the complete recursive suffix-capacity table. -/
+theorem python_suffix_capacity_indexed_run_complete
+    (r : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityIndexedRun r weights weights.length =
+      pythonSuffixCapacityTable r weights := by
+  rw [python_suffix_capacity_indexed_run_eq_loop_state
+    r weights weights.length (by omega)]
+  simpa using python_suffix_capacity_loop_state_terminal r weights
+
+end AksiLatticeFormal
+
+namespace AksiLatticeFormal
+
+/-!
+## Loop-wide induction for the indexed suffix-GCD builder
+
+The preceding cursor theorem proves one right-to-left write. This section
+executes those writes in order and identifies every intermediate list with
+the cursor-indexed mathematical suffix state. This remains a Lean list-state
+model, not a proof of Python interpreter execution.
+-/
+
+/-- Execute the first k descending writes of the suffix-GCD loop. -/
+def pythonSuffixGcdIndexedRun (weights : List ℤ) :
+    ℕ → List ℕ
+  | 0 => pythonSuffixGcdInitialTable weights.length
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixGcdIndexedRun weights k).set n
+          (Nat.gcd (weights[n]'(by dsimp [n]; omega)).natAbs
+            (((pythonSuffixGcdIndexedRun weights k)[n + 1]?).getD 0))
+      else
+        pythonSuffixGcdIndexedRun weights k
+
+/-- After k descending writes, the GCD list is the cursor-indexed state. -/
+theorem python_suffix_gcd_indexed_run_eq_loop_state
+    (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixGcdIndexedRun weights k =
+      pythonSuffixGcdLoopState weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      exact (python_suffix_gcd_loop_state_initial weights).symm
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixGcdIndexedRun weights k =
+          pythonSuffixGcdLoopState weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp [pythonSuffixGcdIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_gcd_loop_state_indexed_iteration_of_cursor
+          weights n hn)
+
+/-- Running exactly weights.length indexed GCD updates produces the
+complete recursive suffix-GCD table. -/
+theorem python_suffix_gcd_indexed_run_complete
+    (weights : List ℤ) :
+    pythonSuffixGcdIndexedRun weights weights.length =
+      pythonSuffixGcdTable weights := by
+  rw [python_suffix_gcd_indexed_run_eq_loop_state
+    weights weights.length (by omega)]
+  simpa using python_suffix_gcd_loop_state_terminal weights
+
+
+/-!
+## Loop-wide induction for the indexed suffix-residue builder
+
+As for capacity and GCD, the finite indexed run records every descending
+write and proves that its intermediate list is the corresponding
+cursor-indexed residue state. The result is a Lean Finset/ZMod list model;
+it is not a proof of Python interpreter execution.
+-/
+
+/-- Execute the first k descending writes of the suffix-residue loop. -/
+def pythonSuffixResidueIndexedRun (p r : ℕ) (weights : List ℤ) :
+    ℕ → List (Finset (ZMod p))
+  | 0 => List.replicate weights.length ∅ ++ [{0}]
+  | k + 1 =>
+      if hk : k < weights.length then
+        let n := weights.length - (k + 1)
+        (pythonSuffixResidueIndexedRun p r weights k).set n
+          (suffixResidueStep p r (weights[n]'(by dsimp [n]; omega))
+            (((pythonSuffixResidueIndexedRun p r weights k)[n + 1]?).getD {0}))
+      else
+        pythonSuffixResidueIndexedRun p r weights k
+
+/-- After k descending writes, the residue list is the cursor-indexed state. -/
+theorem python_suffix_residue_indexed_run_eq_loop_state
+    (p r : ℕ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixResidueIndexedRun p r weights k =
+      pythonSuffixResidueLoopState p r weights (weights.length - k) := by
+  induction k with
+  | zero =>
+      exact (python_suffix_residue_loop_state_initial p r weights).symm
+  | succ k ih =>
+      have hklt : k < weights.length := by omega
+      have hih : pythonSuffixResidueIndexedRun p r weights k =
+          pythonSuffixResidueLoopState p r weights (weights.length - k) :=
+        ih (by omega)
+      let n := weights.length - (k + 1)
+      have hn : n < weights.length := by
+        dsimp [n]
+        omega
+      have hnext : weights.length - k = n + 1 := by
+        dsimp [n]
+        omega
+      simp [pythonSuffixResidueIndexedRun, hklt]
+      rw [hih]
+      simpa [n, hnext] using
+        (python_suffix_residue_loop_state_indexed_iteration_of_cursor
+          p r weights n hn)
+
+/-- Running exactly weights.length indexed residue updates produces the
+complete recursive suffix-residue table. -/
+theorem python_suffix_residue_indexed_run_complete
+    (p r : ℕ) (weights : List ℤ) :
+    pythonSuffixResidueIndexedRun p r weights weights.length =
+      suffixResidueTable p r weights := by
+  rw [python_suffix_residue_indexed_run_eq_loop_state
+    p r weights weights.length (by omega)]
+  simpa using python_suffix_residue_loop_state_terminal p r weights
+
+
+/-!
+## Synchronized contract for all three suffix tables
+
+The capacity, GCD, and residue builders traverse the same weight list in
+the same descending cursor order. Package their indexed states into one
+product state so later pruning proofs can consume a single synchronized
+invariant rather than three unrelated loop facts. This combines the Lean
+list/Finset models; it does not assert interpreter-level Python equivalence.
+-/
+
+/-- Product state of the three suffix-table builders after k writes. -/
+def pythonSuffixTablesIndexedRun (r p : ℕ) (weights : List ℤ) (k : ℕ) :
+    (List ℤ × List ℕ) × List (Finset (ZMod p)) :=
+  ((pythonSuffixCapacityIndexedRun (r : ℤ) weights k,
+    pythonSuffixGcdIndexedRun weights k),
+    pythonSuffixResidueIndexedRun p r weights k)
+
+/-- All three intermediate table states share the same descending cursor. -/
+theorem python_suffix_tables_indexed_run_eq_loop_state
+    (r p : ℕ) (weights : List ℤ) (k : ℕ)
+    (hk : k ≤ weights.length) :
+    pythonSuffixTablesIndexedRun r p weights k =
+      ((pythonSuffixCapacityLoopState (r : ℤ) weights (weights.length - k),
+        pythonSuffixGcdLoopState weights (weights.length - k)),
+        pythonSuffixResidueLoopState p r weights (weights.length - k)) := by
+  simp [pythonSuffixTablesIndexedRun,
+    python_suffix_capacity_indexed_run_eq_loop_state
+      (r : ℤ) weights k hk,
+    python_suffix_gcd_indexed_run_eq_loop_state weights k hk,
+    python_suffix_residue_indexed_run_eq_loop_state p r weights k hk]
+
+/-- At the terminal cursor, the synchronized product state is exactly the
+triple of complete recursive suffix tables. -/
+theorem python_suffix_tables_indexed_run_complete
+    (r p : ℕ) (weights : List ℤ) :
+    pythonSuffixTablesIndexedRun r p weights weights.length =
+      ((pythonSuffixCapacityTable (r : ℤ) weights,
+        pythonSuffixGcdTable weights),
+        suffixResidueTable p r weights) := by
+  simp [pythonSuffixTablesIndexedRun,
+    python_suffix_capacity_indexed_run_complete (r : ℤ) weights,
+    python_suffix_gcd_indexed_run_complete weights,
+    python_suffix_residue_indexed_run_complete p r weights]
+
+/-!
+## Synchronized suffix-table lookup contract
+
+This composes the per-index capacity and GCD table invariants with the
+residue-table exhaustive specification.  At every valid suffix index, the
+three stored mathematical table values simultaneously denote the exact
+capacity, GCD, and Python-style canonical residue set of that suffix.
+This is the lookup-level bridge needed before refining concrete mutable
+Python arrays and sets.
+-/
+
+/-- The three recursive suffix tables, read at the same index, equal the
+capacity, GCD, and Python-style residue specification for that suffix. -/
+theorem python_suffix_tables_get_eq_viability_components
+    (p r : ℕ) (weights : List ℤ) (i : ℕ)
+    (hi : i ≤ weights.length) (hp : 0 < p) :
+    ((pythonSuffixCapacityTable (r : ℤ) weights)[i]?.getD 0,
+      (pythonSuffixGcdTable weights)[i]?.getD 0,
+      Finset.image (fun residue : ZMod p => residue.val)
+        ((suffixResidueTable p r weights)[i]?.getD ∅)) =
+      (listSuffixCapacity (r : ℤ) (weights.drop i),
+        listWeightGcd (weights.drop i),
+        pythonSuffixResidues p r (weights.drop i)) := by
+  have hcapacity :=
+    python_suffix_capacity_table_get_eq_drop (r : ℤ) weights i hi
+  have hgcd := python_suffix_gcd_table_get_eq_drop weights i hi
+  have hresidue :=
+    suffix_residue_table_get_eq_exhaustive_drop p r weights i hi
+  simp only [hcapacity, hgcd, hresidue, Option.getD_some]
+  exact congrArg
+    (fun residues : Finset ℕ =>
+      (listSuffixCapacity (r : ℤ) (weights.drop i),
+        listWeightGcd (weights.drop i), residues))
+    (zmod_exhaustive_image_val_eq_python_suffix_residues
+      p r (weights.drop i) hp)
+
+end AksiLatticeFormal

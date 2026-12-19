@@ -26,7 +26,7 @@ permissions:
 
 concurrency:
   group: aksi-proof-pipeline-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   python-regression:
@@ -79,6 +79,17 @@ jobs:
           axiom-audit: true
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
+
+      - name: Reject unfinished Lean proof placeholders
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file="research/lattice-lab/formal/AksiLatticeFormal.lean"
+          if grep -nE '\b(sorry|admit|sorryAx)\b' "$source_file"; then
+            echo "Unfinished proof placeholder detected."
+            exit 1
+          fi
+          echo "No sorry/admit/sorryAx placeholders found."
 
 
   velvet-dfs-pilot:
