@@ -193,7 +193,7 @@ def OperationalFramesMatchPath
         (parent :: rest) path.dropLast
 ```
 
-This recursion encodes the existing active-first convention directly:
+The nonempty-path guard is essential: without it, extra zero-depth frames could satisfy the frame-prefix equations and the relation would not imply the shape equation. With the guard, every recursive parent step consumes exactly one path coefficient, so the relation forces one more frame than path entries. The recursion encodes the existing active-first convention directly:
 - the active frame's index equals the full active path length;
 - each parent frame is associated with the path with its final coefficient removed;
 - the root frame is associated with the empty prefix;
