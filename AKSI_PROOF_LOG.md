@@ -105,3 +105,25 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Source scan of `AksiLatticeFormal.lean` at this SHA found no literal `sorry`, `admit`, or `sorryAx` tokens.
 - Conclusion: A1 is **NOT PROVEN** at this SHA. Although both requested declarations have axiom reports without `sorryAx`, the mandatory `lake build --wfail` result is FAIL and LeanChecker did not run successfully. Axiom audit also did not run. No Lean or Python source was changed in this monitoring step.
 - PR #427 and PR #428 remain open Drafts; PR #425/#426 were not used.
+
+
+## A1 warning cleanup — Pipeline #288 final result
+
+- Lean source commit / PR #427 head SHA: `0462339500f2f29467b65ae5b03b8744bd46e25b`; Lean blob: `661bf6b1ee5a5d76364be2394f7906d828728433`. Approved base: `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Pipeline #288: [run 50427207892](https://github.com/MILANA808/milana808.github.io/actions/runs/50427207892), completed successfully. GitHub Actions checked merge commit `4677a91f2adc035554229e5b3e88df8670996e0e`, which is the merge of PR head `0462339500f2f29467b65ae5b03b8744bd46e25b` into the approved base. The tested PR head is therefore the exact Lean commit above; the CI checkout SHA is the merge commit, not the head SHA.
+- Job results:
+  - Signed-sum coverage finite exhaustive regression — SUCCESS.
+  - Velvet mutable DFS invariant pilot — SUCCESS.
+  - Lean build, checker, and axiom audit — SUCCESS.
+  - Verification report and failure tracking — SUCCESS.
+- The three warnings previously reported at lines 5833, 5929, and 5932 are absent from the completed Lean job log. Specifically: the unused binder `h` warning is gone; the `simpa`-instead-of-`simp` warning is gone; the unused `OperationalFramesPruningSound` simp-argument warning is gone. No Lean `warning:` lines were emitted in the completed job log. The build was run with warnings treated as errors and completed successfully: `Build completed successfully (8925 jobs).`
+- The former `omega` cursor-bound goal and the initial `OperationalFramesCandidateProvenance` obligation are no longer reported as open/failing obligations; the full Lean build completed successfully.
+- LeanChecker: RUN; SUCCESS. Log: `Checking environment with leanchecker`, followed by action outcome `success`.
+- Axiom audit: RUN; SUCCESS. Exact audit summary: `axiom-audit: audited 756 declaration(s) under 'AksiLatticeFormal'; all within the allowlist [propext, Classical.choice, Quot.sound].` Followed by `axiom-audit completed successfully`.
+- Exact axiom reports from the completed CI log:
+  - `info: AksiLatticeFormal.lean:5940:0: 'AksiLatticeFormal.DFSOperationalStateInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  - `info: AksiLatticeFormal.lean:5941:0: 'AksiLatticeFormal.initial_state_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  Neither includes `sorryAx`.
+- Placeholder scan result: `No sorry/admit/sorryAx placeholders found.` Thus the Lean file contains no literal `sorry`, `admit`, or `sorryAx` token according to the CI scan.
+- Conclusion: A1 is **PROVEN under the stated acceptance criteria for this exact PR head**: `lake build --wfail` SUCCESS; LeanChecker SUCCESS; axiom audit SUCCESS; `initial_state_invariant` has no `sorryAx`; source placeholder scan is clean. This is a formal result for the declarations in the Lean source, not by itself a proof that the Lean model refines every behavior of the Python executable.
+- No Lean or Python source was changed in this monitoring step. Journal-only update. PR #427 and #428 remain open Drafts and unmerged; PR #425/#426 remain excluded.
