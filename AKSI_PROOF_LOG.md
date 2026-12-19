@@ -17,14 +17,17 @@
 
 ## A1 — unified DFS operational invariant
 
-Status: not yet implemented or verified.
+Status: implementation committed; exact-SHA verification pending. No A1 proof is claimed accepted yet.
 
-Acceptance requirements:
-- Define `DFSOperationalStateInvariant` over the operational state and its fixed parameters.
-- Include the stack/path recursive correspondence with an explicit nonempty-path guard for every child-parent step.
-- Include cursor bounds `-r ≤ cursor ≤ r+1`, parent cursor advancement before child processing, stable candidate provenance, and pruning soundness.
-- Prove the initial-state invariant.
-- Verify the exact resulting commit with `lake build --wfail`, LeanChecker, and the axiom audit; record `#print axioms` for the invariant and initialization theorem.
-- No `sorry`, `admit`, or `sorryAx`; permitted axioms only: `[propext, Classical.choice, Quot.sound]`.
+- Lean implementation commit before this log update: `858fc68fd26674a43839ba1cc792587424f65926`.
+- New baseline-local declarations:
+  - `OperationalFramesMatchPath`: active-first recursive frame/path relation; every child-parent recursion requires a nonempty path and consumes its final coefficient.
+  - `OperationalFramesParentCursorAdvanced`: parent cursor equals the creating coefficient plus one.
+  - `OperationalFramesCandidateProvenance`: root and child candidate lists are exact stable executable filters of their respective ordered source lists.
+  - `OperationalFramesPruningSound`: every removed candidate has no bounded completion from that frame's suffix and partial sum; retained candidates need not have a completion.
+  - `DFSOperationalStateInvariant`: combines the recursive stack/path relation, stack shape, cursor bounds, parent advancement, candidate provenance, pruning soundness, nonempty-path condition, nonempty input, and deduplicated moduli.
+  - `initial_state_invariant`: initialization theorem for the nonempty-input DFS branch, under validated deduplicated moduli and a nonempty initial viable-candidate list.
+- The recursive relation was authored anew on the approved baseline; no code was copied from PR #425.
+- `#print axioms DFSOperationalStateInvariant` and `#print axioms initial_state_invariant` commands are included in the Lean source.
+- Pending acceptance: exact-head `lake build --wfail`, LeanChecker, no-placeholder scan, and axiom audit. The exact final commit and all outcomes must be recorded after the run finishes.
 
-No A1 theorem is claimed proven by this entry.
