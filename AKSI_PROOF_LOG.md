@@ -133,3 +133,13 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Added only the approved three-constructor relation and its #print axioms command. The advance guards use the old cursor; push increments the parent exactly once.
 - terminalSuccess and the index-bound lemma are not added. No Python or A1 definitions changed.
 - Exact-head build, LeanChecker and axiom audit pending; no verification claim yet.
+
+
+## A2 — preservation theorem attempt (commit 3)
+
+- Added `list_take_succ_eq_append_of_getElem?_eq_some`, deriving one-cell prefix extension from the exact optional lookup.
+- Added `dfs_step_preserves_invariant` by cases on the three approved `DFSStep` constructors.
+- Advance reuses `operational_advance_preserves_shape`; pop reuses the recursive tail clauses of MatchPath, ParentCursorAdvanced, CandidateProvenance, and PruningSound.
+- Push uses `operational_child_frame_matches_extended_prefix`, `operational_push_child_preserves_shape`, and `python_viable_candidate_rejection_executable_has_no_completion`; `hmoduli` is passed directly to the pruning proof.
+- No changes to `DFSOperationalStateInvariant`, `initial_state_invariant`, `OperationalFrames*`, or Python.
+- Exact-head build, LeanChecker, and axiom audit pending. No proof claim until all gates pass.
