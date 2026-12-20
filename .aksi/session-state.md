@@ -23,7 +23,7 @@ PR #429 is the A2 DFS invariant-preservation draft. The last inspected workflow 
 
 ## Backend observations
 
-- `app/core/llm.py` exposes an LLM gateway with explicit `AKSI_GENERATION_MODE`; default is `offline`. Local Ollama is opt-in. The `auto` mode can call configured paid API providers and must not be enabled without explicit authorization.
+- `app/core/llm.py` exposes an LLM gateway with explicit `AKSI_GENERATION_MODE`; default is `offline`. Local Ollama is opt-in. The `auto` mode can call configured paid API providers and must remain disabled; AKSI work must not depend on paid neural-network services.
 - `app/api/chat.py` exposes `GET /api/chat/status`, chat streaming, and session backup endpoints.
 - `main.py` assembles FastAPI routers and compatibility fallbacks. Import/route presence is not proof that every endpoint works.
 - `render.yaml` contains generated secret settings and a configured `RESONANCE_SEED`; inspect its security semantics before changing it. Never print secret values or copy them into the frontend.
