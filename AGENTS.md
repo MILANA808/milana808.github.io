@@ -77,7 +77,7 @@ A contract document, endpoint declaration, successful import, or `/health` respo
 - A score, heuristic, model preference, or reward is not a probability of truth.
 - A hash proves payload integrity only relative to a separately retained expected digest; a signature binds data to a key. Neither proves factual correctness.
 - The verifier, not the generator, decides whether a formal proof compiles.
-- The default backend generation mode is offline. Do not enable paid model providers or change the generation mode without explicit user authorization. Local model use must remain opt-in and its availability must be reported honestly.
+- The default backend generation mode is offline. Do not enable or use paid model providers. Keep paid providers out of AKSI runtime workflows. Local model use must remain opt-in and its availability must be reported honestly.
 - Never claim AGI, consciousness, quantum advantage, scientific novelty, production readiness, or a completed integration without reproducible evidence.
 
 ## 6. Safe agent lifecycle
