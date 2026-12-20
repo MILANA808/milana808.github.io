@@ -1,0 +1,96 @@
+{
+  "schema": "aksi-harness-feature-list/1",
+  "updated_at": "2026-12-20",
+  "source_of_truth": "AGENTS.md",
+  "rules": {
+    "completion_requires_evidence": true,
+    "proof_requires_exact_sha_green_pipeline": true,
+    "do_not_infer_completion_from_ui_or_import": true,
+    "one_bounded_task_at_a_time": true
+  },
+  "features": [
+    {
+      "id": "A1-lean-formalization",
+      "title": "A1 Lean formalization cleanup",
+      "status": "completed",
+      "evidence": {
+        "lean_commit": "0462339500f2f29467b65ae5b03b8744bd46e25b",
+        "pipeline": "AKSI Automated Proof Pipeline #288",
+        "result": "success",
+        "basis": "Prior recorded exact-SHA verification; re-check before relying on it as current mainline state."
+      }
+    },
+    {
+      "id": "A2-dfs-invariant-preservation",
+      "title": "Preserve DFSOperationalStateInvariant across DFS transitions",
+      "status": "blocked",
+      "scope": [
+        "research/lattice-lab/formal/AksiLatticeFormal.lean",
+        "research/lattice-lab/formal/AKSI_PROOF_LOG.md"
+      ],
+      "constraints": [
+        "Approved base SHA 0f376fb8f9c005e580725db95d6c67ceba505bb5",
+        "Do not modify Python, DFSStep, DFSOperationalStateInvariant, initial_state_invariant, OperationalFrames*, or frozen L1-L6 definitions",
+        "Do not begin reachability until preservation passes",
+        "No sorry, admit, sorryAx, or new axioms"
+      ],
+      "last_observed": {
+        "pull_request": "https://github.com/MILANA808/milana808.github.io/pull/429",
+        "run_id": 50526312487,
+        "run_number": 313,
+        "run_result": "failure",
+        "python_regression": "success",
+        "velvet_pilot": "success",
+        "lean_build": "failure",
+        "leanchecker": "skipped",
+        "axiom_audit": "skipped",
+        "diagnostics": [
+          "AksiLatticeFormal.lean:6620 omega could not prove the pop-branch goal",
+          "AksiLatticeFormal.lean:6668 unknown identifier hparentMatch",
+          "AksiLatticeFormal.lean:6672 type mismatch transferring OperationalFramesMatchPath",
+          "AksiLatticeFormal.lean:6678 and 6691 simp made no progress",
+          "AksiLatticeFormal.lean:6700, 6703, 6711 type mismatches transferring parent/provenance/pruning invariants in push",
+          "AksiLatticeFormal.lean:6713 unsolved push-branch goal",
+          "Lean reported dfs_step_preserves_invariant depends on sorryAx"
+        ],
+        "next_action": "Inspect the exact PR head and diagnostics; repair only the first failing constructor branch in a new bounded commit, then rerun the exact-head pipeline. Do not start pop/push/reachability work until the preceding gate passes."
+      }
+    },
+    {
+      "id": "site-backend-contract",
+      "title": "Verify the AKSI-VAI/1 browser-to-FastAPI integration end to end",
+      "status": "not_started",
+      "acceptance": [
+        "Client uses explicit HTTPS base URL and no embedded credentials",
+        "Backend status distinguishes health, readiness, and capability degradation",
+        "Task creation/read/events preserve task ID and journal",
+        "Permission and one-time approval gates are tested",
+        "Evidence and receipt are independently re-verified",
+        "Deterministic local integration test passes"
+      ]
+    },
+    {
+      "id": "links-notation-conformance",
+      "title": "Inventory and define one canonical Links Notation grammar and adapters",
+      "status": "not_started",
+      "acceptance": [
+        "Locate every existing parser, serializer, schema, and example before editing",
+        "Define canonical syntax and version",
+        "Add round-trip and invalid-input tests",
+        "Do not silently rewrite legacy data"
+      ]
+    },
+    {
+      "id": "model-posttraining-readiness",
+      "title": "Prepare a lawful, reproducible dataset and evaluation loop before any post-training",
+      "status": "not_started",
+      "acceptance": [
+        "Record dataset provenance, licences, consent, and train/eval separation",
+        "Collect only verified task traces and explicit human preference labels",
+        "Use formal/test verifiers for correctness labels where applicable",
+        "Benchmark base model before SFT, RFT, DPO, KTO, ORPO, GRPO, or PPO",
+        "Keep training optional; do not make a paid provider a runtime dependency"
+      ]
+    }
+  ]
+}
