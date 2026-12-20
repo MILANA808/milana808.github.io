@@ -1,8 +1,8 @@
 # AKSI — agentic verification architecture
 
-**Status:** integration design and implementation map; not a claim that every component is already connected.  
-**Canonical product:** `MILANA808/milana808.github.io`  
-**Canonical execution plane:** `MILANA808/Milana-backend`  
+**Status:** integration design and implementation map; not a claim that every component is already connected.
+**Canonical product:** `MILANA808/milana808.github.io`
+**Canonical execution plane:** `MILANA808/Milana-backend`
 **Cross-repository contract:** `AKSI-VAI/1`
 
 ## 1. Design rule
