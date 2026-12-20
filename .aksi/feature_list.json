@@ -91,6 +91,19 @@
         "Benchmark base model before SFT, RFT, DPO, KTO, ORPO, GRPO, or PPO",
         "Keep training optional; do not make a paid provider a runtime dependency"
       ]
+    },
+    {
+      "id": "agentic-verification-architecture",
+      "title": "Define the verifier-first AKSI agent graph and training roadmap",
+      "status": "in_progress",
+      "scope": [
+        "docs/AKSI_AGENTIC_VERIFICATION_ARCHITECTURE.md"
+      ],
+      "evidence": {
+        "pull_request": "https://github.com/MILANA808/milana808.github.io/pull/430",
+        "commit": "8823db9eed7a9655d821daea10c08794ac910d77",
+        "note": "Architecture map created; pending review and conformance with actual modules."
+      }
     }
   ]
 }
