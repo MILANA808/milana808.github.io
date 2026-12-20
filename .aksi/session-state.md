@@ -1,8 +1,8 @@
 # AKSI session handoff
 
-**Snapshot date:** 2026-12-20  
-**Canonical product repository:** `MILANA808/milana808.github.io`  
-**Canonical backend:** `MILANA808/Milana-backend`  
+**Snapshot date:** 2026-12-20
+**Canonical product repository:** `MILANA808/milana808.github.io`
+**Canonical backend:** `MILANA808/Milana-backend`
 **Protocol:** `AKSI-VAI/1`
 
 ## Current verified architecture references
