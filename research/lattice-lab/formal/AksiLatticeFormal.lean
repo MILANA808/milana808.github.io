@@ -6563,6 +6563,11 @@ theorem dfs_step_preserves_invariant
             at hparent
           rcases hparent with
             ⟨pathPrefix, coefficient, hpathEq, hparentCursor, hparentRest⟩
+          have hparentPrefix :
+              pathPrefix = path.dropLast :=
+            list_eq_prefix_of_append_singleton_eq
+              path pathPrefix coefficient hpathEq
+          rw [hparentPrefix] at hparentRest
           change
             (∃ pathPrefix coefficient,
               path = pathPrefix ++ [coefficient] ∧
@@ -6574,6 +6579,11 @@ theorem dfs_step_preserves_invariant
             at hprovenance
           rcases hprovenance with
             ⟨provPrefix, provCoefficient, hprovPath, hchildCandidates, hprovRest⟩
+          have hprovPrefix :
+              provPrefix = path.dropLast :=
+            list_eq_prefix_of_append_singleton_eq
+              path provPrefix provCoefficient hprovPath
+          rw [hprovPrefix] at hprovRest
           change
             (∃ pathPrefix coefficient,
               path = pathPrefix ++ [coefficient] ∧
@@ -6588,6 +6598,11 @@ theorem dfs_step_preserves_invariant
             at hpruning
           rcases hpruning with
             ⟨prunePrefix, pruneCoefficient, hprunePath, hchildPruning, hpruneRest⟩
+          have hprunePrefix :
+              prunePrefix = path.dropLast :=
+            list_eq_prefix_of_append_singleton_eq
+              path prunePrefix pruneCoefficient hprunePath
+          rw [hprunePrefix] at hpruneRest
           refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
             hparentRest, hprovRest, hpruneRest, ?_⟩
           · change (parent :: rest).length = path.dropLast.length + 1
@@ -6643,6 +6658,17 @@ theorem dfs_step_preserves_invariant
                   at hmatch
                 exact hmatch.2.1
           rcases hparentMatch with ⟨hparentIndex, hprefixLength, hparentSum⟩
+          have hparentAdvanced :=
+            (operational_frames_parent_cursor_advanced_top_cursor_irrel
+              parent rest path (parent.nextCoefficient + 1)).2 hparent
+          have hprovenanceAdvanced :=
+            (operational_frames_candidate_provenance_top_cursor_irrel
+              r weights scale moduli parent rest path
+              (parent.nextCoefficient + 1)).2 hprovenance
+          have hpruningAdvanced :=
+            (operational_frames_pruning_sound_top_cursor_irrel
+              r weights scale parent rest path
+              (parent.nextCoefficient + 1)).2 hpruning
           have hparentIndexPath : parent.index = path.length := by
             simpa using hparentIndex.trans hprefixLength
           have hweightPath : weights[path.length]? = some weight := by
@@ -6695,13 +6721,12 @@ theorem dfs_step_preserves_invariant
                 constructor <;> omega
               · exact hcursorInv f (by simp [hf])
           · refine ⟨path, coefficient, by simp, ?_, ?_⟩
-            · simp [operationalPushChild, advanceOperationalFrames,
-                hcoefficient]
+            · simp [advanceOperationalFrames, hcoefficient]
             · simpa [OperationalFramesParentCursorAdvanced,
-                advanceOperationalFrames] using hparent
+                advanceOperationalFrames] using hparentAdvanced
           · refine ⟨path, coefficient, by simp, hcandidates, ?_⟩
             simpa [OperationalFramesCandidateProvenance,
-              advanceOperationalFrames] using hprovenance
+              advanceOperationalFrames] using hprovenanceAdvanced
           · refine ⟨path, coefficient, by simp, ?_, ?_⟩
             · intro target htarget hrejected
               exact python_viable_candidate_rejection_executable_has_no_completion
@@ -6709,9 +6734,9 @@ theorem dfs_step_preserves_invariant
                 parent.candidates hmoduli htarget
                 (by simpa [hcandidates] using hrejected)
             · simpa [OperationalFramesPruningSound,
-                advanceOperationalFrames] using hpruning
+                advanceOperationalFrames] using hpruningAdvanced
           · intro _
-            simp
+            simp [operationalPushChild]
 
 #print axioms dfs_step_preserves_invariant
 
