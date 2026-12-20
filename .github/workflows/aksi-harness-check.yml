@@ -1,0 +1,44 @@
+name: AKSI Harness Checks
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - ".aksi/**"
+      - "scripts/aksi-harness-init.sh"
+      - ".github/workflows/aksi-harness-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harness-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate shell syntax
+        run: bash -n scripts/aksi-harness-init.sh
+      - name: Validate feature ledger JSON
+        run: |
+          python -m json.tool .aksi/feature_list.json >/dev/null
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path(".aksi/feature_list.json").read_text())
+          assert data["schema"] == "aksi-harness-feature-list/1"
+          features = data["features"]
+          ids = [item["id"] for item in features]
+          assert len(ids) == len(set(ids)), "feature IDs must be unique"
+          allowed = {"not_started", "in_progress", "blocked", "completed"}
+          assert all(item["status"] in allowed for item in features)
+          for item in features:
+              if item["status"] == "completed":
+                  assert item.get("evidence"), f"completed feature lacks evidence: {item['id']}"
+          print(f"Validated {len(features)} AKSI feature records")
+          PY
+      - name: Check whitespace errors
+        run: git diff --check origin/main...HEAD
