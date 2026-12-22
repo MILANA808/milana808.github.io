@@ -6631,7 +6631,7 @@ theorem dfs_step_preserves_invariant
               change (child :: parent :: rest).length = path.length + 1 at hshape
               simp only [List.length_cons] at hshape ⊢
               omega
-            simp only [hdropNil, List.length_nil] at hnewShape
+            try simp only [hdropNil, List.length_nil] at hnewShape
             change 1 < (parent :: rest).length at hframesLong
             simp only [List.length_cons] at hframesLong hnewShape
             omega
@@ -6698,7 +6698,7 @@ theorem dfs_step_preserves_invariant
           have hmatchAdvanced :
               OperationalFramesMatchPath weights
                 (advanceOperationalFrames (parent :: rest)) path := by
-            (operational_frames_match_path_top_cursor_irrel
+            exact (operational_frames_match_path_top_cursor_irrel
               weights parent rest path (parent.nextCoefficient + 1)).2 hmatch
           refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · change OperationalFramesMatchPath weights
