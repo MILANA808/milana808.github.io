@@ -6610,14 +6610,13 @@ theorem dfs_step_preserves_invariant
               cases path with
               | nil => contradiction
               | cons head tail => simp
-            simp at hshape
+            change (child :: parent :: rest).length = path.length + 1 at hshape
             omega
           · intro f hf
-            apply hcursorInv f
-            simp at hf ⊢
-            rcases hf with hf | hf
-            · exact Or.inr (Or.inl hf)
-            · exact Or.inr (Or.inr hf)
+            exact hcursorInv f (by
+              change f ∈ parent :: rest at hf
+              change f ∈ child :: parent :: rest
+              exact List.mem_cons_of_mem _ hf)
           · intro hframesLong
             intro hdropNil
             have hnewShape : (parent :: rest).length =
@@ -6628,10 +6627,10 @@ theorem dfs_step_preserves_invariant
                 cases path with
                 | nil => contradiction
                 | cons head tail => simp
-              simp at hshape
+              change (child :: parent :: rest).length = path.length + 1 at hshape
               omega
-            simp [hdropNil] at hnewShape
-            simp at hframesLong
+            simp only [hdropNil, List.length_nil] at hnewShape
+            change 1 < (parent :: rest).length at hframesLong
             omega
 
   | push parent child rest coefficient weight hframes hcursor
@@ -6657,7 +6656,8 @@ theorem dfs_step_preserves_invariant
                   OperationalFramesMatchPath weights (next :: tail) path.dropLast
                   at hmatch
                 exact hmatch.2.1
-          rcases hparentMatch with ⟨hparentIndex, hprefixLength, hparentSum⟩
+          have hparentMatchCopy := hparentMatch
+          rcases hparentMatchCopy with ⟨hparentIndex, hprefixLength, hparentSum⟩
           have hparentAdvanced :=
             (operational_frames_parent_cursor_advanced_top_cursor_irrel
               parent rest path (parent.nextCoefficient + 1)).2 hparent
