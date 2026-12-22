@@ -6611,6 +6611,7 @@ theorem dfs_step_preserves_invariant
               | nil => contradiction
               | cons head tail => simp
             change (child :: parent :: rest).length = path.length + 1 at hshape
+            simp only [List.length_cons] at hshape ⊢
             omega
           · intro f hf
             exact hcursorInv f (by
@@ -6628,9 +6629,11 @@ theorem dfs_step_preserves_invariant
                 | nil => contradiction
                 | cons head tail => simp
               change (child :: parent :: rest).length = path.length + 1 at hshape
+              simp only [List.length_cons] at hshape ⊢
               omega
             simp only [hdropNil, List.length_nil] at hnewShape
             change 1 < (parent :: rest).length at hframesLong
+            simp only [List.length_cons] at hframesLong hnewShape
             omega
 
   | push parent child rest coefficient weight hframes hcursor
@@ -6695,13 +6698,13 @@ theorem dfs_step_preserves_invariant
           have hmatchAdvanced :
               OperationalFramesMatchPath weights
                 (advanceOperationalFrames (parent :: rest)) path := by
-            simpa [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
-              advanceOperationalFrames] using hmatch
+            (operational_frames_match_path_top_cursor_irrel
+              weights parent rest path (parent.nextCoefficient + 1)).2 hmatch
           refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · change OperationalFramesMatchPath weights
               (child :: advanceOperationalFrames (parent :: rest))
               (path ++ [coefficient])
-            simp only [OperationalFramesMatchPath]
+            simp only [advanceOperationalFrames, OperationalFramesMatchPath]
             refine ⟨by simp, ?_, ?_⟩
             · simpa [htake] using hchildMatch
             · simpa using hmatchAdvanced
@@ -6721,22 +6724,19 @@ theorem dfs_step_preserves_invariant
                 constructor <;> omega
               · exact hcursorInv f (by simp [hf])
           · refine ⟨path, coefficient, by simp, ?_, ?_⟩
-            · simp [advanceOperationalFrames, hcoefficient]
-            · simpa [OperationalFramesParentCursorAdvanced,
-                advanceOperationalFrames] using hparentAdvanced
+            · simpa [advanceOperationalFrames] using congrArg (fun x : ℤ => x + 1) hcoefficient.symm
+            · simpa only [advanceOperationalFrames] using hparentAdvanced
           · refine ⟨path, coefficient, by simp, hcandidates, ?_⟩
-            simpa [OperationalFramesCandidateProvenance,
-              advanceOperationalFrames] using hprovenanceAdvanced
+            simpa only [advanceOperationalFrames] using hprovenanceAdvanced
           · refine ⟨path, coefficient, by simp, ?_, ?_⟩
             · intro target htarget hrejected
               exact python_viable_candidate_rejection_executable_has_no_completion
                 r weights child.index child.partialSum target moduli
                 parent.candidates hmoduli htarget
                 (by simpa [hcandidates] using hrejected)
-            · simpa [OperationalFramesPruningSound,
-                advanceOperationalFrames] using hpruningAdvanced
+            · simpa only [advanceOperationalFrames] using hpruningAdvanced
           · intro _
-            simp [operationalPushChild]
+            simp [operationalPushChild, advanceOperationalFrames]
 
 #print axioms dfs_step_preserves_invariant
 
