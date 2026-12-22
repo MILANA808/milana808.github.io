@@ -6621,8 +6621,6 @@ theorem dfs_step_preserves_invariant
             intro hdropNil
             have hnewShape : (parent :: rest).length =
                 path.dropLast.length + 1 := by
-              change (parent :: rest).length =
-                path.dropLast.length + 1
               have hdropLength : path.dropLast.length + 1 = path.length := by
                 cases path with
                 | nil => contradiction
