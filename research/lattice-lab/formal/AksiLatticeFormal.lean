@@ -6605,7 +6605,6 @@ theorem dfs_step_preserves_invariant
           rw [hprunePrefix] at hpruneRest
           refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
             hparentRest, hprovRest, hpruneRest, ?_⟩
-          · change (parent :: rest).length = path.dropLast.length + 1
             have hdropLength : path.dropLast.length + 1 = path.length := by
               cases path with
               | nil => contradiction
@@ -6710,7 +6709,7 @@ theorem dfs_step_preserves_invariant
               (child :: advanceOperationalFrames (parent :: rest))
               (path ++ [coefficient])
             simp only [advanceOperationalFrames, OperationalFramesMatchPath]
-            refine ⟨by first | rfl | assumption | simp, ?_, ?_⟩
+            refine ⟨by rfl, ?_, ?_⟩
             · simpa [htake] using hchildMatch
             · simpa [advanceOperationalFrames] using hmatchAdvanced
           · exact operational_push_child_preserves_shape
@@ -6729,12 +6728,12 @@ theorem dfs_step_preserves_invariant
                 simp only [advanceOperationalFrames] at *
                 constructor <;> omega
               · exact hcursorInv f (by simp [hf])
-          · refine ⟨path, coefficient, by first | rfl | assumption | simp, ?_, ?_⟩
+          · refine ⟨path, coefficient, by rfl, ?_, ?_⟩
             · simpa [advanceOperationalFrames] using congrArg (fun x : ℤ => x + 1) hcoefficient.symm
             · simpa only [advanceOperationalFrames] using hparentAdvanced
-          · refine ⟨path, coefficient, by first | rfl | assumption | simp, hcandidates, ?_⟩
+          · refine ⟨path, coefficient, by rfl, hcandidates, ?_⟩
             simpa only [advanceOperationalFrames] using hprovenanceAdvanced
-          · refine ⟨path, coefficient, by first | rfl | assumption | simp, ?_, ?_⟩
+          · refine ⟨path, coefficient, by rfl, ?_, ?_⟩
             · intro target htarget hrejected
               exact python_viable_candidate_rejection_executable_has_no_completion
                 r weights child.index child.partialSum target moduli
