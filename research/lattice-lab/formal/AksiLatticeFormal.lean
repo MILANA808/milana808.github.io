@@ -6631,7 +6631,10 @@ theorem dfs_step_preserves_invariant
               change (child :: parent :: rest).length = path.length + 1 at hshape
               simp only [List.length_cons] at hshape ⊢
               omega
-            try simp only [hdropNil, List.length_nil] at hnewShape
+            have hdropZero : path.dropLast.length = 0 := by
+              rw [hdropNil]
+              rfl
+            simp only [hdropZero] at hnewShape
             change (child :: parent :: rest).length = path.length + 1 at hshape
             change 1 < (parent :: rest).length at hframesLong
             simp only [List.length_cons] at hframesLong hnewShape
@@ -6706,7 +6709,7 @@ theorem dfs_step_preserves_invariant
               (child :: advanceOperationalFrames (parent :: rest))
               (path ++ [coefficient])
             simp only [advanceOperationalFrames, OperationalFramesMatchPath]
-            refine ⟨by simp, ?_, ?_⟩
+            refine ⟨by first | rfl | assumption | simp, ?_, ?_⟩
             · simpa [htake] using hchildMatch
             · simpa [advanceOperationalFrames] using hmatchAdvanced
           · exact operational_push_child_preserves_shape
@@ -6718,18 +6721,18 @@ theorem dfs_step_preserves_invariant
             · cases hf
               rw [hchildCursor]
               constructor <;> omega
-            · simp only [advanceOperationalFrames, List.mem_cons] at hf
+            · try simp only [advanceOperationalFrames, List.mem_cons] at hf
               try rcases hf with hf | hf
               · cases hf
                 have hold := hcursorInv parent (by simp)
                 constructor <;> omega
               · exact hcursorInv f (by simp [hf])
-          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+          · refine ⟨path, coefficient, by first | rfl | assumption | simp, ?_, ?_⟩
             · simpa [advanceOperationalFrames] using congrArg (fun x : ℤ => x + 1) hcoefficient.symm
             · simpa only [advanceOperationalFrames] using hparentAdvanced
-          · refine ⟨path, coefficient, by simp, hcandidates, ?_⟩
+          · refine ⟨path, coefficient, by first | rfl | assumption | simp, hcandidates, ?_⟩
             simpa only [advanceOperationalFrames] using hprovenanceAdvanced
-          · refine ⟨path, coefficient, by simp, ?_, ?_⟩
+          · refine ⟨path, coefficient, by first | rfl | assumption | simp, ?_, ?_⟩
             · intro target htarget hrejected
               exact python_viable_candidate_rejection_executable_has_no_completion
                 r weights child.index child.partialSum target moduli
