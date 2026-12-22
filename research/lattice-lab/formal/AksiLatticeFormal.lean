@@ -6632,6 +6632,7 @@ theorem dfs_step_preserves_invariant
               simp only [List.length_cons] at hshape ⊢
               omega
             have hdropZero : path.dropLast.length = 0 := by
+              change path.dropLast = [] at hdropNil
               rw [hdropNil]
               rfl
             simp only [hdropZero] at hnewShape
@@ -6725,6 +6726,7 @@ theorem dfs_step_preserves_invariant
               try rcases hf with hf | hf
               · cases hf
                 have hold := hcursorInv parent (by simp)
+                simp only [advanceOperationalFrames] at *
                 constructor <;> omega
               · exact hcursorInv f (by simp [hf])
           · refine ⟨path, coefficient, by first | rfl | assumption | simp, ?_, ?_⟩
