@@ -6632,6 +6632,7 @@ theorem dfs_step_preserves_invariant
               simp only [List.length_cons] at hshape ⊢
               omega
             try simp only [hdropNil, List.length_nil] at hnewShape
+            change (child :: parent :: rest).length = path.length + 1 at hshape
             change 1 < (parent :: rest).length at hframesLong
             simp only [List.length_cons] at hframesLong hnewShape
             omega
@@ -6707,7 +6708,7 @@ theorem dfs_step_preserves_invariant
             simp only [advanceOperationalFrames, OperationalFramesMatchPath]
             refine ⟨by simp, ?_, ?_⟩
             · simpa [htake] using hchildMatch
-            · simpa using hmatchAdvanced
+            · simpa [advanceOperationalFrames] using hmatchAdvanced
           · exact operational_push_child_preserves_shape
               ⟨parent :: rest, path⟩ child coefficient hshape
           · intro f hf
@@ -6718,7 +6719,7 @@ theorem dfs_step_preserves_invariant
               rw [hchildCursor]
               constructor <;> omega
             · simp only [advanceOperationalFrames, List.mem_cons] at hf
-              rcases hf with hf | hf
+              try rcases hf with hf | hf
               · cases hf
                 have hold := hcursorInv parent (by simp)
                 constructor <;> omega
