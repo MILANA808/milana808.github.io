@@ -6605,7 +6605,7 @@ theorem dfs_step_preserves_invariant
           rw [hprunePrefix] at hpruneRest
           refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
             hparentRest, hprovRest, hpruneRest, ?_⟩
-            have hdropLength : path.dropLast.length + 1 = path.length := by
+          · have hdropLength : path.dropLast.length + 1 = path.length := by
               cases path with
               | nil => contradiction
               | cons head tail => simp
