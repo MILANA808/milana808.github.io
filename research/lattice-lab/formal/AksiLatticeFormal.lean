@@ -6598,7 +6598,7 @@ theorem dfs_terminal_success_sound
     {s : DFSOperationalState}
     (hinv : DFSOperationalStateInvariant r weights scale moduli s)
     (hevent : DFSTerminalSuccess r weights moduli s) :
-    ∃ coefficient target frame,
+    ∃ (coefficient target : ℤ) (frame : DFSOperationalFrame),
       (∀ c ∈ s.path ++ [coefficient],
         -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
       listWeightedSum weights (s.path ++ [coefficient]) = target ∧
