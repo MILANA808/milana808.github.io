@@ -225,27 +225,34 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - PR #429 remains Draft/open and unmerged. No Python source was changed and no merge was performed.
 
 
-## A5 — loop-wide Lean list-state correctness for suffix tables (2026-12-23)
+## A5 — loop-wide Lean list-state correctness for suffix tables (2026-12-23; exact-head acceptance)
 
-- Verified PR #429 head: `b38020a5822555eeafe4c2a3e1a3d5d09729c7e3`; branch `aksi/a2-preservation-2026-12-19`; PR remains open, Draft, and unmerged.
-- The A5 formalization was already present in the Lean source at the A4 source commit `4d9723589b1dfcbe78aadfd724f06afbb2163ef4` (Lean blob `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c)); the current log-only head has the same Lean blob. No Lean source change was necessary for this checkpoint.
-- Explicit finite-run models:
-  - `pythonSuffixCapacityIndexedRun`
-  - `pythonSuffixGcdIndexedRun`
-  - `pythonSuffixResidueIndexedRun`
-  - synchronized product model `pythonSuffixTablesIndexedRun`.
-- Loop-wide induction theorems identify every intermediate state after `k ≤ weights.length` writes with its cursor-indexed state:
-  - `python_suffix_capacity_indexed_run_eq_loop_state`
-  - `python_suffix_gcd_indexed_run_eq_loop_state`
-  - `python_suffix_residue_indexed_run_eq_loop_state`.
-- Completion theorems establish that exactly `weights.length` indexed writes produce the corresponding full recursive tables:
-  - `python_suffix_capacity_indexed_run_complete`
-  - `python_suffix_gcd_indexed_run_complete`
-  - `python_suffix_residue_indexed_run_complete`.
-- The synchronized results are packaged by `python_suffix_tables_indexed_run_eq_loop_state` and `python_suffix_tables_indexed_run_complete`.
-- Boundary/index support includes `list_drop_cursor_eq_cons_drop_succ` for every `n < weights.length`; cursor-derived one-step contracts for all three tables; initial/terminal state equalities; and total right-neighbor reads using the table-length lemmas. The residue initial state explicitly has the terminal `{0}` cell.
-- Exact current-head Pipeline #381: [run 51362386137](https://github.com/MILANA808/milana808.github.io/actions/runs/51362386137) — SUCCESS. Its jobs completed successfully: Lean build with `--wfail`, unfinished-proof placeholder scan, LeanChecker/axiom-audit workflow, signed-sum finite regression, Velvet mutable DFS invariant pilot, and verification report. The run's head SHA is exactly `b38020a5822555eeafe4c2a3e1a3d5d09729c7e3`.
-- The same Lean blob was also checked at source commit `4d9723589b1dfcbe78aadfd724f06afbb2163ef4` by Pipeline #380: [run 51273731759](https://github.com/MILANA808/milana808.github.io/actions/runs/51273731759) — SUCCESS.
-- Precise proof boundary: A5 proves a finite Lean list-state execution model and its induction-level equivalence to the recursive Lean specifications, including the synchronized triple. It does **not** prove that Python interpreter execution or Python mutable list/set objects refine this model. The actual Python source remains unchanged; that runtime refinement is still open.
-- No new Lean declarations were added in this checkpoint because the complete loop-wide theorem family was already present and passed the exact-head pipeline. This entry corrects the earlier A4 note that described the loop-wide proof as still outstanding.
-- Python source was not modified. PR #429 remains Draft/open and unmerged.
+- PR: #429; branch: `aksi/a2-preservation-2026-12-19`; PR HEAD checked: `4b0a3d3e5bf69b6144987ceed9009409cd80316c`.
+- Automated Proof Pipeline #382: [run 51376431984](https://github.com/MILANA808/milana808.github.io/actions/runs/51376431984) — COMPLETED SUCCESS on workflow head SHA `4b0a3d3e5bf69b6144987ceed9009409cd80316c`.
+- CI PR jobs checked out synthetic merge commit `54f98daf7d3e4b250f2675b27f4f245b31651eb0` (PR head merged into base `3f48d8ceaed4317ce3e4cee401aecf1626785e48`). The relevant source blobs in that merge tree are byte-identical to the PR-head blobs: Lean `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c`; Python `d7faa62fa5409465103e66e350348068309bef98`; Python tests `73e1e71d1cc10f3ca0016d8d3f446c7de1ef2efd`; proof log at the time `06388730d7acea4bcda4f4464386640c6979da90`. Thus the checked Lean/Python/test contents match the exact PR head; CI ran in the PR merge context.
+- Lean build: `lake build --wfail` — SUCCESS; log: `Build completed successfully (8925 jobs).` No warning output was emitted in the successful build section.
+- LeanChecker: SUCCESS; log: `Checking environment with leanchecker` followed by successful action completion.
+- Axiom audit: SUCCESS; exactly 905 declarations audited under `AksiLatticeFormal`; all dependencies within the configured allowlist `[propext, Classical.choice, Quot.sound]`.
+- Placeholder scan: SUCCESS; exact log: `No sorry/admit/sorryAx placeholders found.`
+- Signed-sum finite Python regression: SUCCESS; 14 unittest cases ran and reported `OK`. The dedicated suffix-table exhaustive oracle test passed.
+- Velvet mutable DFS invariant pilot: SUCCESS; Velvet project and `AksiVelvetPilot` built successfully (8964 jobs).
+- Lean source blob SHA remained `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c`; no Lean change was required for A5 acceptance.
+- A5 models and theorems already present and checked:
+  - Models: `pythonSuffixCapacityIndexedRun`, `pythonSuffixGcdIndexedRun`, `pythonSuffixResidueIndexedRun`, synchronized `pythonSuffixTablesIndexedRun`.
+  - Intermediate-state equivalence: `python_suffix_capacity_indexed_run_eq_loop_state`, `python_suffix_gcd_indexed_run_eq_loop_state`, `python_suffix_residue_indexed_run_eq_loop_state`.
+  - Full completion: `python_suffix_capacity_indexed_run_complete`, `python_suffix_gcd_indexed_run_complete`, `python_suffix_residue_indexed_run_complete`.
+  - Synchronized results: `python_suffix_tables_indexed_run_eq_loop_state`, `python_suffix_tables_indexed_run_complete`.
+  - Boundary support: `list_drop_cursor_eq_cons_drop_succ` for `n < weights.length`, cursor-derived one-step contracts, initial/terminal equalities, and total right-neighbor reads.
+- **A5 ACCEPTED** for the finite Lean list-state execution model and its induction-level equivalence to the recursive Lean specifications, including the synchronized capacity/GCD/residue triple.
+- **Proof boundary:** this does not prove that the concrete Python interpreter, Python mutable list/set operations, or the complete DFS runtime refine the Lean model. Regression and Velvet are supporting verification, not a universal Python refinement theorem.
+- Python source was not modified. PR #429 remains open, Draft, and unmerged; no merge was performed.
+
+## Python runtime refinement — source audit (2026-12-23)
+
+- Audited source: `research/lattice-lab/signed_sum_solver.py`, blob SHA `d7faa62fa5409465103e66e350348068309bef98`. Tests: `research/lattice-lab/tests/test_signed_sum_solver.py`, blob SHA `73e1e71d1cc10f3ca0016d8d3f446c7de1ef2efd`. No Python file was changed.
+- `_suffix_capacity(weights, radius)`: allocates a fresh list of length `n+1` initialized to integer zeros; loops with `i = n-1, ..., 0`; reads `table[i+1]` and `weights[i]`; writes `table[i] = table[i+1] + radius * abs(weights[i])`. Returns the list. There is no explicit runtime type/range validation in this helper; annotations do not enforce types. Negative radius is not rejected by this helper; non-integer radius may participate in multiplication if compatible. Boolean values are accepted by Python arithmetic as integers.
+- `_suffix_gcd(weights)`: allocates a fresh zero list of length `n+1`; same descending index order; reads right neighbor and writes `gcd(abs(weights[i]), table[i+1])`. It has no explicit input validation; `math.gcd` imposes its own integer-conversion behavior. Radius is not an argument.
+- `_suffix_residues(weights, radius, modulus)`: allocates a list of `n+1` distinct empty sets, then assigns terminal cell `table[-1] = {0}`; constructs `range(-radius, radius+1)`; for each descending index reads `weights[i]` and the right-neighbor set `table[i+1]`, then replaces `table[i]` with a fresh set comprehension of `(coefficient * weight + residue) % modulus`. The comprehension iterates coefficient outermost and residue innermost; set iteration order is not a semantic ordering guarantee. This helper has no explicit validation for `radius` or `modulus`; `range` and modulo operations supply Python's runtime errors/semantics. In particular, modulus zero raises during modulo; negative moduli are not rejected here; the public caller separately validates moduli as exact integers at least 2.
+- Shared edge behavior directly from these bodies: empty input returns capacity `[0]`, GCD `[0]`, residues `[{0}]`; zero radius gives zero capacity contributions and only coefficient zero in residue generation; negative weights are normalized by `abs` in capacity/GCD but retain their sign in residue arithmetic before Python modulo; zero weights are handled by the same formulas. The list containers are newly allocated and mutable; residue cells are sets and the update replaces a cell with a newly constructed set rather than mutating the tail set.
+- No discrepancy between these Python recurrences and the stated A5 mathematical recurrence was observed at source level. This is a source audit, not a formal refinement proof.
+- Next proof target (design target only, not yet proved): define explicit Lean machine states for the three concrete loop bodies and a relation to Python-observable list/set contents; prove a one-iteration transition simulation for each function, including index bounds and right-neighbor reads, then prove initialization-to-final-state correspondence by induction over the descending loop counter. Before claiming equivalence, separately validate the Python semantic bridge for list allocation/replacement, integer operations, `range`, and set comprehension/modulo behavior. No AST/bytecode equivalence or interpreter semantics theorem exists yet.
