@@ -6031,103 +6031,6 @@ theorem initial_state_invariant
 
 
 
-/-!
-## Mathematical consequences of exact suffix capacity
--/
-
-/-- Capacity is monotone in the nonnegative radius. -/
-theorem list_suffix_capacity_mono_radius
-    (r₁ r₂ : ℕ) (weights : List ℤ) (hr : r₁ ≤ r₂) :
-    listSuffixCapacity (r₁ : ℤ) weights ≤
-      listSuffixCapacity (r₂ : ℤ) weights := by
-  induction weights with
-  | nil =>
-      simp [listSuffixCapacity]
-  | cons weight weights ih =>
-      simp only [listSuffixCapacity]
-      have hr' : (r₁ : ℤ) ≤ (r₂ : ℤ) := by
-        exact_mod_cast hr
-      exact add_le_add
-        (mul_le_mul_of_nonneg_right hr' (abs_nonneg weight)) ih
-
-/-- Adding a new head weight cannot decrease suffix capacity when the
-radius is nonnegative. -/
-theorem list_suffix_capacity_cons_ge_tail
-    (r : ℕ) (weight : ℤ) (weights : List ℤ) :
-    listSuffixCapacity (r : ℤ) weights ≤
-      listSuffixCapacity (r : ℤ) (weight :: weights) := by
-  have hterm : 0 ≤ (r : ℤ) * |weight| :=
-    mul_nonneg (Int.natCast_nonneg r) (abs_nonneg weight)
-  simp [listSuffixCapacity]
-  omega
-
-/-- Adding a nonzero head weight strictly increases suffix capacity when
-the radius is positive. -/
-theorem list_suffix_capacity_cons_gt_tail
-    (r : ℕ) (weight : ℤ) (weights : List ℤ)
-    (hr : 0 < r) (hweight : weight ≠ 0) :
-    listSuffixCapacity (r : ℤ) weights <
-      listSuffixCapacity (r : ℤ) (weight :: weights) := by
-  have hr' : (0 : ℤ) < (r : ℤ) := by
-    exact_mod_cast hr
-  have hw' : (0 : ℤ) < |weight| := abs_pos.mpr hweight
-  have hterm : 0 < (r : ℤ) * |weight| := mul_pos hr' hw'
-  simp [listSuffixCapacity]
-  omega
-
-/-- A zero radius annihilates every suffix capacity. -/
-theorem list_suffix_capacity_zero_radius
-    (weights : List ℤ) :
-    listSuffixCapacity 0 weights = 0 := by
-  induction weights with
-  | nil =>
-      simp [listSuffixCapacity]
-  | cons weight weights ih =>
-      simp [listSuffixCapacity, ih]
-
-/-- A zero head weight contributes nothing and leaves the tail capacity
-unchanged. -/
-theorem list_suffix_capacity_zero_head
-    (r : ℤ) (weights : List ℤ) :
-    listSuffixCapacity r (0 :: weights) = listSuffixCapacity r weights := by
-  simp [listSuffixCapacity]
-
-/-- Capacity is additive under list concatenation. This is the scalar
-composition law for the maximum absolute contribution of two adjacent
-segments. -/
-theorem list_suffix_capacity_append
-    (r : ℤ) (left right : List ℤ) :
-    listSuffixCapacity r (left ++ right) =
-      listSuffixCapacity r left + listSuffixCapacity r right := by
-  induction left with
-  | nil =>
-      simp [listSuffixCapacity]
-  | cons weight left ih =>
-      change
-        r * |weight| + listSuffixCapacity r (left ++ right) =
-          (r * |weight| + listSuffixCapacity r left) +
-            listSuffixCapacity r right
-      rw [ih]
-      ring
-
-/-- The machine progress relation orients each operational transition
-toward its successor, for well-founded induction. -/
-def PythonSuffixCapacityMachineProgress
-    (next state : PythonSuffixCapacityMachine) : Prop :=
-  PythonSuffixCapacityMachineTransition state next
-
-/-- The Capacity Machine has no infinite transition chain: its natural
-cursor is a strictly decreasing well-founded rank. -/
-theorem python_suffix_capacity_machine_progress_wellFounded :
-    WellFounded PythonSuffixCapacityMachineProgress := by
-  exact (measure (fun state : PythonSuffixCapacityMachine => state.next)).wf.mono
-    (fun next state h =>
-      python_suffix_capacity_machine_transition_decreases h)
-
-#print axioms list_suffix_capacity_mono_radius
-#print axioms list_suffix_capacity_cons_gt_tail
-#print axioms list_suffix_capacity_append
-#print axioms python_suffix_capacity_machine_progress_wellFounded
 
 
 end AksiLatticeFormal
@@ -8971,6 +8874,105 @@ theorem python_suffix_capacity_machine_terminal_has_no_step
 #print axioms list_suffix_capacity_is_exact_maximum
 #print axioms python_suffix_capacity_machine_transition_deterministic
 #print axioms python_suffix_capacity_machine_transition_decreases
+
+
+/-!
+## Mathematical consequences of exact suffix capacity
+-/
+
+/-- Capacity is monotone in the nonnegative radius. -/
+theorem list_suffix_capacity_mono_radius
+    (r₁ r₂ : ℕ) (weights : List ℤ) (hr : r₁ ≤ r₂) :
+    listSuffixCapacity (r₁ : ℤ) weights ≤
+      listSuffixCapacity (r₂ : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp only [listSuffixCapacity]
+      have hr' : (r₁ : ℤ) ≤ (r₂ : ℤ) := by
+        exact_mod_cast hr
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right hr' (abs_nonneg weight)) ih
+
+/-- Adding a new head weight cannot decrease suffix capacity when the
+radius is nonnegative. -/
+theorem list_suffix_capacity_cons_ge_tail
+    (r : ℕ) (weight : ℤ) (weights : List ℤ) :
+    listSuffixCapacity (r : ℤ) weights ≤
+      listSuffixCapacity (r : ℤ) (weight :: weights) := by
+  have hterm : 0 ≤ (r : ℤ) * |weight| :=
+    mul_nonneg (Int.natCast_nonneg r) (abs_nonneg weight)
+  simp [listSuffixCapacity]
+  omega
+
+/-- Adding a nonzero head weight strictly increases suffix capacity when
+the radius is positive. -/
+theorem list_suffix_capacity_cons_gt_tail
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (hr : 0 < r) (hweight : weight ≠ 0) :
+    listSuffixCapacity (r : ℤ) weights <
+      listSuffixCapacity (r : ℤ) (weight :: weights) := by
+  have hr' : (0 : ℤ) < (r : ℤ) := by
+    exact_mod_cast hr
+  have hw' : (0 : ℤ) < |weight| := abs_pos.mpr hweight
+  have hterm : 0 < (r : ℤ) * |weight| := mul_pos hr' hw'
+  simp [listSuffixCapacity]
+  omega
+
+/-- A zero radius annihilates every suffix capacity. -/
+theorem list_suffix_capacity_zero_radius
+    (weights : List ℤ) :
+    listSuffixCapacity 0 weights = 0 := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp [listSuffixCapacity, ih]
+
+/-- A zero head weight contributes nothing and leaves the tail capacity
+unchanged. -/
+theorem list_suffix_capacity_zero_head
+    (r : ℤ) (weights : List ℤ) :
+    listSuffixCapacity r (0 :: weights) = listSuffixCapacity r weights := by
+  simp [listSuffixCapacity]
+
+/-- Capacity is additive under list concatenation. This is the scalar
+composition law for the maximum absolute contribution of two adjacent
+segments. -/
+theorem list_suffix_capacity_append
+    (r : ℤ) (left right : List ℤ) :
+    listSuffixCapacity r (left ++ right) =
+      listSuffixCapacity r left + listSuffixCapacity r right := by
+  induction left with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight left ih =>
+      change
+        r * |weight| + listSuffixCapacity r (left ++ right) =
+          (r * |weight| + listSuffixCapacity r left) +
+            listSuffixCapacity r right
+      rw [ih]
+      ring
+
+/-- The machine progress relation orients each operational transition
+toward its successor, for well-founded induction. -/
+def PythonSuffixCapacityMachineProgress
+    (next state : PythonSuffixCapacityMachine) : Prop :=
+  PythonSuffixCapacityMachineTransition state next
+
+/-- The Capacity Machine has no infinite transition chain: its natural
+cursor is a strictly decreasing well-founded rank. -/
+theorem python_suffix_capacity_machine_progress_wellFounded :
+    WellFounded PythonSuffixCapacityMachineProgress := by
+  exact (measure (fun state : PythonSuffixCapacityMachine => state.next)).wf.mono
+    (fun next state h =>
+      python_suffix_capacity_machine_transition_decreases h)
+
+#print axioms list_suffix_capacity_mono_radius
+#print axioms list_suffix_capacity_cons_gt_tail
+#print axioms list_suffix_capacity_append
+#print axioms python_suffix_capacity_machine_progress_wellFounded
 
 
 end AksiLatticeFormal
