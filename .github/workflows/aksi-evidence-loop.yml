@@ -35,7 +35,13 @@ jobs:
         with:
           node-version: "22"
       - name: Run evidence loop lifecycle tests
-        run: node --test tests/aksi-evidence-loop.test.cjs
+        run: |
+          node --test tests/aksi-evidence-loop.test.cjs
+          node tests/claim-evidence.test.cjs
+          node tests/evidence-passport.test.cjs
+          node tests/aksi-answer-router.test.cjs
+          node tests/aksi-answer-integration.test.cjs
+          node tests/aksi-browser-release-contract.test.cjs
       - name: Check JavaScript syntax
         run: |
           node --check modules/aksi-evidence-loop.js
