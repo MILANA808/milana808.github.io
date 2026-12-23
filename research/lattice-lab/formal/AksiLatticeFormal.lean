@@ -8489,9 +8489,10 @@ theorem python_suffix_capacity_source_table_length
       weights.length + 1 := by
   rw [python_suffix_capacity_source_loop_refines_lean
     radius weights iterations hiterations]
-  exact
+  have hmachineLength :=
     (pythonSuffixCapacityMachineRun iterations
       (pythonSuffixCapacityMachineInitial radius weights)).table_length
+  simpa [hweights] using hmachineLength
 
 /-- The Python source loop's right-neighbor read is always in bounds:
 the descending index is valid and the allocated table has length n+1. -/
@@ -8520,7 +8521,7 @@ theorem python_suffix_capacity_source_write_uses_direct_right_read
       table.set i
         (radius * |weights[i]'(by
           change weights.length - (iteration + 1) < weights.length
-          exact Nat.sub_lt (by omega) (by omega)| +
+          exact Nat.sub_lt (by omega) (by omega))| +
           table[i + 1]'(by
             have hi :=
               python_suffix_capacity_source_range_index_bound
