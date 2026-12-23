@@ -8377,9 +8377,7 @@ def pythonSuffixCapacitySourceWrite
   if hiteration : iteration < weights.length then
     let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
     table.set i
-      (radius * |weights[i]'(by
-        dsimp [pythonSuffixCapacitySourceRangeIndex]
-        omega)| + ((table[i + 1]?).getD 0))
+      (radius * |weights[i]'(by omega)| + ((table[i + 1]?).getD 0))
   else
     table
 
@@ -8457,7 +8455,14 @@ theorem python_suffix_capacity_source_loop_refines_lean
         (pythonSuffixCapacityMachineInitial radius weights)).next =
           weights.length - iterations := by
     simpa [pythonSuffixCapacityMachineInitial] using hcursor
-  rw [hsource, hcursor'] at hmachine
+  change
+    (pythonSuffixCapacityMachineRun iterations
+      (pythonSuffixCapacityMachineInitial radius weights)).table =
+      pythonSuffixCapacityLoopState radius weights
+        (pythonSuffixCapacityMachineRun iterations
+          (pythonSuffixCapacityMachineInitial radius weights)).next at hmachine
+  rw [hcursor'] at hmachine
+  rw [hsource]
   exact hmachine.symm
 
 #print axioms python_suffix_capacity_source_range_covers
