@@ -92,6 +92,7 @@
     const assessment = passport.evidence_assessment || {};
     const evidence = Array.isArray(assessment.evidence) ? assessment.evidence : [];
     for (const item of evidence) {
+      if (!["supports", "contradicts", "unclear"].includes(item.relation)) return { valid: false, reason: "invalid_evidence_relation", claim_id: item.claim_id };
       if (!item.quote || !item.passage || !item.passage.includes(item.quote)) return { valid: false, reason: "quote_not_in_passage", claim_id: item.claim_id };
       const source = sourceByUrl.get(item.source && item.source.url);
       if (!source) return { valid: false, reason: "evidence_source_not_in_passport", source: item.source && item.source.url };
@@ -120,11 +121,14 @@
     const unsigned = withoutFields(passport, ["integrity", "reviewer_signature"]);
     const signedPayloadDigest = await passportApi.sha256(unsigned);
     if (signedPayloadDigest !== signature.signed_payload_sha256) return { valid: false, reason: "signed_payload_digest_mismatch" };
+    const reviewerLabels = [...new Set(evidence.map(item => String(item.review && item.review.reviewer || "")).filter(Boolean))];
+    if (reviewerLabels.some(label => label !== String(signature.reviewer_label || ""))) return { valid: false, reason: "reviewer_label_mismatch" };
     const message = signatureMessage(signedPayloadDigest, String(signature.reviewer_label || ""));
-    const signatureValid = await provider.verify(message, base64ToBytes(signature.signature_base64), signature.public_key_jwk, {
+    let signatureValid = false;
+    try { signatureValid = await provider.verify(message, base64ToBytes(signature.signature_base64), signature.public_key_jwk, {
       algorithm: { name: "ECDSA", namedCurve: "P-256" },
       signAlgorithm: { name: "ECDSA", hash: "SHA-256" }
-    });
+    }); } catch (_) { signatureValid = false; }
     if (!signatureValid) return { valid: false, reason: "signature_invalid" };
     const fingerprint = await passportApi.sha256(signature.public_key_jwk);
     const signerTrusted = Boolean(options.expectedPublicKeyFingerprint && options.expectedPublicKeyFingerprint === fingerprint);
