@@ -8,6 +8,8 @@ on:
       - "aksi-answer-router.js"
       - "index.html"
       - "tests/aksi-evidence-loop.test.cjs"
+      - "docs/AKSI-EVIDENCE-LOOP-TEST-PROTOCOL.md"
+      - "docs/AKSI-CYCLE3-PRIOR-ART-AND-GAP-REVIEW.md"
       - ".github/workflows/aksi-evidence-loop.yml"
   pull_request:
     paths:
