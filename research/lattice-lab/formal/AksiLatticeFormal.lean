@@ -4992,7 +4992,7 @@ theorem dfs_root_exhaustion_clears_state
     (hevent : DFSRootExhaustion r state next) :
     next = { frames := [], path := [] } := by
   cases hevent with
-  | exhausted state root hframes _hcursor =>
+  | exhausted root hframes _hcursor =>
       simpa [operationalRootPop] using
         operational_root_pop_clears_state state root hframes hshape
 
