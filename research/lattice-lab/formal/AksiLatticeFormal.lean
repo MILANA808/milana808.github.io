@@ -6467,6 +6467,87 @@ theorem operational_terminal_success_sound
         rw [← hpartial, hsuccess]
 
 
+/--
+A terminal-success event matching the concrete Python loop: the active
+frame selects its current cursor, the next index is the end of the weights,
+the executable viability filter retains the target, and the updated partial
+sum equals that target. This is an event contract, not an interpreter
+execution theorem.
+-/
+def DFSTerminalSuccess
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s : DFSOperationalState) (frame : DFSOperationalFrame)
+    (target : ℤ) : Prop :=
+  ∃ rest weight,
+    s.frames = frame :: rest ∧
+    weights[frame.index]? = some weight ∧
+    frame.index + 1 = weights.length ∧
+    frame.nextCoefficient ≤ (r : ℤ) ∧
+    target ∈ pythonViableCandidatesExecutable
+      r weights (frame.index + 1)
+      (frame.partialSum + frame.nextCoefficient * weight)
+      moduli frame.candidates ∧
+    frame.partialSum + frame.nextCoefficient * weight = target
+
+/--
+A terminal-success event on an invariant live state yields a bounded exact
+witness. The retained-target conjunct records the actual executable filter
+condition used by Python before its equality-based return.
+-/
+theorem operational_terminal_event_from_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (s : DFSOperationalState) (frame : DFSOperationalFrame)
+    (target : ℤ)
+    (hinv : DFSOperationalStateInvariant r weights scale moduli s)
+    (hevent : DFSTerminalSuccess r weights moduli s frame target) :
+    (∀ c ∈ s.path ++ [frame.nextCoefficient],
+      -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
+      listWeightedSum weights (s.path ++ [frame.nextCoefficient]) = target ∧
+      target ∈ pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + frame.nextCoefficient *
+          (weights[frame.index]?.getD 0)) moduli frame.candidates := by
+  rcases hinv with
+    ⟨hweights, hnodup, hframesMatch, hshape, hcursorInv,
+      hparent, hprovenance, hpruning, hpathShape, hpathBounded⟩
+  rcases hevent with
+    ⟨rest, weight, hframes, hweight, hterminal, hcursorUpper,
+      hretained, hsuccess⟩
+  have hframeMatch :
+      OperationalFrameMatchesPrefix
+        frame (weights.take s.path.length) s.path := by
+    cases rest with
+    | nil =>
+        simpa [OperationalFramesMatchPath] using hframesMatch
+    | cons next tail =>
+        change s.path ≠ [] ∧
+          OperationalFrameMatchesPrefix
+            frame (weights.take s.path.length) s.path ∧
+          OperationalFramesMatchPath weights (next :: tail) s.path.dropLast
+          at hframesMatch
+        exact hframesMatch.2.1
+  have hcursorLower :
+      -(r : ℤ) ≤ frame.nextCoefficient :=
+    (hcursorInv frame (by simp [hframes])).1
+  have hcoefficient :
+      -(r : ℤ) ≤ frame.nextCoefficient ∧
+        frame.nextCoefficient ≤ (r : ℤ) :=
+    ⟨hcursorLower, hcursorUpper⟩
+  have hpathBounded' :
+      ∀ c ∈ s.path, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := by
+    simpa [OperationalPathBounded] using hpathBounded
+  have hsound := operational_terminal_success_sound
+    r weights frame s.path weight frame.nextCoefficient target
+    hframeMatch hpathBounded' hweight hterminal hcoefficient hsuccess
+  have hweightValue :
+      weights[frame.index]?.getD 0 = weight := by
+    simp [hweight]
+  refine ⟨?_, ?_, ?_⟩
+  · intro c hc
+    exact hsound.1 c hc
+  · exact hsound.2
+  · simpa [hweightValue] using hretained
+
 /-- The active frame's cursor is irrelevant to its path/prefix match. -/
 theorem operational_frames_match_path_top_cursor_irrel
     (weights : List ℤ) (frame : DFSOperationalFrame)
