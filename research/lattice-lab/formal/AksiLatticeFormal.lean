@@ -8145,6 +8145,15 @@ def pythonSuffixCapacityMachineStep
       table_length := by
         simp [m.table_length] }
 
+/-- Transport a bounded read and its enclosing update together. The bounds
+are quantified independently so equality elimination occurs before the read. -/
+private theorem capacity_set_transport
+    (a b : List ℤ) (i k : ℕ) (v : ℤ)
+    (ha : k < a.length) (hb : k < b.length) (h : a = b) :
+    a.set i (v + a[k]'ha) = b.set i (v + b[k]'hb) := by
+  subst b
+  rfl
+
 /-- One machine transition preserves the cursor-indexed suffix-table
 specification. The right-neighbor read is in bounds by the table-length
 invariant; no default-valued read is used by the machine. -/
@@ -8178,8 +8187,21 @@ theorem python_suffix_capacity_machine_step_matches
     (m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1])) =
       pythonSuffixCapacityLoopState m.radius m.weights i
   change m.table = pythonSuffixCapacityLoopState m.radius m.weights m.next at hmatch
-  rw [hmatch, hnextEq]
-  simpa [hrightSpec] using hstep
+  have heq : m.table = pythonSuffixCapacityLoopState m.radius m.weights (i + 1) :=
+    hmatch.trans (congrArg (pythonSuffixCapacityLoopState m.radius m.weights) hnextEq)
+  have hread :
+      (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec =
+        ((pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]?).getD 0 := by
+    simp [List.getElem?_eq_getElem hrightSpec]
+  calc
+    m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1]) =
+        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).set i
+          (m.radius * |m.weights[i]| +
+            (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec) :=
+      capacity_set_transport _ _ _ _ _ hright hrightSpec heq
+    _ = _ := by
+      rw [hread]
+      exact hstep
 
 /-- The machine's right-to-left cursor is strictly decreased by one
 successful transition. -/
