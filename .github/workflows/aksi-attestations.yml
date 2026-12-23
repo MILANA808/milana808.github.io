@@ -27,7 +27,7 @@ jobs:
       - name: Checkout exact triggering SHA
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Install pinned Lean toolchain
         shell: bash
@@ -43,7 +43,7 @@ jobs:
 
       - name: Record source SHA and build job identity
         env:
-          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           WORKFLOW_NAME: ${{ github.workflow }}
           BUILD_JOB_NAME: Lean build artifact
         run: |
@@ -63,7 +63,7 @@ jobs:
       - name: Upload Lean build artifact and metadata
         uses: actions/upload-artifact@v6
         with:
-          name: aksi-lean-build-${{ github.sha }}
+          name: aksi-lean-build-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             research/lattice-lab/formal/.lake/build/lib/lean/AksiLatticeFormal.olean
             aksi-lean-build-metadata.json
@@ -84,7 +84,7 @@ jobs:
       - name: Download artifact from Lean build job
         uses: actions/download-artifact@v6
         with:
-          name: aksi-lean-build-${{ github.sha }}
+          name: aksi-lean-build-${{ github.event.pull_request.head.sha || github.sha }}
           path: attestation-subject
 
       - name: Generate SLSA build provenance attestation
