@@ -6,12 +6,14 @@ on:
       - "research/**"
       - "aksi-research-lab.js"
       - "tests/aksi-research-lab.test.cjs"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-research-lab.yml"
   pull_request:
     paths:
       - "research/**"
       - "aksi-research-lab.js"
       - "tests/aksi-research-lab.test.cjs"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-research-lab.yml"
 permissions:
   contents: read
