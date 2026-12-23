@@ -56,6 +56,8 @@ test("full evidence loop retrieves candidates, abstains from automatic truth cla
     evidenceReview: routed.evidenceReview
   });
   assert.equal(passport.sources.length, 1);
+  assert.match(passport.sources[0].excerpt, /Synthetic fixture passage/);
+  assert.match(passport.sources[0].canonical_excerpt_sha256, /^[0-9a-f]{64}$/);
   assert.equal(passport.evidence_review.status, "insufficient");
   assert.equal(passport.evidence_assessment.status, "insufficient");
   assert.equal(passport.evidence_assessment.assessment_basis, "manual_review_required");
