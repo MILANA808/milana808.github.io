@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - aksi/a2-preservation-2026-12-19
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
