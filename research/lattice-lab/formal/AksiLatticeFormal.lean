@@ -8248,7 +8248,7 @@ theorem python_suffix_capacity_machine_run_next_zero
         rw [python_suffix_capacity_machine_step_next]
         omega
       · have hzero : m.next = 0 := by omega
-        simp [pythonSuffixCapacityMachineRun, hnext, hzero]
+        simp [pythonSuffixCapacityMachineRun, hzero]
 
 /-- Every intermediate result of a sufficiently fueled concrete machine
 run remains equal to the cursor-indexed suffix-capacity specification. -/
@@ -8268,7 +8268,19 @@ theorem python_suffix_capacity_machine_run_matches
         · rw [python_suffix_capacity_machine_step_next]
           omega
         · exact python_suffix_capacity_machine_step_matches m hnext hmatch
-      · exact hmatch
+      · simpa [pythonSuffixCapacityMachineRun, hnext] using hmatch
+
+/-- The runner does not change the machine's fixed radius or weights. -/
+theorem python_suffix_capacity_machine_run_parameters
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine) :
+    (pythonSuffixCapacityMachineRun fuel m).radius = m.radius ∧
+      (pythonSuffixCapacityMachineRun fuel m).weights = m.weights := by
+  induction fuel generalizing m with
+  | zero => rfl
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext, ih]
+      · simp [pythonSuffixCapacityMachineRun, hnext]
 
 /-- End-to-end correctness of the explicit right-to-left capacity machine:
 starting from its allocated zero table, a finite run reaches cursor zero
@@ -8291,14 +8303,16 @@ theorem python_suffix_capacity_machine_complete
     python_suffix_capacity_machine_run_next_zero
       weights.length (pythonSuffixCapacityMachineInitial radius weights)
       le_rfl
+  obtain ⟨hradius, hweights⟩ :=
+    python_suffix_capacity_machine_run_parameters
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
   constructor
   · exact hzero
   · change
       (pythonSuffixCapacityMachineRun weights.length
         (pythonSuffixCapacityMachineInitial radius weights)).table =
           pythonSuffixCapacityTable radius weights
-    rw [hfinal]
-    rw [hzero]
+    rw [hfinal, hradius, hweights, hzero]
     exact python_suffix_capacity_loop_state_terminal radius weights
 
 #print axioms python_suffix_capacity_machine_run_next_zero
