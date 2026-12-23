@@ -6391,6 +6391,23 @@ theorem list_take_succ_eq_append_of_getElem?_eq_some
             head :: (tail.take n ++ [x])
           exact congrArg (List.cons head) (ih n h')
 
+/-- The recursive list sum and the operational DFS prefix sum agree.
+This is proved structurally rather than relying on simplifier unfolding. -/
+private theorem listWeightedSum_eq_dfsWeightedPrefixSum
+    (weights coefficients : List ℤ) :
+    listWeightedSum weights coefficients =
+      dfsWeightedPrefixSum weights coefficients := by
+  induction weights generalizing coefficients with
+  | nil => rfl
+  | cons weight weights ih =>
+      cases coefficients with
+      | nil => rfl
+      | cons coefficient coefficients =>
+          change coefficient * weight + listWeightedSum weights coefficients =
+            coefficient * weight + dfsWeightedPrefixSum weights coefficients
+          exact congrArg (fun total : ℤ => coefficient * weight + total)
+            (ih coefficients)
+
 /-- A terminal DFS choice that reaches a signed target is an exact
 weighted-sum witness. This isolates return soundness from the later proof
 that the loop eventually reaches the terminal branch. -/
@@ -6423,7 +6440,8 @@ theorem operational_terminal_success_sound
           (weights.take path.length ++ [weight])
           (path ++ [coefficient]) := by
       conv_lhs => rw [hweights]
-      simp [listWeightedSum, dfsWeightedPrefixSum]
+      exact listWeightedSum_eq_dfsWeightedPrefixSum
+        (weights.take path.length ++ [weight]) (path ++ [coefficient])
     _ = dfsWeightedPrefixSum (weights.take path.length) path +
           coefficient * weight :=
       dfsWeightedPrefixSum_append_one
