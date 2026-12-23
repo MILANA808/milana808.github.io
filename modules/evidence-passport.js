@@ -109,7 +109,9 @@
         schema: String(input.evidenceAssessment.schema || "aksi-manual-evidence-assessment/1.0"),
         status: String(input.evidenceAssessment.status || "insufficient"),
         assessment_basis: String(input.evidenceAssessment.assessment_basis || "manual_review_required"),
-        evidence_count: Number.isFinite(Number(input.evidenceAssessment.evidence_count)) ? Number(input.evidenceAssessment.evidence_count) : 0,
+        evidence_count: input.evidenceAssessment.evidence_count == null
+          ? (Array.isArray(input.evidenceAssessment.evidence) ? input.evidenceAssessment.evidence.length : 0)
+          : (Number.isFinite(Number(input.evidenceAssessment.evidence_count)) ? Number(input.evidenceAssessment.evidence_count) : 0),
         evidence: snapshotAssessmentEvidence(input.evidenceAssessment.evidence),
         note: String(input.evidenceAssessment.note || "Reviewer-entered assessment; not objective proof."),
       } : {
