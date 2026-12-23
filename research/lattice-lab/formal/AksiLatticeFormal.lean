@@ -6605,13 +6605,9 @@ theorem dfs_step_preserves_invariant
           rw [hprunePrefix] at hpruneRest
           refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
             hparentRest, hprovRest, hpruneRest, ?_⟩
-          · have hdropLength : path.dropLast.length + 1 = path.length := by
-              cases path with
-              | nil => contradiction
-              | cons head tail => simp
-            change (child :: parent :: rest).length = path.length + 1 at hshape
-            simp only [List.length_cons] at hshape ⊢
-            omega
+          · exact operational_pop_child_preserves_shape
+              ⟨child :: parent :: rest, path⟩ child parent rest
+              pathPrefix coefficient rfl hpathEq hshape
           · intro f hf
             exact hcursorInv f (by
               change f ∈ parent :: rest at hf
@@ -6707,7 +6703,7 @@ theorem dfs_step_preserves_invariant
               (child :: advanceOperationalFrames (parent :: rest))
               (path ++ [coefficient])
             simp only [advanceOperationalFrames, OperationalFramesMatchPath]
-            refine ⟨by rfl, ?_, ?_⟩
+            refine ⟨by simp, ?_, ?_⟩
             · simpa [htake] using hchildMatch
             · simpa [advanceOperationalFrames] using hmatchAdvanced
           · exact operational_push_child_preserves_shape
