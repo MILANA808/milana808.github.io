@@ -8344,8 +8344,8 @@ theorem python_suffix_capacity_source_range_first (length : ℕ) :
 theorem python_suffix_capacity_source_range_index_bound
     (length iteration : ℕ) (hiteration : iteration < length) :
     pythonSuffixCapacitySourceRangeIndex length iteration < length := by
-  simp [pythonSuffixCapacitySourceRangeIndex]
-  omega
+  change length - (iteration + 1) < length
+  exact Nat.sub_lt (by omega) (by omega)
 
 /-- Consecutive iterations of the descending range select adjacent cells,
 moving strictly from right to left. -/
@@ -8353,7 +8353,7 @@ theorem python_suffix_capacity_source_range_descends
     (length iteration : ℕ) (hiteration : iteration + 1 < length) :
     pythonSuffixCapacitySourceRangeIndex length (iteration + 1) + 1 =
       pythonSuffixCapacitySourceRangeIndex length iteration := by
-  simp [pythonSuffixCapacitySourceRangeIndex]
+  change length - ((iteration + 1) + 1) + 1 = length - (iteration + 1)
   omega
 
 /-- The descending range visits every valid list index exactly once:
@@ -8377,7 +8377,9 @@ def pythonSuffixCapacitySourceWrite
   if hiteration : iteration < weights.length then
     let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
     table.set i
-      (radius * |weights[i]'(by omega)| + ((table[i + 1]?).getD 0))
+      (radius * |weights[i]'(by
+        change weights.length - (iteration + 1) < weights.length
+        exact Nat.sub_lt (by omega) (by omega))| + ((table[i + 1]?).getD 0))
   else
     table
 
@@ -8455,12 +8457,7 @@ theorem python_suffix_capacity_source_loop_refines_lean
         (pythonSuffixCapacityMachineInitial radius weights)).next =
           weights.length - iterations := by
     simpa [pythonSuffixCapacityMachineInitial] using hcursor
-  change
-    (pythonSuffixCapacityMachineRun iterations
-      (pythonSuffixCapacityMachineInitial radius weights)).table =
-      pythonSuffixCapacityLoopState radius weights
-        (pythonSuffixCapacityMachineRun iterations
-          (pythonSuffixCapacityMachineInitial radius weights)).next at hmachine
+  unfold PythonSuffixCapacityMachineMatches at hmachine
   rw [hcursor'] at hmachine
   rw [hsource]
   exact hmachine.symm
