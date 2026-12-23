@@ -182,3 +182,14 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Build with warnings as errors, LeanChecker and placeholder scan passed; axiom audit: 801 declarations, allowlist only `propext`, `Classical.choice`, `Quot.sound`.
 - Signed-sum regression and Velvet pilot passed. The source includes `dfs_step_preserves_invariant` and `dfs_terminal_success_sound`.
 - This is a checkpoint, not a proof of full Python refinement or DFS termination. PR #429 remains draft; no merge performed.
+
+## A2 — root-frame exhaustion checkpoint (2026-12-23)
+
+- Lean source head: `f98aa83620c436271ba9eac2afdf992a6ac78a6d`.
+- Added `operationalRootPop` and `operational_root_pop_clears_state`. Under `OperationalStackPathShape`, a state with exactly one root frame necessarily has an empty path; dropping the root frame therefore yields the empty stack and empty path. This formalizes the root-specific branch corresponding to Python's conditional path-pop being skipped when no parent frame remains.
+- Exact-head Automated Proof Pipeline: [run 51227255989](https://github.com/MILANA808/milana808.github.io/actions/runs/51227255989) — SUCCESS. The finite signed-sum regression, Velvet pilot, Lean build with warnings treated as errors, LeanChecker, and placeholder scan all passed.
+- Exact axiom audit: 817 declarations under `AksiLatticeFormal`; all dependencies within `[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, or `sorryAx` placeholders found.
+- Lean build log: `Build completed successfully (8925 jobs).`; LeanChecker action SUCCESS.
+- Build provenance attestation: [run 51227256012](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256012) — SUCCESS. Research Lab: [run 51227256193](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256193) — SUCCESS.
+- Scope: only `research/lattice-lab/formal/AksiLatticeFormal.lean` and this proof log are changed in PR #429. Python implementation remains untouched.
+- Limitation: this theorem covers root-frame exhaustion under the abstract stack/path shape invariant. It does not yet prove the full Python loop refines `DFSStep`, nor global termination, completeness, or first-witness behavior. PR #429 remains Draft and unmerged.
