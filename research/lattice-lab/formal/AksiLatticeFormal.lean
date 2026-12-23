@@ -8459,6 +8459,10 @@ theorem python_suffix_capacity_source_loop_refines_lean
     simpa [pythonSuffixCapacityMachineInitial] using hcursor
   unfold PythonSuffixCapacityMachineMatches at hmachine
   rw [hcursor'] at hmachine
+  obtain ⟨hradius, hweights⟩ :=
+    python_suffix_capacity_machine_run_parameters iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
+  rw [hradius, hweights] at hmachine
   rw [hsource]
   exact hmachine.symm
 
