@@ -8769,7 +8769,7 @@ theorem capacity_attaining_coefficients_mem
       ⟨weight, hweight, rfl⟩
     by_cases hw : 0 ≤ weight
     · simp [hw]
-    · simp
+    · simp [hw]
 
 /-- The chosen legal coefficients realize the full sum of absolute
 coordinate contributions, exactly equal to suffix capacity. -/
@@ -8779,7 +8779,7 @@ theorem list_weighted_sum_capacity_attaining_coefficients
       listSuffixCapacity (r : ℤ) weights := by
   induction weights with
   | nil =>
-      simp [capacityAttainingCoefficients, listWeightedSum, listSuffixCapacity]
+      simp [listWeightedSum, listSuffixCapacity]
   | cons weight weights ih =>
       change
         (if 0 ≤ weight then (r : ℤ) else -(r : ℤ)) * weight +
