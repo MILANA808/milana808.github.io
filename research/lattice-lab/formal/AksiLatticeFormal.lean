@@ -7311,7 +7311,7 @@ theorem dfs_live_state_has_next_event
         ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
           _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
       have hcursorBound := hcursorBounds frame (by simp)
-      have hindexBound := hinv.2 frame (by simp [state])
+      have hindexBound := hinv.2 frame (by simp)
       by_cases hexhausted : (r : ℤ) < frame.nextCoefficient
       · have hcursor : frame.nextCoefficient = (r : ℤ) + 1 := by
           omega
@@ -7439,7 +7439,7 @@ theorem dfs_step_exclusive_terminal
           omega
   | pop child parent rest hframes hcursor =>
       cases hterminal with
-      | found _ terminalFrame terminalRest terminalWeight coefficient target
+      | found terminalFrame terminalRest terminalWeight coefficient target
           hterminalFrames hterminalCursor hterminalWeight hterminalIndex
           hcoefficient hviable hsuccess =>
           have hframeEq : child = terminalFrame :=
@@ -7455,14 +7455,14 @@ theorem dfs_step_exclusive_root_exhaustion
         (∃ next, DFSRootExhaustion r state next)) := by
   rintro ⟨⟨next, hstep⟩, ⟨rootNext, hroot⟩⟩
   cases hstep with
-  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       cases hroot with
       | exhausted root hrootFrames hrootCursor =>
           have hframeEq : frame = root :=
             (List.cons.inj (hframes.symm.trans hrootFrames)).1
           subst root
           omega
-  | push s parent child rest coefficient weight hframes hcursor
+  | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       cases hroot with
@@ -7471,7 +7471,7 @@ theorem dfs_step_exclusive_root_exhaustion
             (List.cons.inj (hframes.symm.trans hrootFrames)).1
           subst root
           omega
-  | pop s child parent rest hframes hcursor =>
+  | pop child parent rest hframes hcursor =>
       cases hroot with
       | exhausted root hrootFrames hrootCursor =>
           have hframesEq : child :: parent :: rest = [root] :=
@@ -7491,7 +7491,7 @@ theorem dfs_terminal_exclusive_root_exhaustion
   | found frame rest weight coefficient target hframes hcursor
       hweight hterminalIndex hcoefficient hviable hsuccess =>
       cases hroot with
-      | exhausted _ root hrootFrames hrootCursor =>
+      | exhausted root hrootFrames hrootCursor =>
           have hframeEq : frame = root :=
             (List.cons.inj (hframes.symm.trans hrootFrames)).1
           subst root
