@@ -223,3 +223,29 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Existing Lean contracts already include one-step indexed read/compute/write lemmas for capacity, GCD, and residue tables, plus frame/path, candidate provenance, pruning-soundness, transition-preservation, and index-bound invariants.
 - Remaining refinement gap: prove a loop-wide invariant connecting the concrete descending indexed writes (including initialized cells and right-neighbor reads) to the complete capacity/GCD/residue tables; then connect the combined ordered `viable_targets` filter and actual Python DFS execution to the Lean operational transitions. Finite regression and Velvet pilot are supporting evidence, not a universal Python refinement proof.
 - PR #429 remains Draft/open and unmerged. No Python source was changed and no merge was performed.
+
+
+## A5 — loop-wide Lean list-state correctness for suffix tables (2026-12-23)
+
+- Verified PR #429 head: `b38020a5822555eeafe4c2a3e1a3d5d09729c7e3`; branch `aksi/a2-preservation-2026-12-19`; PR remains open, Draft, and unmerged.
+- The A5 formalization was already present in the Lean source at the A4 source commit `4d9723589b1dfcbe78aadfd724f06afbb2163ef4` (Lean blob `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c)); the current log-only head has the same Lean blob. No Lean source change was necessary for this checkpoint.
+- Explicit finite-run models:
+  - `pythonSuffixCapacityIndexedRun`
+  - `pythonSuffixGcdIndexedRun`
+  - `pythonSuffixResidueIndexedRun`
+  - synchronized product model `pythonSuffixTablesIndexedRun`.
+- Loop-wide induction theorems identify every intermediate state after `k ≤ weights.length` writes with its cursor-indexed state:
+  - `python_suffix_capacity_indexed_run_eq_loop_state`
+  - `python_suffix_gcd_indexed_run_eq_loop_state`
+  - `python_suffix_residue_indexed_run_eq_loop_state`.
+- Completion theorems establish that exactly `weights.length` indexed writes produce the corresponding full recursive tables:
+  - `python_suffix_capacity_indexed_run_complete`
+  - `python_suffix_gcd_indexed_run_complete`
+  - `python_suffix_residue_indexed_run_complete`.
+- The synchronized results are packaged by `python_suffix_tables_indexed_run_eq_loop_state` and `python_suffix_tables_indexed_run_complete`.
+- Boundary/index support includes `list_drop_cursor_eq_cons_drop_succ` for every `n < weights.length`; cursor-derived one-step contracts for all three tables; initial/terminal state equalities; and total right-neighbor reads using the table-length lemmas. The residue initial state explicitly has the terminal `{0}` cell.
+- Exact current-head Pipeline #381: [run 51362386137](https://github.com/MILANA808/milana808.github.io/actions/runs/51362386137) — SUCCESS. Its jobs completed successfully: Lean build with `--wfail`, unfinished-proof placeholder scan, LeanChecker/axiom-audit workflow, signed-sum finite regression, Velvet mutable DFS invariant pilot, and verification report. The run's head SHA is exactly `b38020a5822555eeafe4c2a3e1a3d5d09729c7e3`.
+- The same Lean blob was also checked at source commit `4d9723589b1dfcbe78aadfd724f06afbb2163ef4` by Pipeline #380: [run 51273731759](https://github.com/MILANA808/milana808.github.io/actions/runs/51273731759) — SUCCESS.
+- Precise proof boundary: A5 proves a finite Lean list-state execution model and its induction-level equivalence to the recursive Lean specifications, including the synchronized triple. It does **not** prove that Python interpreter execution or Python mutable list/set objects refine this model. The actual Python source remains unchanged; that runtime refinement is still open.
+- No new Lean declarations were added in this checkpoint because the complete loop-wide theorem family was already present and passed the exact-head pipeline. This entry corrects the earlier A4 note that described the loop-wide proof as still outstanding.
+- Python source was not modified. PR #429 remains Draft/open and unmerged.
