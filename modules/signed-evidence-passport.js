@@ -79,6 +79,11 @@
       [source.url, source.requested_url, source.final_url].filter(Boolean).map(url => [url, source])
     ));
     for (const source of (Array.isArray(passport.sources) ? passport.sources : [])) {
+      if (source.excerpt && source.source_excerpt_sha256) {
+        const rawDigest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.excerpt));
+        const rawHex = Array.from(new Uint8Array(rawDigest), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (rawHex !== source.source_excerpt_sha256) return { valid: false, reason: "raw_source_excerpt_digest_mismatch", source: source.url };
+      }
       if (source.excerpt && source.canonical_excerpt_sha256) {
         const actual = await passportApi.sha256(source.excerpt);
         if (actual !== source.canonical_excerpt_sha256) return { valid: false, reason: "source_excerpt_digest_mismatch", source: source.url };
@@ -90,7 +95,8 @@
       if (!item.quote || !item.passage || !item.passage.includes(item.quote)) return { valid: false, reason: "quote_not_in_passage", claim_id: item.claim_id };
       const source = sourceByUrl.get(item.source && item.source.url);
       if (!source) return { valid: false, reason: "evidence_source_not_in_passport", source: item.source && item.source.url };
-      if (source.excerpt && !source.excerpt.includes(item.quote) && !String(source.excerpt).includes(item.quote)) {
+      const retainedText = String(source.excerpt || "") + "\\n" + String(source.search_result_excerpt || "");
+      if (!retainedText.includes(item.quote)) {
         return { valid: false, reason: "quote_not_in_source_snapshot", source: item.source.url };
       }
     }
