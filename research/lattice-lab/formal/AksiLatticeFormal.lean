@@ -7310,7 +7310,7 @@ theorem dfs_live_state_has_next_event
       rcases hinv.1 with
         ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
           _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
-      have hcursorBound := hcursorBounds frame (by simp [state])
+      have hcursorBound := hcursorBounds frame (by simp)
       have hindexBound := hinv.2 frame (by simp [state])
       by_cases hexhausted : (r : ℤ) < frame.nextCoefficient
       · have hcursor : frame.nextCoefficient = (r : ℤ) + 1 := by
@@ -7333,7 +7333,7 @@ theorem dfs_live_state_has_next_event
                 (List.getElem?_eq_none_iff).mp hlookup
               omega
           | some weight =>
-              exact ⟨weight, hlookup⟩
+              exact ⟨weight, rfl⟩
         let childIndex := frame.index + 1
         let childPartial := frame.partialSum + frame.nextCoefficient * weight
         let childCandidates :=
@@ -7346,14 +7346,13 @@ theorem dfs_live_state_has_next_event
             hcursor hweight
           · intro hpush
             rcases hpush with ⟨hnonterminal, hviable⟩
-            exact hempty (by
-              simpa [childCandidates, childIndex, childPartial] using hviable)
+            exact hviable hempty
           · intro hsuccess
             rcases hsuccess with ⟨hterminal, target, htarget, _heq⟩
             have htarget' : target ∈ childCandidates := by
               simpa [childCandidates, childIndex, childPartial] using htarget
             rw [hempty] at htarget'
-            exact List.not_mem_nil target htarget'
+            simp [hempty] at htarget'
         · by_cases hnonterminal : childIndex < weights.length
           · let child : DFSOperationalFrame :=
               ⟨childIndex, childPartial, childCandidates, -(r : ℤ)⟩
@@ -7369,7 +7368,7 @@ theorem dfs_live_state_has_next_event
               cases hlist : childCandidates with
               | nil => exact False.elim (hempty hlist)
               | cons target tail =>
-                  exact ⟨target, by simp [hlist]⟩
+                  exact ⟨target, by simp⟩
             have htargetPartial : target = childPartial := by
               exact python_viable_terminal_candidate_eq_partial
                 r weights childIndex childPartial target moduli frame.candidates
@@ -7406,9 +7405,9 @@ theorem dfs_step_exclusive_terminal
         DFSTerminalSuccess r weights moduli state) := by
   rintro ⟨⟨next, hstep⟩, hterminal⟩
   cases hstep with
-  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       cases hterminal with
-      | found _ terminalFrame terminalRest terminalWeight coefficient target
+      | found terminalFrame terminalRest terminalWeight coefficient target
           hterminalFrames hterminalCursor hterminalWeight hterminalIndex
           hcoefficient hviable hsuccess =>
           have hframeEq : frame = terminalFrame :=
@@ -7427,18 +7426,18 @@ theorem dfs_step_exclusive_terminal
             simpa [hcoefficient, hweightEq] using hsuccess
           exact hnotSuccess
             ⟨hterminalIndex, target, hviable', hsuccess'⟩
-  | push s parent child rest coefficient weight hframes hcursor
+  | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       cases hterminal with
-      | found _ terminalFrame terminalRest terminalWeight terminalCoefficient target
+      | found terminalFrame terminalRest terminalWeight terminalCoefficient target
           hterminalFrames hterminalCursor hterminalWeight hterminalIndex
           hterminalCoefficient hterminalViable hsuccess =>
           have hframeEq : parent = terminalFrame :=
             (List.cons.inj (hframes.symm.trans hterminalFrames)).1
           subst terminalFrame
           omega
-  | pop s child parent rest hframes hcursor =>
+  | pop child parent rest hframes hcursor =>
       cases hterminal with
       | found _ terminalFrame terminalRest terminalWeight coefficient target
           hterminalFrames hterminalCursor hterminalWeight hterminalIndex
@@ -7458,7 +7457,7 @@ theorem dfs_step_exclusive_root_exhaustion
   cases hstep with
   | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       cases hroot with
-      | exhausted _ root hrootFrames hrootCursor =>
+      | exhausted root hrootFrames hrootCursor =>
           have hframeEq : frame = root :=
             (List.cons.inj (hframes.symm.trans hrootFrames)).1
           subst root
@@ -7467,14 +7466,14 @@ theorem dfs_step_exclusive_root_exhaustion
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       cases hroot with
-      | exhausted _ root hrootFrames hrootCursor =>
+      | exhausted root hrootFrames hrootCursor =>
           have hframeEq : parent = root :=
             (List.cons.inj (hframes.symm.trans hrootFrames)).1
           subst root
           omega
   | pop s child parent rest hframes hcursor =>
       cases hroot with
-      | exhausted _ root hrootFrames hrootCursor =>
+      | exhausted root hrootFrames hrootCursor =>
           have hframesEq : child :: parent :: rest = [root] :=
             hframes.symm.trans hrootFrames
           have htailEq : parent :: rest = [] :=
@@ -7489,7 +7488,7 @@ theorem dfs_terminal_exclusive_root_exhaustion
         (∃ next, DFSRootExhaustion r state next)) := by
   rintro ⟨hterminal, ⟨next, hroot⟩⟩
   cases hterminal with
-  | found _ frame rest weight coefficient target hframes hcursor
+  | found frame rest weight coefficient target hframes hcursor
       hweight hterminalIndex hcoefficient hviable hsuccess =>
       cases hroot with
       | exhausted _ root hrootFrames hrootCursor =>
