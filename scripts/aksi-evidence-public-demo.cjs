@@ -43,18 +43,28 @@ async function runDemo() {
   const causalPassage = "SYNTHETIC FIXTURE: X and Y were observed together; this observation does not establish that X causes Y.";
   const causal = review(causalClaim, "unclear", causalPassage, "does not establish that X causes Y");
 
-  const passport = await passportApi.create({
+  const passport = await globalThis.AKSIEvidenceLoop.createPassport({
     request: supportingClaim.text,
     answer: "Manual review status: supported (synthetic fixture only).",
     provider: "AKSI public demonstrator",
+    claim: supportingClaim,
+    assessments: [{
+      relation: "supports",
+      passage: supportingPassage,
+      quote: "the sample value is 42",
+      url: FIXTURE_URL,
+      title: "SYNTHETIC FIXTURE — not a real source",
+      retrievedAt: REVIEWED_AT,
+      reviewedBy: "demo-reviewer (fixture identity; not authenticated)",
+      reviewedAt: REVIEWED_AT
+    }],
     sources: [{
       title: "SYNTHETIC FIXTURE — not a real source",
       url: FIXTURE_URL,
       provider: "fixture",
       text: supportingPassage,
       retrieved_at: REVIEWED_AT
-    }],
-    evidenceAssessment: supported
+    }]
   });
   const intact = await passportApi.verify(passport);
   const tampered = structuredClone(passport);
