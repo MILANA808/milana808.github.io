@@ -30,7 +30,7 @@ No post-quantum claim is made.
 
 The verifier recomputes the outer passport digest, source excerpt hashes, quote/source relationships, assessment evidence count and status from recorded relations, and the ECDSA signature. It rejects a changed URL, quote, review label, or signed payload even if an attacker recomputes the unkeyed outer SHA-256 digest.
 
-The verifier cannot establish that the source is authoritative, that the reviewer interpreted it correctly, or that a self-presented public key belongs to a named person.
+The verifier detects URL, quote, review-label and payload changes after a reviewer signature, even if an attacker recomputes the outer unkeyed digest. Without a reviewer signature, SHA-256 alone cannot prevent an attacker from changing both the record and its digest. The verifier cannot establish that the source is authoritative, that the reviewer interpreted it correctly, or that a self-presented public key belongs to a named person.
 
 ## Reproduction
 
