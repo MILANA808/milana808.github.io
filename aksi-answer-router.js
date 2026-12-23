@@ -144,6 +144,7 @@
       };
     }
     const webApi = root.AKSI_INTERNET;
+    const realSourceApi = root.AKSIRealSourceEvidence;
     const explicitSearch = isExplicitSearch(q);
     const useWeb = options.useWeb === true || explicitSearch;
     let evidence = [];
@@ -154,9 +155,12 @@
       } else {
         try {
           const searchQuery = explicitSearch ? q.replace(/^(?:проверь в интернете|найди в интернете|поищи в интернете|последние новости|актуальные новости|найди|поищи|поиск|узнай)\s*/i, "") : q;
-          const pack = await webApi.gather(searchQuery, { mode: explicitSearch ? "full" : "lite" });
+          const pack = realSourceApi && typeof realSourceApi.gather === "function"
+            ? await realSourceApi.gather(searchQuery, { mode: explicitSearch ? "full" : "lite", limit: 6 })
+            : await webApi.gather(searchQuery, { mode: explicitSearch ? "full" : "lite" });
           evidence = Array.isArray(pack && pack.evidence) ? pack.evidence.slice(0, 6) : [];
-          if (pack && Array.isArray(pack.errors) && pack.errors.length && !evidence.length) searchError = pack.errors.join("; ");
+          const errors = pack && (pack.search_errors || pack.errors);
+          if (Array.isArray(errors) && errors.length && !evidence.length) searchError = errors.join("; ");
         } catch (error) {
           searchError = String(error && error.message || error);
         }
