@@ -7086,7 +7086,7 @@ theorem dfs_step_preserves_frame_index_bound
     (hstep : DFSStep r weights moduli s s') :
     ∀ frame ∈ s'.frames, frame.index < weights.length := by
   cases hstep with
-  | advance state frame rest weight hframes _hcursor _hweight _hnotPush _hnotSuccess =>
+  | advance frame rest weight hframes _hcursor _hweight _hnotPush _hnotSuccess =>
       have hbound' : ∀ f ∈ frame :: rest, f.index < weights.length := by
         simpa [hframes] using hbound
       intro f hf
@@ -7097,7 +7097,7 @@ theorem dfs_step_preserves_frame_index_bound
       · subst f
         simpa [advanceOperationalFrames] using hbound' frame (by simp)
       · exact hbound' f (by simp [htail])
-  | push state parent child rest coefficient weight hframes _hcursor
+  | push parent child rest coefficient weight hframes _hcursor
       _hcoefficient _hweight _hindex _hsum _hchildCursor _hcandidates
       hnonterminal _hviable =>
       have hbound' : ∀ f ∈ parent :: rest, f.index < weights.length := by
@@ -7114,7 +7114,7 @@ theorem dfs_step_preserves_frame_index_bound
         · subst f
           simpa [advanceOperationalFrames] using hbound' parent (by simp)
         · exact hbound' f (by simp [hrest])
-  | pop state child parent rest hframes _hcursor =>
+  | pop child parent rest hframes _hcursor =>
       have hbound' : ∀ f ∈ child :: parent :: rest, f.index < weights.length := by
         simpa [hframes] using hbound
       intro f hf
