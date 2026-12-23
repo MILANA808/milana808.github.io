@@ -50,6 +50,8 @@ jobs:
           node tests/aksi-answer-router.test.cjs
           node tests/aksi-answer-integration.test.cjs
           node tests/aksi-browser-release-contract.test.cjs
+          node tests/main-ui-contract.test.cjs
+          node tests/main-workspace.test.cjs
           node --test tests/aksi-crypto-provider.test.js
           node --test tests/aksi-integrity-key-storage.test.cjs
           node --test tests/aksi-trust-csprng-labels.test.cjs
