@@ -10,10 +10,10 @@
     try {
       const url = new URL(String(value || ""));
       if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
-      let host = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+      let host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
       if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
-      if (host.includes(":")) return !(/^::1$|^fc|^fd|^fe80|^::ffff:127\\./i.test(host));
-      if (/^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(host)) {
+      if (host.includes(":")) return !(/^::1$|^fc|^fd|^fe80|^::ffff:127\./i.test(host));
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
         const parts = host.split(".").map(Number), [a,b] = parts;
         if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
             (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
