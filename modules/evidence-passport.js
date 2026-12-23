@@ -34,10 +34,16 @@
         provider_version: input.providerVersion ? String(input.providerVersion) : null,
         app_version: String(input.appVersion || "AKSI MATRIX"),
       },
-      sources: Array.isArray(input.sources) ? input.sources.slice(0, 30).map((source) => ({
-        title: String(source.title || "").slice(0, 300),
-        url: String(source.url || "").slice(0, 2000),
-        retrieved_at: source.retrieved_at || null,
+      sources: Array.isArray(input.sources) ? await Promise.all(input.sources.slice(0, 30).map(async (source) => {
+        const excerpt = String(source.text || source.snippet || source.summary || "").slice(0, 1200);
+        return {
+          title: String(source.title || "").slice(0, 300),
+          url: String(source.url || "").slice(0, 2000),
+          provider: String(source.provider || source.source || "").slice(0, 120),
+          retrieved_at: source.retrieved_at || null,
+          excerpt: excerpt,
+          canonical_excerpt_sha256: excerpt ? await sha256(excerpt) : null,
+        };
       })) : [],
       evidence_review: input.evidenceReview && typeof input.evidenceReview === "object" ? {
         schema: String(input.evidenceReview.schema || "aksi-evidence-review-summary/1.0"),
