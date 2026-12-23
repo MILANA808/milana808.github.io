@@ -7346,10 +7346,8 @@ theorem dfs_live_state_has_next_event
             hcursor hweight
           · intro hpush
             rcases hpush with ⟨hnonterminal, hviable⟩
-            exact hempty (by simpa [childCandidates, childIndex, childPartial] using
-              (show pythonViableCandidatesExecutable r weights (frame.index + 1)
-                (frame.partialSum + frame.nextCoefficient * weight)
-                moduli frame.candidates = childCandidates by rfl))
+            exact hempty (by
+              simpa [childCandidates, childIndex, childPartial] using hviable)
           · intro hsuccess
             rcases hsuccess with ⟨hterminal, target, htarget, _heq⟩
             have htarget' : target ∈ childCandidates := by
