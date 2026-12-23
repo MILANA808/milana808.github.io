@@ -8975,4 +8975,136 @@ theorem python_suffix_capacity_machine_progress_wellFounded :
 #print axioms python_suffix_capacity_machine_progress_wellFounded
 
 
+
+
+/-!
+## DFS coefficient-cursor history
+
+The main operational invariant bounds each cursor, but a bound alone does
+not prove that the DFS has visited every earlier coefficient. This separate
+history invariant records that each live frame cursor is exactly the initial
+negative-radius cursor plus a natural number of completed attempts. Since
+advance and push increment the parent cursor by one, and pop only removes a
+child, the invariant proves that no coefficient is skipped.
+-/
+
+/-- A frame cursor is the initial coefficient cursor plus a count of
+completed attempts, bounded by the size of the coefficient alphabet. -/
+def DFSFrameCursorHistory (r : ℕ) (frame : DFSOperationalFrame) : Prop :=
+  ∃ attempts : ℕ,
+    frame.nextCoefficient = -(r : ℤ) + (attempts : ℤ) ∧
+    attempts ≤ 2 * r + 1
+
+/-- Every active frame carries a valid no-skipped-coefficient history. -/
+def DFSFramesCursorHistory
+    (r : ℕ) (frames : List DFSOperationalFrame) : Prop :=
+  ∀ frame ∈ frames, DFSFrameCursorHistory r frame
+
+/-- The initial root cursor has completed zero coefficient attempts. -/
+theorem dfs_initial_state_cursor_history
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ []) :
+    DFSFramesCursorHistory r
+      (dfsOperationalInitialState r weights scale moduli).frames := by
+  intro frame hframe
+  simp [dfsOperationalInitialState, hinitial] at hframe
+  subst frame
+  exact ⟨0, by simp, by omega⟩
+
+/-- Every ordinary DFS transition preserves the cursor-history invariant.
+A forward advance or push consumes exactly one coefficient attempt; a pop
+removes the exhausted child and leaves the parent's history unchanged. -/
+theorem dfs_step_preserves_cursor_history
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {s s' : DFSOperationalState}
+    (hhistory : DFSFramesCursorHistory r s.frames)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSFramesCursorHistory r s'.frames := by
+  classical
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      intro f hf
+      have hf' : f ∈ advanceOperationalFrames (frame :: rest) := by
+        simpa [operationalAdvance, hframes] using hf
+      simp [advanceOperationalFrames] at hf'
+      rcases hf' with hactive | hrest
+      · subst f
+        rcases hhistory frame (by simp [hframes]) with
+          ⟨attempts, hcursorEq, hattempts⟩
+        refine ⟨attempts + 1, ?_, ?_⟩
+        · omega
+        · omega
+      · exact hhistory f (by simp [hframes, hrest])
+
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      intro f hf
+      have hf' : f ∈ child :: advanceOperationalFrames (parent :: rest) := by
+        simpa [operationalPushChild, hframes] using hf
+      simp only [List.mem_cons] at hf'
+      rcases hf' with hchild | hparentRest
+      · subst f
+        refine ⟨0, ?_, by omega⟩
+        rw [hchildCursor]
+        simp
+      · simp [advanceOperationalFrames] at hparentRest
+        rcases hparentRest with hparent | hrest
+        · subst f
+          rcases hhistory parent (by simp [hframes]) with
+            ⟨attempts, hcursorEq, hattempts⟩
+          refine ⟨attempts + 1, ?_, ?_⟩
+          · omega
+          · omega
+        · exact hhistory f (by simp [hframes, hrest])
+
+  | pop child parent rest hframes hcursor =>
+      intro f hf
+      have hf' : f ∈ (child :: parent :: rest).drop 1 := by
+        simpa [operationalPop, hframes] using hf
+      have hf'' : f ∈ parent :: rest := by
+        simpa using hf'
+      exact hhistory f (by simp [hframes, hf''])
+
+/-- Cursor history is preserved along every finite operational DFS trace. -/
+theorem dfs_reachable_preserves_cursor_history
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {start state : DFSOperationalState}
+    (hstart : DFSFramesCursorHistory r start.frames)
+    (hreachable : DFSReachable r weights moduli start state) :
+    DFSFramesCursorHistory r state.frames := by
+  induction hreachable with
+  | refl => exact hstart
+  | step hreach hstep ih =>
+      exact dfs_step_preserves_cursor_history r weights moduli ih hstep
+
+/-- Every state reachable from the concrete Python-shaped initial state
+has a cursor history for every active frame. -/
+theorem dfs_reachable_from_initial_cursor_history
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state) :
+    DFSFramesCursorHistory r state.frames :=
+  dfs_reachable_preserves_cursor_history r weights moduli
+    (dfs_initial_state_cursor_history r weights scale moduli hinitial)
+    hreachable
+
+/-- The cursor-history invariant implies the operational cursor bounds. -/
+theorem dfs_cursor_history_implies_cursor_bounds
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1 := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  omega
+
+#print axioms dfs_step_preserves_cursor_history
+#print axioms dfs_reachable_preserves_cursor_history
+#print axioms dfs_reachable_from_initial_cursor_history
+
+
 end AksiLatticeFormal
