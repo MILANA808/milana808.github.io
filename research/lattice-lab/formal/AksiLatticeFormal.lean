@@ -6391,6 +6391,47 @@ theorem list_take_succ_eq_append_of_getElem?_eq_some
             head :: (tail.take n ++ [x])
           exact congrArg (List.cons head) (ih n h')
 
+/-- A terminal DFS choice that reaches a signed target is an exact
+weighted-sum witness. This isolates return soundness from the later proof
+that the loop eventually reaches the terminal branch. -/
+theorem operational_terminal_success_sound
+    (r : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame)
+    (path : List ℤ) (weight coefficient target : ℤ)
+    (hframe : OperationalFrameMatchesPrefix
+      frame (weights.take path.length) path)
+    (hweight : weights[frame.index]? = some weight)
+    (hterminal : frame.index + 1 = weights.length)
+    (hcoefficient : -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ))
+    (hsuccess : frame.partialSum + coefficient * weight = target) :
+    listWeightedSum weights (path ++ [coefficient]) = target := by
+  rcases hframe with ⟨hindex, hlength, hpartial⟩
+  have hpathIndex : path.length = frame.index := by
+    calc
+      path.length = (weights.take path.length).length := hlength.symm
+      _ = frame.index := hindex.symm
+  have htake := list_take_succ_eq_append_of_getElem?_eq_some
+    weights frame.index weight hweight
+  have hweights : weights = weights.take path.length ++ [weight] := by
+    calc
+      weights = weights.take weights.length := by simp
+      _ = weights.take (frame.index + 1) := by rw [← hterminal]
+      _ = weights.take frame.index ++ [weight] := htake
+      _ = weights.take path.length ++ [weight] := by rw [hpathIndex]
+  calc
+    listWeightedSum weights (path ++ [coefficient]) =
+        dfsWeightedPrefixSum
+          (weights.take path.length ++ [weight])
+          (path ++ [coefficient]) := by
+      rw [hweights]
+      rfl
+    _ = dfsWeightedPrefixSum (weights.take path.length) path +
+          coefficient * weight :=
+      dfsWeightedPrefixSum_append_one
+        (weights.take path.length) [] path weight coefficient hlength
+    _ = target := by
+      rw [← hpartial, hsuccess]
+
+
 /-- The active frame's cursor is irrelevant to its path/prefix match. -/
 theorem operational_frames_match_path_top_cursor_irrel
     (weights : List ℤ) (frame : DFSOperationalFrame)
