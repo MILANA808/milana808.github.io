@@ -8211,4 +8211,99 @@ theorem python_suffix_capacity_machine_step_next
   rfl
 
 
+/-!
+## Complete finite execution of the explicit suffix-capacity machine
+
+The fuel-bounded runner repeatedly invokes the concrete read-compute-write
+transition. Its fuel is a proof-relevant upper bound on the remaining cursor;
+the cursor theorem proves that every recursive call consumes exactly one unit.
+-/
+
+/-- Execute at most `fuel` concrete machine transitions, stopping when the
+right-to-left cursor reaches zero. -/
+def pythonSuffixCapacityMachineRun
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine) :
+    PythonSuffixCapacityMachine :=
+  match fuel with
+  | 0 => m
+  | fuel + 1 =>
+      if hnext : 0 < m.next then
+        pythonSuffixCapacityMachineRun fuel
+          (pythonSuffixCapacityMachineStep m hnext)
+      else m
+
+/-- A run with enough fuel terminates at cursor zero. -/
+theorem python_suffix_capacity_machine_run_next_zero
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : m.next ≤ fuel) :
+    (pythonSuffixCapacityMachineRun fuel m).next = 0 := by
+  induction fuel generalizing m with
+  | zero =>
+      have hzero : m.next = 0 := by omega
+      simp [pythonSuffixCapacityMachineRun, hzero]
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        apply ih
+        rw [python_suffix_capacity_machine_step_next]
+        omega
+      · have hzero : m.next = 0 := by omega
+        simp [pythonSuffixCapacityMachineRun, hnext, hzero]
+
+/-- Every intermediate result of a sufficiently fueled concrete machine
+run remains equal to the cursor-indexed suffix-capacity specification. -/
+theorem python_suffix_capacity_machine_run_matches
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : m.next ≤ fuel)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineRun fuel m) := by
+  induction fuel generalizing m with
+  | zero =>
+      exact hmatch
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        apply ih
+        · rw [python_suffix_capacity_machine_step_next]
+          omega
+        · exact python_suffix_capacity_machine_step_matches m hnext hmatch
+      · exact hmatch
+
+/-- End-to-end correctness of the explicit right-to-left capacity machine:
+starting from its allocated zero table, a finite run reaches cursor zero
+and its concrete final table equals the recursive suffix-capacity table. -/
+theorem python_suffix_capacity_machine_complete
+    (radius : ℤ) (weights : List ℤ) :
+    let finalState :=
+      pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)
+    finalState.next = 0 ∧
+      finalState.table = pythonSuffixCapacityTable radius weights := by
+  dsimp
+  have hinitial :=
+    python_suffix_capacity_machine_initial_matches radius weights
+  have hfinal :=
+    python_suffix_capacity_machine_run_matches
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
+      le_rfl hinitial
+  have hzero :=
+    python_suffix_capacity_machine_run_next_zero
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
+      le_rfl
+  constructor
+  · exact hzero
+  · change
+      (pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)).table =
+          pythonSuffixCapacityTable radius weights
+    rw [hfinal]
+    rw [hzero]
+    exact python_suffix_capacity_loop_state_terminal radius weights
+
+#print axioms python_suffix_capacity_machine_run_next_zero
+#print axioms python_suffix_capacity_machine_run_matches
+#print axioms python_suffix_capacity_machine_complete
+
+
 end AksiLatticeFormal
