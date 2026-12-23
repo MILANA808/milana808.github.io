@@ -6423,7 +6423,7 @@ theorem operational_terminal_success_sound
           (weights.take path.length ++ [weight])
           (path ++ [coefficient]) := by
       rw [hweights]
-      simp [List.take_append, hlength]
+      simp [listWeightedSum, dfsWeightedPrefixSum]
     _ = dfsWeightedPrefixSum (weights.take path.length) path +
           coefficient * weight :=
       dfsWeightedPrefixSum_append_one
