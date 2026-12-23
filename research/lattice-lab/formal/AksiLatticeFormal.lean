@@ -7802,7 +7802,6 @@ theorem dfsFrameRank_exhausted
     (hcursor : frame.nextCoefficient = (radius : ℤ) + 1) :
     dfsFrameRank radius weights frame = 1 := by
   unfold dfsFrameRank
-  have hdepth : 0 < weights.length - frame.index := by omega
   have hdepthEq :
       weights.length - frame.index =
         (weights.length - frame.index - 1) + 1 := by omega
