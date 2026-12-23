@@ -280,3 +280,35 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Python API boundary observed in source: the public entry point validates the radius as an exact nonnegative integer and validates weights as exact integers before invoking the helper. The private helper itself is not a standalone validator. The Lean result is a mathematical source-loop refinement over unbounded integers and persistent lists; it is not a proof of CPython bytecode/interpreter semantics or of the complete DFS runtime.
 - **Stage I accepted for the explicit mathematical source-loop model and its stepwise refinement to the independent Capacity Machine.** The proof does not by itself establish the later DFS search soundness/completeness claims.
 - PR #429 remains open, Draft, and unmerged. Python remains untouched. The proof log is updated only after the exact-head full verification above.
+
+
+## Capacity Machine correctness and exact maximum consequences (2026-12-23; exact-head verified)
+
+- PR #429; branch `aksi/a2-preservation-2026-12-19`; exact source HEAD: `dff85a93c95f1efe3d1a9581515314139deca6e4`.
+- Lean blob: `5b376f3306e8545d334d1f6fdc83b15b9236a512`. Python blob remains `d7faa62fa5409465103e66e350348068309bef98`; Python was not modified.
+- Exact-head Automated Proof Pipeline #430: [run 51457822939](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822939) — SUCCESS. The Lean job checked out the exact HEAD SHA.
+- Exact-head Provenance #111: [run 51457822950](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822950) — SUCCESS; exact SHA checkout, build artifact, and SLSA provenance attestation all succeeded.
+- Exact-head Research Lab #944: [run 51457822994](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822994) — SUCCESS.
+- `lake build --wfail`: SUCCESS; 8,925 jobs. LeanChecker: SUCCESS. Full axiom audit: 1,049 declarations, all within `[propext, Classical.choice, Quot.sound]`. Placeholder scan: SUCCESS, no `sorry`, `admit`, or `sorryAx`. Signed-sum exhaustive regression and Velvet pilot: SUCCESS. No warnings or errors in the Lean build log.
+- Capacity Machine correctness chain already present and re-audited on this SHA: `python_suffix_capacity_machine_run_next_zero`, `python_suffix_capacity_machine_run_matches`, `python_suffix_capacity_machine_complete`. The machine's loop-state invariant identifies the processed suffix and still-zero unprocessed prefix; the completed run has cursor zero and table equal to `pythonSuffixCapacityTable`.
+- Added operational transition semantics:
+  - `PythonSuffixCapacityMachineTransition` and `python_suffix_capacity_machine_transition_deterministic`;
+  - `python_suffix_capacity_machine_transition_decreases`: every nonterminal transition strictly decreases the natural cursor;
+  - `python_suffix_capacity_machine_terminal_has_no_step`;
+  - `PythonSuffixCapacityMachineProgress` and `python_suffix_capacity_machine_progress_wellFounded`: the transition relation is well-founded.
+- Added exact mathematical characterization:
+  - `capacityAttainingCoefficients` constructs a legal coefficient vector by choosing the radius endpoint with the sign of each weight;
+  - `capacity_attaining_coefficients_mem` proves this vector lies in the full bounded coefficient box;
+  - `list_weighted_sum_capacity_attaining_coefficients` proves it attains the sum of absolute contributions;
+  - `list_suffix_capacity_is_exact_maximum` proves both the upper bound for every legal coefficient vector and existence of a witness attaining it.
+  Therefore, for a nonnegative integer radius, suffix capacity is the exact maximum possible absolute weighted contribution, not merely a conservative bound.
+- Added mathematical consequences:
+  - `list_suffix_capacity_mono_radius`: pointwise monotonicity in the nonnegative radius;
+  - `list_suffix_capacity_cons_ge_tail`: nondecrease when a head element is added;
+  - `list_suffix_capacity_cons_gt_tail`: strict increase when radius is positive and the added weight is nonzero;
+  - `list_suffix_capacity_zero_radius` and `list_suffix_capacity_zero_head`: exact zero-contribution boundary cases;
+  - `list_suffix_capacity_append`: additive composition under list concatenation.
+- Capacity pruning in the actual solver was checked against the Lean viability model. `python_viable_target_check_eq_true_iff` formalizes the ordered Boolean filter; `python_viable_target_check_rejects_below_capacity` and `python_viable_target_check_rejects_above_capacity` formalize the two interval rejection branches; `python_viable_target_of_bounded_completion` proves every genuine bounded completion satisfies the capacity, GCD, and residue conditions; `python_viable_candidate_rejection_has_no_completion` proves rejected candidates have no bounded suffix completion.
+- Logical boundary: the capacity interval is a necessary condition for a bounded completion, and its rejection is sound. Membership in the interval alone is not sufficient for an integer signed-sum completion; the solver also checks GCD and modular residues, which themselves remain necessary filters rather than a blanket completeness theorem.
+- **Stages II and III accepted on the exact SHA above** for the formal Capacity Machine, exact maximum characterization, scalar concatenation law, radius/suffix monotonicity, strict-growth conditions, and sound capacity pruning. This does not yet establish complete DFS search correctness or full Python runtime refinement.
+- PR #429 remains open, Draft, and unmerged.
