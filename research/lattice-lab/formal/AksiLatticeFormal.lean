@@ -8177,7 +8177,7 @@ theorem python_suffix_capacity_machine_step_matches
   change
     (m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1])) =
       pythonSuffixCapacityLoopState m.radius m.weights i
-  rw [hmatch]
+  simp only [hmatch]
   simpa [hrightSpec] using hstep
 
 /-- The machine's right-to-left cursor is strictly decreased by one
