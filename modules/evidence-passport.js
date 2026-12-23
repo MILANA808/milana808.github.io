@@ -108,6 +108,10 @@
       evidence_assessment: input.evidenceAssessment && typeof input.evidenceAssessment === "object" ? {
         schema: String(input.evidenceAssessment.schema || "aksi-manual-evidence-assessment/1.0"),
         status: String(input.evidenceAssessment.status || "insufficient"),
+        claim: input.evidenceAssessment.claim && typeof input.evidenceAssessment.claim === "object" ? {
+          id: String(input.evidenceAssessment.claim.id || "").slice(0, 120),
+          text: String(input.evidenceAssessment.claim.text || "").slice(0, 4000),
+        } : null,
         assessment_basis: String(input.evidenceAssessment.assessment_basis || "manual_review_required"),
         evidence_count: input.evidenceAssessment.evidence_count == null
           ? (Array.isArray(input.evidenceAssessment.evidence) ? input.evidenceAssessment.evidence.length : 0)
@@ -117,6 +121,7 @@
       } : {
         schema: "aksi-manual-evidence-assessment/1.0",
         status: "insufficient",
+        claim: null,
         assessment_basis: "manual_review_required",
         evidence_count: 0,
         evidence: [],
