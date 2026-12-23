@@ -8568,6 +8568,24 @@ theorem python_suffix_capacity_source_loop_final_refinement
       radius weights weights.length le_rfl
   · exact python_suffix_capacity_machine_complete radius weights
 
+
+/-- The empty-input boundary case agrees across the source-loop model,
+the concrete machine, and the mathematical table: the loop performs no
+writes and returns the single terminal zero cell. -/
+theorem python_suffix_capacity_source_empty_input
+    (radius : ℤ) :
+    pythonSuffixCapacityIndexedRun radius [] 0 = [0] ∧
+      (pythonSuffixCapacityMachineRun 0
+        (pythonSuffixCapacityMachineInitial radius [])).next = 0 ∧
+      (pythonSuffixCapacityMachineRun 0
+        (pythonSuffixCapacityMachineInitial radius [])).table = [0] ∧
+      pythonSuffixCapacityTable radius [] = [0] := by
+  simp [pythonSuffixCapacityIndexedRun, pythonSuffixCapacityInitialTable,
+    pythonSuffixCapacityMachineRun, pythonSuffixCapacityMachineInitial,
+    pythonSuffixCapacityTable]
+
+#print axioms python_suffix_capacity_source_empty_input
+
 #print axioms python_suffix_capacity_source_loop_final_refinement
 
 #print axioms python_suffix_capacity_source_range_covers
