@@ -7188,4 +7188,100 @@ theorem dfs_reachable_from_initial_invariant_with_index_bound
 #print axioms dfs_reachable_preserves_frame_index_bound
 #print axioms dfs_reachable_from_initial_invariant_with_index_bound
 
+
+/-! ## A3 — terminal candidate collapse and end-to-end witness contract -/
+
+/-- At the terminal suffix, executable viability can retain only the
+candidate equal to the current partial sum: the remaining capacity is zero. -/
+theorem python_viable_terminal_candidate_eq_partial
+    (r : ℕ) (weights : List ℤ) (index : ℕ)
+    (partialSum target : ℤ) (moduli : List ℕ) (candidates : List ℤ)
+    (hindex : index = weights.length)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hmem : target ∈ pythonViableCandidatesExecutable
+      r weights index partialSum moduli candidates) :
+    target = partialSum := by
+  have hcheck :
+      pythonViableTargetCheck r weights index partialSum target moduli = true :=
+    (List.mem_filter.mp hmem).2
+  have hv := (python_viable_target_check_eq_true_iff
+    r weights index partialSum target moduli hmoduli).mp hcheck
+  have hdrop : weights.drop index = [] := by
+    simp [hindex]
+  simp [pythonViableTarget, hdrop, listSuffixCapacity] at hv
+  omega
+
+
+/-- End-to-end terminal soundness: every reachable operational terminal
+event yields a full-length bounded coefficient vector summing to one of
+the original signed targets. This theorem concerns the Lean operational
+machine; it does not claim global termination or completeness of Python. -/
+theorem dfs_reachable_terminal_end_to_end
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hevent : DFSTerminalSuccess r weights moduli state) :
+    ∃ coefficients : List ℤ,
+      coefficients.length = weights.length ∧
+      (∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
+      (listWeightedSum weights coefficients = scale ∨
+        listWeightedSum weights coefficients = -scale) := by
+  have hinv := dfs_reachable_from_initial_invariant
+    r weights scale moduli hweights hnodup hmoduli hinitial hreachable
+  cases hevent with
+  | found frame rest weight coefficient target hframes hcursor
+      hweight hterminal hcoefficient hviable hsuccess =>
+      rcases hinv with
+        ⟨_hweights, _hnodup, hmatch, _hshape, hcursorInv,
+          _hparent, _hprovenance, _hpruning, _hpath, hpathBounded⟩
+      have hframeMatch :
+          OperationalFrameMatchesPrefix frame
+            (weights.take state.path.length) state.path := by
+        rw [hframes] at hmatch
+        cases rest with
+        | nil =>
+            simpa [OperationalFramesMatchPath] using hmatch
+        | cons next tail =>
+            simpa [OperationalFramesMatchPath] using hmatch.2.1
+      have hframeCursor := hcursorInv frame (by rw [hframes]; simp)
+      have hcoefficientBounded :
+          -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+        constructor
+        · rw [hcoefficient]
+          exact hframeCursor.1
+        · rw [hcoefficient]
+          exact hcursor
+      have hsound := operational_terminal_success_sound
+        r weights frame state.path weight coefficient target
+        hframeMatch hpathBounded hweight hterminal
+        hcoefficientBounded hsuccess
+      have htargetSigned :=
+        dfs_terminal_success_target_is_signed r weights scale moduli
+          (dfs_reachable_from_initial_invariant r weights scale moduli
+            hweights hnodup hmoduli hinitial hreachable)
+          (DFSTerminalSuccess.found state frame rest weight coefficient target
+            hframes hcursor hweight hterminal hcoefficient hviable hsuccess)
+          target
+          ⟨frame, rest, weight, coefficient, hframes, hweight,
+            hcoefficient, hviable, hsuccess⟩
+      have hpathIndex : frame.index = state.path.length := by
+        rcases hframeMatch with ⟨hindex, hlength, _hsum⟩
+        exact hindex.trans hlength
+      have hlength : (state.path ++ [coefficient]).length = weights.length := by
+        simp [hpathIndex, hterminal]
+      refine ⟨state.path ++ [coefficient], hlength, hsound.1, ?_⟩
+      rcases htargetSigned with hpos | hneg
+      · left
+        rw [hsound.2]
+        exact hpos
+      · right
+        rw [hsound.2]
+        exact hneg
+
 end AksiLatticeFormal
