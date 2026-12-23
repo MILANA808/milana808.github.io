@@ -433,7 +433,7 @@ if(answerRouter&&typeof answerRouter.answer==="function"){
    lastEvidenceClaims=Array.isArray(routed.claimCandidates)?routed.claimCandidates:[];
    $("aksiReviewClaimText").value=lastEvidenceClaims[0]?lastEvidenceClaims[0].text:"";
    const sourcePicker=$("aksiReviewSource");
-   if(sourcePicker){sourcePicker.replaceChildren();lastEvidenceSources.forEach((source,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(source.title||"Источник "+(index+1))+" · "+(source.retrieval_status==="fetched"?"страница получена":"только поисковый фрагмент");sourcePicker.appendChild(option);});if(!lastEvidenceSources.length){const option=document.createElement("option");option.value="";option.textContent="Нет доступных источников";sourcePicker.appendChild(option);}}
+   if(sourcePicker){sourcePicker.replaceChildren();lastEvidenceSources.forEach((source,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(source.title||"Источник "+(index+1))+" · "+(source.retrieval_status==="fetched"?"страница получена":source.retrieval_status==="fetched_empty"?"страница получена без текста":"только поисковый фрагмент");sourcePicker.appendChild(option);});if(!lastEvidenceSources.length){const option=document.createElement("option");option.value="";option.textContent="Нет доступных источников";sourcePicker.appendChild(option);}}
    $("chatStatus").textContent=(routed.statusText||("AKSI Answer Router · "+(routed.route||"обработано")))+(kernelRouteUsed?" · задача исполнена ядром":"");
    if(Array.isArray(routed.evidence)&&routed.evidence.length){
     $("aksiEvidence").style.display="block";
