@@ -6676,7 +6676,7 @@ theorem dfs_terminal_success_target_is_signed
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
     {s : DFSOperationalState}
     (hinv : DFSOperationalStateInvariant r weights scale moduli s)
-    (hevent : DFSTerminalSuccess r weights moduli s) :
+    (_hevent : DFSTerminalSuccess r weights moduli s) :
     ∀ target, (∃ frame rest weight coefficient,
       s.frames = frame :: rest ∧
       weights[frame.index]? = some weight ∧
