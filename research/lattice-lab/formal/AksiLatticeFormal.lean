@@ -7559,11 +7559,9 @@ theorem dfs_step_frame_delta
       hnonterminal hviable =>
       left
       simp [operationalPushChild, advanceOperationalFrames_length]
-      omega
   | pop child parent rest hframes hcursor =>
       right
       simp [operationalPop, hframes]
-      omega
 
 /-- Every live state has one of the requested three next-event groups:
 advance/push, terminal success, or pop/root exhaustion. -/
@@ -7604,7 +7602,6 @@ theorem dfs_forward_pop_events_exclusive
       hpopFrames hpopCursor hpopCoefficient hpopWeight hpopIndex
       hpopSum hpopChildCursor hpopCandidates hpopNonterminal hpopViable =>
       simp [operationalPushChild, advanceOperationalFrames_length] at hpopLen
-      omega
   | pop popChild popParent popRest hpopFrames hpopCursor =>
       cases hforward with
       | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
@@ -7625,7 +7622,6 @@ theorem dfs_forward_pop_events_exclusive
           omega
       | pop child parent rest hframes hcursor =>
           simp [operationalPop, hframes] at hforwardLen
-          omega
 
 /-- The three exact event groups are pairwise disjoint. -/
 theorem dfs_live_exact_event_groups_pairwise_disjoint
@@ -7638,7 +7634,7 @@ theorem dfs_live_exact_event_groups_pairwise_disjoint
           (∃ next, DFSRootExhaustion r state next)))) ∧
     (¬ (DFSTerminalSuccess r weights moduli state ∧
         ((∃ next, DFSPopEvent r weights moduli state next) ∨
-          (∃ next, DFSRootExhaustion r state next))) := by
+          (∃ next, DFSRootExhaustion r state next)))) := by
   constructor
   · intro h
     apply dfs_step_exclusive_terminal r weights moduli
