@@ -9,8 +9,47 @@
   function validHttpUrl(value) {
     try {
       const url = new URL(String(value || ""));
-      return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
+      let host = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+      if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+      if (host.includes(":")) return !(/^::1$|^fc|^fd|^fe80|^::ffff:127\\./i.test(host));
+      if (/^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(host)) {
+        const parts = host.split(".").map(Number), [a,b] = parts;
+        if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+            (a === 100 && b >= 64 && b <= 127) || a >= 224) return false;
+      }
+      return true;
     } catch (_) { return false; }
+  }
+
+  async function readBoundedBody(response, maxBytes) {
+    const limit = maxBytes || 2 * 1024 * 1024;
+    const length = Number(response.headers && response.headers.get && response.headers.get("content-length"));
+    if (Number.isFinite(length) && length > limit) {
+      const error = new Error("Source response exceeds the 2 MiB limit"); error.code = "body_too_large"; throw error;
+    }
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader(), chunks = []; let total = 0;
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        total += part.value.byteLength;
+        if (total > limit) {
+          try { await reader.cancel(); } catch (_) {}
+          const error = new Error("Source response exceeds the 2 MiB limit"); error.code = "body_too_large"; throw error;
+        }
+        chunks.push(part.value);
+      }
+      const joined = new Uint8Array(total); let offset = 0;
+      chunks.forEach(chunk => { joined.set(chunk, offset); offset += chunk.byteLength; });
+      return new TextDecoder().decode(joined);
+    }
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > limit) {
+      const error = new Error("Source response exceeds the 2 MiB limit"); error.code = "body_too_large"; throw error;
+    }
+    return text;
   }
 
   function stripMarkup(value) {
@@ -75,7 +114,7 @@
       const finalUrl = response.url || requestedUrl;
       if (!response.ok) return { ...base, final_url: finalUrl, http_status: response.status, retrieval_status: "http_error" };
       const contentType = String(response.headers && response.headers.get && response.headers.get("content-type") || "");
-      const raw = await response.text();
+      const raw = await readBoundedBody(response, options.maxResponseBytes);
       const pageText = stripMarkup(raw).slice(0, options.maxPageChars || 12000);
       if (!pageText) return { ...base, final_url: finalUrl, http_status: response.status, retrieval_status: "fetched_empty", source_available: true, content_type: contentType };
       const excerpt = pageText.slice(0, options.excerptChars || 1200);
@@ -94,7 +133,7 @@
     } catch (error) {
       return {
         ...base,
-        retrieval_status: error && error.name === "AbortError" ? "timeout" : "unavailable",
+        retrieval_status: error && error.code === "body_too_large" ? "body_too_large" : error && error.name === "AbortError" ? "timeout" : "unavailable",
         retrieval_error: String(error && error.message || error).slice(0, 240)
       };
     } finally {
