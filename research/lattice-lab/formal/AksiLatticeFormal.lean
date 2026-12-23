@@ -8771,7 +8771,6 @@ theorem capacity_attaining_coefficients_mem
     · simp [hw]
     · have hw' : weight ≤ 0 := le_of_not_ge hw
       simp [hw]
-      omega
 
 /-- The chosen legal coefficients realize the full sum of absolute
 coordinate contributions, exactly equal to suffix capacity. -/
