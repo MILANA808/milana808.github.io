@@ -5843,10 +5843,14 @@ def dfsOperationalInitialState
            nextCoefficient := -(r : ℤ) }],
       path := [] }
 
-/-- Unified A1 invariant for a live nonempty-input DFS execution.
+/-- Every coefficient already committed to the mutable DFS path is bounded. -/
+def OperationalPathBounded (r : ℕ) (path : List ℤ) : Prop :=
+  ∀ c ∈ path, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)
+
+/-- Unified invariant for a live nonempty-input DFS execution.
 It records the recursive stack/path relation, stack shape, cursor range,
-parent-before-child advancement, stable candidate provenance, and
-soundness of every removed candidate. -/
+parent-before-child advancement, stable candidate provenance, soundness
+of every removed candidate, and bounds on the committed path. -/
 def DFSOperationalStateInvariant
     (r : ℕ) (weights : List ℤ) (scale : ℤ)
     (moduli : List ℕ) (s : DFSOperationalState) : Prop :=
@@ -5862,7 +5866,8 @@ def DFSOperationalStateInvariant
     r weights scale moduli s.frames s.path ∧
   OperationalFramesPruningSound
     r weights scale s.frames s.path ∧
-  (s.frames.length > 1 → s.path ≠ [])
+  (s.frames.length > 1 → s.path ≠ []) ∧
+  OperationalPathBounded r s.path
 
 /-- Pointwise-equivalent Boolean predicates produce the same stable list
 filter. The induction follows `List.filter_cons`, preserving the order of
@@ -5898,7 +5903,7 @@ theorem initial_state_invariant
       (dfsOperationalInitialState r weights scale moduli) := by
   classical
   unfold DFSOperationalStateInvariant
-  refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [OperationalFramesMatchPath, OperationalFrameMatchesPrefix,
       dfsOperationalInitialState, hinitial, dfsWeightedPrefixSum]
   · simp [OperationalStackPathShape, dfsOperationalInitialState, hinitial]
@@ -5934,6 +5939,7 @@ theorem initial_state_invariant
       r weights 0 0 target moduli
       (pythonSignedInitialTargets scale) hmoduli htarget hrejected
   · simp [dfsOperationalInitialState, hinitial]
+  · simp [OperationalPathBounded, dfsOperationalInitialState, hinitial]
 
 
 -- Exact A1 acceptance declarations; audited on the final branch head.
@@ -6576,7 +6582,7 @@ theorem dfs_step_preserves_invariant
           subst frames
           rcases hinv with
             ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
-              hparent, hprovenance, hpruning, hpath⟩
+              hparent, hprovenance, hpruning, hpath, hpathBounded⟩
           have hmatchAdvance :=
             (operational_frames_match_path_top_cursor_irrel
               weights frame rest path (frame.nextCoefficient + 1)).2 hmatch
@@ -6591,7 +6597,7 @@ theorem dfs_step_preserves_invariant
             (operational_frames_pruning_sound_top_cursor_irrel
               r weights scale frame rest path
               (frame.nextCoefficient + 1)).2 hpruning
-          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · simpa [operationalAdvance, advanceOperationalFrames] using hmatchAdvance
           · exact operational_advance_preserves_shape
               ⟨frame :: rest, path⟩ hshape
@@ -6611,6 +6617,7 @@ theorem dfs_step_preserves_invariant
           · simpa [operationalAdvance, advanceOperationalFrames] using hprovenanceAdvance
           · simpa [operationalAdvance, advanceOperationalFrames] using hpruningAdvance
           · exact hpath
+          · exact hpathBounded
 
   | pop child parent rest hframes hcursor =>
       cases s with
@@ -6674,7 +6681,7 @@ theorem dfs_step_preserves_invariant
               path prunePrefix pruneCoefficient hprunePath
           rw [hprunePrefix] at hpruneRest
           refine ⟨hweights, hnodup, hmatchRest, ?_, ?_,
-            hparentRest, hprovRest, hpruneRest, ?_⟩
+            hparentRest, hprovRest, hpruneRest, ?_, ?_⟩
           · exact operational_pop_child_preserves_shape
               ⟨child :: parent :: rest, path⟩ child parent rest
               pathPrefix coefficient rfl hpathEq hshape
@@ -6702,6 +6709,8 @@ theorem dfs_step_preserves_invariant
             change 1 < (parent :: rest).length at hframesLong
             simp only [List.length_cons] at hframesLong hnewShape
             omega
+          · intro c hc
+            exact hpathBounded c (List.mem_of_mem_dropLast hc)
 
   | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
@@ -6767,7 +6776,7 @@ theorem dfs_step_preserves_invariant
                 (advanceOperationalFrames (parent :: rest)) path := by
             exact (operational_frames_match_path_top_cursor_irrel
               weights parent rest path (parent.nextCoefficient + 1)).2 hmatch
-          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          refine ⟨hweights, hnodup, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · change OperationalFramesMatchPath weights
               (child :: advanceOperationalFrames (parent :: rest))
               (path ++ [coefficient])
@@ -6805,6 +6814,14 @@ theorem dfs_step_preserves_invariant
             · simpa only [advanceOperationalFrames] using hpruningAdvanced
           · intro _
             simp [operationalPushChild, advanceOperationalFrames]
+          · intro c hc
+            rcases List.mem_append.mp hc with hc | hc
+            · exact hpathBounded c hc
+            · simp at hc
+              subst c
+              have hold := hcursorInv parent (by simp)
+              rw [hcoefficient]
+              exact ⟨hold.1, hcursor⟩
 
 #print axioms dfs_step_preserves_invariant
 
