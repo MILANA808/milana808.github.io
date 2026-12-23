@@ -6599,10 +6599,6 @@ theorem dfs_terminal_success_sound
     (hinv : DFSOperationalStateInvariant r weights scale moduli s)
     (hevent : DFSTerminalSuccess r weights moduli s) :
     ∃ coefficient target,
-      coefficient = (Classical.choose
-        (show ∃ frame rest, s.frames = frame :: rest from by
-          cases hevent with
-          | found _ frame rest _ _ _ _ _ _ _ _ _ _ => exact ⟨frame, rest, ‹_›⟩)) ∧
       (∀ c ∈ s.path ++ [coefficient],
         -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
       listWeightedSum weights (s.path ++ [coefficient]) = target := by
@@ -6633,7 +6629,7 @@ theorem dfs_terminal_success_sound
         r weights frame s.path weight coefficient target
         hframeMatch hpathBounded hweight hterminal
         hcoefficientBounded hsuccess
-      exact ⟨coefficient, target, rfl, hsound.1, hsound.2⟩
+      exact ⟨coefficient, target, hsound.1, hsound.2⟩
 
 
 /-! ## A2 — preservation of the unified operational DFS invariant -/
