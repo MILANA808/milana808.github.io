@@ -10,6 +10,7 @@ on:
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/DFS_REFINEMENT_AUDIT.md"
       - "research/lattice-lab/velvet-pilot/**"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/DFS_REFINEMENT_AUDIT.md"
       - "research/lattice-lab/velvet-pilot/**"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
   workflow_dispatch:
   schedule:
