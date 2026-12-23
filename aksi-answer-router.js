@@ -198,6 +198,7 @@
           statusText: "Локальная языковая модель: " + (modelResult.model || "модель браузера") + (evidence.length ? " · источников: " + evidence.length : " · без веб-источников") + ". Факты не прошли независимую проверку.",
           text: modelResult.text.trim() + citations, evidence, model: modelResult.model || null,
           evidenceReview: evidenceCandidates(q, evidence),
+          claimCandidates: realSourceApi && typeof realSourceApi.extractClaimCandidates === "function" ? realSourceApi.extractClaimCandidates(modelResult.text.trim()) : [],
           proof: [{ type: "generation", model: modelResult.model || "browser-local", evidenceCount: evidence.length, independentlyVerified: false }]
         };
       }
@@ -218,6 +219,7 @@
         text: searchError && !evidence.length ? "Не удалось выполнить веб-поиск: " + searchError + "\nПроверь соединение или повтори запрос. Я не буду выдумывать результат." : sourcesText(evidence, q),
         evidence, searchError,
         evidenceReview: evidenceCandidates(q, evidence),
+        claimCandidates: [],
         proof: evidence.map((x, i) => ({ type: "retrieved_source", index: i + 1, url: x.url || null, title: x.title || null }))
       };
     }
