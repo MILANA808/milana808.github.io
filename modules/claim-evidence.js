@@ -120,7 +120,7 @@
           retrieval_method: clean(item.retrieval_method, 80) || "search-provider-snippet",
           excerpt_sha256: clean(item.excerpt_sha256, 64) || null },
         passage,
-        retrieval: item.retrieval_status || "search_result_only",
+        retrieval: item.retrieval_status || "unverified",
         review_status: "not_reviewed"
       };
     }).filter(item => item.passage);
