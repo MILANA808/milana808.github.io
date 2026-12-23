@@ -5827,6 +5827,36 @@ def OperationalFramesCandidateProvenance
         OperationalFramesCandidateProvenance
           r weights scale moduli (parent :: rest) pathPrefix
 
+/-- Candidate membership is preserved backwards through every
+stable executable filter in the active DFS frame stack. Thus every candidate
+in the active frame originated in the exact signed initial target list. -/
+theorem operational_frames_candidate_mem_initial
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    ∀ (rest : List DFSOperationalFrame) (frame : DFSOperationalFrame)
+      (path : List ℤ),
+      OperationalFramesCandidateProvenance
+        r weights scale moduli (frame :: rest) path →
+      ∀ target, target ∈ frame.candidates →
+        target ∈ pythonSignedInitialTargets scale := by
+  intro rest
+  induction rest with
+  | nil =>
+      intro frame path hprov target hmem
+      change frame.candidates =
+        pythonViableCandidatesExecutable r weights 0 0 moduli
+          (pythonSignedInitialTargets scale) at hprov
+      rw [hprov] at hmem
+      simp only [pythonViableCandidatesExecutable, List.mem_filter] at hmem
+      exact hmem.1
+  | cons parent tail ih =>
+      intro frame path hprov target hmem
+      rcases hprov with
+        ⟨pathPrefix, coefficient, _hpath, hchild, hparent⟩
+      rw [hchild] at hmem
+      simp only [pythonViableCandidatesExecutable, List.mem_filter] at hmem
+      exact ih parent pathPrefix hparent target hmem.1
+
+
 /-- Every candidate removed by a root or parent-to-child viability filter
 has no bounded completion from that frame's exact suffix and partial sum.
 Retained candidates are not required to have a completion. -/
@@ -6638,6 +6668,43 @@ inductive DFSTerminalSuccess
       (hsuccess :
         frame.partialSum + coefficient * weight = target) :
       DFSTerminalSuccess r weights moduli s
+
+/-- A terminal event's target is one of the solver's original signed
+targets. This closes the candidate-provenance chain from the active frame
+back to the root's exact initial list. -/
+theorem dfs_terminal_success_target_is_signed
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {s : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli s)
+    (hevent : DFSTerminalSuccess r weights moduli s) :
+    ∀ target, (∃ frame rest weight coefficient,
+      s.frames = frame :: rest ∧
+      weights[frame.index]? = some weight ∧
+      coefficient = frame.nextCoefficient ∧
+      target ∈ pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + coefficient * weight) moduli frame.candidates ∧
+      frame.partialSum + coefficient * weight = target) →
+      target = scale ∨ target = -scale := by
+  intro target hdata
+  rcases hdata with
+    ⟨frame, rest, weight, coefficient, hframes, hweight,
+      hcoefficient, hviable, _hsuccess⟩
+  rcases hinv with
+    ⟨_hweights, _hnodup, _hmatch, _hshape, _hcursor,
+      _hparent, hprovenance, _hpruning, _hpath, _hbounded⟩
+  rw [hframes] at hprovenance
+  have hframeMem : target ∈ frame.candidates := by
+    simp only [pythonViableCandidatesExecutable, List.mem_filter] at hviable
+    exact hviable.1
+  have hinitial := operational_frames_candidate_mem_initial
+    r weights scale moduli rest frame s.path hprovenance target hframeMem
+  by_cases hscale : scale = 0
+  · subst scale
+    simp [pythonSignedInitialTargets] at hinitial
+    omega
+  · simpa [pythonSignedInitialTargets, hscale] using hinitial
+
 
 /-- Every terminal event matching the executable branch returns a bounded
 coefficient vector whose weighted sum is exactly the selected signed target.
