@@ -4947,6 +4947,32 @@ def operationalPop (state : DFSOperationalState) : DFSOperationalState :=
 def OperationalStackPathShape (state : DFSOperationalState) : Prop :=
   state.frames.length = state.path.length + 1
 
+
+/-- Root exhaustion mirrors Python's final stack.pop(): the path is
+left unchanged because there is no parent frame to backtrack to. -/
+def operationalRootPop (state : DFSOperationalState) : DFSOperationalState :=
+  { frames := state.frames.drop 1
+    path := state.path }
+
+/-- In a root-only live state, the shape invariant forces the path to be
+empty. Therefore Python's conditional path.pop() is correctly skipped
+when the root frame is exhausted, and the machine reaches the empty state. -/
+theorem operational_root_pop_clears_state
+    (state : DFSOperationalState) (root : DFSOperationalFrame)
+    (hframes : state.frames = [root])
+    (hshape : OperationalStackPathShape state) :
+    operationalRootPop state = { frames := [], path := [] } := by
+  cases state with
+  | mk frames path =>
+      have hframes' : frames = [root] := hframes
+      subst frames
+      cases path with
+      | nil =>
+          rfl
+      | cons head tail =>
+          simp [OperationalStackPathShape] at hshape
+
+
 /-- Advancing the active frame preserves the number of frames. -/
 theorem advanceOperationalFrames_length (frames : List DFSOperationalFrame) :
     (advanceOperationalFrames frames).length = frames.length := by
