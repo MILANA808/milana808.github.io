@@ -6613,8 +6613,7 @@ theorem dfs_step_preserves_invariant
               change f ∈ parent :: rest at hf
               change f ∈ child :: parent :: rest
               exact List.mem_cons_of_mem _ hf)
-          · intro hframesLong
-            intro hdropNil
+          · intro hframesLong hdropNil
             have hnewShape : (parent :: rest).length =
                 path.dropLast.length + 1 := by
               have hdropLength : path.dropLast.length + 1 = path.length := by
