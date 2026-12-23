@@ -7723,3 +7723,96 @@ theorem dfsFrameWork_cursor_decomposition
 #print axioms dfsFrameWork_cursor_decomposition
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — connect frame work to concrete DFS frames -/
+
+/-- Remaining work of a concrete operational frame. The remaining depth is
+the number of weights from the frame's current index to the end. -/
+def dfsFrameRank (radius : ℕ) (weights : List ℤ)
+    (frame : DFSOperationalFrame) : ℕ :=
+  dfsFrameWork radius (weights.length - frame.index) frame.nextCoefficient
+
+/-- Global remaining work is the sum of the active-first frame ranks. -/
+def dfsStateWork (radius : ℕ) (weights : List ℤ)
+    (state : DFSOperationalState) : ℕ :=
+  (state.frames.map (dfsFrameRank radius weights)).sum
+
+/-- The frame-rank recurrence applies whenever the frame index is in range
+and its cursor is still a coefficient that may be tested. -/
+theorem dfsFrameRank_cursor_decomposition
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame)
+    (hindex : frame.index < weights.length)
+    (hcursorLower : -(radius : ℤ) ≤ frame.nextCoefficient)
+    (hcursorUpper : frame.nextCoefficient ≤ (radius : ℤ)) :
+    dfsFrameRank radius weights frame =
+      1 + dfsFrameWork radius (weights.length - frame.index)
+          (frame.nextCoefficient + 1) +
+        dfsFrameWork radius (weights.length - (frame.index + 1))
+          (-(radius : ℤ)) := by
+  unfold dfsFrameRank
+  have hdepth : 0 < weights.length - frame.index := by omega
+  have hdepthSub :
+      weights.length - frame.index - 1 =
+        weights.length - (frame.index + 1) := by omega
+  calc
+    dfsFrameWork radius (weights.length - frame.index) frame.nextCoefficient =
+        1 + dfsFrameWork radius (weights.length - frame.index)
+            (frame.nextCoefficient + 1) +
+          dfsFrameWork radius ((weights.length - frame.index) - 1)
+            (-(radius : ℤ)) :=
+      dfsFrameWork_cursor_decomposition radius
+        (weights.length - frame.index) frame.nextCoefficient
+        hdepth hcursorLower hcursorUpper
+    _ = 1 + dfsFrameWork radius (weights.length - frame.index)
+            (frame.nextCoefficient + 1) +
+          dfsFrameWork radius (weights.length - (frame.index + 1))
+            (-(radius : ℤ)) := by rw [hdepthSub]
+
+/-- Advancing a concrete frame selects the next-cursor remainder from the
+same pre-reserved frame rank. -/
+theorem dfsFrameRank_after_advance
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame) :
+    dfsFrameRank radius weights
+        { frame with nextCoefficient := frame.nextCoefficient + 1 } =
+      dfsFrameWork radius (weights.length - frame.index)
+        (frame.nextCoefficient + 1) := by
+  rfl
+
+/-- A pushed child at the next index and initial cursor has exactly the
+child-work term already reserved by its parent frame. -/
+theorem dfsFrameRank_child_initial
+    (radius : ℕ) (weights : List ℤ)
+    (parent child : DFSOperationalFrame)
+    (hindex : child.index = parent.index + 1)
+    (hcursor : child.nextCoefficient = -(radius : ℤ)) :
+    dfsFrameRank radius weights child =
+      dfsFrameWork radius (weights.length - (parent.index + 1))
+        (-(radius : ℤ)) := by
+  unfold dfsFrameRank
+  rw [hindex, hcursor]
+
+/-- An in-range frame at the exhausted cursor has exactly one unit of
+remaining work: the pop/cleanup operation. -/
+theorem dfsFrameRank_exhausted
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame)
+    (hindex : frame.index < weights.length)
+    (hcursor : frame.nextCoefficient = (radius : ℤ) + 1) :
+    dfsFrameRank radius weights frame = 1 := by
+  unfold dfsFrameRank
+  have hdepth : 0 < weights.length - frame.index := by omega
+  have hdepthEq :
+      weights.length - frame.index =
+        (weights.length - frame.index - 1) + 1 := by omega
+  rw [hcursor, hdepthEq]
+  exact dfsFrameWork_exhausted radius
+    (weights.length - frame.index - 1)
+
+#print axioms dfsFrameRank_cursor_decomposition
+#print axioms dfsFrameRank_after_advance
+#print axioms dfsFrameRank_child_initial
+#print axioms dfsFrameRank_exhausted
+
+end AksiLatticeFormal
