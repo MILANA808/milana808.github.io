@@ -6598,10 +6598,11 @@ theorem dfs_terminal_success_sound
     {s : DFSOperationalState}
     (hinv : DFSOperationalStateInvariant r weights scale moduli s)
     (hevent : DFSTerminalSuccess r weights moduli s) :
-    ∃ coefficient target,
+    ∃ coefficient target frame,
       (∀ c ∈ s.path ++ [coefficient],
         -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
       listWeightedSum weights (s.path ++ [coefficient]) = target ∧
+      coefficient = frame.nextCoefficient ∧
       target ∈ pythonViableCandidatesExecutable
         r weights (frame.index + 1)
         (frame.partialSum + frame.nextCoefficient *
@@ -6636,8 +6637,9 @@ theorem dfs_terminal_success_sound
       have hweightValue :
           weights[frame.index]?.getD 0 = weight := by
         simp [hweight]
-      refine ⟨coefficient, target, hsound.1, hsound.2, ?_⟩
-      rw [hcoefficient, hweightValue]
+      refine ⟨coefficient, target, frame, hsound.1, hsound.2,
+        hcoefficient, ?_⟩
+      rw [hweightValue]
       exact _hviable
 
 
