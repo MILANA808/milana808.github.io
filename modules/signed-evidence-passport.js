@@ -41,8 +41,11 @@
     if (!passportApi || !provider || typeof provider.sign !== "function") throw new Error("Passport or shared Crypto Provider unavailable");
     const label = String(reviewerLabel || "").trim().slice(0, 200);
     if (!label) throw new TypeError("Reviewer label is required");
-    const originalCheck = await passportApi.verify(passport);
-    if (!originalCheck.valid) throw new Error("Refusing to sign an invalid or modified passport");
+    const originalCheck = await verifyPassport(passport, { passportApi, cryptoProvider: provider });
+    if (!originalCheck.valid) throw new Error("Refusing to sign an invalid or inconsistent passport");
+    const reviewedEvidence = passport.evidence_assessment && Array.isArray(passport.evidence_assessment.evidence) ? passport.evidence_assessment.evidence : [];
+    if (!reviewedEvidence.length) throw new Error("Refusing to sign a passport without a recorded reviewer assessment");
+    if (reviewedEvidence.some(item => String(item.review && item.review.reviewer || "") !== label)) throw new Error("Reviewer label must match the reviewer recorded on every assessment");
     const unsigned = withoutFields(passport, ["integrity", "reviewer_signature"]);
     const signedPayloadDigest = await passportApi.sha256(unsigned);
     const keyId = String(options.keyId || "aksi:evidence-review:ecdsa-p256:v1");
