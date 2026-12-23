@@ -7203,7 +7203,7 @@ theorem python_viable_terminal_candidate_eq_partial
     target = partialSum := by
   have hcheck :
       pythonViableTargetCheck r weights index partialSum target moduli = true :=
-    (List.mem_filter.mp hmem).2
+    of_decide_eq_true (List.mem_filter.mp hmem).2
   have hv := (python_viable_target_check_eq_true_iff
     r weights index partialSum target moduli hmoduli).mp hcheck
   have hdrop : weights.drop index = [] := by
@@ -7274,7 +7274,8 @@ theorem dfs_reachable_terminal_end_to_end
         rcases hframeMatch with ⟨hindex, hlength, _hsum⟩
         exact hindex.trans hlength
       have hlength : (state.path ++ [coefficient]).length = weights.length := by
-        simp [hpathIndex, hterminal]
+        simp only [List.length_append, List.length_singleton]
+        omega
       refine ⟨state.path ++ [coefficient], hlength, hsound.1, ?_⟩
       rcases htargetSigned with hpos | hneg
       · left
