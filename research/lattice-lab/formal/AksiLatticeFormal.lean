@@ -7904,7 +7904,7 @@ theorem dfsStateWork_root_exhaustion_decreases
     dfsStateWork radius weights next <
       dfsStateWork radius weights state := by
   cases hevent with
-  | exhausted state root hframes hcursor =>
+  | exhausted root hframes hcursor =>
       have hindex : root.index < weights.length :=
         hinv.2 root (by simp [hframes])
       rcases hinv.1 with
@@ -7929,8 +7929,8 @@ theorem dfsStateWork_strictly_decreases_on_step
     dfsStateWork radius weights next <
       dfsStateWork radius weights state := by
   cases hstep with
-  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
-      cases s with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases state with
       | mk frames path =>
           simp at hframes
           subst frames
@@ -7943,10 +7943,10 @@ theorem dfsStateWork_strictly_decreases_on_step
           simpa [operationalAdvance] using
             dfsStateWork_advance_head_decreases
               radius weights frame rest path hindex hcursorLower hcursor
-  | push s parent child rest coefficient weight hframes hcursor
+  | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
-      cases s with
+      cases state with
       | mk frames path =>
           simp at hframes
           subst frames
@@ -7962,8 +7962,8 @@ theorem dfsStateWork_strictly_decreases_on_step
               radius weights parent child rest path coefficient
               hparentIndex hparentCursorLower hcursor
               hindex hchildCursor
-  | pop s child parent rest hframes hcursor =>
-      cases s with
+  | pop child parent rest hframes hcursor =>
+      cases state with
       | mk frames path =>
           simp at hframes
           subst frames
