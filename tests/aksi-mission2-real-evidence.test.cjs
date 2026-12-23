@@ -8,6 +8,26 @@ const passportApi = require("../modules/evidence-passport.js");
 const signed = require("../modules/signed-evidence-passport.js");
 const claimEvidence = require("../modules/claim-evidence.js");
 
+
+async function makeReviewedPassport(reviewer = "reviewer") {
+  const passage = "A reviewed source states the sample value is 42.";
+  const assessment = claimEvidence.assess({ id: "signed-claim", text: "Sample value is 42" }, [{
+    relation: "supports",
+    passage,
+    quote: "sample value is 42",
+    url: "https://example.org/reviewed",
+    title: "Reviewed source",
+    reviewedBy: reviewer,
+    reviewedAt: "2026-12-23T12:00:00.000Z"
+  }]);
+  return passportApi.create({
+    request: assessment.claim.text,
+    answer: "Reviewer assessment recorded.",
+    sources: [{ title: "Reviewed source", url: "https://example.org/reviewed", text: passage }],
+    evidenceAssessment: assessment
+  });
+}
+
 function mockResponse({ status = 200, url = "https://example.org/final", text = "<html><body>Primary source states the sample value is 42.</body></html>", contentType = "text/html" } = {}) {
   return {
     ok: status >= 200 && status < 300,
@@ -134,7 +154,7 @@ test("signature is rejected when the signed payload changes even if the outer di
     sign: async (keyId, data) => ({ keyId, publicJwk, signature: await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data)) }),
     verify: async (data, signature, jwk) => wc.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await wc.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]), signature, new TextEncoder().encode(data))
   };
-  const passport = await passportApi.create({ request: "Original", answer: "Original answer" });
+  const passport = await makeReviewedPassport("reviewer");
   const sealed = await signed.signPassport(passport, "reviewer", { passportApi, cryptoProvider: provider });
   const changed = structuredClone(sealed);
   changed.answer = "Changed answer";
@@ -226,6 +246,15 @@ test("conflicting source assessments are recomputed as mixed, not silently suppo
   assert.equal(result.reason, "assessment_status_mismatch");
 });
 
+
+test("signing without a recorded reviewer decision is refused", async () => {
+  const passport = await passportApi.create({ request: "No review", answer: "Unreviewed" });
+  await assert.rejects(signed.signPassport(passport, "reviewer", {
+    passportApi,
+    cryptoProvider: { sign: async () => { throw new Error("must not be called"); } }
+  }), /without a recorded reviewer assessment/);
+});
+
 test("invalid ECDSA signature is rejected even when outer integrity digest is recomputed", async () => {
   const { webcrypto: wc } = require("node:crypto");
   const pair = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
@@ -235,7 +264,7 @@ test("invalid ECDSA signature is rejected even when outer integrity digest is re
     sign: async (keyId, data) => ({ keyId, publicJwk, signature: await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data)) }),
     verify: async (data, signature, jwk) => wc.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await wc.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]), signature, new TextEncoder().encode(data))
   };
-  const passport = await passportApi.create({ request: "Signature test", answer: "No evidence" });
+  const passport = await makeReviewedPassport("reviewer");
   const sealed = await signed.signPassport(passport, "reviewer", { passportApi, cryptoProvider: provider });
   const tampered = structuredClone(sealed);
   const bytes = tampered.reviewer_signature.signature_base64;
