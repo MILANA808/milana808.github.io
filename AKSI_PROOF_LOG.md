@@ -193,3 +193,15 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Build provenance attestation: [run 51227256012](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256012) — SUCCESS. Research Lab: [run 51227256193](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256193) — SUCCESS.
 - Scope: only `research/lattice-lab/formal/AksiLatticeFormal.lean` and this proof log are changed in PR #429. Python implementation remains untouched.
 - Limitation: this theorem covers root-frame exhaustion under the abstract stack/path shape invariant. It does not yet prove the full Python loop refines `DFSStep`, nor global termination, completeness, or first-witness behavior. PR #429 remains Draft and unmerged.
+
+
+## Verification checkpoint — 2026-12-23 (A2 root-exhaustion correction)
+
+- Exact Lean source head: `ef6eb4d74567c32bb606cf3c7de710b6fb5b46c5`.
+- Automated Proof Pipeline #350: [run 51229665293](https://github.com/MILANA808/milana808.github.io/actions/runs/51229665293) — SUCCESS on the exact head SHA.
+- Lean build with warnings treated as errors (`lake build --wfail)): SUCCESS; LeanChecker: SUCCESS; unfinished-proof placeholder scan: SUCCESS.
+- Axiom audit completed successfully under the configured allowlist; no unfinished proof placeholders were found.
+- Signed-sum finite exhaustive regression: SUCCESS; Velvet mutable DFS invariant pilot: SUCCESS; Research Lab and Lean build provenance workflows: SUCCESS.
+- Corrected the constructor case in `dfs_root_exhaustion_clears_state` by removing the extra pattern binder. No Python source was modified.
+- This checkpoint validates the current formal declarations only. Step Trichotomy / Progress and End-to-End Operational Soundness are still separate open goals; no claim of completion is made for either.
+- PR #429 remains Draft and unmerged. Its body explicitly states: “No merge is authorized.”
