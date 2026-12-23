@@ -10,6 +10,12 @@ on:
       - "tests/aksi-evidence-loop.test.cjs"
       - "docs/AKSI-EVIDENCE-LOOP-TEST-PROTOCOL.md"
       - "docs/AKSI-CYCLE3-PRIOR-ART-AND-GAP-REVIEW.md"
+      - "crypto/index.html"
+      - "aksi-ai.js"
+      - "tests/aksi-crypto-provider.test.js"
+      - "tests/aksi-integrity-key-storage.test.cjs"
+      - "tests/aksi-trust-csprng-labels.test.cjs"
+      - "AKSI-SYSTEM-MAP.md"
       - ".github/workflows/aksi-evidence-loop.yml"
   pull_request:
     paths:
