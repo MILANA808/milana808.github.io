@@ -110,9 +110,17 @@
       return {
         candidate_id: claim.id + "-source-" + (index + 1),
         claim_id: claim.id,
-        source: { title: clean(item.title, 300), url, provider: clean(item.provider, 80) || null },
+        source: { title: clean(item.title, 300), url, provider: clean(item.provider, 80) || null,
+          requested_url: clean(item.requested_url, 2000) || url,
+          final_url: clean(item.final_url, 2000) || null,
+          retrieved_at: clean(item.retrieved_at, 80) || null,
+          retrieval_status: clean(item.retrieval_status, 60) || "search_result_only",
+          source_available: item.source_available === true,
+          http_status: Number.isFinite(Number(item.http_status)) ? Number(item.http_status) : null,
+          retrieval_method: clean(item.retrieval_method, 80) || "search-provider-snippet",
+          excerpt_sha256: clean(item.excerpt_sha256, 64) || null },
         passage,
-        retrieval: "unverified",
+        retrieval: item.retrieval_status || "search_result_only",
         review_status: "not_reviewed"
       };
     }).filter(item => item.passage);
