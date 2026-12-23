@@ -8489,6 +8489,9 @@ theorem python_suffix_capacity_source_table_length
       weights.length + 1 := by
   rw [python_suffix_capacity_source_loop_refines_lean
     radius weights iterations hiterations]
+  obtain ⟨_, hweights⟩ :=
+    python_suffix_capacity_machine_run_parameters iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
   have hmachineLength :=
     (pythonSuffixCapacityMachineRun iterations
       (pythonSuffixCapacityMachineInitial radius weights)).table_length
