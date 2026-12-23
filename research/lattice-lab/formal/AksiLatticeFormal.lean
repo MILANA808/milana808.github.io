@@ -6029,6 +6029,147 @@ theorem initial_state_invariant
 
 
 
+/-!
+## Exact mathematical meaning of suffix capacity
+
+The interval bound above is not merely a loose upper estimate. For every
+nonnegative integer radius and every finite integer weight list, the bound
+is attained by choosing the extreme coefficient with the sign of each
+weight. Thus the suffix capacity is exactly the maximum possible absolute
+contribution over the full coefficient box.
+-/
+
+/-- Choose the extreme legal coefficient that makes each coordinate
+contribute positively to the absolute capacity. -/
+def capacityAttainingCoefficients
+    (r : ℕ) (weights : List ℤ) : List ℤ :=
+  weights.map (fun weight =>
+    if 0 ≤ weight then (r : ℤ) else -(r : ℤ))
+
+/-- The coefficient vector attaining capacity belongs to the complete
+finite coefficient box with every coefficient in [-r,r]. -/
+theorem capacity_attaining_coefficients_mem
+    (r : ℕ) (weights : List ℤ) :
+    capacityAttainingCoefficients r weights ∈
+      boundedCoefficientLists r weights := by
+  apply (bounded_coefficient_lists_iff_length_and_bounds
+    r weights (capacityAttainingCoefficients r weights)).2
+  constructor
+  · simp [capacityAttainingCoefficients]
+  · intro coefficient hmem
+    rcases List.mem_map.mp (by
+      simpa [capacityAttainingCoefficients] using hmem) with
+      ⟨weight, hweight, rfl⟩
+    by_cases hw : 0 ≤ weight
+    · simp [hw]
+      omega
+    · have hw' : weight ≤ 0 := le_of_not_ge hw
+      simp [hw]
+      omega
+
+/-- The chosen legal coefficients realize the full sum of absolute
+coordinate contributions, exactly equal to suffix capacity. -/
+theorem list_weighted_sum_capacity_attaining_coefficients
+    (r : ℕ) (weights : List ℤ) :
+    listWeightedSum weights (capacityAttainingCoefficients r weights) =
+      listSuffixCapacity (r : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [capacityAttainingCoefficients, listWeightedSum, listSuffixCapacity]
+  | cons weight weights ih =>
+      change
+        (if 0 ≤ weight then (r : ℤ) else -(r : ℤ)) * weight +
+            listWeightedSum weights (capacityAttainingCoefficients r weights) =
+          (r : ℤ) * |weight| + listSuffixCapacity (r : ℤ) weights
+      rw [ih]
+      by_cases hw : 0 ≤ weight
+      · simp [hw, abs_of_nonneg hw]
+      · have hw' : weight ≤ 0 := le_of_not_ge hw
+        simp [hw, abs_of_nonpos hw']
+        ring
+
+/-- Capacity is nonnegative for every nonnegative radius. -/
+theorem list_suffix_capacity_nonneg
+    (r : ℕ) (weights : List ℤ) :
+    0 ≤ listSuffixCapacity (r : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp only [listSuffixCapacity]
+      exact add_nonneg
+        (mul_nonneg (Int.natCast_nonneg r) (abs_nonneg weight)) ih
+
+/-- Exact maximum theorem: every legal bounded coefficient vector has
+absolute contribution at most capacity, and an explicit legal vector
+attains that bound. This establishes that listSuffixCapacity is the
+maximum, not merely an upper bound. -/
+theorem list_suffix_capacity_is_exact_maximum
+    (r : ℕ) (weights : List ℤ) :
+    (∀ coefficients ∈ boundedCoefficientLists r weights,
+      |listWeightedSum weights coefficients| ≤
+        listSuffixCapacity (r : ℤ) weights) ∧
+    (∃ coefficients ∈ boundedCoefficientLists r weights,
+      |listWeightedSum weights coefficients| =
+        listSuffixCapacity (r : ℤ) weights) := by
+  constructor
+  · intro coefficients hcoeff
+    exact abs_le.mpr
+      (bounded_coefficient_list_suffix_capacity r weights coefficients hcoeff)
+  · refine ⟨capacityAttainingCoefficients r weights,
+      capacity_attaining_coefficients_mem r weights, ?_⟩
+    rw [list_weighted_sum_capacity_attaining_coefficients]
+    exact abs_of_nonneg (list_suffix_capacity_nonneg r weights)
+
+
+/-!
+## Transition relation and ranking function for the operational machine
+
+The executable runner above is fuel-recursive. This relation exposes the
+underlying one-step machine semantics directly, making its determinism,
+strict ranking decrease, and terminal state explicit.
+-/
+
+/-- A successful operational transition of the Capacity Machine. -/
+def PythonSuffixCapacityMachineTransition
+    (before after : PythonSuffixCapacityMachine) : Prop :=
+  ∃ hnext : 0 < before.next,
+    after = pythonSuffixCapacityMachineStep before hnext
+
+/-- The operational machine transition is deterministic. -/
+theorem python_suffix_capacity_machine_transition_deterministic
+    {before after₁ after₂ : PythonSuffixCapacityMachine}
+    (h₁ : PythonSuffixCapacityMachineTransition before after₁)
+    (h₂ : PythonSuffixCapacityMachineTransition before after₂) :
+    after₁ = after₂ := by
+  rcases h₁ with ⟨hnext₁, rfl⟩
+  rcases h₂ with ⟨hnext₂, rfl⟩
+  have hproof : hnext₁ = hnext₂ := Subsingleton.elim _ _
+  subst hnext₂
+  rfl
+
+/-- Every nonterminal machine transition strictly decreases the natural
+cursor rank. -/
+theorem python_suffix_capacity_machine_transition_decreases
+    {before after : PythonSuffixCapacityMachine}
+    (hstep : PythonSuffixCapacityMachineTransition before after) :
+    after.next < before.next := by
+  rcases hstep with ⟨hnext, rfl⟩
+  rw [python_suffix_capacity_machine_step_next]
+  omega
+
+/-- A machine state with cursor zero has no outgoing transition. -/
+theorem python_suffix_capacity_machine_terminal_has_no_step
+    (m : PythonSuffixCapacityMachine) (hzero : m.next = 0) :
+    ¬ ∃ after, PythonSuffixCapacityMachineTransition m after := by
+  rintro ⟨after, ⟨hnext, _⟩⟩
+  omega
+
+#print axioms list_suffix_capacity_is_exact_maximum
+#print axioms python_suffix_capacity_machine_transition_deterministic
+#print axioms python_suffix_capacity_machine_transition_decreases
+
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
