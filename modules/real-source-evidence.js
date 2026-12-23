@@ -78,7 +78,7 @@
       const raw = await response.text();
       const pageText = stripMarkup(raw).slice(0, options.maxPageChars || 12000);
       if (!pageText) return { ...base, final_url: finalUrl, http_status: response.status, retrieval_status: "fetched_empty", source_available: true, content_type: contentType };
-      const excerpt = pageText.slice(0, options.excerptChars || 2400);
+      const excerpt = pageText.slice(0, options.excerptChars || 1200);
       return {
         ...base,
         final_url: finalUrl,
