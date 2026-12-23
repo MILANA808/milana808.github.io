@@ -31,18 +31,21 @@ The user should see one chat and one coherent status surface. Runtime selection,
 8. **Model gateway:** provider-neutral adapter contract; no credentials in public browser code. Local first; remote escalation explicit and policy-gated.
 
 ## 3. Confirmed issues from the 2026-10-11 source/CI inspection
-### Critical — private signing keys are exportable into browser storage
-Search found private JWKs persisted to `localStorage` in:
-- `integrity/index.html` (`privJwk`)
-- `permit/aksi-permit.js` (`aksi_permit_priv_jwk`)
-- `aksi-seal.js` (`aksi:seal:ecdsa:v1`)
-- `aksi-capsule.js`
-- `aksi-pq.js` (ECDH/ECDSA private JWKs)
-- `mandate/aksi-mandate.js`
-- `aksi-trust.js` (stored/imported private material)
-- `lab/index.html` exports a PKCS#8 private key in an experiment.
+### Historical finding — private signing keys were persisted as exportable JWKs
+The earlier audit found plaintext private JWK / PKCS#8 material in several browser paths, including Integrity, Permit, Product Seal, Capsule, PQ, Mandate, Trust, and the experimental Lab export.
 
-This is not acceptable for a high-assurance identity. Any successful same-origin XSS or compromised dependency can read extractable key material. Treat existing browser keys as potentially exposed; do not reuse them for valuable identity, money, or production authorization. Migrate to non-extractable keys held in IndexedDB where supported, or server/HSM/KMS-held keys; prefer WebAuthn/passkeys for authentication and require explicit re-enrolment/rotation. Remove legacy plaintext private-key records after a safe migration/export decision. Do not claim this is fixed until each path has a regression test.
+**Current source-level remediation checked on 2026-12-23:**
+- `aksi-crypto-provider.js` stores private `CryptoKey` objects as non-extractable IndexedDB keys and refuses a plaintext fallback when IndexedDB is unavailable.
+- Integrity, Link, Product Seal, Capsule, Trust, Permit, Mandate, and AKSI-VAI use the shared provider. Legacy migration paths remove the old private JWK fields when that adapter initializes.
+- The PQ module does not persist a local ML-KEM identity or raw PQ secret.
+- Regression checks: `tests/aksi-crypto-provider.test.js`, `tests/aksi-integrity-key-storage.test.cjs`, and `tests/aksi-trust-csprng-labels.test.cjs`.
+
+**Residual security limits:**
+- Non-extractable does not mean hardware-backed. Same-origin XSS or a compromised dependency can still invoke signing operations through the page's provider even if it cannot export the key.
+- Legacy cleanup is lazy and adapter-specific; this audit does not prove that every historical browser profile has initialized every migration path or erased every old copy. Treat unrotated legacy keys as potentially exposed.
+- `lab/index.html` deliberately supports a user-confirmed PKCS#8 export for experimentation; that export is sensitive and must not be used as production key custody.
+
+This is a source-level improvement with regression coverage, not a claim that the browser is a hardware security boundary or that every deployed identity has been safely rotated.
 
 ### Historical finding — custom hash commitment is not post-quantum cryptography
 This was a valid finding against an earlier version of `aksi-seal.js`. The current source now labels the seal as classical ECDSA P-256 plus a non-standard experimental hash commitment, sets `pq_hybrid_seal: false`, and explicitly states that ML-DSA/ML-KEM are not implemented. This is a documentation/status correction, not a post-quantum implementation or security guarantee.
