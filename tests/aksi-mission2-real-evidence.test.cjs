@@ -285,3 +285,47 @@ test("invalid ECDSA signature is rejected even when outer integrity digest is re
   assert.equal(result.valid, false);
   assert.equal(result.reason, "signature_invalid");
 });
+
+test("browser route and homepage wire real retrieval, claim candidates, manual review and signature", () => {
+  const fs = require("node:fs");
+  const router = fs.readFileSync("aksi-answer-router.js", "utf8");
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(router, /AKSIRealSourceEvidence/);
+  assert.match(router, /extractClaimCandidates/);
+  assert.match(html, /modules\/real-source-evidence\.js/);
+  assert.match(html, /modules\/signed-evidence-passport\.js/);
+  assert.match(html, /aksiReviewClaimText/);
+  assert.match(html, /aksiRecordReview/);
+  assert.match(html, /aksiSignPassport/);
+  assert.match(html, /verifyPassport\(lastEvidencePassport\)/);
+});
+
+test("passport retains retrieval metadata and both raw and canonical excerpt digests", async () => {
+  const passage = "A live-fetch adapter retained this exact source passage.";
+  const passport = await passportApi.create({
+    request: "Source metadata",
+    answer: "A source record",
+    sources: [{
+      title: "Snapshot",
+      url: "https://example.org/snapshot",
+      requested_url: "https://example.org/start",
+      final_url: "https://example.org/snapshot",
+      provider: "AKSI_INTERNET/fixture",
+      retrieved_at: "2026-12-23T12:00:00.000Z",
+      retrieval_status: "fetched",
+      source_available: true,
+      http_status: 200,
+      retrieval_method: "direct-browser-fetch-cors",
+      text: passage,
+      excerpt_sha256: await real.digestText(passage)
+    }]
+  });
+  const source = passport.sources[0];
+  assert.equal(source.requested_url, "https://example.org/start");
+  assert.equal(source.final_url, "https://example.org/snapshot");
+  assert.equal(source.retrieval_status, "fetched");
+  assert.equal(source.source_available, true);
+  assert.match(source.canonical_excerpt_sha256, /^[a-f0-9]{64}$/);
+  assert.match(source.source_excerpt_sha256, /^[a-f0-9]{64}$/);
+  assert.equal((await signed.verifyPassport(passport)).valid, true);
+});
