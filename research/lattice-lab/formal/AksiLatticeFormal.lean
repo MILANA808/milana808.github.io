@@ -8004,9 +8004,8 @@ theorem dfs_progress_decreases
 theorem dfs_progress_wellFounded
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
     WellFounded (DFSProgress r weights scale moduli) := by
-  exact Subrelation.wf
+  exact (measure (dfsStateWork r weights)).wf.mono
     (fun _ _ h => dfs_progress_decreases r weights scale moduli h)
-    (measure (dfsStateWork r weights)).wf
 
 /-- Prepending one ordinary step to a finite operational trace. -/
 theorem dfs_reachable_prepend
