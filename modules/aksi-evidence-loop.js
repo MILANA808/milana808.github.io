@@ -78,6 +78,7 @@
       return {
         schema: "aksi-manual-evidence-assessment/1.0",
         status: "insufficient",
+        claim: null,
         assessment_basis: "manual_review_required",
         evidence_count: 0,
         evidence: [],
@@ -87,6 +88,7 @@
     return {
       schema: "aksi-manual-evidence-assessment/1.0",
       status: String(assessment.status || "insufficient"),
+      claim: assessment.claim ? { id: String(assessment.claim.id || "").slice(0, 120), text: String(assessment.claim.text || "").slice(0, 4000) } : null,
       assessment_basis: String(assessment.assessment_basis || "human-reviewed exact quotations"),
       evidence_count: Array.isArray(assessment.evidence) ? assessment.evidence.length : 0,
       evidence: Array.isArray(assessment.evidence) ? assessment.evidence.slice(0, 30) : [],
