@@ -10,6 +10,7 @@ Status: test specification. The scenarios below are not claims about the real wo
 - A manual assessment requires a retained passage, an exact quote contained in that passage, an HTTP(S) source URL, reviewer identity, and timestamp.
 - `supported`, `contradicted`, and `mixed` summarize human-entered relations; they are not objective proof.
 - Passport SHA-256 proves integrity of the exported record after creation, not truth of its contents.
+- Each retained source snapshot stores a bounded excerpt (up to 1,200 characters) and a SHA-256 digest of the canonicalized excerpt string; this detects later changes to the recorded excerpt, not changes to the live web page.
 - `fixture.invalid` is reserved for synthetic test data and must not be presented as a live source.
 
 ## Twenty scenarios
