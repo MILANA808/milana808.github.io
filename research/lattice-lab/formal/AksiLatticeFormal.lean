@@ -6027,143 +6027,6 @@ theorem initial_state_invariant
 #print axioms initial_state_invariant
 
 
-/-!
-## Explicit source-state semantics for Python `_suffix_capacity`
-
-The source-level model is now exposed as a state and a transition relation,
-separate from the operational Capacity Machine.  The iteration counter is
-the number of completed descending-range writes; the table is the mutable
-Python list represented persistently.  The transition relation preserves
-the source parameters, advances the iteration counter once, and performs
-the exact source read/compute/write operation.
--/
-
-/-- Source-level state of Python's descending suffix-capacity loop. -/
-structure PythonSuffixCapacitySourceState where
-  radius : ℤ
-  weights : List ℤ
-  iterations : ℕ
-  table : List ℤ
-
-/-- One valid source-level loop transition. -/
-def PythonSuffixCapacitySourceStep
-    (before after : PythonSuffixCapacitySourceState) : Prop :=
-  before.iterations < before.weights.length ∧
-  after.radius = before.radius ∧
-  after.weights = before.weights ∧
-  after.iterations = before.iterations + 1 ∧
-  after.table =
-    pythonSuffixCapacitySourceWrite before.radius before.weights
-      before.iterations before.table
-
-/-- The source state after exactly `iterations` descending-range writes. -/
-def pythonSuffixCapacitySourceStateAt
-    (radius : ℤ) (weights : List ℤ) (iterations : ℕ) :
-    PythonSuffixCapacitySourceState :=
-  { radius := radius
-    weights := weights
-    iterations := iterations
-    table := pythonSuffixCapacityIndexedRun radius weights iterations }
-
-/-- Initial source state: zero completed iterations and Python's zero table. -/
-def pythonSuffixCapacitySourceInitialState
-    (radius : ℤ) (weights : List ℤ) : PythonSuffixCapacitySourceState :=
-  pythonSuffixCapacitySourceStateAt radius weights 0
-
-/-- The explicit source initial state is exactly `[0] * (n + 1)`. -/
-theorem python_suffix_capacity_source_initial_state
-    (radius : ℤ) (weights : List ℤ) :
-    pythonSuffixCapacitySourceInitialState radius weights =
-      { radius := radius
-        weights := weights
-        iterations := 0
-        table := pythonSuffixCapacityInitialTable weights.length } := by
-  rfl
-
-/-- Every valid source iteration is one transition in the explicit source
-state relation.  The table update is the source-level read/compute/write
-function, not the Capacity Machine transition. -/
-theorem python_suffix_capacity_source_state_at_step
-    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
-    (hiterations : iterations < weights.length) :
-    PythonSuffixCapacitySourceStep
-      (pythonSuffixCapacitySourceStateAt radius weights iterations)
-      (pythonSuffixCapacitySourceStateAt radius weights (iterations + 1)) := by
-  refine ⟨hiterations, rfl, rfl, rfl, ?_⟩
-  exact python_suffix_capacity_source_indexed_step
-    radius weights iterations hit erations
-
-/-- The source transition relation is deterministic. -/
-theorem python_suffix_capacity_source_step_deterministic
-    {before after₁ after₂ : PythonSuffixCapacitySourceState}
-    (h₁ : PythonSuffixCapacitySourceStep before after₁)
-    (h₂ : PythonSuffixCapacitySourceStep before after₂) :
-    after₁ = after₂ := by
-  rcases h₁ with ⟨_, hr₁, hw₁, hi₁, ht₁⟩
-  rcases h₂ with ⟨_, hr₂, hw₂, hi₂, ht₂⟩
-  cases after₁
-  cases after₂
-  simp_all
-
-/-- Each nonterminal source transition decreases the number of unprocessed
-weights by exactly one.  This is the source loop's finite termination rank. -/
-theorem python_suffix_capacity_source_step_decreases_remaining
-    {before after : PythonSuffixCapacitySourceState}
-    (hstep : PythonSuffixCapacitySourceStep before after) :
-    after.weights.length - after.iterations <
-      before.weights.length - before.iterations := by
-  rcases hstep with ⟨hvalid, _, hweights, hiterations, _⟩
-  rw [hweights, hiterations]
-  omega
-
-/-- Every source-state prefix retains the original Python allocation length. -/
-theorem python_suffix_capacity_source_state_at_table_length
-    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
-    (hiterations : iterations ≤ weights.length) :
-    (pythonSuffixCapacitySourceStateAt radius weights iterations).table.length =
-      weights.length + 1 := by
-  exact python_suffix_capacity_source_table_length
-    radius weights iterations hit erations
-
-/-- Every source-state prefix agrees with the independent operational
-Capacity Machine after the same number of iterations. -/
-theorem python_suffix_capacity_source_state_at_refines_machine
-    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
-    (hiterations : iterations ≤ weights.length) :
-    (pythonSuffixCapacitySourceStateAt radius weights iterations).table =
-      (pythonSuffixCapacityMachineRun iterations
-        (pythonSuffixCapacityMachineInitial radius weights)).table := by
-  exact python_suffix_capacity_source_loop_refines_lean
-    radius weights iterations hit erations
-
-/-- The source state at the end of the descending range has the complete
-mathematical suffix-capacity table. -/
-theorem python_suffix_capacity_source_state_at_terminal
-    (radius : ℤ) (weights : List ℤ) :
-    (pythonSuffixCapacitySourceStateAt radius weights weights.length).iterations =
-        weights.length ∧
-      (pythonSuffixCapacitySourceStateAt radius weights weights.length).table =
-        pythonSuffixCapacityTable radius weights := by
-  constructor
-  · rfl
-  · exact python_suffix_capacity_indexed_run_complete radius weights
-
-/-- No source transition is possible after the descending range is exhausted. -/
-theorem python_suffix_capacity_source_terminal_has_no_step
-    (radius : ℤ) (weights : List ℤ) :
-    ¬ ∃ after,
-      PythonSuffixCapacitySourceStep
-        (pythonSuffixCapacitySourceStateAt radius weights weights.length)
-        after := by
-  rintro ⟨after, hstep⟩
-  have hfalse : weights.length < weights.length := by
-    simpa [pythonSuffixCapacitySourceStateAt] using hstep.1
-  exact (Nat.lt_irrefl _) hfalse
-
-#print axioms python_suffix_capacity_source_state_at_step
-#print axioms python_suffix_capacity_source_step_deterministic
-#print axioms python_suffix_capacity_source_step_decreases_remaining
-#print axioms python_suffix_capacity_source_state_at_terminal
 
 
 end AksiLatticeFormal
@@ -8730,6 +8593,145 @@ theorem python_suffix_capacity_source_empty_input
 #print axioms python_suffix_capacity_source_range_covers
 #print axioms python_suffix_capacity_source_indexed_step
 #print axioms python_suffix_capacity_source_loop_refines_lean
+
+
+/-!
+## Explicit source-state semantics for Python `_suffix_capacity`
+
+The source-level model is now exposed as a state and a transition relation,
+separate from the operational Capacity Machine.  The iteration counter is
+the number of completed descending-range writes; the table is the mutable
+Python list represented persistently.  The transition relation preserves
+the source parameters, advances the iteration counter once, and performs
+the exact source read/compute/write operation.
+-/
+
+/-- Source-level state of Python's descending suffix-capacity loop. -/
+structure PythonSuffixCapacitySourceState where
+  radius : ℤ
+  weights : List ℤ
+  iterations : ℕ
+  table : List ℤ
+
+/-- One valid source-level loop transition. -/
+def PythonSuffixCapacitySourceStep
+    (before after : PythonSuffixCapacitySourceState) : Prop :=
+  before.iterations < before.weights.length ∧
+  after.radius = before.radius ∧
+  after.weights = before.weights ∧
+  after.iterations = before.iterations + 1 ∧
+  after.table =
+    pythonSuffixCapacitySourceWrite before.radius before.weights
+      before.iterations before.table
+
+/-- The source state after exactly `iterations` descending-range writes. -/
+def pythonSuffixCapacitySourceStateAt
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ) :
+    PythonSuffixCapacitySourceState :=
+  { radius := radius
+    weights := weights
+    iterations := iterations
+    table := pythonSuffixCapacityIndexedRun radius weights iterations }
+
+/-- Initial source state: zero completed iterations and Python's zero table. -/
+def pythonSuffixCapacitySourceInitialState
+    (radius : ℤ) (weights : List ℤ) : PythonSuffixCapacitySourceState :=
+  pythonSuffixCapacitySourceStateAt radius weights 0
+
+/-- The explicit source initial state is exactly `[0] * (n + 1)`. -/
+theorem python_suffix_capacity_source_initial_state
+    (radius : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacitySourceInitialState radius weights =
+      { radius := radius
+        weights := weights
+        iterations := 0
+        table := pythonSuffixCapacityInitialTable weights.length } := by
+  rfl
+
+/-- Every valid source iteration is one transition in the explicit source
+state relation.  The table update is the source-level read/compute/write
+function, not the Capacity Machine transition. -/
+theorem python_suffix_capacity_source_state_at_step
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations < weights.length) :
+    PythonSuffixCapacitySourceStep
+      (pythonSuffixCapacitySourceStateAt radius weights iterations)
+      (pythonSuffixCapacitySourceStateAt radius weights (iterations + 1)) := by
+  refine ⟨hiterations, rfl, rfl, rfl, ?_⟩
+  exact python_suffix_capacity_source_indexed_step
+    radius weights iterations hiterations
+
+/-- The source transition relation is deterministic. -/
+theorem python_suffix_capacity_source_step_deterministic
+    {before after₁ after₂ : PythonSuffixCapacitySourceState}
+    (h₁ : PythonSuffixCapacitySourceStep before after₁)
+    (h₂ : PythonSuffixCapacitySourceStep before after₂) :
+    after₁ = after₂ := by
+  rcases h₁ with ⟨_, hr₁, hw₁, hi₁, ht₁⟩
+  rcases h₂ with ⟨_, hr₂, hw₂, hi₂, ht₂⟩
+  cases after₁
+  cases after₂
+  simp_all
+
+/-- Each nonterminal source transition decreases the number of unprocessed
+weights by exactly one.  This is the source loop's finite termination rank. -/
+theorem python_suffix_capacity_source_step_decreases_remaining
+    {before after : PythonSuffixCapacitySourceState}
+    (hstep : PythonSuffixCapacitySourceStep before after) :
+    after.weights.length - after.iterations <
+      before.weights.length - before.iterations := by
+  rcases hstep with ⟨hvalid, _, hweights, hiterations, _⟩
+  rw [hweights, hiterations]
+  omega
+
+/-- Every source-state prefix retains the original Python allocation length. -/
+theorem python_suffix_capacity_source_state_at_table_length
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacitySourceStateAt radius weights iterations).table.length =
+      weights.length + 1 := by
+  exact python_suffix_capacity_source_table_length
+    radius weights iterations hiterations
+
+/-- Every source-state prefix agrees with the independent operational
+Capacity Machine after the same number of iterations. -/
+theorem python_suffix_capacity_source_state_at_refines_machine
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacitySourceStateAt radius weights iterations).table =
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).table := by
+  exact python_suffix_capacity_source_loop_refines_lean
+    radius weights iterations hiterations
+
+/-- The source state at the end of the descending range has the complete
+mathematical suffix-capacity table. -/
+theorem python_suffix_capacity_source_state_at_terminal
+    (radius : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacitySourceStateAt radius weights weights.length).iterations =
+        weights.length ∧
+      (pythonSuffixCapacitySourceStateAt radius weights weights.length).table =
+        pythonSuffixCapacityTable radius weights := by
+  constructor
+  · rfl
+  · exact python_suffix_capacity_indexed_run_complete radius weights
+
+/-- No source transition is possible after the descending range is exhausted. -/
+theorem python_suffix_capacity_source_terminal_has_no_step
+    (radius : ℤ) (weights : List ℤ) :
+    ¬ ∃ after,
+      PythonSuffixCapacitySourceStep
+        (pythonSuffixCapacitySourceStateAt radius weights weights.length)
+        after := by
+  rintro ⟨after, hstep⟩
+  have hfalse : weights.length < weights.length := by
+    simpa [pythonSuffixCapacitySourceStateAt] using hstep.1
+  exact (Nat.lt_irrefl _) hfalse
+
+#print axioms python_suffix_capacity_source_state_at_step
+#print axioms python_suffix_capacity_source_step_deterministic
+#print axioms python_suffix_capacity_source_step_decreases_remaining
+#print axioms python_suffix_capacity_source_state_at_terminal
 
 
 end AksiLatticeFormal
