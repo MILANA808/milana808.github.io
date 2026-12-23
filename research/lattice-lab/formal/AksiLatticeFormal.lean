@@ -8466,6 +8466,78 @@ theorem python_suffix_capacity_source_loop_refines_lean
   rw [hsource]
   exact hmachine.symm
 
+
+/-- Distinct iterations of the descending range cannot select the same
+list index. Together with coverage and the adjacent-step theorem, this
+establishes that the range enumerates every valid index exactly once. -/
+theorem python_suffix_capacity_source_range_injective
+    (length first second : ℕ)
+    (hfirst : first < length) (hsecond : second < length)
+    (heq : pythonSuffixCapacitySourceRangeIndex length first =
+      pythonSuffixCapacitySourceRangeIndex length second) :
+    first = second := by
+  change length - (first + 1) = length - (second + 1) at heq
+  omega
+
+/-- The source-loop table retains the Python allocation length at every
+valid iteration prefix. This is obtained through the source-to-machine
+refinement and the machine's structural length invariant. -/
+theorem python_suffix_capacity_source_table_length
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacityIndexedRun radius weights iterations).length =
+      weights.length + 1 := by
+  rw [python_suffix_capacity_source_loop_refines_lean
+    radius weights iterations hiterations]
+  exact
+    (pythonSuffixCapacityMachineRun iterations
+      (pythonSuffixCapacityMachineInitial radius weights)).table_length
+
+/-- The Python source loop's right-neighbor read is always in bounds:
+the descending index is valid and the allocated table has length n+1. -/
+theorem python_suffix_capacity_source_right_read_in_bounds
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (hiteration : iteration < weights.length) :
+    pythonSuffixCapacitySourceRangeIndex weights.length iteration + 1 <
+      (pythonSuffixCapacityIndexedRun radius weights iteration).length := by
+  rw [python_suffix_capacity_source_table_length radius weights iteration
+    (by omega)]
+  have hi :=
+    python_suffix_capacity_source_range_index_bound
+      weights.length iteration hiteration
+  omega
+
+/-- With the source table's length invariant, the defaulted optional read
+used in the total Lean encoding is exactly Python's direct `table[i+1]`
+read; the fallback value is unreachable. -/
+theorem python_suffix_capacity_source_write_uses_direct_right_read
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (table : List ℤ)
+    (hiteration : iteration < weights.length)
+    (htable : table.length = weights.length + 1) :
+    pythonSuffixCapacitySourceWrite radius weights iteration table =
+      let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+      table.set i
+        (radius * |weights[i]'(by
+          change weights.length - (iteration + 1) < weights.length
+          exact Nat.sub_lt (by omega) (by omega)| +
+          table[i + 1]'(by
+            have hi :=
+              python_suffix_capacity_source_range_index_bound
+                weights.length iteration hiteration
+            rw [htable]
+            omega)) := by
+  unfold pythonSuffixCapacitySourceWrite
+  rw [dif_pos hiteration]
+  let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+  have hright : i + 1 < table.length := by
+    rw [htable]
+    have hi :=
+      python_suffix_capacity_source_range_index_bound
+        weights.length iteration hiteration
+    omega
+  simp [i, List.getElem?_eq_getElem hright]
+
 #print axioms python_suffix_capacity_source_range_covers
 #print axioms python_suffix_capacity_source_indexed_step
 #print axioms python_suffix_capacity_source_loop_refines_lean
