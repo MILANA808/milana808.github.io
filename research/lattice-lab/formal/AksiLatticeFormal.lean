@@ -7702,11 +7702,22 @@ theorem dfsFrameWork_cursor_decomposition
   | zero =>
       omega
   | succ depth =>
+      have hdepthEq : depth + 1 - 1 = depth := by omega
+      rw [hdepthEq]
       simp only [dfsFrameWork]
       have hcurrent : 0 ≤ (radius : ℤ) + 1 - cursor := by omega
       have hnext : 0 ≤ (radius : ℤ) - cursor := by omega
-      rw [Int.toNat_of_nonneg hcurrent, Int.toNat_of_nonneg hnext]
-      omega
+      have hnatCast :
+          (((radius : ℤ) + 1 - cursor).toNat : ℤ) =
+            (((radius : ℤ) - cursor).toNat : ℤ) + 1 := by
+        rw [Int.toNat_of_nonneg hcurrent, Int.toNat_of_nonneg hnext]
+        omega
+      have hnat :
+          ((radius : ℤ) + 1 - cursor).toNat =
+            ((radius : ℤ) - cursor).toNat + 1 := by
+        exact_mod_cast hnatCast
+      rw [hnat]
+      ring
 
 #print axioms dfsFrameWork_exhausted
 #print axioms dfsFrameWork_cursor_decomposition
