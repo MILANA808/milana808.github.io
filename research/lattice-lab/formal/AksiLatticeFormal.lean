@@ -7815,3 +7815,75 @@ theorem dfsFrameRank_exhausted
 #print axioms dfsFrameRank_exhausted
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — strict decrease for concrete stack transitions -/
+
+/-- Advancing the active frame consumes one unit of the global reserved work.
+The child-work term remains reserved in the parent rank, whether or not a
+child is actually pushed. -/
+theorem dfsStateWork_advance_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ)
+    (hindex : frame.index < weights.length)
+    (hcursorLower : -(radius : ℤ) ≤ frame.nextCoefficient)
+    (hcursorUpper : frame.nextCoefficient ≤ (radius : ℤ)) :
+    dfsStateWork radius weights
+        (operationalAdvance ⟨frame :: rest, path⟩) <
+      dfsStateWork radius weights ⟨frame :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalAdvance, advanceOperationalFrames,
+    List.map_cons, List.sum_cons]
+  rw [dfsFrameRank_cursor_decomposition
+    radius weights frame hindex hcursorLower hcursorUpper]
+  simp only [dfsFrameRank_after_advance]
+  omega
+
+/-- Pushing a child transfers exactly the child-work term already reserved
+by its parent. The global rank therefore drops by one, not merely by a
+lexicographic or frame-count argument. -/
+theorem dfsStateWork_push_child_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (parent child : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (coefficient : ℤ)
+    (hparentIndex : parent.index < weights.length)
+    (hparentCursorLower : -(radius : ℤ) ≤ parent.nextCoefficient)
+    (hparentCursorUpper : parent.nextCoefficient ≤ (radius : ℤ))
+    (hchildIndex : child.index = parent.index + 1)
+    (hchildCursor : child.nextCoefficient = -(radius : ℤ)) :
+    dfsStateWork radius weights
+        (operationalPushChild ⟨parent :: rest, path⟩ child coefficient) <
+      dfsStateWork radius weights ⟨parent :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalPushChild, advanceOperationalFrames,
+    List.map_cons, List.sum_cons]
+  rw [dfsFrameRank_child_initial radius weights parent child
+    hchildIndex hchildCursor]
+  rw [dfsFrameRank_cursor_decomposition
+    radius weights parent hparentIndex
+    hparentCursorLower hparentCursorUpper]
+  simp only [dfsFrameRank_after_advance]
+  omega
+
+/-- Popping an exhausted non-root child consumes its final unit of work. -/
+theorem dfsStateWork_pop_child_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (child parent : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ)
+    (hchildIndex : child.index < weights.length)
+    (hchildCursor : child.nextCoefficient = (radius : ℤ) + 1) :
+    dfsStateWork radius weights
+        (operationalPop ⟨child :: parent :: rest, path⟩) <
+      dfsStateWork radius weights ⟨child :: parent :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalPop, List.drop, List.map_cons,
+    List.sum_cons]
+  rw [dfsFrameRank_exhausted radius weights child
+    hchildIndex hchildCursor]
+  omega
+
+#print axioms dfsStateWork_advance_head_decreases
+#print axioms dfsStateWork_push_child_head_decreases
+#print axioms dfsStateWork_pop_child_head_decreases
+
+end AksiLatticeFormal
