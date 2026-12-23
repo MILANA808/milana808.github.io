@@ -8547,6 +8547,29 @@ theorem python_suffix_capacity_source_write_uses_direct_right_read
     omega
   simp [i, List.getElem?_eq_getElem hright]
 
+
+/-- End-to-end source refinement at loop completion.  The source-level
+indexed execution and the explicit read/compute/write machine have the same
+final table; the machine cursor is zero and that table is the recursive
+suffix-capacity specification.  This packages the partial-run refinement
+and machine-completeness results into one terminal correctness statement. -/
+theorem python_suffix_capacity_source_loop_final_refinement
+    (radius : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityIndexedRun radius weights weights.length =
+        (pythonSuffixCapacityMachineRun weights.length
+          (pythonSuffixCapacityMachineInitial radius weights)).table ∧
+      (pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)).next = 0 ∧
+      (pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)).table =
+          pythonSuffixCapacityTable radius weights := by
+  constructor
+  · exact python_suffix_capacity_source_loop_refines_lean
+      radius weights weights.length le_rfl
+  · exact python_suffix_capacity_machine_complete radius weights
+
+#print axioms python_suffix_capacity_source_loop_final_refinement
+
 #print axioms python_suffix_capacity_source_range_covers
 #print axioms python_suffix_capacity_source_indexed_step
 #print axioms python_suffix_capacity_source_loop_refines_lean
