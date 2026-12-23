@@ -8118,13 +8118,13 @@ theorem python_suffix_capacity_machine_initial_matches
       (pythonSuffixCapacityMachineInitial radius weights) := by
   exact (python_suffix_capacity_loop_state_initial radius weights).symm
 
-/-- Execute one explicit read-compute-write iteration. The proofs in the
-body establish that both indexed reads are in bounds before either value
-is accessed. -/
+/-- Execute one explicit read-compute-write iteration. Both indexed reads
+are justified by local bounds before they are performed. -/
 def pythonSuffixCapacityMachineStep
     (m : PythonSuffixCapacityMachine) (hnext : 0 < m.next) :
     PythonSuffixCapacityMachine := by
   let i := m.next - 1
+  have hbound := m.next_le_weights
   have hi : i < m.weights.length := by
     dsimp [i]
     omega
@@ -8146,8 +8146,8 @@ def pythonSuffixCapacityMachineStep
         simp [m.table_length] }
 
 /-- One machine transition preserves the cursor-indexed suffix-table
-specification. The right-neighbor lookup is justified by a concrete
-in-range proof, rather than a default value. -/
+specification. The right-neighbor read is in bounds by the table-length
+invariant; no default-valued read is used by the machine. -/
 theorem python_suffix_capacity_machine_step_matches
     (m : PythonSuffixCapacityMachine)
     (hnext : 0 < m.next)
@@ -8155,6 +8155,7 @@ theorem python_suffix_capacity_machine_step_matches
     PythonSuffixCapacityMachineMatches
       (pythonSuffixCapacityMachineStep m hnext) := by
   let i := m.next - 1
+  have hbound := m.next_le_weights
   have hi : i < m.weights.length := by
     dsimp [i]
     omega
@@ -8162,28 +8163,21 @@ theorem python_suffix_capacity_machine_step_matches
     rw [m.table_length]
     dsimp [i]
     omega
-  have hrightSpec :
-      i + 1 <
-        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).length := by
-    rw [← hmatch]
-    exact hright
-  have hread :
-      (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]? =
-        some ((pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec) := by
-    simp [hrightSpec]
-  have hstep :=
-    python_suffix_capacity_loop_state_indexed_iteration_of_cursor
-      m.radius m.weights i hi
-  rw [hread] at hstep
-  simp only [Option.getD_some] at hstep
   have hnextEq : m.next = i + 1 := by
     dsimp [i]
     omega
+  have hrightSpec :
+      i + 1 <
+        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).length := by
+    rw [hmatch, hnextEq] at hright
+    exact hright
+  have hstep :=
+    python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+      m.radius m.weights i hi
   change
     (m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1])) =
       pythonSuffixCapacityLoopState m.radius m.weights i
-  rw [hmatch, hnextEq]
-  simpa [hread] using hstep
+  simpa [PythonSuffixCapacityMachineMatches, hmatch, hnextEq] using hstep
 
 /-- The machine's right-to-left cursor is strictly decreased by one
 successful transition. -/
