@@ -7516,3 +7516,112 @@ theorem dfs_live_event_categories_pairwise_disjoint
 
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 refinement — exact forward-step / pop partition
+
+The frame-count delta separates the three constructors of DFSStep:
+advance preserves the frame count, push increases it by one, and pop
+decreases it by one. These predicates therefore group advance/push
+separately from pop without changing the executable transition relation.
+-/
+
+/-- A forward operational event: exactly an advance or a push. -/
+def DFSAdvanceOrPushEvent
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState) : Prop :=
+  ∃ hstep : DFSStep r weights moduli state next,
+    state.frames.length ≤ next.frames.length
+
+/-- A backtracking operational event: exactly a pop. -/
+def DFSPopEvent
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState) : Prop :=
+  ∃ hstep : DFSStep r weights moduli state next,
+    next.frames.length < state.frames.length
+
+/-- Every DFSStep is classified by its stack effect: advance/push
+preserve or increase the number of frames, while pop decreases it. -/
+theorem dfs_step_frame_delta
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (hstep : DFSStep r weights moduli state next) :
+    state.frames.length ≤ next.frames.length ∨
+      next.frames.length < state.frames.length := by
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      left
+      rw [hframes]
+      simp [operationalAdvance, advanceOperationalFrames_length]
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      left
+      rw [hframes]
+      simp [operationalPushChild, advanceOperationalFrames_length]
+  | pop child parent rest hframes hcursor =>
+      right
+      rw [hframes]
+      simp [operationalPop]
+      omega
+
+/-- Every live state has exactly one of the requested three event groups:
+advance/push, terminal success, or pop/root exhaustion. -/
+theorem dfs_live_state_has_exact_next_event
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    (∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∨
+      DFSTerminalSuccess r weights moduli state ∨
+      ((∃ next, DFSPopEvent r weights moduli state next) ∨
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rcases dfs_live_state_has_next_event r weights scale moduli
+      hmoduli hinv hlive with hstep | hterminal | hroot
+  · rcases hstep with ⟨next, hstep⟩
+    rcases dfs_step_frame_delta r weights moduli hstep with hforward | hpop
+    · exact Or.inl ⟨next, hstep, hforward⟩
+    · exact Or.inr (Or.inr (Or.inl ⟨next, hstep, hpop⟩))
+  · exact Or.inr (Or.inl hterminal)
+  · exact Or.inr (Or.inr (Or.inr hroot))
+
+/-- The three exact event groups are pairwise disjoint. -/
+theorem dfs_live_exact_event_groups_pairwise_disjoint
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state)) ∧
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next)))) ∧
+    (¬ (DFSTerminalSuccess r weights moduli state ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next))) := by
+  constructor
+  · intro h
+    apply dfs_step_exclusive_terminal r weights moduli
+    rcases h with ⟨⟨next, hstep, _hlen⟩, hterminal⟩
+    exact ⟨⟨next, hstep⟩, hterminal⟩
+  constructor
+  · intro h
+    rcases h with ⟨⟨nextForward, hforward, hforwardLen⟩, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, hpopLen⟩ | hroot
+    · have hfalse := Nat.not_lt_of_ge hforwardLen hpopLen
+      exact hfalse rfl
+    · apply dfs_step_exclusive_root_exhaustion r weights moduli
+      exact ⟨⟨nextForward, hforward⟩, hroot⟩
+  · intro h
+    rcases h with ⟨hterminal, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, _hpopLen⟩ | hroot
+    · apply dfs_step_exclusive_terminal r weights moduli
+      exact ⟨⟨nextPop, hpop⟩, hterminal⟩
+    · exact dfs_terminal_exclusive_root_exhaustion r weights moduli
+        ⟨hterminal, hroot⟩
+
+#print axioms dfs_live_state_has_exact_next_event
+#print axioms dfs_live_exact_event_groups_pairwise_disjoint
+
+end AksiLatticeFormal
