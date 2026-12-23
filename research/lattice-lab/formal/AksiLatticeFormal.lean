@@ -7506,7 +7506,7 @@ theorem dfs_live_event_categories_pairwise_disjoint
     (¬ ((∃ next, DFSStep r weights moduli state next) ∧
         (∃ next, DFSRootExhaustion r state next))) ∧
     (¬ (DFSTerminalSuccess r weights moduli state ∧
-        (∃ next, DFSRootExhaustion r state next))) := by
+        (∃ next, DFSRootExhaustion r state next)))) := by
   exact ⟨dfs_step_exclusive_terminal r weights moduli,
     dfs_step_exclusive_root_exhaustion r weights moduli,
     dfs_terminal_exclusive_root_exhaustion r weights moduli⟩
@@ -7542,8 +7542,8 @@ def DFSPopEvent
   ∃ hstep : DFSStep r weights moduli state next,
     next.frames.length < state.frames.length
 
-/-- Every DFSStep is classified by its stack effect: advance/push
-preserve or increase the number of frames, while pop decreases it. -/
+/-- Every DFSStep is classified by its stack effect: advance preserves
+the frame count, push increases it, and pop decreases it. -/
 theorem dfs_step_frame_delta
     (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
     {state next : DFSOperationalState}
@@ -7553,23 +7553,80 @@ theorem dfs_step_frame_delta
   cases hstep with
   | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
       left
-      rw [hframes]
+      change state.frames.length ≤ (operationalAdvance state).frames.length
       simp [operationalAdvance, advanceOperationalFrames_length]
   | push parent child rest coefficient weight hframes hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       left
-      rw [hframes]
+      change state.frames.length ≤
+        (operationalPushChild state child coefficient).frames.length
       simp [operationalPushChild, advanceOperationalFrames_length]
   | pop child parent rest hframes hcursor =>
       right
-      rw [hframes]
-      simp [operationalPop]
-      omega
+      change (operationalPop state).frames.length < state.frames.length
+      simp [operationalPop, hframes]
+/-- Every live state has exactly one of the requested three event groups:
+advance/push, terminal success, or pop/root exhaustion. -/
+theorem dfs_live_state_has_exact_next_event
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    (∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∨
+      DFSTerminalSuccess r weights moduli state ∨
+      ((∃ next, DFSPopEvent r weights moduli state next) ∨
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rcases dfs_live_state_has_next_event r weights scale moduli
+      hmoduli hinv hlive with hstep | hterminal | hroot
+  · rcases hstep with ⟨next, hstep⟩
+    rcases dfs_step_frame_delta r weights moduli hstep with hforward | hpop
+    · exact Or.inl ⟨next, hstep, hforward⟩
+    · exact Or.inr (Or.inr (Or.inl ⟨next, hstep, hpop⟩))
+  · exact Or.inr (Or.inl hterminal)
+  · exact Or.inr (Or.inr (Or.inr hroot))
 
-/-- A forward event and a pop event cannot both be enabled at one state.
-The cursor guards rule out advance/push versus pop; frame-count effects
-rule out a pop witness being classified as forward or vice versa. -/
+/-- The three exact event groups are pairwise disjoint. -/
+theorem dfs_live_exact_event_groups_pairwise_disjoint
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state)) ∧
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next)))) ∧
+    (¬ (DFSTerminalSuccess r weights moduli state ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next))) := by
+  constructor
+  · intro h
+    apply dfs_step_exclusive_terminal r weights moduli
+    rcases h with ⟨⟨next, hstep, _hlen⟩, hterminal⟩
+    exact ⟨⟨next, hstep⟩, hterminal⟩
+  constructor
+  · intro h
+    rcases h with ⟨⟨nextForward, hforward, hforwardLen⟩, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, hpopLen⟩ | hroot
+    · exact dfs_forward_pop_events_exclusive r weights moduli
+        ⟨⟨nextForward, hforward, hforwardLen⟩,
+          ⟨nextPop, hpop, hpopLen⟩⟩
+    · apply dfs_step_exclusive_root_exhaustion r weights moduli
+      exact ⟨⟨nextForward, hforward⟩, hroot⟩
+  · intro h
+    rcases h with ⟨hterminal, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, _hpopLen⟩ | hroot
+    · apply dfs_step_exclusive_terminal r weights moduli
+      exact ⟨⟨nextPop, hpop⟩, hterminal⟩
+    · exact dfs_terminal_exclusive_root_exhaustion r weights moduli
+        ⟨hterminal, hroot⟩
+
+#print axioms dfs_live_state_has_exact_next_event
+#print axioms dfs_live_exact_event_groups_pairwise_disjoint
+
+end AksiLatticeFormal/-- A forward event and a pop event cannot both be enabled at one state.
+Advance/push use a cursor at most r; pop requires the active cursor to be r+1.
+The stack-length witness also rules out classifying an advance or push as pop. -/
 theorem dfs_forward_pop_events_exclusive
     (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
     {state : DFSOperationalState} :
@@ -7582,12 +7639,23 @@ theorem dfs_forward_pop_events_exclusive
       cases hpop with
       | advance popFrame popRest popWeight hpopFrames hpopCursor
           hpopWeight hpopNotPush hpopNotSuccess =>
-          simp [operationalAdvance, advanceOperationalFrames_length] at hpopLen
+          have hlen :
+              (operationalAdvance state).frames.length = state.frames.length := by
+            simp [operationalAdvance, advanceOperationalFrames_length]
+          change (operationalAdvance state).frames.length <
+            state.frames.length at hpopLen
+          rw [hlen] at hpopLen
           omega
-      | push parent child popRest coefficient popWeight hpopFrames hpopCursor
-          hpopCoefficient hpopWeight hpopIndex hpopSum hpopChildCursor
-          hpopCandidates hpopNonterminal hpopViable =>
-          simp [operationalPushChild, advanceOperationalFrames_length] at hpopLen
+      | push popParent popChild popRest popCoefficient popWeight
+          hpopFrames hpopCursor hpopCoefficient hpopWeight hpopIndex
+          hpopSum hpopChildCursor hpopCandidates hpopNonterminal hpopViable =>
+          have hlen :
+              (operationalPushChild state popChild popCoefficient).frames.length =
+                state.frames.length + 1 := by
+            simp [operationalPushChild, advanceOperationalFrames_length]
+          change (operationalPushChild state popChild popCoefficient).frames.length <
+            state.frames.length at hpopLen
+          rw [hlen] at hpopLen
           omega
       | pop child parent popRest hpopFrames hpopCursor =>
           have hframeEq : frame = child :=
@@ -7600,12 +7668,23 @@ theorem dfs_forward_pop_events_exclusive
       cases hpop with
       | advance popFrame popRest popWeight hpopFrames hpopCursor
           hpopWeight hpopNotPush hpopNotSuccess =>
-          simp [operationalAdvance, advanceOperationalFrames_length] at hpopLen
+          have hlen :
+              (operationalAdvance state).frames.length = state.frames.length := by
+            simp [operationalAdvance, advanceOperationalFrames_length]
+          change (operationalAdvance state).frames.length <
+            state.frames.length at hpopLen
+          rw [hlen] at hpopLen
           omega
       | push popParent popChild popRest popCoefficient popWeight
           hpopFrames hpopCursor hpopCoefficient hpopWeight hpopIndex
           hpopSum hpopChildCursor hpopCandidates hpopNonterminal hpopViable =>
-          simp [operationalPushChild, advanceOperationalFrames_length] at hpopLen
+          have hlen :
+              (operationalPushChild state popChild popCoefficient).frames.length =
+                state.frames.length + 1 := by
+            simp [operationalPushChild, advanceOperationalFrames_length]
+          change (operationalPushChild state popChild popCoefficient).frames.length <
+            state.frames.length at hpopLen
+          rw [hlen] at hpopLen
           omega
       | pop popChild popParent popRest hpopFrames hpopCursor =>
           have hframeEq : parent = popChild :=
@@ -7613,7 +7692,13 @@ theorem dfs_forward_pop_events_exclusive
           subst popChild
           omega
   | pop child parent rest hframes hcursor =>
-      simp [operationalPop, hframes] at hforwardLen
+      have hlen :
+          (operationalPop state).frames.length < state.frames.length := by
+        change (state.frames.drop 1).length < state.frames.length
+        rw [hframes]
+        simp
+      change state.frames.length ≤ (operationalPop state).frames.length at hforwardLen
+      rw [← hlen] at hforwardLen
       omega
 
 /-- Every live state has exactly one of the requested three event groups:
