@@ -101,7 +101,7 @@ test('fails closed when IndexedDB is unavailable', async () => {
 });
 
 test('crypto consumers no longer write private JWKs to localStorage', () => {
-  const files = ['aksi-seal.js', 'aksi-capsule.js', 'aksi-trust.js', 'permit/aksi-permit.js', 'mandate/aksi-mandate.js'];
+  const files = ['aksi-link.js', 'aksi-seal.js', 'aksi-capsule.js', 'aksi-trust.js', 'permit/aksi-permit.js', 'mandate/aksi-mandate.js'];
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
     assert.match(text, /sharedKeyPair/, file + ' must use the shared provider');
@@ -111,6 +111,15 @@ test('crypto consumers no longer write private JWKs to localStorage', () => {
   assert.doesNotMatch(seal, /PQ SEALED|Post-Quantum Hybrid/);
 });
 
+
+test('VAI receipts use the shared non-extractable signer and distinguish signature integrity from signer trust', () => {
+  const vai = fs.readFileSync('aksi-vai-receipts.js', 'utf8');
+  assert.match(vai, /AKSICryptoProvider\.getKeyPair/);
+  assert.match(vai, /storage:'non-extractable IndexedDB CryptoKey'/);
+  assert.match(vai, /const signerTrusted=!!expected&&!!signerFingerprint&&expected===signerFingerprint/);
+  assert.match(vai, /const valid=hashValid&&signatureValid===true&&\(!expected\|\|signerTrusted\)/);
+  assert.doesNotMatch(vai, /exportKey\(['"]jwk['"],\s*keyPair\.privateKey/);
+});
 
 test('experimental PQ identity does not persist exportable private JWK or raw PQ secret material', () => {
   const source = fs.readFileSync('aksi-pq.js', 'utf8');
