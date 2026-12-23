@@ -8317,4 +8317,152 @@ theorem python_suffix_capacity_machine_complete
 #print axioms python_suffix_capacity_machine_complete
 
 
+
+/-!
+## Source-level loop bridge for Python `_suffix_capacity`
+
+The Python source uses `range(len(weights) - 1, -1, -1)`.  The index
+function below is its mathematical iteration-order denotation: iteration
+zero selects the final list cell, and each later iteration selects the
+immediately preceding cell.  The source-write function records the exact
+read/compute/replace expression from the Python loop.  This is a proof about
+the source-level list algorithm under mathematical integer/list semantics;
+it is not a theorem about CPython bytecode or interpreter execution.
+-/
+
+/-- Zero-based iteration number mapped to the corresponding descending
+Python range index. -/
+def pythonSuffixCapacitySourceRangeIndex (length iteration : ℕ) : ℕ :=
+  length - (iteration + 1)
+
+/-- The first element of `range(length - 1, -1, -1)` is `length - 1`. -/
+theorem python_suffix_capacity_source_range_first (length : ℕ) :
+    pythonSuffixCapacitySourceRangeIndex length 0 = length - 1 := by
+  simp [pythonSuffixCapacitySourceRangeIndex]
+
+/-- Every index selected by the descending range is in bounds. -/
+theorem python_suffix_capacity_source_range_index_bound
+    (length iteration : ℕ) (hiteration : iteration < length) :
+    pythonSuffixCapacitySourceRangeIndex length iteration < length := by
+  simp [pythonSuffixCapacitySourceRangeIndex]
+  omega
+
+/-- Consecutive iterations of the descending range select adjacent cells,
+moving strictly from right to left. -/
+theorem python_suffix_capacity_source_range_descends
+    (length iteration : ℕ) (hiteration : iteration + 1 < length) :
+    pythonSuffixCapacitySourceRangeIndex length (iteration + 1) + 1 =
+      pythonSuffixCapacitySourceRangeIndex length iteration := by
+  simp [pythonSuffixCapacitySourceRangeIndex]
+  omega
+
+/-- The descending range visits every valid list index exactly once:
+the iteration number corresponding to index `i` is `length - (i + 1)`. -/
+theorem python_suffix_capacity_source_range_covers
+    (length index : ℕ) (hindex : index < length) :
+    ∃ iteration, iteration < length ∧
+      pythonSuffixCapacitySourceRangeIndex length iteration = index := by
+  refine ⟨length - (index + 1), ?_, ?_⟩
+  · omega
+  · simp [pythonSuffixCapacitySourceRangeIndex]
+    omega
+
+/-- One source-level iteration of Python's capacity loop.  It reads
+`weights[i]` and `table[i+1]`, computes
+`radius * abs(weights[i]) + table[i+1]`, and replaces `table[i]`.
+The out-of-range branch is inert, matching the finite range guard. -/
+def pythonSuffixCapacitySourceWrite
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (table : List ℤ) : List ℤ :=
+  if hiteration : iteration < weights.length then
+    let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+    table.set i
+      (radius * |weights[i]'(by
+        dsimp [pythonSuffixCapacitySourceRangeIndex]
+        omega)| + ((table[i + 1]?).getD 0))
+  else
+    table
+
+/-- The indexed source-loop model performs exactly the source write at the
+index selected by the corresponding descending-range iteration. -/
+theorem python_suffix_capacity_source_indexed_step
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (hiteration : iteration < weights.length) :
+    pythonSuffixCapacityIndexedRun radius weights (iteration + 1) =
+      pythonSuffixCapacitySourceWrite radius weights iteration
+        (pythonSuffixCapacityIndexedRun radius weights iteration) := by
+  simp [pythonSuffixCapacityIndexedRun, pythonSuffixCapacitySourceWrite,
+    pythonSuffixCapacitySourceRangeIndex, hiteration]
+
+/-- The explicit machine runner preserves the cursor-indexed loop
+specification after any number of steps, including partial runs. -/
+theorem python_suffix_capacity_machine_run_matches_any
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineRun fuel m) := by
+  induction fuel generalizing m with
+  | zero =>
+      exact hmatch
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        exact ih (pythonSuffixCapacityMachineStep m hnext)
+          (python_suffix_capacity_machine_step_matches m hnext hmatch)
+      · simpa [pythonSuffixCapacityMachineRun, hnext] using hmatch
+
+/-- As long as the initial cursor contains at least `fuel` cells, the
+machine runner consumes exactly `fuel` cells from that cursor. -/
+theorem python_suffix_capacity_machine_run_next_subtract
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : fuel ≤ m.next) :
+    (pythonSuffixCapacityMachineRun fuel m).next = m.next - fuel := by
+  induction fuel generalizing m with
+  | zero =>
+      simp [pythonSuffixCapacityMachineRun]
+  | succ fuel ih =>
+      have hnext : 0 < m.next := by omega
+      have hremaining :
+          fuel ≤ (pythonSuffixCapacityMachineStep m hnext).next := by
+        rw [python_suffix_capacity_machine_step_next]
+        omega
+      simp [pythonSuffixCapacityMachineRun, hnext]
+      rw [ih (pythonSuffixCapacityMachineStep m hnext) hremaining]
+      rw [python_suffix_capacity_machine_step_next]
+      omega
+
+/-- Main source-to-machine refinement theorem for the capacity loop.
+After every valid prefix of the Python descending range, the concrete
+source-level list state equals the table of the independently defined
+read/compute/write machine after the same number of iterations. -/
+theorem python_suffix_capacity_source_loop_refines_lean
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    pythonSuffixCapacityIndexedRun radius weights iterations =
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).table := by
+  have hsource :=
+    python_suffix_capacity_indexed_run_eq_loop_state
+      radius weights iterations hiterations
+  have hmachine :=
+    python_suffix_capacity_machine_run_matches_any iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
+      (python_suffix_capacity_machine_initial_matches radius weights)
+  have hcursor :=
+    python_suffix_capacity_machine_run_next_subtract iterations
+      (pythonSuffixCapacityMachineInitial radius weights) (by
+        simpa [pythonSuffixCapacityMachineInitial] using hiterations)
+  have hcursor' :
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).next =
+          weights.length - iterations := by
+    simpa [pythonSuffixCapacityMachineInitial] using hcursor
+  rw [hsource, hcursor'] at hmachine
+  exact hmachine.symm
+
+#print axioms python_suffix_capacity_source_range_covers
+#print axioms python_suffix_capacity_source_indexed_step
+#print axioms python_suffix_capacity_source_loop_refines_lean
+
+
 end AksiLatticeFormal
