@@ -8072,4 +8072,125 @@ theorem dfs_execution_terminates
 #print axioms dfs_step_keeps_live
 #print axioms dfs_execution_terminates
 
+
+/-!
+## Explicit operational machine for Python's suffix-capacity loop
+
+This machine records the list, radius, remaining cursor, and concrete table.
+A transition uses bounded indexed reads for both the current weight and the
+right-neighbor cell, then performs one persistent-list update at the current
+index. This is an abstract operational model; it does not claim CPython
+interpreter or AST refinement.
+-/
+
+/-- One state of the right-to-left suffix-capacity loop. The field next is
+the number of unprocessed weights; the next index is next - 1. -/
+structure PythonSuffixCapacityMachine where
+  weights : List ℤ
+  radius : ℤ
+  next : ℕ
+  table : List ℤ
+  next_le_weights : next ≤ weights.length
+  table_length : table.length = weights.length + 1
+
+/-- Initial machine state: Python's zero-filled allocation, with every
+weight still unprocessed. -/
+def pythonSuffixCapacityMachineInitial
+    (radius : ℤ) (weights : List ℤ) :
+    PythonSuffixCapacityMachine :=
+  { weights := weights
+    radius := radius
+    next := weights.length
+    table := pythonSuffixCapacityInitialTable weights.length
+    next_le_weights := le_rfl
+    table_length := by simp [pythonSuffixCapacityInitialTable] }
+
+/-- The operational table is exactly the cursor-indexed mathematical
+suffix state. -/
+def PythonSuffixCapacityMachineMatches
+    (m : PythonSuffixCapacityMachine) : Prop :=
+  m.table = pythonSuffixCapacityLoopState m.radius m.weights m.next
+
+/-- The allocated machine starts in the specified all-zero loop state. -/
+theorem python_suffix_capacity_machine_initial_matches
+    (radius : ℤ) (weights : List ℤ) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineInitial radius weights) := by
+  exact (python_suffix_capacity_loop_state_initial radius weights).symm
+
+/-- Execute one explicit read-compute-write iteration. The proofs in the
+body establish that both indexed reads are in bounds before either value
+is accessed. -/
+def pythonSuffixCapacityMachineStep
+    (m : PythonSuffixCapacityMachine) (hnext : 0 < m.next) :
+    PythonSuffixCapacityMachine := by
+  let i := m.next - 1
+  have hi : i < m.weights.length := by
+    dsimp [i]
+    omega
+  have hright : i + 1 < m.table.length := by
+    rw [m.table_length]
+    dsimp [i]
+    omega
+  exact
+    { weights := m.weights
+      radius := m.radius
+      next := i
+      table :=
+        m.table.set i
+          (m.radius * |m.weights[i]| + m.table[i + 1])
+      next_le_weights := by
+        dsimp [i]
+        omega
+      table_length := by
+        simp [m.table_length] }
+
+/-- One machine transition preserves the cursor-indexed suffix-table
+specification. The right-neighbor lookup is justified by a concrete
+in-range proof, rather than a default value. -/
+theorem python_suffix_capacity_machine_step_matches
+    (m : PythonSuffixCapacityMachine)
+    (hnext : 0 < m.next)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineStep m hnext) := by
+  let i := m.next - 1
+  have hi : i < m.weights.length := by
+    dsimp [i]
+    omega
+  have hright : i + 1 < m.table.length := by
+    rw [m.table_length]
+    dsimp [i]
+    omega
+  have hrightSpec :
+      i + 1 <
+        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).length := by
+    rw [← hmatch]
+    exact hright
+  have hread :
+      (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]? =
+        some ((pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec) := by
+    simp [hrightSpec]
+  have hstep :=
+    python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+      m.radius m.weights i hi
+  rw [hread] at hstep
+  simp only [Option.getD_some] at hstep
+  have hnextEq : m.next = i + 1 := by
+    dsimp [i]
+    omega
+  change
+    (m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1])) =
+      pythonSuffixCapacityLoopState m.radius m.weights i
+  rw [hmatch, hnextEq]
+  simpa [hread] using hstep
+
+/-- The machine's right-to-left cursor is strictly decreased by one
+successful transition. -/
+theorem python_suffix_capacity_machine_step_next
+    (m : PythonSuffixCapacityMachine) (hnext : 0 < m.next) :
+    (pythonSuffixCapacityMachineStep m hnext).next = m.next - 1 := by
+  rfl
+
+
 end AksiLatticeFormal
