@@ -12,7 +12,7 @@ This stage adds a browser-side real-source retrieval adapter and signed reviewer
 - A search snippet may remain available after a failed target fetch, but is labelled `search_result_only`; it is not a page snapshot.
 - `requested_url`, `final_url`, `http_status`, `retrieved_at`, provider, page excerpt, and SHA-256 of the excerpt are retained when available.
 
-Browser CORS restrictions mean that a failed fetch does not prove that a page is offline; it means AKSI could not retrieve it in this browser context.
+Browser CORS restrictions mean that a failed fetch does not prove that a page is offline; it means AKSI could not retrieve it in this browser context. The adapter rejects obvious localhost/private IP targets and caps response bodies (2 MiB by default); browser-side DNS rebinding and network policy remain outside this client-only control.
 
 ## Claim candidates
 
