@@ -7388,6 +7388,9 @@ theorem dfs_live_state_has_next_event
 end AksiLatticeFormal
 
 
+namespace AksiLatticeFormal
+
+
 /-! ## A3 — pairwise exclusivity of live DFS event categories
 
 The existence theorem above is complemented by pairwise disjointness.
@@ -7511,3 +7514,6 @@ theorem dfs_live_event_categories_pairwise_disjoint
 
 #print axioms dfs_live_state_has_next_event
 #print axioms dfs_live_event_categories_pairwise_disjoint
+
+
+end AksiLatticeFormal
