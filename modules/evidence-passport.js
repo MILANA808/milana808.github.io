@@ -68,7 +68,15 @@
           search_result_excerpt: String(source.search_result_excerpt || "").slice(0, 1200),
           excerpt,
           canonical_excerpt_sha256: excerpt ? await sha256(excerpt) : null,
+          source_excerpt_sha256: source.excerpt_sha256 ? String(source.excerpt_sha256).slice(0, 64) : null,
         };
+      })) : [],
+      atomic_claims: Array.isArray(input.atomicClaims) ? input.atomicClaims.slice(0, 30).map((claim, index) => ({
+        id: String(claim.id || ("claim-" + (index + 1))).slice(0, 120),
+        text: String(claim.text || "").slice(0, 4000),
+        extraction_method: String(claim.extraction_method || "unspecified"),
+        extraction_status: String(claim.extraction_status || "candidate_not_verified"),
+        verification_status: String(claim.verification_status || "unreviewed"),
       })) : [],
       evidence_review: input.evidenceReview && typeof input.evidenceReview === "object" ? {
         schema: String(input.evidenceReview.schema || "aksi-evidence-review-summary/1.0"),
