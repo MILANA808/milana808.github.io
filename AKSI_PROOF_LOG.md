@@ -174,3 +174,11 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Scope preserved: L1/L2/L3/L4/L6, DFSStep, DFSOperationalStateInvariant, initial_state_invariant, OperationalFrames* definitions, and Python were not changed by B; pop, push, and DFSReachable were not started.
 - No `sorry`, `admit`, or axiom declaration was introduced by B.
 - Verification status at journal time: pending exact-head CI; no proof acceptance claimed.
+
+
+## Verification checkpoint — 2026-12-23
+
+- Exact Lean source head `f0a9c7fb0437aeec7b6a7c4207c9dc2466356dcd`: [proof pipeline 51224567925](https://github.com/MILANA808/milana808.github.io/actions/runs/51224567925) completed successfully.
+- Build with warnings as errors, LeanChecker and placeholder scan passed; axiom audit: 801 declarations, allowlist only `propext`, `Classical.choice`, `Quot.sound`.
+- Signed-sum regression and Velvet pilot passed. The source includes `dfs_step_preserves_invariant` and `dfs_terminal_success_sound`.
+- This is a checkpoint, not a proof of full Python refinement or DFS termination. PR #429 remains draft; no merge performed.
