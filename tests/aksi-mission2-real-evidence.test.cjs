@@ -2,8 +2,6 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { webcrypto } = require("node:crypto");
-globalThis.crypto = globalThis.crypto || webcrypto;
 
 const real = require("../modules/real-source-evidence.js");
 const passportApi = require("../modules/evidence-passport.js");
