@@ -107,6 +107,7 @@
       model: input.model,
       providerVersion: input.providerVersion,
       sources: input.sources,
+      atomicClaims: input.atomicClaims,
       trace: input.trace,
       evidenceReview: summarizeReview(input.evidenceReview),
       evidenceAssessment: summarizeAssessment(assessment)
