@@ -7352,7 +7352,7 @@ theorem dfs_live_state_has_next_event
             have htarget' : target ∈ childCandidates := by
               simpa [childCandidates, childIndex, childPartial] using htarget
             rw [hempty] at htarget'
-            simp [hempty] at htarget'
+            simp at htarget'
         · by_cases hnonterminal : childIndex < weights.length
           · let child : DFSOperationalFrame :=
               ⟨childIndex, childPartial, childCandidates, -(r : ℤ)⟩
