@@ -22,6 +22,24 @@
     return hex(await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical(value))));
   }
 
+  function snapshotAssessmentEvidence(items) {
+    return (Array.isArray(items) ? items : []).slice(0, 30).map((item) => ({
+      claim_id: String(item.claim_id || "").slice(0, 120),
+      relation: String(item.relation || "unclear").slice(0, 20),
+      source: {
+        title: String(item.source && item.source.title || "").slice(0, 300),
+        url: String(item.source && item.source.url || "").slice(0, 2000),
+        retrieved_at: item.source && item.source.retrieved_at ? String(item.source.retrieved_at).slice(0, 80) : null,
+      },
+      passage: String(item.passage || "").slice(0, 12000),
+      quote: String(item.quote || "").slice(0, 2000),
+      review: {
+        reviewer: String(item.review && item.review.reviewer || "").slice(0, 200),
+        reviewed_at: item.review && item.review.reviewed_at ? String(item.review.reviewed_at).slice(0, 80) : null,
+      },
+    }));
+  }
+
   async function create(input = {}) {
     const payload = {
       schema: "aksi-evidence-passport/1.0",
@@ -41,7 +59,7 @@
           url: String(source.url || "").slice(0, 2000),
           provider: String(source.provider || source.source || "").slice(0, 120),
           retrieved_at: source.retrieved_at || null,
-          excerpt: excerpt,
+          excerpt,
           canonical_excerpt_sha256: excerpt ? await sha256(excerpt) : null,
         };
       })) : [],
@@ -77,12 +95,14 @@
         status: String(input.evidenceAssessment.status || "insufficient"),
         assessment_basis: String(input.evidenceAssessment.assessment_basis || "manual_review_required"),
         evidence_count: Number.isFinite(Number(input.evidenceAssessment.evidence_count)) ? Number(input.evidenceAssessment.evidence_count) : 0,
+        evidence: snapshotAssessmentEvidence(input.evidenceAssessment.evidence),
         note: String(input.evidenceAssessment.note || "Reviewer-entered assessment; not objective proof."),
       } : {
         schema: "aksi-manual-evidence-assessment/1.0",
         status: "insufficient",
         assessment_basis: "manual_review_required",
         evidence_count: 0,
+        evidence: [],
         note: "No human-reviewed exact quotations were supplied.",
       },
       observed_steps: Array.isArray(input.trace) ? input.trace.slice(-50).map((step) => ({
