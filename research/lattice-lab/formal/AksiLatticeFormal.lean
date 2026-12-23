@@ -7068,4 +7068,124 @@ theorem dfs_reachable_from_initial_invariant
 #print axioms dfs_reachable_preserves_invariant
 #print axioms dfs_reachable_from_initial_invariant
 
+
+/-! ## A3 — frame-index bound for live reachable states
+
+The recursive path invariant alone permits an artificial frame at or beyond
+the terminal index. Reachability from the initial state excludes such frames:
+the root starts at index zero, child pushes require a nonterminal index, and
+advance/pop do not increase any frame index. This bound is required before
+stating a total next-event theorem for every live state.
+-/
+
+/-- A nonempty stack frame always refers to an actual weight position. -/
+theorem dfs_step_preserves_frame_index_bound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {s s' : DFSOperationalState}
+    (hbound : ∀ frame ∈ s.frames, frame.index < weights.length)
+    (hstep : DFSStep r weights moduli s s') :
+    ∀ frame ∈ s'.frames, frame.index < weights.length := by
+  cases hstep with
+  | advance state frame rest weight hframes _hcursor _hweight _hnotPush _hnotSuccess =>
+      have hbound' : ∀ f ∈ frame :: rest, f.index < weights.length := by
+        simpa [hframes] using hbound
+      intro f hf
+      have hf' : f ∈ advanceOperationalFrames (frame :: rest) := by
+        simpa [operationalAdvance, hframes] using hf
+      simp [advanceOperationalFrames] at hf'
+      rcases hf' with heq | htail
+      · subst f
+        simpa [advanceOperationalFrames] using hbound' frame (by simp)
+      · exact hbound' f (by simp [htail])
+  | push state parent child rest coefficient weight hframes _hcursor
+      _hcoefficient _hweight _hindex _hsum _hchildCursor _hcandidates
+      hnonterminal _hviable =>
+      have hbound' : ∀ f ∈ parent :: rest, f.index < weights.length := by
+        simpa [hframes] using hbound
+      intro f hf
+      have hf' : f ∈ child :: advanceOperationalFrames (parent :: rest) := by
+        simpa [operationalPushChild, hframes] using hf
+      simp only [List.mem_cons] at hf'
+      rcases hf' with heq | htail
+      · subst f
+        exact hnonterminal
+      · simp [advanceOperationalFrames] at htail
+        rcases htail with heq | hrest
+        · subst f
+          simpa [advanceOperationalFrames] using hbound' parent (by simp)
+        · exact hbound' f (by simp [hrest])
+  | pop state child parent rest hframes _hcursor =>
+      have hbound' : ∀ f ∈ child :: parent :: rest, f.index < weights.length := by
+        simpa [hframes] using hbound
+      intro f hf
+      have hf' : f ∈ (child :: parent :: rest).drop 1 := by
+        simpa [operationalPop, hframes] using hf
+      simp at hf'
+      exact hbound' f (by simp [hf'])
+
+
+/-- The initial live root frame is in range whenever the nonempty-input
+initialization branch is active. -/
+theorem dfs_initial_state_frame_index_bound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ []) :
+    ∀ frame ∈ (dfsOperationalInitialState r weights scale moduli).frames,
+      frame.index < weights.length := by
+  intro frame hframe
+  simp [dfsOperationalInitialState, hinitial] at hframe
+  subst frame
+  cases weights with
+  | nil => contradiction
+  | cons weight rest => simp
+
+
+/-- The frame-index bound is preserved along every finite operational
+reachability trace. -/
+theorem dfs_reachable_preserves_frame_index_bound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {start state : DFSOperationalState}
+    (hstart : ∀ frame ∈ start.frames, frame.index < weights.length)
+    (hreachable : DFSReachable r weights moduli start state) :
+    ∀ frame ∈ state.frames, frame.index < weights.length := by
+  induction hreachable with
+  | refl => exact hstart
+  | step hreach hstep ih =>
+      exact dfs_step_preserves_frame_index_bound r weights moduli ih hstep
+
+
+/-- The strengthened live-state invariant adds the index bound that is
+not implied by the original recursive path/cursor clauses alone. -/
+def DFSOperationalStateInvariantWithIndexBound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (moduli : List ℕ) (state : DFSOperationalState) : Prop :=
+  DFSOperationalStateInvariant r weights scale moduli state ∧
+    ∀ frame ∈ state.frames, frame.index < weights.length
+
+
+/-- Every state reachable from a valid nonempty initial DFS state satisfies
+both the preserved operational invariant and the terminal-index bound. -/
+theorem dfs_reachable_from_initial_invariant_with_index_bound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state) :
+    DFSOperationalStateInvariantWithIndexBound r weights scale moduli state := by
+  constructor
+  · exact dfs_reachable_from_initial_invariant r weights scale moduli
+      hweights hnodup hmoduli hinitial hreachable
+  · exact dfs_reachable_preserves_frame_index_bound r weights moduli
+      (dfs_initial_state_frame_index_bound r weights scale moduli
+        hweights hinitial) hreachable
+
+#print axioms dfs_step_preserves_frame_index_bound
+#print axioms dfs_reachable_preserves_frame_index_bound
+#print axioms dfs_reachable_from_initial_invariant_with_index_bound
+
 end AksiLatticeFormal
