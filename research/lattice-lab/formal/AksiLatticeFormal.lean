@@ -6640,7 +6640,7 @@ theorem dfs_terminal_success_sound
       refine ⟨coefficient, target, frame, hsound.1, hsound.2,
         hcoefficient, ?_⟩
       rw [hweightValue]
-      exact _hviable
+      simpa [hcoefficient] using _hviable
 
 
 /-! ## A2 — preservation of the unified operational DFS invariant -/
