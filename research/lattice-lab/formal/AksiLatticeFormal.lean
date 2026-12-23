@@ -6561,6 +6561,81 @@ theorem operational_push_child_preserves_parent_cursor_advanced
 #print axioms list_eq_prefix_of_append_singleton_eq
 #print axioms operational_push_child_preserves_parent_cursor_advanced
 
+/-! ## A3 — terminal success event matching the executable DFS branch -/
+
+/-- A terminal success event records the exact guards used by the Python
+loop: the active frame is in range, the next coefficient is the old cursor,
+the next index is terminal, the executable viability filter retains the
+target, and the updated partial sum equals that target. -/
+inductive DFSTerminalSuccess
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    DFSOperationalState → Prop where
+  | found
+      (s : DFSOperationalState)
+      (frame : DFSOperationalFrame)
+      (rest : List DFSOperationalFrame)
+      (weight coefficient target : ℤ)
+      (hframes : s.frames = frame :: rest)
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hterminal : frame.index + 1 = weights.length)
+      (hcoefficient : coefficient = frame.nextCoefficient)
+      (hviable :
+        target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + coefficient * weight)
+          moduli frame.candidates)
+      (hsuccess :
+        frame.partialSum + coefficient * weight = target) :
+      DFSTerminalSuccess r weights moduli s
+
+/-- Every terminal event matching the executable branch returns a bounded
+coefficient vector whose weighted sum is exactly the selected signed target.
+The event's viability premise is deliberately the executable ordered filter,
+not an abstract replacement predicate. -/
+theorem dfs_terminal_success_sound
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {s : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli s)
+    (hevent : DFSTerminalSuccess r weights moduli s) :
+    ∃ coefficient target,
+      coefficient = (Classical.choose
+        (show ∃ frame rest, s.frames = frame :: rest from by
+          cases hevent with
+          | found _ frame rest _ _ _ _ _ _ _ _ _ _ => exact ⟨frame, rest, ‹_›⟩)) ∧
+      (∀ c ∈ s.path ++ [coefficient],
+        -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)) ∧
+      listWeightedSum weights (s.path ++ [coefficient]) = target := by
+  cases hevent with
+  | found s frame rest weight coefficient target hframes hcursor
+      hweight hterminal hcoefficient _hviable hsuccess =>
+      rcases hinv with
+        ⟨_hweights, _hnodup, hmatch, _hshape, hcursorInv,
+          _hparent, _hprovenance, _hpruning, _hpath, hpathBounded⟩
+      have hframeMatch :
+          OperationalFrameMatchesPrefix frame
+            (weights.take s.path.length) s.path := by
+        rw [hframes] at hmatch
+        cases rest with
+        | nil =>
+            simpa [OperationalFramesMatchPath] using hmatch
+        | cons next tail =>
+            simpa [OperationalFramesMatchPath] using hmatch.2.1
+      have hframeCursor := hcursorInv frame (by rw [hframes]; simp)
+      have hcoefficientBounded :
+          -(r : ℤ) ≤ coefficient ∧ coefficient ≤ (r : ℤ) := by
+        constructor
+        · rw [hcoefficient]
+          exact hframeCursor.1
+        · rw [hcoefficient]
+          exact hcursor
+      have hsound := operational_terminal_success_sound
+        r weights frame s.path weight coefficient target
+        hframeMatch hpathBounded hweight hterminal
+        hcoefficientBounded hsuccess
+      exact ⟨coefficient, target, rfl, hsound.1, hsound.2⟩
+
+
 /-! ## A2 — preservation of the unified operational DFS invariant -/
 
 /-- Every approved nonterminal operational transition preserves the A1
