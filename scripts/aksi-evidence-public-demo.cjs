@@ -2,8 +2,6 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { webcrypto } = require("node:crypto");
-globalThis.crypto = globalThis.crypto || webcrypto;
 
 const claimEvidence = require("../modules/claim-evidence.js");
 const passportApi = require("../modules/evidence-passport.js");
