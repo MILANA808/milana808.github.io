@@ -131,7 +131,7 @@ test("reviewer signature verifies key possession and does not claim identity aut
       return wc.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, new TextEncoder().encode(data));
     }
   };
-  const passport = await passportApi.create({ request: "No evidence", answer: "Insufficient", sources: [] });
+  const passport = await makeReviewedPassport("reviewer-01");
   const sealed = await signed.signPassport(passport, "reviewer-01", { passportApi, cryptoProvider: provider });
   const verified = await signed.verifyPassport(sealed, { passportApi, cryptoProvider: provider });
   assert.equal(verified.valid, true);
