@@ -7887,3 +7887,94 @@ theorem dfsStateWork_pop_child_head_decreases
 #print axioms dfsStateWork_pop_child_head_decreases
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — root exhaustion and transition-level decrease -/
+
+/-- Removing the exhausted root consumes its final unit of reserved work.
+The invariant supplies the in-range index and the cursor upper bound. -/
+theorem dfsStateWork_root_exhaustion_decreases
+    (radius : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState)
+    (hinv : DFSOperationalStateInvariantWithIndexBound
+      radius weights scale moduli state)
+    (hevent : DFSRootExhaustion radius state next) :
+    dfsStateWork radius weights next <
+      dfsStateWork radius weights state := by
+  cases hevent with
+  | exhausted state root hframes hcursor =>
+      have hindex : root.index < weights.length :=
+        hinv.2 root (by simp [hframes])
+      rcases hinv.1 with
+        ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+          _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+      have hcursorBound := hcursorBounds root (by simp [hframes])
+      have hcursorEq : root.nextCoefficient = (radius : ℤ) + 1 := by
+        omega
+      have hrank := dfsFrameRank_exhausted radius weights root
+        hindex hcursorEq
+      simp [dfsStateWork, operationalRootPop, hframes, hrank]
+
+/-- Every ordinary DFS transition strictly decreases the global remaining
+work measure, provided its source satisfies the operational invariant and
+the frame-index bound. -/
+theorem dfsStateWork_strictly_decreases_on_step
+    (radius : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound
+      radius weights scale moduli state)
+    (hstep : DFSStep radius weights moduli state next) :
+    dfsStateWork radius weights next <
+      dfsStateWork radius weights state := by
+  cases hstep with
+  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hindex : frame.index < weights.length :=
+            hinv.2 frame (by simp)
+          rcases hinv.1 with
+            ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+              _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+          have hcursorLower := (hcursorBounds frame (by simp)).1
+          simpa [operationalAdvance] using
+            dfsStateWork_advance_head_decreases
+              radius weights frame rest path hindex hcursorLower hcursor
+  | push s parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hparentIndex : parent.index < weights.length :=
+            hinv.2 parent (by simp)
+          rcases hinv.1 with
+            ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+              _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+          have hparentCursorLower :=
+            (hcursorBounds parent (by simp)).1
+          simpa [operationalPushChild] using
+            dfsStateWork_push_child_head_decreases
+              radius weights parent child rest path coefficient
+              hparentIndex hparentCursorLower hcursor
+              hindex hchildCursor
+  | pop s child parent rest hframes hcursor =>
+      cases s with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hchildIndex : child.index < weights.length :=
+            hinv.2 child (by simp)
+          simpa [operationalPop] using
+            dfsStateWork_pop_child_head_decreases
+              radius weights child parent rest path
+              hchildIndex hcursor
+
+#print axioms dfsStateWork_root_exhaustion_decreases
+#print axioms dfsStateWork_strictly_decreases_on_step
+
+end AksiLatticeFormal
