@@ -57,8 +57,15 @@
         return {
           title: String(source.title || "").slice(0, 300),
           url: String(source.url || "").slice(0, 2000),
+          requested_url: String(source.requested_url || source.url || "").slice(0, 2000),
+          final_url: source.final_url ? String(source.final_url).slice(0, 2000) : null,
           provider: String(source.provider || source.source || "").slice(0, 120),
           retrieved_at: source.retrieved_at || null,
+          retrieval_status: String(source.retrieval_status || "search_result_only"),
+          source_available: source.source_available === true,
+          http_status: Number.isFinite(Number(source.http_status)) ? Number(source.http_status) : null,
+          retrieval_method: String(source.retrieval_method || "search-provider-snippet"),
+          search_result_excerpt: String(source.search_result_excerpt || "").slice(0, 1200),
           excerpt,
           canonical_excerpt_sha256: excerpt ? await sha256(excerpt) : null,
         };
