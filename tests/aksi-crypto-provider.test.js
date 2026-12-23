@@ -141,7 +141,10 @@ test('PQ envelope and public product copy fail closed and do not claim post-quan
 
   const cryptoPage = fs.readFileSync('crypto/index.html', 'utf8');
   assert.match(cryptoPage, /Persistent local PQ identity disabled/);
-  assert.doesNotMatch(cryptoPage, /ML-KEM-768 hybrid|optional ML-KEM|Hybrid secrets/i);
+  assert.doesNotMatch(cryptoPage, /ML-KEM-768 hybrid|optional ML-KEM|optional PQ|Hybrid secrets/i);
+  const legacyAiCopy = fs.readFileSync('aksi-ai.js', 'utf8');
+  assert.match(legacyAiCopy, /ML-KEM is not implemented in the default runtime/);
+  assert.doesNotMatch(legacyAiCopy, /опционально ML-KEM/i);
 
   const selfArch = fs.readFileSync('aksi-self-arch.js', 'utf8');
   assert.match(selfArch, /Постоянная локальная ML-KEM identity отключена/);
