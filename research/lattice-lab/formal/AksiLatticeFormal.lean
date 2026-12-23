@@ -4973,6 +4973,30 @@ theorem operational_root_pop_clears_state
           simp [OperationalStackPathShape] at hshape
 
 
+/-- The Python loop's root-exhaustion event: the active root frame has
+advanced beyond the radius, and there is no parent frame to backtrack to. -/
+inductive DFSRootExhaustion (r : ℕ) :
+    DFSOperationalState → DFSOperationalState → Prop where
+  | exhausted
+      (state : DFSOperationalState)
+      (root : DFSOperationalFrame)
+      (hframes : state.frames = [root])
+      (hcursor : (r : ℤ) < root.nextCoefficient) :
+      DFSRootExhaustion r state (operationalRootPop state)
+
+/-- A root-exhaustion event takes a well-shaped live root state to the
+empty machine state, matching Python's stack.pop() with no path.pop(). -/
+theorem dfs_root_exhaustion_clears_state
+    (r : ℕ) (state next : DFSOperationalState)
+    (hshape : OperationalStackPathShape state)
+    (hevent : DFSRootExhaustion r state next) :
+    next = { frames := [], path := [] } := by
+  cases hevent with
+  | exhausted state root hframes _hcursor =>
+      simpa [operationalRootPop] using
+        operational_root_pop_clears_state state root hframes hshape
+
+
 /-- Advancing the active frame preserves the number of frames. -/
 theorem advanceOperationalFrames_length (frames : List DFSOperationalFrame) :
     (advanceOperationalFrames frames).length = frames.length := by
