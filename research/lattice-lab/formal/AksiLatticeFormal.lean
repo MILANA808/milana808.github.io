@@ -7661,3 +7661,54 @@ theorem dfs_live_exact_event_groups_pairwise_disjoint
 #print axioms dfs_live_exact_event_groups_pairwise_disjoint
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — recursive work remaining in a DFS frame
+
+A frame at depth d has one unit of work for each coefficient still to be
+tested. Each such test reserves the complete work of a possible child.
+The final unit is the frame-pop operation. This recurrence is chosen so
+that pushing a child transfers already-counted work rather than increasing
+the global measure.
+-/
+
+/-- Remaining work in one frame with d weights left and cursor c. -/
+def dfsFrameWork (radius : ℕ) : ℕ → ℤ → ℕ
+  | 0, _ => 0
+  | d + 1, cursor =>
+      1 + Int.toNat ((radius : ℤ) + 1 - cursor) *
+        (1 + dfsFrameWork radius d (-(radius : ℤ)))
+
+/-- At the exhausted cursor, a nonterminal frame has exactly its one
+cleanup/pop unit left. -/
+theorem dfsFrameWork_exhausted (radius depth : ℕ) :
+    dfsFrameWork radius (depth + 1) ((radius : ℤ) + 1) = 1 := by
+  simp [dfsFrameWork]
+
+/-- Processing one coefficient consumes one unit. If it creates a child,
+the child's complete remaining work was already reserved in the parent's
+rank, so the parent remainder plus child rank is exactly one smaller. -/
+theorem dfsFrameWork_cursor_decomposition
+    (radius depth : ℕ) (cursor : ℤ)
+    (hdepth : 0 < depth)
+    (hcursorLower : -(radius : ℤ) ≤ cursor)
+    (hcursorUpper : cursor ≤ (radius : ℤ)) :
+    dfsFrameWork radius depth cursor =
+      1 + dfsFrameWork radius depth (cursor + 1) +
+        dfsFrameWork radius (depth - 1) (-(radius : ℤ)) := by
+  cases depth with
+  | zero =>
+      omega
+  | succ depth =>
+      simp only [dfsFrameWork]
+      have hcurrent : 0 ≤ (radius : ℤ) + 1 - cursor := by omega
+      have hnext : 0 ≤ (radius : ℤ) - cursor := by omega
+      rw [Int.toNat_of_nonneg hcurrent, Int.toNat_of_nonneg hnext]
+      omega
+
+#print axioms dfsFrameWork_exhausted
+#print axioms dfsFrameWork_cursor_decomposition
+
+end AksiLatticeFormal
