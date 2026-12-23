@@ -6026,6 +6026,107 @@ theorem initial_state_invariant
 #print axioms DFSOperationalStateInvariant
 #print axioms initial_state_invariant
 
+
+/-! ## A3 — total event existence for live operational states -/
+
+/-- Every nonempty state satisfying the operational invariant and frame-index
+bound has at least one next event: a nonterminal step, terminal success, or
+root exhaustion. This is an existence theorem; event exclusivity is separate. -/
+theorem dfs_live_state_has_next_event
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    (∃ next, DFSStep r weights moduli state next) ∨
+      DFSTerminalSuccess r weights moduli state ∨
+      (∃ next, DFSRootExhaustion r state next) := by
+  rcases state with ⟨frames, path⟩
+  cases frames with
+  | nil =>
+      exact False.elim (hlive rfl)
+  | cons frame rest =>
+      let state : DFSOperationalState := ⟨frame :: rest, path⟩
+      have hframes : state.frames = frame :: rest := rfl
+      rcases hinv.1 with
+        ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+          _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+      have hcursorBound := hcursorBounds frame (by simp [state])
+      have hindexBound := hinv.2 frame (by simp [state])
+      by_cases hexhausted : (r : ℤ) < frame.nextCoefficient
+      · have hcursor : frame.nextCoefficient = (r : ℤ) + 1 := by
+          omega
+        cases rest with
+        | nil =>
+            right
+            right
+            refine ⟨operationalRootPop state, ?_⟩
+            exact DFSRootExhaustion.exhausted state frame (by simp [state]) hexhausted
+        | cons parent tail =>
+            left
+            refine ⟨operationalPop state, ?_⟩
+            exact DFSStep.pop state frame parent tail (by simp [state]) hcursor
+      · have hcursor : frame.nextCoefficient ≤ (r : ℤ) := by omega
+        obtain ⟨weight, hweight⟩ : ∃ weight, weights[frame.index]? = some weight := by
+          cases hlookup : weights[frame.index]? with
+          | none =>
+              have hlen : weights.length ≤ frame.index :=
+                (List.getElem?_eq_none_iff).mp hlookup
+              omega
+          | some weight =>
+              exact ⟨weight, hlookup⟩
+        let childIndex := frame.index + 1
+        let childPartial := frame.partialSum + frame.nextCoefficient * weight
+        let childCandidates :=
+          pythonViableCandidatesExecutable r weights childIndex childPartial
+            moduli frame.candidates
+        by_cases hempty : childCandidates = []
+        · left
+          refine ⟨operationalAdvance state, ?_⟩
+          apply DFSStep.advance state frame rest weight (by simp [state])
+            hcursor hweight
+          · intro hpush
+            rcases hpush with ⟨hnonterminal, hviable⟩
+            exact hempty (by simpa [childCandidates, childIndex, childPartial] using
+              (show pythonViableCandidatesExecutable r weights (frame.index + 1)
+                (frame.partialSum + frame.nextCoefficient * weight)
+                moduli frame.candidates = childCandidates by rfl))
+          · intro hsuccess
+            rcases hsuccess with ⟨hterminal, target, htarget, _heq⟩
+            have htarget' : target ∈ childCandidates := by
+              simpa [childCandidates, childIndex, childPartial] using htarget
+            rw [hempty] at htarget'
+            exact List.not_mem_nil target htarget'
+        · by_cases hnonterminal : childIndex < weights.length
+          · let child : DFSOperationalFrame :=
+              ⟨childIndex, childPartial, childCandidates, -(r : ℤ)⟩
+            left
+            refine ⟨operationalPushChild state child frame.nextCoefficient, ?_⟩
+            exact DFSStep.push state frame child rest frame.nextCoefficient weight
+              (by simp [state]) hcursor rfl hweight rfl rfl rfl rfl
+              hnonterminal hempty
+          · have hterminal : childIndex = weights.length := by
+              dsimp [childIndex] at *
+              omega
+            obtain ⟨target, htarget⟩ : ∃ target, target ∈ childCandidates := by
+              cases hlist : childCandidates with
+              | nil => exact False.elim (hempty hlist)
+              | cons target tail =>
+                  exact ⟨target, by simp [hlist]⟩
+            have htargetPartial : target = childPartial := by
+              exact python_viable_terminal_candidate_eq_partial
+                r weights childIndex childPartial target moduli frame.candidates
+                hterminal hmoduli (by
+                  simpa [childCandidates] using htarget)
+            right
+            left
+            refine DFSTerminalSuccess.found state frame rest weight frame.nextCoefficient
+              target (by simp [state]) hcursor hweight hterminal rfl
+              (by simpa [childCandidates, childIndex, childPartial] using htarget)
+              ?_
+            dsimp [childPartial] at htargetPartial
+            exact htargetPartial.symm
+
 end AksiLatticeFormal
 
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
