@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "research/lattice-lab/formal/**"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-attestations.yml"
   pull_request:
     paths:
       - "research/lattice-lab/formal/**"
+      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-attestations.yml"
   workflow_dispatch:
 
