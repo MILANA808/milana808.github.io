@@ -5,10 +5,14 @@ on:
     paths:
       - "modules/aksi-evidence-loop.js"
       - "modules/evidence-passport.js"
+      - "modules/claim-evidence.js"
       - "aksi-answer-router.js"
       - "index.html"
+      - "scripts/aksi-evidence-public-demo.cjs"
       - "tests/aksi-evidence-loop.test.cjs"
+      - "tests/aksi-evidence-public-demo.test.cjs"
       - "docs/AKSI-EVIDENCE-LOOP-TEST-PROTOCOL.md"
+      - "docs/AKSI-EVIDENCE-DEMONSTRATOR.md"
       - "docs/AKSI-CYCLE3-PRIOR-ART-AND-GAP-REVIEW.md"
       - "crypto/index.html"
       - "aksi-ai.js"
@@ -21,9 +25,13 @@ on:
     paths:
       - "modules/aksi-evidence-loop.js"
       - "modules/evidence-passport.js"
+      - "modules/claim-evidence.js"
       - "aksi-answer-router.js"
       - "index.html"
+      - "scripts/aksi-evidence-public-demo.cjs"
       - "tests/aksi-evidence-loop.test.cjs"
+      - "tests/aksi-evidence-public-demo.test.cjs"
+      - "docs/AKSI-EVIDENCE-DEMONSTRATOR.md"
       - ".github/workflows/aksi-evidence-loop.yml"
 
 permissions:
@@ -42,8 +50,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run evidence loop lifecycle tests
+      - name: Run public demonstrator and existing evidence contracts
         run: |
+          node --test tests/aksi-evidence-public-demo.test.cjs
+          node scripts/aksi-evidence-public-demo.cjs
           node --test tests/aksi-evidence-loop.test.cjs
           node tests/claim-evidence.test.cjs
           node tests/evidence-passport.test.cjs
@@ -59,4 +69,6 @@ jobs:
         run: |
           node --check modules/aksi-evidence-loop.js
           node --check modules/evidence-passport.js
+          node --check modules/claim-evidence.js
+          node --check scripts/aksi-evidence-public-demo.cjs
           node --check aksi-answer-router.js
