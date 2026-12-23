@@ -7978,3 +7978,99 @@ theorem dfsStateWork_strictly_decreases_on_step
 #print axioms dfsStateWork_strictly_decreases_on_step
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A4 — well-founded operational progress -/
+
+/-- Progress is oriented from successor to predecessor for well-founded induction.
+Only invariant states are allowed as sources. -/
+def DFSProgress (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (moduli : List ℕ) (next state : DFSOperationalState) : Prop :=
+  DFSOperationalStateInvariantWithIndexBound r weights scale moduli state ∧
+    (DFSStep r weights moduli state next ∨ DFSRootExhaustion r state next)
+
+theorem dfs_progress_decreases
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {next state : DFSOperationalState}
+    (h : DFSProgress r weights scale moduli next state) :
+    dfsStateWork r weights next < dfsStateWork r weights state := by
+  rcases h with ⟨hi, hs | hr⟩
+  · exact dfsStateWork_strictly_decreases_on_step r weights scale moduli hi hs
+  · exact dfsStateWork_root_exhaustion_decreases r weights scale moduli
+      state next hi hr
+
+theorem dfs_progress_wellFounded
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    WellFounded (DFSProgress r weights scale moduli) := by
+  exact Subrelation.wf
+    (fun _ _ h => dfs_progress_decreases r weights scale moduli h)
+    (measure (dfsStateWork r weights)).wf
+
+/-- Prepending one ordinary step to a finite operational trace. -/
+theorem dfs_reachable_prepend
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {a b c : DFSOperationalState}
+    (hab : DFSStep r weights moduli a b)
+    (hbc : DFSReachable r weights moduli b c) :
+    DFSReachable r weights moduli a c := by
+  induction hbc with
+  | refl => exact DFSReachable.step (DFSReachable.refl) hab
+  | step h hs ih => exact DFSReachable.step ih hs
+
+theorem dfs_step_keeps_live
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (h : DFSStep r weights moduli state next) :
+    next.frames ≠ [] := by
+  cases h with
+  | advance frame rest weight hf hc hw hp ht =>
+      simp [operationalAdvance, hf, advanceOperationalFrames]
+  | push parent child rest coefficient weight hf hc hco hw hi hs hcc hca hn hv =>
+      simp [operationalPushChild]
+  | pop child parent rest hf hc =>
+      simp [operationalPop, hf]
+
+/-- From a live invariant state, a finite sequence of ordinary steps reaches
+success or a state at which root exhaustion is enabled. -/
+theorem dfs_execution_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (state : DFSOperationalState)
+    (hi : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    ∃ finalState, DFSReachable r weights moduli state finalState ∧
+      (DFSTerminalSuccess r weights moduli finalState ∨
+       ∃ emptyState, DFSRootExhaustion r finalState emptyState) := by
+  classical
+  induction state using (dfs_progress_wellFounded r weights scale moduli).induction with
+  | h state ih =>
+    rcases dfs_live_state_has_exact_next_event r weights scale moduli
+        hmoduli hi hlive with hf | ht | hp | hr
+    · rcases hf with ⟨next, hs, _⟩
+      have hnext : DFSOperationalStateInvariantWithIndexBound
+          r weights scale moduli next :=
+        ⟨dfs_step_preserves_invariant r weights scale moduli hmoduli hi.1 hs,
+         dfs_step_preserves_frame_index_bound r weights moduli hi.2 hs⟩
+      obtain ⟨t, hrt, ht⟩ := ih next ⟨hi, Or.inl hs⟩ hnext
+        (dfs_step_keeps_live r weights moduli hs)
+      exact ⟨t, dfs_reachable_prepend r weights moduli hs hrt, ht⟩
+    · exact ⟨state, DFSReachable.refl, Or.inl ht⟩
+    · rcases hp with ⟨next, hs, _⟩
+      have hnext : DFSOperationalStateInvariantWithIndexBound
+          r weights scale moduli next :=
+        ⟨dfs_step_preserves_invariant r weights scale moduli hmoduli hi.1 hs,
+         dfs_step_preserves_frame_index_bound r weights moduli hi.2 hs⟩
+      obtain ⟨t, hrt, ht⟩ := ih next ⟨hi, Or.inl hs⟩ hnext
+        (dfs_step_keeps_live r weights moduli hs)
+      exact ⟨t, dfs_reachable_prepend r weights moduli hs hrt, ht⟩
+    · exact ⟨state, DFSReachable.refl, Or.inr hr⟩
+
+#print axioms dfs_progress_decreases
+#print axioms dfs_progress_wellFounded
+#print axioms dfs_reachable_prepend
+#print axioms dfs_step_keeps_live
+#print axioms dfs_execution_terminates
+
+end AksiLatticeFormal
