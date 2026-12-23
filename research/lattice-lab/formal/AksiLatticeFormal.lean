@@ -6626,7 +6626,7 @@ theorem dfs_step_preserves_invariant
           subst frames
           rcases hinv with
             ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
-              hparent, hprovenance, hpruning, hpath⟩
+              hparent, hprovenance, hpruning, hpath, hpathBounded⟩
           change path ≠ [] ∧
             OperationalFrameMatchesPrefix child (weights.take path.length) path ∧
             OperationalFramesMatchPath weights (parent :: rest) path.dropLast
@@ -6721,7 +6721,7 @@ theorem dfs_step_preserves_invariant
           subst frames
           rcases hinv with
             ⟨hweights, hnodup, hmatch, hshape, hcursorInv,
-              hparent, hprovenance, hpruning, hpath⟩
+              hparent, hprovenance, hpruning, hpath, hpathBounded⟩
           have hparentMatch :
               OperationalFrameMatchesPrefix parent
                 (weights.take path.length) path := by
