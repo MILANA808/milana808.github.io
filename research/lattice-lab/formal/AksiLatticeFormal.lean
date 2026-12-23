@@ -8276,10 +8276,11 @@ theorem python_suffix_capacity_machine_run_parameters
     (pythonSuffixCapacityMachineRun fuel m).radius = m.radius ∧
       (pythonSuffixCapacityMachineRun fuel m).weights = m.weights := by
   induction fuel generalizing m with
-  | zero => rfl
+  | zero => simp [pythonSuffixCapacityMachineRun]
   | succ fuel ih =>
       by_cases hnext : 0 < m.next
-      · simp [pythonSuffixCapacityMachineRun, hnext, ih]
+      · simp [pythonSuffixCapacityMachineRun, hnext, ih,
+          pythonSuffixCapacityMachineStep]
       · simp [pythonSuffixCapacityMachineRun, hnext]
 
 /-- End-to-end correctness of the explicit right-to-left capacity machine:
@@ -8308,11 +8309,7 @@ theorem python_suffix_capacity_machine_complete
       weights.length (pythonSuffixCapacityMachineInitial radius weights)
   constructor
   · exact hzero
-  · change
-      (pythonSuffixCapacityMachineRun weights.length
-        (pythonSuffixCapacityMachineInitial radius weights)).table =
-          pythonSuffixCapacityTable radius weights
-    rw [hfinal, hradius, hweights, hzero]
+  · rw [hfinal, hradius, hweights, hzero]
     exact python_suffix_capacity_loop_state_terminal radius weights
 
 #print axioms python_suffix_capacity_machine_run_next_zero
