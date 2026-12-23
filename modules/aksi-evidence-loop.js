@@ -72,6 +72,7 @@
         status: "insufficient",
         assessment_basis: "manual_review_required",
         evidence_count: 0,
+        evidence: [],
         note: "No human-reviewed exact quotations were supplied."
       };
     }
@@ -80,6 +81,7 @@
       status: String(assessment.status || "insufficient"),
       assessment_basis: String(assessment.assessment_basis || "human-reviewed exact quotations"),
       evidence_count: Array.isArray(assessment.evidence) ? assessment.evidence.length : 0,
+      evidence: Array.isArray(assessment.evidence) ? assessment.evidence.slice(0, 30) : [],
       note: "This status summarizes reviewer-entered relations; it is not objective proof of truth."
     };
   }
