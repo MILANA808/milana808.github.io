@@ -143,3 +143,105 @@ test("signature is rejected when the signed payload changes even if the outer di
   assert.equal(check.valid, false);
   assert.equal(check.reason, "signed_payload_digest_mismatch");
 });
+
+
+test("invalid URL is rejected before network access", async () => {
+  const result = await real.fetchPage({ url: "javascript:alert(1)", text: "not a source" }, {});
+  assert.equal(result.retrieval_status, "invalid_url");
+  assert.equal(result.source_available, false);
+});
+
+test("successful search result and page fetch remain separately represented", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => mockResponse({ text: "Fetched page body with a distinct statement." });
+  try {
+    const result = await real.gather("fixture query", {
+      searchApi: { gather: async () => ({ ok: true, version: "fixture-search/1", evidence: [
+        { title: "Fixture", url: "https://example.org/page", text: "Search snippet only", source: "fixture-search" }
+      ] }) }
+    });
+    assert.equal(result.search_status, "results_returned");
+    assert.equal(result.fetched_count, 1);
+    assert.equal(result.evidence[0].source_status, "page_fetched");
+    assert.match(result.evidence[0].page_excerpt, /Fetched page body/);
+    assert.equal(result.evidence[0].search_result_excerpt, "Search snippet only");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("empty successful HTTP response is not treated as a usable evidence passage", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => mockResponse({ text: "   " });
+  try {
+    const result = await real.fetchPage({ url: "https://example.org/empty" }, {});
+    assert.equal(result.retrieval_status, "fetched_empty");
+    assert.equal(result.source_available, true);
+    assert.equal(result.page_excerpt, "");
+    assert.equal(result.excerpt_sha256, null);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("independent verifier detects modified source snapshot even when outer SHA is recomputed", async () => {
+  const passage = "A stable fetched source passage with a verifiable excerpt digest.";
+  const passport = await passportApi.create({
+    request: "Source snapshot integrity",
+    answer: "Stored source passage",
+    sources: [{
+      title: "Snapshot source",
+      url: "https://example.org/snapshot",
+      text: passage,
+      excerpt_sha256: await real.digestText(passage),
+      retrieval_status: "fetched",
+      source_available: true,
+      retrieved_at: "2026-12-23T12:00:00.000Z"
+    }]
+  });
+  const tampered = structuredClone(passport);
+  tampered.sources[0].excerpt = "A substituted source passage.";
+  tampered.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(tampered).filter(([key]) => key !== "integrity")));
+  const result = await signed.verifyPassport(tampered);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "raw_source_excerpt_digest_mismatch");
+});
+
+test("conflicting source assessments are recomputed as mixed, not silently supported", async () => {
+  const supportText = "Primary source states the sample value is 42.";
+  const contradictText = "Another source states the sample value is 17.";
+  const assessment = claimEvidence.assess({ id: "conflict", text: "The sample value is 42" }, [
+    { relation: "supports", passage: supportText, quote: "sample value is 42", url: "https://example.org/a", title: "A", reviewedBy: "reviewer", reviewedAt: "2026-12-23T12:00:00.000Z" },
+    { relation: "contradicts", passage: contradictText, quote: "sample value is 17", url: "https://example.org/b", title: "B", reviewedBy: "reviewer", reviewedAt: "2026-12-23T12:00:00.000Z" }
+  ]);
+  assert.equal(assessment.status, "mixed");
+  const passport = await passportApi.create({
+    request: assessment.claim.text, answer: "Conflicting evidence", sources: [
+      { title: "A", url: "https://example.org/a", text: supportText },
+      { title: "B", url: "https://example.org/b", text: contradictText }
+    ], evidenceAssessment: assessment
+  });
+  assert.equal((await signed.verifyPassport(passport)).valid, true);
+  const tampered = structuredClone(passport);
+  tampered.evidence_assessment.status = "supported";
+  tampered.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(tampered).filter(([key]) => key !== "integrity")));
+  const result = await signed.verifyPassport(tampered);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "assessment_status_mismatch");
+});
+
+test("invalid ECDSA signature is rejected even when outer integrity digest is recomputed", async () => {
+  const { webcrypto: wc } = require("node:crypto");
+  const pair = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const publicJwk = await wc.subtle.exportKey("jwk", pair.publicKey);
+  const privateKey = await wc.subtle.importKey("jwk", await wc.subtle.exportKey("jwk", pair.privateKey), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const provider = {
+    sign: async (keyId, data) => ({ keyId, publicJwk, signature: await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data)) }),
+    verify: async (data, signature, jwk) => wc.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await wc.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]), signature, new TextEncoder().encode(data))
+  };
+  const passport = await passportApi.create({ request: "Signature test", answer: "No evidence" });
+  const sealed = await signed.signPassport(passport, "reviewer", { passportApi, cryptoProvider: provider });
+  const tampered = structuredClone(sealed);
+  const bytes = tampered.reviewer_signature.signature_base64;
+  tampered.reviewer_signature.signature_base64 = (bytes[0] === "A" ? "B" : "A") + bytes.slice(1);
+  tampered.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(tampered).filter(([key]) => key !== "integrity")));
+  const result = await signed.verifyPassport(tampered, { passportApi, cryptoProvider: provider });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "signature_invalid");
+});
