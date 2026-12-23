@@ -205,3 +205,21 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Corrected the constructor case in `dfs_root_exhaustion_clears_state` by removing the extra pattern binder. No Python source was modified.
 - This checkpoint validates the current formal declarations only. Step Trichotomy / Progress and End-to-End Operational Soundness are still separate open goals; no claim of completion is made for either.
 - PR #429 remains Draft and unmerged. Its body explicitly states: “No merge is authorized.”
+
+
+## A4 — well-founded operational progress (2026-12-23)
+
+- Exact Lean source commit: `4d9723589b1dfcbe78aadfd724f06afbb2163ef4`.
+- Automated Proof Pipeline #380: [run 51273731759](https://github.com/MILANA808/milana808.github.io/actions/runs/51273731759) — SUCCESS on the exact source SHA.
+- All four proof-pipeline jobs passed:
+  - Lean build with warnings treated as errors, unfinished-proof placeholder scan — SUCCESS.
+  - Signed-sum finite exhaustive Python regression — SUCCESS.
+  - Velvet mutable DFS invariant pilot — SUCCESS.
+  - Verification report — SUCCESS.
+- The Lean job also completed LeanChecker and the configured axiom audit; the audit checked 905 declarations under `AksiLatticeFormal` and accepted only `propext`, `Classical.choice`, and `Quot.sound`. No `sorry`, `admit`, or `sorryAx` placeholders were reported.
+- A4 adds `DFSProgress`, proves strict decrease of `dfsStateWork` for ordinary DFS steps and root-exhaustion progress, establishes well-foundedness, and proves `dfs_execution_terminates`.
+- Precise theorem boundary: from a live state satisfying `DFSOperationalStateInvariantWithIndexBound`, a finite sequence of ordinary `DFSStep` transitions reaches either a terminal-success state or a state where `DFSRootExhaustion` is enabled. The theorem does not execute the root-exhaustion transition, and it does not prove that the concrete Python interpreter loop refines this Lean relation.
+- Python source audit at this SHA: the concrete implementation is `research/lattice-lab/signed_sum_solver.py`, entry point `find_signed_representation`; its local helpers are `_suffix_capacity`, `_suffix_gcd`, `_suffix_residues`, and nested `viable_targets`. The identifiers `pythonViableCandidatesExecutable`, `pythonSignedInitialTargets`, and `pythonViableTargetCheck` are Lean model/specification identifiers, not Python function names. Python source and tests were read only; neither was modified.
+- Existing Lean contracts already include one-step indexed read/compute/write lemmas for capacity, GCD, and residue tables, plus frame/path, candidate provenance, pruning-soundness, transition-preservation, and index-bound invariants.
+- Remaining refinement gap: prove a loop-wide invariant connecting the concrete descending indexed writes (including initialized cells and right-neighbor reads) to the complete capacity/GCD/residue tables; then connect the combined ordered `viable_targets` filter and actual Python DFS execution to the Lean operational transitions. Finite regression and Velvet pilot are supporting evidence, not a universal Python refinement proof.
+- PR #429 remains Draft/open and unmerged. No Python source was changed and no merge was performed.
