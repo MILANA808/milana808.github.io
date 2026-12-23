@@ -105,15 +105,26 @@ test("independent verifier detects source URL substitution and quote substitutio
     evidenceAssessment: assessment
   });
   assert.equal((await signed.verifyPassport(passport)).valid, true);
-  const changedUrl = structuredClone(passport);
+  const { webcrypto: wc } = require("node:crypto");
+  const pair = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const publicJwk = await wc.subtle.exportKey("jwk", pair.publicKey);
+  const privateKey = await wc.subtle.importKey("jwk", await wc.subtle.exportKey("jwk", pair.privateKey), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const provider = {
+    sign: async (keyId, data) => ({ keyId, publicJwk, signature: await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data)) }),
+    verify: async (data, signature, jwk) => wc.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await wc.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]), signature, new TextEncoder().encode(data))
+  };
+  const signedPassport = await signed.signPassport(passport, "reviewer-label", { passportApi, cryptoProvider: provider });
+  assert.equal((await signed.verifyPassport(signedPassport, { passportApi, cryptoProvider: provider })).valid, true);
+  const changedUrl = structuredClone(signedPassport);
   changedUrl.sources[0].url = "https://attacker.example/forged";
   changedUrl.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(changedUrl).filter(([k]) => k !== "integrity")));
-  assert.equal((await signed.verifyPassport(changedUrl)).valid, false);
-  assert.equal((await signed.verifyPassport(passport)).valid, true);
-  const changedQuote = structuredClone(passport);
+  const urlCheck = await signed.verifyPassport(changedUrl, { passportApi, cryptoProvider: provider });
+  assert.equal(urlCheck.valid, false);
+  assert.equal(urlCheck.reason, "signed_payload_digest_mismatch");
+  const changedQuote = structuredClone(signedPassport);
   changedQuote.evidence_assessment.evidence[0].quote = "different quote";
   changedQuote.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(changedQuote).filter(([k]) => k !== "integrity")));
-  assert.equal((await signed.verifyPassport(changedQuote)).valid, false);
+  assert.equal((await signed.verifyPassport(changedQuote, { passportApi, cryptoProvider: provider })).valid, false);
 });
 
 test("reviewer signature verifies key possession and does not claim identity authentication", async () => {
