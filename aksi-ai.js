@@ -37,7 +37,7 @@
     { t: "guide", q: ["как пользоваться", "help", "с чего начать"],
       a: "1) /ai/ или бот\n2) «запомни: …»\n3) Модули на главной\n4) /crypto/\n5) /spa/" },
     { t: "crypto", q: ["крипто", "подпис", "шифрован", "post-quantum", "pq"],
-      a: "Cipher Suite: ECDSA/Ed25519, ECDH, AES-256-GCM, SHA-256; опционально ML-KEM. Печать: hash + signature + DID." },
+      a: "Classical suite: ECDSA/Ed25519, ECDH, AES-256-GCM, SHA-256; ML-KEM is not implemented in the default runtime. Receipts: hash + signature + DID." },
     { t: "quantum", q: ["квант", "quantum", "qcli"],
       a: "Квант АКСИ — state-vector симулятор (QCLI), не физический QPU." },
     { t: "memory", q: ["память", "запомни", "memory"],
