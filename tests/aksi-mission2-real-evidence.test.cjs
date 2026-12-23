@@ -329,3 +329,16 @@ test("passport retains retrieval metadata and both raw and canonical excerpt dig
   assert.match(source.source_excerpt_sha256, /^[a-f0-9]{64}$/);
   assert.equal((await signed.verifyPassport(passport)).valid, true);
 });
+
+test("reviewed claim identity and exact text are retained and cross-checked", async () => {
+  const passport = await makeReviewedPassport("reviewer");
+  assert.equal(passport.evidence_assessment.claim.id, "signed-claim");
+  assert.equal(passport.evidence_assessment.claim.text, "Sample value is 42");
+  assert.equal((await signed.verifyPassport(passport)).valid, true);
+  const tampered = structuredClone(passport);
+  tampered.evidence_assessment.evidence[0].claim_id = "another-claim";
+  tampered.integrity.digest = await passportApi.sha256(Object.fromEntries(Object.entries(tampered).filter(([key]) => key !== "integrity")));
+  const result = await signed.verifyPassport(tampered);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "evidence_claim_id_mismatch");
+});
