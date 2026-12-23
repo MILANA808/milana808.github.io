@@ -7386,3 +7386,128 @@ theorem dfs_live_state_has_next_event
 
 
 end AksiLatticeFormal
+
+
+/-! ## A3 — pairwise exclusivity of live DFS event categories
+
+The existence theorem above is complemented by pairwise disjointness.
+The three categories are: an ordinary operational step (advance/push/pop),
+a terminal success, and root exhaustion. These lemmas establish that no
+single live state can satisfy two distinct categories at once. -/
+
+/-- An ordinary DFS step and terminal success cannot coexist at one state. -/
+theorem dfs_step_exclusive_terminal
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state) := by
+  rintro ⟨⟨next, hstep⟩, hterminal⟩
+  cases hstep with
+  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases hterminal with
+      | found _ terminalFrame terminalRest terminalWeight coefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hcoefficient hviable hsuccess =>
+          have hframeEq : frame = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          have hweightEq : terminalWeight = weight :=
+            Option.some.inj (hterminalWeight.symm.trans hweight)
+          have hviable' :
+              target ∈ pythonViableCandidatesExecutable r weights
+                (frame.index + 1)
+                (frame.partialSum + frame.nextCoefficient * weight)
+                moduli frame.candidates := by
+            simpa [hcoefficient, hweightEq] using hviable
+          have hsuccess' :
+              frame.partialSum + frame.nextCoefficient * weight = target := by
+            simpa [hcoefficient, hweightEq] using hsuccess
+          exact hnotSuccess
+            ⟨hterminalIndex, target, hviable', hsuccess'⟩
+  | push s parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases hterminal with
+      | found _ terminalFrame terminalRest terminalWeight terminalCoefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hterminalCoefficient hterminalViable hsuccess =>
+          have hframeEq : parent = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          omega
+  | pop s child parent rest hframes hcursor =>
+      cases hterminal with
+      | found _ terminalFrame terminalRest terminalWeight coefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hcoefficient hviable hsuccess =>
+          have hframeEq : child = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          omega
+
+/-- An ordinary DFS step and root exhaustion cannot coexist at one state. -/
+theorem dfs_step_exclusive_root_exhaustion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rintro ⟨⟨next, hstep⟩, ⟨rootNext, hroot⟩⟩
+  cases hstep with
+  | advance s frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases hroot with
+      | exhausted _ root hrootFrames hrootCursor =>
+          have hframeEq : frame = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+  | push s parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases hroot with
+      | exhausted _ root hrootFrames hrootCursor =>
+          have hframeEq : parent = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+  | pop s child parent rest hframes hcursor =>
+      cases hroot with
+      | exhausted _ root hrootFrames hrootCursor =>
+          have hframesEq : child :: parent :: rest = [root] :=
+            hframes.symm.trans hrootFrames
+          have htailEq : parent :: rest = [] :=
+            (List.cons.inj hframesEq).2
+          cases htailEq
+
+/-- Terminal success and root exhaustion cannot coexist at one state. -/
+theorem dfs_terminal_exclusive_root_exhaustion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ (DFSTerminalSuccess r weights moduli state ∧
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rintro ⟨hterminal, ⟨next, hroot⟩⟩
+  cases hterminal with
+  | found _ frame rest weight coefficient target hframes hcursor
+      hweight hterminalIndex hcoefficient hviable hsuccess =>
+      cases hroot with
+      | exhausted _ root hrootFrames hrootCursor =>
+          have hframeEq : frame = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+
+/-- Pairwise disjointness of the three possible next-event categories. -/
+theorem dfs_live_event_categories_pairwise_disjoint
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    (¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state)) ∧
+    (¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        (∃ next, DFSRootExhaustion r state next))) ∧
+    (¬ (DFSTerminalSuccess r weights moduli state ∧
+        (∃ next, DFSRootExhaustion r state next))) := by
+  exact ⟨dfs_step_exclusive_terminal r weights moduli,
+    dfs_step_exclusive_root_exhaustion r weights moduli,
+    dfs_terminal_exclusive_root_exhaustion r weights moduli⟩
+
+#print axioms dfs_live_state_has_next_event
+#print axioms dfs_live_event_categories_pairwise_disjoint
