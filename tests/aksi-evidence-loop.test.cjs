@@ -84,6 +84,18 @@ test("manual reviewer assessment requires exact quote, URL, reviewer, and timest
   assert.equal(assessment.assessment_basis, "human-reviewed exact quotations; retrieval rank is not treated as truth");
 });
 
+
+test("homepage captures routed evidence and review before creating the final passport", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  const passportScript = html.indexOf('/modules/evidence-passport.js');
+  const loopScript = html.indexOf('/modules/aksi-evidence-loop.js');
+  assert.ok(passportScript >= 0 && loopScript > passportScript, "evidence loop must load after passport");
+  assert.match(html, /lastEvidenceSources=Array\.isArray\(routed\.evidence\)\?routed\.evidence:\[\]/);
+  assert.match(html, /lastEvidenceReview=routed\.evidenceReview\|\|null/);
+  assert.match(html, /sources:lastEvidenceSources\.map\(x=>\(\{title:x\.title,url:x\.url,text:/);
+  assert.match(html, /evidenceReview:lastEvidenceReview/);
+});
+
 test("manual assessment rejects fabricated quotation not present in the retained passage", () => {
   const env = runtime();
   assert.throws(() => env.AKSIEvidenceLoop.assessManually(
