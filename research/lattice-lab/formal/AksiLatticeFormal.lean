@@ -9033,7 +9033,7 @@ theorem dfs_step_preserves_cursor_history
         rcases hhistory frame (by simp [hframes]) with
           ⟨attempts, hcursorEq, hattempts⟩
         refine ⟨attempts + 1, ?_, ?_⟩
-        · omega
+        · simp [hcursorEq]
         · omega
       · exact hhistory f (by simp [hframes, hrest])
 
@@ -9055,7 +9055,7 @@ theorem dfs_step_preserves_cursor_history
           rcases hhistory parent (by simp [hframes]) with
             ⟨attempts, hcursorEq, hattempts⟩
           refine ⟨attempts + 1, ?_, ?_⟩
-          · omega
+          · simp [hcursorEq]
           · omega
         · exact hhistory f (by simp [hframes, hrest])
 
