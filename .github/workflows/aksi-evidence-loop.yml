@@ -28,6 +28,8 @@ on:
   pull_request:
     paths:
       - "modules/aksi-evidence-loop.js"
+      - "modules/real-source-evidence.js"
+      - "modules/signed-evidence-passport.js"
       - "modules/evidence-passport.js"
       - "modules/claim-evidence.js"
       - "aksi-answer-router.js"
@@ -35,7 +37,9 @@ on:
       - "scripts/aksi-evidence-public-demo.cjs"
       - "tests/aksi-evidence-loop.test.cjs"
       - "tests/aksi-evidence-public-demo.test.cjs"
+      - "tests/aksi-mission2-real-evidence.test.cjs"
       - "docs/AKSI-EVIDENCE-DEMONSTRATOR.md"
+      - "docs/AKSI-MISSION-2-REAL-WORLD-VERIFICATION.md"
       - ".github/workflows/aksi-evidence-loop.yml"
 
 permissions:
