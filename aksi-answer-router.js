@@ -26,6 +26,13 @@
       }).join("\n\n");
   }
   function evidenceCandidates(query, evidence) {
+    const loop = root.AKSIEvidenceLoop;
+    if (loop && typeof loop.prepareCandidates === "function") {
+      try { return loop.prepareCandidates(query, evidence || []); }
+      catch (_) {
+        return { status: "insufficient", reason: "Не удалось подготовить карточки источников.", candidates: [] };
+      }
+    }
     const checker = root.AKSIClaimEvidence;
     if (!checker || typeof checker.prepareCandidates !== "function") return null;
     try {
@@ -38,7 +45,7 @@
           text: item.text || item.snippet || item.summary
         }))
       );
-    } catch (error) {
+    } catch (_) {
       return { status: "insufficient", reason: "Не удалось подготовить карточки источников.", candidates: [] };
     }
   }
