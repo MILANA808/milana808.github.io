@@ -1,0 +1,43 @@
+name: AKSI Evidence Loop Contract
+
+on:
+  push:
+    paths:
+      - "modules/aksi-evidence-loop.js"
+      - "modules/evidence-passport.js"
+      - "aksi-answer-router.js"
+      - "index.html"
+      - "tests/aksi-evidence-loop.test.cjs"
+      - ".github/workflows/aksi-evidence-loop.yml"
+  pull_request:
+    paths:
+      - "modules/aksi-evidence-loop.js"
+      - "modules/evidence-passport.js"
+      - "aksi-answer-router.js"
+      - "index.html"
+      - "tests/aksi-evidence-loop.test.cjs"
+      - ".github/workflows/aksi-evidence-loop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aksi-evidence-loop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  evidence-loop:
+    name: Evidence retrieval, review, and passport lifecycle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run evidence loop lifecycle tests
+        run: node --test tests/aksi-evidence-loop.test.cjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check modules/aksi-evidence-loop.js
+          node --check modules/evidence-passport.js
+          node --check aksi-answer-router.js
