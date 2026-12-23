@@ -342,3 +342,21 @@ test("reviewed claim identity and exact text are retained and cross-checked", as
   assert.equal(result.valid, false);
   assert.equal(result.reason, "evidence_claim_id_mismatch");
 });
+
+test("real-source fetch rejects localhost and private IPv4 targets before fetch", async () => {
+  for (const url of ["http://localhost/admin", "http://127.0.0.1/", "http://192.168.1.1/"]) {
+    const result = await real.fetchPage({ url }, {});
+    assert.equal(result.retrieval_status, "invalid_url", url);
+  }
+});
+
+test("oversized source responses fail closed", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => mockResponse({ text: "x".repeat(300) });
+  try {
+    const result = await real.fetchPage({ url: "https://example.org/large" }, { maxResponseBytes: 128 });
+    assert.equal(result.retrieval_status, "body_too_large");
+    assert.equal(result.source_available, false);
+    assert.equal(result.page_excerpt, "");
+  } finally { globalThis.fetch = originalFetch; }
+});
