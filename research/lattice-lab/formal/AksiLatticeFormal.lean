@@ -7693,7 +7693,7 @@ rank, so the parent remainder plus child rank is exactly one smaller. -/
 theorem dfsFrameWork_cursor_decomposition
     (radius depth : ℕ) (cursor : ℤ)
     (hdepth : 0 < depth)
-    (hcursorLower : -(radius : ℤ) ≤ cursor)
+    (_hcursorLower : -(radius : ℤ) ≤ cursor)
     (hcursorUpper : cursor ≤ (radius : ℤ)) :
     dfsFrameWork radius depth cursor =
       1 + dfsFrameWork radius depth (cursor + 1) +
@@ -7717,7 +7717,7 @@ theorem dfsFrameWork_cursor_decomposition
             ((radius : ℤ) - cursor).toNat + 1 := by
         exact_mod_cast hnatCast
       rw [hnat]
-      ring
+      ring_nf
 
 #print axioms dfsFrameWork_exhausted
 #print axioms dfsFrameWork_cursor_decomposition
