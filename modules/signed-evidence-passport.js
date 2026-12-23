@@ -94,7 +94,9 @@
     }
     const assessment = passport.evidence_assessment || {};
     const evidence = Array.isArray(assessment.evidence) ? assessment.evidence : [];
+    if (evidence.length && (!assessment.claim || !assessment.claim.id || !assessment.claim.text)) return { valid: false, reason: "reviewed_claim_missing" };
     for (const item of evidence) {
+      if (item.claim_id !== assessment.claim.id) return { valid: false, reason: "evidence_claim_id_mismatch", claim_id: item.claim_id };
       if (!["supports", "contradicts", "unclear"].includes(item.relation)) return { valid: false, reason: "invalid_evidence_relation", claim_id: item.claim_id };
       if (!item.quote || !item.passage || !item.passage.includes(item.quote)) return { valid: false, reason: "quote_not_in_passage", claim_id: item.claim_id };
       const source = sourceByUrl.get(item.source && item.source.url);
