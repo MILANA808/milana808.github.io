@@ -6608,7 +6608,7 @@ theorem dfs_terminal_success_sound
         (frame.partialSum + frame.nextCoefficient *
           (weights[frame.index]?.getD 0)) moduli frame.candidates := by
   cases hevent with
-  | found s frame rest weight coefficient target hframes hcursor
+  | found frame rest weight coefficient target hframes hcursor
       hweight hterminal hcoefficient _hviable hsuccess =>
       rcases hinv with
         ⟨_hweights, _hnodup, hmatch, _hshape, hcursorInv,
