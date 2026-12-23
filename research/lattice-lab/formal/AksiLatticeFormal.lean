@@ -6907,4 +6907,48 @@ theorem dfs_step_preserves_invariant
 
 #print axioms dfs_step_preserves_invariant
 
+
+/-! ## A3 — finite reachability
+
+Reachability is the reflexive, forward closure of the operational step.
+This does not assert termination or refinement of the Python implementation. -/
+
+inductive DFSReachable (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (start : DFSOperationalState) : DFSOperationalState → Prop where
+  | refl : DFSReachable r weights moduli start start
+  | step {s s' : DFSOperationalState}
+      (h : DFSReachable r weights moduli start s)
+      (hs : DFSStep r weights moduli s s') :
+      DFSReachable r weights moduli start s'
+
+theorem dfs_reachable_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {start s : DFSOperationalState}
+    (hstart : DFSOperationalStateInvariant r weights scale moduli start)
+    (h : DFSReachable r weights moduli start s) :
+    DFSOperationalStateInvariant r weights scale moduli s := by
+  induction h with
+  | refl => exact hstart
+  | step h hs ih =>
+      exact dfs_step_preserves_invariant r weights scale moduli hmoduli ih hs
+
+theorem dfs_reachable_from_initial_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {s : DFSOperationalState}
+    (h : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) s) :
+    DFSOperationalStateInvariant r weights scale moduli s :=
+  dfs_reachable_preserves_invariant r weights scale moduli hmoduli
+    (initial_state_invariant r weights scale moduli
+      hweights hnodup hmoduli hinitial) h
+
+#print axioms dfs_reachable_preserves_invariant
+#print axioms dfs_reachable_from_initial_invariant
+
 end AksiLatticeFormal
