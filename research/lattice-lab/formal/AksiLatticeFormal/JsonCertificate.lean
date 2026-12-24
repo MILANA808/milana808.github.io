@@ -99,24 +99,17 @@ def checkFinitePolynomialCertificateJson (input : String) : Bool :=
 theorem checkFinitePolynomialCertificateJson_sound
     (input : String)
     (h : checkFinitePolynomialCertificateJson input = true) :
-    ∃ certificate : FinitePolynomialCertificate,
-      parseFinitePolynomialCertificateJson input =
-        .ok ⟨certificate, (parseFinitePolynomialCertificateJson_wellFormed
-          input ⟨certificate, by
-            cases hp : parseFinitePolynomialCertificateJson input with
-            | error err => simp [hp] at h
-            | ok parsed =>
-                simp [checkFinitePolynomialCertificateJson, hp] at h
-                exact parsed.property⟩ hp)⟩ ∧
-      certificate.WellFormed ∧
-      certificate.SoundOnObservations := by
+    ∃ parsed : { certificate : FinitePolynomialCertificate //
+      certificate.WellFormed },
+      parseFinitePolynomialCertificateJson input = .ok parsed ∧
+      parsed.val.SoundOnObservations := by
   unfold checkFinitePolynomialCertificateJson at h
   cases hp : parseFinitePolynomialCertificateJson input with
   | error err =>
       simp [hp] at h
   | ok parsed =>
       simp [hp] at h
-      exact ⟨parsed.val, hp, parsed.property,
+      exact ⟨parsed, hp,
         (checkFinitePolynomialCertificate_sound parsed.val h).2⟩
 
 end AksiLatticeFormal.StructureCertificate
