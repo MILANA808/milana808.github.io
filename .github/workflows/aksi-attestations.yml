@@ -86,7 +86,7 @@ jobs:
       - name: Download artifact from Lean build job
         uses: actions/download-artifact@v6
         with:
-          name: aksi-lean-build-${{ github.event.pull_request.head.sha || github.sha }}
+          name: aksi-lean-build-${{ github.sha }}
           path: attestation-subject
 
       - name: Generate SLSA build provenance attestation
