@@ -58,3 +58,9 @@ test('counterexample-guided refinement adds a witness and removes an underconstr
   assert.deepEqual(refined.discovery.candidates.map(x => x.coefficients), [['1', '-2']]);
   assert.equal(validateCandidate([1, -2], validation).valid, true);
 });
+
+test('does not report success when the observations leave no nontrivial invariant candidate', () => {
+  const result = discoverWithCounterexampleRefinement([[1, 0], [0, 1]], [[1, 0]], ['x', 'y']);
+  assert.equal(result.converged, false);
+  assert.equal(result.reason, 'no nontrivial candidate remains');
+});
