@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
-  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
+  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,\n  createFinitePolynomialCertificate, verifyFinitePolynomialCertificate,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
@@ -107,4 +107,30 @@ test('polynomial refinement adds a concrete failing observation and refuses fals
   assert.equal(result.converged, false);
   assert.deepEqual(result.counterexamples, [[8, 65]]);
   assert.equal(result.reason, 'no nontrivial polynomial candidate remains');
+});
+
+test('exports a finite polynomial certificate independently verifiable with exact BigInt arithmetic', () => {
+  const observations = Array.from({ length: 6 }, (_, x) => [x, x * x]);
+  const candidate = discoverPolynomialInvariants(observations, ['x', 'y'], 2).candidates[0];
+  const certificate = createFinitePolynomialCertificate(candidate, ['x', 'y'], observations);
+  assert.deepEqual(verifyFinitePolynomialCertificate(certificate), {
+    valid: true, checked: 6, scope: 'finite-observations-only'
+  });
+});
+
+test('independent certificate verifier rejects a tampered coefficient', () => {
+  const observations = Array.from({ length: 6 }, (_, x) => [x, x * x]);
+  const candidate = discoverPolynomialInvariants(observations, ['x', 'y'], 2).candidates[0];
+  const certificate = createFinitePolynomialCertificate(candidate, ['x', 'y'], observations);
+  certificate.terms[0].coefficient = '999';
+  const result = verifyFinitePolynomialCertificate(certificate);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'nonzero residual');
+});
+
+test('certificate creator refuses to certify a candidate failing a supplied observation', () => {
+  const observations = [[0, 0], [1, 1], [2, 5]];
+  const candidate = discoverPolynomialInvariants([[0, 0], [1, 1]], ['x', 'y'], 2).candidates[0];
+  assert.throws(() => createFinitePolynomialCertificate(candidate, ['x', 'y'], observations),
+    /fails on a supplied observation/);
 });
