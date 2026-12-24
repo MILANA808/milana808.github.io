@@ -57,9 +57,9 @@ Therefore, **automatic conjecture generation plus counterexample checking is not
 1. Add candidate-language search beyond homogeneous linear relations (affine and low-degree polynomial relations).
 2. Make feature extraction itself declarative and typed, with provenance for every observation.
 3. Add counterexample-guided refinement: a failed candidate must feed a new observation back into discovery.
-4. Formalize the algebraic soundness of the nullspace certificate in Lean 4.
-5. Connect finite observations to a universal proof obligation; never promote finite validation to a theorem.
-6. Benchmark candidate quality, false-positive rate, search cost, and generalization against QuickSpec-style and symbolic baselines.
+4. Add counterexample-guided refinement: when a candidate fails validation, add the witness to the observations and recompute the nullspace. The current bounded loop is exercised by a regression test; its convergence is only relative to the supplied finite validation set.\n5. Formalize the algebraic soundness of the nullspace certificate in Lean 4.
+6. Connect finite observations to a universal proof obligation; never promote finite validation to a theorem.
+7. Benchmark candidate quality, false-positive rate, search cost, and generalization against QuickSpec-style and symbolic baselines.
 
 ## Provenance
 
