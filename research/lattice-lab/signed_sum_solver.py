@@ -75,7 +75,9 @@ def find_signed_representation(
     exact reachable-residue sets for each requested modulus.
 
     Negative, zero, repeated and unsorted weights are supported. Passing an
-    empty moduli iterable disables modular pruning. Traversal uses an
+    empty moduli iterable disables modular pruning. Every modulus must be
+    an exact built-in integer >= 2; duplicates are removed in first-seen order
+    only after every original entry has been validated. Traversal uses an
     explicit stack so input length is not limited by Python recursion depth.
     """
     ws = tuple(weights)
