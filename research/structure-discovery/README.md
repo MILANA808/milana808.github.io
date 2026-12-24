@@ -67,3 +67,10 @@ Therefore, **automatic conjecture generation plus counterexample checking is not
 ## Provenance
 
 The code has no third-party runtime dependencies. The exact test command and generated finite domains are committed alongside the implementation. CI status is reported separately from this document and must be checked at the tested commit SHA.
+
+
+## Lean formalization milestone
+
+The formal project at research/lattice-lab/formal now includes AksiLatticeFormal.StructureCertificate. It models integer polynomial terms, exact evaluation over integer observation rows, certificate well-formedness, and a Boolean checker. The central theorem states that an accepted certificate is well-formed and its polynomial evaluates to zero on every observation explicitly listed in that certificate.
+
+**Scope boundary:** this Lean theorem is finite-observation soundness only. The Lean model does not parse the JavaScript JSON payload, prove that the JavaScript verifier refines this model, or establish a polynomial identity outside the listed observations. Whitespace normalization of feature names is also not modeled here; the formal model rejects empty names and duplicate names. The dedicated proof workflow must pass on the exact commit before this is described as a verified milestone.
