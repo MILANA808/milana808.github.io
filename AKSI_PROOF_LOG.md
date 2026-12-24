@@ -312,3 +312,28 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Logical boundary: the capacity interval is a necessary condition for a bounded completion, and its rejection is sound. Membership in the interval alone is not sufficient for an integer signed-sum completion; the solver also checks GCD and modular residues, which themselves remain necessary filters rather than a blanket completeness theorem.
 - **Stages II and III accepted on the exact SHA above** for the formal Capacity Machine, exact maximum characterization, scalar concatenation law, radius/suffix monotonicity, strict-growth conditions, and sound capacity pruning. This does not yet establish complete DFS search correctness or full Python runtime refinement.
 - PR #429 remains open, Draft, and unmerged.
+
+
+## A2 — current operational DFS checkpoint (2026-12-24; exact-head verified)
+
+- PR #429; branch `aksi/a2-preservation-2026-12-19`; verified source HEAD: `e252c913e852f12051708d2e7b23e137b6d0403a`.
+- Lean source blob: `b4f500cd25d18250af5e21ef12e33dc1ddd8f062`. Python source blob remains `d7faa62fa5409465103e66e350348068309bef98`; no Python file was changed.
+- Exact-head Automated Proof Pipeline #444: [run 51471069511](https://github.com/MILANA808/milana808.github.io/actions/runs/51471069511) — SUCCESS. The Lean, Python-regression, and Velvet job logs each confirm checkout of the exact source HEAD `e252c913e852f12051708d2e7b23e137b6d0403a`.
+- Exact-head verification:
+  - `lake build --wfail`: SUCCESS; 8,925 jobs; no warning/error output in the successful build section.
+  - LeanChecker: SUCCESS.
+  - Axiom audit: SUCCESS; 1,074 declarations audited under `AksiLatticeFormal`, all within `[propext, Classical.choice, Quot.sound]`.
+  - Placeholder scan: SUCCESS; no `sorry`, `admit`, or `sorryAx`.
+  - Python regression: SUCCESS; 14 unittest cases, `OK`.
+  - Velvet mutable DFS invariant pilot: SUCCESS; 8,964 jobs.
+- Current abstract DFS transition relation `DFSStep` has exactly three nonterminal constructors: `advance`, `push`, and `pop`. Terminal success and root exhaustion are separate event relations, not additional `DFSStep` constructors.
+- Verified A2/A3 declarations include:
+  - `dfs_step_preserves_invariant`: each of the three approved nonterminal transitions preserves `DFSOperationalStateInvariant`, with valid moduli as an explicit premise.
+  - `dfs_reachable_preserves_invariant` and `dfs_reachable_from_initial_invariant`: invariant preservation along finite abstract traces from an initial state.
+  - `dfs_terminal_success_sound` and `dfs_reachable_terminal_end_to_end`: an abstract terminal-success event yields a bounded coefficient witness for the represented signed sum.
+  - `dfs_root_exhaustion_clears_state`: the separate root-exhaustion event clears both frames and path.
+  - Frame-index bounds, cursor-history preservation, prior-coefficient coverage, and uniqueness of the natural-number position assigned to each already-attempted coefficient.
+- Verified A4 progress boundary: `dfs_execution_terminates` proves that from a live state satisfying the invariant and frame-index bound, a finite sequence of ordinary `DFSStep` transitions reaches either a terminal-success state or a state where `DFSRootExhaustion` is enabled. The theorem does not itself execute that separate root-exhaustion event.
+- **Critical scope boundary:** this is a formally checked abstract operational DFS model. It is not yet a proof that every concrete Python interpreter-loop step simulates a `DFSStep`, nor a full end-to-end refinement of Python return values, first-witness ordering, or complete search correctness/completeness. The Python implementation remains unchanged and is tested by finite regression; those tests do not establish universal refinement.
+- This checkpoint supersedes earlier A2 progress notes only for the exact declarations and verification evidence listed above. It does not erase the stated Python-refinement gap.
+- PR #429 remains open, Draft, and unmerged; auto-merge is not enabled.
