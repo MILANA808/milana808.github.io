@@ -9214,4 +9214,61 @@ theorem dfs_frame_cursor_history_prior_coefficient_position_unique
 #print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
 
 
+
+
+/-! ## T7.7 — result-bearing terminal outcome bridge -/
+
+/-- A concrete mathematical value corresponding to a successful solver
+return. The target is stored explicitly rather than inferred from a
+terminal-event proposition. -/
+structure DFSReturnedWitness
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  coefficients : List ℤ
+  target : ℤ
+  length_eq : coefficients.length = weights.length
+  bounded : ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)
+  weighted_sum_eq : listWeightedSum weights coefficients = target
+  target_signed : target = scale ∨ target = -scale
+
+/-- Result-bearing terminal outcomes are distinct from a live search,
+root exhaustion, invalid input, and execution failure. This is an outcome
+type; it does not yet claim a transition-level refinement of Python. -/
+inductive DFSResultState (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  | running (state : DFSOperationalState)
+  | success (result : DFSReturnedWitness r weights scale)
+  | rootExhausted
+  | invalidInput
+  | executionError
+
+/-- Every reachable Lean terminal-success event can be materialized as
+an explicit result-bearing success value. This closes the event-to-value
+gap inside the Lean model, but not the Python-to-Lean simulation gap. -/
+theorem dfs_reachable_terminal_produces_result
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hevent : DFSTerminalSuccess r weights moduli state) :
+    DFSResultState r weights scale := by
+  obtain ⟨coefficients, hlength, hbounded, hsigned⟩ :=
+    dfs_reachable_terminal_end_to_end r weights scale moduli
+      hweights hnodup hmoduli hinitial hreachable hevent
+  let target := listWeightedSum weights coefficients
+  have htarget : target = scale ∨ target = -scale := by
+    simpa [target] using hsigned
+  exact DFSResultState.success
+    { coefficients := coefficients
+      target := target
+      length_eq := hlength
+      bounded := hbounded
+      weighted_sum_eq := rfl
+      target_signed := htarget }
+
+#print axioms dfs_reachable_terminal_produces_result
+
 end AksiLatticeFormal
