@@ -646,3 +646,14 @@ The remaining distinction is now stated more narrowly: mathematical recurrences 
 5. Prove preservation for cursor advance, rejected child, terminal check, child push, and exhausted-frame pop; then prove termination and result properties.
 
 Pipeline #214 verifies compilation and configured component checks only. It does not discharge these remaining obligations. PR #414 remains Draft and unmerged.
+
+
+## Execution log — T7.8 result-bearing transition layer — 2026-12-25
+
+- Source commit: `9930ad1475936ce2d596140b71c8298a2252b2ca`.
+- Added `DFSResultStep`, an explicit transition relation over `DFSResultState`.
+- The relation distinguishes three reachable outcomes: continuing with a `DFSStep`, returning a concrete `DFSReturnedWitness` from a reachable terminal-success event, and terminating with `rootExhausted`.
+- Added `dfs_reachable_live_state_has_result_step`: from the validated nonempty-input initial state, every reachable live state has a next result-machine event. The proof reuses the established exact event partition and reachable-state invariant with index bound.
+- The result witness is materialized by the existing `dfs_reachable_terminal_produces_result`; its fields certify coefficient-vector length, coefficient bounds, exact weighted sum, and signed target.
+- Scope qualification: this remains a transition-layer theorem over the Lean operational model. It does not yet establish a concrete Python while-loop simulation, prove that the Python function's actual return value equals this Lean result, or show lexicographic first-witness correctness. Invalid Python inputs are outside this typed Lean transition system and remain a boundary-validation obligation.
+- CI for this source commit must pass `lake build --wfail`, LeanChecker, full axiom audit (allowlist `propext`, `Classical.choice`, `Quot.sound`), placeholder scan, Python regression, and Velvet pilot before this increment is accepted.
