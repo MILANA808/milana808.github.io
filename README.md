@@ -23,7 +23,7 @@
 
 ## Developer product: AKSI Trust Gate
 
-[AKSI Trust Gate](trust-gate/README.md) — локальный Node.js verifier и GitHub Action для проверки Ed25519-подписей Decision Receipt v0.2, закреплённого fingerprint подписанта и целостности цепочки. Инструмент не отправляет данные в сеть и не заявляет, что подпись доказывает истинность ответа. MVP и его тесты находятся в отдельной ветке до прохождения CI и ревью.
+[AKSI Trust Gate](https://milana808.github.io/trust-gate/) · [техническая документация](trust-gate/README.md) — локальный Node.js verifier и GitHub Action для проверки Ed25519-подписей Decision Receipt v0.2, закреплённого fingerprint подписанта и целостности цепочки. Инструмент не отправляет данные в сеть и не заявляет, что подпись доказывает истинность ответа. MVP и его тесты находятся в отдельной ветке до прохождения CI и ревью.
 
 ## Участие в разработке
 
