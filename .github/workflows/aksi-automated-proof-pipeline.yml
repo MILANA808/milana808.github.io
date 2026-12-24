@@ -57,8 +57,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Resolve Lean dependencies
         shell: bash
         run: |
@@ -101,8 +99,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned Lean toolchain
         shell: bash
         run: |
@@ -132,12 +128,17 @@ jobs:
           PYTHON_RESULT: ${{ needs.python-regression.result }}
           LEAN_RESULT: ${{ needs.lean-formal-verification.result }}
           VELVET_PILOT_RESULT: ${{ needs.velvet-dfs-pilot.result }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED_TREE_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           {
-            echo "commit=$COMMIT_SHA"
+            echo "commit=$TESTED_TREE_SHA"
+            echo "source_head_sha=$SOURCE_HEAD_SHA"
+            echo "tested_tree_sha=$TESTED_TREE_SHA"
+            echo "base_sha=$BASE_SHA"
             echo "event=$EVENT_NAME"
             echo "python_regression=$PYTHON_RESULT"
             echo "lean_formal_verification=$LEAN_RESULT"
