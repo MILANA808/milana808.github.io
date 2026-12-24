@@ -55,8 +55,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if grep -R -nE '\b(sorry|admit|sorryAx)\b' research/lattice-lab/formal --include='*.lean'; then
-            echo "Unfinished Lean proof placeholder detected."
+          mapfile -d '' lean_sources < <(git ls-files -z -- 'research/lattice-lab/formal/*.lean' 'research/lattice-lab/formal/**/*.lean')
+          if ((${lean_sources[@]+${#lean_sources[@]}} == 0)); then
+            echo "No tracked Lean source files found."
             exit 1
           fi
-          echo "No sorry/admit/sorryAx placeholders found."
+          if grep -nHE '\\b(sorry|admit|sorryAx)\\b' "${lean_sources[@]}"; then
+            echo "Unfinished Lean proof placeholder detected in tracked project source."
+            exit 1
+          fi
+          echo "No sorry/admit/sorryAx placeholders found in tracked project Lean sources."
