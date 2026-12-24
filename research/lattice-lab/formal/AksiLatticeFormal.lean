@@ -9214,4 +9214,272 @@ theorem dfs_frame_cursor_history_prior_coefficient_position_unique
 #print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
 
 
+/-! ## T7.7 — result-bearing terminal outcome bridge -/
+
+/-- A concrete mathematical value corresponding to a successful solver
+return. The target is stored explicitly rather than inferred from a
+terminal-event proposition. -/
+structure DFSReturnedWitness
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  coefficients : List ℤ
+  target : ℤ
+  length_eq : coefficients.length = weights.length
+  bounded : ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)
+  weighted_sum_eq : listWeightedSum weights coefficients = target
+  target_signed : target = scale ∨ target = -scale
+
+/-- Result-bearing terminal outcomes are distinct from a live search,
+root exhaustion, invalid input, and execution failure. This is an outcome
+type; it does not yet claim a transition-level refinement of Python. -/
+inductive DFSResultState (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  | running (state : DFSOperationalState)
+  | success (result : DFSReturnedWitness r weights scale)
+  | rootExhausted
+  | invalidInput
+  | executionError
+
+/-- Every reachable Lean terminal-success event can be materialized as
+an explicit result-bearing success value. This closes the event-to-value
+gap inside the Lean model, but not the Python-to-Lean simulation gap. -/
+noncomputable def dfs_reachable_terminal_produces_result
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hevent : DFSTerminalSuccess r weights moduli state) :
+    DFSReturnedWitness r weights scale := by
+  have hexists :=
+    dfs_reachable_terminal_end_to_end r weights scale moduli
+      hweights hnodup hmoduli hinitial hreachable hevent
+  let coefficients := Classical.choose hexists
+  have hspec := Classical.choose_spec hexists
+  have hlength : coefficients.length = weights.length := hspec.1
+  have hbounded :
+      ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := hspec.2.1
+  have hsigned :
+      listWeightedSum weights coefficients = scale ∨
+        listWeightedSum weights coefficients = -scale := hspec.2.2
+  let target := listWeightedSum weights coefficients
+  have htarget : target = scale ∨ target = -scale := by
+    simpa [target] using hsigned
+  exact
+    { coefficients := coefficients
+      target := target
+      length_eq := hlength
+      bounded := hbounded
+      weighted_sum_eq := rfl
+      target_signed := htarget }
+
+#print axioms dfs_reachable_terminal_produces_result
+
+
+/-! ## T7.8 — explicit result-state transition system
+
+The operational DFS relation previously described live-state steps and
+terminal events separately. This layer makes the solver's observable
+outcomes explicit: a live search can continue, return a verified witness,
+or terminate by exhausting the root. Invalid inputs are outside this
+typed transition system and are handled by the Python boundary validator.
+-/
+
+/-- One transition in the result-bearing DFS machine. -/
+inductive DFSResultStep
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale → DFSResultState r weights scale → Prop where
+  | continue
+      {before after : DFSOperationalState}
+      (hstep : DFSStep r weights moduli before after) :
+      DFSResultStep r weights scale moduli
+        (.running before) (.running after)
+  | returnSuccess
+      {state : DFSOperationalState}
+      (hweights : weights ≠ [])
+      (hnodup : moduli.Nodup)
+      (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+      (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+      (hreachable : DFSReachable r weights moduli
+        (dfsOperationalInitialState r weights scale moduli) state)
+      (hevent : DFSTerminalSuccess r weights moduli state) :
+      DFSResultStep r weights scale moduli
+        (.running state)
+        (.success (dfs_reachable_terminal_produces_result
+          r weights scale moduli hweights hnodup hmoduli hinitial
+          hreachable hevent))
+  | rootExhausted
+      {state next : DFSOperationalState}
+      (hevent : DFSRootExhaustion r state next) :
+      DFSResultStep r weights scale moduli
+        (.running state) (.rootExhausted)
+
+/-- Every reachable live state of a valid nonempty-input execution has
+exactly one kind of next result-machine event: continue operationally,
+return a concrete successful witness, or finish with root exhaustion.
+The event categories are disjoint by the previously proved partition. -/
+theorem dfs_reachable_live_state_has_result_step
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hlive : state.frames ≠ []) :
+    ∃ next, DFSResultStep r weights scale moduli
+      (.running state) next := by
+  have hinv :=
+    dfs_reachable_from_initial_invariant_with_index_bound
+      r weights scale moduli hweights hnodup hmoduli hinitial hreachable
+  rcases dfs_live_state_has_exact_next_event
+      r weights scale moduli hmoduli hinv hlive with
+    hforward | hterminal | hbacktrack
+  · rcases hforward with ⟨next, hstep, _hframes⟩
+    exact ⟨.running next, DFSResultStep.continue hstep⟩
+  · exact ⟨
+      .success (dfs_reachable_terminal_produces_result
+        r weights scale moduli hweights hnodup hmoduli hinitial
+        hreachable hterminal),
+      DFSResultStep.returnSuccess hweights hnodup hmoduli hinitial
+        hreachable hterminal⟩
+  · rcases hbacktrack with hpop | hroot
+    · rcases hpop with ⟨next, hstep, _hframes⟩
+      exact ⟨.running next, DFSResultStep.continue hstep⟩
+    · rcases hroot with ⟨next, hevent⟩
+      exact ⟨.rootExhausted, DFSResultStep.rootExhausted hevent⟩
+
+#print axioms DFSResultStep
+#print axioms dfs_reachable_live_state_has_result_step
+
+
+/-! ## T7.9 — finite execution in the result-bearing machine -/
+
+/-- Finite reachability for the result-bearing machine, including its
+observable terminal outcomes. -/
+inductive DFSResultReachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale → DFSResultState r weights scale → Prop where
+  | refl (state : DFSResultState r weights scale) :
+      DFSResultReachable r weights scale moduli state state
+  | step {state middle final : DFSResultState r weights scale}
+      (hreach : DFSResultReachable r weights scale moduli state middle)
+      (hstep : DFSResultStep r weights scale moduli middle final) :
+      DFSResultReachable r weights scale moduli state final
+
+/-- Every finite operational DFS trace lifts step-for-step to the
+result-bearing machine while both executions are still running. -/
+theorem dfs_reachable_lifts_to_result_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {start final : DFSOperationalState}
+    (hreach : DFSReachable r weights moduli start final) :
+    DFSResultReachable r weights scale moduli
+      (.running start) (.running final) := by
+  induction hreach with
+  | refl =>
+      exact DFSResultReachable.refl _
+  | step hprior hstep ih =>
+      exact DFSResultReachable.step ih (DFSResultStep.continue hstep)
+
+/-- For every validated nonempty input whose initial signed-target list
+contains a viable target, the result-bearing machine terminates after
+finitely many transitions in either a certified success or root exhaustion.
+The proof uses the existing well-founded DFS work measure and appends the
+corresponding observable terminal transition. -/
+theorem dfs_nonempty_result_execution_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ []) :
+    ∃ final, DFSResultReachable r weights scale moduli
+      (.running (dfsOperationalInitialState r weights scale moduli)) final ∧
+      ((∃ witness : DFSReturnedWitness r weights scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  let initial := dfsOperationalInitialState r weights scale moduli
+  have hreachableInitial : DFSReachable r weights moduli initial initial :=
+    DFSReachable.refl
+  have hinvariant :=
+    dfs_reachable_from_initial_invariant_with_index_bound
+      r weights scale moduli hweights hnodup hmoduli hinitial
+      hreachableInitial
+  have hlive : initial.frames ≠ [] := by
+    simp [initial, dfsOperationalInitialState, hinitial]
+  obtain ⟨terminal, htrace, hterminal⟩ :=
+    dfs_execution_terminates r weights scale moduli hmoduli
+      initial hinvariant hlive
+  have hresultTrace :=
+    dfs_reachable_lifts_to_result_reachable
+      r weights scale moduli htrace
+  rcases hterminal with hsuccess | ⟨emptyState, hexhausted⟩
+  · let witness := dfs_reachable_terminal_produces_result
+      r weights scale moduli hweights hnodup hmoduli hinitial
+      htrace hsuccess
+    refine ⟨.success witness, ?_, Or.inl ⟨witness, rfl⟩⟩
+    exact DFSResultReachable.step hresultTrace
+      (DFSResultStep.returnSuccess hweights hnodup hmoduli hinitial
+        htrace hsuccess)
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    exact DFSResultReachable.step hresultTrace
+      (DFSResultStep.rootExhausted hexhausted)
+
+/-- If no signed target is viable at the root, Python's nonempty-input
+search returns no witness without entering the DFS loop. The result-state
+wrapper therefore starts directly in root exhaustion. -/
+def dfsNonemptyInitialResultState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale :=
+  if pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) = [] then
+    .rootExhausted
+  else
+    .running (dfsOperationalInitialState r weights scale moduli)
+
+/-- The initial result-state wrapper always chooses either the immediate
+no-solution outcome or the live operational root. -/
+theorem dfs_nonempty_initial_result_state_cases
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    dfsNonemptyInitialResultState r weights scale moduli = .rootExhausted ∨
+      ∃ state, dfsNonemptyInitialResultState r weights scale moduli =
+        .running state := by
+  unfold dfsNonemptyInitialResultState
+  split
+  · exact Or.inl rfl
+  · exact Or.inr ⟨_, rfl⟩
+
+/-- Total finite termination from the result-state wrapper for every
+validated nonempty input: the empty-root case is immediate; otherwise the
+well-founded operational DFS reaches a certified success or exhaustion. -/
+theorem dfs_nonempty_initial_result_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    ∃ final, DFSResultReachable r weights scale moduli
+      (dfsNonemptyInitialResultState r weights scale moduli) final ∧
+      ((∃ witness : DFSReturnedWitness r weights scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  by_cases hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) = []
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    simpa [dfsNonemptyInitialResultState, hinitial] using
+      (DFSResultReachable.refl .rootExhausted)
+  · have hnonempty := dfs_nonempty_result_execution_terminates
+      r weights scale moduli hweights hnodup hmoduli hinitial
+    rcases hnonempty with ⟨final, hreach, hresult⟩
+    refine ⟨final, ?_, hresult⟩
+    simpa [dfsNonemptyInitialResultState, hinitial] using hreach
+
+#print axioms DFSResultReachable
+#print axioms dfs_reachable_lifts_to_result_reachable
+#print axioms dfs_nonempty_result_execution_terminates
+#print axioms dfs_nonempty_initial_result_terminates
+
 end AksiLatticeFormal
