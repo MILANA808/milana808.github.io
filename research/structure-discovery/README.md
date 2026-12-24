@@ -12,7 +12,8 @@ This prototype implements a deliberately narrow slice:
 2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced JavaScript `BigInt` fractions;
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
-5. return a concrete counterexample and nonzero residual when a candidate fails;\n6. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
+5. return a concrete counterexample and nonzero residual when a candidate fails;
+6. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
 
 The input feature map is supplied by the experiment. The polynomial extension automatically enumerates monomial combinations, but it does **not** infer arbitrary mathematical concepts, invent semantic feature maps, or prove universal statements.
 
@@ -28,7 +29,8 @@ node --test research/structure-discovery/discovery.test.cjs
 |---|---:|---:|---|
 | Simple undirected graphs | all 8 graphs on 3 labelled vertices | all 64 graphs on 4 labelled vertices | degree-sum − 2 × edge-count = 0 |
 | Loop-free directed graphs | 48 of 64 graphs on 3 labelled vertices | all 4,096 graphs on 4 labelled vertices | outdegree-sum = indegree-sum = arc-count |
-| Set partitions | all 23 partitions across carrier sizes 1–4 | all 52 partitions of a 5-element carrier | sum of block sizes − carrier size = 0 |\n| Polynomial sequence experiment | six points (x, x²), x = 0…5 | five unseen points, x = 6…10 | y − x² = 0 (degree ≤ 2 candidate language) |
+| Set partitions | all 23 partitions across carrier sizes 1–4 | all 52 partitions of a 5-element carrier | sum of block sizes − carrier size = 0 |
+| Polynomial sequence experiment | six points (x, x²), x = 0…5 | five unseen points, x = 6…10 | y − x² = 0 (degree ≤ 2 candidate language) |
 
 A deliberately false graph candidate, degree-sum − edge-count = 0, is rejected. The returned counterexample has one edge, degree sum 2, edge count 1, and residual 1.
 
