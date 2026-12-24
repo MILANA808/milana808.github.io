@@ -17,6 +17,16 @@ SOLVER = HERE / "signed_sum_solver.py"
 
 
 class ExecutionTraceTests(unittest.TestCase):
+    @staticmethod
+    def reseal(trace):
+        body = dict(trace)
+        body.pop("trace_sha256")
+        trace["trace_sha256"] = hashlib.sha256(
+            json.dumps(body, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=True).encode("ascii")
+        ).hexdigest()
+        return trace
+
     def run_case(self, weights, radius, scale):
         trace = capture_execution(SOLVER, weights, radius, scale,
                                   source_revision="6bb7878e58c0208bc69549b07a7a4ea5e5db5418")
@@ -55,12 +65,34 @@ class ExecutionTraceTests(unittest.TestCase):
         trace, _ = self.run_case([1, 2], 1, 3)
         damaged = copy.deepcopy(trace)
         damaged["events"].pop(0)
-        body = dict(damaged)
-        body.pop("trace_sha256")
-        damaged["trace_sha256"] = hashlib.sha256(
-            json.dumps(body, sort_keys=True, separators=(",", ":"),
-                       ensure_ascii=True).encode("ascii")
-        ).hexdigest()
+        self.reseal(damaged)
+        with self.assertRaises(ValueError):
+            verify_trace(damaged, SOLVER)
+
+    def test_state_mutation_rejected_after_resealing(self):
+        trace, _ = self.run_case([1, 2], 1, 3)
+        damaged = copy.deepcopy(trace)
+        state_event = next(e for e in damaged["events"] if e["kind"] == "loop_state")
+        state_event["payload"]["stack"][0][1] += 1
+        self.reseal(damaged)
+        with self.assertRaises(ValueError):
+            verify_trace(damaged, SOLVER)
+
+    def test_event_reordering_rejected_after_resealing(self):
+        trace, _ = self.run_case([1, 2], 1, 3)
+        damaged = copy.deepcopy(trace)
+        damaged["events"][0], damaged["events"][1] = damaged["events"][1], damaged["events"][0]
+        for index, event in enumerate(damaged["events"]):
+            event["seq"] = index
+        self.reseal(damaged)
+        with self.assertRaises(ValueError):
+            verify_trace(damaged, SOLVER)
+
+    def test_return_mutation_rejected_after_resealing(self):
+        trace, _ = self.run_case([1, 2], 1, 3)
+        damaged = copy.deepcopy(trace)
+        damaged["observed_return"] = [999, [0, 0]]
+        self.reseal(damaged)
         with self.assertRaises(ValueError):
             verify_trace(damaged, SOLVER)
 
