@@ -25,7 +25,7 @@ function verifyFinitePolynomialCertificate(certificate) {
 
   const width = certificate.featureNames.length;
   if (certificate.featureNames.some(name =>
-      typeof name !== 'string' || /^[ \\t\\n\\r]*$/u.test(name)) ||
+      typeof name !== 'string' || /^[ \t\n\r]*$/u.test(name)) ||
       new Set(certificate.featureNames).size !== width) {
     return invalid('invalid feature names');
   }
