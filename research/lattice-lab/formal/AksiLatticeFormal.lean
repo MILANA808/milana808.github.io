@@ -9208,7 +9208,7 @@ theorem dfs_frame_cursor_history_prior_coefficient_position_unique
   intro other hother
   rcases hother with ⟨_hotherLt, hotherEq⟩
   have hcast : (attempt : ℤ) = (other : ℤ) := by omega
-  exact_mod_cast hcast
+  exact_mod_cast hcast.symm
 
 #print axioms dfs_frame_cursor_history_prior_coefficient_position_unique
 #print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
