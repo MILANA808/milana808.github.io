@@ -172,6 +172,18 @@ class SignedSumSolverTests(unittest.TestCase):
             (-1, (-1,)),
         )
 
+    def test_moduli_generator_is_validated_before_deduplication(self):
+        with self.assertRaises(ValueError):
+            find_signed_representation(
+                [1], 1, 1, moduli=(value for value in (2, 2.0))
+            )
+        self.assertEqual(
+            find_signed_representation(
+                [1], 1, 1, moduli=(value for value in (3, 2, 3))
+            ),
+            (-1, (-1,)),
+        )
+
     def test_invalid_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             find_signed_representation([1], -1, 1)
