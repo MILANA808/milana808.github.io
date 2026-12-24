@@ -42,6 +42,11 @@ private partial def uniqueObjectKeys (rest : List Char) (objects : List (List St
           | _ => uniqueObjectKeys remaining objects
   | _ :: tail => uniqueObjectKeys tail objects
 
+private def exactJsonKeys (json : Json) (keys : List String) : Bool :=
+  match json.getObj? with
+  | .error _ => false
+  | .ok obj => obj.toList.length == keys.length && keys.all (fun k => (json.getObjVal? k).isOk)
+
 private def jsonField (json : Json) (name : String) : Except String Json :=
   json.getObjVal? name
 
@@ -71,6 +76,8 @@ def parseCanonicalInteger (json : Json) : Except String Int := do
         throw "integer string is not canonical"
 
 private def parseTerm (json : Json) : Except String PolynomialTerm := do
+  if !exactJsonKeys json ["coefficient", "featurePowers"] then
+    throw "unexpected or missing term fields"
   let coefficientJson ← jsonField json "coefficient"
   let coefficient ← parseCanonicalInteger coefficientJson
   let powersJson ← jsonField json "featurePowers"
@@ -92,6 +99,8 @@ def parseFinitePolynomialCertificateJson
   if !uniqueObjectKeys input.toList [] then
     throw "duplicate or invalid JSON object key"
   let json ← Json.parse input
+  if !exactJsonKeys json ["schema", "scope", "featureNames", "maxDegree", "terms", "observations"] then
+    throw "unexpected or missing certificate fields"
   let schemaJson ← jsonField json "schema"
   let schema ← jsonString schemaJson
   if schema != "aksi.finite-polynomial-invariant/v2" then
