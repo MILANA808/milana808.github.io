@@ -12,7 +12,8 @@ This prototype implements a deliberately narrow slice:
 2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced JavaScript `BigInt` fractions;
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
-5. return a concrete counterexample and nonzero residual when a candidate fails;\n6. export a finite-observation certificate and verify it with a standalone checker that recomputes every residual using BigInt arithmetic;
+5. return a concrete counterexample and nonzero residual when a candidate fails;
+6. export a finite-observation certificate and verify it with a standalone checker that recomputes every residual using BigInt arithmetic;
 7. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
 
 The input feature map is supplied by the experiment. The polynomial extension automatically enumerates monomial combinations, but it does **not** infer arbitrary mathematical concepts, invent semantic feature maps, or prove universal statements.
