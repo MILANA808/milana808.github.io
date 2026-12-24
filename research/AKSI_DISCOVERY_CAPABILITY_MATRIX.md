@@ -24,7 +24,7 @@ No PR was merged or modified as part of this matrix.
 | Finite certificate export | PR #433 | Finite-observation certificates can be exported. | A certificate for listed observations is not a proof over all states. |
 | Separate JavaScript verifier | PR #433 | A verifier module is separated from discovery code and recomputes finite residuals. | It is not yet a Lean-verified checker or an independently developed implementation. |
 | JSON-to-Lean certificate bridge | PR [#434](https://github.com/MILANA808/milana808.github.io/pull/434), head `3640bec44cf9aac8c6b95a78274bbd1678331429` | Lean parses the certificate schema and proves a finite-observation soundness result for accepted payloads. | JavaScript/Lean parsing is not equivalent for all JSON spellings: duplicate keys and integer-form versus decimal-form number tokens are documented mismatches. |
-| Concrete source/transition semantics | PR [#443](https://github.com/MILANA808/milana808.github.io/pull/443), head `6bb7878e58c0208bc69549b07a7a4ea5e5db5418` | A concrete Python DFS state and Lean transition/refinement model exist; current exact-head checks were reported successful. | Important obligations remain: deterministic step correspondence, well-founded termination, exact returned-path correspondence, first-witness/lexicographic minimality, and the empty-input branch. |
+| Concrete source/transition semantics and abstract termination | PR [#443](https://github.com/MILANA808/milana808.github.io/pull/443), head `6bb7878e58c0208bc69549b07a7a4ea5e5db5418` | Lean defines `dfsFrameWork` / `dfsStateWork`, proves strict decrease for `advance`, `push`, `pop`, proves `dfs_progress_wellFounded`, and proves `dfs_execution_terminates` for the operational transition system. It also proves `dfs_nonempty_result_execution_terminates` for the result-bearing abstract machine. Concrete Python transition constructors refine `DFSStep`; finite Python traces lift to Lean reachability; terminal success and root exhaustion events refine separately. | I did not find a theorem deriving `PythonDFSReachable` from execution of the actual CPython function (AST/interpreter-level source-to-relation correspondence). The existing theorem proves refinement *assuming* a trace in the Lean-defined Python transition relation. Preserve this distinction. |
 | Generic source-to-state extraction | Research protocol only; #443 is a hand-audited case study | The intended interface and acceptance criteria are documented. | No generic extractor has been demonstrated. Manual annotations must be recorded separately from inferred facts. |
 | Autonomous conjecture generation from source | Not established by the reviewed PRs | Existing finite search can generate candidates after features/observations are supplied. | It has not been shown to infer the target semantic variables and conjecture from unfamiliar source without human-supplied target information. |
 | Active counterexample search/minimization | Partial finite residual and refinement machinery in #433; bounded mutant search in Experiment 01 | Some implemented candidate families can be challenged with finite examples. | General active adversarial search, robust minimization, and measured time-to-counterexample are not yet established. |
@@ -72,8 +72,9 @@ No PR was merged or modified as part of this matrix.
 - URL: https://github.com/MILANA808/milana808.github.io/pull/443
 - State: open; Draft; not merged.
 - Observed head: `6bb7878e58c0208bc69549b07a7a4ea5e5db5418`.
-- PR description records successful exact-head Pipeline #516 and provenance #151, while retaining the open semantic obligations listed above.
-- This is a useful source-to-state case study, but not yet an autonomous discovery result: its invariants and proof obligations were already part of the human-guided formalization.
+- PR description records successful exact-head Pipeline #516 and provenance #151.
+- The Lean source already contains an explicit natural-valued DFS work measure and an abstract termination proof. The previous matrix version incorrectly described the ranking measure as still missing; this has been corrected after inspecting the full Lean file.
+- This is a useful human-guided formalization and source-transition case study, not an autonomous discovery result.
 
 ### PR #447 scope limitation
 Experiment 01 recovers `(2,1,1)` from 27 training states and checks finite held-out/mutation cases. The oracle is visible in the same source file, and the README explicitly says it is not blind, not independently authored, and not a novelty claim. Its value is a reproducible baseline and a working Lean statement, not independent discovery.
@@ -147,26 +148,41 @@ This matrix does not claim:
 **Decision:** do not create another standalone Experiment 02 with a duplicate nullspace implementation. The research bottleneck is the missing audited connection from source semantics to conjecture generation and independent challenge, followed by formal proof and implementation refinement.
 
 
-## 7. Recommended first source-level challenge: the explicit-stack signed-sum DFS
+## 7. Corrected finding: DFS termination ranking already exists
 
-A useful candidate has been identified in the PR #443 source snapshot:
+Inspection of the complete Lean source at PR #443 head found these existing declarations:
 
-- Python source: `research/lattice-lab/signed_sum_solver.py`
-- Source blob SHA at PR #443 head: `14a00082fb858377ef1eb7b8124e526ba06fe10a`
-- The program uses an explicit stack, mutable coefficient path, suffix capacity, suffix GCD, and exact residue tables.
-- PR #443's own status report explicitly leaves a well-founded decreasing measure for concrete Python steps and root exhaustion as an open obligation.
+- `dfsFrameWork` and `dfsStateWork`: natural-valued remaining-work measure (lines 7684–7747 in the inspected blob).
+- `dfsFrameWork_cursor_decomposition`: exact decomposition of one frame's reserved work.
+- `dfsStateWork_advance_head_decreases`, `dfsStateWork_push_child_head_decreases`, `dfsStateWork_pop_child_head_decreases`: strict decrease for all three nonterminal transitions.
+- `dfsStateWork_strictly_decreases_on_step`: transition-level decrease under `DFSOperationalStateInvariantWithIndexBound`.
+- `dfs_progress_wellFounded`: well-foundedness of the progress relation.
+- `dfs_execution_terminates`: every live state satisfying the strengthened invariant reaches terminal success or root exhaustion in finitely many abstract operational steps.
+- `dfs_nonempty_result_execution_terminates`: result-bearing abstract machine terminates for the validated nonempty-input branch with a viable initial target.
+- `python_dfs_step_refines_lean` and `python_dfs_reachable_refines_lean`: a Lean-defined concrete Python-step relation refines the abstract Lean relation.
+- `python_terminal_success_refines_lean`, `python_root_exhaustion_refines_lean`, and `python_initial_state_refines_lean`: initialization and terminal events have separate refinement statements.
 
-This is a stronger next challenge than inventing another three-counter oracle: ask the discovery process to infer a termination ranking function (and, separately, useful loop-state invariants) from a frozen Python-only snapshot. Do **not** give it the Lean formalization, PR #443 description, proof log, or the already stated operational invariant. The evaluator may retain those materials separately, but must not expose them to the discovery process.
+The previous version of this matrix incorrectly said the well-founded ranking was still missing. That statement is withdrawn.
 
-This is a blind *rediscovery / proof-obligation challenge*, not a claim that the target theorem is new: the Python source is known and the formalization work has already been human-guided. The exact ranking expression is not yet known or supplied. A candidate only counts if it is stated precisely, challenged against concrete transitions, and proved well-founded in Lean. A proof about an abstract relation must still be connected to the Python implementation by a separately checked refinement argument.
+### What this proves — and what it does not
 
-### Required isolation test before using this target
+The Lean kernel has checked an abstract operational termination argument for the stated transition relation, provided the strengthened invariant and transition hypotheses hold. It is substantially more than a proposed ranking candidate.
 
-1. Build a clean discovery bundle containing only the frozen Python source, minimal runtime, and declared input/output contract.
-2. Exclude all Lean files, PR descriptions, proof logs, issue/PR comments, expected invariants, and human notes.
-3. Hash and publish the exact bundle manifest before running.
-4. Ask for candidate ranking measures without providing the desired formula or a hand-written measure template beyond the allowed grammar.
-5. Keep the evaluator's expected proof obligations and acceptance tests sealed until candidate submission.
-6. If any target information leaks through names, comments, docstrings, tests, or fixtures, record it and downgrade the result from blind to assisted.
+It does **not**, by itself, establish that every actual CPython execution of `find_signed_representation` is represented by `PythonDFSReachable`. The latter is an inductively defined Lean relation; its step-refinement theorem assumes a proof of a `PythonDFSStep`. I did not find a theorem extracting those steps from the concrete Python source or CPython execution. The Python module's own docstring calls it an executable reference implementation and says finite tests compare it with a brute-force oracle; it does not claim interpreter/AST refinement.
 
-**Proposed Experiment 02 objective:** discover a well-founded ranking measure for the concrete explicit-stack DFS from source observations, then prove termination for the formalized transition relation and prove that the relation refines the frozen Python code. If this fails, retain the failed candidates and the smallest counterexample; do not silently replace the target with an easier synthetic example.
+Therefore the next engineering task is **not to rediscover the DFS ranking**. It is to close the executable-source-to-transition-relation gap and then connect the abstract termination theorem to the actual Python function. A new experiment must not duplicate the already formalized work.
+
+### Corrected next experiment
+
+**Experiment 02 — Executable Python / Lean trace correspondence.**
+
+1. Freeze the exact Python source blob and commit.
+2. Specify the observable loop state and each branch's concrete update.
+3. Build an independent trace extractor or instrumented execution harness that records actual Python states without importing Lean declarations or proof annotations.
+4. Define a byte-/value-exact trace schema and reject missing, reordered, or fabricated steps.
+5. Check every recorded Python transition against the Lean `PythonDFSStep` constructors.
+6. Prove or independently validate initial-state correspondence, all loop-step cases, terminal success, root exhaustion, empty input, and no-initial-candidate exits.
+7. Only then compose the concrete trace correspondence with `python_dfs_reachable_refines_lean` and the existing well-founded termination result.
+8. Keep finite differential tests as evidence, not as a substitute for the universal correspondence theorem.
+
+This is an assisted source-refinement challenge because the target semantics and Lean model are already visible. For a genuinely blind discovery benchmark, choose a different, independently authored target whose proof and expected invariant have never been exposed to the discovery process.
