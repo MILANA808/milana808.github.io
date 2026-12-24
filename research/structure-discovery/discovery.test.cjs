@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  discoverLinearInvariants, validateCandidate,
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
@@ -46,4 +46,15 @@ test('rejects a false candidate with a concrete counterexample', () => {
 test('rejects malformed or inexact feature data', () => {
   assert.throws(() => discoverLinearInvariants([[1, 2.5]], ['x', 'y']), /safe integer/);
   assert.throws(() => discoverLinearInvariants([[1]], ['x', 'y']), /safe integer/);
+});
+
+test('counterexample-guided refinement adds a witness and removes an underconstrained candidate', () => {
+  const validation = undirectedGraphs(3);
+  const refined = discoverWithCounterexampleRefinement([[0, 0]], validation,
+    ['degree_sum', 'edge_count']);
+  assert.equal(refined.converged, true);
+  assert.equal(refined.counterexamples.length, 1);
+  assert.deepEqual(refined.counterexamples[0], [2, 1]);
+  assert.deepEqual(refined.discovery.candidates.map(x => x.coefficients), [['1', '-2']]);
+  assert.equal(validateCandidate([1, -2], validation).valid, true);
 });
