@@ -9111,4 +9111,84 @@ theorem dfs_cursor_history_implies_cursor_bounds
 #print axioms dfs_reachable_from_initial_cursor_history
 
 
+/-!
+## DFS cursor coverage — every earlier coefficient is accounted for
+
+The cursor-history invariant is stronger than a simple range bound. It
+records the exact number of completed coefficient attempts from the initial
+cursor -r. Consequently, every integer coefficient strictly below the
+current cursor and at least -r has a unique position in the attempted prefix.
+At exhaustion, the attempt count is exactly the size of the coefficient
+alphabet, so the complete interval [-r, r] has been traversed.
+-/
+
+/-- A frame's exhausted cursor records exactly all coefficient attempts. -/
+theorem dfs_frame_cursor_history_exhausted_attempt_count
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame)
+    (hexhausted : frame.nextCoefficient = (r : ℤ) + 1) :
+    ∃ attempts : ℕ,
+      attempts = 2 * r + 1 ∧
+      frame.nextCoefficient = -(r : ℤ) + (attempts : ℤ) := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  refine ⟨attempts, ?_, hcursor⟩
+  omega
+
+/-- Every coefficient in the already-passed part of a frame's cursor range
+has an exact natural-number position in the attempted prefix. -/
+theorem dfs_frame_cursor_history_covers_prior_coefficients
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃ attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  intro coefficient hlow hbefore
+  have hoffset_nonneg : 0 ≤ coefficient + (r : ℤ) := by omega
+  have hoffset_lt : coefficient + (r : ℤ) < (attempts : ℤ) := by
+    rw [hcursor] at hbefore
+    omega
+  let attempt := (coefficient + (r : ℤ)).toNat
+  have hattempt_cast : (attempt : ℤ) = coefficient + (r : ℤ) := by
+    dsimp [attempt]
+    exact Int.toNat_of_nonneg hoffset_nonneg
+  have hltInt : (attempt : ℤ) < (attempts : ℤ) := by
+    rw [hattempt_cast]
+    exact hoffset_lt
+  have hltNat : attempt < attempts := by
+    exact_mod_cast hltInt
+  refine ⟨attempt, ?_, ?_⟩
+  · omega
+  · omega
+
+/-- The prior-coefficient coverage theorem applies to every active frame
+after any finite trace from the Python-shaped initial state. -/
+theorem dfs_reachable_from_initial_cursor_covers_prior_coefficients
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (frame : DFSOperationalFrame) (hframe : frame ∈ state.frames) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃ attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  have hhistory :=
+    dfs_reachable_from_initial_cursor_history
+      r weights scale moduli hinitial hreachable
+  exact dfs_frame_cursor_history_covers_prior_coefficients
+    r frame (hhistory frame hframe)
+
+#print axioms dfs_frame_cursor_history_exhausted_attempt_count
+#print axioms dfs_frame_cursor_history_covers_prior_coefficients
+#print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
+
+
 end AksiLatticeFormal
