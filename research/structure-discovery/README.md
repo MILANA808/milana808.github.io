@@ -1,6 +1,6 @@
 # AKSI Structure Discovery — Ω prototype 0.1
 
-**Status:** executable research prototype; not a new mathematical theorem and not yet a Lean-verified discovery pipeline.
+**Status:** executable research prototype; discovers exact linear and bounded-degree polynomial candidate relations from finite samples. Not a new mathematical theorem and not yet a Lean-verified discovery pipeline.
 
 ## Research question
 
@@ -12,9 +12,9 @@ This prototype implements a deliberately narrow slice:
 2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced BigInt fractions backed by JavaScript `BigInt`;
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
-5. return a concrete counterexample and nonzero residual when a candidate fails.
+5. return a concrete counterexample and nonzero residual when a candidate fails;\n6. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
 
-The input feature map is supplied by the experiment. The prototype does **not** infer arbitrary mathematical concepts, invent feature maps, or prove universal statements.
+The input feature map is supplied by the experiment. The polynomial extension automatically enumerates monomial combinations, but it does **not** infer arbitrary mathematical concepts, invent semantic feature maps, or prove universal statements.
 
 ## Reproducible experiments
 
@@ -28,7 +28,7 @@ node --test research/structure-discovery/discovery.test.cjs
 |---|---:|---:|---|
 | Simple undirected graphs | all 8 graphs on 3 labelled vertices | all 64 graphs on 4 labelled vertices | degree-sum − 2 × edge-count = 0 |
 | Loop-free directed graphs | 48 of 64 graphs on 3 labelled vertices | all 4,096 graphs on 4 labelled vertices | outdegree-sum = indegree-sum = arc-count |
-| Set partitions | all 23 partitions across carrier sizes 1–4 | all 52 partitions of a 5-element carrier | sum of block sizes − carrier size = 0 |
+| Set partitions | all 23 partitions across carrier sizes 1–4 | all 52 partitions of a 5-element carrier | sum of block sizes − carrier size = 0 |\n| Polynomial sequence experiment | six points (x, x²), x = 0…5 | five unseen points, x = 6…10 | y − x² = 0 (degree ≤ 2 candidate language) |
 
 A deliberately false graph candidate, degree-sum − edge-count = 0, is rejected. The returned counterexample has one edge, degree sum 2, edge count 1, and residual 1.
 
@@ -37,7 +37,7 @@ These are rediscoveries of elementary conservation identities. Their role is to 
 ## What is and is not established
 
 - **Established by executable tests:** the implementation returns the stated nullspace basis on the included training samples; the listed candidates pass the explicitly enumerated validation domains; the false candidate is rejected with a concrete witness; a counterexample-guided loop adds a failed witness and recomputes candidates; an empty candidate space is not reported as success.
-- **Not established:** universal validity for all finite sizes; completeness of the candidate language; uniqueness or mathematical importance of a candidate; proof of any conjecture; ability to infer useful feature maps autonomously.
+- **Not established:** universal validity for all finite sizes; completeness of the candidate language; uniqueness or mathematical importance of a candidate; proof of any conjecture; ability to infer useful feature maps autonomously. The polynomial experiment validates on five unseen values but remains finite evidence.
 - **Important limitation:** finite validation is evidence, not proof. A relation may hold on every tested object and fail at a larger size.
 - **Arithmetic limitation:** feature inputs must be safe JavaScript integers or BigInts. The enumeration helpers are intentionally bounded by bit-mask representation and are only used at the small sizes in these tests.
 
@@ -54,7 +54,7 @@ Therefore, **automatic conjecture generation plus counterexample checking is not
 
 ## Next research gates
 
-1. Add candidate-language search beyond homogeneous linear relations (affine and low-degree polynomial relations).
+1. Expand beyond monomial-polynomial identities to structured algebraic expressions, inequalities, and relational invariants.
 2. Make feature extraction itself declarative and typed, with provenance for every observation.
 3. Formalize the rational nullspace certificate and the refinement step in Lean 4.
 4. Connect finite observations to universal proof obligations; never promote finite validation to a theorem.
