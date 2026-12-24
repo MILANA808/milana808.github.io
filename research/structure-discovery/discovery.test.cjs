@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
-  discoverPolynomialInvariants, validatePolynomialCandidate,
+  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
@@ -90,4 +90,21 @@ test('rejects a false polynomial relation with a nonzero exact residual', () => 
 
 test('bounds polynomial search degree to keep the candidate language explicit', () => {
   assert.throws(() => discoverPolynomialInvariants([[1]], ['x'], 7), /maxDegree/);
+});
+
+test('polynomial refinement accepts a candidate only after finite validation succeeds', () => {
+  const training = Array.from({ length: 6 }, (_, x) => [x, x * x]);
+  const validation = [[6, 36], [7, 49], [8, 64]];
+  const result = discoverPolynomialWithCounterexampleRefinement(training, validation, ['x', 'y'], 2);
+  assert.equal(result.converged, true);
+  assert.equal(result.counterexamples.length, 0);
+});
+
+test('polynomial refinement adds a concrete failing observation and refuses false convergence', () => {
+  const training = Array.from({ length: 5 }, (_, x) => [x, x * x]);
+  const validation = [[6, 36], [7, 49], [8, 65]];
+  const result = discoverPolynomialWithCounterexampleRefinement(training, validation, ['x', 'y'], 2);
+  assert.equal(result.converged, false);
+  assert.deepEqual(result.counterexamples, [[8, 65]]);
+  assert.equal(result.reason, 'no nontrivial polynomial candidate remains');
 });
