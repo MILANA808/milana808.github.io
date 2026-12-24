@@ -24,10 +24,20 @@ jobs:
     name: Lean build artifact
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout exact triggering SHA
+      - name: Checkout integrated tree (PR merge ref or pushed commit)
         uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Verify PR source HEAD is included in attested build tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          if [[ "$SOURCE_HEAD_SHA" != "$(git rev-parse HEAD)" ]]; then
+            git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
+          fi
 
       - name: Install pinned Lean toolchain
         shell: bash
@@ -43,14 +53,18 @@ jobs:
 
       - name: Record source SHA and build job identity
         env:
-          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED_TREE_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           WORKFLOW_NAME: ${{ github.workflow }}
           BUILD_JOB_NAME: Lean build artifact
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const metadata = {
-            source_sha: process.env.SOURCE_SHA,
+            source_head_sha: process.env.SOURCE_HEAD_SHA,
+            tested_tree_sha: process.env.TESTED_TREE_SHA,
+            base_sha: process.env.BASE_SHA,
             workflow_name: process.env.WORKFLOW_NAME,
             build_job_name: process.env.BUILD_JOB_NAME,
             lean_toolchain: "leanprover/lean4:v4.34.1",
@@ -63,7 +77,7 @@ jobs:
       - name: Upload Lean build artifact and metadata
         uses: actions/upload-artifact@v6
         with:
-          name: aksi-lean-build-${{ github.event.pull_request.head.sha || github.sha }}
+          name: aksi-lean-build-${{ github.sha }}
           path: |
             research/lattice-lab/formal/.lake/build/lib/lean/AksiLatticeFormal.olean
             aksi-lean-build-metadata.json
@@ -84,7 +98,7 @@ jobs:
       - name: Download artifact from Lean build job
         uses: actions/download-artifact@v6
         with:
-          name: aksi-lean-build-${{ github.event.pull_request.head.sha || github.sha }}
+          name: aksi-lean-build-${{ github.sha }}
           path: attestation-subject
 
       - name: Generate SLSA build provenance attestation
