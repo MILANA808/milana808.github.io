@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run exact invariant discovery tests
-        run: node --test research/structure-discovery/discovery.test.cjs
+        run: node --test research/structure-discovery/*.test.cjs

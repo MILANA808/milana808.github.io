@@ -242,7 +242,8 @@ function createFinitePolynomialCertificate(candidate, featureNames, observations
     }
   }
   return {
-    schema: 'aksi.finite-polynomial-invariant/v1',
+    schema: 'aksi.finite-polynomial-invariant/v2',
+    maxDegree: Math.max(...candidate.terms.map(term => term.featurePowers.reduce((sum, power) => sum + power, 0))),
     featureNames: [...featureNames],
     terms: candidate.terms.map(term => ({
       coefficient: String(term.coefficient),
@@ -253,46 +254,7 @@ function createFinitePolynomialCertificate(candidate, featureNames, observations
   };
 }
 
-// Deliberately standalone verifier: it does not call the discovery or
-// candidate-validation routines that produced the certificate.
-function verifyFinitePolynomialCertificate(certificate) {
-  if (!certificate || certificate.schema !== 'aksi.finite-polynomial-invariant/v1' ||
-      certificate.scope !== 'finite-observations-only' ||
-      !Array.isArray(certificate.featureNames) || certificate.featureNames.length === 0 ||
-      !Array.isArray(certificate.terms) || certificate.terms.length === 0 ||
-      !Array.isArray(certificate.observations) || certificate.observations.length === 0) {
-    return { valid: false, reason: 'invalid certificate schema' };
-  }
-  const width = certificate.featureNames.length;
-  for (const row of certificate.observations) {
-    if (!Array.isArray(row) || row.length !== width ||
-        row.some(value => typeof value !== 'string' || !/^-?\d+$/.test(value))) {
-      return { valid: false, reason: 'invalid observation encoding' };
-    }
-  }
-  for (const term of certificate.terms) {
-    if (!term || typeof term.coefficient !== 'string' || !/^-?\d+$/.test(term.coefficient) ||
-        !Array.isArray(term.featurePowers) || term.featurePowers.length !== width ||
-        term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0)) {
-      return { valid: false, reason: 'invalid polynomial term' };
-    }
-  }
-  for (let rowIndex = 0; rowIndex < certificate.observations.length; rowIndex++) {
-    const row = certificate.observations[rowIndex].map(value => BigInt(value));
-    let residual = 0n;
-    for (const term of certificate.terms) {
-      let monomial = BigInt(term.coefficient);
-      for (let i = 0; i < width; i++) {
-        monomial *= row[i] ** BigInt(term.featurePowers[i]);
-      }
-      residual += monomial;
-    }
-    if (residual !== 0n) {
-      return { valid: false, reason: 'nonzero residual', rowIndex, residual: String(residual) };
-    }
-  }
-  return { valid: true, checked: certificate.observations.length, scope: 'finite-observations-only' };
-}
+
 
 function combinations(n, k, start = 0, prefix = [], out = []) {
   if (prefix.length === k) { out.push(prefix); return out; }
@@ -345,6 +307,6 @@ function setPartitions(n) {
 module.exports = {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
   discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
-  createFinitePolynomialCertificate, verifyFinitePolynomialCertificate,
+  createFinitePolynomialCertificate,
   undirectedGraphs, directedGraphs, setPartitions
 };

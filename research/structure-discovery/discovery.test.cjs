@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
   discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
-  createFinitePolynomialCertificate, verifyFinitePolynomialCertificate,
+  createFinitePolynomialCertificate,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
+const { verifyFinitePolynomialCertificate } = require('./verify-certificate.js');
 
 test('discovers the undirected handshake relation and validates larger graphs', () => {
   const training = undirectedGraphs(3);

@@ -13,7 +13,7 @@ This prototype implements a deliberately narrow slice:
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
 5. return a concrete counterexample and nonzero residual when a candidate fails;
-6. export a finite-observation certificate and verify it with a standalone checker that recomputes every residual using BigInt arithmetic;
+6. export a finite-observation certificate and verify it with a separately packaged checker (`verify-certificate.js`) that recomputes every residual using BigInt arithmetic;
 7. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
 
 The input feature map is supplied by the experiment. The polynomial extension automatically enumerates monomial combinations, but it does **not** infer arbitrary mathematical concepts, invent semantic feature maps, or prove universal statements.
@@ -53,7 +53,7 @@ This direction is related to established theory-exploration and conjecture-gener
 - Hipster connects theory exploration to Isabelle/HOL theorem proving: https://research.chalmers.se/en/publication/252360
 - FunSearch searches program space with an evaluator and has reported mathematical constructions in extremal combinatorics: https://www.nature.com/articles/s41586-023-06924-6
 
-Therefore, **automatic conjecture generation plus counterexample checking is not novel in itself**. The current AKSI artifact is a small exact-arithmetic implementation of one restricted invariant language. Any novelty claim would require a substantially stronger capability, systematic comparison against prior systems, and an independently useful new result.
+Therefore, **automatic conjecture generation plus counterexample checking is not novel in itself**. The current AKSI artifact is a small exact-arithmetic implementation of one restricted invariant language, paired with a separate finite-certificate checker. Any novelty claim would require a substantially stronger capability, systematic comparison against prior systems, and an independently useful new result.
 
 ## Next research gates
 
