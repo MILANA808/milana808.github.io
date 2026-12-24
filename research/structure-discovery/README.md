@@ -9,7 +9,7 @@ Can a small, deterministic system infer candidate algebraic invariants from fini
 This prototype implements a deliberately narrow slice:
 
 1. receive integer-valued feature vectors for generated finite structures;
-2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced BigInt fractions backed by JavaScript `BigInt`;
+2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced JavaScript `BigInt` fractions;
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
 5. return a concrete counterexample and nonzero residual when a candidate fails;\n6. expand original integer features into all monomials up to a caller-selected degree (currently capped at 6), then run the same exact nullspace discovery to propose polynomial identities.
