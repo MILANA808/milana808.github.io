@@ -1,127 +1,85 @@
-# AKSI — DFS termination ranking candidate
+# AKSI — Audit correction: DFS termination ranking already formalized
 
-**Status:** derived candidate; not yet formalized or proved in Lean.  
 **Date:** 2026-12-25  
-**Repository:** `MILANA808/milana808.github.io`
+**Repository:** `MILANA808/milana808.github.io`  
+**Target PR:** [#443](https://github.com/MILANA808/milana808.github.io/pull/443)  
+**Inspected source head:** `6bb7878e58c0208bc69549b07a7a4ea5e5db5418`  
+**Lean file blob:** `f730b5f978554dba101c9cbdf3959eaa297215c7`  
+**Python file blob:** `14a00082fb858377ef1eb7b8124e526ba06fe10a`
 
-## 1. Scope and contamination disclosure
+## 1. Correction
 
-This note studies the explicit-stack signed-sum DFS in:
+The initial hypothesis that the signed-sum DFS lacked a well-founded ranking measure was wrong. Full inspection of `AksiLatticeFormal.lean` found that the ranking and abstract termination proof already exist. Do not implement a duplicate.
 
-- Python source at PR #443 head `6bb7878e58c0208bc69549b07a7a4ea5e5db5418`
-- `research/lattice-lab/signed_sum_solver.py`, blob `14a00082fb858377ef1eb7b8124e526ba06fe10a`
-- Existing operational model in `research/lattice-lab/formal/AksiLatticeFormal.lean`, blob `f730b5f978554dba101c9cbdf3959eaa297215c7`
+The relevant existing declarations include:
 
-**This is not a blind discovery result.** The current research process has already inspected the Lean operational model, PR #443 description, and Python implementation. The exact candidate below is a mathematical derivation from those visible materials. Any later evaluation using this target must be labeled assisted / rediscovery, not blind. A genuinely blind benchmark requires a new target and an isolated evaluator that has not exposed its proof obligations.
+- `dfsFrameWork` and `dfsStateWork`;
+- `dfsFrameWork_cursor_decomposition`;
+- `dfsStateWork_advance_head_decreases`;
+- `dfsStateWork_push_child_head_decreases`;
+- `dfsStateWork_pop_child_head_decreases`;
+- `dfsStateWork_strictly_decreases_on_step`;
+- `dfs_progress_decreases`;
+- `dfs_progress_wellFounded`;
+- `dfs_execution_terminates`;
+- `dfs_nonempty_result_execution_terminates`.
 
-## 2. Concrete transition facts
+These declarations define a natural-valued remaining-work measure, prove strict decrease for each ordinary transition and root exhaustion, and establish finite termination of the abstract operational machine under the stated invariant.
 
-The Python loop stores frames bottom-first; Lean's operational state stores them active-first. The existing relation `DFSStep` has three nonterminal transitions:
+## 2. Existing Python / Lean refinement declarations
 
-- `advance`: increment the active frame's coefficient cursor;
-- `push`: increment the parent's cursor and push a viable nonterminal child at cursor `-r`;
-- `pop`: remove an exhausted non-root child whose cursor is `r+1`.
+The same Lean file also defines a concrete Python-order state and transition relation:
 
-Terminal success and root exhaustion are separate exit events, not ordinary `DFSStep` transitions.
+- `PythonDFSState`;
+- `PythonDFSStep`;
+- `PythonDFSTerminalSuccess`;
+- `PythonDFSRootExhaustion`;
+- `python_initial_state_refines_lean`;
+- `python_dfs_step_refines_lean`;
+- `python_dfs_reachable_preserves_lean_invariant`;
+- `python_dfs_reachable_refines_lean`;
+- `python_terminal_success_refines_lean`;
+- `python_root_exhaustion_refines_lean`.
 
-The operational invariant bounds each live cursor by `-r ≤ cursor ≤ r+1`. Every live frame must also have a valid input index. The latter must be extracted as an explicit lemma from the existing frame/path invariant before using the ranking theorem.
+These are meaningful formal results. In particular, assuming a trace in the Lean-defined `PythonDFSReachable` relation, its steps lift to the abstract Lean reachability relation and preserve the invariant.
 
-## 3. Candidate ranking function
+## 3. Remaining boundary
 
-Let `n = weights.length` and `r ≥ 0`.
+The missing link is not the ranking function. It is the proof that execution of the **actual Python function** `find_signed_representation` generates exactly a trace accepted by `PythonDFSReachable`.
 
-Define the full-subtree budget `D_k` by:
+The relation `PythonDFSReachable` is defined in Lean. The theorem `python_dfs_step_refines_lean` takes a proof of a `PythonDFSStep` as an input; it does not derive that proof from CPython execution, Python AST, or a source extractor.
 
-```text
-D_0 = 0
-D_(k+1) = 1 + (2*r + 1) * (1 + D_k)
-```
+I did not find an end-to-end theorem connecting:
+1. the concrete Python function's execution;
+2. an extracted concrete trace;
+3. the Lean-defined `PythonDFSReachable` relation;
+4. the existing abstract well-founded termination theorem.
 
-Interpretation: one frame has one final pop event; each of its `2*r+1` possible coefficient choices costs one cursor-advance event and may open a child subtree with budget `D_k`.
+The Python source docstring explicitly describes an executable reference implementation and finite comparison against a brute-force oracle. It does not claim CPython interpreter/AST refinement.
 
-For a live frame at input index `i < n), let `k = n-i`. Its remaining budget at cursor `q` is:
+## 4. Correct next engineering task
 
-```text
-F(k,q) = 1                                      if q > r
-F(k,q) = 1 + (r-q+1) * (1 + D_(k-1))          if -r ≤ q ≤ r
-```
+Do not rediscover or duplicate `dfsFrameWork`. Work on **Executable Python / Lean trace correspondence**:
 
-The state ranking is the sum of the frame budgets:
+1. Pin the exact Python source blob and commit.
+2. Define a trace schema for all mutable state fields, branch decisions, and return/exit events.
+3. Instrument the actual Python function in a test harness to emit the trace.
+4. Independently validate the trace against a small reference interpreter or a separately written transition checker.
+5. Check all Python trace steps against `PythonDFSStep`.
+6. Cover initialization, advance, push, child pop, root exhaustion, terminal success, empty weights, and no viable initial target.
+7. Prove the extracted trace is a `PythonDFSReachable` trace, or clearly state which parts are only tested.
+8. Compose the resulting correspondence with the already existing Lean refinement and termination theorems.
 
-```text
-Rank(state) = Σ frame ∈ state.frames, F(n-frame.index, frame.nextCoefficient)
-```
+A finite trace comparison is empirical evidence, not a universal proof. A universal source-to-transition theorem requires a trusted formalization of the relevant Python semantics or an explicitly bounded source subset and a verified translation.
 
-All terms are natural numbers under the stated live-frame and cursor bounds.
+## 5. Research integrity
 
-## 4. Why each transition should strictly decrease the rank
+This is not a blind discovery result. The target's Python and Lean semantics were already visible and human-guided. Label this task assisted source-refinement research.
 
-For `-r ≤ q ≤ r` and `k ≥ 1`:
+Do not claim:
+- that the DFS ranking is newly discovered;
+- that abstract operational termination alone proves the CPython function terminates;
+- that finite differential tests prove universal source correspondence;
+- that a passing CI run establishes scientific novelty.
 
-```text
-F(k,q) - F(k,q+1) = 1 + D_(k-1)
-F(k-1,-r)          = D_(k-1)
-```
-
-The second identity follows from the recurrence for `D`.
-
-### advance
-
-The active frame cursor changes from `q` to `q+1`; no child is pushed. Its budget decreases by `1 + D_(k-1)`. The rest of the stack is unchanged. Therefore the state rank strictly decreases.
-
-### push
-
-The parent cursor changes from `q` to `q+1), and a child at index `i+1` is pushed with cursor `-r`.
-
-The parent's budget decreases by `1 + D_(k-1)`; the new child contributes exactly `D_(k-1)`. Net state-rank decrease is exactly `1`.
-
-### pop
-
-The exhausted child has cursor `r+1`, so its frame budget is `1`. Removing it decreases the state rank by exactly `1`.
-
-Thus the candidate is a natural-valued strict ranking for every nonterminal transition, provided the frame-index and cursor invariants are established.
-
-## 5. Formal obligations — not yet discharged
-
-The following must be proved, not assumed:
-
-1. Every frame in a reachable live state has `frame.index < weights.length`.
-2. Every reachable frame cursor satisfies `-(r:ℤ) ≤ cursor ≤ (r:ℤ)+1`.
-3. The recursive budget equations normalize correctly in Lean, including the boundary cursor `r+1`.
-4. The list-sum state rank decreases for each constructor of `DFSStep`.
-5. The initial operational state has finite rank.
-6. Every actual nonterminal Python loop iteration is represented by one of the three `PythonDFSStep` constructors.
-7. Every loop exit is either terminal success or root exhaustion, including the empty-input and no-initial-candidate branches.
-8. The Python-to-Lean step refinement is used in the correct direction to transfer the ranking argument to the concrete Python execution.
-
-A theorem that `DFSStep` decreases rank proves no infinite chain of abstract nonterminal transitions. It does **not** by itself prove the Python implementation terminates until obligations 6–8 are established.
-
-## 6. Proposed theorem sequence
-
-Suggested Lean declarations, subject to repository naming conventions:
-
-- `dfsSubtreeBudget`
-- `dfsFrameBudget`
-- `dfsStateRank`
-- `dfs_frame_index_lt_of_invariant`
-- `dfs_step_rank_decreases`
-- `dfs_reachable_rank_bounded` or a well-founded recursion theorem
-- `python_dfs_loop_iteration_refines_step`
-- `python_dfs_terminates`
-
-Do not add `sorry`, `admit`, axioms, or weaken the existing invariant. Do not call the result a termination proof until the complete Python-loop correspondence and exit coverage are established.
-
-## 7. Acceptance criteria
-
-A formal result is accepted only when:
-
-- `lake build --wfail` succeeds on the exact commit;
-- LeanChecker succeeds;
-- axiom audit is clean;
-- the new termination theorem has no `sorryAx`;
-- its `#print axioms` output is reviewed;
-- the proof log records exact theorem names and SHA;
-- finite tests include boundary values `r=0`, `n=0`, `n=1`, cursor values `-r`, `r`, and `r+1`;
-- Python/Lean transition correspondence and exit coverage are separately checked.
-
-**Current conclusion:** a concrete natural-valued ranking candidate has been derived. It is not yet a Lean theorem, not yet a proof of Python termination, and not a blind discovery result.
+**Current conclusion:** the abstract DFS ranking and operational termination proof already exist in Lean. The next real gap is executable Python trace correspondence, not a new ranking function.
