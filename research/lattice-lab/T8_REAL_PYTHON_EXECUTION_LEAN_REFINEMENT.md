@@ -104,3 +104,53 @@ No Python production code or existing Lean theorem was changed in this audit. No
 - Python source at audited revision: https://github.com/MILANA808/milana808.github.io/blob/6bb7878e58c0208bc69549b07a7a4ea5e5db5418/research/lattice-lab/signed_sum_solver.py
 - Lean source at audited revision: https://github.com/MILANA808/milana808.github.io/blob/6bb7878e58c0208bc69549b07a7a4ea5e5db5418/research/lattice-lab/formal/AksiLatticeFormal.lean
 - T7.11 audit: https://github.com/MILANA808/milana808.github.io/blob/6bb7878e58c0208bc69549b07a7a4ea5e5db5418/research/lattice-lab/T7_11_PYTHON_DFS_REFINEMENT_AUDIT.md
+
+
+## 8. Runtime harness and independent checker added
+
+The Draft branch now includes:
+
+- `python_execution_trace.py` — AST-based loop-boundary observation using `sys.settrace`; captures the real function's loop states and nested `viable_targets` returns; records Python runtime, inputs, source SHA-256, Git blob SHA-1, and caller-supplied source revision; writes a deterministic JSON envelope with a digest.
+- `verify_python_execution_trace.py` — independent arithmetic recomputation of the capacity/GCD/modular-residue pruning conjunction; validates query order/completeness, bottom-first stack/path shape, advance/push/pop/root-exhaustion transitions, terminal witness, source SHA-256, and Git blob SHA-1.
+- `tests/test_python_execution_trace.py` — scenarios for success, advance, push, pop, root exhaustion, no initial candidate, empty-input branches, and trace mutation/source identity checks.
+
+Example invocation:
+
+```bash
+python research/lattice-lab/python_execution_trace.py \
+  --solver research/lattice-lab/signed_sum_solver.py \
+  --weights 1,2 --radius 1 --scale 3 \
+  --revision 6bb7878e58c0208bc69549b07a7a4ea5e5db5418 \
+  --output /tmp/aksi-dfs-trace.json
+
+python research/lattice-lab/verify_python_execution_trace.py \
+  /tmp/aksi-dfs-trace.json \
+  --source research/lattice-lab/signed_sum_solver.py
+```
+
+The trace is sampled at completed loop boundaries. It does not record every Python assignment as a Lean transition. The intermediate parent-cursor mutation before a possible child append remains an interpreter microstep and is deliberately not treated as a completed abstract DFS step.
+
+## 9. Verification update
+
+At exact T8 source HEAD `9c77b249dca806d32dd913b38c85764ffa721323`, Automated Proof Pipeline run [#521 / 51689486472](https://github.com/MILANA808/milana808.github.io/actions/runs/51689486472) completed the Python regression job successfully:
+
+- Python 3.12.16.
+- `Ran 24 tests in 4.669s`.
+- Result: `OK`.
+- This includes the initial seven execution-trace tests and the existing signed-sum / coverage regression tests.
+- The trace tests ran against the solver checked out from the PR's exact source tree, and the checker was given the solver path for SHA-256 binding.
+
+The subsequent mutation-hardening commits added state mutation, reordered-event, returned-result mutation, Git blob pinning, and source-blob tampering tests. Those newer additions are at later HEADs and must not inherit the earlier green result. Their exact-head pipeline is pending.
+
+The Research Lab workflow for HEAD `c7875e7b8c04ab19ff597c73279d729fb0180f1f`, run [#1055 / 51689618068](https://github.com/MILANA808/milana808.github.io/actions/runs/51689618068), completed SUCCESS; that workflow runs the repository's Node.js research tests and public-page wiring check, not the Python trace suite.
+
+## 10. Revised acceptance status
+
+| Level | Status | Evidence / boundary |
+|---|---|---|
+| Runtime observation | **Reached for the tested cases** | Real Python function executed under the trace hook; loop-boundary states and actual pruning-query returns were recorded. |
+| Independent finite validation | **Reached for the initial tested cases** | Independent checker accepted the observed traces; initial seven trace tests passed inside the exact-source 24-test Python job. Newer mutation-hardening additions await their own exact-head run. |
+| Lean finite-trace verification | **Not reached** | No JSON-to-Lean importer or theorem constructing `PythonDFSReachable` from the checked trace exists yet. |
+| Universal refinement | **Not established** | The runtime trace and checker do not prove all possible CPython executions follow the Lean relation. |
+
+No Python production function, Lean theorem, or proof statement has been modified. The new Python files are observation and finite-checking tools only. The next T8 task is to define a canonical trace-to-Lean representation and prove the imported finite transitions, without pretending that this yields universal CPython refinement.
