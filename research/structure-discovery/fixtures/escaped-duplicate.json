@@ -1,0 +1,11 @@
+{
+  "\u0073chema":"ignored","schema": "aksi.finite-polynomial-invariant/v2",
+  "maxDegree": 2,
+  "featureNames": ["x", "y"],
+  "terms": [
+    {"coefficient": "-1", "featurePowers": [2, 0]},
+    {"coefficient": "1", "featurePowers": [0, 1]}
+  ],
+  "observations": [["0", "0"], ["1", "1"], ["2", "4"], ["3", "9"]],
+  "scope": "finite-observations-only"
+}
