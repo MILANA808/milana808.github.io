@@ -95,14 +95,16 @@ JSON payload parses to a well-formed certificate and its polynomial vanishes
 on every observation listed in that payload.
 
 Shared fixture files under `fixtures/` are read by both the Node.js tests and
-a Lean executable (`lake exe aksiCertificateFixtures`). The fixtures cover
-a valid certificate, noncanonical integer text, a feature-dimension mismatch,
-a certificate with a nonzero residual, duplicate JSON object keys, and a
-decimal-form degree token. The last two deliberately expose current parser
-language differences: JavaScript JSON.parse accepts a duplicate key (using
-the last value) and Number.isSafeInteger accepts 2.0, while Lean's JSON parser
-rejects duplicate keys and getNat? requires an integer-form token. CI asserts
-these differing outcomes rather than pretending the validators are equivalent.
+a Lean executable (`lake exe aksiCertificateFixtures`). Ten fixtures cover
+valid certificates, noncanonical integer text, malformed coefficient text,
+coefficient tampering, feature-dimension mismatch, nonzero residual, the
+maximum supported degree six, rejection of degree seven, duplicate JSON
+object keys, and decimal-form degree tokens. The last two deliberately expose
+current parser-language differences: JavaScript JSON.parse accepts a duplicate
+key (using the last value) and Number.isSafeInteger accepts 2.0, while Lean's
+JSON parser rejects duplicate keys and getNat? requires an integer-form token.
+CI asserts these differing outcomes rather than pretending the validators are
+equivalent.
 
 **Important boundary:** this parser proves soundness for its own decoded
 representation; it does not yet prove that every payload accepted by the
