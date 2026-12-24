@@ -9500,9 +9500,16 @@ residue table contains only residue zero. -/
 theorem python_viable_target_empty_weights_iff
     (r : ℕ) (target : ℤ) (moduli : List ℕ) :
     pythonViableTarget r [] 0 0 target moduli ↔ target = 0 := by
-  simp [pythonViableTarget, listSuffixCapacity, listWeightGcd,
-    pythonGcdDivisibilityCheck, pythonSuffixResidues,
-    boundedCoefficientLists, listWeightedSum]
+  constructor
+  · intro h
+    rcases h with ⟨_, _, hgcd, _⟩
+    simpa [listWeightGcd, pythonGcdDivisibilityCheck] using hgcd
+  · intro htarget
+    subst target
+    refine ⟨by simp [listSuffixCapacity], by simp [listSuffixCapacity],
+      by simp [listWeightGcd, pythonGcdDivisibilityCheck], ?_⟩
+    intro p hp hpPos
+    simp [pythonSuffixResidues, boundedCoefficientLists, listWeightedSum]
 
 /-- The executable Python-order candidate filter on empty weights returns
 exactly `[0]` for scale zero and the empty list for every nonzero scale. -/
@@ -9524,7 +9531,13 @@ theorem python_viable_candidates_empty_weights_exact
           intro target htarget
           simp [python_viable_target_empty_weights_iff]
     _ = (if scale = 0 then [0] else []) := by
-      simp [pythonSignedInitialTargets]
+      by_cases hscale : scale = 0
+      · simp [pythonSignedInitialTargets, hscale]
+      · have hneg : -scale ≠ 0 := by
+          intro hzero
+          apply hscale
+          exact neg_eq_zero.mp hzero
+        simp [pythonSignedInitialTargets, hscale, hneg]
 
 /-- The unique empty-weight successful witness. Its coefficient vector is
 empty, its weighted sum is zero, and its signed target is zero. -/
