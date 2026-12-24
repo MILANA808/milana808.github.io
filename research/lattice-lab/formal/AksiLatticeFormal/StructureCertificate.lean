@@ -48,8 +48,8 @@ def FinitePolynomialCertificate.wellFormedBool
   (certificate.terms != []) &&
   (certificate.observations != []) &&
   decide (certificate.maxDegree ≤ 6) &&
-  decide ((certificate.terms.map (fun term => term.powers.sum)).maximum =
-    some certificate.maxDegree) &&
+  decide (certificate.terms.foldl
+    (fun degree term => max degree term.powers.sum) 0 = certificate.maxDegree) &&
   certificate.terms.all (fun term =>
     term.coefficient != 0 &&
     decide (term.powers.length = certificate.featureNames.length) &&
