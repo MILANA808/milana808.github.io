@@ -130,7 +130,74 @@ function discoverWithCounterexampleRefinement(trainingRows, validationRows, feat
     discovery: discoverLinearInvariants(observations, featureNames) };
 }
 
-function combinations(n, k, start = 0, prefix = [], out = []) {
+
+function exponentVectors(variableCount, degree, position = 0, remaining = degree, prefix = [], out = []) {
+  if (position === variableCount - 1) {
+    out.push([...prefix, remaining]);
+    return out;
+  }
+  for (let exponent = remaining; exponent >= 0; exponent--) {
+    exponentVectors(variableCount, degree, position + 1, remaining - exponent, [...prefix, exponent], out);
+  }
+  return out;
+}
+
+function polynomialMonomials(variableCount, maxDegree) {
+  if (!Number.isInteger(maxDegree) || maxDegree < 0 || maxDegree > 6) {
+    throw new RangeError('maxDegree must be an integer between 0 and 6');
+  }
+  const monomials = [];
+  for (let degree = 0; degree <= maxDegree; degree++) {
+    monomials.push(...exponentVectors(variableCount, degree));
+  }
+  return monomials;
+}
+
+function evaluateMonomial(row, powers) {
+  return powers.reduce((product, exponent, i) => product * (BigInt(row[i]) ** BigInt(exponent)), 1n);
+}
+
+function discoverPolynomialInvariants(rows, featureNames, maxDegree = 2) {
+  if (!Array.isArray(featureNames) || featureNames.length < 1) {
+    throw new TypeError('at least one feature name is required');
+  }
+  const monomials = polynomialMonomials(featureNames.length, maxDegree);
+  const expandedRows = rows.map(row => {
+    if (!Array.isArray(row) || row.length !== featureNames.length ||
+        row.some(value => !(typeof value === 'bigint' || (typeof value === 'number' && Number.isSafeInteger(value))))) {
+      throw new TypeError('each sample must contain exactly one safe integer per named feature');
+    }
+    return monomials.map(powers => evaluateMonomial(row, powers));
+  });
+  const labels = monomials.map(powers => powers.every(power => power === 0)
+    ? '1'
+    : featureNames.map((name, i) => powers[i] === 0 ? null : powers[i] === 1 ? name : name + '^' + powers[i])
+      .filter(Boolean).join('*'));
+  const linear = discoverLinearInvariants(expandedRows, labels);
+  return {
+    maxDegree,
+    monomials: monomials.map((powers, i) => ({ label: labels[i], powers })),
+    rank: linear.rank,
+    nullity: linear.nullity,
+    candidates: linear.candidates.map(candidate => ({
+      coefficients: candidate.coefficients,
+      terms: candidate.coefficients.map((coefficient, i) => ({
+        coefficient,
+        featurePowers: monomials[i],
+        monomial: labels[i]
+      })).filter(term => term.coefficient !== '0')
+    }))
+  };
+}
+
+function validatePolynomialCandidate(candidate, row) {
+  let residual = 0n;
+  for (const term of candidate.terms) {
+    residual += BigInt(term.coefficient) * evaluateMonomial(row, term.featurePowers);
+  }
+  return residual;
+}
+\nfunction combinations(n, k, start = 0, prefix = [], out = []) {
   if (prefix.length === k) { out.push(prefix); return out; }
   for (let i = start; i <= n - (k - prefix.length); i++) combinations(n, k, i + 1, [...prefix, i], out);
   return out;
@@ -179,6 +246,6 @@ function setPartitions(n) {
 }
 
 module.exports = {
-  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,\n  discoverPolynomialInvariants, validatePolynomialCandidate,
   undirectedGraphs, directedGraphs, setPartitions
 };
