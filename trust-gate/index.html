@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="AKSI Trust Gate — локальная проверка Ed25519-подписей, доверенной идентичности и целостности цепочек решений AI-агентов.">
+<meta property="og:title" content="AKSI Trust Gate — проверяемые действия AI-агентов">
+<meta property="og:description" content="Офлайн-проверка подписей, закреплённой идентичности и цепочек Decision Receipt.">
+<link rel="canonical" href="https://milana808.github.io/trust-gate/">
+<title>AKSI Trust Gate — проверка AI-агентов</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111d30;--line:#29405b;--text:#eff6ff;--muted:#a9bad0;--cyan:#7ce6df;--violet:#a99aff;--gold:#efd28a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#26395b 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 70px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:900;letter-spacing:.13em}.brand span{color:var(--cyan)}nav a,a{color:var(--cyan);text-decoration:none}nav{display:flex;gap:16px;font-size:13px}
+.eyebrow{margin-top:54px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.05em;margin:12px 0 18px;max-width:800px}h1 span{color:var(--cyan)}.lead{max-width:760px;color:var(--muted);font-size:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0 35px}.button{display:inline-block;padding:11px 16px;border:1px solid var(--line);border-radius:11px;font-weight:750}.primary{background:var(--cyan);color:#07191a;border-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:26px 0}.card{background:linear-gradient(145deg,#17263b,#101827);border:1px solid var(--line);border-radius:15px;padding:17px}.card h2{font-size:17px;margin:0 0 7px}.card p,li,.muted{color:var(--muted)}section{margin:38px 0}h2.section{font-size:26px;letter-spacing:-.03em}.flow{font-family:ui-monospace,monospace;color:var(--cyan);background:#07111e;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.note{border-left:3px solid var(--gold);padding:10px 15px;background:#1a1b22;color:#e8dfc7}.code{background:#07111e;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font:13px/1.55 ui-monospace,monospace}footer{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
+@media(max-width:600px){main{padding:18px 14px 50px}nav{gap:9px;font-size:12px}.eyebrow{margin-top:38px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">AKSI <span>TRUST GATE</span></div><nav><a href="/">AKSI MATRIX</a><a href="README.md">Документация</a></nav></header>
+<div class="eyebrow">Developer trust infrastructure · MVP</div>
+<h1>Проверяй не обещания агента.<br><span>Проверяй его квитанции.</span></h1>
+<p class="lead">AKSI Trust Gate — небольшой независимый инструмент для проверки Ed25519-подписей Decision Receipt, закреплённой идентичности подписанта и целостности последовательности решений. Он может останавливать CI-сборку, если проверка не пройдена.</p>
+<div class="actions">
+<a class="button primary" href="https://github.com/MILANA808/milana808.github.io/tree/main/trust-gate">Открыть документацию и код</a>
+<a class="button" href="mailto:aksilove@internet.ru?subject=AKSI%20Trust%20Gate%20pilot">Обсудить интеграционный пилот</a>
+</div>
+<div class="grid">
+<article class="card"><h2>Ed25519</h2><p>Проверка подписи канонического JSON на стороне локального Node.js runtime.</p></article>
+<article class="card"><h2>Закреплённый signer</h2><p>Сопоставление публичного ключа с fingerprint, полученным независимо от самой квитанции.</p></article>
+<article class="card"><h2>Цепочка событий</h2><p>Проверка prev_receipt_hash, чтобы выявлять изменение или нарушение порядка записей.</p></article>
+<article class="card"><h2>Policy gate</h2><p>Опциональный отказ CI, если решение агента имеет статус DEFERRED вместо ALLOWED.</p></article>
+</div>
+<section><h2 class="section">Как это работает</h2><div class="flow">AI agent → Decision Receipt → SHA-256 + Ed25519 → signer pin → chain check → CI PASS / FAIL</div></section>
+<section><h2 class="section">Быстрый запуск</h2><p class="muted">Требуется Node.js 20+. Проверка работает локально, не отправляет receipt на сервер и не требует платной модели.</p><pre class="code">node scripts/aksi-trust-gate.cjs \
+  --input ./receipts.json \
+  --trusted-fingerprint "$AKSI_TRUSTED_FINGERPRINT" \
+  --require-allowed</pre><p><a href="https://github.com/MILANA808/milana808.github.io/blob/main/trust-gate/README.md">Полная инструкция и пример GitHub Actions →</a></p></section>
+<section><h2 class="section">Границы гарантий</h2><div class="note">Подпись подтверждает, что конкретные байты подписаны ключом, соответствующим проверенному публичному ключу. Fingerprint связывает ключ с выбранной оператором идентичностью. Это не доказывает истинность ответа ИИ, полноту регистрации всех действий, корректность рассуждений или безопасность хранения ключа.</div><p class="muted">MVP не включает ротацию и отзыв ключей, transparency log, remote attestation, hosted API, сертификацию или готовое соответствие нормативным требованиям. Перед промышленным применением необходимы независимый аудит безопасности и интеграционные испытания.</p></section>
+<section><h2 class="section">Модель продукта</h2><div class="grid">
+<article class="card"><h2>Community</h2><p>Бесплатный CLI и GitHub Action для самостоятельной проверки.</p></article>
+<article class="card"><h2>Integration pilot</h2><p>Подключение к конкретному стеку агента, настройка политик и ключевого контура по согласованному объёму работ.</p></article>
+<article class="card"><h2>Enterprise</h2><p>Потенциальное направление: self-hosted gateway, реестр доверенных ключей, управление жизненным циклом ключей, аудит и поддержка.</p></article>
+</div><p class="muted">Платные редакции пока не реализованы и не продаются автоматически. Коммерческий спрос предстоит подтвердить пилотами.</p></section>
+<footer>AKSI Trust Gate · экспериментальный MVP · <a href="/">Главная AKSI MATRIX</a> · <a href="mailto:aksilove@internet.ru">Связаться</a></footer>
+</main></body></html>
