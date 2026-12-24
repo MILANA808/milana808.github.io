@@ -36,43 +36,40 @@ def evalPolynomial (terms : List PolynomialTerm) (row : List Int) : Int :=
   (terms.map fun term => term.coefficient * evalMonomial row term.powers).sum
 
 /--
-Structural conditions represented by this Lean model:
-nonempty unique feature names, nonempty polynomial and observations,
-nonzero coefficients, dimension agreement, unique monomials, and a
-bounded declared total degree.
+Computable structural predicate. Every quantification over certificate
+lists is expressed with List.all, so the checker does not require
+Classical.propDecidable.
 -/
 def FinitePolynomialCertificate.WellFormed
     (certificate : FinitePolynomialCertificate) : Prop :=
-  certificate.featureNames ≠ [] ∧
-  certificate.featureNames.Nodup ∧
-  (∀ name ∈ certificate.featureNames, name ≠ "") ∧
-  certificate.terms ≠ [] ∧
-  certificate.observations ≠ [] ∧
-  certificate.maxDegree ≤ 6 ∧
-  (∀ term ∈ certificate.terms,
-    term.coefficient ≠ 0 ∧
-    term.powers.length = certificate.featureNames.length ∧
-    term.powers.sum ≤ certificate.maxDegree) ∧
-  (certificate.terms.map fun term => term.powers).Nodup ∧
-  (∀ row ∈ certificate.observations,
-    row.length = certificate.featureNames.length)
+  (certificate.featureNames != []) = true ∧
+  (decide certificate.featureNames.Nodup) = true ∧
+  certificate.featureNames.all (fun name => name != "") = true ∧
+  (certificate.terms != []) = true ∧
+  (certificate.observations != []) = true ∧
+  (decide (certificate.maxDegree ≤ 6)) = true ∧
+  certificate.terms.all (fun term =>
+    term.coefficient != 0 &&
+    decide (term.powers.length = certificate.featureNames.length) &&
+    decide (term.powers.sum ≤ certificate.maxDegree)) = true ∧
+  (decide ((certificate.terms.map fun term => term.powers).Nodup)) = true ∧
+  certificate.observations.all (fun row =>
+    decide (row.length = certificate.featureNames.length)) = true
 
 /-- The finite observation claim carried by a certificate. -/
 def FinitePolynomialCertificate.SoundOnObservations
     (certificate : FinitePolynomialCertificate) : Prop :=
-  ∀ row ∈ certificate.observations,
-    evalPolynomial certificate.terms row = 0
+  certificate.observations.all (fun row =>
+    evalPolynomial certificate.terms row == 0) = true
 
 /--
-A Boolean checker for the abstract certificate model.
-The decide tactic computes the conjunction of structural validity and
-exact integer evaluation over the finite observation list.
+A computable Boolean checker for the abstract certificate model.
+It evaluates structural conditions and exact integer polynomial values
+over the finite observation list.
 -/
 def checkFinitePolynomialCertificate
-    (certificate : FinitePolynomialCertificate) : Bool := by
-  classical
-  exact decide
-    (certificate.WellFormed ∧ certificate.SoundOnObservations)
+    (certificate : FinitePolynomialCertificate) : Bool :=
+  decide (certificate.WellFormed ∧ certificate.SoundOnObservations)
 
 /--
 Main finite soundness theorem: if the formal checker accepts, then the
@@ -90,8 +87,8 @@ theorem checkFinitePolynomialCertificate_sound
 theorem accepted_certificate_vanishes_on_listed_observations
     (certificate : FinitePolynomialCertificate)
     (hcheck : checkFinitePolynomialCertificate certificate = true) :
-    ∀ row ∈ certificate.observations,
-      evalPolynomial certificate.terms row = 0 :=
+    certificate.observations.all (fun row =>
+      evalPolynomial certificate.terms row == 0) = true :=
   (checkFinitePolynomialCertificate_sound certificate hcheck).2
 
 end AksiLatticeFormal.StructureCertificate
