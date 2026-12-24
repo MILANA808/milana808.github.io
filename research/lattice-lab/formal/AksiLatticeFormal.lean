@@ -9117,7 +9117,7 @@ theorem dfs_cursor_history_implies_cursor_bounds
 The cursor-history invariant is stronger than a simple range bound. It
 records the exact number of completed coefficient attempts from the initial
 cursor -r. Consequently, every integer coefficient strictly below the
-current cursor and at least -r has a unique position in the attempted prefix.
+current cursor and at least -r has a natural-number position in the attempted prefix.
 At exhaustion, the attempt count is exactly the size of the coefficient
 alphabet, so the complete interval [-r, r] has been traversed.
 -/
@@ -9188,6 +9188,29 @@ theorem dfs_reachable_from_initial_cursor_covers_prior_coefficients
 
 #print axioms dfs_frame_cursor_history_exhausted_attempt_count
 #print axioms dfs_frame_cursor_history_covers_prior_coefficients
+
+/-- The position assigned to a prior coefficient by cursor history is
+unique: the affine map k ↦ -r + k is injective over natural numbers. -/
+theorem dfs_frame_cursor_history_prior_coefficient_position_unique
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃! attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  intro coefficient hlow hbefore
+  obtain ⟨attempt, hlt, heq⟩ :=
+    dfs_frame_cursor_history_covers_prior_coefficients
+      r frame hhistory coefficient hlow hbefore
+  refine ⟨attempt, ⟨hlt, heq⟩, ?_⟩
+  intro other hother
+  rcases hother with ⟨_hotherLt, hotherEq⟩
+  have hcast : (attempt : ℤ) = (other : ℤ) := by omega
+  exact_mod_cast hcast
+
+#print axioms dfs_frame_cursor_history_prior_coefficient_position_unique
 #print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
 
 
