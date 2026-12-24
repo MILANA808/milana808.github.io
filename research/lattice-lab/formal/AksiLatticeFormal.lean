@@ -9254,7 +9254,7 @@ noncomputable def dfs_reachable_terminal_produces_result
     (hreachable : DFSReachable r weights moduli
       (dfsOperationalInitialState r weights scale moduli) state)
     (hevent : DFSTerminalSuccess r weights moduli state) :
-    DFSResultState r weights scale := by
+    DFSReturnedWitness r weights scale := by
   have hexists :=
     dfs_reachable_terminal_end_to_end r weights scale moduli
       hweights hnodup hmoduli hinitial hreachable hevent
@@ -9269,7 +9269,7 @@ noncomputable def dfs_reachable_terminal_produces_result
   let target := listWeightedSum weights coefficients
   have htarget : target = scale ∨ target = -scale := by
     simpa [target] using hsigned
-  exact DFSResultState.success
+  exact
     { coefficients := coefficients
       target := target
       length_eq := hlength
@@ -9353,7 +9353,8 @@ theorem dfs_reachable_live_state_has_result_step
   · rcases hbacktrack with hpop | hroot
     · rcases hpop with ⟨next, hstep, _hframes⟩
       exact ⟨.running next, DFSResultStep.continue hstep⟩
-    · exact ⟨.rootExhausted, DFSResultStep.rootExhausted hroot⟩
+    · rcases hroot with ⟨next, hevent⟩
+      exact ⟨.rootExhausted, DFSResultStep.rootExhausted hevent⟩
 
 #print axioms DFSResultStep
 #print axioms dfs_reachable_live_state_has_result_step
@@ -9470,7 +9471,13 @@ theorem dfs_nonempty_initial_result_terminates
       pythonViableCandidatesExecutable r weights 0 0 moduli
         (pythonSignedInitialTargets scale) = []
   · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
-    simp [dfsNonemptyInitialResultState, hinitial]
+    change DFSResultReachable r weights scale moduli
+      (if pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) = [] then .rootExhausted
+       else .running (dfsOperationalInitialState r weights scale moduli))
+      .rootExhausted
+    rw [if_pos hinitial]
+    exact DFSResultReachable.refl _
   · have hnonempty := dfs_nonempty_result_execution_terminates
       r weights scale moduli hweights hnodup hmoduli hinitial
     rcases hnonempty with ⟨final, hreach, hresult⟩
