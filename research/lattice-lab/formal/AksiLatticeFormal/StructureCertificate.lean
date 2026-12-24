@@ -92,14 +92,20 @@ theorem checkFinitePolynomialCertificate_sound
     (certificate : FinitePolynomialCertificate)
     (hcheck : checkFinitePolynomialCertificate certificate = true) :
     certificate.WellFormed ∧ certificate.SoundOnObservations := by
-  change (certificate.wellFormedBool &&
-    certificate.soundOnObservationsBool) = true at hcheck
-  have hparts := Bool.and_eq_true.mp hcheck
+  have hwell : certificate.wellFormedBool = true := by
+    unfold checkFinitePolynomialCertificate at hcheck
+    cases hw : certificate.wellFormedBool <;> simp [hw] at hcheck ⊢
+  have hsound : certificate.soundOnObservationsBool = true := by
+    unfold checkFinitePolynomialCertificate at hcheck
+    rw [hwell] at hcheck
+    simpa using hcheck
   constructor
-  · exact hparts.1
+  · exact hwell
   · intro row hrow
-    have hall := List.all_eq_true.mp hparts.2
-    have hvalue := hall row hrow
+    have hall : certificate.observations.all
+        (fun observation => evalPolynomial certificate.terms observation == 0) = true := by
+      exact hsound
+    have hvalue := (List.all_eq_true.mp hall) row hrow
     simpa using hvalue
 
 /-- Projection of the main theorem to the finite mathematical claim. -/
