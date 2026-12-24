@@ -9471,13 +9471,8 @@ theorem dfs_nonempty_initial_result_terminates
       pythonViableCandidatesExecutable r weights 0 0 moduli
         (pythonSignedInitialTargets scale) = []
   · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
-    change DFSResultReachable r weights scale moduli
-      (if pythonViableCandidatesExecutable r weights 0 0 moduli
-        (pythonSignedInitialTargets scale) = [] then .rootExhausted
-       else .running (dfsOperationalInitialState r weights scale moduli))
-      .rootExhausted
-    rw [if_pos hinitial]
-    exact DFSResultReachable.refl _
+    simpa [dfsNonemptyInitialResultState, hinitial] using
+      (DFSResultReachable.refl .rootExhausted)
   · have hnonempty := dfs_nonempty_result_execution_terminates
       r weights scale moduli hweights hnodup hmoduli hinitial
     rcases hnonempty with ⟨final, hreach, hresult⟩
