@@ -197,7 +197,8 @@ function validatePolynomialCandidate(candidate, row) {
   }
   return residual;
 }
-\nfunction combinations(n, k, start = 0, prefix = [], out = []) {
+
+function combinations(n, k, start = 0, prefix = [], out = []) {
   if (prefix.length === k) { out.push(prefix); return out; }
   for (let i = start; i <= n - (k - prefix.length); i++) combinations(n, k, i + 1, [...prefix, i], out);
   return out;
@@ -246,6 +247,7 @@ function setPartitions(n) {
 }
 
 module.exports = {
-  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,\n  discoverPolynomialInvariants, validatePolynomialCandidate,
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
+  discoverPolynomialInvariants, validatePolynomialCandidate,
   undirectedGraphs, directedGraphs, setPartitions
 };
