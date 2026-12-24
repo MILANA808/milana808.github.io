@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,\n  discoverPolynomialInvariants, validatePolynomialCandidate,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
@@ -63,4 +63,30 @@ test('does not report success when the observations leave no nontrivial invarian
   const result = discoverWithCounterexampleRefinement([[1, 0], [0, 1]], [[1, 0]], ['x', 'y']);
   assert.equal(result.converged, false);
   assert.equal(result.reason, 'no nontrivial candidate remains');
+});
+
+test('discovers a nonlinear polynomial invariant x^2 - y = 0 and validates unseen values', () => {
+  const training = Array.from({ length: 6 }, (_, x) => [x, x * x]);
+  const validation = Array.from({ length: 5 }, (_, i) => [i + 6, (i + 6) ** 2]);
+  const learned = discoverPolynomialInvariants(training, ['x', 'y'], 2);
+  assert.equal(learned.nullity, 1);
+  const candidate = learned.candidates[0];
+  assert.deepEqual(candidate.terms.map(term => [term.coefficient, term.monomial]), [
+    ['-1', 'y'], ['1', 'x^2']
+  ]);
+  assert.equal(validation.every(row => validatePolynomialCandidate(candidate, row) === 0n), true);
+});
+
+test('rejects a false polynomial relation with a nonzero exact residual', () => {
+  const learned = discoverPolynomialInvariants(
+    Array.from({ length: 6 }, (_, x) => [x, x * x]), ['x', 'y'], 2);
+  const candidate = learned.candidates[0];
+  const shifted = { ...candidate, terms: [...candidate.terms, {
+    coefficient: '1', featurePowers: [0, 0], monomial: '1'
+  }] };
+  assert.equal(validatePolynomialCandidate(shifted, [0, 0]), 1n);
+});
+
+test('bounds polynomial search degree to keep the candidate language explicit', () => {
+  assert.throws(() => discoverPolynomialInvariants([[1]], ['x'], 7), /maxDegree/);
 });
