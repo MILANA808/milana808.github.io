@@ -657,3 +657,13 @@ Pipeline #214 verifies compilation and configured component checks only. It does
 - The result witness is materialized by the existing `dfs_reachable_terminal_produces_result`; its fields certify coefficient-vector length, coefficient bounds, exact weighted sum, and signed target.
 - Scope qualification: this remains a transition-layer theorem over the Lean operational model. It does not yet establish a concrete Python while-loop simulation, prove that the Python function's actual return value equals this Lean result, or show lexicographic first-witness correctness. Invalid Python inputs are outside this typed Lean transition system and remain a boundary-validation obligation.
 - CI for this source commit must pass `lake build --wfail`, LeanChecker, full axiom audit (allowlist `propext`, `Classical.choice`, `Quot.sound`), placeholder scan, Python regression, and Velvet pilot before this increment is accepted.
+
+
+## Execution log — T7.9 finite result-machine termination — 2026-12-25
+
+- Source commit: `27974013b0eb2c27cf0c148a191632e433cdfb9b`.
+- Added `DFSResultReachable`, a finite transition closure over observable result states.
+- Added `dfs_reachable_lifts_to_result_reachable`, lifting every operational `DFSStep` in a finite trace to a `DFSResultStep`.
+- Added `dfs_nonempty_result_execution_terminates`: for validated nonempty weights and a nonempty initially viable signed-target list, the result-bearing machine reaches either a certified `DFSReturnedWitness` or `rootExhausted` in finitely many transitions. It reuses `dfs_execution_terminates` and its well-founded work measure, then appends the terminal result transition.
+- Added `dfsNonemptyInitialResultState` and `dfs_nonempty_initial_result_terminates` to cover the immediate no-root-candidate case as well as the live-root case.
+- Scope qualification: this is a Lean termination theorem for the abstract operational machine over the validated nonempty-input domain. It is not yet a full refinement proof of Python's concrete loop, empty-weight special case, Python exception behavior, or lexicographic first-witness equivalence. The new declarations require exact-head CI before acceptance.
