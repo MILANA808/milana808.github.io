@@ -46,8 +46,8 @@ def FinitePolynomialCertificate.wellFormedBool
   decide certificate.featureNames.Nodup &&
   certificate.featureNames.all (fun name =>
     name.toList.any (fun character =>
-      character != ' ' && character != '\\t' &&
-      character != '\\n' && character != '\\r')) &&
+      character != ' ' && character != '\t' &&
+      character != '\n' && character != '\r')) &&
   (certificate.terms != []) &&
   (certificate.observations != []) &&
   decide (certificate.maxDegree ≤ 6) &&
