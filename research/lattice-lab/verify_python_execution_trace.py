@@ -69,8 +69,13 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
             actual = hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
         except OSError as exc:
             fail(f"cannot read source for SHA check: {exc}")
-        if trace.get("source", {}).get("sha256") != actual:
+        source_meta = trace.get("source", {})
+        if source_meta.get("sha256") != actual:
             fail("source SHA-256 mismatch")
+        raw_source = Path(source_path).read_bytes()
+        blob_sha = hashlib.sha1(b"blob " + str(len(raw_source)).encode("ascii") + b"\\0" + raw_source).hexdigest()
+        if source_meta.get("git_blob_sha1") != blob_sha:
+            fail("source Git blob SHA-1 mismatch")
 
     inp = trace.get("input", {})
     weights, radius, scale, moduli = (inp.get("weights"), inp.get("radius"),
@@ -111,6 +116,21 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
                     or type(frame[0]) is not int or type(frame[1]) is not int
                     or not isinstance(frame[2], list) or type(frame[3]) is not int):
                     fail("invalid frame")
+            if len(path) != max(0, len(stack) - 1):
+                fail("path length does not match stack depth")
+            for depth, frame in enumerate(stack):
+                index, partial, candidates, cursor = frame
+                if index != depth or index >= len(weights):
+                    fail("frame indices do not match bottom-first stack depth")
+                if partial != sum(path[j] * weights[j] for j in range(depth)):
+                    fail("frame partial sum does not match active path prefix")
+                if any(type(c) is not int or not -radius <= c <= radius for c in path):
+                    fail("path coefficient outside radius")
+                if candidates != expected_viable(weights, radius, moduli, index, partial,
+                                                  [scale] if scale == 0 else [scale, -scale]):
+                    fail("frame candidate set does not match independent viability model")
+                if cursor < -radius or cursor > radius + 1:
+                    fail("frame cursor outside reachable bounds")
             states.append((stack, path))
         else:
             returns.append(payload)
@@ -147,6 +167,8 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
     counts = {"advance": 0, "push": 0, "pop": 0, "root_exhaustion": 0}
     for (old_stack, old_path), (new_stack, new_path) in itertools.pairwise(states):
         if len(new_stack) == len(old_stack) and new_stack:
+            if not old_stack or old_stack[-1][3] > radius:
+                fail("advance attempted after cursor exhaustion")
             expected = [list(frame) for frame in old_stack]
             expected[-1][3] += 1
             if new_stack != expected or new_path != old_path:
@@ -156,6 +178,8 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
             if not old_stack or len(new_path) != len(old_path) + 1 or new_path[:-1] != old_path:
                 fail("invalid push path")
             parent = old_stack[-1]
+            if parent[3] > radius:
+                fail("push attempted after cursor exhaustion")
             parent_after = list(parent)
             parent_after[3] += 1
             coefficient = parent[3]
