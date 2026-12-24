@@ -104,6 +104,10 @@ function discoverWithCounterexampleRefinement(trainingRows, validationRows, feat
   const counterexamples = [];
   for (let iteration = 0; iteration < maxIterations; iteration++) {
     const discovery = discoverLinearInvariants(observations, featureNames);
+    if (discovery.candidates.length === 0) {
+      return { converged: false, reason: 'no nontrivial candidate remains', iterations: iteration + 1,
+        observations: observations.length, counterexamples, discovery };
+    }
     let witness = null;
     for (const candidate of discovery.candidates) {
       const checked = validateCandidate(candidate.coefficients, validationRows);
