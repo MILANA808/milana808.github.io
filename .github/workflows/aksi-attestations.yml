@@ -27,6 +27,15 @@ jobs:
       - name: Checkout integrated tree (PR merge ref or pushed commit)
         uses: actions/checkout@v5
 
+      - name: Verify PR source HEAD is included in attested build tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
+
       - name: Install pinned Lean toolchain
         shell: bash
         run: |
