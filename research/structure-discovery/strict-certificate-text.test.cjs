@@ -7,7 +7,9 @@ const { verifyCertificateText } = require('./strict-certificate-text.cjs');
 const raw = name => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
 test('strict text entry point on shared fixtures', () => {
   for (const [name, expected] of [
-    ['valid.json',true], ['noncanonical-integer.json',false],
+    ['valid.json',true],
+    ['escaped-duplicate.json',false], ['nested-duplicate.json',false],
+    ['extra-field.json',false], ['exponent-degree.json',false], ['noncanonical-integer.json',false],
     ['dimension-mismatch.json',false], ['nonzero-residual.json',false],
     ['duplicate-key.json',false], ['decimal-degree.json',false],
     ['tampered-coefficient.json',false], ['invalid-coefficient-string.json',false],
