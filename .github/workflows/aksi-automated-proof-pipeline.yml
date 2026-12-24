@@ -87,7 +87,7 @@ jobs:
           import re
           from pathlib import Path
           s = Path("discovery-01-axioms.log").read_text()
-          m = re.search(r"'DiscoveryExperiment01\\.step_preserves' depends on axioms: \\[([^\\]]*)\\]", s)
+          m = re.search(r"'DiscoveryExperiment01\.step_preserves' depends on axioms: \[([^\]]*)\]", s)
           if m:
               axioms = {x.strip() for x in m.group(1).split(",") if x.strip()}
               if not axioms <= {"propext", "Classical.choice", "Quot.sound"}:
