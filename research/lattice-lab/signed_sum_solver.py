@@ -86,9 +86,13 @@ def find_signed_representation(
     if any(type(w) is not int for w in ws):
         raise TypeError("all weights must be integers")
 
-    ps = tuple(dict.fromkeys(moduli))
-    if any(type(p) is not int or p < 2 for p in ps):
+    # Validate every original value before hash/equality-based deduplication.
+    # Otherwise values such as 2.0 or 2+0j can compare equal to 2 and
+    # disappear before the strict integer-type check sees them.
+    raw_moduli = tuple(moduli)
+    if any(type(p) is not int or p < 2 for p in raw_moduli):
         raise ValueError("every modulus must be an integer >= 2")
+    ps = tuple(dict.fromkeys(raw_moduli))
 
     targets = (scale,) if scale == 0 else (scale, -scale)
     capacity = _suffix_capacity(ws, radius)
