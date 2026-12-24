@@ -111,6 +111,22 @@ test('polynomial refinement adds a concrete failing observation and refuses fals
   assert.equal(result.reason, 'no nontrivial polynomial candidate remains');
 });
 
+
+test('refinement refuses to claim convergence without validation observations', () => {
+  assert.throws(() => discoverWithCounterexampleRefinement([[0, 0]], [], ['x', 'y']),
+    /at least one validation row/);
+  assert.throws(() => discoverPolynomialWithCounterexampleRefinement(
+    [[0, 0], [1, 1]], [], ['x', 'y'], 2), /at least one validation row/);
+});
+
+test('certificate creator rejects duplicate monomial terms', () => {
+  const observations = Array.from({ length: 6 }, (_, x) => [x, x * x]);
+  const candidate = discoverPolynomialInvariants(observations, ['x', 'y'], 2).candidates[0];
+  const duplicate = { ...candidate, terms: [...candidate.terms, { ...candidate.terms[0] }] };
+  assert.throws(() => createFinitePolynomialCertificate(duplicate, ['x', 'y'], observations),
+    /duplicate monomials/);
+});
+
 test('exports a finite polynomial certificate independently verifiable with exact BigInt arithmetic', () => {
   const observations = Array.from({ length: 6 }, (_, x) => [x, x * x]);
   const candidate = discoverPolynomialInvariants(observations, ['x', 'y'], 2).candidates[0];
