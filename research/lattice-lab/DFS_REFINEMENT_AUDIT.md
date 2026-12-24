@@ -667,3 +667,12 @@ Pipeline #214 verifies compilation and configured component checks only. It does
 - Added `dfs_nonempty_result_execution_terminates`: for validated nonempty weights and a nonempty initially viable signed-target list, the result-bearing machine reaches either a certified `DFSReturnedWitness` or `rootExhausted` in finitely many transitions. It reuses `dfs_execution_terminates` and its well-founded work measure, then appends the terminal result transition.
 - Added `dfsNonemptyInitialResultState` and `dfs_nonempty_initial_result_terminates` to cover the immediate no-root-candidate case as well as the live-root case.
 - Scope qualification: this is a Lean termination theorem for the abstract operational machine over the validated nonempty-input domain. It is not yet a full refinement proof of Python's concrete loop, empty-weight special case, Python exception behavior, or lexicographic first-witness equivalence. The new declarations require exact-head CI before acceptance.
+
+
+## T7.9 CI correction — 2026-12-25
+
+- First exact-head build identified a type-boundary error: the terminal materializer returned the whole `DFSResultState`, while the result transition and termination theorem needed the contained `DFSReturnedWitness`.
+- Corrected `dfs_reachable_terminal_produces_result` to return the witness value itself; only the transition constructor now wraps it in `.success`.
+- Corrected root-exhaustion event unpacking (the event classifier returns an existential next state) and the immediate root-empty reflexive reachability proof.
+- Corrective source commit: `4ea89a78c7fb5b349261c8957f1b9c246278929b`.
+- The failed first run is retained as a real failure; no proof is claimed until the corrective exact-head run completes all checks.
