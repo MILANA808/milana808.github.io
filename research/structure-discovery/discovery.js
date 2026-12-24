@@ -240,7 +240,7 @@ function discoverPolynomialWithCounterexampleRefinement(trainingRows, validation
 function createFinitePolynomialCertificate(candidate, featureNames, observations) {
   if (!candidate || !Array.isArray(candidate.terms) || candidate.terms.length === 0 ||
       !Array.isArray(featureNames) || featureNames.length === 0 ||
-      featureNames.some(name => typeof name !== 'string' || name.trim().length === 0) ||
+      featureNames.some(name => typeof name !== 'string' || /^[ \\t\\n\\r]*$/u.test(name)) ||
       new Set(featureNames).size !== featureNames.length ||
       !Array.isArray(observations) || observations.length === 0) {
     throw new TypeError('candidate terms, unique feature names, and nonempty observations are required');
