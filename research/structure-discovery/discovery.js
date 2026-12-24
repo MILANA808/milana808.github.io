@@ -242,7 +242,7 @@ function createFinitePolynomialCertificate(candidate, featureNames, observations
   for (const term of candidate.terms) {
     if (!term || !Array.isArray(term.featurePowers) ||
         term.featurePowers.length !== featureNames.length ||
-        !Number.isSafeInteger(Number(term.coefficient)) ||
+        !/^(?:0|[1-9][0-9]*|-[1-9][0-9]*)$/.test(String(term.coefficient)) ||
         BigInt(term.coefficient) === 0n ||
         term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0) ||
         term.featurePowers.reduce((sum, power) => sum + power, 0) > 6) {
