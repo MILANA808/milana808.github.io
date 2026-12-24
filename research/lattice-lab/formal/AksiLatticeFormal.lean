@@ -9482,4 +9482,103 @@ theorem dfs_nonempty_initial_result_terminates
 #print axioms dfs_nonempty_result_execution_terminates
 #print axioms dfs_nonempty_initial_result_terminates
 
+
+
+/-! ## T7.10 — exact empty-weight result semantics
+
+The concrete Python solver has a dedicated `if not ws` branch. Its
+candidate filter is still the exact signed-target viability filter, but it
+does not enter the operational DFS stack: it returns `(0, ())` only when
+the signed target list contains zero, and otherwise returns `None`.
+The lemmas below formalize that boundary behavior in the existing Lean
+viability and result-state models.
+-/
+
+/-- On an empty weight suffix, a signed target is viable exactly when it is
+zero: capacity and suffix GCD both collapse to zero, and every modular
+residue table contains only residue zero. -/
+theorem python_viable_target_empty_weights_iff
+    (r : ℕ) (target : ℤ) (moduli : List ℕ) :
+    pythonViableTarget r [] 0 0 target moduli ↔ target = 0 := by
+  simp [pythonViableTarget, listSuffixCapacity, listWeightGcd,
+    pythonGcdDivisibilityCheck, pythonSuffixResidues,
+    boundedCoefficientLists, listWeightedSum]
+
+/-- The executable Python-order candidate filter on empty weights returns
+exactly `[0]` for scale zero and the empty list for every nonzero scale. -/
+theorem python_viable_candidates_empty_weights_exact
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableCandidatesExecutable r [] 0 0 moduli
+      (pythonSignedInitialTargets scale) =
+        (if scale = 0 then [0] else []) := by
+  rw [python_viable_candidates_executable_eq_spec
+    r [] 0 0 moduli (pythonSignedInitialTargets scale) hmoduli]
+  calc
+    pythonViableCandidates r [] 0 0 moduli
+        (pythonSignedInitialTargets scale) =
+      (pythonSignedInitialTargets scale).filter
+        (fun target => decide (target = 0)) := by
+          unfold pythonViableCandidates
+          apply list_filter_eq_of_pointwise_eq
+          intro target htarget
+          simp [python_viable_target_empty_weights_iff]
+    _ = (if scale = 0 then [0] else []) := by
+      simp [pythonSignedInitialTargets]
+
+/-- The unique empty-weight successful witness. Its coefficient vector is
+empty, its weighted sum is zero, and its signed target is zero. -/
+def dfsEmptyWeightsWitness (r : ℕ) : DFSReturnedWitness r [] 0 :=
+  { coefficients := []
+    target := 0
+    length_eq := by simp
+    bounded := by simp
+    weighted_sum_eq := by rfl
+    target_signed := Or.inl rfl }
+
+/-- Result state for Python's explicit empty-input branch. It returns the
+empty witness at scale zero and root exhaustion for every nonzero scale;
+there is no live DFS frame in either case. -/
+def dfsEmptyInitialResultState (r : ℕ) (scale : ℤ) :
+    DFSResultState r [] scale :=
+  if hscale : scale = 0 then
+    .success (hscale.symm ▸ dfsEmptyWeightsWitness r)
+  else
+    .rootExhausted
+
+/-- The empty-input result-state terminates immediately in a certified
+success or root exhaustion. -/
+theorem dfs_empty_weights_result_terminates
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ) :
+    ∃ final, DFSResultReachable r [] scale moduli
+      (dfsEmptyInitialResultState r scale) final ∧
+      ((∃ witness : DFSReturnedWitness r [] scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  by_cases hscale : scale = 0
+  · refine ⟨.success (hscale.symm ▸ dfsEmptyWeightsWitness r), ?_,
+      Or.inl ⟨_, rfl⟩⟩
+    simpa [dfsEmptyInitialResultState, hscale] using
+      (DFSResultReachable.refl
+        (.success (hscale.symm ▸ dfsEmptyWeightsWitness r)))
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    simpa [dfsEmptyInitialResultState, hscale] using
+      (DFSResultReachable.refl (.rootExhausted))
+
+/-- The result-state wrapper's root-exhaustion outcome agrees exactly with
+the empty-input executable viability filter returning no signed target. -/
+theorem dfs_empty_weights_exhaustion_matches_python_filter
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    (dfsEmptyInitialResultState r scale = .rootExhausted) ↔
+      pythonViableCandidatesExecutable r [] 0 0 moduli
+        (pythonSignedInitialTargets scale) = [] := by
+  rw [python_viable_candidates_empty_weights_exact r scale moduli hmoduli]
+  by_cases hscale : scale = 0 <;>
+    simp [dfsEmptyInitialResultState, hscale]
+
+#print axioms python_viable_target_empty_weights_iff
+#print axioms python_viable_candidates_empty_weights_exact
+#print axioms dfs_empty_weights_result_terminates
+#print axioms dfs_empty_weights_exhaustion_matches_python_filter
+
 end AksiLatticeFormal
