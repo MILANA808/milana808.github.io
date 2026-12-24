@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "research/structure-discovery/**"
+      - "research/lattice-lab/formal/**"
       - ".github/workflows/aksi-structure-discovery.yml"
 permissions:
   contents: read
