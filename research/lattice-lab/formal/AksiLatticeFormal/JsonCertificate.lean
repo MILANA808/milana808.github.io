@@ -5,6 +5,43 @@ open Lean
 
 namespace AksiLatticeFormal.StructureCertificate
 
+
+/-- Consume a JSON string token, preserving its spelling. The full JSON parser
+    separately validates the syntax; this pass only tracks object keys. -/
+private partial def takeStringToken (rest : List Char) (acc : List Char) :
+    Option (String × List Char) :=
+  match rest with
+  | [] => none
+  | '"' :: tail => some (String.ofList (('"' :: acc).reverse), tail)
+  | '\\' :: c :: tail => takeStringToken tail (c :: '\\' :: acc)
+  | c :: tail => takeStringToken tail (c :: acc)
+
+/-- Check decoded keys in every object before a JSON object can discard them. -/
+private partial def uniqueObjectKeys (rest : List Char) (objects : List (List String)) : Bool :=
+  match rest with
+  | [] => objects.isEmpty
+  | '{' :: tail => uniqueObjectKeys tail ([] :: objects)
+  | '}' :: tail =>
+      match objects with
+      | [] => false
+      | _ :: parents => uniqueObjectKeys tail parents
+  | '"' :: tail =>
+      match takeStringToken tail ['"'] with
+      | none => false
+      | some (token, remaining) =>
+          match remaining.dropWhile Char.isWhitespace with
+          | ':' :: _ =>
+              match objects, Json.parse token with
+              | keys :: parents, .ok keyJson =>
+                  match keyJson.getStr? with
+                  | .ok key =>
+                      if keys.contains key then false
+                      else uniqueObjectKeys remaining ((key :: keys) :: parents)
+                  | .error _ => false
+              | _, _ => false
+          | _ => uniqueObjectKeys remaining objects
+  | _ :: tail => uniqueObjectKeys tail objects
+
 private def jsonField (json : Json) (name : String) : Except String Json :=
   json.getObjVal? name
 
@@ -52,6 +89,8 @@ def parseFinitePolynomialCertificateJson
     (input : String) :
     Except String { certificate : FinitePolynomialCertificate //
       certificate.WellFormed } := do
+  if !uniqueObjectKeys input.toList [] then
+    throw "duplicate or invalid JSON object key"
   let json ← Json.parse input
   let schemaJson ← jsonField json "schema"
   let schema ← jsonString schemaJson
