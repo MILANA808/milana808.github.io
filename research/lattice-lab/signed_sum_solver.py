@@ -86,7 +86,7 @@ def find_signed_representation(
     if any(type(w) is not int for w in ws):
         raise TypeError("all weights must be integers")
 
-    # Validate every original value before hash/equality-based deduplication.
+    # Strictly validate each original input before any equality-based deduplication.
     # Otherwise values such as 2.0 or 2+0j can compare equal to 2 and
     # disappear before the strict integer-type check sees them.
     raw_moduli = tuple(moduli)
