@@ -151,6 +151,44 @@ class SignedSumSolverTests(unittest.TestCase):
         finally:
             sys.setrecursionlimit(previous_limit)
 
+    def test_moduli_are_validated_before_deduplication(self):
+        # Python int subclasses are not accepted by the exact-type contract.
+        class IntSubclass(int):
+            pass
+
+        # Equality-based deduplication must not hide a non-integer value.
+        invalid_moduli = (
+            (2, 2.0),
+            (2, 2 + 0j),
+            (2.0, 2),
+            (True, 2),
+            (2, True),
+            ([2],),
+            (IntSubclass(2),),
+        )
+        for moduli in invalid_moduli:
+            with self.subTest(moduli=moduli):
+                with self.assertRaises(ValueError):
+                    find_signed_representation([1], 1, 1, moduli=moduli)
+
+        # Valid integer duplicates remain accepted and preserve first-seen order.
+        self.assertEqual(
+            find_signed_representation([1], 1, 1, moduli=(3, 2, 3)),
+            (-1, (-1,)),
+        )
+
+    def test_moduli_generator_is_validated_before_deduplication(self):
+        with self.assertRaises(ValueError):
+            find_signed_representation(
+                [1], 1, 1, moduli=(value for value in (2, 2.0))
+            )
+        self.assertEqual(
+            find_signed_representation(
+                [1], 1, 1, moduli=(value for value in (3, 2, 3))
+            ),
+            (-1, (-1,)),
+        )
+
     def test_invalid_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             find_signed_representation([1], -1, 1)
