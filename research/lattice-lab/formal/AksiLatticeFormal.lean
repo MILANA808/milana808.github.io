@@ -9882,8 +9882,7 @@ theorem python_dfs_reachable_refines_lean
   | refl => exact DFSReachable.refl
   | step htrace hstep ih =>
       have hinv := python_dfs_reachable_preserves_lean_invariant
-        r weights scale moduli hmoduli hstart
-        (PythonDFSReachable.step htrace hstep)
+        r weights scale moduli hmoduli hstart htrace
       exact DFSReachable.step ih
         (python_dfs_step_refines_lean r weights scale moduli hinv hstep)
 
@@ -9907,10 +9906,7 @@ theorem python_terminal_success_refines_lean
 
 /-- Python root exhaustion maps to the Lean root-exhaustion event. -/
 theorem python_root_exhaustion_refines_lean
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
-    {python python' : PythonDFSState}
-    (hinv : DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean python))
+    (r : ℕ) {python python' : PythonDFSState}
     (hevent : PythonDFSRootExhaustion r python python') :
     DFSRootExhaustion r
       (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
@@ -9919,16 +9915,9 @@ theorem python_root_exhaustion_refines_lean
       have hframes :
           (pythonDFSStateToLean python).frames = [root] := by
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
-      have hcursorBound :
-          root.nextCoefficient ≤ (r : ℤ) + 1 := by
-        have hbound := python_dfs_cursor_bound_of_lean_invariant
-          r weights scale moduli python hinv
-        exact (hbound root (by simp [hstack])).2
-      have hcursor : root.nextCoefficient = (r : ℤ) + 1 := by
-        omega
       simpa [pythonDFSStateToLean, pythonStackToLeanStack,
         operationalRootPop, hstack] using
         (DFSRootExhaustion.exhausted (pythonDFSStateToLean python)
-          root hframes hcursor)
+          root hframes hcursorBeyond)
 
 end AksiLatticeFormal
