@@ -11,7 +11,7 @@ The repository already contains the research programme in `research/AKSI_AUTONOM
 
 The next research step should connect the existing finite conjecture machinery to a source-derived transition model, while preserving the distinction between human-supplied structure and structure inferred by the system.
 
-No PR was merged or modified as part of this matrix.
+No existing research PR was merged as part of this audit.
 
 ## 2. Capability / evidence matrix
 
@@ -52,7 +52,7 @@ No PR was merged or modified as part of this matrix.
 - Signed-sum finite regression: SUCCESS.
 - The separate theorem compilation and axiom check are explicit; do not describe the project-wide LeanChecker or project axiom audit as having audited that standalone file unless the relevant tool output says so.
 - No `push` workflow run was returned for the PR source head; the recorded PR run is an integration build of the synthetic merge tree.
-- The PR description still says “CI pending”; that description is stale relative to Pipeline #518 and should be corrected separately without changing Draft status.
+- PR #447's description was updated to record Pipeline #518 and the exact integration-build scope; PR remains Draft.
 
 ### PR #433 — finite-structure discovery
 - URL: https://github.com/MILANA808/milana808.github.io/pull/433
@@ -72,8 +72,9 @@ No PR was merged or modified as part of this matrix.
 - URL: https://github.com/MILANA808/milana808.github.io/pull/443
 - State: open; Draft; not merged.
 - Observed head: `6bb7878e58c0208bc69549b07a7a4ea5e5db5418`.
-- PR description records successful exact-head Pipeline #516 and provenance #151.
+- Exact-head Pipeline #513 (run `51677800112`) completed SUCCESS: `Build formalization with warnings treated as errors`, unfinished-proof-placeholder rejection, and finite signed-sum regression all succeeded. Provenance run #151 (`51677800061`) completed SUCCESS. Research Lab run #1031 (`51677800064`) completed SUCCESS.
 - The Lean source already contains an explicit natural-valued DFS work measure and an abstract termination proof. The previous matrix version incorrectly described the ranking measure as still missing; this has been corrected after inspecting the full Lean file.
+- The visible Pipeline #513 job steps do not show a separate LeanChecker or axiom-audit step. Do not claim those checks from this run.
 - This is a useful human-guided formalization and source-transition case study, not an autonomous discovery result.
 
 ### PR #447 scope limitation
