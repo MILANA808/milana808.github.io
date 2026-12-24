@@ -152,6 +152,10 @@ class SignedSumSolverTests(unittest.TestCase):
             sys.setrecursionlimit(previous_limit)
 
     def test_moduli_are_validated_before_deduplication(self):
+        # Python int subclasses are not accepted by the exact-type contract.
+        class IntSubclass(int):
+            pass
+
         # Equality-based deduplication must not hide a non-integer value.
         invalid_moduli = (
             (2, 2.0),
@@ -160,6 +164,7 @@ class SignedSumSolverTests(unittest.TestCase):
             (True, 2),
             (2, True),
             ([2],),
+            (IntSubclass(2),),
         )
         for moduli in invalid_moduli:
             with self.subTest(moduli=moduli):
