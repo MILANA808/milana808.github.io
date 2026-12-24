@@ -7,3 +7,6 @@ require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v
 
 @[default_target]
 lean_lib AksiLatticeFormal
+
+lean_exe aksiCertificateFixtures where
+  root := `AksiLatticeFormal.CertificateFixtureMain
