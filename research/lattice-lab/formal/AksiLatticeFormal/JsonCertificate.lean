@@ -86,7 +86,7 @@ theorem parseFinitePolynomialCertificateJson_wellFormed
     (input : String)
     (certificate : { value : FinitePolynomialCertificate //
       value.WellFormed })
-    (h : parseFinitePolynomialCertificateJson input = .ok certificate) :
+    (_h : parseFinitePolynomialCertificateJson input = .ok certificate) :
     certificate.val.WellFormed :=
   certificate.property
 
@@ -109,7 +109,7 @@ theorem checkFinitePolynomialCertificateJson_sound
       simp [hp] at h
   | ok parsed =>
       simp [hp] at h
-      exact ⟨parsed, hp,
+      exact ⟨parsed, rfl,
         (checkFinitePolynomialCertificate_sound parsed.val h).2⟩
 
 end AksiLatticeFormal.StructureCertificate
