@@ -74,3 +74,39 @@ The code has no third-party runtime dependencies. The exact test command and gen
 The formal project at research/lattice-lab/formal now includes AksiLatticeFormal.StructureCertificate. It models integer polynomial terms, exact evaluation over integer observation rows, certificate well-formedness, and a Boolean checker. The central theorem states that an accepted certificate is well-formed and its polynomial evaluates to zero on every observation explicitly listed in that certificate.
 
 **Scope boundary:** this Lean theorem is finite-observation soundness only. The Lean model does not parse the JavaScript JSON payload, prove that the JavaScript verifier refines this model, or establish a polynomial identity outside the listed observations. The JavaScript verifier rejects whitespace-only feature names, while the Lean model currently rejects empty names and duplicates but does not model whitespace trimming; therefore the two validators are not yet proven equivalent on every schema edge case. The Lean model does enforce that the declared maximum degree equals the actual maximum term degree. The dedicated proof workflow must pass on the exact commit before this is described as a verified milestone.
+
+
+## T4 — cross-language JSON certificate verification
+
+The T4 branch adds a Lean 4 JSON parser for the concrete
+`aksi.finite-polynomial-invariant/v2` payload. It reads `schema`,
+`scope`, `featureNames`, `maxDegree`, `terms` (including
+`coefficient` and `featurePowers`), and `observations`. Coefficients and
+observation values are encoded as canonical decimal strings and decoded to
+Lean `Int`, so their arithmetic is arbitrary precision. Exponents and the
+declared maximum degree are parsed as natural-number JSON values and the
+structural predicate caps total degree at six.
+
+The parser returns a subtype carrying the Lean `WellFormed` proof. The
+JSON-level checker rejects parse/schema failures and reuses the formal
+finite-observation checker. The theorem
+`checkFinitePolynomialCertificateJson_sound` states that every accepted
+JSON payload parses to a well-formed certificate and its polynomial vanishes
+on every observation listed in that payload.
+
+Shared fixture files under `fixtures/` are read by both the Node.js tests and
+a Lean executable (`lake exe aksiCertificateFixtures`). The fixtures cover
+a valid certificate, noncanonical integer text, a feature-dimension mismatch,
+and a certificate with a nonzero residual. The CI workflow runs both sides.
+
+**Important boundary:** this parser proves soundness for its own decoded
+representation; it does not yet prove that every payload accepted by the
+JavaScript verifier is accepted by Lean, or vice versa. Lean's JSON parser
+requires integer-valued JSON number tokens for `maxDegree` and
+`featurePowers`; JavaScript's `Number.isSafeInteger` also accepts some
+equivalent decimal/exponent spellings. A future schema-equivalence theorem
+must either normalize those encodings or narrow both validators to the same
+canonical JSON language. Unknown extra object properties are currently
+ignored by both implementations. The checker remains finite-observation-only:
+it does not prove a universal polynomial identity or the correctness of the
+candidate-discovery algorithm.
