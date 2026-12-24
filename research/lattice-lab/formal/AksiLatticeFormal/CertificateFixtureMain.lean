@@ -18,7 +18,9 @@ def main : IO Unit := do
     checkFixture "valid.json" true,
     checkFixture "noncanonical-integer.json" false,
     checkFixture "dimension-mismatch.json" false,
-    checkFixture "nonzero-residual.json" false
+    checkFixture "nonzero-residual.json" false,
+    checkFixture "duplicate-key.json" false,
+    checkFixture "decimal-degree.json" false
   ].mapM id
   if results.all id then
     IO.println "All shared certificate fixtures passed Lean parsing and checking."
