@@ -684,3 +684,15 @@ Pipeline #214 verifies compilation and configured component checks only. It does
 - Replaced the deprecated rewrite with a simplification against an explicit reflexive `DFSResultReachable` witness.
 - Corrective source commit: `7b2d77cb12a2bc3668d15ca24ab7115b7d8571e2`.
 - This is a compiler-warning correction, not a change to the theorem statement. Exact-head CI must be rerun before acceptance.
+
+
+## Execution log — T7.10 empty-weight result semantics — 2026-12-25
+
+- Working base: `b741459694d3190732e3689ba51fbb1c03edf495` (A2 branch after T7.7–T7.9 and strict modulus validation integration).
+- Formal increment: `python_viable_target_empty_weights_iff` proves that an empty suffix retains exactly target zero; `python_viable_candidates_empty_weights_exact` proves the executable-order initial filter is `[0]` iff scale is zero and `[]` otherwise.
+- Added `dfsEmptyWeightsWitness` and `dfsEmptyInitialResultState`; `dfs_empty_weights_result_terminates` proves immediate success or root exhaustion without entering the nonempty DFS stack.
+- `dfs_empty_weights_exhaustion_matches_python_filter` connects the formal result-state outcome to the executable viability filter.
+- Python source inspection confirmed the concrete `if not ws` branch: it scans viable signed targets, returns `(target, ())` only when `target == 0`, and otherwise leaves the result as `None`.
+- Added a regression covering empty weights at scale (0), (1), and (-1) for no modular pruning, one modulus, and several moduli.
+- Scope boundary: this proves the empty-input branch of the Lean viability/result model and tests the concrete Python branch; it is not yet a proof of Python interpreter execution or a byte-level Python-to-Lean refinement.
+- CI must be checked on the final source HEAD before this increment can be called PROVED/TESTED.
