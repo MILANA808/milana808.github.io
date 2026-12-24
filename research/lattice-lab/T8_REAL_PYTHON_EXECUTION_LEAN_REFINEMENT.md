@@ -154,3 +154,18 @@ The Research Lab workflow for HEAD `c7875e7b8c04ab19ff597c73279d729fb0180f1f`, r
 | Universal refinement | **Not established** | The runtime trace and checker do not prove all possible CPython executions follow the Lean relation. |
 
 No Python production function, Lean theorem, or proof statement has been modified. The new Python files are observation and finite-checking tools only. The next T8 task is to define a canonical trace-to-Lean representation and prove the imported finite transitions, without pretending that this yields universal CPython refinement.
+
+
+## 11. Mutation-test defect found and correction
+
+A later exact-head run exposed a checker defect:
+
+- T8 HEAD `35ff588e91824f2b8dfc41c97ba5ed392c1829e8`.
+- Automated Proof Pipeline run #526: [51689763103](https://github.com/MILANA808/milana808.github.io/actions/runs/51689763103).
+- Python job ran 28 tests; 27 passed and the reordered-event mutation test failed because the checker accepted the altered event order.
+
+Cause: the checker compared the filtered viability-query list and loop-state list independently, but did not enforce their cross-kind ordering in the original event stream. Swapping the initial query and first loop-state event therefore survived the earlier checks.
+
+Correction committed at `de07311ca3ebfa73227a4979462bd68b4a37d095`: the checker now derives the expected complete event-kind sequence from each loop-boundary state and requires the observed sequence to match exactly. The reordered-event test remains as a regression test.
+
+The local prototype test suite (8 trace tests) passed after this correction against the locally reconstructed solver copy. That local run is not an exact-source CI result. The corrected exact-head pipeline is run #527 and must finish before the fix is accepted.
