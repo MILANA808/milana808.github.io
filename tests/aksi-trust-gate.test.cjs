@@ -1,6 +1,10 @@
 "use strict";
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { canonicalJSON, sha256Hex, verifyChain } = require("../scripts/aksi-trust-gate.cjs");
 
 function makeSigner() {
@@ -44,4 +48,25 @@ assert.equal(strictGate.ok, false);
 assert.ok(strictGate.errors.some((item) => item.includes("expected ALLOWED")));
 const untrusted = verifyChain([first], "", false);
 assert.equal(untrusted.ok, false);
+
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aksi-trust-gate-"));
+try {
+  const receiptPath = path.join(tempDir, "receipt.json");
+  fs.writeFileSync(receiptPath, JSON.stringify(first));
+  const cliPath = path.resolve(__dirname, "../scripts/aksi-trust-gate.cjs");
+  const cli = spawnSync(process.execPath, [
+    cliPath, "--input", receiptPath, "--trusted-fingerprint", signer.fingerprint, "--require-allowed"
+  ], { encoding: "utf8" });
+  assert.equal(cli.status, 0, cli.stderr + cli.stdout);
+  assert.match(cli.stdout, /PASS — AKSI Trust Gate/);
+
+  fs.writeFileSync(receiptPath, JSON.stringify(deferred));
+  const blocked = spawnSync(process.execPath, [
+    cliPath, "--input", receiptPath, "--trusted-fingerprint", signer.fingerprint, "--require-allowed"
+  ], { encoding: "utf8" });
+  assert.equal(blocked.status, 1, blocked.stderr + blocked.stdout);
+  assert.match(blocked.stdout, /expected ALLOWED/);
+} finally {
+  fs.rmSync(tempDir, { recursive: true, force: true });
+}
 console.log("AKSI Trust Gate tests: OK");
