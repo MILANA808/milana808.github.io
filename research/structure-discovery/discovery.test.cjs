@@ -3,7 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
-  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,\n  createFinitePolynomialCertificate, verifyFinitePolynomialCertificate,
+  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
+  createFinitePolynomialCertificate, verifyFinitePolynomialCertificate,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
