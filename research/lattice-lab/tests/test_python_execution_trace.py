@@ -32,6 +32,8 @@ class ExecutionTraceTests(unittest.TestCase):
                                   source_revision="6bb7878e58c0208bc69549b07a7a4ea5e5db5418")
         checked = verify_trace(trace, SOLVER)
         self.assertTrue(checked["accepted"])
+        self.assertEqual(trace["source"]["revision"], "6bb7878e58c0208bc69549b07a7a4ea5e5db5418")
+        self.assertEqual(trace["source"]["git_blob_sha1"], "14a00082fb858377ef1eb7b8124e526ba06fe10a")
         return trace, checked
 
     def test_success_and_push(self):
@@ -100,6 +102,14 @@ class ExecutionTraceTests(unittest.TestCase):
         trace, _ = self.run_case([1, 2], 1, 3)
         with self.assertRaises(ValueError):
             verify_trace(trace, SOLVER.with_name("not-the-solver.py"))
+
+    def test_source_git_blob_tampering_rejected(self):
+        trace, _ = self.run_case([1, 2], 1, 3)
+        damaged = copy.deepcopy(trace)
+        damaged["source"]["git_blob_sha1"] = "0" * 40
+        self.reseal(damaged)
+        with self.assertRaises(ValueError):
+            verify_trace(damaged, SOLVER)
 
 
 if __name__ == "__main__":
