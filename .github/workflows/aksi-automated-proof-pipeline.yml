@@ -63,6 +63,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
           git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
           git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
       - name: Resolve Lean dependencies
@@ -113,6 +114,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
           git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
           git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
       - name: Install pinned Lean toolchain
