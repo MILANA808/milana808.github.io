@@ -168,4 +168,15 @@ Cause: the checker compared the filtered viability-query list and loop-state lis
 
 Correction committed at `de07311ca3ebfa73227a4979462bd68b4a37d095`: the checker now derives the expected complete event-kind sequence from each loop-boundary state and requires the observed sequence to match exactly. The reordered-event test remains as a regression test.
 
-The local prototype test suite (8 trace tests) passed after this correction against the locally reconstructed solver copy. That local run is not an exact-source CI result. The corrected exact-head pipeline is run #527 and must finish before the fix is accepted.
+The local prototype test suite (8 trace tests) passed after this correction against the locally reconstructed solver copy. That local run is not an exact-source CI result. Run #527 was cancelled when a later commit superseded it. The corrected exact-head pipeline is run #528 at HEAD `5fa766de504a531025ac4aec38fa04413c305d4b`; its Python job has now passed all 28 tests, while Lean build/axiom audit and Velvet were still in progress at the last poll.
+
+
+## 12. Corrected exact-head verification
+
+At PR HEAD `5fa766de504a531025ac4aec38fa04413c305d4b`, Automated Proof Pipeline run #528 ([51689886449](https://github.com/MILANA808/milana808.github.io/actions/runs/51689886449)) reports:
+
+- Python regression: **SUCCESS**, 28 tests in 6.986 seconds.
+- Lean build / LeanChecker / axiom audit: in progress at last poll.
+- Velvet mutable DFS invariant pilot: in progress at last poll.
+
+The Python suite includes the corrected cross-kind event-order test, source SHA/Git-blob binding, state/path mutation, return mutation, and all pre-existing signed-sum tests. This establishes finite runtime observation and finite independent checking for the tested cases only. It does not establish a Lean proof from the trace or universal CPython refinement.
