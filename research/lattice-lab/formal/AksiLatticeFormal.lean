@@ -9279,4 +9279,83 @@ noncomputable def dfs_reachable_terminal_produces_result
 
 #print axioms dfs_reachable_terminal_produces_result
 
+
+/-! ## T7.8 — explicit result-state transition system
+
+The operational DFS relation previously described live-state steps and
+terminal events separately. This layer makes the solver's observable
+outcomes explicit: a live search can continue, return a verified witness,
+or terminate by exhausting the root. Invalid inputs are outside this
+typed transition system and are handled by the Python boundary validator.
+-/
+
+/-- One transition in the result-bearing DFS machine. -/
+inductive DFSResultStep
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale → DFSResultState r weights scale → Prop where
+  | continue
+      {before after : DFSOperationalState}
+      (hstep : DFSStep r weights moduli before after) :
+      DFSResultStep r weights scale moduli
+        (.running before) (.running after)
+  | returnSuccess
+      {state : DFSOperationalState}
+      (hweights : weights ≠ [])
+      (hnodup : moduli.Nodup)
+      (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+      (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+      (hreachable : DFSReachable r weights moduli
+        (dfsOperationalInitialState r weights scale moduli) state)
+      (hevent : DFSTerminalSuccess r weights moduli state) :
+      DFSResultStep r weights scale moduli
+        (.running state)
+        (.success (dfs_reachable_terminal_produces_result
+          r weights scale moduli hweights hnodup hmoduli hinitial
+          hreachable hevent))
+  | rootExhausted
+      {state next : DFSOperationalState}
+      (hevent : DFSRootExhaustion r state next) :
+      DFSResultStep r weights scale moduli
+        (.running state) (.rootExhausted)
+
+/-- Every reachable live state of a valid nonempty-input execution has
+exactly one kind of next result-machine event: continue operationally,
+return a concrete successful witness, or finish with root exhaustion.
+The event categories are disjoint by the previously proved partition. -/
+theorem dfs_reachable_live_state_has_result_step
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hlive : state.frames ≠ []) :
+    ∃ next, DFSResultStep r weights scale moduli
+      (.running state) next := by
+  have hinv :=
+    dfs_reachable_from_initial_invariant_with_index_bound
+      r weights scale moduli hweights hnodup hmoduli hinitial hreachable
+  rcases dfs_live_state_has_exact_next_event
+      r weights scale moduli hmoduli hinv hlive with
+    hforward | hterminal | hbacktrack
+  · rcases hforward with ⟨next, hstep, _hframes⟩
+    exact ⟨.running next, DFSResultStep.continue hstep⟩
+  · exact ⟨
+      .success (dfs_reachable_terminal_produces_result
+        r weights scale moduli hweights hnodup hmoduli hinitial
+        hreachable hterminal),
+      DFSResultStep.returnSuccess hweights hnodup hmoduli hinitial
+        hreachable hterminal⟩
+  · rcases hbacktrack with hpop | hroot
+    · rcases hpop with ⟨next, hstep, _hframes⟩
+      exact ⟨.running next, DFSResultStep.continue hstep⟩
+    · exact ⟨.rootExhausted, DFSResultStep.rootExhausted hroot⟩
+
+#print axioms DFSResultStep
+#print axioms dfs_reachable_live_state_has_result_step
+
 end AksiLatticeFormal
