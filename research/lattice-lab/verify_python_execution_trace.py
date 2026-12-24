@@ -73,7 +73,7 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
         if source_meta.get("sha256") != actual:
             fail("source SHA-256 mismatch")
         raw_source = Path(source_path).read_bytes()
-        blob_sha = hashlib.sha1(b"blob " + str(len(raw_source)).encode("ascii") + b"\\0" + raw_source).hexdigest()
+        blob_sha = hashlib.sha1(b"blob " + str(len(raw_source)).encode("ascii") + b"\0" + raw_source).hexdigest()
         if source_meta.get("git_blob_sha1") != blob_sha:
             fail("source Git blob SHA-1 mismatch")
 
