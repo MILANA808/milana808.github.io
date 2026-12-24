@@ -76,6 +76,26 @@ jobs:
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
 
+      - name: Check discovery experiment 01 theorem and axioms
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true DiscoveryExperiment01.lean | tee discovery-01-axioms.log
+          grep -q "DiscoveryExperiment01.step_preserves" discovery-01-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("discovery-01-axioms.log").read_text()
+          m = re.search(r"'DiscoveryExperiment01\\.step_preserves' depends on axioms: \\[([^\\]]*)\\]", s)
+          if m:
+              axioms = {x.strip() for x in m.group(1).split(",") if x.strip()}
+              if not axioms <= {"propext", "Classical.choice", "Quot.sound"}:
+                  raise SystemExit("Unexpected axioms: " + repr(axioms))
+          elif "'DiscoveryExperiment01.step_preserves' does not depend on any axioms" not in s:
+              raise SystemExit("Missing axiom audit output")
+          PY
+
   verification-report:
     name: Verification report and failure tracking
     if: always()
