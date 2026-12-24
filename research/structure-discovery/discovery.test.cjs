@@ -136,3 +136,8 @@ test('certificate creator refuses to certify a candidate failing a supplied obse
   assert.throws(() => createFinitePolynomialCertificate(candidate, ['x', 'y'], observations),
     /fails on a supplied observation/);
 });
+
+test('certificate creator rejects an empty polynomial candidate', () => {
+  assert.throws(() => createFinitePolynomialCertificate({ terms: [] }, ['x'], [[0]]),
+    /candidate terms/);
+});

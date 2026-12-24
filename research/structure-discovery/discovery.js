@@ -232,9 +232,29 @@ function discoverPolynomialWithCounterexampleRefinement(trainingRows, validation
 
 
 function createFinitePolynomialCertificate(candidate, featureNames, observations) {
-  if (!candidate || !Array.isArray(candidate.terms) || !Array.isArray(featureNames) ||
+  if (!candidate || !Array.isArray(candidate.terms) || candidate.terms.length === 0 ||
+      !Array.isArray(featureNames) || featureNames.length === 0 ||
+      featureNames.some(name => typeof name !== 'string' || name.trim().length === 0) ||
+      new Set(featureNames).size !== featureNames.length ||
       !Array.isArray(observations) || observations.length === 0) {
-    throw new TypeError('candidate, feature names, and nonempty observations are required');
+    throw new TypeError('candidate terms, unique feature names, and nonempty observations are required');
+  }
+  for (const term of candidate.terms) {
+    if (!term || !Array.isArray(term.featurePowers) ||
+        term.featurePowers.length !== featureNames.length ||
+        !Number.isSafeInteger(Number(term.coefficient)) ||
+        BigInt(term.coefficient) === 0n ||
+        term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0) ||
+        term.featurePowers.reduce((sum, power) => sum + power, 0) > 6) {
+      throw new TypeError('candidate contains an invalid or unsupported polynomial term');
+    }
+  }
+  for (const row of observations) {
+    if (!Array.isArray(row) || row.length !== featureNames.length ||
+        row.some(value => !(typeof value === 'bigint' ||
+          (typeof value === 'number' && Number.isSafeInteger(value))))) {
+      throw new TypeError('each observation must contain one exact integer per feature');
+    }
   }
   for (const row of observations) {
     if (validatePolynomialCandidate(candidate, row) !== 0n) {

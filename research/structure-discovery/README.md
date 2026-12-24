@@ -23,7 +23,7 @@ The input feature map is supplied by the experiment. The polynomial extension au
 Run:
 
 ```sh
-node --test research/structure-discovery/discovery.test.cjs
+node --test research/structure-discovery/*.test.cjs
 ```
 
 | Family | Discovery observations | Independent finite validation | Candidate relation |
@@ -39,7 +39,7 @@ These are rediscoveries of elementary conservation identities. Their role is to 
 
 ## What is and is not established
 
-- **Established by executable tests:** the implementation returns the stated nullspace basis on the included training samples; the listed candidates pass the explicitly enumerated validation domains; the false candidate is rejected with a concrete witness; a counterexample-guided loop adds a failed witness and recomputes candidates; an empty candidate space is not reported as success.
+- **Established by executable tests:** the implementation returns the stated nullspace basis on the included training samples; the separate verifier rejects malformed encodings, unsupported degrees, duplicate terms, and altered coefficients; the listed candidates pass the explicitly enumerated validation domains; the false candidate is rejected with a concrete witness; a counterexample-guided loop adds a failed witness and recomputes candidates; an empty candidate space is not reported as success.
 - **Not established:** universal validity for all finite sizes; completeness of the candidate language; uniqueness or mathematical importance of a candidate; proof of any conjecture; ability to infer useful feature maps autonomously. The polynomial experiment validates on five unseen values but remains finite evidence.
 - **Important limitation:** finite validation is evidence, not proof. A relation may hold on every tested object and fail at a larger size.
 - **Arithmetic limitation:** feature inputs must be safe JavaScript integers or BigInts. The enumeration helpers are intentionally bounded by bit-mask representation and are only used at the small sizes in these tests.
