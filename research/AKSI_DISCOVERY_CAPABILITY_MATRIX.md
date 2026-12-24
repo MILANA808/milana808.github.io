@@ -145,3 +145,28 @@ This matrix does not claim:
 - a single success establishes generalization or AGI.
 
 **Decision:** do not create another standalone Experiment 02 with a duplicate nullspace implementation. The research bottleneck is the missing audited connection from source semantics to conjecture generation and independent challenge, followed by formal proof and implementation refinement.
+
+
+## 7. Recommended first source-level challenge: the explicit-stack signed-sum DFS
+
+A useful candidate has been identified in the PR #443 source snapshot:
+
+- Python source: `research/lattice-lab/signed_sum_solver.py`
+- Source blob SHA at PR #443 head: `14a00082fb858377ef1eb7b8124e526ba06fe10a`
+- The program uses an explicit stack, mutable coefficient path, suffix capacity, suffix GCD, and exact residue tables.
+- PR #443's own status report explicitly leaves a well-founded decreasing measure for concrete Python steps and root exhaustion as an open obligation.
+
+This is a stronger next challenge than inventing another three-counter oracle: ask the discovery process to infer a termination ranking function (and, separately, useful loop-state invariants) from a frozen Python-only snapshot. Do **not** give it the Lean formalization, PR #443 description, proof log, or the already stated operational invariant. The evaluator may retain those materials separately, but must not expose them to the discovery process.
+
+This is a blind *rediscovery / proof-obligation challenge*, not a claim that the target theorem is new: the Python source is known and the formalization work has already been human-guided. The exact ranking expression is not yet known or supplied. A candidate only counts if it is stated precisely, challenged against concrete transitions, and proved well-founded in Lean. A proof about an abstract relation must still be connected to the Python implementation by a separately checked refinement argument.
+
+### Required isolation test before using this target
+
+1. Build a clean discovery bundle containing only the frozen Python source, minimal runtime, and declared input/output contract.
+2. Exclude all Lean files, PR descriptions, proof logs, issue/PR comments, expected invariants, and human notes.
+3. Hash and publish the exact bundle manifest before running.
+4. Ask for candidate ranking measures without providing the desired formula or a hand-written measure template beyond the allowed grammar.
+5. Keep the evaluator's expected proof obligations and acceptance tests sealed until candidate submission.
+6. If any target information leaks through names, comments, docstrings, tests, or fixtures, record it and downgrade the result from blind to assisted.
+
+**Proposed Experiment 02 objective:** discover a well-founded ranking measure for the concrete explicit-stack DFS from source observations, then prove termination for the formalized transition relation and prove that the relation refines the frozen Python code. If this fails, retain the failed candidates and the smallest counterexample; do not silently replace the target with an easier synthetic example.
