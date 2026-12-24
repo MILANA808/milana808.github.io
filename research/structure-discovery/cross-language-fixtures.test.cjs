@@ -1,0 +1,39 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { verifyFinitePolynomialCertificate } = require('./verify-certificate.js');
+
+const fixture = name => JSON.parse(fs.readFileSync(
+  path.join(__dirname, 'fixtures', name), 'utf8'));
+
+test('shared valid JSON fixture is accepted by the independent JavaScript verifier', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('valid.json'));
+  assert.deepEqual(result, {
+    valid: true,
+    checked: 4,
+    scope: 'finite-observations-only'
+  });
+});
+
+test('shared malformed canonical integer fixture is rejected', () => {
+  assert.equal(
+    verifyFinitePolynomialCertificate(fixture('noncanonical-integer.json')).valid,
+    false
+  );
+});
+
+test('shared dimension mismatch fixture is rejected', () => {
+  assert.equal(
+    verifyFinitePolynomialCertificate(fixture('dimension-mismatch.json')).valid,
+    false
+  );
+});
+
+test('shared nonzero residual fixture is rejected', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('nonzero-residual.json'));
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'nonzero residual');
+  assert.equal(result.residual, '1');
+});
