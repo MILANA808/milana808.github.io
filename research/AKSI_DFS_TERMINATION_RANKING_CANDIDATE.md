@@ -24,7 +24,7 @@ The relevant existing declarations include:
 - `dfs_execution_terminates`;
 - `dfs_nonempty_result_execution_terminates`.
 
-These declarations define a natural-valued remaining-work measure, prove strict decrease for each ordinary transition and root exhaustion, and establish finite termination of the abstract operational machine under the stated invariant.
+These declarations define a natural-valued remaining-work measure, prove strict decrease for each ordinary transition and root exhaustion, and establish finite termination of the abstract operational machine under the stated invariant. The PR #443 exact-head Automated Proof Pipeline #513 (run [51677800112](https://github.com/MILANA808/milana808.github.io/actions/runs/51677800112)) completed SUCCESS, including `lake build --wfail` and unfinished-proof-placeholder rejection. The visible run steps do not show a separate LeanChecker or axiom-audit step, so this report does not claim either was run.
 
 ## 2. Existing Python / Lean refinement declarations
 
