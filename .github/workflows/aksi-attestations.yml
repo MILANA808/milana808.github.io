@@ -35,7 +35,9 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
           git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
-          git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
+          if [[ "$SOURCE_HEAD_SHA" != "$(git rev-parse HEAD)" ]]; then
+            git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
+          fi
 
       - name: Install pinned Lean toolchain
         shell: bash
