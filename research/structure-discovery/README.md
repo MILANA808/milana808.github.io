@@ -73,7 +73,7 @@ The code has no third-party runtime dependencies. The exact test command and gen
 
 The formal project at research/lattice-lab/formal now includes AksiLatticeFormal.StructureCertificate. It models integer polynomial terms, exact evaluation over integer observation rows, certificate well-formedness, and a Boolean checker. The central theorem states that an accepted certificate is well-formed and its polynomial evaluates to zero on every observation explicitly listed in that certificate.
 
-**Scope boundary:** this Lean theorem is finite-observation soundness only. The Lean model does not parse the JavaScript JSON payload, prove that the JavaScript verifier refines this model, or establish a polynomial identity outside the listed observations. The JavaScript verifier rejects whitespace-only feature names, while the Lean model currently rejects empty names and duplicates but does not model whitespace trimming; therefore the two validators are not yet proven equivalent on every schema edge case. The Lean model does enforce that the declared maximum degree equals the actual maximum term degree. The dedicated proof workflow must pass on the exact commit before this is described as a verified milestone.
+**Scope boundary:** the abstract theorem in this module is finite-observation soundness only. The T4 extension now parses actual JSON into this model, but does not prove equivalence of all JavaScript and Lean parsing behaviors, nor does it establish a polynomial identity outside the listed observations. The Lean structural predicate checks nonempty, unique feature names and rejects names consisting only of ASCII space/tab/newline/carriage-return characters. The Lean model also enforces that the declared maximum degree equals the actual maximum term degree. Exact-head CI is required before describing a particular revision as verified.
 
 
 ## T4 — cross-language JSON certificate verification
@@ -97,7 +97,12 @@ on every observation listed in that payload.
 Shared fixture files under `fixtures/` are read by both the Node.js tests and
 a Lean executable (`lake exe aksiCertificateFixtures`). The fixtures cover
 a valid certificate, noncanonical integer text, a feature-dimension mismatch,
-and a certificate with a nonzero residual. The CI workflow runs both sides.
+a certificate with a nonzero residual, duplicate JSON object keys, and a
+decimal-form degree token. The last two deliberately expose current parser
+language differences: JavaScript JSON.parse accepts a duplicate key (using
+the last value) and Number.isSafeInteger accepts 2.0, while Lean's JSON parser
+rejects duplicate keys and getNat? requires an integer-form token. CI asserts
+these differing outcomes rather than pretending the validators are equivalent.
 
 **Important boundary:** this parser proves soundness for its own decoded
 representation; it does not yet prove that every payload accepted by the
