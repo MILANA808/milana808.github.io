@@ -99,6 +99,33 @@ function validateCandidate(candidate, rows) {
   return { valid: true, checked: rows.length };
 }
 
+function discoverWithCounterexampleRefinement(trainingRows, validationRows, featureNames, maxIterations = 100) {
+  const observations = trainingRows.map(row => [...row]);
+  const counterexamples = [];
+  for (let iteration = 0; iteration < maxIterations; iteration++) {
+    const discovery = discoverLinearInvariants(observations, featureNames);
+    let witness = null;
+    for (const candidate of discovery.candidates) {
+      const checked = validateCandidate(candidate.coefficients, validationRows);
+      if (!checked.valid) { witness = checked.row; break; }
+    }
+    if (witness === null) {
+      return { converged: true, iterations: iteration + 1, observations: observations.length,
+        counterexamples, discovery };
+    }
+    const key = JSON.stringify(witness.map(String));
+    if (observations.some(row => JSON.stringify(row.map(String)) === key)) {
+      return { converged: false, reason: 'validation witness already belongs to training set',
+        iterations: iteration + 1, observations: observations.length, counterexamples, discovery };
+    }
+    observations.push([...witness]);
+    counterexamples.push(witness);
+  }
+  return { converged: false, reason: 'iteration limit reached', iterations: maxIterations,
+    observations: observations.length, counterexamples,
+    discovery: discoverLinearInvariants(observations, featureNames) };
+}
+
 function combinations(n, k, start = 0, prefix = [], out = []) {
   if (prefix.length === k) { out.push(prefix); return out; }
   for (let i = start; i <= n - (k - prefix.length); i++) combinations(n, k, i + 1, [...prefix, i], out);
@@ -148,5 +175,6 @@ function setPartitions(n) {
 }
 
 module.exports = {
-  discoverLinearInvariants, validateCandidate, undirectedGraphs, directedGraphs, setPartitions
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
+  undirectedGraphs, directedGraphs, setPartitions
 };
