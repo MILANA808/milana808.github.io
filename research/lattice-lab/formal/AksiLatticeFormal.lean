@@ -9631,26 +9631,37 @@ branch is intentionally handled by T7.10 and never creates this root frame. -/
 def pythonDFSInitialState
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
     PythonDFSState :=
-  let candidates := pythonViableCandidatesExecutable
-    r weights 0 0 moduli (pythonSignedInitialTargets scale)
-  if candidates = [] then
+  if weights = [] then
     { stack := [], path := [] }
   else
-    { stack :=
-        [{ index := 0, partialSum := 0, candidates := candidates,
-           nextCoefficient := -(r : ℤ) }],
-      path := [] }
+    let candidates := pythonViableCandidatesExecutable
+      r weights 0 0 moduli (pythonSignedInitialTargets scale)
+    if candidates = [] then
+      { stack := [], path := [] }
+    else
+      { stack :=
+          [{ index := 0, partialSum := 0, candidates := candidates,
+             nextCoefficient := -(r : ℤ) }],
+        path := [] }
 
-/-- Initial Python state and the established Lean initial state agree
-exactly after reversing the Python stack. -/
+/-- The empty-weight special branch never constructs a DFS frame. -/
+theorem python_empty_weights_initial_stack_is_empty
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ) :
+    (pythonDFSInitialState r [] scale moduli).stack = [] := by
+  simp [pythonDFSInitialState]
+
+/-- On the nonempty-input branch, Python's initial state and the
+established Lean initial state agree after reversing the Python stack. -/
 theorem python_initial_state_refines_lean
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ []) :
     PythonDFSStateMatchesLean
       (pythonDFSInitialState r weights scale moduli)
       (dfsOperationalInitialState r weights scale moduli) := by
   unfold PythonDFSStateMatchesLean pythonDFSStateToLean
     pythonDFSInitialState dfsOperationalInitialState
     pythonStackToLeanStack
+  simp [hweights]
   by_cases h :
       pythonViableCandidatesExecutable r weights 0 0 moduli
         (pythonSignedInitialTargets scale) = []
