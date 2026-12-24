@@ -9668,9 +9668,33 @@ theorem python_initial_state_refines_lean
   · simp [h]
   · simp [h]
 
+/-- Cursor bounds transported from the Lean operational invariant.
+This is a state predicate, not an extra guard in the Python transition. -/
+def PythonDFSStateCursorBound (r : ℕ) (s : PythonDFSState) : Prop :=
+  ∀ frame ∈ s.stack,
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1
+
+theorem python_dfs_cursor_bound_of_lean_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (s : PythonDFSState)
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    PythonDFSStateCursorBound r s := by
+  intro frame hframe
+  rcases hinv with
+    ⟨_hweights, _hnodup, _hmatch, _hshape, hcursor, _hparent,
+      _hprovenance, _hpruning, _hpath, _hbounded⟩
+  have hlean : frame ∈ (pythonDFSStateToLean s).frames := by
+    simp [pythonDFSStateToLean, pythonStackToLeanStack, List.mem_reverse]
+    exact hframe
+  exact hcursor frame hlean
+
 /-- Python's nonterminal loop transitions in its native bottom-first
 stack order. The cursor in each guard is the old cursor. In particular,
-push records the parent's increment before appending the child. -/
+push records the parent's increment before appending the child. Pop has
+exactly Python's guard next_coefficient > radius; its upper cursor bound
+is supplied separately by the reachable-state invariant. -/
 inductive PythonDFSStep
     (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
     PythonDFSState → PythonDFSState → Prop where
@@ -9728,8 +9752,7 @@ inductive PythonDFSStep
       (rest : List DFSOperationalFrame)
       (parent child : DFSOperationalFrame)
       (hstack : s.stack = rest ++ [parent, child])
-      (hcursorBeyond : (r : ℤ) < child.nextCoefficient)
-      (hcursorBound : child.nextCoefficient ≤ (r : ℤ) + 1) :
+      (hcursorBeyond : (r : ℤ) < child.nextCoefficient) :
       PythonDFSStep r weights moduli s
         { stack := rest ++ [parent], path := s.path.dropLast }
 
@@ -9771,8 +9794,10 @@ inductive PythonDFSRootExhaustion (r : ℕ) :
 existing Lean transition. This theorem uses the actual bottom-first update
 forms rather than defining Python transitions as Lean transitions. -/
 theorem python_dfs_step_refines_lean
-    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
     {python python' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean python))
     (hstep : PythonDFSStep r weights moduli python python') :
     DFSStep r weights moduli
       (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
@@ -9797,17 +9822,70 @@ theorem python_dfs_step_refines_lean
         (DFSStep.push (pythonDFSStateToLean python) parent child rest.reverse
           coefficient weight hframes hcursor hcoefficient hweight hindex hsum
           hchildCursor hcandidates hnonterminal hviable)
-  | pop rest parent child hstack hcursorBeyond hcursorBound =>
+  | pop rest parent child hstack hcursorBeyond =>
       have hframes :
           (pythonDFSStateToLean python).frames =
             child :: parent :: rest.reverse := by
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hcursorBound :
+          child.nextCoefficient ≤ (r : ℤ) + 1 := by
+        have hbound := python_dfs_cursor_bound_of_lean_invariant
+          r weights scale moduli python hinv
+        exact (hbound child (by simp [hstack])).2
       have hcursor : child.nextCoefficient = (r : ℤ) + 1 := by
         omega
       simpa [pythonDFSStateToLean, pythonStackToLeanStack,
         operationalPop, hstack] using
         (DFSStep.pop (pythonDFSStateToLean python) child parent rest.reverse
           hframes hcursor)
+
+/-- Finite Python execution traces, with their own concrete transition
+relation rather than an alias for the Lean trace relation. -/
+inductive PythonDFSReachable
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (start : PythonDFSState) : PythonDFSState → Prop where
+  | refl : PythonDFSReachable r weights moduli start start
+  | step {s s' : PythonDFSState}
+      (h : PythonDFSReachable r weights moduli start s)
+      (hs : PythonDFSStep r weights moduli s s') :
+      PythonDFSReachable r weights moduli start s'
+
+theorem python_dfs_reachable_preserves_lean_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {start state : PythonDFSState}
+    (hstart : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start))
+    (htrace : PythonDFSReachable r weights moduli start state) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean state) := by
+  induction htrace with
+  | refl => exact hstart
+  | step htrace hstep ih =>
+      have hleanStep := python_dfs_step_refines_lean
+        r weights scale moduli ih hstep
+      exact dfs_step_preserves_invariant r weights scale moduli
+        hmoduli ih hleanStep
+
+/-- Every finite concrete Python trace lifts step-for-step to the existing
+Lean operational reachability relation. -/
+theorem python_dfs_reachable_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {start state : PythonDFSState}
+    (hstart : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start))
+    (htrace : PythonDFSReachable r weights moduli start state) :
+    DFSReachable r weights moduli
+      (pythonDFSStateToLean start) (pythonDFSStateToLean state) := by
+  induction htrace with
+  | refl => exact DFSReachable.refl
+  | step htrace hstep ih =>
+      have hinv := python_dfs_reachable_preserves_lean_invariant
+        r weights scale moduli hmoduli hstart
+        (PythonDFSReachable.step htrace hstep)
+      exact DFSReachable.step ih
+        (python_dfs_step_refines_lean r weights scale moduli hinv hstep)
 
 /-- Python terminal success maps to the Lean terminal event without
 inventing an ordinary state transition. -/
