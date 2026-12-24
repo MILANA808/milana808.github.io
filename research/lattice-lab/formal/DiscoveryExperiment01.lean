@@ -15,9 +15,9 @@ def weight (s : State) : Nat := 2 * s.1 + s.2.1 + s.2.2
 theorem step_preserves (s : State) : weight (step s) = weight s := by
   rcases s with ⟨a, b, c⟩
   by_cases ha : a > 0
-  · simp [step, weight, ha] <;> omega
+  · simp [step, weight, ha]; omega
   · by_cases hb : b > 0
-    · simp [step, weight, ha, hb] <;> omega
+    · simp [step, weight, ha, hb]; omega
     · simp [step, ha, hb]
 
 #print axioms step_preserves
