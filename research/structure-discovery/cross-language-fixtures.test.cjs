@@ -37,3 +37,13 @@ test('shared nonzero residual fixture is rejected', () => {
   assert.equal(result.reason, 'nonzero residual');
   assert.equal(result.residual, '1');
 });
+
+test('JavaScript JSON.parse accepts duplicate keys using the final value (Lean intentionally rejects this encoding)', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('duplicate-key.json'));
+  assert.equal(result.valid, true);
+});
+
+test('JavaScript Number.isSafeInteger accepts decimal-form degree tokens (Lean currently requires integer-form tokens)', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('decimal-degree.json'));
+  assert.equal(result.valid, true);
+});
