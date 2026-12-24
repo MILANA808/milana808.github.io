@@ -9595,3 +9595,265 @@ theorem dfs_empty_weights_exhaustion_matches_python_filter
 #print axioms dfs_empty_weights_exhaustion_matches_python_filter
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T7.11 — concrete Python bottom-first DFS state and Lean refinement
+
+The executable Python stores frames in append order (root at index zero,
+active frame at stack[-1]). Lean stores the same frames in reverse order.
+The transition constructors below are stated over the Python order and
+perform the same list updates as the while-loop. Terminal success is an
+event, not a fake state transition: Python breaks and returns immediately.
+Root exhaustion is a separate event because Python pops the root without
+calling path.pop().
+-/
+
+/-- Concrete Python-side mutable DFS state. The stack is bottom-first. -/
+structure PythonDFSState where
+  stack : List DFSOperationalFrame
+  path : List ℤ
+  deriving DecidableEq, Repr
+
+/-- Translate Python's bottom-first stack to Lean's active-first state. -/
+def pythonDFSStateToLean (s : PythonDFSState) : DFSOperationalState :=
+  { frames := pythonStackToLeanStack s.stack, path := s.path }
+
+/-- Exact state correspondence: reverse(stack) is the Lean frame list,
+and the mutable path is unchanged. -/
+def PythonDFSStateMatchesLean
+    (python : PythonDFSState) (lean : DFSOperationalState) : Prop :=
+  pythonDFSStateToLean python = lean
+
+/-- Concrete nonempty-input Python initialization. The empty-weight special
+branch is intentionally handled by T7.10 and never creates this root frame. -/
+def pythonDFSInitialState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    PythonDFSState :=
+  let candidates := pythonViableCandidatesExecutable
+    r weights 0 0 moduli (pythonSignedInitialTargets scale)
+  if candidates = [] then
+    { stack := [], path := [] }
+  else
+    { stack :=
+        [{ index := 0, partialSum := 0, candidates := candidates,
+           nextCoefficient := -(r : ℤ) }],
+      path := [] }
+
+/-- Initial Python state and the established Lean initial state agree
+exactly after reversing the Python stack. -/
+theorem python_initial_state_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    PythonDFSStateMatchesLean
+      (pythonDFSInitialState r weights scale moduli)
+      (dfsOperationalInitialState r weights scale moduli) := by
+  unfold PythonDFSStateMatchesLean pythonDFSStateToLean
+    pythonDFSInitialState dfsOperationalInitialState
+    pythonStackToLeanStack
+  by_cases h :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) = []
+  · simp [h]
+  · simp [h]
+
+/-- Python's nonterminal loop transitions in its native bottom-first
+stack order. The cursor in each guard is the old cursor. In particular,
+push records the parent's increment before appending the child. -/
+inductive PythonDFSStep
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → PythonDFSState → Prop where
+  | advance
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (frame : DFSOperationalFrame)
+      (weight : ℤ)
+      (hstack : s.stack = rest ++ [frame])
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hnotPush :
+        ¬ (frame.index + 1 < weights.length ∧
+          pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates ≠ []))
+      (hnotSuccess :
+        ¬ (frame.index + 1 = weights.length ∧
+          ∃ target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates,
+            frame.partialSum + frame.nextCoefficient * weight = target)) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+          path := s.path }
+
+  | push
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (parent child : DFSOperationalFrame)
+      (coefficient weight : ℤ)
+      (hstack : s.stack = rest ++ [parent])
+      (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+      (hcoefficient : coefficient = parent.nextCoefficient)
+      (hweight : weights[parent.index]? = some weight)
+      (hindex : child.index = parent.index + 1)
+      (hsum : child.partialSum = parent.partialSum + coefficient * weight)
+      (hchildCursor : child.nextCoefficient = -(r : ℤ))
+      (hcandidates : child.candidates =
+        pythonViableCandidatesExecutable
+          r weights child.index child.partialSum moduli parent.candidates)
+      (hnonterminal : child.index < weights.length)
+      (hviable : child.candidates ≠ []) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++
+            [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+              child],
+          path := s.path ++ [coefficient] }
+
+  | pop
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (parent child : DFSOperationalFrame)
+      (hstack : s.stack = rest ++ [parent, child])
+      (hcursorBeyond : (r : ℤ) < child.nextCoefficient)
+      (hcursorBound : child.nextCoefficient ≤ (r : ℤ) + 1) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++ [parent], path := s.path.dropLast }
+
+/-- Python's terminal-success branch is an event with no successor state:
+the loop breaks and returns (target, path ++ [coefficient]). -/
+inductive PythonDFSTerminalSuccess
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → Prop where
+  | found
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (frame : DFSOperationalFrame)
+      (weight coefficient target : ℤ)
+      (hstack : s.stack = rest ++ [frame])
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hterminal : frame.index + 1 = weights.length)
+      (hcoefficient : coefficient = frame.nextCoefficient)
+      (hviable :
+        target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + coefficient * weight)
+          moduli frame.candidates)
+      (hsuccess : frame.partialSum + coefficient * weight = target) :
+      PythonDFSTerminalSuccess r weights moduli s
+
+/-- Python root exhaustion performs stack.pop() but skips path.pop(),
+because no parent frame remains. -/
+inductive PythonDFSRootExhaustion (r : ℕ) :
+    PythonDFSState → PythonDFSState → Prop where
+  | exhausted
+      (s : PythonDFSState)
+      (root : DFSOperationalFrame)
+      (hstack : s.stack = [root])
+      (hcursorBeyond : (r : ℤ) < root.nextCoefficient) :
+      PythonDFSRootExhaustion r s { stack := [], path := s.path }
+
+/-- Every concrete Python nonterminal transition maps to the corresponding
+existing Lean transition. This theorem uses the actual bottom-first update
+forms rather than defining Python transitions as Lean transitions. -/
+theorem python_dfs_step_refines_lean
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {python python' : PythonDFSState}
+    (hstep : PythonDFSStep r weights moduli python python') :
+    DFSStep r weights moduli
+      (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
+  cases hstep with
+  | advance s rest frame weight hstack hcursor hweight hnotPush hnotSuccess =>
+      have hframes :
+          (pythonDFSStateToLean s).frames = frame :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hout :
+          pythonDFSStateToLean
+              { stack := rest ++
+                  [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+                path := s.path } =
+            operationalAdvance (pythonDFSStateToLean s) := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack,
+          operationalAdvance, advanceOperationalFrames, hstack]
+      rw [hframes, ← hout]
+      exact DFSStep.advance (pythonDFSStateToLean s) frame rest.reverse
+        weight rfl hcursor hweight hnotPush hnotSuccess
+  | push s rest parent child coefficient weight hstack hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      have hframes :
+          (pythonDFSStateToLean s).frames = parent :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hout :
+          pythonDFSStateToLean
+              { stack := rest ++
+                  [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+                    child],
+                path := s.path ++ [coefficient] } =
+            operationalPushChild (pythonDFSStateToLean s) child coefficient := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack,
+          operationalPushChild, operationalAdvance, advanceOperationalFrames,
+          hstack]
+      rw [hframes, ← hout]
+      exact DFSStep.push (pythonDFSStateToLean s) parent child rest.reverse
+        coefficient weight rfl hcursor hcoefficient hweight hindex hsum
+        hchildCursor hcandidates hnonterminal hviable
+  | pop s rest parent child hstack hcursorBeyond hcursorBound =>
+      have hframes :
+          (pythonDFSStateToLean s).frames =
+            child :: parent :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hcursor : child.nextCoefficient = (r : ℤ) + 1 := by
+        omega
+      have hout :
+          pythonDFSStateToLean
+              { stack := rest ++ [parent], path := s.path.dropLast } =
+            operationalPop (pythonDFSStateToLean s) := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack,
+          operationalPop, hstack]
+      rw [hframes, ← hout]
+      exact DFSStep.pop (pythonDFSStateToLean s) child parent rest.reverse
+        rfl hcursor
+
+/-- Python terminal success maps to the Lean terminal event without
+inventing an ordinary state transition. -/
+theorem python_terminal_success_refines_lean
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {python : PythonDFSState}
+    (hevent : PythonDFSTerminalSuccess r weights moduli python) :
+    DFSTerminalSuccess r weights moduli
+      (pythonDFSStateToLean python) := by
+  cases hevent with
+  | found s rest frame weight coefficient target hstack hcursor
+      hweight hterminal hcoefficient hviable hsuccess =>
+      have hframes :
+          (pythonDFSStateToLean s).frames = frame :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      exact DFSTerminalSuccess.found (pythonDFSStateToLean s)
+        frame rest.reverse weight coefficient target hframes hcursor
+        hweight hterminal hcoefficient hviable hsuccess
+
+/-- Python root exhaustion maps to the Lean root-exhaustion event. -/
+theorem python_root_exhaustion_refines_lean
+    (r : ℕ) {python python' : PythonDFSState}
+    (hevent : PythonDFSRootExhaustion r python python') :
+    DFSRootExhaustion r
+      (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
+  cases hevent with
+  | exhausted s root hstack hcursorBeyond =>
+      have hframes :
+          (pythonDFSStateToLean s).frames = [root] := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hout :
+          pythonDFSStateToLean { stack := [], path := s.path } =
+            operationalRootPop (pythonDFSStateToLean s) := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack,
+          operationalRootPop, hstack]
+      rw [hframes, ← hout]
+      exact DFSRootExhaustion.exhausted (pythonDFSStateToLean s)
+        root rfl hcursorBeyond
+
+end AksiLatticeFormal
