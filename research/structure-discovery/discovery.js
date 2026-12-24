@@ -1,0 +1,152 @@
+'use strict';
+
+// Exact, dependency-free discovery of homogeneous integer linear invariants.
+// A candidate c is an invariant when every observed feature row x satisfies c·x = 0.
+
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+function lcm(a, b) {
+  if (a === 0n || b === 0n) return 0n;
+  return (a / gcd(a, b)) * b;
+}
+
+function frac(n, d = 1n) {
+  if (d === 0n) throw new RangeError('zero denominator');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+
+function sub(a, b) { return frac(a.n * b.d - b.n * a.d, a.d * b.d); }
+function mul(a, b) { return frac(a.n * b.n, a.d * b.d); }
+function div(a, b) { if (b.n === 0n) throw new RangeError('division by zero'); return frac(a.n * b.d, a.d * b.n); }
+
+function rref(input, width) {
+  const a = input.map(row => row.map(v => frac(BigInt(v))));
+  let pivotRow = 0;
+  const pivots = [];
+  for (let col = 0; col < width && pivotRow < a.length; col++) {
+    let found = pivotRow;
+    while (found < a.length && a[found][col].n === 0n) found++;
+    if (found === a.length) continue;
+    [a[pivotRow], a[found]] = [a[found], a[pivotRow]];
+    const pivot = a[pivotRow][col];
+    a[pivotRow] = a[pivotRow].map(v => div(v, pivot));
+    for (let row = 0; row < a.length; row++) {
+      if (row === pivotRow || a[row][col].n === 0n) continue;
+      const factor = a[row][col];
+      a[row] = a[row].map((v, j) => sub(v, mul(factor, a[pivotRow][j])));
+    }
+    pivots.push(col);
+    pivotRow++;
+  }
+  return { matrix: a, pivots };
+}
+
+function primitiveIntegerVector(values) {
+  let denominator = 1n;
+  for (const v of values) denominator = lcm(denominator, v.d);
+  let ints = values.map(v => v.n * (denominator / v.d));
+  let common = 0n;
+  for (const v of ints) common = gcd(common, v);
+  if (common !== 0n) ints = ints.map(v => v / common);
+  const first = ints.find(v => v !== 0n);
+  if (first < 0n) ints = ints.map(v => -v);
+  return ints;
+}
+
+function discoverLinearInvariants(rows, featureNames) {
+  if (!Array.isArray(rows) || rows.length === 0) throw new TypeError('at least one sample row is required');
+  if (!Array.isArray(featureNames) || featureNames.length < 2) throw new TypeError('at least two feature names are required');
+  const width = featureNames.length;
+  if (rows.some(row => !Array.isArray(row) || row.length !== width ||
+      row.some(value => !(typeof value === 'bigint' || (typeof value === 'number' && Number.isSafeInteger(value)))))) {
+    throw new TypeError('each sample must contain exactly one safe integer per named feature');
+  }
+  const { matrix, pivots } = rref(rows, width);
+  const free = Array.from({ length: width }, (_, i) => i).filter(i => !pivots.includes(i));
+  const basis = free.map(freeCol => {
+    const vector = Array.from({ length: width }, () => frac(0n));
+    vector[freeCol] = frac(1n);
+    pivots.forEach((pivotCol, row) => { vector[pivotCol] = frac(-matrix[row][freeCol].n, matrix[row][freeCol].d); });
+    return primitiveIntegerVector(vector);
+  });
+  return {
+    rank: pivots.length,
+    nullity: basis.length,
+    candidates: basis.map(coefficients => ({
+      coefficients: coefficients.map(String),
+      terms: coefficients.map((coefficient, i) => ({ feature: featureNames[i], coefficient: String(coefficient) })).filter(x => x.coefficient !== '0')
+    }))
+  };
+}
+
+function evaluateCandidate(candidate, row) {
+  if (candidate.length !== row.length) throw new TypeError('candidate and feature row dimensions differ');
+  return candidate.reduce((sum, coefficient, i) => sum + BigInt(coefficient) * BigInt(row[i]), 0n);
+}
+
+function validateCandidate(candidate, rows) {
+  for (let i = 0; i < rows.length; i++) {
+    const value = evaluateCandidate(candidate, rows[i]);
+    if (value !== 0n) return { valid: false, counterexampleIndex: i, residual: String(value), row: rows[i] };
+  }
+  return { valid: true, checked: rows.length };
+}
+
+function combinations(n, k, start = 0, prefix = [], out = []) {
+  if (prefix.length === k) { out.push(prefix); return out; }
+  for (let i = start; i <= n - (k - prefix.length); i++) combinations(n, k, i + 1, [...prefix, i], out);
+  return out;
+}
+
+function undirectedGraphs(n) {
+  const possible = combinations(n, 2);
+  const total = 1 << possible.length;
+  const graphs = [];
+  for (let mask = 0; mask < total; mask++) {
+    const edges = possible.filter((_, i) => (mask & (1 << i)) !== 0);
+    const degrees = Array(n).fill(0);
+    for (const [u, v] of edges) { degrees[u]++; degrees[v]++; }
+    const degreeSum = degrees.reduce((sum, degree) => sum + degree, 0);
+    graphs.push([degreeSum, edges.length]);
+  }
+  return graphs;
+}
+
+function directedGraphs(n) {
+  const arcs = [];
+  for (let from = 0; from < n; from++) for (let to = 0; to < n; to++) if (from !== to) arcs.push([from, to]);
+  const total = 1 << arcs.length;
+  const graphs = [];
+  for (let mask = 0; mask < total; mask++) {
+    const outdegree = Array(n).fill(0);
+    const indegree = Array(n).fill(0);
+    let edgeCount = 0;
+    for (let i = 0; i < arcs.length; i++) if ((mask & (1 << i)) !== 0) {
+      const [from, to] = arcs[i]; outdegree[from]++; indegree[to]++; edgeCount++;
+    }
+    graphs.push([outdegree.reduce((a, b) => a + b, 0), indegree.reduce((a, b) => a + b, 0), edgeCount]);
+  }
+  return graphs;
+}
+
+function setPartitions(n) {
+  const result = [];
+  function visit(next, blocks) {
+    if (next === n) { result.push(blocks.map(block => block.length).sort((a, b) => a - b)); return; }
+    for (let i = 0; i < blocks.length; i++) { blocks[i].push(next); visit(next + 1, blocks); blocks[i].pop(); }
+    blocks.push([next]); visit(next + 1, blocks); blocks.pop();
+  }
+  visit(0, []);
+  return result;
+}
+
+module.exports = {
+  discoverLinearInvariants, validateCandidate, undirectedGraphs, directedGraphs, setPartitions
+};
