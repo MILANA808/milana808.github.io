@@ -2,7 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,\n  discoverPolynomialInvariants, validatePolynomialCandidate,
+  discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
+  discoverPolynomialInvariants, validatePolynomialCandidate,
   undirectedGraphs, directedGraphs, setPartitions
 } = require('./discovery.js');
 
