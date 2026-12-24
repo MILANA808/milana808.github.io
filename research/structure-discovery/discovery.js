@@ -198,6 +198,38 @@ function validatePolynomialCandidate(candidate, row) {
   return residual;
 }
 
+
+function discoverPolynomialWithCounterexampleRefinement(trainingRows, validationRows, featureNames, maxDegree = 2, maxIterations = 100) {
+  const observations = trainingRows.map(row => [...row]);
+  const counterexamples = [];
+  for (let iteration = 0; iteration < maxIterations; iteration++) {
+    const discovery = discoverPolynomialInvariants(observations, featureNames, maxDegree);
+    if (discovery.candidates.length === 0) {
+      return { converged: false, reason: 'no nontrivial polynomial candidate remains',
+        iterations: iteration + 1, observations: observations.length, counterexamples, discovery };
+    }
+    let witness = null;
+    for (const candidate of discovery.candidates) {
+      const row = validationRows.find(sample => validatePolynomialCandidate(candidate, sample) !== 0n);
+      if (row !== undefined) { witness = row; break; }
+    }
+    if (witness === null) {
+      return { converged: true, iterations: iteration + 1, observations: observations.length,
+        counterexamples, discovery };
+    }
+    const key = JSON.stringify(witness.map(String));
+    if (observations.some(row => JSON.stringify(row.map(String)) === key)) {
+      return { converged: false, reason: 'validation witness already belongs to training set',
+        iterations: iteration + 1, observations: observations.length, counterexamples, discovery };
+    }
+    observations.push([...witness]);
+    counterexamples.push([...witness]);
+  }
+  return { converged: false, reason: 'iteration limit reached', iterations: maxIterations,
+    observations: observations.length, counterexamples,
+    discovery: discoverPolynomialInvariants(observations, featureNames, maxDegree) };
+}
+
 function combinations(n, k, start = 0, prefix = [], out = []) {
   if (prefix.length === k) { out.push(prefix); return out; }
   for (let i = start; i <= n - (k - prefix.length); i++) combinations(n, k, i + 1, [...prefix, i], out);
@@ -248,6 +280,6 @@ function setPartitions(n) {
 
 module.exports = {
   discoverLinearInvariants, validateCandidate, discoverWithCounterexampleRefinement,
-  discoverPolynomialInvariants, validatePolynomialCandidate,
+  discoverPolynomialInvariants, validatePolynomialCandidate, discoverPolynomialWithCounterexampleRefinement,
   undirectedGraphs, directedGraphs, setPartitions
 };
