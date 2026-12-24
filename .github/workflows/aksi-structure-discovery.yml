@@ -1,0 +1,23 @@
+name: AKSI Structure Discovery
+on:
+  push:
+    branches: [aksi/omega-structure-discovery-2026-12-24]
+    paths:
+      - "research/structure-discovery/**"
+      - ".github/workflows/aksi-structure-discovery.yml"
+  pull_request:
+    paths:
+      - "research/structure-discovery/**"
+      - ".github/workflows/aksi-structure-discovery.yml"
+permissions:
+  contents: read
+jobs:
+  exact-discovery-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run exact invariant discovery tests
+        run: node --test research/structure-discovery/discovery.test.cjs
