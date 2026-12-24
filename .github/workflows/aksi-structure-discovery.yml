@@ -4,6 +4,7 @@ on:
     branches: [aksi/omega-structure-discovery-2026-12-24]
     paths:
       - "research/structure-discovery/**"
+      - "research/lattice-lab/formal/**"
       - ".github/workflows/aksi-structure-discovery.yml"
   pull_request:
     paths:
@@ -21,3 +22,41 @@ jobs:
           node-version: "22"
       - name: Run exact invariant discovery tests
         run: node --test research/structure-discovery/*.test.cjs
+
+  lean-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain and resolve dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd research/lattice-lab/formal
+          lake update
+      - name: Build Lean formalization with warnings treated as errors
+        uses: leanprover/lean-action@v1
+        env:
+          LEAN_NUM_THREADS: "1"
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
+          leanchecker: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Reject unfinished Lean proof placeholders
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -R -nE '\b(sorry|admit|sorryAx)\b' research/lattice-lab/formal --include='*.lean'; then
+            echo "Unfinished Lean proof placeholder detected."
+            exit 1
+          fi
+          echo "No sorry/admit/sorryAx placeholders found."
