@@ -9,7 +9,7 @@ Can a small, deterministic system infer candidate algebraic invariants from fini
 This prototype implements a deliberately narrow slice:
 
 1. receive integer-valued feature vectors for generated finite structures;
-2. compute the exact rational nullspace of the observation matrix using fraction-free-free (rational RREF) arithmetic backed by JavaScript `BigInt`;
+2. compute the exact rational nullspace of the observation matrix using exact rational RREF arithmetic backed by reduced BigInt fractions backed by JavaScript `BigInt`;
 3. emit primitive integer coefficient vectors (c) proposing homogeneous relations (c \cdot x = 0);
 4. validate candidates on a separate, larger finite domain;
 5. return a concrete counterexample and nonzero residual when a candidate fails.
@@ -36,7 +36,7 @@ These are rediscoveries of elementary conservation identities. Their role is to 
 
 ## What is and is not established
 
-- **Established by executable tests:** the implementation returns the stated nullspace basis on the included training samples; the listed candidates pass the explicitly enumerated validation domains; the false candidate is rejected with a concrete witness.
+- **Established by executable tests:** the implementation returns the stated nullspace basis on the included training samples; the listed candidates pass the explicitly enumerated validation domains; the false candidate is rejected with a concrete witness; a counterexample-guided loop adds a failed witness and recomputes candidates; an empty candidate space is not reported as success.
 - **Not established:** universal validity for all finite sizes; completeness of the candidate language; uniqueness or mathematical importance of a candidate; proof of any conjecture; ability to infer useful feature maps autonomously.
 - **Important limitation:** finite validation is evidence, not proof. A relation may hold on every tested object and fail at a larger size.
 - **Arithmetic limitation:** feature inputs must be safe JavaScript integers or BigInts. The enumeration helpers are intentionally bounded by bit-mask representation and are only used at the small sizes in these tests.
@@ -56,10 +56,10 @@ Therefore, **automatic conjecture generation plus counterexample checking is not
 
 1. Add candidate-language search beyond homogeneous linear relations (affine and low-degree polynomial relations).
 2. Make feature extraction itself declarative and typed, with provenance for every observation.
-3. Add counterexample-guided refinement: a failed candidate must feed a new observation back into discovery.
-4. Add counterexample-guided refinement: when a candidate fails validation, add the witness to the observations and recompute the nullspace. The current bounded loop is exercised by a regression test; its convergence is only relative to the supplied finite validation set.\n5. Formalize the algebraic soundness of the nullspace certificate in Lean 4.
-6. Connect finite observations to a universal proof obligation; never promote finite validation to a theorem.
-7. Benchmark candidate quality, false-positive rate, search cost, and generalization against QuickSpec-style and symbolic baselines.
+3. Formalize the rational nullspace certificate and the refinement step in Lean 4.
+4. Connect finite observations to universal proof obligations; never promote finite validation to a theorem.
+5. Benchmark candidate quality, false-positive rate, search cost, and generalization against QuickSpec-style and symbolic baselines.
+6. Extend the counterexample oracle beyond bounded exhaustive domains, while retaining explicit resource limits and a clear UNKNOWN outcome when search is incomplete.
 
 ## Provenance
 
