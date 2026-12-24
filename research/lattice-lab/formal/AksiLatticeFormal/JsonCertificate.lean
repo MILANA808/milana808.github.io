@@ -40,7 +40,17 @@ private partial def uniqueObjectKeys (rest : List Char) (objects : List (List St
                   | .error _ => false
               | _, _ => false
           | _ => uniqueObjectKeys remaining objects
-  | _ :: tail => uniqueObjectKeys tail objects
+  | c :: tail =>
+      if c.isDigit || c == '-' then
+        if c < '0' || c > '6' then false
+        else
+          match tail with
+          | [] => uniqueObjectKeys tail objects
+          | next :: _ =>
+              if next == ',' || next == ']' || next == '}' || next == ' ' || next == '\t' || next == '\r' || next == '\n' then
+                uniqueObjectKeys tail objects
+              else false
+      else uniqueObjectKeys tail objects
 
 private def exactJsonKeys (json : Json) (keys : List String) : Bool :=
   match json.getObj? with
