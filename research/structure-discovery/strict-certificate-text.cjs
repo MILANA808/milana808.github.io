@@ -66,6 +66,11 @@ function verifyCertificateText(input) {
         !Array.isArray(obj.terms) ||
         !obj.terms.every(t => exactKeys(t, ['coefficient','featurePowers'])))
       return { valid: false, reason: 'unexpected or missing fields' };
+    const canonical = s => typeof s === 'string' && /^(?:0|[1-9][0-9]*|-[1-9][0-9]*)$/.test(s) && BigInt(s).toString() === s;
+    if (!obj.terms.every(t => canonical(t.coefficient)) ||
+        !Array.isArray(obj.observations) ||
+        !obj.observations.every(row => Array.isArray(row) && row.every(canonical)))
+      return { valid: false, reason: 'noncanonical integer string' };
     return verifyFinitePolynomialCertificate(obj);
   } catch (_) {
     return { valid: false, reason: 'invalid JSON text' };
