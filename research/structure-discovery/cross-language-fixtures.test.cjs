@@ -47,3 +47,25 @@ test('JavaScript Number.isSafeInteger accepts decimal-form degree tokens (Lean c
   const result = verifyFinitePolynomialCertificate(fixture('decimal-degree.json'));
   assert.equal(result.valid, true);
 });
+
+test('shared tampered coefficient fixture is rejected with a residual', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('tampered-coefficient.json'));
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'nonzero residual');
+});
+
+test('shared noncanonical coefficient string is rejected', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('invalid-coefficient-string.json'));
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'invalid polynomial term');
+});
+
+test('maximum supported degree six is accepted', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('max-degree-six.json'));
+  assert.equal(result.valid, true);
+});
+
+test('degree seven is rejected', () => {
+  const result = verifyFinitePolynomialCertificate(fixture('degree-seven.json'));
+  assert.equal(result.valid, false);
+});
