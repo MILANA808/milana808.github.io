@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const crypto = require("node:crypto");
-const { canonicalJSON, sha256Hex } = require("../../scripts/aksi-trust-gate.cjs");
+const { canonicalJSON, sha256Hex } = require("../scripts/aksi-trust-gate.cjs");
 
 const pair = crypto.generateKeyPairSync("ed25519");
 const der = pair.publicKey.export({ format: "der", type: "spki" });
