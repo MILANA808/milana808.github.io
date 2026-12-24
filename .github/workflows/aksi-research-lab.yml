@@ -6,14 +6,12 @@ on:
       - "research/**"
       - "aksi-research-lab.js"
       - "tests/aksi-research-lab.test.cjs"
-      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-research-lab.yml"
   pull_request:
     paths:
       - "research/**"
       - "aksi-research-lab.js"
       - "tests/aksi-research-lab.test.cjs"
-      - "AKSI_PROOF_LOG.md"
       - ".github/workflows/aksi-research-lab.yml"
 permissions:
   contents: read
@@ -22,8 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
