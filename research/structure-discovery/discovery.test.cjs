@@ -72,7 +72,7 @@ test('discovers a nonlinear polynomial invariant x^2 - y = 0 and validates unsee
   assert.equal(learned.nullity, 1);
   const candidate = learned.candidates[0];
   assert.deepEqual(candidate.terms.map(term => [term.coefficient, term.monomial]), [
-    ['-1', 'y'], ['1', 'x^2']
+    ['1', 'y'], ['-1', 'x^2']
   ]);
   assert.equal(validation.every(row => validatePolynomialCandidate(candidate, row) === 0n), true);
 });
