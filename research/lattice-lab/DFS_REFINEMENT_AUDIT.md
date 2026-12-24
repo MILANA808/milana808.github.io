@@ -676,3 +676,11 @@ Pipeline #214 verifies compilation and configured component checks only. It does
 - Corrected root-exhaustion event unpacking (the event classifier returns an existential next state) and the immediate root-empty reflexive reachability proof.
 - Corrective source commit: `4ea89a78c7fb5b349261c8957f1b9c246278929b`.
 - The failed first run is retained as a real failure; no proof is claimed until the corrective exact-head run completes all checks.
+
+
+## T7.9 strict-warning correction — 2026-12-25
+
+- The next exact-head run reached the new termination theorem but failed `lake build --wfail` because the proof used deprecated `if_pos`; under warnings-as-errors, this warning is a build failure.
+- Replaced the deprecated rewrite with a simplification against an explicit reflexive `DFSResultReachable` witness.
+- Corrective source commit: `7b2d77cb12a2bc3668d15ca24ab7115b7d8571e2`.
+- This is a compiler-warning correction, not a change to the theorem statement. Exact-head CI must be rerun before acceptance.
