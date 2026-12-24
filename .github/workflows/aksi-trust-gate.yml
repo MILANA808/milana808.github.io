@@ -1,0 +1,33 @@
+name: AKSI Trust Gate tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/aksi-trust-gate.cjs"
+      - "tests/aksi-trust-gate.test.cjs"
+      - "actions/aksi-trust-gate/**"
+      - "trust-gate/**"
+      - ".github/workflows/aksi-trust-gate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/aksi-trust-gate.cjs"
+      - "tests/aksi-trust-gate.test.cjs"
+      - "actions/aksi-trust-gate/**"
+      - "trust-gate/**"
+      - ".github/workflows/aksi-trust-gate.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trust-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: node --check scripts/aksi-trust-gate.cjs
+      - name: Verify valid and adversarial receipt cases
+        run: node tests/aksi-trust-gate.test.cjs
