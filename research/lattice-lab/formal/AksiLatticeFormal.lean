@@ -9243,7 +9243,7 @@ inductive DFSResultState (r : ℕ) (weights : List ℤ) (scale : ℤ) where
 /-- Every reachable Lean terminal-success event can be materialized as
 an explicit result-bearing success value. This closes the event-to-value
 gap inside the Lean model, but not the Python-to-Lean simulation gap. -/
-theorem dfs_reachable_terminal_produces_result
+noncomputable def dfs_reachable_terminal_produces_result
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
     (hweights : weights ≠ [])
     (hnodup : moduli.Nodup)
@@ -9255,9 +9255,17 @@ theorem dfs_reachable_terminal_produces_result
       (dfsOperationalInitialState r weights scale moduli) state)
     (hevent : DFSTerminalSuccess r weights moduli state) :
     DFSResultState r weights scale := by
-  obtain ⟨coefficients, hlength, hbounded, hsigned⟩ :=
+  have hexists :=
     dfs_reachable_terminal_end_to_end r weights scale moduli
       hweights hnodup hmoduli hinitial hreachable hevent
+  let coefficients := Classical.choose hexists
+  have hspec := Classical.choose_spec hexists
+  have hlength : coefficients.length = weights.length := hspec.1
+  have hbounded :
+      ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := hspec.2.1
+  have hsigned :
+      listWeightedSum weights coefficients = scale ∨
+        listWeightedSum weights coefficients = -scale := hspec.2.2
   let target := listWeightedSum weights coefficients
   have htarget : target = scale ∨ target = -scale := by
     simpa [target] using hsigned
