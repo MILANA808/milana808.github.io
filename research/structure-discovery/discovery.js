@@ -100,6 +100,9 @@ function validateCandidate(candidate, rows) {
 }
 
 function discoverWithCounterexampleRefinement(trainingRows, validationRows, featureNames, maxIterations = 100) {
+  if (!Array.isArray(validationRows) || validationRows.length === 0) {
+    throw new TypeError('at least one validation row is required');
+  }
   const observations = trainingRows.map(row => [...row]);
   const counterexamples = [];
   for (let iteration = 0; iteration < maxIterations; iteration++) {
@@ -200,6 +203,9 @@ function validatePolynomialCandidate(candidate, row) {
 
 
 function discoverPolynomialWithCounterexampleRefinement(trainingRows, validationRows, featureNames, maxDegree = 2, maxIterations = 100) {
+  if (!Array.isArray(validationRows) || validationRows.length === 0) {
+    throw new TypeError('at least one validation row is required');
+  }
   const observations = trainingRows.map(row => [...row]);
   const counterexamples = [];
   for (let iteration = 0; iteration < maxIterations; iteration++) {
@@ -255,6 +261,10 @@ function createFinitePolynomialCertificate(candidate, featureNames, observations
           (typeof value === 'number' && Number.isSafeInteger(value))))) {
       throw new TypeError('each observation must contain one exact integer per feature');
     }
+  }
+  const monomialKeys = candidate.terms.map(term => term.featurePowers.join(','));
+  if (new Set(monomialKeys).size !== monomialKeys.length) {
+    throw new TypeError('candidate contains duplicate monomials');
   }
   for (const row of observations) {
     if (validatePolynomialCandidate(candidate, row) !== 0n) {
