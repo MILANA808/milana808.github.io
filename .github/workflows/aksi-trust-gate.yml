@@ -31,3 +31,15 @@ jobs:
         run: node --check scripts/aksi-trust-gate.cjs
       - name: Verify valid and adversarial receipt cases
         run: node tests/aksi-trust-gate.test.cjs
+      - name: Prepare ephemeral signed receipt for action smoke test
+        id: fixture
+        run: node tests/aksi-trust-gate-action-fixture.cjs
+      - name: Exercise the published composite action locally
+        uses: ./actions/aksi-trust-gate
+        with:
+          receipts: .tmp-aksi-trust-gate-receipt.json
+          trusted-fingerprint: ${{ steps.fixture.outputs.fingerprint }}
+          require-allowed: "true"
+      - name: Remove temporary fixture
+        if: always()
+        run: rm -f .tmp-aksi-trust-gate-receipt.json
