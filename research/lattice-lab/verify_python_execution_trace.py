@@ -137,6 +137,21 @@ def verify_trace(trace: dict[str, Any], source_path: str | Path | None = None) -
     if len(returns) != 1:
         fail("expected exactly one function return")
 
+    # Preserve the cross-kind execution order, not merely the order within
+    # the filtered query/state lists. Initial query comes first; each active
+    # loop boundary is followed by one query unless its cursor is exhausted;
+    # function return is always last.
+    expected_kinds = ["viability_query"]
+    for event in events:
+        if event["kind"] == "loop_state":
+            expected_kinds.append("loop_state")
+            stack = event["payload"]["stack"]
+            if stack and stack[-1][3] <= radius:
+                expected_kinds.append("viability_query")
+    expected_kinds.append("function_return")
+    if [event["kind"] for event in events] != expected_kinds:
+        fail("cross-event ordering mismatch")
+
     candidates0 = [scale] if scale == 0 else [scale, -scale]
     initial = expected_viable(weights, radius, moduli, 0, 0, candidates0)
     if not queries or queries[0] != {"index": 0, "partial": 0,
