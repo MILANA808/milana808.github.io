@@ -51,6 +51,12 @@ jobs:
           axiom-audit: true
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Verify shared JSON fixtures with Lean parser and checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd research/lattice-lab/formal
+          lake exe aksiCertificateFixtures
       - name: Reject unfinished Lean proof placeholders
         shell: bash
         run: |
