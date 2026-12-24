@@ -1,7 +1,7 @@
 name: AKSI Structure Discovery
 on:
   push:
-    branches: [aksi/omega-structure-discovery-2026-12-24]
+    branches: [aksi/omega-structure-discovery-2026-12-24, aksi/t4-json-lean-2026-12-24]
     paths:
       - "research/structure-discovery/**"
       - "research/lattice-lab/formal/**"
