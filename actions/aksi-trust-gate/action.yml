@@ -1,0 +1,30 @@
+name: "AKSI Trust Gate"
+description: "Verify AKSI Decision Receipt Ed25519 signatures, pinned signer identity and hash-chain integrity."
+inputs:
+  receipts:
+    description: "Path to one receipt JSON object or an ordered JSON array of receipts."
+    required: false
+    default: "aksi-receipts.json"
+  trusted-fingerprint:
+    description: "Out-of-band SHA-256 fingerprint of the trusted Ed25519 public key (64 hex characters)."
+    required: true
+  require-allowed:
+    description: "Fail unless every receipt decision is ALLOWED."
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Verify AKSI receipts
+      shell: bash
+      env:
+        AKSI_RECEIPTS: ${{ inputs.receipts }}
+        AKSI_TRUSTED_FINGERPRINT: ${{ inputs.trusted-fingerprint }}
+        AKSI_REQUIRE_ALLOWED: ${{ inputs.require-allowed }}
+      run: |
+        set -euo pipefail
+        args=(--input "$AKSI_RECEIPTS" --trusted-fingerprint "$AKSI_TRUSTED_FINGERPRINT")
+        if [[ "$AKSI_REQUIRE_ALLOWED" == "true" ]]; then
+          args+=(--require-allowed)
+        fi
+        node "$GITHUB_ACTION_PATH/../../scripts/aksi-trust-gate.cjs" "${args[@]}"
