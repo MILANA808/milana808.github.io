@@ -69,16 +69,16 @@ def FinitePolynomialCertificate.soundOnObservationsBool
   certificate.observations.all (fun row =>
     evalPolynomial certificate.terms row == 0)
 
-/-- Proposition-level meaning of the finite observation claim. -/
+/--
+Proposition-level meaning of the finite observation claim. This is stated
+pointwise, rather than merely restating that the Boolean checker returned true.
+-/
 def FinitePolynomialCertificate.SoundOnObservations
     (certificate : FinitePolynomialCertificate) : Prop :=
-  certificate.soundOnObservationsBool = true
+  ∀ row ∈ certificate.observations,
+    evalPolynomial certificate.terms row = 0
 
-/--
-A computable Boolean checker for the abstract certificate model.
-It evaluates structural conditions and exact integer polynomial values
-over the finite observation list.
--/
+/-- Computable checker for the abstract finite certificate model. -/
 def checkFinitePolynomialCertificate
     (certificate : FinitePolynomialCertificate) : Bool :=
   certificate.wellFormedBool && certificate.soundOnObservationsBool
@@ -95,13 +95,19 @@ theorem checkFinitePolynomialCertificate_sound
   change (certificate.wellFormedBool &&
     certificate.soundOnObservationsBool) = true at hcheck
   have hparts := Bool.and_eq_true.mp hcheck
-  exact hparts
+  constructor
+  · exact hparts.1
+  · intro row hrow
+    have hall := List.all_eq_true.mp hparts.2
+    have hvalue := hall row hrow
+    simpa using hvalue
 
 /-- Projection of the main theorem to the finite mathematical claim. -/
 theorem accepted_certificate_vanishes_on_listed_observations
     (certificate : FinitePolynomialCertificate)
     (hcheck : checkFinitePolynomialCertificate certificate = true) :
-    certificate.soundOnObservationsBool = true :=
+    ∀ row ∈ certificate.observations,
+      evalPolynomial certificate.terms row = 0 :=
   (checkFinitePolynomialCertificate_sound certificate hcheck).2
 
 end AksiLatticeFormal.StructureCertificate
