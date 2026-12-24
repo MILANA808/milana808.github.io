@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/aksi-trust-gate.cjs"
       - "tests/aksi-trust-gate.test.cjs"
+      - "tests/aksi-trust-gate-action-fixture.cjs"
       - "actions/aksi-trust-gate/**"
       - "trust-gate/**"
       - ".github/workflows/aksi-trust-gate.yml"
