@@ -57,6 +57,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Verify PR source HEAD is included in tested tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
       - name: Resolve Lean dependencies
         shell: bash
         run: |
@@ -99,6 +107,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Verify PR source HEAD is included in tested tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          git merge-base --is-ancestor "$SOURCE_HEAD_SHA" HEAD
       - name: Install pinned Lean toolchain
         shell: bash
         run: |
