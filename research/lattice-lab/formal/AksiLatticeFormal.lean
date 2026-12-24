@@ -9781,37 +9781,22 @@ theorem python_dfs_step_refines_lean
       have hframes :
           (pythonDFSStateToLean python).frames = frame :: rest.reverse := by
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
-      have hout :
-          pythonDFSStateToLean
-              { stack := rest ++
-                  [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
-                path := python.path } =
-            operationalAdvance (pythonDFSStateToLean python) := by
-        simp [pythonDFSStateToLean, pythonStackToLeanStack,
-          operationalAdvance, advanceOperationalFrames, hstack]
-      rw [hframes, ← hout]
-      exact DFSStep.advance (pythonDFSStateToLean python) frame rest.reverse
-        weight rfl hcursor hweight hnotPush hnotSuccess
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalAdvance, advanceOperationalFrames, hstack] using
+        (DFSStep.advance (pythonDFSStateToLean python) frame rest.reverse
+          weight hframes hcursor hweight hnotPush hnotSuccess)
   | push rest parent child coefficient weight hstack hcursor
       hcoefficient hweight hindex hsum hchildCursor hcandidates
       hnonterminal hviable =>
       have hframes :
           (pythonDFSStateToLean python).frames = parent :: rest.reverse := by
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
-      have hout :
-          pythonDFSStateToLean
-              { stack := rest ++
-                  [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
-                    child],
-                path := python.path ++ [coefficient] } =
-            operationalPushChild (pythonDFSStateToLean python) child coefficient := by
-        simp [pythonDFSStateToLean, pythonStackToLeanStack,
-          operationalPushChild, operationalAdvance, advanceOperationalFrames,
-          hstack]
-      rw [hframes, ← hout]
-      exact DFSStep.push (pythonDFSStateToLean python) parent child rest.reverse
-        coefficient weight rfl hcursor hcoefficient hweight hindex hsum
-        hchildCursor hcandidates hnonterminal hviable
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalPushChild, operationalAdvance, advanceOperationalFrames,
+        hstack] using
+        (DFSStep.push (pythonDFSStateToLean python) parent child rest.reverse
+          coefficient weight hframes hcursor hcoefficient hweight hindex hsum
+          hchildCursor hcandidates hnonterminal hviable)
   | pop rest parent child hstack hcursorBeyond hcursorBound =>
       have hframes :
           (pythonDFSStateToLean python).frames =
@@ -9819,15 +9804,10 @@ theorem python_dfs_step_refines_lean
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
       have hcursor : child.nextCoefficient = (r : ℤ) + 1 := by
         omega
-      have hout :
-          pythonDFSStateToLean
-              { stack := rest ++ [parent], path := python.path.dropLast } =
-            operationalPop (pythonDFSStateToLean python) := by
-        simp [pythonDFSStateToLean, pythonStackToLeanStack,
-          operationalPop, hstack]
-      rw [hframes, ← hout]
-      exact DFSStep.pop (pythonDFSStateToLean python) child parent rest.reverse
-        rfl hcursor
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalPop, hstack] using
+        (DFSStep.pop (pythonDFSStateToLean python) child parent rest.reverse
+          hframes hcursor)
 
 /-- Python terminal success maps to the Lean terminal event without
 inventing an ordinary state transition. -/
@@ -9858,13 +9838,9 @@ theorem python_root_exhaustion_refines_lean
       have hframes :
           (pythonDFSStateToLean python).frames = [root] := by
         simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
-      have hout :
-          pythonDFSStateToLean { stack := [], path := python.path } =
-            operationalRootPop (pythonDFSStateToLean python) := by
-        simp [pythonDFSStateToLean, pythonStackToLeanStack,
-          operationalRootPop, hstack]
-      rw [hframes, ← hout]
-      exact DFSRootExhaustion.exhausted (pythonDFSStateToLean python)
-        root rfl hcursorBeyond
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalRootPop, hstack] using
+        (DFSRootExhaustion.exhausted (pythonDFSStateToLean python)
+          root hframes hcursorBeyond)
 
 end AksiLatticeFormal
