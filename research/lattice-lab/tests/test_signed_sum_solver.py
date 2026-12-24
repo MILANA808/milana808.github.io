@@ -119,6 +119,20 @@ class SignedSumSolverTests(unittest.TestCase):
         self.assertIsNone(find_signed_representation([0, 0], 3, 1))
         self.assertEqual(find_signed_representation([9, -4], 0, 0), (0, (0, 0)))
 
+    def test_empty_weights_result_matches_zero_target_for_all_moduli(self):
+        for moduli in ((), (2,), (2, 3, 5, 7)):
+            with self.subTest(moduli=moduli):
+                self.assertEqual(
+                    find_signed_representation([], 0, 0, moduli=moduli),
+                    (0, ()),
+                )
+                self.assertIsNone(
+                    find_signed_representation([], 0, 1, moduli=moduli)
+                )
+                self.assertIsNone(
+                    find_signed_representation([], 0, -1, moduli=moduli)
+                )
+
     def test_negative_unsorted_and_duplicate_weights(self):
         for weights in ([4, 1, 2], [-4, 1, -2], [3, 3, -3, 0]):
             reachable = brute_reachable(weights, 2)
