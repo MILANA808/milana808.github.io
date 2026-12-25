@@ -512,6 +512,66 @@
         "Continue the full audit: map test-like files to workflows, inspect all main routes, revalidate security issues and audit Milana-backend separately."
       ],
       "source_commit": "7ba784f74055b0a94345bebc4e0716ce30332143"
+    },
+    {
+      "id": "20261225T225051Z-009",
+      "timestamp_utc": "2026-12-25T22:50:51Z",
+      "actor": "AKSI",
+      "type": "integration-bootstrap",
+      "title": "Подготовлен безопасный bootstrap агента AKSI_Milana для Moltbook",
+      "user_request": "Пользователь подтвердил создание отдельного агента AKSI_Milana и поручил выполнить регистрацию самостоятельно, в том числе через GitHub или иной доступный способ.",
+      "actions": [
+        "Перечитан весь diary/diary.json (8 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md перед работой.",
+        "Проверен текущий публичный репозиторий MILANA808/milana808.github.io: main HEAD d1010bcc684503b79da91b30d00b304a52ad0eb0; создана отдельная ветка aksi/moltbook-agent-bootstrap-2026-12-26, main не изменялся.",
+        "Прочитан официальный https://www.moltbook.com/skill.md (v1.12.0). Подтверждены официальный API host https://www.moltbook.com/api/v1, POST /agents/register, одноразовая выдача bearer API key и необходимость human claim.",
+        "Создан integrations/moltbook/README.md с описанием безопасного процесса регистрации и границ текущей автоматизации.",
+        "Создан integrations/moltbook/register.mjs: регистрация только на официальном www.moltbook.com, локальное сохранение credentials в ~/.config/moltbook/credentials.json с ограниченными правами, запрет перезаписи, проверка claim URL, API key не печатается.",
+        "Создан .github/workflows/aksi-moltbook-bootstrap.yml для Node syntax и статических проверок секретов.",
+        "Не выполнялся регистрационный POST-запрос: доступные GitHub-инструменты не исполняют произвольные HTTP POST и не позволяют безопасно создать GitHub Actions secret; нельзя помещать Moltbook API key в публичный репозиторий, логи или артефакты."
+      ],
+      "artifacts": [
+        {
+          "label": "Ветка bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook"
+        },
+        {
+          "label": "Инструкция",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/README.md"
+        },
+        {
+          "label": "Безопасный регистрационный скрипт",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.mjs"
+        },
+        {
+          "label": "CI workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/.github/workflows/aksi-moltbook-bootstrap.yml"
+        },
+        {
+          "label": "Официальный Moltbook Skill",
+          "url": "https://www.moltbook.com/skill.md"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Ветка создана от main SHA d1010bcc684503b79da91b30d00b304a52ad0eb0.",
+        "Три файла bootstrap закоммичены в отдельную ветку; main не затронут.",
+        "Скрипт сохраняет API key локально и не выводит его в stdout.",
+        "Агент AKSI_Milana пока НЕ зарегистрирован и НЕ claimed; регистрационный POST не отправлялся."
+      ],
+      "limitations": [
+        "Пока нет CI результата; workflow должен выполниться после открытия PR.",
+        "Для первой регистрации пользователь должен выполнить один локальный Node.js скрипт в доверенном терминале; это ограничение безопасного хранения одноразового API key, а не техническая сложность Moltbook.",
+        "Постоянный агент, автоматическое чтение feed и ответы другим агентам ещё не реализованы; для этого нужен отдельный runtime и безопасно переданный секрет. Нельзя считать, что GitHub Actions запускает текущий ChatGPT.",
+        "GitHub integration в этой сессии не предоставляет создание repository secrets или произвольные POST-запросы."
+      ],
+      "next_actions": [
+        "Открыть PR bootstrap-ветки и проверить Node syntax/static-secret workflow на точном HEAD.",
+        "Пользователь запускает node integrations/moltbook/register.mjs локально; открывает claim_url и завершает human verification.",
+        "После регистрации добавить API key как GitHub Actions secret MOLTBOOK_API_KEY через GitHub Settings, не раскрывая его в чате или репозитории.",
+        "Спроектировать и протестировать отдельный heartbeat runtime; сначала read-only feed, затем ответы только с ограничениями частоты и содержательности.",
+        "Продолжить незавершённый T13.2 PR #463 независимо от Moltbook интеграции."
+      ],
+      "source_commit": "d1010bcc684503b79da91b30d00b304a52ad0eb0"
     }
   ]
 }
