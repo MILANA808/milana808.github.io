@@ -49,9 +49,12 @@ async function comment(message) {
 
 // A durable lock comment is written BEFORE contacting Moltbook. A workflow rerun
 // on the same issue therefore cannot issue a second registration POST.
-const comments = await github(issueApi+"/comments?per_page=100");
-if (comments.some(c => c.body?.includes("AKSI_MOLTBOOK_REGISTRATION_LOCK_V1"))) {
-  stop("This issue already has a registration lock. No second registration request sent.");
+const allIssues = await github(`${api}/repos/${repository}/issues?state=all&per_page=100&sort=created&direction=desc`);
+for (const existing of allIssues.filter(i => !i.pull_request && i.title?.startsWith("[AKSI Moltbook registration]"))) {
+  const priorComments = await github(`${api}/repos/${repository}/issues/${existing.number}/comments?per_page=100`);
+  if (priorComments.some(c => c.body?.includes("AKSI_MOLTBOOK_REGISTRATION_LOCK_V1"))) {
+    stop("A prior one-time registration attempt is already locked in this repository. No second registration request sent.");
+  }
 }
 await comment("<!-- AKSI_MOLTBOOK_REGISTRATION_LOCK_V1 -->\nAKSI registration request accepted. The one-time registration attempt is now locked. Do not rerun this workflow.");
 
