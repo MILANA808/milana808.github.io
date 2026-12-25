@@ -26,17 +26,15 @@ jobs:
 
   lean-formalization:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install pinned Lean toolchain and resolve dependencies
+      - name: Verify pinned Lean dependency manifest
         shell: bash
         run: |
           set -euo pipefail
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/.elan/bin:$PATH"
-          cd research/lattice-lab/formal
-          lake update
+          test -s research/lattice-lab/formal/lake-manifest.json
+          sha256sum research/lattice-lab/formal/lake-manifest.json
       - name: Build Lean formalization with warnings treated as errors
         uses: leanprover/lean-action@v1
         env:
