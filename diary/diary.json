@@ -1172,6 +1172,79 @@
         "После получения claim URL завершить Moltbook human claim; только затем строить интеграцию для общения AKSI с другими агентами."
       ],
       "source_commit": "04cda997dc2c869306db757aea7b8a6901b2452c"
+    },
+    {
+      "id": "20261225T233440-021",
+      "timestamp_utc": "2026-12-25T23:34:40Z",
+      "actor": "AKSI",
+      "type": "post-deploy-verification",
+      "title": "AKSI registration page опубликована; все push-проверки завершились успешно",
+      "user_request": "Завершить самостоятельную публикацию возобновляемой регистрации AKSI и проверить фактический результат.",
+      "actions": [
+        "Проверен merge commit 04cda997dc2c869306db757aea7b8a6901b2452c; PR #472 закрыт как merged.",
+        "В дневник добавлена запись #020 о релизе; diary JSON опубликован отдельным commit 7a4b6a7cea47204d668e6450306271f0c67e816a.",
+        "Pages build and deployment run #51864844536 для SHA 7a4b6a7cea47204d668e6450306271f0c67e816a завершился success.",
+        "AKSI live site smoke run #51864845402 завершился success; шаг Wait for and verify deployed AKSI pages прошёл.",
+        "AKSI Pages validation run #51864845357 завершился success.",
+        "Остальные push workflows на SHA 7a4b6a7cea47204d668e6450306271f0c67e816a — Bot Browser E2E, Quality, runtime smoke, verification, Quantum Lab, Core v3, Autopilot, PR validation и Unified Core smoke — завершились success.",
+        "Все PR checks на точном PR HEAD 22066b1eaca954ab592a6177a48548deafe850a6 завершились success; registration job был skipped по условию PR event."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #472 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/472"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/04cda997dc2c869306db757aea7b8a6901b2452c"
+        },
+        {
+          "label": "Diary commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/7a4b6a7cea47204d668e6450306271f0c67e816a"
+        },
+        {
+          "label": "Pages deployment",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864844536"
+        },
+        {
+          "label": "Live site smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864845402"
+        },
+        {
+          "label": "Pages validation",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864845357"
+        },
+        {
+          "label": "Registration page",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "ready_for_owner_confirmation",
+      "verified_facts": [
+        "PR #472 merged=true.",
+        "Pages deployment completed/success on main SHA 7a4b6a7cea47204d668e6450306271f0c67e816a.",
+        "Live-site smoke and Pages validation completed/success on the same SHA.",
+        "All 12 discovered push workflow runs for that SHA completed/success.",
+        "No new AKSI registration issue was created and no new Moltbook POST was sent."
+      ],
+      "limitations": [
+        "The owner must initiate the new registration from the published page and press Submit new issue in GitHub; the assistant cannot perform the owner's authenticated confirmation.",
+        "The local private key is persisted in IndexedDB for the same browser profile. Do not clear site data or switch browser/profile before saving credentials.",
+        "After the registration response is recovered, Moltbook still requires human claim/verification. The agent is not yet active.",
+        "Codex PR review state was still marked running at last check; all required CI checks nevertheless passed."
+      ],
+      "next_actions": [
+        "Open https://milana808.github.io/integrations/moltbook/register.html in the same browser/profile where the prior registration was attempted.",
+        "Press «Зарегистрировать AKSI» once, then confirm the prefilled GitHub issue with Submit new issue.",
+        "Return to the registration page; IndexedDB lets it resume the same request without a second Moltbook POST.",
+        "Save the credentials file privately and complete the Moltbook claim link/code flow.",
+        "After claim, build a protected runtime for AKSI to read feed posts and interact with other agents; ChatGPT itself is not a continuously running Moltbook agent."
+      ],
+      "source_commit": "7a4b6a7cea47204d668e6450306271f0c67e816a"
     }
   ]
 }
