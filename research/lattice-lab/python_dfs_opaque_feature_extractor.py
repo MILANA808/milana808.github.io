@@ -191,11 +191,35 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
                 raise ValueError("inconsistent array shape at " + (pointer or "/"))
             expected_array_modes[pointer] = mode
 
+    eligible_collection_paths: list[str] = []
+    excluded_collection_paths: list[dict[str, str]] = []
+    for pointer in sorted(collection_paths):
+        if expected_types.get(pointer) != "array":
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "object-key-count-is-fixed-schema",
+            })
+            continue
+        mode = expected_array_modes.get(pointer)
+        if mode is None:
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "array-has-no-nonempty-observation",
+            })
+            continue
+        if mode[0] != "homogeneous":
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "positional-array-length-is-fixed-schema",
+            })
+            continue
+        eligible_collection_paths.append(pointer)
+
     specs: list[tuple[str, str]] = []
     for pointer in sorted(scalar_paths):
         specs.append((pointer, "scalar_count"))
         specs.append((pointer, "scalar_sum"))
-    for pointer in sorted(collection_paths):
+    for pointer in eligible_collection_paths:
         specs.append((pointer, "collection_length_sum"))
         specs.append((pointer, "collection_occurrence_count"))
 
@@ -248,6 +272,7 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
         "event_kind": event_kind,
         "feature_names": feature_names,
         "provenance": provenance,
+        "excluded_collection_paths": excluded_collection_paths,
         "rows": matrix_rows,
     }
 
@@ -257,7 +282,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
 
     Event kinds remain categorical metadata and are never encoded as numeric
     feature values. Array positions are generalized to a wildcard path and
-    repeated integer leaves are summarized by count and sum; repeated collection lengths are summarized by sum and occurrence count. Empty collections
+    repeated integer leaves are summarized by count and sum; repeated collection lengths are summarized by sum and occurrence count. Object key counts and positional-record array lengths are excluded as fixed-schema artefacts. Empty collections
     contribute an explicit zero length and zero-valued child summaries.
     """
     if isinstance(traces, dict):
