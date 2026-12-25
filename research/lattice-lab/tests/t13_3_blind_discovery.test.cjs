@@ -89,3 +89,26 @@ test('discovery result is invariant to training row order', () => {
   const b = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[3, 6], [1, 2], [2, 4]]));
   assert.deepEqual(a.candidates, b.candidates);
 });
+
+test('constant features are excluded and holdout projection remains aligned', () => {
+  const training = makeGroup(['train-a', 'train-b'], [[1, 2, 99], [2, 4, 99], [3, 6, 99]]);
+  training.groups[0].feature_names = ['f0', 'f1', 'f2'];
+  training.groups[0].provenance.push({ feature: 'f2', json_pointer: '/payload/constant' });
+  const report = discoverFromTraining(training);
+  assert.deepEqual(report.feature_names, ['f0', 'f1']);
+  assert.deepEqual(report.excluded_features, [{ feature: 'f2', reason: 'constant-on-training' }]);
+  const holdout = makeGroup(['holdout-c'], [[5, 10, 99]]);
+  holdout.groups[0].feature_names = ['f0', 'f1', 'f2'];
+  const result = evaluateHoldout(report, holdout);
+  assert.equal(result.outcomes[0].accepted_on_finite_holdout, true);
+});
+
+test('duplicate columns are excluded as representation redundancy', () => {
+  const training = makeGroup(['train-a', 'train-b'], [[1, 2, 1], [2, 4, 2], [3, 6, 3]]);
+  training.groups[0].feature_names = ['f0', 'f1', 'f2'];
+  const report = discoverFromTraining(training);
+  assert.deepEqual(report.feature_names, ['f0', 'f1']);
+  assert.deepEqual(report.excluded_features, [
+    { feature: 'f2', reason: 'duplicate-training-column', duplicate_of: 'f0' }
+  ]);
+});
