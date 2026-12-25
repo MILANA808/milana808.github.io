@@ -12,6 +12,8 @@ on:
     paths:
       - "integrations/moltbook/**"
       - ".github/workflows/aksi-moltbook-bootstrap.yml"
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       recipient_public_key:
@@ -25,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: aksi-moltbook-registration
@@ -43,6 +46,7 @@ jobs:
         run: |
           node --check integrations/moltbook/register.mjs
           node --check integrations/moltbook/register-sealed.mjs
+          node --check integrations/moltbook/register-issue.mjs
       - name: Secret-handling static checks
         shell: bash
         run: |
@@ -53,6 +57,9 @@ jobs:
           grep -q 'RSA_PKCS1_OAEP_PADDING' integrations/moltbook/register-sealed.mjs
           grep -q 'aes-256-gcm' integrations/moltbook/register-sealed.mjs
           grep -q 'https://www.moltbook.com/api/v1/agents/register' integrations/moltbook/register-sealed.mjs
+          grep -q 'AKSI_MOLTBOOK_REGISTRATION_LOCK_V1' integrations/moltbook/register-issue.mjs
+          grep -q 'AKSI_MOLTBOOK_RESULT_V1' integrations/moltbook/register-issue.mjs
+          ! grep -nE 'console\\.(log|error).*api_key|console\\.(log|error).*claim_url|console\\.(log|error).*verification_code' integrations/moltbook/register-issue.mjs
       - name: Browser page safety and syntax checks
         shell: bash
         run: |
@@ -61,6 +68,25 @@ jobs:
           grep -q 'PBKDF2' integrations/moltbook/register.html
           grep -q 'AES-GCM' integrations/moltbook/register.html
           ! grep -nE 'localStorage|sessionStorage|sendBeacon|XMLHttpRequest' integrations/moltbook/register.html
+
+  register_from_owner_issue:
+    if: github.event_name == 'issues' && github.event.action == 'opened' && github.event.sender.login == 'MILANA808' && startsWith(github.event.issue.title, '[AKSI Moltbook registration]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Process one-time owner-confirmed request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node integrations/moltbook/register-issue.mjs
 
   register:
     if: github.event_name == 'workflow_dispatch'
