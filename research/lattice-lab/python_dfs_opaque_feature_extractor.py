@@ -128,9 +128,21 @@ def _is_under_empty_collection(pointer: str, empty_prefixes: list[str]) -> bool:
 def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
     scalar_paths: set[str] = set()
     collection_paths: set[str] = set()
+    expected_types: dict[str, str] = {}
+    expected_keys: dict[str, tuple[str, ...]] = {}
     for row in rows:
         scalar_paths.update(row["scalar_values"])
         collection_paths.update(row["collection_lengths"])
+        for pointer, kind in row["node_types"].items():
+            previous = expected_types.get(pointer)
+            if previous is not None and previous != kind:
+                raise ValueError("inconsistent value type at " + (pointer or "/"))
+            expected_types[pointer] = kind
+        for pointer, keys in row["dict_keys"].items():
+            previous = expected_keys.get(pointer)
+            if previous is not None and previous != keys:
+                raise ValueError("inconsistent object keys at " + (pointer or "/"))
+            expected_keys[pointer] = keys
 
     specs: list[tuple[str, str]] = []
     for pointer in sorted(scalar_paths):
