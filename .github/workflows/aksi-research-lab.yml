@@ -27,6 +27,11 @@ jobs:
         run: node --test tests/aksi-research-lab.test.cjs
       - name: Run T13.3 exact discovery and evaluator tests
         run: node --test research/lattice-lab/tests/t13_3_blind_discovery.test.cjs
+      - name: Run T13.3 real DFS training-only pilot
+        run: |
+          python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-3-training.json
+          node research/lattice-lab/t13_3_discover_cli.cjs /tmp/aksi-t13-3-training.json /tmp/aksi-t13-3-discovery.json
+          python -c "import json; r=json.load(open('/tmp/aksi-t13-3-discovery.json')); assert r['schema']=='aksi.t13.3-training-discovery-report.v1'; print('T13.3 real DFS training pilot:', r['training_observation_count'], 'observations,', len(r['feature_names']), 'features,', len(r['candidates']), 'candidate(s)')"
       - name: Run real Python DFS feature extractor tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_python_dfs_*feature_extractor.py' -v
       - name: Check public page module wiring
