@@ -31,15 +31,6 @@ function evaluateHoldout(report, holdoutGroup) {
       new Set(holdoutTraceRefs).size !== holdoutTraceRefs.length) {
     throw new TypeError('invalid or duplicate holdout trace references');
   }
-  if (!Array.isArray(report.training_trace_sha256) ||
-      new Set(report.training_trace_sha256).size !== report.training_trace_sha256.length) {
-    throw new TypeError('invalid training trace references');
-  }
-  const holdoutTraceRefs = holdoutGroup.trace_refs.map(ref => ref && ref.trace_sha256);
-  if (holdoutTraceRefs.some(value => typeof value !== 'string' || !value) ||
-      new Set(holdoutTraceRefs).size !== holdoutTraceRefs.length) {
-    throw new TypeError('invalid or duplicate holdout trace references');
-  }
   const overlap = holdoutTraceRefs.some(value => report.training_trace_sha256.includes(value));
   if (overlap) throw new Error('holdout contains a training trace');
   const groups = holdoutGroup.groups.filter(item => item && item.event_kind === report.event_kind);
