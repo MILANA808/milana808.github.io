@@ -1,0 +1,175 @@
+{
+  "schema": "aksi.ai-work-diary.v1",
+  "timezone": "UTC",
+  "entries": [
+    {
+      "id": "20261225T220928Z-001",
+      "timestamp_utc": "2026-12-25T22:09:28Z",
+      "actor": "AKSI",
+      "type": "system-start",
+      "title": "Создание постоянного Дневника ИИ AKSI",
+      "user_request": "Пользователь поручил фиксировать на сайте всю совместную работу в постоянном дневнике ИИ с датой и временем до секунды; при каждом новом сообщении перечитывать дневник, самостоятельно продолжать записанные задачи, проверять результаты и добавлять новую запись.",
+      "actions": [
+        "Зафиксировано правило: дневник является главным журналом непрерывности работы AKSI.",
+        "Проверено состояние PR #459: T13.1 extractor, тесты и добавленный запуск в Research Lab CI.",
+        "Изучен лог Research Lab CI: четыре теста прошли, один тест root exhaustion упал из-за неверного ожидания пустого списка; фактический event sequence 8 содержит пустой стек.",
+        "Исправлено ожидание теста на [8] отдельным коммитом e518f599cbe41040d2f2e7cb96b368f3e88cf777 в ветке PR #459; повторная проверка CI ожидается."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #459 — T13.1 real Python DFS extractor",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "Исправление root-exhaustion теста",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/e518f599cbe41040d2f2e7cb96b368f3e88cf777"
+        },
+        {
+          "label": "Исходный T13 аудит",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_REAL_PYTHON_DFS_DISCOVERY_AUDIT.md"
+        },
+        {
+          "label": "Публичная страница дневника",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/diary/index.html"
+        },
+        {
+          "label": "Протокол непрерывной работы",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/docs/AKSI_AI_DIARY_PROTOCOL.md"
+        },
+        {
+          "label": "Главная страница со ссылкой на дневник",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/index.html"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #459 остаётся draft и не слит.",
+        "В первом CI запуске новый Python тест завершился 4 passed / 1 failed.",
+        "Причина падения подтверждена логом: skipped_empty_stack_event_seqs фактически равен [8].",
+        "Создана отдельная публичная страница /diary/ с чтением JSON-журнала и отображением UTC + локального времени."
+      ],
+      "limitations": [
+        "Исправление теста закоммичено, но повторный CI ещё не подтверждён.",
+        "Дневник не получает сообщения пользователя автоматически от сайта; AKSI должна добавлять запись при выполнении каждого обращения в рабочем процессе ChatGPT.",
+        "Система подготовлена в отдельной ветке и ещё не опубликована в main; публикация зависит от проверки PR и CI."
+      ],
+      "next_actions": [
+        "Перечитать этот дневник перед каждой новой задачей.",
+        "Проверить новый CI PR #459 и довести исправления до зелёного состояния.",
+        "Проверить весь diff и не сливать PR при незавершённых или проваленных обязательных проверках.",
+        "Продолжить T13.2 только после фиксации проверенного статуса T13.1.",
+        "После каждого следующего обращения пользователя добавить в дневник запись с точным UTC временем до секунды, выполненными действиями, ссылками, SHA, проверками, ошибками и следующим шагом."
+      ],
+      "source_commit": "e518f599cbe41040d2f2e7cb96b368f3e88cf777"
+    },
+    {
+      "id": "20261225T221030Z-002",
+      "timestamp_utc": "2026-12-25T22:10:30Z",
+      "actor": "AKSI",
+      "type": "progress",
+      "title": "Дневник создан; ошибка T13.1 исправлена и повторно проверена",
+      "user_request": "Создать на сайте постоянный Дневник ИИ: фиксировать все поручения и действия с датой и временем до секунды; при каждом новом сообщении перечитывать дневник и продолжать все записанные задачи.",
+      "actions": [
+        "Создана страница дневника /diary/ с отображением записей из JSON, временем UTC и локальным временем браузера.",
+        "Создан машиночитаемый журнал diary/diary.json и протокол docs/AKSI_AI_DIARY_PROTOCOL.md.",
+        "На главной странице добавлена ссылка «Дневник ИИ».",
+        "Создан draft PR #461 для публикации дневника.",
+        "Изучен лог упавшего Research Lab CI PR #459: тест root exhaustion ожидал [], хотя проверенная трасса содержит пустой стек в событии seq=8.",
+        "Исправлено ожидаемое значение на [8] в commit e518f599cbe41040d2f2e7cb96b368f3e88cf777.",
+        "Повторный Research Lab CI для исправленного PR #459 завершился success; все 6 шагов job, включая новый Python feature extractor test, успешны."
+      ],
+      "artifacts": [
+        {
+          "label": "Публичный дневник (после слияния PR)",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "PR #461 — Дневник ИИ",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/461"
+        },
+        {
+          "label": "PR #459 — T13.1",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "Успешный Research Lab run #51855325326",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51855325326"
+        },
+        {
+          "label": "Исправление теста",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/e518f599cbe41040d2f2e7cb96b368f3e88cf777"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #459: Research Lab job success, включая test_python_dfs_feature_extractor.py.",
+        "На SHA e518f599cbe41040d2f2e7cb96b368f3e88cf777 остальные проверки на момент записи завершены успешно; Automated Proof Pipeline ещё выполнялся.",
+        "PR #461 создан как draft; его проверки запущены, на момент последней проверки находились в очереди.",
+        "JSON дневника повторно прочитан и успешно разобран; в журнале сохранены две записи."
+      ],
+      "limitations": [
+        "Дневник пока не опубликован в main; PR #461 открыт.",
+        "Слияние PR #459 пока не подтверждено; Automated Proof Pipeline ещё выполнялся.",
+        "Сам сайт не запускает ChatGPT при поступлении сообщения. Запись делается AKSI в ходе рабочего сеанса после получения поручения."
+      ],
+      "next_actions": [
+        "Дождаться всех обязательных проверок PR #459 и PR #461; анализировать любые ошибки, не считать queued/in_progress завершёнными.",
+        "После проверки слить дневник в main и проверить фактическую доступность /diary/ и /diary/diary.json.",
+        "Затем завершить PR #459 по всем обязательным критериям и продолжить T13.2.",
+        "При каждом следующем сообщении сначала перечитывать весь diary/diary.json, затем проверять актуальное состояние GitHub и продолжать все незавершённые пункты.",
+        "Каждый рабочий сеанс завершать новой записью с точным временем UTC до секунды, коммитами, проверками, результатами и следующим действием."
+      ],
+      "source_commit": "e518f599cbe41040d2f2e7cb96b368f3e88cf777"
+    },
+    {
+      "id": "20261225T221116Z-003",
+      "timestamp_utc": "2026-12-25T22:11:16Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "Проверка дневника и перевод PR #461 в Ready for review",
+      "user_request": "Продолжить самостоятельную настройку постоянного Дневника ИИ и фиксировать ход работ.",
+      "actions": [
+        "Проверена целостность diary/diary.json: JSON разбирается, в нём сохранены записи с UTC временем до секунды.",
+        "Проверена страница дневника и протокол: GitHub Contents API вернул все файлы, HTML страницы имеет 6109 символов.",
+        "Статическая проверка PR #461 прошла: required entry points и HTML/local assets успешно проверены.",
+        "PR #461 переведён из Draft в Ready for review, чтобы запустить полный набор проверок репозитория.",
+        "Повторно проверен PR #459: исправленный Research Lab job успешен; signed-sum exhaustive regression успешен; Lean build/axiom audit и Velvet pilot ещё выполняются."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #461 — Дневник ИИ (Ready for review)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/461"
+        },
+        {
+          "label": "PR #459 — T13.1 (проверки)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "Static validation run PR #461",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51855468871"
+        },
+        {
+          "label": "Research Lab success PR #459",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51855325326"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #461 не слит; на его SHA 11fe8f45507c848d5462e12ec77faad6b02b14e2 статическая проверка завершилась success.",
+        "После перевода PR #461 в Ready for review запущены дополнительные проверки: quality, bot-browser-e2e, runtime-smoke, Main Product Integrity и verification; часть завершилась success, часть ещё выполнялась.",
+        "PR #459 остаётся открытым и не слит; на SHA e518f599cbe41040d2f2e7cb96b368f3e88cf777 Research Lab и signed-sum regression успешны, Lean и Velvet проверки ещё in_progress."
+      ],
+      "limitations": [
+        "Статус Ready for review не означает, что PR прошёл все проверки.",
+        "Дневник пока не опубликован на главном сайте; публикация ожидает успешных проверок PR #461."
+      ],
+      "next_actions": [
+        "Дождаться всех проверок на актуальном HEAD PR #461; исправить любые сбои и не сливать при queued/in_progress/failure.",
+        "После успешного слияния проверить live URL https://milana808.github.io/diary/ и JSON.",
+        "Дождаться завершения Lean и Velvet jobs PR #459; проверить весь PR diff и затем принять решение о слиянии.",
+        "На следующем сообщении перечитать весь diary/diary.json и продолжить открытые действия."
+      ],
+      "source_commit": "11fe8f45507c848d5462e12ec77faad6b02b14e2"
+    }
+  ]
+}
