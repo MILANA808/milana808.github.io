@@ -35,7 +35,7 @@ jobs:
       - name: Browser page safety and syntax checks
         shell: bash
         run: |
-          node --check <(sed -n '/<script>/,/<\\/script>/p' integrations/moltbook/register.html | sed '1d;$d')
+          sed -n '/<script>/,/<\\/script>/p' integrations/moltbook/register.html | sed '1d;$d' | node --check
           grep -q 'https://www.moltbook.com/api/v1/agents/register' integrations/moltbook/register.html
           grep -q 'PBKDF2' integrations/moltbook/register.html
           grep -q 'AES-GCM' integrations/moltbook/register.html
