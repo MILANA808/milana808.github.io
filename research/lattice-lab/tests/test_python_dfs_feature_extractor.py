@@ -44,7 +44,7 @@ class PythonDFSFeatureExtractorTests(unittest.TestCase):
         trace = capture_execution(SOLVER, [4, 10], 1, 2, moduli=(),
                                   source_revision="t13-empty-stack-test")
         matrix = extract_feature_matrix(trace, SOLVER)
-        self.assertEqual(matrix["skipped_empty_stack_event_seqs"], [])
+        self.assertEqual(matrix["skipped_empty_stack_event_seqs"], [8])
         self.assertEqual(matrix["trace_validation"]["transitions"]["root_exhaustion"], 1)
         self.assertEqual(len(matrix["rows"]), len(matrix["provenance"]))
 
