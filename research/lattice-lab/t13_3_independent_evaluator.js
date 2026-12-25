@@ -1,0 +1,80 @@
+'use strict';
+
+// Independent finite evaluator. Does not import discovery.js or the solver.
+const crypto = require('node:crypto');
+
+const REPORT_SCHEMA = 'aksi.t13.3-training-discovery-report.v1';
+const EVALUATION_SCHEMA = 'aksi.t13.3-holdout-evaluation.v1';
+
+function evaluateCandidate(coefficients, row) {
+  if (!Array.isArray(coefficients) || !Array.isArray(row) ||
+      coefficients.length !== row.length) throw new TypeError('candidate dimension mismatch');
+  return coefficients.reduce((sum, coefficient, index) =>
+    sum + BigInt(coefficient) * BigInt(row[index]), 0n);
+}
+
+function evaluateHoldout(report, holdoutGroup) {
+  if (!report || report.schema !== REPORT_SCHEMA ||
+      !Array.isArray(report.candidates) || !Array.isArray(report.feature_names)) {
+    throw new TypeError('invalid discovery report');
+  }
+  if (!holdoutGroup || holdoutGroup.schema !== 'aksi.python-dfs-opaque-feature-groups.v1' ||
+      !Array.isArray(holdoutGroup.trace_refs) || !Array.isArray(holdoutGroup.groups)) {
+    throw new TypeError('invalid holdout feature group');
+  }
+  const overlap = holdoutGroup.trace_refs.some(ref =>
+    report.training_trace_sha256.includes(ref.trace_sha256));
+  if (overlap) throw new Error('holdout contains a training trace');
+  const groups = holdoutGroup.groups.filter(item => item && item.event_kind === report.event_kind);
+  if (groups.length !== 1 || !Array.isArray(groups[0].rows) || groups[0].rows.length === 0) {
+    throw new TypeError('exactly one nonempty matching holdout group is required');
+  }
+  const rows = groups[0].rows;
+  if (groups[0].feature_names.length !== report.feature_names.length ||
+      groups[0].feature_names.some((name, index) => name !== report.feature_names[index])) {
+    throw new TypeError('holdout feature schema differs from training');
+  }
+  const outcomes = report.candidates.map((candidate, candidateIndex) => {
+    const coefficients = candidate.coefficients.map(value => BigInt(value));
+    let failures = 0;
+    let firstCounterexample = null;
+    for (const row of rows) {
+      if (!Array.isArray(row.values) || row.values.length !== coefficients.length ||
+          row.values.some(value => !Number.isSafeInteger(value))) {
+        throw new TypeError('invalid holdout row');
+      }
+      const residual = evaluateCandidate(coefficients, row.values);
+      if (residual !== 0n) {
+        failures++;
+        if (firstCounterexample === null) {
+          firstCounterexample = {
+            trace_sha256: row.trace_sha256,
+            event_seq: row.event_seq,
+            residual: residual.toString()
+          };
+        }
+      }
+    }
+    return {
+      candidate_index: candidateIndex,
+      checked_rows: rows.length,
+      passing_rows: rows.length - failures,
+      failing_rows: failures,
+      accepted_on_finite_holdout: failures === 0,
+      first_counterexample: firstCounterexample
+    };
+  });
+  const payload = {
+    schema: EVALUATION_SCHEMA,
+    training_matrix_sha256: report.training_matrix_sha256,
+    holdout_trace_sha256: holdoutGroup.trace_refs.map(ref => ref.trace_sha256).sort(),
+    holdout_observation_count: rows.length,
+    arithmetic: 'exact-bigint-integer-evaluation',
+    outcomes
+  };
+  payload.evaluation_sha256 = crypto.createHash('sha256')
+    .update(JSON.stringify(payload)).digest('hex');
+  return payload;
+}
+
+module.exports = { evaluateHoldout, evaluateCandidate, EVALUATION_SCHEMA };
