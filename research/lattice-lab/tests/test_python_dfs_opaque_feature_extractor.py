@@ -70,8 +70,9 @@ class OpaqueFeatureExtractorTests(unittest.TestCase):
                                 for row in group["rows"]))
 
     def test_variable_arrays_and_empty_root_stack_are_handled_explicitly(self):
-        trace = self.make_trace(weights=(4, 10), radius=1, scale=2,
-                                revision="opaque-empty-root")
+        trace = capture_execution(
+            SOLVER, [4, 10], 1, 2, moduli=(), source_revision="opaque-empty-root"
+        )
         verify_trace(trace, SOLVER)
         result = extract_opaque_feature_groups(trace)
         loop = self.group(result, "loop_state")
