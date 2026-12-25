@@ -10068,10 +10068,7 @@ bottom-first stack. Every comparison is executable. -/
 def pythonDFSRecognizePop
     (r : ℕ) (s s' : PythonDFSState) :
     Option (PythonDFSPopWitness r s s') :=
-  -- Keep this match non-dependent.  An equation-binder match here makes
-  -- reduction of the concrete reverse-stack scrutinee depend on its equation
-  -- proof, which obstructs the completeness computation.
-  match s.stack.reverse with
+  match hrev : s.stack.reverse with
   | child :: parent :: reversedRest =>
       let rest := reversedRest.reverse
       if hcursor : (r : ℤ) < child.nextCoefficient then
@@ -10082,8 +10079,6 @@ def pythonDFSRecognizePop
               parent := parent
               child := child
               sourceStack := by
-                have hrev : s.stack.reverse =
-                    child :: parent :: reversedRest := rfl
                 have h := congrArg List.reverse hrev
                 simpa [rest] using h
               targetStack := hstack
@@ -10154,7 +10149,7 @@ theorem pythonDFSRecognizePop_complete
             targetState := rfl
             childExhausted := hcursor
           }, ?_⟩
-          simp [pythonDFSRecognizePop, hcursor]
+          simp [pythonDFSRecognizePop, hcursor, List.reverse_append]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
