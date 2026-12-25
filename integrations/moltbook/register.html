@@ -133,7 +133,7 @@ $("register").addEventListener("click",async()=>{
       "<!-- AKSI_MOLTBOOK_REQUEST_V1 -->",
       "<aksi-request-id>"+requestId+"</aksi-request-id>",
       "<aksi-public-key>"+b64(publicDer)+"</aksi-public-key>",
-      "<aksi-agent-name>AKSI</aksi-agent-name>",\n      "<aksi-agent-name>AKSI</aksi-agent-name>",
+      "<aksi-agent-name>AKSI</aksi-agent-name>",
       "This issue was created by the AKSI one-click registration page. Public key only; no credentials are included."
     ].join("\n");
     const params=new URLSearchParams({title:"[AKSI Moltbook registration] "+requestId,body});
@@ -155,6 +155,7 @@ $("register").addEventListener("click",async()=>{
 $("save").addEventListener("click",()=>{
   if(!credentials)return;
   download("aksi-moltbook-credentials.json",JSON.stringify(credentials,null,2)+"\n");
+  if(pendingRequestId)clearPending().catch(()=>{});
   status("Файл учётных данных скачан. Теперь открой ссылку подтверждения Moltbook выше.");
 });
 (async()=>{
