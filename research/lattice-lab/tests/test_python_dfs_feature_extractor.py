@@ -40,11 +40,12 @@ class PythonDFSFeatureExtractorTests(unittest.TestCase):
         path_sum = matrix["feature_names"].index("path_sum")
         self.assertTrue(all(row[partial] == row[path_sum] for row in matrix["rows"]))
 
-    def test_empty_root_state_is_reported_not_fabricated(self):
+    def test_root_exhaustion_is_reported_without_fabricated_state(self):
         trace = capture_execution(SOLVER, [4, 10], 1, 2, moduli=(),
                                   source_revision="t13-empty-stack-test")
         matrix = extract_feature_matrix(trace, SOLVER)
-        self.assertTrue(matrix["skipped_empty_stack_event_seqs"])
+        self.assertEqual(matrix["skipped_empty_stack_event_seqs"], [])
+        self.assertEqual(matrix["trace_validation"]["transitions"]["root_exhaustion"], 1)
         self.assertEqual(len(matrix["rows"]), len(matrix["provenance"]))
 
     def test_tampered_trace_is_rejected_before_extraction(self):
