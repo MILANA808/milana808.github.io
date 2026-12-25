@@ -30,7 +30,8 @@ At the audit snapshot no research PR had been merged as part of the audit. After
 | Active counterexample search/minimization | Partial finite residual and refinement machinery in #433; bounded mutant search in Experiment 01 | Some implemented candidate families can be challenged with finite examples. | General active adversarial search, robust minimization, and measured time-to-counterexample are not yet established. |
 | Formal proof of a universal discovered property | Individual finite soundness/refinement theorems exist in separate tracks | The Lean kernel checks the propositions actually compiled. | No end-to-end result yet shows an autonomously discovered source-level property proved universally and refined to the concrete implementation. |
 | Transfer across problem families | Research protocol only | Transfer is specified as an explicit mapping/proof obligation. | No completed transfer theorem and evaluation were found in this audit. |
-| Independent blind benchmark | Not established | Experiment 01 explicitly discloses a visible synthetic oracle; #433 discloses supplied features and classical examples. | Independently authored hidden tasks, sealed evaluation, and external reproduction are still required. |
+| Sealed internal blind experiment | VERIFIED (internal, bounded class) | PR #454; runs #51705872444 and #51706105711 | 5/5 hidden invariant recovery; 500/500 holdout checks; 5/5 negative controls | Homogeneous integer linear invariants over four raw coordinates; not arbitrary discovery |
+| Independent external blind benchmark | NOT ESTABLISHED | No independent external team/data/evaluator | No external replication yet | Remains an open validation requirement |
 | Integrated evidence ledger / planner | Architectural descriptions and separate integrity/evidence tools | Several components and proposed record fields exist. | No verified single loop connects source extraction → conjecture → challenge → Lean proof → implementation refinement → next experiment. |
 
 ## 3. Verified repository / PR snapshot
@@ -186,3 +187,13 @@ Therefore the next engineering task is **not to rediscover the DFS ranking**. It
 8. Keep finite differential tests as evidence, not as a substitute for the universal correspondence theorem.
 
 This is an assisted source-refinement challenge because the target semantics and Lean model are already visible. For a genuinely blind discovery benchmark, choose a different, independently authored target whose proof and expected invariant have never been exposed to the discovery process.
+
+
+## Status update — 2026-12-25, after blind experiment and T10.2 integration
+
+- **Sealed internal blind experiment:** completed successfully in two valid strict-isolation runs (#51705872444 and #51706105711). Each run recovered 5/5 hidden invariants, passed 500/500 holdout checks, and rejected 5/5 negative controls. The first two invalid attempts are excluded. The hypothesis class was fixed in advance: homogeneous integer linear invariants over four raw coordinates.
+- **External independence:** still NOT ESTABLISHED. The benchmark was internal; it is not an independent external replication and does not demonstrate arbitrary mathematical discovery.
+- **Python/Lean traces:** concrete trace extraction and Lean certificate compilation are now implemented and verified in release PR #457. These are finite trace certificates, not a universal refinement theorem for all Python executions.
+- **POP transition recognition:** verified in PR #457 at source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`. The executable extractor and recognizer pass a function-specific gate excluding `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable`. The soundness theorem itself still reports `Classical.choice`.
+- **Not implemented:** ADVANCE/PUSH recognizers, a unified constructive transition decider, universal Python-source refinement, and autonomous open-ended conjecture generation.
+- **Next experiment:** prove a source-derived transition correspondence for every relevant Python DFS branch (advance, push, pop, terminal success, root exhaustion, empty inputs and validation edges), then connect that relation to Lean reachability. Do not describe the existing finite trace certificate as this universal result.

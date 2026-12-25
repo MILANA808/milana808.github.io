@@ -1,0 +1,392 @@
+# AKSI proof log — signed-sum DFS refinement
+
+## Baseline decision
+
+Исходная точка: 0f376fb8f9c005e580725db95d6c67ceba505bb5. PR #425/#426 исключены из базовой линии. Причина: не проходили Pipeline #274.
+
+- Approved baseline commit: `0f376fb8f9c005e580725db95d6c67ceba505bb5`
+- Baseline verification: Pipeline #274, run [50414995807](https://github.com/MILANA808/milana808.github.io/actions/runs/50414995807), conclusion: success.
+- PR #425 and PR #426: excluded; no code or documentation from those branches is imported.
+- `OperationalFramesMatchPath` from PR #425: not imported. Any new definition must be authored independently on this baseline and checked against the approved executable specification.
+- Working branch: `aksi-formalization-base`, created directly from the approved baseline commit.
+- Git access: GitHub ref/API access is available. A local shell checkout is not available in this execution environment; the remote working branch is the isolated work target.
+- Baseline source blobs checked:
+  - Lean `research/lattice-lab/formal/AksiLatticeFormal.lean`: `3e7ef79b2a7818b65728b24b6a079d7dbe45d23f`
+  - Python `research/lattice-lab/signed_sum_solver.py`: `d7faa62fa5409465103e66e350348068309bef98`
+- Executable specification supplied for this work was retrieved by its exact blob SHA `31e56e446b1b43f41fc5cd42277b523a56eeafb2`. It is not present as a path in the approved baseline tree; it is treated as an external, source-derived specification only, not imported into the baseline.
+
+## A1 — unified DFS operational invariant
+
+Status: implementation committed; exact-SHA verification pending. No A1 proof is claimed accepted yet.
+
+- Lean implementation commit before this log update: `858fc68fd26674a43839ba1cc792587424f65926`.
+- New baseline-local declarations:
+  - `OperationalFramesMatchPath`: active-first recursive frame/path relation; every child-parent recursion requires a nonempty path and consumes its final coefficient.
+  - `OperationalFramesParentCursorAdvanced`: parent cursor equals the creating coefficient plus one.
+  - `OperationalFramesCandidateProvenance`: root and child candidate lists are exact stable executable filters of their respective ordered source lists.
+  - `OperationalFramesPruningSound`: every removed candidate has no bounded completion from that frame's suffix and partial sum; retained candidates need not have a completion.
+  - `DFSOperationalStateInvariant`: combines the recursive stack/path relation, stack shape, cursor bounds, parent advancement, candidate provenance, pruning soundness, nonempty-path condition, nonempty input, and deduplicated moduli.
+  - `initial_state_invariant`: initialization theorem for the nonempty-input DFS branch, under validated deduplicated moduli and a nonempty initial viable-candidate list.
+- The recursive relation was authored anew on the approved baseline; no code was copied from PR #425.
+- `#print axioms DFSOperationalStateInvariant` and `#print axioms initial_state_invariant` commands are included in the Lean source.
+- Pending acceptance: exact-head `lake build --wfail`, LeanChecker, no-placeholder scan, and axiom audit. The exact final commit and all outcomes must be recorded after the run finishes.
+
+
+
+## A1 syntax-only correction — reserved identifier
+
+- Cause: `prefix` is a reserved token in Lean 4 and was used as a binder in the three A1 recursive clauses.
+- Change: renamed that binder and its references to `pathPrefix` in `OperationalFramesParentCursorAdvanced`, `OperationalFramesCandidateProvenance`, and `OperationalFramesPruningSound`.
+- Scope: identifier rename only; no definition, theorem statement, proof tactic, Python source, or mathematical obligation was changed.
+- Outstanding issues intentionally left open: the `omega` goal, the unsolved goals in `initial_state_invariant`, and `sorryAx`. They are not addressed in this syntax-only step.
+- LeanChecker has not been run and A1 is not claimed proven.
+- Verification target: run `lake build --wfail` on the new exact commit; expected outcome is that the reserved-token parser errors disappear while the known mathematical proof errors remain.
+
+
+
+## A1 monitoring result — syntax-only correction at exact SHA
+
+- Verified head: `2e93081e8224ee05dcbab1193232c449f45485af` (PR #427; approved base `0f376fb8f9c005e580725db95d6c67ceba505bb5`).
+- Pipeline run: [50422875328](https://github.com/MILANA808/milana808.github.io/actions/runs/50422875328), completed with overall conclusion `failure`.
+- Job results: Signed-sum coverage finite exhaustive regression — `success`; Lean build, checker, and axiom audit — `failure`; Velvet mutable DFS invariant pilot — `success`; verification report and failure tracking — `success`.
+- Syntax correction outcome: the prior parser errors `unexpected token 'prefix'` (three binder locations and associated parser cascades) are absent from this build log. The `introN` failure reported on the preceding SHA is also absent.
+- Remaining Lean errors: `AksiLatticeFormal.lean:5889:20` — `omega could not prove the goal` (reported counterexample constraints include `a ≥ 0`, `a + b ≤ -1`, with `a := ↑r`; and `b ≥ 0`, `a - b ≥ 2`, with the frame cursor and `b := ↑r`). `AksiLatticeFormal.lean:5892:2` — unsolved goals, case `refine_5`, for `OperationalFramesCandidateProvenance` in the initial-state theorem.
+- The build emitted `#print axioms`: `DFSOperationalStateInvariant` depends on `[propext, Classical.choice, Quot.sound]`; `initial_state_invariant` depends on `[propext, sorryAx, Classical.choice, Quot.sound]`. Thus `sorryAx` remains in the elaborated theorem.
+- LeanChecker and the separate axiom-audit step were skipped because `lake build --wfail` failed. No successful LeanChecker or audit result is claimed. A source scan found no literal `sorry`, `admit`, or `sorryAx` tokens in the Lean file, but the elaborated theorem still reports `sorryAx`.
+- Conclusion: the reserved-identifier syntax errors are resolved at this SHA, but `lake build --wfail` still fails on mathematical proof obligations. A1 is **not proven**.
+- Scope of this record: journal-only monitoring entry. No Lean or Python source was changed. PR #427 and #428 remain Draft; PR #425/#426 remain excluded.
+
+
+
+## A1 stage 1 — root cursor bounds
+
+- Parent commit: `3447b1d330a0d17cbd452b88eaae1650835d157b`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Scope: only the cursor-bound subgoal in `initial_state_invariant` was changed. The syntax correction and all definitions are untouched; Python source is untouched.
+- Context at the former line 5889: after `intro frame hframe`, simplification of the nonempty initial-state branch and `subst frame` identify the only frame with the root record `{ index := 0, partialSum := 0, candidates := ..., nextCoefficient := -(r : ℤ) }`. The two invariant obligations are `-(r : ℤ) ≤ frame.nextCoefficient` and `frame.nextCoefficient ≤ (r : ℤ) + 1`.
+- Diagnosis from the exact Lean diagnostic: `omega` treated the projection `({ ..., nextCoefficient := -(r : ℤ) } : DFSOperationalFrame).nextCoefficient` as an opaque integer variable. Its countermodels therefore varied the projection independently of `r`; this was not a missing semantic input hypothesis. The record projection is definitionally equal to `-(r : ℤ)`.
+- Repair: after substituting the root frame, the proof now changes the goal explicitly to `(-(r : ℤ) ≤ -(r : ℤ)) ∧ (-(r : ℤ) ≤ (r : ℤ) + 1)` and invokes `omega`. This uses only the existing fact `r : ℕ`; it adds no assumption and changes no invariant meaning.
+- Stage 2 provenance obligation is deliberately untouched and remains open at this stage. No claim that A1 is proven.
+
+
+## A1 stage 2 — initial candidate provenance
+
+- Parent commit: `73488c09b3d9b853a3c8039f99c8f3d1982099c9`; stage 1 is isolated in its preceding commit `73488c09b3d9b853a3c8039f99c8f3d1982099c9`.
+- Scope: only the initial-state candidate-provenance proof was changed. The definition `OperationalFramesCandidateProvenance`, the executable filter, all Python code, and the cursor proof are unchanged.
+- Exact obligation: in the singleton-root branch, prove `root.candidates = pythonViableCandidatesExecutable r weights 0 0 moduli (pythonSignedInitialTargets scale)` for the root frame created by `dfsOperationalInitialState`.
+- Diagnosis: the prior simplifier unfolded `pythonSignedInitialTargets` in the goal, but the available nonemptiness hypothesis `hinitial` still mentioned the opaque helper. Consequently the dependent `if` in `dfsOperationalInitialState` did not reduce, and the provenance definition remained applied to an unreduced conditional state.
+- Repair: introduced only a normalized form `hinitial'`, proved by `simpa [pythonSignedInitialTargets] using hinitial`, then simplified the initial state and provenance with that matching hypothesis. Once the nonempty branch reduces, the root record's `candidates` field is definitionally the very same executable `List.filter` result required by the provenance definition; simplification closes the exact list equality, preserving order and duplicates exactly.
+- No `List.mem_filter` or induction lemma is needed for this particular root obligation: the proposition is equality with the identical filter expression, not a pointwise membership claim. The child-recursion clause of the definition is not exercised by a one-frame initial state. No definition was weakened or rewritten.
+- Both stages have now been committed separately. Exact-head pipeline, no-placeholder scan, `#print axioms`, LeanChecker, and axiom audit remain to be checked on the final stage-2 SHA. A1 is not claimed proven.
+
+
+### Stage 2 proof refinement — explicit stable-filter induction
+
+- Follow-up to stage-2 commit `cdda5840c2a1a124cd4d37c9f4a272531e9e610c`; the stage-1 commit remains separate and unchanged.
+- Added `list_filter_eq_of_pointwise_eq`, proved by induction over the input list and `List.filter_cons`. The induction proves that pointwise-equivalent Boolean predicates yield identical filtered lists while retaining the original relative order of surviving elements.
+- The root candidate provenance obligation now invokes this lemma on the exact ordered initial target list and the executable viability predicate. Both predicates are definitionally identical here; the helper makes the order-preserving filter reasoning explicit rather than relying solely on simplification of a copied expression.
+- No changes to `OperationalFramesCandidateProvenance`, the executable filter, Python code, or theorem assumptions. Final build/checker/axiom status is pending the exact new SHA.
+
+
+## A1 pipeline #286 — final result for stage-2 SHA
+
+- Tested PR head SHA: `992e9de4e1f860511f95d4defc4c09a8474b2bab`; CI checked merge commit `18d2917126de68a3c532d5973e43a3120e8711f6` (merge of that head into approved base `0f376fb8f9c005e580725db95d6c67ceba505bb5`). Pipeline: https://github.com/MILANA808/milana808.github.io/actions/runs/50425276495
+- Job results: Signed-sum coverage finite exhaustive regression — SUCCESS; Velvet mutable DFS invariant pilot — SUCCESS; Lean build, checker, and axiom audit — FAIL; Verification report and failure tracking — SUCCESS.
+- `lake build --wfail` compiled/elaborated `AksiLatticeFormal.lean` far enough to emit the requested axiom reports, but the build target failed. Exact Lean log diagnostics:
+  - `warning: AksiLatticeFormal.lean:5833:5: Variable name `h` is not explicitly referenced.`
+  - `warning: AksiLatticeFormal.lean:5929:4: try 'simp' instead of 'simpa'`
+  - `warning: AksiLatticeFormal.lean:5932:15: This simp argument is unused: OperationalFramesPruningSound`
+  - Terminal build lines: `Some required targets logged failures:`, `- AksiLatticeFormal`, `error: build failed`, `lake build failed`.
+- There is no location-specific Lean error reported for the cursor-bound proof or the candidate-provenance proof. Both declarations were elaborated sufficiently for the compiler to emit the axiom reports. The former `omega` goal is therefore no longer the reported blocker; the `OperationalFramesCandidateProvenance` initialization goal is likewise not reported as an unsolved goal. The three warnings above are the logged blockers under `--wfail`, including an unused-variable warning at line 5833 and linter warnings in the new proof region.
+- Exact `#print axioms` output from the CI log:
+  - `'AksiLatticeFormal.DFSOperationalStateInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  - `'AksiLatticeFormal.initial_state_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  Neither output contains `sorryAx`.
+- LeanChecker: requested by the action, but its step was **SKIPPED** because the build failed; no LeanChecker SUCCESS is available. Axiom audit: requested, but its step was **SKIPPED** for the same reason; no successful audit is available.
+- Source scan of `AksiLatticeFormal.lean` at this SHA found no literal `sorry`, `admit`, or `sorryAx` tokens.
+- Conclusion: A1 is **NOT PROVEN** at this SHA. Although both requested declarations have axiom reports without `sorryAx`, the mandatory `lake build --wfail` result is FAIL and LeanChecker did not run successfully. Axiom audit also did not run. No Lean or Python source was changed in this monitoring step.
+- PR #427 and PR #428 remain open Drafts; PR #425/#426 were not used.
+
+
+## A1 warning cleanup — Pipeline #288 final result
+
+- Lean source commit / PR #427 head SHA: `0462339500f2f29467b65ae5b03b8744bd46e25b`; Lean blob: `661bf6b1ee5a5d76364be2394f7906d828728433`. Approved base: `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Pipeline #288: [run 50427207892](https://github.com/MILANA808/milana808.github.io/actions/runs/50427207892), completed successfully. GitHub Actions checked merge commit `4677a91f2adc035554229e5b3e88df8670996e0e`, which is the merge of PR head `0462339500f2f29467b65ae5b03b8744bd46e25b` into the approved base. The tested PR head is therefore the exact Lean commit above; the CI checkout SHA is the merge commit, not the head SHA.
+- Job results:
+  - Signed-sum coverage finite exhaustive regression — SUCCESS.
+  - Velvet mutable DFS invariant pilot — SUCCESS.
+  - Lean build, checker, and axiom audit — SUCCESS.
+  - Verification report and failure tracking — SUCCESS.
+- The three warnings previously reported at lines 5833, 5929, and 5932 are absent from the completed Lean job log. Specifically: the unused binder `h` warning is gone; the `simpa`-instead-of-`simp` warning is gone; the unused `OperationalFramesPruningSound` simp-argument warning is gone. No Lean `warning:` lines were emitted in the completed job log. The build was run with warnings treated as errors and completed successfully: `Build completed successfully (8925 jobs).`
+- The former `omega` cursor-bound goal and the initial `OperationalFramesCandidateProvenance` obligation are no longer reported as open/failing obligations; the full Lean build completed successfully.
+- LeanChecker: RUN; SUCCESS. Log: `Checking environment with leanchecker`, followed by action outcome `success`.
+- Axiom audit: RUN; SUCCESS. Exact audit summary: `axiom-audit: audited 756 declaration(s) under 'AksiLatticeFormal'; all within the allowlist [propext, Classical.choice, Quot.sound].` Followed by `axiom-audit completed successfully`.
+- Exact axiom reports from the completed CI log:
+  - `info: AksiLatticeFormal.lean:5940:0: 'AksiLatticeFormal.DFSOperationalStateInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  - `info: AksiLatticeFormal.lean:5941:0: 'AksiLatticeFormal.initial_state_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  Neither includes `sorryAx`.
+- Placeholder scan result: `No sorry/admit/sorryAx placeholders found.` Thus the Lean file contains no literal `sorry`, `admit`, or `sorryAx` token according to the CI scan.
+- Conclusion: A1 is **PROVEN under the stated acceptance criteria for this exact PR head**: `lake build --wfail` SUCCESS; LeanChecker SUCCESS; axiom audit SUCCESS; `initial_state_invariant` has no `sorryAx`; source placeholder scan is clean. This is a formal result for the declarations in the Lean source, not by itself a proof that the Lean model refines every behavior of the Python executable.
+- No Lean or Python source was changed in this monitoring step. Journal-only update. PR #427 and #428 remain open Drafts and unmerged; PR #425/#426 remain excluded.
+
+## A2 — DFSStep (commit 1)
+
+- Added only the approved three-constructor relation and its #print axioms command. The advance guards use the old cursor; push increments the parent exactly once.
+- terminalSuccess and the index-bound lemma are not added. No Python or A1 definitions changed.
+- Exact-head build, LeanChecker and axiom audit pending; no verification claim yet.
+
+
+## A2 — preservation theorem attempt (commit 3)
+
+- Added `list_take_succ_eq_append_of_getElem?_eq_some`, deriving one-cell prefix extension from the exact optional lookup.
+- Added `dfs_step_preserves_invariant` by cases on the three approved `DFSStep` constructors.
+- Advance reuses `operational_advance_preserves_shape`; pop reuses the recursive tail clauses of MatchPath, ParentCursorAdvanced, CandidateProvenance, and PruningSound.
+- Push uses `operational_child_frame_matches_extended_prefix`, `operational_push_child_preserves_shape`, and `python_viable_candidate_rejection_executable_has_no_completion`; `hmoduli` is passed directly to the pruning proof.
+- No changes to `DFSOperationalStateInvariant`, `initial_state_invariant`, `OperationalFrames*`, or Python.
+- Exact-head build, LeanChecker, and axiom audit pending. No proof claim until all gates pass.
+
+
+### A2 proof review — source-level corrections
+
+- Corrected the push child-sum subgoal to use the exact constructor equality `hsum` without rewriting its coefficient.
+- Corrected the pop cursor-membership embedding: the surviving parent is the second element of the old stack; the remaining tail is the third disjunct.
+- These are source-level corrections only. The preservation theorem remains unverified until the exact-head Lean build and all mandatory CI gates complete.
+
+
+## Hash chain v1
+
+- chain_start: 0a3e491d21bdfc2a29f7d621c965264d2decd4290eadd7fc27a4d7f1bcca9576
+
+## Entry 1 (2026-12-19)
+- prev_hash: 0a3e491d21bdfc2a29f7d621c965264d2decd4290eadd7fc27a4d7f1bcca9576
+- commit_sha: e7f70755905f59b90c6927247488b059d3390db3
+- content_hash: 5497d316418ef2436b111a6abe23f73ee2c5a0bce94a01c6a67ece4e0be6479e
+- summary: A2 advance invariant transport through the four cursor-irrelevance equivalences; verification pending.
+
+## Entry 2 (2026-12-19)
+- prev_hash: 8ef6bd69dff2ca0078ea5b71e12b5c1872b695ae4fadb913fab8f990ef48f147
+- commit_sha: a534497bc630b01d40f1f56accf7123a8192c48b
+- content_hash: 5497d316418ef2436b111a6abe23f73ee2c5a0bce94a01c6a67ece4e0be6479e
+- summary: A2 B — advance preservation attempt recorded on the journal commit. This entry continues the existing hash chain without changing the prior journal prefix or Entry 1.
+- Lean source commit B: `e7f70755905f59b90c6927247488b059d3390db3`.
+- Parent Lean SHA: `4d9008d5208a896457767e91ed1e9b49c51a9e1c`; approved base remains `0f376fb8f9c005e580725db95d6c67ceba505bb5`.
+- Advance branch transports MatchPath, ParentCursorAdvanced, CandidateProvenance, and PruningSound through the four top-cursor irrelevance equivalences; the equivalence direction `newCursor ↔ oldCursor` is used to transfer the old invariant to the updated frame.
+- Advanced cursor bounds follow from the existing lower cursor invariant and the constructor guard `frame.nextCoefficient ≤ r`.
+- Scope preserved: L1/L2/L3/L4/L6, DFSStep, DFSOperationalStateInvariant, initial_state_invariant, OperationalFrames* definitions, and Python were not changed by B; pop, push, and DFSReachable were not started.
+- No `sorry`, `admit`, or axiom declaration was introduced by B.
+- Verification status at journal time: pending exact-head CI; no proof acceptance claimed.
+
+
+## Verification checkpoint — 2026-12-23
+
+- Exact Lean source head `f0a9c7fb0437aeec7b6a7c4207c9dc2466356dcd`: [proof pipeline 51224567925](https://github.com/MILANA808/milana808.github.io/actions/runs/51224567925) completed successfully.
+- Build with warnings as errors, LeanChecker and placeholder scan passed; axiom audit: 801 declarations, allowlist only `propext`, `Classical.choice`, `Quot.sound`.
+- Signed-sum regression and Velvet pilot passed. The source includes `dfs_step_preserves_invariant` and `dfs_terminal_success_sound`.
+- This is a checkpoint, not a proof of full Python refinement or DFS termination. PR #429 remains draft; no merge performed.
+
+## A2 — root-frame exhaustion checkpoint (2026-12-23)
+
+- Lean source head: `f98aa83620c436271ba9eac2afdf992a6ac78a6d`.
+- Added `operationalRootPop` and `operational_root_pop_clears_state`. Under `OperationalStackPathShape`, a state with exactly one root frame necessarily has an empty path; dropping the root frame therefore yields the empty stack and empty path. This formalizes the root-specific branch corresponding to Python's conditional path-pop being skipped when no parent frame remains.
+- Exact-head Automated Proof Pipeline: [run 51227255989](https://github.com/MILANA808/milana808.github.io/actions/runs/51227255989) — SUCCESS. The finite signed-sum regression, Velvet pilot, Lean build with warnings treated as errors, LeanChecker, and placeholder scan all passed.
+- Exact axiom audit: 817 declarations under `AksiLatticeFormal`; all dependencies within `[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, or `sorryAx` placeholders found.
+- Lean build log: `Build completed successfully (8925 jobs).`; LeanChecker action SUCCESS.
+- Build provenance attestation: [run 51227256012](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256012) — SUCCESS. Research Lab: [run 51227256193](https://github.com/MILANA808/milana808.github.io/actions/runs/51227256193) — SUCCESS.
+- Scope: only `research/lattice-lab/formal/AksiLatticeFormal.lean` and this proof log are changed in PR #429. Python implementation remains untouched.
+- Limitation: this theorem covers root-frame exhaustion under the abstract stack/path shape invariant. It does not yet prove the full Python loop refines `DFSStep`, nor global termination, completeness, or first-witness behavior. PR #429 remains Draft and unmerged.
+
+
+## Verification checkpoint — 2026-12-23 (A2 root-exhaustion correction)
+
+- Exact Lean source head: `ef6eb4d74567c32bb606cf3c7de710b6fb5b46c5`.
+- Automated Proof Pipeline #350: [run 51229665293](https://github.com/MILANA808/milana808.github.io/actions/runs/51229665293) — SUCCESS on the exact head SHA.
+- Lean build with warnings treated as errors (`lake build --wfail)): SUCCESS; LeanChecker: SUCCESS; unfinished-proof placeholder scan: SUCCESS.
+- Axiom audit completed successfully under the configured allowlist; no unfinished proof placeholders were found.
+- Signed-sum finite exhaustive regression: SUCCESS; Velvet mutable DFS invariant pilot: SUCCESS; Research Lab and Lean build provenance workflows: SUCCESS.
+- Corrected the constructor case in `dfs_root_exhaustion_clears_state` by removing the extra pattern binder. No Python source was modified.
+- This checkpoint validates the current formal declarations only. Step Trichotomy / Progress and End-to-End Operational Soundness are still separate open goals; no claim of completion is made for either.
+- PR #429 remains Draft and unmerged. Its body explicitly states: “No merge is authorized.”
+
+
+## A4 — well-founded operational progress (2026-12-23)
+
+- Exact Lean source commit: `4d9723589b1dfcbe78aadfd724f06afbb2163ef4`.
+- Automated Proof Pipeline #380: [run 51273731759](https://github.com/MILANA808/milana808.github.io/actions/runs/51273731759) — SUCCESS on the exact source SHA.
+- All four proof-pipeline jobs passed:
+  - Lean build with warnings treated as errors, unfinished-proof placeholder scan — SUCCESS.
+  - Signed-sum finite exhaustive Python regression — SUCCESS.
+  - Velvet mutable DFS invariant pilot — SUCCESS.
+  - Verification report — SUCCESS.
+- The Lean job also completed LeanChecker and the configured axiom audit; the audit checked 905 declarations under `AksiLatticeFormal` and accepted only `propext`, `Classical.choice`, and `Quot.sound`. No `sorry`, `admit`, or `sorryAx` placeholders were reported.
+- A4 adds `DFSProgress`, proves strict decrease of `dfsStateWork` for ordinary DFS steps and root-exhaustion progress, establishes well-foundedness, and proves `dfs_execution_terminates`.
+- Precise theorem boundary: from a live state satisfying `DFSOperationalStateInvariantWithIndexBound`, a finite sequence of ordinary `DFSStep` transitions reaches either a terminal-success state or a state where `DFSRootExhaustion` is enabled. The theorem does not execute the root-exhaustion transition, and it does not prove that the concrete Python interpreter loop refines this Lean relation.
+- Python source audit at this SHA: the concrete implementation is `research/lattice-lab/signed_sum_solver.py`, entry point `find_signed_representation`; its local helpers are `_suffix_capacity`, `_suffix_gcd`, `_suffix_residues`, and nested `viable_targets`. The identifiers `pythonViableCandidatesExecutable`, `pythonSignedInitialTargets`, and `pythonViableTargetCheck` are Lean model/specification identifiers, not Python function names. Python source and tests were read only; neither was modified.
+- Existing Lean contracts already include one-step indexed read/compute/write lemmas for capacity, GCD, and residue tables, plus frame/path, candidate provenance, pruning-soundness, transition-preservation, and index-bound invariants.
+- Remaining refinement gap: prove a loop-wide invariant connecting the concrete descending indexed writes (including initialized cells and right-neighbor reads) to the complete capacity/GCD/residue tables; then connect the combined ordered `viable_targets` filter and actual Python DFS execution to the Lean operational transitions. Finite regression and Velvet pilot are supporting evidence, not a universal Python refinement proof.
+- PR #429 remains Draft/open and unmerged. No Python source was changed and no merge was performed.
+
+
+## A5 — loop-wide Lean list-state correctness for suffix tables (2026-12-23; exact-head acceptance)
+
+- PR: #429; branch: `aksi/a2-preservation-2026-12-19`; PR HEAD checked: `4b0a3d3e5bf69b6144987ceed9009409cd80316c`.
+- Automated Proof Pipeline #382: [run 51376431984](https://github.com/MILANA808/milana808.github.io/actions/runs/51376431984) — COMPLETED SUCCESS on workflow head SHA `4b0a3d3e5bf69b6144987ceed9009409cd80316c`.
+- CI PR jobs checked out synthetic merge commit `54f98daf7d3e4b250f2675b27f4f245b31651eb0` (PR head merged into base `3f48d8ceaed4317ce3e4cee401aecf1626785e48`). The relevant source blobs in that merge tree are byte-identical to the PR-head blobs: Lean `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c`; Python `d7faa62fa5409465103e66e350348068309bef98`; Python tests `73e1e71d1cc10f3ca0016d8d3f446c7de1ef2efd`; proof log at the time `06388730d7acea4bcda4f4464386640c6979da90`. Thus the checked Lean/Python/test contents match the exact PR head; CI ran in the PR merge context.
+- Lean build: `lake build --wfail` — SUCCESS; log: `Build completed successfully (8925 jobs).` No warning output was emitted in the successful build section.
+- LeanChecker: SUCCESS; log: `Checking environment with leanchecker` followed by successful action completion.
+- Axiom audit: SUCCESS; exactly 905 declarations audited under `AksiLatticeFormal`; all dependencies within the configured allowlist `[propext, Classical.choice, Quot.sound]`.
+- Placeholder scan: SUCCESS; exact log: `No sorry/admit/sorryAx placeholders found.`
+- Signed-sum finite Python regression: SUCCESS; 14 unittest cases ran and reported `OK`. The dedicated suffix-table exhaustive oracle test passed.
+- Velvet mutable DFS invariant pilot: SUCCESS; Velvet project and `AksiVelvetPilot` built successfully (8964 jobs).
+- Lean source blob SHA remained `60eeb081d921cc46416fd54ca9a2afa4e3bbe55c`; no Lean change was required for A5 acceptance.
+- A5 models and theorems already present and checked:
+  - Models: `pythonSuffixCapacityIndexedRun`, `pythonSuffixGcdIndexedRun`, `pythonSuffixResidueIndexedRun`, synchronized `pythonSuffixTablesIndexedRun`.
+  - Intermediate-state equivalence: `python_suffix_capacity_indexed_run_eq_loop_state`, `python_suffix_gcd_indexed_run_eq_loop_state`, `python_suffix_residue_indexed_run_eq_loop_state`.
+  - Full completion: `python_suffix_capacity_indexed_run_complete`, `python_suffix_gcd_indexed_run_complete`, `python_suffix_residue_indexed_run_complete`.
+  - Synchronized results: `python_suffix_tables_indexed_run_eq_loop_state`, `python_suffix_tables_indexed_run_complete`.
+  - Boundary support: `list_drop_cursor_eq_cons_drop_succ` for `n < weights.length`, cursor-derived one-step contracts, initial/terminal equalities, and total right-neighbor reads.
+- **A5 ACCEPTED** for the finite Lean list-state execution model and its induction-level equivalence to the recursive Lean specifications, including the synchronized capacity/GCD/residue triple.
+- **Proof boundary:** this does not prove that the concrete Python interpreter, Python mutable list/set operations, or the complete DFS runtime refine the Lean model. Regression and Velvet are supporting verification, not a universal Python refinement theorem.
+- Python source was not modified. PR #429 remains open, Draft, and unmerged; no merge was performed.
+
+## Python runtime refinement — source audit (2026-12-23)
+
+- Audited source: `research/lattice-lab/signed_sum_solver.py`, blob SHA `d7faa62fa5409465103e66e350348068309bef98`. Tests: `research/lattice-lab/tests/test_signed_sum_solver.py`, blob SHA `73e1e71d1cc10f3ca0016d8d3f446c7de1ef2efd`. No Python file was changed.
+- `_suffix_capacity(weights, radius)`: allocates a fresh list of length `n+1` initialized to integer zeros; loops with `i = n-1, ..., 0`; reads `table[i+1]` and `weights[i]`; writes `table[i] = table[i+1] + radius * abs(weights[i])`. Returns the list. There is no explicit runtime type/range validation in this helper; annotations do not enforce types. Negative radius is not rejected by this helper; non-integer radius may participate in multiplication if compatible. Boolean values are accepted by Python arithmetic as integers.
+- `_suffix_gcd(weights)`: allocates a fresh zero list of length `n+1`; same descending index order; reads right neighbor and writes `gcd(abs(weights[i]), table[i+1])`. It has no explicit input validation; `math.gcd` imposes its own integer-conversion behavior. Radius is not an argument.
+- `_suffix_residues(weights, radius, modulus)`: allocates a list of `n+1` distinct empty sets, then assigns terminal cell `table[-1] = {0}`; constructs `range(-radius, radius+1)`; for each descending index reads `weights[i]` and the right-neighbor set `table[i+1]`, then replaces `table[i]` with a fresh set comprehension of `(coefficient * weight + residue) % modulus`. The comprehension iterates coefficient outermost and residue innermost; set iteration order is not a semantic ordering guarantee. This helper has no explicit validation for `radius` or `modulus`; `range` and modulo operations supply Python's runtime errors/semantics. In particular, modulus zero raises during modulo; negative moduli are not rejected here; the public caller separately validates moduli as exact integers at least 2.
+- Shared edge behavior directly from these bodies: empty input returns capacity `[0]`, GCD `[0]`, residues `[{0}]`; zero radius gives zero capacity contributions and only coefficient zero in residue generation; negative weights are normalized by `abs` in capacity/GCD but retain their sign in residue arithmetic before Python modulo; zero weights are handled by the same formulas. The list containers are newly allocated and mutable; residue cells are sets and the update replaces a cell with a newly constructed set rather than mutating the tail set.
+- No discrepancy between these Python recurrences and the stated A5 mathematical recurrence was observed at source level. This is a source audit, not a formal refinement proof.
+- Next proof target (design target only, not yet proved): define explicit Lean machine states for the three concrete loop bodies and a relation to Python-observable list/set contents; prove a one-iteration transition simulation for each function, including index bounds and right-neighbor reads, then prove initialization-to-final-state correspondence by induction over the descending loop counter. Before claiming equivalence, separately validate the Python semantic bridge for list allocation/replacement, integer operations, `range`, and set comprehension/modulo behavior. No AST/bytecode equivalence or interpreter semantics theorem exists yet.
+
+
+## Source-level Capacity refinement — explicit Python loop semantics (2026-12-23; exact-head verified)
+
+- PR #429; branch `aksi/a2-preservation-2026-12-19`; verified source HEAD: `f136808156bb765a53f6f9f280c44d084a2bf511`.
+- Lean source blob: `fab71a903995911a82825e89e094d3deaac99231`. Python source blob remains `d7faa62fa5409465103e66e350348068309bef98`; no Python file was modified.
+- Exact-head Automated Proof Pipeline #413: [run 51451278827](https://github.com/MILANA808/milana808.github.io/actions/runs/51451278827) — SUCCESS. The Lean job checked out the exact source SHA `f136808156bb765a53f6f9f280c44d084a2bf511`, not the synthetic PR merge ref.
+- Lean build with warnings treated as errors: SUCCESS; log: `Build completed successfully (8925 jobs).`
+- LeanChecker: SUCCESS.
+- Full axiom audit: SUCCESS; 1,029 declarations under `AksiLatticeFormal`; all dependencies within `[propext, Classical.choice, Quot.sound]`.
+- Placeholder scan: SUCCESS; exact output `No sorry/admit/sorryAx placeholders found.`
+- Signed-sum exhaustive regression: SUCCESS (14 tests); Velvet mutable DFS invariant pilot: SUCCESS; verification-report job: SUCCESS.
+- Exact-head Lean build provenance: [run 51451279038](https://github.com/MILANA808/milana808.github.io/actions/runs/51451279038) — SUCCESS; artifact metadata records the same source SHA and the SLSA provenance attestation was generated successfully.
+- Exact-head Research Lab: [run 51451278815](https://github.com/MILANA808/milana808.github.io/actions/runs/51451278815) — SUCCESS; checkout log confirms the same source SHA.
+- Source-level declarations checked on this SHA:
+  - Descending Python index model: `pythonSuffixCapacitySourceRangeIndex`; valid-index bounds, descent, coverage, and injectivity: `python_suffix_capacity_source_range_index_bound`, `python_suffix_capacity_source_range_descends`, `python_suffix_capacity_source_range_covers`, `python_suffix_capacity_source_range_injective`.
+  - Source read/compute/write step: `pythonSuffixCapacitySourceWrite`; `python_suffix_capacity_source_indexed_step`; direct right-neighbor read is justified by `python_suffix_capacity_source_right_read_in_bounds` and `python_suffix_capacity_source_write_uses_direct_right_read`.
+  - Every valid iteration prefix refines the operational Capacity Machine: `python_suffix_capacity_source_loop_refines_lean`; table length is preserved by `python_suffix_capacity_source_table_length).
+  - Terminal result: `python_suffix_capacity_source_loop_final_refinement` states equality of source and machine final tables, zero remaining cursor, and equality with `pythonSuffixCapacityTable`. Empty input is explicitly covered by `python_suffix_capacity_source_empty_input`.
+  - Explicit source state and relation: `PythonSuffixCapacitySourceState`, `PythonSuffixCapacitySourceStep`, `pythonSuffixCapacitySourceInitialState`, `python_suffix_capacity_source_state_at_step`, `python_suffix_capacity_source_step_deterministic`, `python_suffix_capacity_source_step_decreases_remaining`, `python_suffix_capacity_source_state_at_terminal`, and `python_suffix_capacity_source_terminal_has_no_step`.
+- Mathematical interpretation: for arbitrary Lean integers and finite weight lists, the descending loop model starts with (n+1) zeros, updates index (n-1) down to (0) using the current weight and right-neighbor cell, preserves the allocation length, performs each valid index exactly once, and terminates with the recursive suffix-capacity table.
+- Python API boundary observed in source: the public entry point validates the radius as an exact nonnegative integer and validates weights as exact integers before invoking the helper. The private helper itself is not a standalone validator. The Lean result is a mathematical source-loop refinement over unbounded integers and persistent lists; it is not a proof of CPython bytecode/interpreter semantics or of the complete DFS runtime.
+- **Stage I accepted for the explicit mathematical source-loop model and its stepwise refinement to the independent Capacity Machine.** The proof does not by itself establish the later DFS search soundness/completeness claims.
+- PR #429 remains open, Draft, and unmerged. Python remains untouched. The proof log is updated only after the exact-head full verification above.
+
+
+## Capacity Machine correctness and exact maximum consequences (2026-12-23; exact-head verified)
+
+- PR #429; branch `aksi/a2-preservation-2026-12-19`; exact source HEAD: `dff85a93c95f1efe3d1a9581515314139deca6e4`.
+- Lean blob: `5b376f3306e8545d334d1f6fdc83b15b9236a512`. Python blob remains `d7faa62fa5409465103e66e350348068309bef98`; Python was not modified.
+- Exact-head Automated Proof Pipeline #430: [run 51457822939](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822939) — SUCCESS. The Lean job checked out the exact HEAD SHA.
+- Exact-head Provenance #111: [run 51457822950](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822950) — SUCCESS; exact SHA checkout, build artifact, and SLSA provenance attestation all succeeded.
+- Exact-head Research Lab #944: [run 51457822994](https://github.com/MILANA808/milana808.github.io/actions/runs/51457822994) — SUCCESS.
+- `lake build --wfail`: SUCCESS; 8,925 jobs. LeanChecker: SUCCESS. Full axiom audit: 1,049 declarations, all within `[propext, Classical.choice, Quot.sound]`. Placeholder scan: SUCCESS, no `sorry`, `admit`, or `sorryAx`. Signed-sum exhaustive regression and Velvet pilot: SUCCESS. No warnings or errors in the Lean build log.
+- Capacity Machine correctness chain already present and re-audited on this SHA: `python_suffix_capacity_machine_run_next_zero`, `python_suffix_capacity_machine_run_matches`, `python_suffix_capacity_machine_complete`. The machine's loop-state invariant identifies the processed suffix and still-zero unprocessed prefix; the completed run has cursor zero and table equal to `pythonSuffixCapacityTable`.
+- Added operational transition semantics:
+  - `PythonSuffixCapacityMachineTransition` and `python_suffix_capacity_machine_transition_deterministic`;
+  - `python_suffix_capacity_machine_transition_decreases`: every nonterminal transition strictly decreases the natural cursor;
+  - `python_suffix_capacity_machine_terminal_has_no_step`;
+  - `PythonSuffixCapacityMachineProgress` and `python_suffix_capacity_machine_progress_wellFounded`: the transition relation is well-founded.
+- Added exact mathematical characterization:
+  - `capacityAttainingCoefficients` constructs a legal coefficient vector by choosing the radius endpoint with the sign of each weight;
+  - `capacity_attaining_coefficients_mem` proves this vector lies in the full bounded coefficient box;
+  - `list_weighted_sum_capacity_attaining_coefficients` proves it attains the sum of absolute contributions;
+  - `list_suffix_capacity_is_exact_maximum` proves both the upper bound for every legal coefficient vector and existence of a witness attaining it.
+  Therefore, for a nonnegative integer radius, suffix capacity is the exact maximum possible absolute weighted contribution, not merely a conservative bound.
+- Added mathematical consequences:
+  - `list_suffix_capacity_mono_radius`: pointwise monotonicity in the nonnegative radius;
+  - `list_suffix_capacity_cons_ge_tail`: nondecrease when a head element is added;
+  - `list_suffix_capacity_cons_gt_tail`: strict increase when radius is positive and the added weight is nonzero;
+  - `list_suffix_capacity_zero_radius` and `list_suffix_capacity_zero_head`: exact zero-contribution boundary cases;
+  - `list_suffix_capacity_append`: additive composition under list concatenation.
+- Capacity pruning in the actual solver was checked against the Lean viability model. `python_viable_target_check_eq_true_iff` formalizes the ordered Boolean filter; `python_viable_target_check_rejects_below_capacity` and `python_viable_target_check_rejects_above_capacity` formalize the two interval rejection branches; `python_viable_target_of_bounded_completion` proves every genuine bounded completion satisfies the capacity, GCD, and residue conditions; `python_viable_candidate_rejection_has_no_completion` proves rejected candidates have no bounded suffix completion.
+- Logical boundary: the capacity interval is a necessary condition for a bounded completion, and its rejection is sound. Membership in the interval alone is not sufficient for an integer signed-sum completion; the solver also checks GCD and modular residues, which themselves remain necessary filters rather than a blanket completeness theorem.
+- **Stages II and III accepted on the exact SHA above** for the formal Capacity Machine, exact maximum characterization, scalar concatenation law, radius/suffix monotonicity, strict-growth conditions, and sound capacity pruning. This does not yet establish complete DFS search correctness or full Python runtime refinement.
+- PR #429 remains open, Draft, and unmerged.
+
+
+## A2 — current operational DFS checkpoint (2026-12-24; exact-head verified)
+
+- PR #429; branch `aksi/a2-preservation-2026-12-19`; verified source HEAD: `e252c913e852f12051708d2e7b23e137b6d0403a`.
+- Lean source blob: `b4f500cd25d18250af5e21ef12e33dc1ddd8f062`. Python source blob remains `d7faa62fa5409465103e66e350348068309bef98`; no Python file was changed.
+- Exact-head Automated Proof Pipeline #444: [run 51471069511](https://github.com/MILANA808/milana808.github.io/actions/runs/51471069511) — SUCCESS. The Lean, Python-regression, and Velvet job logs each confirm checkout of the exact source HEAD `e252c913e852f12051708d2e7b23e137b6d0403a`.
+- Exact-head verification:
+  - `lake build --wfail`: SUCCESS; 8,925 jobs; no warning/error output in the successful build section.
+  - LeanChecker: SUCCESS.
+  - Axiom audit: SUCCESS; 1,074 declarations audited under `AksiLatticeFormal`, all within `[propext, Classical.choice, Quot.sound]`.
+  - Placeholder scan: SUCCESS; no `sorry`, `admit`, or `sorryAx`.
+  - Python regression: SUCCESS; 14 unittest cases, `OK`.
+  - Velvet mutable DFS invariant pilot: SUCCESS; 8,964 jobs.
+- Current abstract DFS transition relation `DFSStep` has exactly three nonterminal constructors: `advance`, `push`, and `pop`. Terminal success and root exhaustion are separate event relations, not additional `DFSStep` constructors.
+- Verified A2/A3 declarations include:
+  - `dfs_step_preserves_invariant`: each of the three approved nonterminal transitions preserves `DFSOperationalStateInvariant`, with valid moduli as an explicit premise.
+  - `dfs_reachable_preserves_invariant` and `dfs_reachable_from_initial_invariant`: invariant preservation along finite abstract traces from an initial state.
+  - `dfs_terminal_success_sound` and `dfs_reachable_terminal_end_to_end`: an abstract terminal-success event yields a bounded coefficient witness for the represented signed sum.
+  - `dfs_root_exhaustion_clears_state`: the separate root-exhaustion event clears both frames and path.
+  - Frame-index bounds, cursor-history preservation, prior-coefficient coverage, and uniqueness of the natural-number position assigned to each already-attempted coefficient.
+- Verified A4 progress boundary: `dfs_execution_terminates` proves that from a live state satisfying the invariant and frame-index bound, a finite sequence of ordinary `DFSStep` transitions reaches either a terminal-success state or a state where `DFSRootExhaustion` is enabled. The theorem does not itself execute that separate root-exhaustion event.
+- **Critical scope boundary:** this is a formally checked abstract operational DFS model. It is not yet a proof that every concrete Python interpreter-loop step simulates a `DFSStep`, nor a full end-to-end refinement of Python return values, first-witness ordering, or complete search correctness/completeness. The Python implementation remains unchanged and is tested by finite regression; those tests do not establish universal refinement.
+- This checkpoint supersedes earlier A2 progress notes only for the exact declarations and verification evidence listed above. It does not erase the stated Python-refinement gap.
+- PR #429 remains open, Draft, and unmerged; auto-merge is not enabled.
+
+
+## T10.2 — constructive POP transition recognizer (2026-12-25; exact-head re-audit pending)
+
+- PR #452; branch `aksi/t10-2-transition-recognition-2026-12-25`.
+- First code-complete source HEAD: `9cb661f71afcf91d6ca62ad9c9e91581d54f93d8`.
+- On that exact code HEAD, Automated Proof Pipeline #51706167112, provenance #51706167290, and Research Lab #51706167070 completed SUCCESS.
+- The successful build log confirms `lake build --wfail` (8,925 jobs), LeanChecker, global axiom audit (1,339 declarations; allowlist `propext`, `Classical.choice`, `Quot.sound`), generated Python trace compilation, finite Python regression, Velvet pilot, and no `sorry`/`admit`/`sorryAx`.
+- Implemented declarations: `PythonDFSLastTwoWitness`, executable `pythonDFSLastTwo`, `pythonDFSLastTwo_complete`, `PythonDFSPopWitness`, `pythonDFSRecognizePop`, `pythonDFSRecognizePop_sound`, and `pythonDFSRecognizePop_complete`.
+- The soundness theorem's reported dependencies are `[propext, Classical.choice, Quot.sound]`; completeness reports `[propext]`. The source-level function-specific audit for `pythonDFSLastTwo` and `pythonDFSRecognizePop` has now been added, but its final exact-head result is pending.
+- Five negative compile-time checks were added: empty stack, singleton stack, non-exhausted child cursor, mismatching target stack, and mismatching target path. Their final exact-head CI result is pending.
+- CI workflow hardening removes unbounded manual elan installer commands in favor of the repository's pinned `leanprover/lean-action@v1`, and sets 30-minute job limits. Documentation changes now also trigger the proof pipeline.
+- Python source `signed_sum_solver.py` remains unchanged.
+- **Scope:** POP only. ADVANCE and PUSH recognizers, a unified constructive decider, arbitrary trace recognition, and proof synthesis remain NOT IMPLEMENTED.
+- This entry is not yet an accepted release. Do not mark T10.2 VERIFIED until the new function-specific axiom gate, negative checks, full exact-head pipeline, and provenance run all pass.
+
+
+## T10.2.2 — Main-branch release integration acceptance (2026-12-25)
+
+**Status:** VERIFIED on the exact source tree below. This entry records the tested source SHA; the later documentation-only commit does not alter that source tree.
+
+- Release PR: #457 — https://github.com/MILANA808/milana808.github.io/pull/457
+- Tested source SHA: `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`
+- Base main SHA: `72a4344846f1d69973565c58069c2195c9ca0ffd`
+- Automated Proof Pipeline: run [#51711070361](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070361) — SUCCESS.
+- Lean build provenance: run [#51711070409](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070409) — SUCCESS.
+- Structure Discovery: run [#51711070521](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070521) — SUCCESS.
+- Research Lab: run [#51711070506](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070506) — SUCCESS.
+- Signed provenance attestation: https://github.com/MILANA808/milana808.github.io/attestations/86597336
+- Rekor transparency log entry: https://search.sigstore.dev?logIndex=4580766366
+
+### Verified checks
+
+- Lean 4.34.1 / Mathlib v4.34.1; `lake build --wfail` — SUCCESS (8,926 build jobs).
+- LeanChecker and global axiom audit — SUCCESS under the repository allowlist `[propext, Classical.choice, Quot.sound]`.
+- DiscoveryExperiment01 theorem/axiom check — SUCCESS; `step_preserves` reports `[propext, Quot.sound]`.
+- Executable POP extractor `pythonDFSLastTwo` — `[propext]`.
+- Executable POP recognizer `pythonDFSRecognizePop` — `[propext]`.
+- POP soundness theorem — `[propext, Classical.choice, Quot.sound]`; this classical dependency belongs to the theorem/dependency graph, not the executable recognizer.
+- POP completeness theorem — `[propext]`.
+- Five negative recognizer examples compiled: empty stack, singleton stack, non-exhausted child cursor, target-stack mismatch, target-path mismatch.
+- Python regression suite — 39 tests passed, including the Lake lockfile regression checks.
+- Finite signed-sum coverage regression — SUCCESS.
+- Velvet mutable DFS invariant pilot — SUCCESS.
+- Real Python DFS trace imported and compiled as Lean data — SUCCESS.
+- Placeholder scan for `sorry`, `admit`, and `sorryAx` — SUCCESS.
+- StructureCertificate import and DiscoveryExperiment01 integration — SUCCESS.
+
+### Exact scope and limitations
+
+This release verifies the POP recognizer only. ADVANCE and PUSH recognizers, a unified constructive transition decider, and a universal proof that every execution of the Python source refines to the Lean transition relation remain NOT IMPLEMENTED. The finite trace certificate is concrete finite evidence, not a universal source-refinement theorem.
+
+The first sealed internal blind experiment is separately recorded in `research/blind-experiment-01/RESULTS-2026-12-25.md`: valid runs #51705872444 and #51706105711 each report 5/5 hidden invariant recovery, 500/500 holdout checks, and 5/5 negative controls. The declared hypothesis class was homogeneous integer linear invariants over four raw coordinates; this is not evidence of arbitrary mathematical discovery or an independent external benchmark.

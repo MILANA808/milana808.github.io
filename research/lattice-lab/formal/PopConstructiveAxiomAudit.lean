@@ -1,0 +1,4 @@
+import AksiLatticeFormal
+
+#print axioms AksiLatticeFormal.pythonDFSLastTwo
+#print axioms AksiLatticeFormal.pythonDFSRecognizePop

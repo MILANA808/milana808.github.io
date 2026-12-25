@@ -7,12 +7,18 @@ on:
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
+      - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
+      - ".github/workflows/aksi-attestations.yml"
+      - ".github/workflows/aksi-structure-discovery.yml"
   pull_request:
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
+      - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
+      - ".github/workflows/aksi-attestations.yml"
+      - ".github/workflows/aksi-structure-discovery.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
@@ -22,25 +28,27 @@ permissions:
 
 concurrency:
   group: aksi-proof-pipeline-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   python-regression:
     name: Signed-sum coverage finite exhaustive regression
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Run signed-sum coverage exhaustive regression test
         shell: bash
         run: |
           set -o pipefail
-          python -m unittest discover -s research/lattice-lab/tests -p 'test_signed_sumset_coverage.py' -v 2>&1 | tee python-tests.log
+          python -m unittest discover -s research/lattice-lab/tests -p 'test_*.py' -v 2>&1 | tee python-tests.log
       - name: Preserve Python test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aksi-python-regression-log
           path: python-tests.log
@@ -49,17 +57,26 @@ jobs:
   lean-formal-verification:
     name: Lean build, checker, and axiom audit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Resolve Lean dependencies
+      - uses: actions/checkout@v5
+      - name: Verify PR source HEAD is included in tested tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/.elan/bin:$PATH"
-          cd research/lattice-lab/formal
-          lake update
+          git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          if [[ "$SOURCE_HEAD_SHA" != "$(git rev-parse HEAD)" ]]; then
+            git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
+          fi
+      - name: Verify pinned Lean dependency manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s research/lattice-lab/formal/lake-manifest.json
+          sha256sum research/lattice-lab/formal/lake-manifest.json
       - name: Build formalization with warnings treated as errors
         uses: leanprover/lean-action@v1
         env:
@@ -96,12 +113,83 @@ jobs:
               raise SystemExit("Missing axiom audit output")
           PY
 
+      - name: Reject classical axioms in executable POP recognizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd research/lattice-lab/formal
+          lake env lean PopConstructiveAxiomAudit.lean 2>&1 | tee /tmp/aksi-pop-axioms.log
+          if grep -E 'Classical[.]choice|Classical[.]decEq|Classical[.]propDecidable' /tmp/aksi-pop-axioms.log; then
+            echo "Executable POP recognizer depends on a forbidden classical axiom."
+            exit 1
+          fi
+          echo "POP recognizer and last-two extractor are free of Classical.choice, Classical.decEq, and Classical.propDecidable."
+
+      - name: Generate and compile a real Python DFS trace as Lean data
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/lattice-lab/python_execution_trace.py --solver research/lattice-lab/signed_sum_solver.py --weights 1,2 --radius 1 --scale 3 --revision "$SOURCE_HEAD_SHA" --output /tmp/aksi-t9-trace.json
+          python3 research/lattice-lab/python_trace_to_lean.py /tmp/aksi-t9-trace.json --source research/lattice-lab/signed_sum_solver.py --output research/lattice-lab/formal/T9GeneratedTrace.lean
+          cd research/lattice-lab/formal
+          lake env lean -DwarningAsError=true T9GeneratedTrace.lean
+
+      - name: Reject unfinished Lean proof placeholders
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file="research/lattice-lab/formal/AksiLatticeFormal.lean"
+          if grep -nE '\b(sorry|admit|sorryAx)\b' "$source_file"; then
+            echo "Unfinished proof placeholder detected."
+            exit 1
+          fi
+          echo "No sorry/admit/sorryAx placeholders found."
+
+
+  velvet-dfs-pilot:
+    name: Velvet mutable DFS invariant pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify PR source HEAD is included in tested tree
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE_HEAD_SHA"
+          git cat-file -e "${SOURCE_HEAD_SHA}^{commit}"
+          if [[ "$SOURCE_HEAD_SHA" != "$(git rev-parse HEAD)" ]]; then
+            git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
+          fi
+      - name: Verify pinned Velvet dependency manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s research/lattice-lab/velvet-pilot/lake-manifest.json
+          sha256sum research/lattice-lab/velvet-pilot/lake-manifest.json
+      - name: Build Velvet DFS pilot with pinned toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/velvet-pilot
+          use-mathlib-cache: true
+          build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
+          leanchecker: false
+          axiom-audit: false
+
   verification-report:
     name: Verification report and failure tracking
     if: always()
     needs:
       - python-regression
       - lean-formal-verification
+      - velvet-dfs-pilot
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -111,25 +199,32 @@ jobs:
         env:
           PYTHON_RESULT: ${{ needs.python-regression.result }}
           LEAN_RESULT: ${{ needs.lean-formal-verification.result }}
-          COMMIT_SHA: ${{ github.sha }}
+          VELVET_PILOT_RESULT: ${{ needs.velvet-dfs-pilot.result }}
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED_TREE_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           {
-            echo "commit=$COMMIT_SHA"
+            echo "commit=$TESTED_TREE_SHA"
+            echo "source_head_sha=$SOURCE_HEAD_SHA"
+            echo "tested_tree_sha=$TESTED_TREE_SHA"
+            echo "base_sha=$BASE_SHA"
             echo "event=$EVENT_NAME"
             echo "python_regression=$PYTHON_RESULT"
             echo "lean_formal_verification=$LEAN_RESULT"
+            echo "velvet_dfs_pilot=$VELVET_PILOT_RESULT"
             echo "run_url=$RUN_URL"
           } | tee verification-summary.txt
       - name: Upload verification summary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aksi-verification-summary
           path: verification-summary.txt
       - name: Open or update a failure-tracking issue
-        if: (needs.python-regression.result == 'failure' || needs.lean-formal-verification.result == 'failure') && github.event_name != 'pull_request'
-        uses: actions/github-script@v7
+        if: (needs.python-regression.result == 'failure' || needs.lean-formal-verification.result == 'failure' || needs.velvet-dfs-pilot.result == 'failure') && github.event_name != 'pull_request'
+        uses: actions/github-script@v8
         with:
           script: |
             const title = "AKSI automated verification failed";
@@ -142,6 +237,7 @@ jobs:
               `- Event: ${context.eventName}`,
               `- Python regression: ${{ needs.python-regression.result }}`,
               `- Lean verification: ${{ needs.lean-formal-verification.result }}`,
+              `- Velvet DFS pilot: ${{ needs.velvet-dfs-pilot.result }}`,
               `- Run: ${runUrl}`,
               "",
               "This issue records the failure only. It does not assert a mathematical counterexample and does not apply automatic code or proof changes."
