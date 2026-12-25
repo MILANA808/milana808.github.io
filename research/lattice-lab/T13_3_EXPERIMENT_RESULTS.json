@@ -1,0 +1,131 @@
+{
+  "schema": "aksi.t13.3-experiment-results.v1",
+  "status": "public_validation_passed_known_structural_relations_sealed_run_pending",
+  "sealed_experiment": false,
+  "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
+  "implementation": {
+    "discovery_engine": "research/structure-discovery/discovery.js",
+    "training_adapter": "research/lattice-lab/t13_3_training_discovery.js",
+    "independent_evaluator": "research/lattice-lab/t13_3_independent_evaluator.js",
+    "trace_builder": "research/lattice-lab/t13_3_build_features.py",
+    "training_cases": "research/lattice-lab/t13_3_training_cases.json",
+    "workflow": ".github/workflows/aksi-t13-3-sealed-blind.yml"
+  },
+  "claims": {
+    "exact_rational_training_discovery_implemented": true,
+    "independent_bigint_holdout_evaluator_implemented": true,
+    "real_python_dfs_training_pilot_ci_wired": true,
+    "sealed_holdout_executed": false,
+    "new_mathematical_invariant_discovered": false,
+    "universal_theorem_proved": false,
+    "novelty_established": false,
+    "training_only_candidate_generated": true,
+    "valid_linear_candidate_after_artifact_filtering": false,
+    "public_validation_found_validated_invariant": false,
+    "polynomial_candidates_generated": true,
+    "public_validation_found_structural_identities": true,
+    "public_validation_found_novel_invariant": false,
+    "transition_relation_discovered_and_publicly_validated": true
+  },
+  "pending": [
+    "Complete all required checks on the final PR head and merge only after they pass.",
+    "Keep the public validation cases separate from any future secret holdout.",
+    "Configure AKSI_T13_HOLDOUT_CASES_JSON with fresh independent cases.",
+    "Dispatch the sealed workflow from main and preserve the evaluator artifact and exact SHA.",
+    "Explore richer semantic features or a different mathematical problem; do not relabel stack-depth and triangular-index identities as new knowledge."
+  ],
+  "training_only_pilot": {
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860307890",
+    "pull_request_head_sha": "ca2ca39dab2a85666b6787f139c528684a61c846",
+    "source": "15 real signed_sum_solver.py cases; every trace independently verified before feature extraction",
+    "observations": 181,
+    "selected_opaque_features": 8,
+    "linear_candidates": 0,
+    "polynomial_degree": 2,
+    "polynomial_raw_candidates": 11,
+    "polynomial_candidates_after_monomial_factor_deduplication": 5,
+    "monomial_multiples_removed": 6,
+    "transition_observations": 166,
+    "transition_candidates": 1,
+    "transition_relation": "delta(f2) - delta(f4) = 0",
+    "training_matrix_sha256": "5eceb43b9b42eb8ed7cb7d5d262ad99a332dc793cacc31b3b8f9eba99ae05958",
+    "baseline": {
+      "method": "univariate-all-zero-column-scan",
+      "zero_feature_ids": [],
+      "cross_feature_relations_detected": 0
+    }
+  },
+  "public_exploratory_validation": {
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860307890",
+    "observations": 61,
+    "polynomial_candidates_evaluated": 5,
+    "polynomial_candidates_passing_all_rows": 4,
+    "polynomial_candidates_rejected": 1,
+    "rejected_polynomial_candidate": {
+      "candidate_index": 4,
+      "passing_rows": 53,
+      "failing_rows": 8,
+      "first_counterexample_residual": "-48"
+    },
+    "transition_observations": 56,
+    "transition_candidates_evaluated": 1,
+    "transition_candidates_passing_all_rows": 1,
+    "transition_status": "evaluated",
+    "scope": "public-validation-not-sealed",
+    "interpretation": "The passing state-polynomial and transition relations are consistent with simple path-depth, stack-frame-count, and frame-index identities in this solver's representation. One polynomial candidate was falsified. No novel invariant is established."
+  },
+  "false_positive_diagnostics": [
+    {
+      "stage": "before-wildcard-collection-aggregation-fix",
+      "training_matrix_sha256": "503fdf6a41273a46a8ad335f7c7587bdb040efac6851acb6aba482e4969fc5e8",
+      "candidate": "2*f2 - f8 + f16 = 0",
+      "public_validation": {
+        "observations": 61,
+        "passing_rows": 53,
+        "failing_rows": 8
+      },
+      "cause": "Repeated wildcard collection lengths were overwritten by the last occurrence, producing a misleading feature."
+    },
+    {
+      "stage": "after-aggregation-fix-before-fixed-schema-filter",
+      "training_matrix_sha256": "c0c42eb8576ad6ee75db7b5a8f999a0e87843978cc2d138b013f1a4f20a41d61",
+      "candidate": "4*f4 - f18 = 0",
+      "public_validation": {
+        "observations": 61,
+        "passing_rows": 61,
+        "failing_rows": 0
+      },
+      "cause": "The candidate followed from the fixed four-position stack-frame representation. The extractor now excludes positional-record lengths and object-key counts."
+    }
+  ],
+  "discovered_candidate_analysis": [
+    {
+      "equation": "1 + f2 - f4 = 0",
+      "provenance": {
+        "f2": "count of path integer entries",
+        "f4": "count of stack frame slot-0 integers"
+      },
+      "interpretation": "The path length and stack frame count differ by the root frame. This is a representation-level DFS depth identity."
+    },
+    {
+      "equation": "f2 - 2*f5 + f2^2 = 0",
+      "provenance": {
+        "f2": "count of path integer entries",
+        "f5": "sum of stack frame slot-0 integers"
+      },
+      "interpretation": "The slot-0 values sum to a triangular number over the stack depth. This is a simple frame-index summation identity."
+    },
+    {
+      "equation": "2*f5 - f2*f4 = 0",
+      "interpretation": "Equivalent to the triangular sum identity when the depth identity above holds."
+    },
+    {
+      "equation": "1 + 2*f5 - f4^2 + f2 = 0",
+      "interpretation": "An algebraic combination of the preceding depth and triangular-sum identities; not an independent discovery."
+    },
+    {
+      "equation": "delta(f2) - delta(f4) = 0",
+      "interpretation": "The path-length and stack-frame-count increments agree between adjacent observed loop-state snapshots. This is the transition form of the same root-frame offset identity."
+    }
+  ]
+}

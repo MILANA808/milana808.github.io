@@ -83,7 +83,7 @@ def _collect(
     node: Any,
     pointer: str,
     scalar_values: dict[str, list[int]],
-    collection_lengths: dict[str, int],
+    collection_lengths: dict[str, list[int]],
     empty_prefixes: list[str],
     node_types: dict[str, str],
     dict_keys: dict[str, tuple[str, ...]],
@@ -100,7 +100,7 @@ def _collect(
         kind = "string"
     elif isinstance(node, list):
         kind = "array"
-        collection_lengths[pointer] = len(node)
+        collection_lengths.setdefault(pointer, []).append(len(node))
         if not node:
             empty_prefixes.append(pointer)
         if node:
@@ -133,7 +133,7 @@ def _collect(
                     )
     elif isinstance(node, dict):
         kind = "object"
-        collection_lengths[pointer] = len(node)
+        collection_lengths.setdefault(pointer, []).append(len(node))
         if not node:
             empty_prefixes.append(pointer)
         keys = tuple(sorted(str(key) for key in node))
@@ -191,12 +191,37 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
                 raise ValueError("inconsistent array shape at " + (pointer or "/"))
             expected_array_modes[pointer] = mode
 
+    eligible_collection_paths: list[str] = []
+    excluded_collection_paths: list[dict[str, str]] = []
+    for pointer in sorted(collection_paths):
+        if expected_types.get(pointer) != "array":
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "object-key-count-is-fixed-schema",
+            })
+            continue
+        mode = expected_array_modes.get(pointer)
+        if mode is None:
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "array-has-no-nonempty-observation",
+            })
+            continue
+        if mode[0] != "homogeneous":
+            excluded_collection_paths.append({
+                "json_pointer": pointer,
+                "reason": "positional-array-length-is-fixed-schema",
+            })
+            continue
+        eligible_collection_paths.append(pointer)
+
     specs: list[tuple[str, str]] = []
     for pointer in sorted(scalar_paths):
         specs.append((pointer, "scalar_count"))
         specs.append((pointer, "scalar_sum"))
-    for pointer in sorted(collection_paths):
-        specs.append((pointer, "collection_length"))
+    for pointer in eligible_collection_paths:
+        specs.append((pointer, "collection_length_sum"))
+        specs.append((pointer, "collection_occurrence_count"))
 
     feature_names = [f"f{index}" for index in range(len(specs))]
     provenance = [
@@ -222,11 +247,16 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
                     observations = []
                 value = len(observations) if reducer == "scalar_count" else sum(observations)
             else:
-                value = row["collection_lengths"].get(pointer)
-                if value is None:
+                observations = row["collection_lengths"].get(pointer)
+                if observations is None:
                     if not _is_under_empty_collection(pointer, row["empty_prefixes"]):
                         raise ValueError("inconsistent collection feature shape at " + (pointer or "/"))
-                    value = 0
+                    observations = []
+                value = (
+                    sum(observations)
+                    if reducer == "collection_length_sum"
+                    else len(observations)
+                )
             values.append(value)
 
         if len(values) != len(feature_names) or any(type(value) is not int for value in values):
@@ -242,6 +272,7 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
         "event_kind": event_kind,
         "feature_names": feature_names,
         "provenance": provenance,
+        "excluded_collection_paths": excluded_collection_paths,
         "rows": matrix_rows,
     }
 
@@ -251,7 +282,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
 
     Event kinds remain categorical metadata and are never encoded as numeric
     feature values. Array positions are generalized to a wildcard path and
-    repeated integer leaves are summarized by count and sum. Empty collections
+    repeated integer leaves are summarized by count and sum; repeated collection lengths are summarized by sum and occurrence count. Object key counts and positional-record array lengths are excluded as fixed-schema artefacts. Empty collections
     contribute an explicit zero length and zero-valued child summaries.
     """
     if isinstance(traces, dict):
@@ -273,7 +304,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
 
         for event in trace["events"]:
             scalar_values: dict[str, list[int]] = {}
-            collection_lengths: dict[str, int] = {}
+            collection_lengths: dict[str, list[int]] = {}
             empty_prefixes: list[str] = []
             node_types: dict[str, str] = {}
             dict_keys: dict[str, tuple[str, ...]] = {}

@@ -82,10 +82,69 @@ class OpaqueFeatureExtractorTests(unittest.TestCase):
         )
         stack_length_feature = next(
             item["feature"] for item in loop["provenance"]
-            if item["json_pointer"] == "/payload/stack" and item["reducer"] == "collection_length"
+            if item["json_pointer"] == "/payload/stack" and item["reducer"] == "collection_length_sum"
         )
         stack_length_index = loop["feature_names"].index(stack_length_feature)
         self.assertEqual(empty_row["values"][stack_length_index], 0)
+
+
+    def test_repeated_wildcard_collection_lengths_are_aggregated_not_overwritten(self):
+        trace = self.make_trace(revision="opaque-repeated-collections")
+        payload = {
+            "path": [1, 2, 3],
+            "stack": [
+                {"candidates": [1, 2]},
+                {"candidates": [3]},
+            ],
+        }
+        for event in trace["events"]:
+            if event["kind"] == "loop_state":
+                event["payload"] = copy.deepcopy(payload)
+        reseal(trace)
+        result = extract_opaque_feature_groups(trace)
+        loop = self.group(result, "loop_state")
+        row = loop["rows"][0]
+        sum_feature = next(
+            item["feature"] for item in loop["provenance"]
+            if item["json_pointer"] == "/payload/stack/*/candidates"
+            and item["reducer"] == "collection_length_sum"
+        )
+        count_feature = next(
+            item["feature"] for item in loop["provenance"]
+            if item["json_pointer"] == "/payload/stack/*/candidates"
+            and item["reducer"] == "collection_occurrence_count"
+        )
+        self.assertEqual(row["values"][loop["feature_names"].index(sum_feature)], 3)
+        self.assertEqual(row["values"][loop["feature_names"].index(count_feature)], 2)
+
+
+    def test_fixed_positional_record_lengths_are_excluded_as_schema_artifacts(self):
+        trace = self.make_trace(revision="opaque-fixed-records")
+        payload = {
+            "path": [1, 2],
+            "stack": [
+                [10, 20, [1, 2], 30],
+                [11, 21, [3], 31],
+            ],
+        }
+        for event in trace["events"]:
+            if event["kind"] == "loop_state":
+                event["payload"] = copy.deepcopy(payload)
+        reseal(trace)
+        result = extract_opaque_feature_groups(trace)
+        loop = self.group(result, "loop_state")
+        self.assertFalse(any(
+            item["json_pointer"] == "/payload/stack/*"
+            and item["reducer"].startswith("collection_")
+            for item in loop["provenance"]
+        ))
+        self.assertIn(
+            {
+                "json_pointer": "/payload/stack/*",
+                "reason": "positional-array-length-is-fixed-schema",
+            },
+            loop["excluded_collection_paths"],
+        )
 
     def test_identical_traces_produce_identical_feature_groups(self):
         trace = self.make_trace(revision="opaque-deterministic")
