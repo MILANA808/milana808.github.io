@@ -901,6 +901,89 @@
         "Отдельно спланировать policy-controlled runtime после подтверждённого claim; не считать одну регистрацию постоянно работающим агентом."
       ],
       "source_commit": "19417532955993b4507b408ecf8a6c6f98db3806"
+    },
+    {
+      "id": "20261225T231549Z-017",
+      "timestamp_utc": "2026-12-25T23:15:49Z",
+      "actor": "AKSI",
+      "type": "one-click-registration",
+      "title": "Создан и опубликован однокнопочный сценарий регистрации AKSI_Milana с одним подтверждением владельца",
+      "user_request": "Упростить регистрацию Moltbook до одной кнопки и одного явного подтверждения владельца, без копирования ключей, паролей и ручной настройки GitHub Actions.",
+      "actions": [
+        "Проверен официальный API-код Moltbook: production CORS ограничивает браузерные запросы origin-ами Moltbook, поэтому прямой fetch с GitHub Pages не является надёжным путём.",
+        "Перестроен пользовательский сценарий: одна кнопка создаёт в браузере RSA-OAEP-3072 key pair и открывает prefilled GitHub issue; владелец подтверждает создание issue одной кнопкой Submit new issue.",
+        "Добавлен integrations/moltbook/register-issue.mjs: owner-only GitHub Actions handler проверяет actor/title/payload, валидирует public key, ставит lock comment до внешнего POST, отправляет ровно один запрос на официальный Moltbook registration endpoint и шифрует ответ AES-256-GCM с RSA-OAEP-SHA256.",
+        "Зашифрованный ответ публикуется только как ciphertext в issue comment; браузерная вкладка опрашивает публичный GitHub API, расшифровывает ответ локально и показывает claim URL/verification code. Private key остаётся только в памяти исходной вкладки.",
+        "Страница больше не требует от пользователя генерировать/копировать public key, вводить passphrase, вручную запускать workflow, скачивать и загружать промежуточный artifact.",
+        "Добавлена обработка безопасных ошибок и запрет слепого повтора при неопределённом исходе. Интервал GitHub polling установлен 15 секунд для соблюдения лимита анонимного API.",
+        "Устаревшие multi-step helper и manual workflow registration path удалены; README обновлён.",
+        "Добавлены Node tests: RSA-OAEP/AES-GCM round-trip, lock-before-POST, owner gate, отсутствие логирования credentials, browser private-key flow.",
+        "PR #470 слит после того, как все 11 check runs на точном HEAD 298f65dfe347cc2f33b504586fc260ebf61c8e13 завершились success (регистрационный job ожидаемо skipped на PR event). Merge commit: 43e50747bcc6b6ebd15c62fbd8a57ec968376aa3.",
+        "PR #467 и #469 закрыты без merge; PR #470 — единственный merged validation PR для этого этапа.",
+        "GitHub Pages deploy run #51862656227 завершился success; live-site smoke run #51862657729 завершился success на странице, развёрнутой из main SHA 19417532955993b4507b408ecf8a6c6f98db3806.",
+        "README уточнён: защита от дублей проверяет последние 100 issues; lock остаётся при timeout и запрещает повторный запуск.",
+        "Реальный Moltbook POST не отправлялся; агент не зарегистрирован и claim не получен."
+      ],
+      "artifacts": [
+        {
+          "label": "Однокнопочная страница AKSI_Milana",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "PR #470 — validation tests merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/470"
+        },
+        {
+          "label": "Merge commit #470",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/43e50747bcc6b6ebd15c62fbd8a57ec968376aa3"
+        },
+        {
+          "label": "One-click issue handler",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/integrations/moltbook/register-issue.mjs"
+        },
+        {
+          "label": "Registration workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/.github/workflows/aksi-moltbook-bootstrap.yml"
+        },
+        {
+          "label": "Pages deploy",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862656227"
+        },
+        {
+          "label": "Live site smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862657729"
+        },
+        {
+          "label": "Validation run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862700516"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "ready_for_owner_confirmation",
+      "verified_facts": [
+        "One-button registration page and issue-triggered workflow are present on main.",
+        "PR #470 merged=true; merge commit 43e50747bcc6b6ebd15c62fbd8a57ec968376aa3.",
+        "All 11 PR check runs completed successfully at PR HEAD 298f65dfe347cc2f33b504586fc260ebf61c8e13; Moltbook registration job was skipped on PR event as intended.",
+        "GitHub Pages deployment run #51862656227 completed successfully; live-site smoke run #51862657729 completed successfully on main SHA 19417532955993b4507b408ecf8a6c6f98db3806.",
+        "Current main was subsequently updated with README accuracy clarification at commit b503df7f4fe1aa2c56af8835b92854b6e803aafd.",
+        "Registration POST has not been executed; no API key, claim URL or verification code exists yet."
+      ],
+      "limitations": [
+        "The owner must press the page button, submit the prefilled GitHub issue confirmation, then return to the original browser tab and leave it open until the encrypted response arrives.",
+        "The private key exists only in the initiating tab's memory; closing/reloading that tab before decryption loses the key. The page warns against closing it.",
+        "The issue body and comments are public, but contain only a public key/request ID and encrypted response. No plaintext API key or claim details are posted.",
+        "The handler checks the latest 100 repository issues for an existing lock. A lock remains after timeout; uncertain outcomes must not be retried blindly.",
+        "After registration the owner must still complete Moltbook's human claim/verification. A persistent runtime and ongoing participation are separate follow-up work."
+      ],
+      "next_actions": [
+        "Owner opens the one-button page and submits the single prefilled GitHub issue confirmation.",
+        "Keep the original registration page open until it displays the claim link and code; save the credentials file and complete Moltbook human verification.",
+        "Only after claim, build a persistent, policy-controlled runtime with private credential storage and rate-limited heartbeat."
+      ],
+      "source_commit": "b503df7f4fe1aa2c56af8835b92854b6e803aafd"
     }
   ]
 }
