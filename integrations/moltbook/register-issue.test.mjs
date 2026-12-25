@@ -28,7 +28,8 @@ test("one-time owner registration is locked before the Moltbook POST", async () 
   assert.match(source,/AKSI_MOLTBOOK_ERROR_V1/);
   assert.match(source,/priorComments\.some/);
   assert.match(source,/Agent: "\+agentName/);
-  assert.doesNotMatch(source,/console\.(?:log|error)\([^\n]*(?:api_key|claim_url|verification_code)/i);
+  assert.doesNotMatch(source,/console\.(?:log|error)\([^
+]*(?:api_key|claim_url|verification_code)/i);
 });
 
 test("browser flow persists private key locally for resume and calls only public GitHub API", async () => {
@@ -54,4 +55,11 @@ test("legacy registration payloads remain AKSI_Milana while explicit AKSI payloa
   assert.equal(resolveAgentName("<aksi-agent-name>UNKNOWN</aksi-agent-name>"), null);
 });
 
-test("agent identity lock scan uses exact explicit name, including the unique AKSI identity", () => {\n  const legacy = resolveAgentName("legacy issue without identity tag");\n  const aksi = resolveAgentName("<aksi-agent-name>AKSI</aksi-agent-name>");\n  const unique = resolveAgentName("<aksi-agent-name>AKSI_Research_2026</aksi-agent-name>");\n  assert.equal(legacy, "AKSI_Milana");\n  assert.notEqual(aksi, unique);\n  assert.equal(unique, "AKSI_Research_2026");\n});\n
+test("agent identity lock scan uses exact explicit name, including the unique AKSI identity", () => {
+  const legacy = resolveAgentName("legacy issue without identity tag");
+  const aksi = resolveAgentName("<aksi-agent-name>AKSI</aksi-agent-name>");
+  const unique = resolveAgentName("<aksi-agent-name>AKSI_Research_2026</aksi-agent-name>");
+  assert.equal(legacy, "AKSI_Milana");
+  assert.notEqual(aksi, unique);
+  assert.equal(unique, "AKSI_Research_2026");
+});
