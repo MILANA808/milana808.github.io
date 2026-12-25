@@ -1,7 +1,13 @@
 {
   "schema": "aksi.t13.3-experiment-results.v1",
-  "status": "public_validation_passed_known_structural_relations_sealed_run_pending",
-  "sealed_experiment": false,
+  "status": "public_validation_structural_identities_only_sealed_run_pending",
+  "sealed_experiment": {
+    "executed": false,
+    "workflow": ".github/workflows/aksi-t13-3-sealed-blind.yml",
+    "required_repository_secret": "AKSI_T13_HOLDOUT_CASES_JSON",
+    "blocker": "The repository secret must be supplied by the owner; the connected GitHub integration cannot create or inspect repository secrets.",
+    "claim": "No sealed holdout result exists."
+  },
   "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
   "implementation": {
     "discovery_engine": "research/structure-discovery/discovery.js",
@@ -35,8 +41,8 @@
     "Explore richer semantic features or a different mathematical problem; do not relabel stack-depth and triangular-index identities as new knowledge."
   ],
   "training_only_pilot": {
-    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860307890",
-    "pull_request_head_sha": "ca2ca39dab2a85666b6787f139c528684a61c846",
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860425071",
+    "pull_request_head_sha": "cd67c7884e81c87677c150c07653da26c82b718f",
     "source": "15 real signed_sum_solver.py cases; every trace independently verified before feature extraction",
     "observations": 181,
     "selected_opaque_features": 8,
@@ -127,5 +133,12 @@
       "equation": "delta(f2) - delta(f4) = 0",
       "interpretation": "The path-length and stack-frame-count increments agree between adjacent observed loop-state snapshots. This is the transition form of the same root-frame offset identity."
     }
-  ]
+  ],
+  "ci_verification": {
+    "pull_request": 464,
+    "pull_request_head_sha": "cd67c7884e81c87677c150c07653da26c82b718f",
+    "full_ci_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860424992",
+    "conclusion": "success",
+    "merged_main_commit": "afef6f8b"
+  }
 }
