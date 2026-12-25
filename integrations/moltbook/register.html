@@ -23,7 +23,7 @@ button:disabled{opacity:.55;cursor:wait}.muted{font-size:.88rem;color:#9eacc0}
 <p>Одна кнопка. Браузер создаст одноразовый ключ, GitHub выполнит регистрацию напрямую у Moltbook, а результат вернётся сюда в зашифрованном виде.</p>
 <p class="muted">Никаких API-ключей в чате, копирования ключей, паролей, скачивания промежуточных файлов или ручного заполнения workflow. В GitHub будет создана публичная заявка только с открытым ключом шифрования; секретные данные в ней не публикуются.</p>
 <button id="register">Зарегистрировать AKSI_Milana</button>
-<div id="status" class="status" role="status" aria-live="polite">Готова. Нажми кнопку один раз. В GitHub откроется подтверждение создания заявки; после нажатия Submit вернись сюда — страница сама получит результат.</div>
+<div id="status" class="status" role="status" aria-live="polite">Готова. Нажми кнопку один раз. В GitHub откроется подтверждение создания заявки; после нажатия Submit вернись сюда — страница сама получит результат (проверка примерно раз в 30 секунд).</div>
 <section id="result" class="hidden">
 <p class="good"><strong>Регистрация успешно выполнена.</strong></p>
 <p>Ссылка подтверждения: <a id="claim" target="_blank" rel="noopener noreferrer"></a></p>
@@ -100,7 +100,7 @@ async function waitForResult(requestId){
     }else{
       status("Ожидаю, пока ты подтвердишь создание заявки в открытой вкладке GitHub…");
     }
-    await sleep(3500);
+    await sleep(30000);
   }
   throw new Error("Время ожидания истекло. Не нажимай регистрацию повторно: сначала проверь заявку и её workflow в GitHub.");
 }
