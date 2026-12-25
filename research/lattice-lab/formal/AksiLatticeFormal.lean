@@ -10070,21 +10070,28 @@ structure PythonDFSLastTwoWitness (xs : List DFSOperationalFrame) where
   child : DFSOperationalFrame
   sourceStack : xs = rest ++ [parent, child]
 
-/-- Split the final two elements from a list while carrying the exact
-reconstruction equation. The recursive definition inspects the original
-bottom-first list and does not rely on a dependent equation-binder match. -/
+/-- Extract the final two frames and retain the reconstruction equation. -/
 def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
-    Option (PythonDFSLastTwoWitness xs)
-  | [] => none
-  | [_] => none
-  | [parent, child] => some ⟨[], parent, child, by simp⟩
-  | head :: parent :: child :: tail =>
-      match pythonDFSLastTwo (parent :: child :: tail) with
-      | none => none
-      | some split =>
-          some ⟨head :: split.rest, split.parent, split.child, by
-            simpa using congrArg (List.cons head) split.sourceStack
-          ⟩
+    Option (PythonDFSLastTwoWitness xs) :=
+  match hrev : xs.reverse with
+  | child :: parent :: reversedRest =>
+      some {
+        rest := reversedRest.reverse
+        parent := parent
+        child := child
+        sourceStack := by
+          have h := congrArg List.reverse hrev
+          simpa [List.reverse_reverse] using h
+      }
+  | _ => none
+
+/-- Every stack with an explicit final-two decomposition is recognized. -/
+theorem pythonDFSLastTwo_complete
+    (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame) :
+    pythonDFSLastTwo (rest ++ [parent, child]) =
+      some ⟨rest, parent, child, by simp⟩ := by
+  simp [pythonDFSLastTwo, List.reverse_append, List.reverse_reverse]
 
 /-- Recognize a pop by extracting the last two frames from the concrete
 bottom-first stack. Every comparison is executable. -/
@@ -10172,14 +10179,7 @@ theorem pythonDFSRecognizePop_complete
             targetState := rfl
             childExhausted := hcursor
           }, ?_⟩
-          have hsplit :
-              pythonDFSLastTwo (rest ++ [parent, child]) =
-                some ⟨rest, parent, child, by simp⟩ := by
-            induction rest with
-            | nil => simp [pythonDFSLastTwo]
-            | cons head tail ih =>
-                simp [pythonDFSLastTwo, ih]
-          simp [pythonDFSRecognizePop, hsplit, hcursor]
+          simp [pythonDFSRecognizePop, pythonDFSLastTwo_complete, hcursor]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
