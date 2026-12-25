@@ -10126,7 +10126,7 @@ theorem pythonDFSRecognizePop_complete
     (hcursor : (r : ℤ) < child.nextCoefficient) :
     ∃ w : PythonDFSPopWitness r s s',
       pythonDFSRecognizePop r s s' = some w := by
-  have hrev : s.stack.reverse = child :: parent :: rest.reverse := by
+  have hstack_reverse : s.stack.reverse = child :: parent :: rest.reverse := by
     simp [hstack]
   have htargetState :
       s' = { stack := rest ++ [parent], path := s.path.dropLast } := by
@@ -10143,9 +10143,7 @@ theorem pythonDFSRecognizePop_complete
     targetState := htargetState
     childExhausted := hcursor
   }, ?_⟩
-  unfold pythonDFSRecognizePop
-  simp only [hrev]
-  simp [hcursor, htargetStack, htargetPath]
+  simp [pythonDFSRecognizePop, hstack_reverse, hcursor, htargetStack, htargetPath]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
