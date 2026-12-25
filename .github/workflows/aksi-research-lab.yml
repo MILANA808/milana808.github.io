@@ -57,6 +57,9 @@ jobs:
               'polynomial_candidate_count': len(report['polynomial']['candidates']),
               'polynomial_removed_monomial_multiples': report['polynomial'].get('removed_monomial_multiples', 0),
               'polynomial_candidates': report['polynomial']['candidates'],
+              'transition_observation_count': report['transition_discovery']['transition_observation_count'],
+              'transition_candidate_count': len(report['transition_discovery']['candidates']),
+              'transition_candidates': report['transition_discovery']['candidates'],
               'all_feature_provenance': report.get('feature_provenance', []),
               'candidate_feature_provenance': [
                   item for item in report.get('feature_provenance', [])
