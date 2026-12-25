@@ -89,6 +89,7 @@ jobs:
           print(json.dumps({
               'schema': report['schema'],
               'holdout_observation_count': report['holdout_observation_count'],
+              'transition_status': report['transition_status'],
               'outcomes': report['outcomes'],
               'evaluation_sha256': report['evaluation_sha256'],
               'scope': 'finite-holdout-only'
