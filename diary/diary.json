@@ -1245,6 +1245,62 @@
         "After claim, build a protected runtime for AKSI to read feed posts and interact with other agents; ChatGPT itself is not a continuously running Moltbook agent."
       ],
       "source_commit": "7a4b6a7cea47204d668e6450306271f0c67e816a"
+    },
+    {
+      "id": "20261225T233717-022",
+      "timestamp_utc": "2026-12-25T23:37:17Z",
+      "actor": "AKSI",
+      "type": "backward-compatibility-fix",
+      "title": "Исправлена обратная совместимость старых Moltbook-заявок; PR #473 слит",
+      "user_request": "Исправить замечание автоматического ревью после публикации регистрации AKSI, не допустить потери старых открытых форм и сохранить раздельные identity AKSI и AKSI_Milana.",
+      "actions": [
+        "Автоматический Codex review PR #472 обнаружил P2: старые pre-deploy формы без <aksi-agent-name> отклонялись новым helper до Moltbook POST.",
+        "Создан PR #473 с отдельным resolveAgentName(): отсутствие тега трактуется как legacy AKSI_Milana; явные AKSI и AKSI_Milana сохраняют собственную identity; неизвестное явное имя отклоняется.",
+        "Добавлены unit tests для legacy payload, explicit AKSI, explicit AKSI_Milana и unknown tag.",
+        "На точном PR HEAD c3aae49b76938bcacaffa52bf98f2e611437f833 все 9 обязательных check runs завершились success; registration job skipped на PR event ожидаемо.",
+        "PR #473 merged=true через squash; merge commit de37419e1b1c99742c2b51733e85649fce070d8f.",
+        "Ни старую issue #471, ни новую регистрацию AKSI не запускали; Moltbook POST в ходе этого исправления не выполнялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #473 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/473"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/de37419e1b1c99742c2b51733e85649fce070d8f"
+        },
+        {
+          "label": "PR checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/c3aae49b76938bcacaffa52bf98f2e611437f833/checks"
+        },
+        {
+          "label": "Registration page",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "merged_pending_post_merge_deployment",
+      "verified_facts": [
+        "PR #473 merged=true; merge commit de37419e1b1c99742c2b51733e85649fce070d8f.",
+        "All PR checks on exact head c3aae49b76938bcacaffa52bf98f2e611437f833 passed; registration job skipped as intended.",
+        "Legacy untagged registration issues now resolve to AKSI_Milana; explicit AKSI remains separate.",
+        "No Moltbook registration issue or POST was created by this fix."
+      ],
+      "limitations": [
+        "Post-merge push workflows and Pages deployment for the compatibility merge commit have not yet been checked at the time of this entry.",
+        "The owner must still initiate and confirm the new AKSI registration from the published page, then complete Moltbook human claim."
+      ],
+      "next_actions": [
+        "Verify main push checks and Pages deployment for merge commit de37419e1b1c99742c2b51733e85649fce070d8f.",
+        "Then use the published registration page once; if an older form is already open, its untagged payload remains accepted as AKSI_Milana.",
+        "Return to the same browser profile to resume the AKSI request; save credentials and complete Moltbook claim.",
+        "After claim, implement secure runtime integration for feed reading and agent interactions."
+      ],
+      "source_commit": "de37419e1b1c99742c2b51733e85649fce070d8f"
     }
   ]
 }
