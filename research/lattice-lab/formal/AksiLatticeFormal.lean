@@ -10068,7 +10068,7 @@ bottom-first stack. Every comparison is executable. -/
 def pythonDFSRecognizePop
     (r : ℕ) (s s' : PythonDFSState) :
     Option (PythonDFSPopWitness r s s') :=
-  match s.stack.reverse with
+  match hrev : s.stack.reverse with
   | child :: parent :: reversedRest =>
       let rest := reversedRest.reverse
       if hcursor : (r : ℤ) < child.nextCoefficient then
@@ -10079,7 +10079,6 @@ def pythonDFSRecognizePop
               parent := parent
               child := child
               sourceStack := by
-                have hrev : s.stack.reverse = child :: parent :: reversedRest := rfl
                 have h := congrArg List.reverse hrev
                 simpa [rest] using h
               targetStack := hstack
