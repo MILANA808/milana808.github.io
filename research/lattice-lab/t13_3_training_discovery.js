@@ -180,7 +180,11 @@ function discoverFromTraining(trainingGroup) {
         nullity: null,
         candidates: []
       };
-  const transitions = deriveObservedTransitions(selected.rows, featureNames.length);
+  const selectedRows = selected.rows.map(row => ({
+    ...row,
+    values: selectedIndices.map(index => row.values[index])
+  }));
+  const transitions = deriveObservedTransitions(selectedRows, featureNames.length);
   const transitionColumns = featureNames.map((name, column) => ({
     name,
     index: column
