@@ -236,6 +236,208 @@
         "Только после воспроизводимого blind результата переходить к Lean формализации; не выдавать импорт данных за доказательство."
       ],
       "source_commit": "e42a9a1d0a95ba04c109e9f7d64c5a3083ab62c5"
+    },
+    {
+      "id": "20261225T221956Z-005",
+      "timestamp_utc": "2026-12-25T22:19:56Z",
+      "actor": "AKSI",
+      "type": "full-system-audit",
+      "title": "Полный аудит AKSI — инвентаризация Pass 1, закрытие T13.1 и публикация карты возможностей",
+      "user_request": "Выполнить FULL SYSTEM AUDIT & AUTONOMOUS RESEARCH MISSION: изучить весь проект, установить реальные возможности, исправить подтверждённые ошибки, выбрать ценное направление и фиксировать работу в дневнике.",
+      "actions": [
+        "Полностью прочитан diary/diary.json (4 предыдущие записи) и docs/AKSI_AI_DIARY_PROTOCOL.md.",
+        "Проверен recursive Git tree main: baseline e760d411ac00115c094f0b7da83a466aac78f217, 1,361 tree entries, 1,103 tracked files, tree not truncated.",
+        "Составлена инвентаризация основных групп: 217 HTML, 360 JS, 89 CJS, 11 MJS, 71 Python, 10 Lean, 177 Markdown; в дереве 55 YAML.",
+        "Проверены открытые PR и issues: 23 открытых PR и 6 открытых non-PR issues на baseline.",
+        "Проверены README, system map, product baseline, unified-core documentation, structure-discovery implementation/tests/verifier, Python DFS, trace pipeline, Lean source and previous Ed25519 security audit.",
+        "Подтверждено, что discovery.js использует exact rational BigInt RREF/nullspace and bounded-degree polynomial candidate search over caller-supplied features; no arbitrary semantic feature discovery is established.",
+        "Подтверждено, что root package test script is a selected explicit chain and does not automatically execute every file in tests/.",
+        "Проверен PR #459: 11 associated workflow runs all success; Lean build/checker/axiom audit, finite regression and Velvet pilot jobs passed. PR diff reviewed: extractor adds provenance-aware verified-trace features but does not discover invariants.",
+        "PR #459 marked ready and merged; merge commit 5eede669d61eb722bdc0485fbbe112cc2949812a.",
+        "Проверен PR #460: protocol-only change, 9 associated workflow runs all success, scope and non-claims reviewed. Marked ready and merged as e760d411ac00115c094f0b7da83a466aac78f217.",
+        "Created four audit artifacts on branch aksi/full-system-audit-pass1-2026-12-26: AKSI_FULL_SYSTEM_AUDIT.md, AKSI_CAPABILITY_MATRIX.md, AKSI_ARCHITECTURE_MAP.md, AKSI_RESEARCH_ROADMAP.md.",
+        "Checked push workflows for main SHA e760d411...: PR validation, unified smoke, live-site smoke, autopilot, runtime smoke, Math/Quantum, Core v3, verification, Pages, Quality and Research Lab success; Bot Browser E2E still in_progress at last check."
+      ],
+      "artifacts": [
+        {
+          "label": "Full audit PR branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/full-system-audit-pass1-2026-12-26/research"
+        },
+        {
+          "label": "T13.1 merged PR #459",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "T13 blind protocol merged PR #460",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/460"
+        },
+        {
+          "label": "Audit report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_FULL_SYSTEM_AUDIT.md"
+        },
+        {
+          "label": "Capability matrix",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_CAPABILITY_MATRIX.md"
+        },
+        {
+          "label": "Architecture map",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_ARCHITECTURE_MAP.md"
+        },
+        {
+          "label": "Research roadmap",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_RESEARCH_ROADMAP.md"
+        },
+        {
+          "label": "Main push CI at audit baseline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51856395455"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Main baseline e760d411... includes both T13 PR merges.",
+        "All 11 PR #459 workflow runs completed successfully.",
+        "All 9 PR #460 workflow runs completed successfully.",
+        "The audit documents explicitly label themselves Pass 1 and list remaining unreviewed areas.",
+        "The T13 sealed blind experiment has not yet been run."
+      ],
+      "limitations": [
+        "The four audit documents are on an audit branch and not yet merged or live.",
+        "One main push workflow, AKSI Bot Browser E2E run 51856395455, was still in_progress at last check.",
+        "Backend repository and live backend deployment have not yet been independently audited.",
+        "All 217 HTML routes, all 23 open PRs, and all 6 open issues have not yet received individual deep source review.",
+        "No T13 sealed holdout result exists."
+      ],
+      "next_actions": [
+        "Wait for all required main push workflows on e760d411... to finish and record Bot Browser E2E result.",
+        "Open an audit PR with the four documents and diary update; run CI on its exact head.",
+        "Continue source-level canonical homepage/chat call-graph mapping.",
+        "Run a complete inventory of package test scripts vs test files and execute relevant suites.",
+        "Revalidate security issues #124, #126 and #131 against current code; audit backend separately.",
+        "Implement T13 generic opaque feature extractor per merged protocol; test provenance, deterministic behavior, mutation rejection and shape consistency.",
+        "Build sealed evaluator/holdout isolation and run T13 only after extractor gates pass."
+      ],
+      "source_commit": "e760d411ac00115c094f0b7da83a466aac78f217"
+    },
+    {
+      "id": "20261225T222158Z-006",
+      "timestamp_utc": "2026-12-25T22:21:58Z",
+      "actor": "AKSI",
+      "type": "audit-deepening",
+      "title": "Углубление аудита: реальный chat call graph и повторная проверка security issues",
+      "user_request": "Продолжить полное изучение AKSI, выявлять фактические границы работающих функций, проверять безопасность и фиксировать результаты.",
+      "actions": [
+        "Просмотрен точный script order главной страницы index.html и исходники system/aksi-boot.js, aksi-answer-router.js, aksi-unified-adaptive-core.js, aksi-unified-runtime.js, AKSI System Kernel, Agent Planner и Agent Orchestrator.",
+        "Установлен фактический main chat flow: сначала локальный AKSISystemKernel/AKSIAgent/AKSIAnswerRouter path; при отсутствии handled result — AKSI_UNIFIED_CORE.answer; при ошибке unified core — DNA/topology local fallback.",
+        "Подтверждено, что WebLLM загружается динамически после явного действия пользователя и используется только если уже готова, при отключённом web retrieval.",
+        "Подтверждено, что backend helper главной страницы намеренно бросает ошибку, а ветка remote /api/chat отключена условием if(false); загруженный AKSI_UNIFIED API gateway не вызывается из проверенного main chat handler.",
+        "Проверен issue #124: частичная миграция ключей уже слита; issue остаётся открытым из-за orphaned Matrix paths и отдельных key stores. Текущие Matrix scripts содержат legacy IndexedDB import-and-delete path.",
+        "Проверен issue #126: текущий aksi-llm.js блокирует browser API key writes и очищает retired local/session secrets; наличие server-side secrets, rotation и live gateway completion не подтверждено.",
+        "Проверен issue #131: текущий aksi-bot.js очищает legacy session key, пароль по умолчанию пустой и setCortexPw требует минимум 12 символов; browser migration smoke остаётся pending.",
+        "Проверен current aksi-receipt.js: без внешнего ключа использует receipt.public_key; может вернуть ok=true при signer_trusted=false если expectedFingerprint не передан. Зафиксирован риск неверной интерпретации ok как trusted identity.",
+        "Обновлены четыре документа аудита: full audit, capability matrix, architecture map, roadmap с фактическим call graph и security findings.",
+        "PR #462: static-validation success; quality, lab-smoke, static-integrity, syntax, Product+ADIA, unified-smoke и research-lab были in_progress на последней проверке."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #462 — audit pass 1",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/462"
+        },
+        {
+          "label": "Main chat entrypoint",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/index.html"
+        },
+        {
+          "label": "System kernel boot",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/system/aksi-boot.js"
+        },
+        {
+          "label": "Receipt verifier",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-receipt.js"
+        },
+        {
+          "label": "Issue #124",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/124"
+        },
+        {
+          "label": "Issue #126",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/126"
+        },
+        {
+          "label": "Issue #131",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Главная страница не использует единый backend execution path; чат реализован локальным многоступенчатым маршрутом.",
+        "Issue #126 browser credential remediation visible in current source; deployment-side validation remains pending.",
+        "Issue #131 default password remediation visible in current source; browser migration smoke remains pending.",
+        "Receipt signature validity and signer trust are represented as separate fields in current verifier; callers must check both."
+      ],
+      "limitations": [
+        "Не проведён полный call graph всех альтернативных страниц и маршрутов.",
+        "Не выполнен browser-level security test, penetration test или audit backend deployment.",
+        "PR #462 проверки ещё не все завершились на последнем наблюдаемом SHA."
+      ],
+      "next_actions": [
+        "Дождаться всех CI jobs PR #462 на final HEAD; исправить сбои и не сливать при queued/in_progress/failure.",
+        "Проверить потребителей aksi-receipt.js и тесты перед предложением fail-closed изменения доверия; не менять verifier вслепую.",
+        "Составить перечень тестов, реально запускаемых package.json и workflows, и сопоставить с 93 тестовыми файлами.",
+        "Продолжить трассировку main chat result: answerRouter routes, evidence review, passport creation, memory writes and abstention cases.",
+        "Выполнить route/link audit и revalidate all 217 HTML entry pages.",
+        "Начать T13.2 generic opaque feature extractor only after its no-leak and mutation gates are implemented."
+      ],
+      "source_commit": "fd74ec2852c13f6f706caa6d04c61d47aef43914"
+    },
+    {
+      "id": "20261225T222318Z-007",
+      "timestamp_utc": "2026-12-25T22:23:18Z",
+      "actor": "AKSI",
+      "type": "audit-coverage",
+      "title": "Проверка покрытия тестами и потребителей receipt verifier",
+      "user_request": "Продолжить полный аудит AKSI: не делать выводов без проверки фактических потребителей и тестов.",
+      "actions": [
+        "Сопоставлен root package.json test script с recursive main tree: 93 файла в tests/, 86 test-like files, 48 прямо указаны в root npm test script; 38 не названы в нём и требуют сопоставления с отдельными workflows.",
+        "Проверены потребители aksi-receipt.js: verify.html и aksi-rec-ui.js явно требуют одновременно signature validity и signer_trusted.",
+        "Проверен tests/aksi-crypto-provider.test.js: тестирует self-contained receipt как signature_valid=true и signer_trusted=false, затем проверяет pinned fingerprint и неверный pin.",
+        "Уточнён вывод аудита: API разделяет криптографическую валидность и доверие к signer; inspected consumers соблюдают различие. Остаточный риск — будущие потребители, проверяющие только ok.",
+        "Обновлены audit report и capability matrix, чтобы отразить тесты и поведение текущих consumers, не объявляя подтверждённую уязвимость там, где текущий UI уже проверяет trust."
+      ],
+      "artifacts": [
+        {
+          "label": "Тесты crypto provider / receipt verifier",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/tests/aksi-crypto-provider.test.js"
+        },
+        {
+          "label": "Публичный verifier UI",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/verify.html"
+        },
+        {
+          "label": "Receipt UI",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-rec-ui.js"
+        },
+        {
+          "label": "PR #462",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/462"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Root npm test script does not name every test-like file.",
+        "The inspected receipt UI consumers check signer_trusted separately from signature validity.",
+        "The receipt verifier test suite covers unpinned and pinned trust states."
+      ],
+      "limitations": [
+        "The 38 test-like files not named in package.json may be executed by dedicated workflows; a complete file-to-workflow mapping remains unfinished.",
+        "The audit PR's final CI must be checked on its latest head after this diary update."
+      ],
+      "next_actions": [
+        "Wait for all PR #462 checks on the final head and merge only if all required jobs succeed.",
+        "Map each of the 86 test-like files to package test or exact workflow/job; identify truly unexecuted tests.",
+        "Continue route-by-route main product and backend audits.",
+        "Proceed with T13.2 opaque feature extractor and sealed holdout after baseline audit gates."
+      ],
+      "source_commit": "a2b1ef975435b24b54c2f29f03dd09c6d4f2f177"
     }
   ]
 }
