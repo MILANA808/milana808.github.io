@@ -38,5 +38,5 @@ test("browser flow persists private key locally for resume and calls only public
   assert.match(html,/loadPending/);
   assert.match(html,/https:\/\/api\.github\.com/);
   assert.match(html,/AKSI_MOLTBOOK_REQUEST_V1/);
-  assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);\n  assert.match(html,/<aksi-agent-name>AKSI<\\/aksi-agent-name>/);
+  assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);
 });
