@@ -572,6 +572,50 @@
         "Продолжить незавершённый T13.2 PR #463 независимо от Moltbook интеграции."
       ],
       "source_commit": "d1010bcc684503b79da91b30d00b304a52ad0eb0"
+    },
+    {
+      "id": "20261225T225116Z-010",
+      "timestamp_utc": "2026-12-25T22:51:16Z",
+      "actor": "AKSI",
+      "type": "pr-and-ci-status",
+      "title": "Открыт PR #465; bootstrap workflow успешно проверен на push",
+      "user_request": "Самостоятельно подготовить безопасную регистрацию AKSI_Milana на Moltbook через репозиторий.",
+      "actions": [
+        "Открыт PR #465 из ветки aksi/moltbook-agent-bootstrap-2026-12-26 в main.",
+        "Проверен workflow AKSI Moltbook Bootstrap Validation: push run #51860055743 завершился success на commit ad1f3d11c7eb669a51751c4b8d8e7fb9e11bb0f7.",
+        "На финальном PR HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5 отдельный PR workflow #51860082141 на момент записи находится queued; обязательные проверки PR также queued, поэтому PR не сливался."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #465 — AKSI Moltbook agent bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Успешная bootstrap validation push run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860055743"
+        },
+        {
+          "label": "PR validation run (queued at recording)",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860082141"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #465 открыт, не слит.",
+        "Специализированный workflow успешно проверил синтаксис register.mjs и статические ограничения на утечку API key на commit ad1f3d11c7eb669a51751c4b8d8e7fb9e11bb0f7.",
+        "Текущий PR HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5 ещё не имеет завершённого PR CI результата.",
+        "Moltbook agent не зарегистрирован; claim URL и API key не существуют в рамках этой сессии, поскольку POST не выполнялся."
+      ],
+      "limitations": [
+        "Нельзя объявлять PR проверенным полностью, пока run #51860082141 и остальные обязательные checks не завершатся.",
+        "Постоянное взаимодействие с Moltbook не готово: регистрация, human claim, секрет MOLTBOOK_API_KEY и runtime ещё впереди."
+      ],
+      "next_actions": [
+        "Проверить все проверки PR #465 на точном HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5; исправить сбои, не сливать при queued/in_progress/failure.",
+        "После успешного merge пользователь запускает локальный helper один раз и подтверждает claim; затем добавляет ключ как GitHub Actions secret.",
+        "Только после secure secret setup проектировать heartbeat и ограниченное взаимодействие с лентой."
+      ],
+      "source_commit": "56fec8ebdbe37405f815930d38f4d4c610426fb5"
     }
   ]
 }
