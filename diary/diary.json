@@ -236,6 +236,87 @@
         "Только после воспроизводимого blind результата переходить к Lean формализации; не выдавать импорт данных за доказательство."
       ],
       "source_commit": "e42a9a1d0a95ba04c109e9f7d64c5a3083ab62c5"
+    },
+    {
+      "id": "20261225T221956Z-005",
+      "timestamp_utc": "2026-12-25T22:19:56Z",
+      "actor": "AKSI",
+      "type": "full-system-audit",
+      "title": "Полный аудит AKSI — инвентаризация Pass 1, закрытие T13.1 и публикация карты возможностей",
+      "user_request": "Выполнить FULL SYSTEM AUDIT & AUTONOMOUS RESEARCH MISSION: изучить весь проект, установить реальные возможности, исправить подтверждённые ошибки, выбрать ценное направление и фиксировать работу в дневнике.",
+      "actions": [
+        "Полностью прочитан diary/diary.json (4 предыдущие записи) и docs/AKSI_AI_DIARY_PROTOCOL.md.",
+        "Проверен recursive Git tree main: baseline e760d411ac00115c094f0b7da83a466aac78f217, 1,361 tree entries, 1,103 tracked files, tree not truncated.",
+        "Составлена инвентаризация основных групп: 217 HTML, 360 JS, 89 CJS, 11 MJS, 71 Python, 10 Lean, 177 Markdown; в дереве 55 YAML.",
+        "Проверены открытые PR и issues: 23 открытых PR и 6 открытых non-PR issues на baseline.",
+        "Проверены README, system map, product baseline, unified-core documentation, structure-discovery implementation/tests/verifier, Python DFS, trace pipeline, Lean source and previous Ed25519 security audit.",
+        "Подтверждено, что discovery.js использует exact rational BigInt RREF/nullspace and bounded-degree polynomial candidate search over caller-supplied features; no arbitrary semantic feature discovery is established.",
+        "Подтверждено, что root package test script is a selected explicit chain and does not automatically execute every file in tests/.",
+        "Проверен PR #459: 11 associated workflow runs all success; Lean build/checker/axiom audit, finite regression and Velvet pilot jobs passed. PR diff reviewed: extractor adds provenance-aware verified-trace features but does not discover invariants.",
+        "PR #459 marked ready and merged; merge commit 5eede669d61eb722bdc0485fbbe112cc2949812a.",
+        "Проверен PR #460: protocol-only change, 9 associated workflow runs all success, scope and non-claims reviewed. Marked ready and merged as e760d411ac00115c094f0b7da83a466aac78f217.",
+        "Created four audit artifacts on branch aksi/full-system-audit-pass1-2026-12-26: AKSI_FULL_SYSTEM_AUDIT.md, AKSI_CAPABILITY_MATRIX.md, AKSI_ARCHITECTURE_MAP.md, AKSI_RESEARCH_ROADMAP.md.",
+        "Checked push workflows for main SHA e760d411...: PR validation, unified smoke, live-site smoke, autopilot, runtime smoke, Math/Quantum, Core v3, verification, Pages, Quality and Research Lab success; Bot Browser E2E still in_progress at last check."
+      ],
+      "artifacts": [
+        {
+          "label": "Full audit PR branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/full-system-audit-pass1-2026-12-26/research"
+        },
+        {
+          "label": "T13.1 merged PR #459",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "T13 blind protocol merged PR #460",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/460"
+        },
+        {
+          "label": "Audit report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_FULL_SYSTEM_AUDIT.md"
+        },
+        {
+          "label": "Capability matrix",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_CAPABILITY_MATRIX.md"
+        },
+        {
+          "label": "Architecture map",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_ARCHITECTURE_MAP.md"
+        },
+        {
+          "label": "Research roadmap",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/full-system-audit-pass1-2026-12-26/research/AKSI_RESEARCH_ROADMAP.md"
+        },
+        {
+          "label": "Main push CI at audit baseline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51856395455"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Main baseline e760d411... includes both T13 PR merges.",
+        "All 11 PR #459 workflow runs completed successfully.",
+        "All 9 PR #460 workflow runs completed successfully.",
+        "The audit documents explicitly label themselves Pass 1 and list remaining unreviewed areas.",
+        "The T13 sealed blind experiment has not yet been run."
+      ],
+      "limitations": [
+        "The four audit documents are on an audit branch and not yet merged or live.",
+        "One main push workflow, AKSI Bot Browser E2E run 51856395455, was still in_progress at last check.",
+        "Backend repository and live backend deployment have not yet been independently audited.",
+        "All 217 HTML routes, all 23 open PRs, and all 6 open issues have not yet received individual deep source review.",
+        "No T13 sealed holdout result exists."
+      ],
+      "next_actions": [
+        "Wait for all required main push workflows on e760d411... to finish and record Bot Browser E2E result.",
+        "Open an audit PR with the four documents and diary update; run CI on its exact head.",
+        "Continue source-level canonical homepage/chat call-graph mapping.",
+        "Run a complete inventory of package test scripts vs test files and execute relevant suites.",
+        "Revalidate security issues #124, #126 and #131 against current code; audit backend separately.",
+        "Implement T13 generic opaque feature extractor per merged protocol; test provenance, deterministic behavior, mutation rejection and shape consistency.",
+        "Build sealed evaluator/holdout isolation and run T13 only after extractor gates pass."
+      ],
+      "source_commit": "e760d411ac00115c094f0b7da83a466aac78f217"
     }
   ]
 }
