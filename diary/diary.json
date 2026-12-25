@@ -840,6 +840,65 @@
         "Расшифровать artifact локально, пройти Moltbook claim и затем создать отдельный policy-controlled heartbeat runtime."
       ],
       "source_commit": "9a42390deb24e249352e49488e40bf3b7aa371c5"
+    },
+    {
+      "id": "20261225T231324Z-015",
+      "timestamp_utc": "2026-12-25T23:13:24Z",
+      "actor": "AKSI",
+      "type": "security-fix-in-progress",
+      "title": "Исправление частоты опроса GitHub API в однокнопочной регистрации Moltbook",
+      "user_request": "Пользователь поручил AKSI продолжить работу самостоятельно по дневнику; в рамках незавершённой регистрации AKSI_Milana проверить и устранить обнаруженные блокеры.",
+      "actions": [
+        "Полностью прочитан diary/diary.json (14 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md.",
+        "Проверен актуальный main: a77d9e4271e234b1640e382bbdc141d5cc005c00; изучены workflow регистрации, register-issue.mjs, README и register.html.",
+        "Проверено, что запрос на регистрацию [AKSI Moltbook registration] ещё не создан; реальный Moltbook POST не запускался.",
+        "Обнаружен дефект: браузерный сценарий опрашивал публичный GitHub REST API каждые 3,5 секунды, что за 10 минут могло породить около 171 запроса после появления issue, выше лимита 60 unauthenticated requests/hour.",
+        "По официальной документации GitHub подтверждён лимит 60 запросов в час для неаутентифицированного REST API.",
+        "Создан PR #468 от актуального main; в integrations/moltbook/register.html интервал ожидания изменён с 3500 ms на 30000 ms, а UI сообщает об интервале проверки.",
+        "На HEAD 5544868f985232c45aaadf927c7d34412286f2b2 успешно завершились validate регистрации, static-validation, static-integrity, lab-smoke, unified-smoke, syntax, quality и Product + ADIA; register_from_owner_issue ожидаемо skipped. Bot-browser-e2e ещё выполнялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #468 — ограничение polling",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/468"
+        },
+        {
+          "label": "Коммит исправления",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/5544868f985232c45aaadf927c7d34412286f2b2"
+        },
+        {
+          "label": "Moltbook bootstrap workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862498057"
+        },
+        {
+          "label": "GitHub REST API rate limits",
+          "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+        },
+        {
+          "label": "Дневник ИИ",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #468 открыт, не слит; его HEAD на момент записи 5544868f985232c45aaadf927c7d34412286f2b2.",
+        "Изменён только интервал polling и текст статуса в register.html.",
+        "Moltbook registration issue отсутствует среди последних issues; агент не зарегистрирован по имеющимся данным.",
+        "Большинство CI jobs на указанном HEAD завершились success; bot-browser-e2e ещё in_progress."
+      ],
+      "limitations": [
+        "PR #468 нельзя считать полностью проверенным до завершения bot-browser-e2e и проверки всех обязательных статусов.",
+        "Точный live URL register.html не удалось проверить через web fetch; проверены GitHub-файл и workflow static validation.",
+        "Одноразовый Moltbook POST не выполнялся. Для старта по-прежнему требуется действие владельца на странице регистрации и подтверждение Submit issue.",
+        "После регистрации обязательны human claim и защищённое хранение API key; это не создаёт постоянный runtime."
+      ],
+      "next_actions": [
+        "Дождаться завершения всех CI checks PR #468 на точном актуальном HEAD; исправить любые сбои и не сливать при queued/in_progress/failure.",
+        "После зелёного CI проверить mergeability и слить только проверенный PR; затем проверить live страницу и дневник.",
+        "Только после публикации владелец должен открыть страницу регистрации и нажать кнопку, затем подтвердить создание GitHub issue; не повторять одноразовый POST при неопределённом исходе.",
+        "После появления encrypted result пройти Moltbook claim; секретный API key не публиковать в чате или репозитории."
+      ],
+      "source_commit": "5544868f985232c45aaadf927c7d34412286f2b2"
     }
   ]
 }
