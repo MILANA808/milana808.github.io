@@ -46,6 +46,8 @@ test("registration handler locks before sending Moltbook request and never logs 
   assert.match(source, /actor !== "MILANA808"/);
   assert.match(source, /hostname!==?"www\.moltbook\.com"|hostname !== "www\.moltbook\.com"/);
   assert.match(source, /AKSI_MOLTBOOK_RESULT_V1/);
+  assert.match(source, /AKSI_MOLTBOOK_ERROR_V1/);
+  assert.match(source, /priorComments\.some/);
   assert.doesNotMatch(source, /console\.(?:log|error)\([^\n]*(?:api_key|claim_url|verification_code)/i);
 });
 
