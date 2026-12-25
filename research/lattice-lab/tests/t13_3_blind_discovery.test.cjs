@@ -2,8 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { discoverFromTraining } = require('./t13_3_training_discovery.js');
-const { evaluateHoldout } = require('./t13_3_independent_evaluator.js');
+const { discoverFromTraining } = require('../t13_3_training_discovery.js');
+const { evaluateHoldout } = require('../t13_3_independent_evaluator.js');
 
 function makeGroup(traceIds, rows) {
   return {
