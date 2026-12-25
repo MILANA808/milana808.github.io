@@ -150,7 +150,9 @@ function evaluateHoldout(report, holdoutGroup) {
     )
   ];
   const transition = report.transition_discovery;
+  let transitionStatus = 'no-transition-candidates';
   if (transition && Array.isArray(transition.candidates) && transition.candidates.length > 0) {
+    transitionStatus = 'insufficient-holdout-transitions';
     const stateRows = rows.map(row => ({
       trace_sha256: row.trace_sha256,
       event_seq: row.event_seq,
@@ -167,24 +169,25 @@ function evaluateHoldout(report, holdoutGroup) {
       event_seq: row.event_seq,
       values: transitionProjection.map(index => row.values[index])
     }));
-    if (projectedTransitions.length === 0) {
-      throw new TypeError('holdout contains no adjacent observed loop-state transitions');
-    }
-    outcomes.push(...evaluateCandidateSet(
+    if (projectedTransitions.length > 0) {
+      transitionStatus = 'evaluated';
+      outcomes.push(...evaluateCandidateSet(
       transition.candidates,
       'linear',
       projectedTransitions,
       projectedTransitions[0].values.map((_, index) => index),
       transition.feature_names,
       holdoutTraceRefs,
-      'transition-linear'
-    ));
+        'transition-linear'
+      ));
+    }
   }
   const payload = {
     schema: EVALUATION_SCHEMA,
     training_matrix_sha256: report.training_matrix_sha256,
     holdout_trace_sha256: holdoutGroup.trace_refs.map(ref => ref.trace_sha256).sort(),
     holdout_observation_count: rows.length,
+    transition_status: transitionStatus,
     arithmetic: 'exact-bigint-integer-and-polynomial-evaluation',
     outcomes
   };
