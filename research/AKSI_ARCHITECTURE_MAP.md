@@ -113,7 +113,25 @@ Critical semantics:
 5. **Control vs execution:** frontend code and workflow green status do not prove backend deployment health or durable task completion.
 6. **Research/product separation:** mathematical experiments do not automatically become production product capabilities.
 
-## 6. Next mapping step
+
+## 6.1 Verified homepage/chat path (source inspection)
+
+`index.html` loads both `aksi-unified-runtime.js` and `aksi-unified-adaptive-core.js`, but these are not the same layer:
+
+- `system/aksi-boot.js` builds `AKSISystemKernel`, registers the evidence/router/agent modules and exposes `AKSIAgent`.
+- The inline `index.html` chat handler first tries the local system-kernel/agent plan and routes the first action through `AKSIAnswerRouter.answer`.
+- A handled router result is returned directly to the chat UI.
+- Otherwise, the handler falls through to `AKSI_UNIFIED_CORE.answer`, with a local DNA/topology generator fallback on core error.
+- Explicitly loaded WebLLM is an optional browser model path.
+- The static page's backend helper intentionally throws and the remote backend branch is guarded by `if(false)`. The configurable `AKSI_UNIFIED` API gateway is loaded, but no call from this main chat handler to `AKSI_UNIFIED.runTask` was found in the inspected source.
+
+This establishes that the default homepage is a local multi-path application. It does not establish that the separate backend execution plane is active in the public chat.
+
+## 7.1 Consequence
+
+The next integration audit must compare outputs and behavior across the agent/router and unified-core branches, identify when each is selected, and test abstention/error behavior. A canonical single path should be chosen only after these paths are fully characterized. Do not add a third orchestration layer.
+
+## 8. Next mapping step
 
 Build a source-level call graph for one canonical user journey:
 
