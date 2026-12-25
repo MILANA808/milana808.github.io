@@ -32,9 +32,13 @@
     if(out.size>MAX_TERMS)throw Error("Превышен лимит количества членов многочлена.");
   }
   function polyAdd(a,b,sign){
-    var out=new Map(a);
+    var out=new Map();
+    a.forEach(function(term,key){
+      if(term.c.n!==0n)cleanSet(out,key,term.vars,term.c);
+    });
     b.forEach(function(term,key){
-      var prev=out.get(key),c=prev?qadd(prev.c,sign===1n?term.c:q(-term.c.n,term.c.d)):(sign===1n?term.c:q(-term.c.n,term.c.d));
+      var prev=out.get(key),signed=sign===1n?term.c:q(-term.c.n,term.c.d);
+      var c=prev?qadd(prev.c,signed):signed;
       cleanSet(out,key,term.vars,c);
     });
     return out;
@@ -67,11 +71,15 @@
     return out;
   }
   function canonical(p){
-    return Array.from(p.entries()).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}).map(function(x){
+    return Array.from(p.entries()).filter(function(x){return x[1].c.n!==0n;}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}).map(function(x){
       return {monomial:x[0]||"1",numerator:String(x[1].c.n),denominator:String(x[1].c.d)};
     });
   }
-  function isZero(p){return p.size===0;}
+  function isZero(p){
+    var zero=true;
+    p.forEach(function(term){if(term.c.n!==0n)zero=false;});
+    return zero;
+  }
   function tokenize(s){
     if(!s||s.length>MAX_INPUT)throw Error("Пустое или слишком длинное выражение.");
     var out=[],i=0;
@@ -131,7 +139,13 @@
       }
       return p;
     }
-    var p=expr();if(at!==ts.length)throw Error("Лишний фрагмент формулы.");
+    var p=expr();
+    if(at!==ts.length){
+      var previous=ts[at-1],next=ts[at];
+      if(previous&&next&&((previous.t==="num"||previous.t==="id"||previous.t===")")&&(next.t==="num"||next.t==="id"||next.t==="(")))
+        throw Error("Лишний фрагмент формулы. Используйте явный знак умножения, например 2*x.");
+      throw Error("Лишний фрагмент формулы.");
+    }
     return p;
   }
   function normalizeEquation(input){
