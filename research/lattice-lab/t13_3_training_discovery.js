@@ -96,6 +96,37 @@ function normalizePolynomialCandidates(candidates, featureNames) {
   };
 }
 
+
+function deriveObservedTransitions(rows, width) {
+  const byTrace = new Map();
+  for (const row of rows) {
+    if (!byTrace.has(row.trace_sha256)) byTrace.set(row.trace_sha256, []);
+    byTrace.get(row.trace_sha256).push(row);
+  }
+  const transitions = [];
+  for (const [trace_sha256, traceRows] of byTrace) {
+    traceRows.sort((left, right) => left.event_seq - right.event_seq);
+    for (let index = 1; index < traceRows.length; index++) {
+      const previous = traceRows[index - 1];
+      const current = traceRows[index];
+      if (current.event_seq <= previous.event_seq) {
+        throw new TypeError('loop-state event sequence is not strictly increasing');
+      }
+      const values = current.values.map((value, column) => value - previous.values[column]);
+      if (values.length !== width || values.some(value => !Number.isSafeInteger(value))) {
+        throw new TypeError('invalid observed loop-state transition');
+      }
+      transitions.push({
+        trace_sha256,
+        event_seq_from: previous.event_seq,
+        event_seq_to: current.event_seq,
+        values
+      });
+    }
+  }
+  return transitions;
+}
+
 function discoverFromTraining(trainingGroup) {
   const { selected, traceRefs } = validateTrainingGroup(trainingGroup);
   // Only opaque IDs and training values cross into the existing exact-rational engine.
@@ -149,6 +180,20 @@ function discoverFromTraining(trainingGroup) {
         nullity: null,
         candidates: []
       };
+  const transitions = deriveObservedTransitions(selected.rows, featureNames.length);
+  const transitionColumns = featureNames.map((name, column) => ({
+    name,
+    index: column
+  })).filter(item => transitions.some(row => row.values[item.index] !== 0));
+  const transitionMatrix = transitions.map(row =>
+    transitionColumns.map(item => row.values[item.index]));
+  const transitionFeatureNames = transitionColumns.map(item => item.name);
+  const transitionDiscovery = transitionMatrix.length > 0 && transitionFeatureNames.length >= 2
+    ? discoverLinearInvariants(transitionMatrix, transitionFeatureNames)
+    : { rank: transitionFeatureNames.length, nullity: 0, candidates: [] };
+  const transitionMatrixDigest = crypto.createHash('sha256')
+    .update(JSON.stringify({ feature_names: transitionFeatureNames, rows: transitionMatrix }))
+    .digest('hex');
   const inputDigest = crypto.createHash('sha256')
     .update(JSON.stringify({ feature_names: featureNames, rows: matrix }))
     .digest('hex');
@@ -168,6 +213,18 @@ function discoverFromTraining(trainingGroup) {
     nullity: result.nullity,
     candidates: result.candidates,
     polynomial,
+    transition_discovery: {
+      method: 'exact-linear-relations-over-adjacent-observed-loop-state-deltas',
+      adjacency: 'successive-observed-loop_state-events-within-each-trace',
+      transition_observation_count: transitionMatrix.length,
+      source_trace_count: new Set(transitions.map(row => row.trace_sha256)).size,
+      feature_names: transitionFeatureNames,
+      rank: transitionDiscovery.rank,
+      nullity: transitionDiscovery.nullity,
+      candidates: transitionDiscovery.candidates,
+      transition_matrix_sha256: transitionMatrixDigest,
+      limitation: 'These are relations over differences of recorded snapshots, not a proof of the Python DFSStep semantics.'
+    },
     baseline: {
       method: 'univariate-all-zero-column-scan',
       zero_feature_ids: baselineZeroColumns,
@@ -186,5 +243,6 @@ module.exports = {
   discoverFromTraining,
   validateTrainingGroup,
   normalizePolynomialCandidates,
+  deriveObservedTransitions,
   REPORT_SCHEMA
 };
