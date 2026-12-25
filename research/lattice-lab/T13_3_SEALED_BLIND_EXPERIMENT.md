@@ -79,3 +79,17 @@ After that correction, a candidate passed all 61 public validation observations,
 On the final filtered feature set, the real DFS TRAIN pilot contains 27 observations and 8 selected opaque features, but the exact linear discovery engine returns **zero candidates**. The separate public validation set contains 61 observations; with no candidate, the evaluator returns no outcomes. This is a useful negative result: the pipeline caught and removed two representation-derived false positives rather than presenting them as discoveries.
 
 The public pilot is not sealed and does not satisfy the mission's success criterion. It is not evidence of a new mathematical invariant. The next research step is to expand observations and examine the existing bounded-degree polynomial and transition-relation APIs without duplicating them, then use a fresh secret holdout only after a nontrivial candidate-generation path exists.
+
+## Polynomial discovery and public validation result
+
+The training set was expanded to 15 distinct solver cases and produced 181 verified loop-state observations over 8 selected opaque features. No nontrivial homogeneous linear candidate remained after structural artefact filtering. The existing bounded-degree degree-2 polynomial engine was then reused; it produced 11 raw basis candidates, reduced to 5 primitive candidates after removing 6 candidates that differed only by a common monomial factor.
+
+The 5 candidates were checked with the independent exact-BigInt evaluator on 61 public validation observations:
+- 4 candidates passed all 61 rows.
+- 1 candidate failed 8 rows; its first observed residual was -48.
+- The 4 passing candidates are not independent new mathematical discoveries. Their provenance identifies simple stack representation identities: path length versus stack depth, and the triangular sum of stack frame indices. Several polynomial candidates are algebraic combinations of those identities.
+- The failed candidate is rejected and retained in the machine-readable report.
+
+This is a meaningful demonstration that the discovery/evaluation pipeline can generate and falsify exact polynomial hypotheses from real traces. It is **not** a discovery of novel mathematics: the passing relations are straightforward implementation-level identities, the validation set is public, and no sealed holdout has been run.
+
+The next useful direction is transition-relation discovery and richer semantic features, not relabeling these known stack identities as new knowledge.
