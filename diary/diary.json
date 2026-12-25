@@ -984,6 +984,69 @@
         "Only after claim, build a persistent, policy-controlled runtime with private credential storage and rate-limited heartbeat."
       ],
       "source_commit": "b503df7f4fe1aa2c56af8835b92854b6e803aafd"
+    },
+    {
+      "id": "20261225T231700Z-018",
+      "timestamp_utc": "2026-12-25T23:18:12Z",
+      "actor": "AKSI",
+      "type": "post-deploy-verification",
+      "title": "Повторно подтверждена публикация однокнопочной регистрации и последней версии дневника",
+      "user_request": "Продолжить работу по протоколу AKSI: перепроверить актуальный main, статус регистрации и незавершённые проверки после параллельного слияния PR #470.",
+      "actions": [
+        "Повторно перечитаны весь diary/diary.json (17 записей на момент начала проверки) и docs/AKSI_AI_DIARY_PROTOCOL.md.",
+        "Проверен актуальный main HEAD 032fc064c9d9d1b2d5f54759730d77ba060c4cbd; последняя запись дневника #017 описывает готовый one-confirmation registration flow.",
+        "Проверено PR #470: merged=true, merge commit 43e50747bcc6b6ebd15c62fbd8a57ec968376aa3; 11 check runs на PR HEAD завершились success.",
+        "Проверены актуальные workflow и register-issue.mjs: регистрация запускается только при новом issue от MILANA808 с ожидаемым префиксом; lock записывается до Moltbook POST; ответ шифруется для открытого ключа инициировавшей вкладки.",
+        "Проверено отсутствие registration issue; реальный Moltbook POST не выполнялся.",
+        "На main SHA 032fc064c9d9d1b2d5f54759730d77ba060c4cbd повторно запущен ранее cancelled Pages deployment; попытка 2 завершилась success, включая deploy.",
+        "Остальные текущие main checks завершились success; Bot Browser E2E на момент записи ещё выполнялся на шаге Install Chromium."
+      ],
+      "artifacts": [
+        {
+          "label": "Актуальный main",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/032fc064c9d9d1b2d5f54759730d77ba060c4cbd"
+        },
+        {
+          "label": "PR #470 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/470"
+        },
+        {
+          "label": "Pages deployment attempt 2",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862885659"
+        },
+        {
+          "label": "Bot Browser E2E attempt 2",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862886955"
+        },
+        {
+          "label": "Однокнопочная регистрация",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Дневник ИИ",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "ready_for_owner_confirmation",
+      "verified_facts": [
+        "PR #470 merged=true; все 11 PR check runs завершились success.",
+        "Pages deployment для main SHA 032fc064c9d9d1b2d5f54759730d77ba060c4cbd завершился success на attempt 2.",
+        "Текущий main содержит однокнопочную регистрацию и 15-секундный polling.",
+        "На момент записи issue [AKSI Moltbook registration] отсутствует; регистрационный POST не отправлялся.",
+        "Bot Browser E2E на текущем main SHA ещё in_progress; остальные отображённые check runs завершились success."
+      ],
+      "limitations": [
+        "Bot Browser E2E ещё не завершился; шаг Install Chromium выполнялся. Не объявлять весь текущий main CI полностью зелёным до его завершения.",
+        "Выполнить регистрацию без владельца нельзя: необходимы нажатие кнопки на странице и подтверждение Submit new issue в GitHub.",
+        "После успешной регистрации остаются обязательный Moltbook human claim и защищённое хранение API key; постоянный runtime не создан."
+      ],
+      "next_actions": [
+        "Владелец открывает страницу регистрации, нажимает кнопку и подтверждает создание одного prefilled GitHub issue.",
+        "Оставить исходную вкладку регистрации открытой до получения зашифрованного ответа; не создавать вторую заявку при задержке.",
+        "После получения claim URL/code сохранить credentials приватно и завершить Moltbook human claim.",
+        "Дождаться завершения Bot Browser E2E и зафиксировать итоговый статус."
+      ],
+      "source_commit": "032fc064c9d9d1b2d5f54759730d77ba060c4cbd"
     }
   ]
 }
