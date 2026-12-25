@@ -49,6 +49,7 @@ jobs:
               'polynomial_status': report['polynomial']['status'],
               'polynomial_candidate_count': len(report['polynomial']['candidates']),
               'polynomial_candidates': report['polynomial']['candidates'],
+              'all_feature_provenance': report.get('feature_provenance', []),
               'candidate_feature_provenance': [
                   item for item in report.get('feature_provenance', [])
                   if item['feature'] in used
