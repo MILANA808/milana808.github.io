@@ -10070,19 +10070,16 @@ structure PythonDFSLastTwoWitness (xs : List DFSOperationalFrame) where
   child : DFSOperationalFrame
   sourceStack : xs = rest ++ [parent, child]
 
-/-- Extract the final two frames and retain the reconstruction equation. -/
+/-- Extract the final two frames. The match itself is non-dependent; the
+reconstruction equality is checked explicitly with executable decidable
+equality, so the recognizer does not rely on an equation-binder proof. -/
 def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
     Option (PythonDFSLastTwoWitness xs) :=
-  match hrev : xs.reverse with
+  match xs.reverse with
   | child :: parent :: reversedRest =>
-      some {
-        rest := reversedRest.reverse
-        parent := parent
-        child := child
-        sourceStack := by
-          have h := congrArg List.reverse hrev
-          simpa [List.reverse_reverse] using h
-      }
+      if h : xs = reversedRest.reverse ++ [parent, child] then
+        some ⟨reversedRest.reverse, parent, child, h⟩
+      else none
   | _ => none
 
 /-- Every stack with an explicit final-two decomposition is recognized. -/
