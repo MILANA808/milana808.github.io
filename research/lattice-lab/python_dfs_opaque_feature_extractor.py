@@ -133,7 +133,7 @@ def _collect(
                     )
     elif isinstance(node, dict):
         kind = "object"
-        collection_lengths[pointer] = len(node)
+        collection_lengths.setdefault(pointer, []).append(len(node))
         if not node:
             empty_prefixes.append(pointer)
         keys = tuple(sorted(str(key) for key in node))
