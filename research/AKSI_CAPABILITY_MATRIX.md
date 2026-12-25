@@ -32,6 +32,10 @@
 | Universal mathematical discovery | NOT_ESTABLISHED | No evidence in this audit for unrestricted conjecture discovery with general proof | Must not be claimed. |
 | AGI / ASI / consciousness | NOT_ESTABLISHED | No validated evidence | Must not be claimed. |
 
+## Test coverage note
+
+At the same repository snapshot, the root `npm test` script explicitly references 48 of 86 test-like files under `tests/`. Other workflows may cover additional files; full per-file workflow mapping remains open.
+
 ## Key distinction
 
 A green CI run establishes the declared test contract at a particular commit. A finite certificate establishes a finite calculation. A Lean theorem establishes the exact proposition compiled in Lean. A digital signature establishes integrity/authenticity only relative to a trusted key. These categories are not interchangeable.
