@@ -16,6 +16,7 @@ T13.3 adapter:
 - It removes constant-on-training and exact duplicate columns before discovery. Exclusions are reported by opaque feature ID and reason.
 - Semantic JSON-pointer provenance is not passed to the discovery engine or included in its candidate report.
 - Candidates are homogeneous integer linear relations over the selected observed features.
+- A deliberately simple baseline scans for all-zero individual feature columns; it does not detect cross-feature relations. The report records the baseline result beside the exact nullspace result.
 
 Independent evaluator:
 - t13_3_independent_evaluator.js does not import discovery.js, the Python solver, or the trace generator.
