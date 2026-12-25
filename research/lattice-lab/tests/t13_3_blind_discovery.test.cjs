@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { discoverFromTraining } = require('../t13_3_training_discovery.js');
 const { evaluateHoldout } = require('../t13_3_independent_evaluator.js');
 
@@ -123,4 +125,17 @@ test('independent random-like rows do not force a nontrivial relation', () => {
     [[1, 1], [2, 3], [4, 7]]));
   assert.equal(report.nullity, 0);
   assert.deepEqual(report.candidates, []);
+});
+
+test('sealed workflow keeps the holdout secret confined to evaluator job', () => {
+  const workflowPath = path.resolve(__dirname, '../../.github/workflows/aksi-t13-3-sealed-blind.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  const training = workflow.split('  training:')[1].split('  discovery:')[0];
+  const discovery = workflow.split('  discovery:')[1].split('  independent-evaluator:')[0];
+  const evaluator = workflow.split('  independent-evaluator:')[1];
+  assert.equal(training.includes('secrets.'), false);
+  assert.equal(discovery.includes('secrets.'), false);
+  assert.match(evaluator, /secrets\.AKSI_T13_HOLDOUT_CASES_JSON/);
+  assert.match(evaluator, /name: aksi-t13-3-evaluation/);
+  assert.equal(evaluator.includes('path: /tmp/aksi-t13-3-holdout.json'), false);
 });
