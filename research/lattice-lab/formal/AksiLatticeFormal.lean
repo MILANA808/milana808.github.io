@@ -10126,28 +10126,30 @@ theorem pythonDFSRecognizePop_complete
     (hcursor : (r : ℤ) < child.nextCoefficient) :
     ∃ w : PythonDFSPopWitness r s s',
       pythonDFSRecognizePop r s s' = some w := by
-  have hstack_reverse : s.stack.reverse = child :: parent :: rest.reverse := by
-    simp [hstack]
-  have htargetState :
-      s' = { stack := rest ++ [parent], path := s.path.dropLast } := by
-    cases s' with
-    | mk stack path =>
-        simp_all
-  refine ⟨{
-    rest := rest
-    parent := parent
-    child := child
-    sourceStack := hstack
-    targetStack := htargetStack
-    targetPath := htargetPath
-    targetState := htargetState
-    childExhausted := hcursor
-  }, ?_⟩
-  -- Rewrite the scrutinee before simplifying. The simplifier alone does not
-  -- rewrite through the dependent equation binder of the match.
-  unfold pythonDFSRecognizePop
-  rw [hstack_reverse]
-  simp [hcursor, htargetStack, htargetPath]
+  -- Destruct both state records first, then substitute their concrete fields.
+  -- This reduces the recognizer's reverse-stack match by computation; it
+  -- avoids rewriting the scrutinee of a dependent equation match.
+  cases s with
+  | mk sourceStack sourcePath =>
+      cases s' with
+      | mk targetStack targetPath =>
+          change sourceStack = rest ++ [parent, child] at hstack
+          change targetStack = rest ++ [parent] at htargetStack
+          change targetPath = sourcePath.dropLast at htargetPath
+          subst sourceStack
+          subst targetStack
+          subst targetPath
+          refine ⟨{
+            rest := rest
+            parent := parent
+            child := child
+            sourceStack := rfl
+            targetStack := rfl
+            targetPath := rfl
+            targetState := rfl
+            childExhausted := hcursor
+          }, ?_⟩
+          simp [pythonDFSRecognizePop, hcursor]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
