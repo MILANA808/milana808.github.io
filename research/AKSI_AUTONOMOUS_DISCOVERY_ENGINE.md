@@ -380,3 +380,10 @@ The capability inventory and first sealed internal blind experiment are complete
 The T7.11–T10.2 release integration (PR #457, source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`) now includes finite Python-to-Lean trace certificates and a verified constructive POP recognizer. It does not yet include ADVANCE/PUSH recognizers or a universal source-refinement proof.
 
 **Superseding next action:** establish the source-level transition correspondence for every branch of the real Python DFS, then verify that the generated Lean trace relation covers those branches. Continue to separate finite experimental evidence from universal formal guarantees.
+
+
+## Main-branch release confirmation — 2026-12-25
+
+The T7.11–T10.2 formal stack is merged at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2`. The first sealed internal blind experiment is complete within its predeclared four-coordinate homogeneous linear hypothesis class. These results do not establish open-ended autonomous discovery.
+
+The next research objective remains universal source-derived Python-to-Lean transition correspondence, followed by complete ADVANCE/PUSH recognition and evidence-backed conjecture generation.

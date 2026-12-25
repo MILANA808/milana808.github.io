@@ -103,3 +103,10 @@ The Python implementation remains unchanged. Finite tests and imported traces ar
 - Five negative examples compile.
 
 **Boundary:** this closes POP recognition only. ADVANCE/PUSH recognizers and a unified transition recognizer remain NOT IMPLEMENTED. Finite Python trace certificates do not establish universal refinement of the Python implementation.
+
+
+## Post-merge confirmation — 2026-12-25
+
+The verified T10.2 POP recognizer is now integrated into `main` by squash commit `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2` (PR #457). The post-merge Automated Proof Pipeline #51712324472 and Lean provenance attestation #51712324267 both passed. The main-commit attestation is https://github.com/MILANA808/milana808.github.io/attestations/86600430.
+
+The acceptance boundary remains unchanged: POP only. ADVANCE/PUSH recognizers, a unified constructive transition decider, and universal Python-source refinement remain NOT IMPLEMENTED.

@@ -719,3 +719,10 @@ Newly verified:
 - The full Lean build, LeanChecker, global axiom audit, and placeholder scan pass.
 
 This strengthens the finite implementation-to-Lean evidence. It does not prove that every possible execution of the Python source is represented by the Lean relation. ADVANCE/PUSH recognizers and a universal source-refinement theorem remain unimplemented.
+
+
+## Main-branch release confirmation — 2026-12-25
+
+The T7.11–T10.2 DFS refinement stack is merged at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2`. Post-merge Pipeline #51712324472 and provenance #51712324267 passed. The implementation now includes finite Python execution trace certificates and a verified constructive POP recognizer.
+
+This still does not establish universal Python-source refinement. ADVANCE/PUSH recognizers and a proof that every relevant Python execution is represented by the Lean transition relation remain open.

@@ -90,3 +90,10 @@ Do not claim:
 The former gap "no concrete Python execution trace" has narrowed: the release integration PR #457 imports a real Python DFS trace into Lean, compiles a trace certificate, and verifies POP recognition. The exact source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the Automated Proof Pipeline, provenance attestation, and Structure Discovery workflows.
 
 This is finite evidence only. It does not establish that every possible Python execution maps to a Lean transition sequence. The executable POP recognizer is verified; ADVANCE/PUSH recognizers and a unified transition decider are still absent. The remaining proof obligation is a universal source-derived correspondence covering all branches and edge cases, not another isolated finite trace.
+
+
+## Main-branch release confirmation — 2026-12-25
+
+The finite Python-to-Lean trace certificate and POP recognizer are now merged at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2`. Post-merge Pipeline #51712324472 and provenance #51712324267 passed.
+
+The remaining boundary is universal: prove that every relevant execution branch of the Python DFS maps to the Lean transition relation. The finite trace certificate does not discharge that obligation; ADVANCE/PUSH recognizers and a unified transition decider remain unimplemented.

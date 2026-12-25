@@ -203,3 +203,10 @@ ADVANCE and PUSH recognizers, a unified decider, arbitrary trace recognition, an
 The earlier statements in this document that no executable transition recognizer existed describe the pre-T10.2 state and are historical. The POP recognizer is now implemented and verified in the main-branch integration PR #457 at source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` (Pipeline #51711070361; provenance #51711070409; Structure Discovery #51711070521).
 
 This does **not** complete automatic transition-proof synthesis for the whole DFS. Only POP has a constructive executable recognizer. ADVANCE and PUSH recognizers, a unified transition decider, and universal Python-source refinement remain open research tasks.
+
+
+## Post-merge status — 2026-12-25
+
+T10.2 POP recognition is merged into `main` at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2` (PR #457). The exact integrated tree passed the post-merge proof pipeline and provenance attestation. Earlier statements in this document that no executable POP recognizer existed are historical and superseded by the T10.2 update.
+
+The overall transition-proof program is not complete: ADVANCE/PUSH recognizers and a unified constructive transition decider remain open.

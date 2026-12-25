@@ -197,3 +197,10 @@ This is an assisted source-refinement challenge because the target semantics and
 - **POP transition recognition:** verified in PR #457 at source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`. The executable extractor and recognizer pass a function-specific gate excluding `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable`. The soundness theorem itself still reports `Classical.choice`.
 - **Not implemented:** ADVANCE/PUSH recognizers, a unified constructive transition decider, universal Python-source refinement, and autonomous open-ended conjecture generation.
 - **Next experiment:** prove a source-derived transition correspondence for every relevant Python DFS branch (advance, push, pop, terminal success, root exhaustion, empty inputs and validation edges), then connect that relation to Lean reachability. Do not describe the existing finite trace certificate as this universal result.
+
+
+## Main-branch release confirmation — 2026-12-25
+
+The DFS formalization stack is now merged at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2` (PR #457). Post-merge proof pipeline #51712324472 and provenance attestation #51712324267 passed.
+
+The first sealed internal blind experiment remains a bounded positive result: 5/5 hidden homogeneous integer linear invariants recovered, 500/500 holdout checks passed, and 5/5 negative controls rejected in each valid run (#51705872444 and #51706105711). See [the experiment report](https://github.com/MILANA808/milana808.github.io/blob/main/research/blind-experiment-01/RESULTS-2026-12-25.md). Independent external replication and arbitrary mathematical discovery remain NOT ESTABLISHED.

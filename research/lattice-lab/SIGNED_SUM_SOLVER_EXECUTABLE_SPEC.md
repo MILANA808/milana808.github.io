@@ -1,4 +1,4 @@
-> Executable behavior specification, not a formal proof. The current implementation and tests are included in release PR #457. The specification does not itself establish a universal Lean refinement theorem.
+> Executable behavior specification, not a formal proof. The current implementation and tests are merged into main at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2` by PR #457. The specification does not itself establish a universal Lean refinement theorem.
 
 # Executable specification: signed-sum DFS solver
 

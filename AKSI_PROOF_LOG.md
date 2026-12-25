@@ -390,3 +390,23 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 This release verifies the POP recognizer only. ADVANCE and PUSH recognizers, a unified constructive transition decider, and a universal proof that every execution of the Python source refines to the Lean transition relation remain NOT IMPLEMENTED. The finite trace certificate is concrete finite evidence, not a universal source-refinement theorem.
 
 The first sealed internal blind experiment is separately recorded in `research/blind-experiment-01/RESULTS-2026-12-25.md`: valid runs #51705872444 and #51706105711 each report 5/5 hidden invariant recovery, 500/500 holdout checks, and 5/5 negative controls. The declared hypothesis class was homogeneous integer linear invariants over four raw coordinates; this is not evidence of arbitrary mathematical discovery or an independent external benchmark.
+
+
+## Post-merge main confirmation — 2026-12-25
+
+**Merged release:** PR #457, squash commit `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2`.
+
+Post-merge checks on the actual `main` commit:
+- Automated Proof Pipeline run [#51712324472](https://github.com/MILANA808/milana808.github.io/actions/runs/51712324472) — SUCCESS, including Lean build, LeanChecker, global axiom audit, finite regression, Velvet pilot, and verification report.
+- Lean build provenance run [#51712324267](https://github.com/MILANA808/milana808.github.io/actions/runs/51712324267) — SUCCESS.
+- Main-commit attestation: https://github.com/MILANA808/milana808.github.io/attestations/86600430
+- Rekor transparency log: https://search.sigstore.dev?logIndex=4580797051
+- Research Lab run #51712324311 — SUCCESS.
+- Browser E2E run #51712324276 — SUCCESS.
+- Pages validation, live-site smoke, runtime smoke, Core v3, Unified Core, Quality, Verification, and Pull Request Validation — SUCCESS.
+
+Repository draft cleanup:
+- 63 open Draft PRs closed.
+- Duplicate ready PRs #452, #455, and #456 closed as superseded by #457.
+- 0 open Draft PRs remain; 23 non-draft PRs remain open.
+- Closing PRs did not delete branches or commits. Unrelated archived draft contents were not merged or treated as verified.

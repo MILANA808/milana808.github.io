@@ -1,4 +1,4 @@
-> Historical research audit dated 2026-12-19. This document records the evidence and novelty assessment available at that date; it is not an accepted proof baseline. Later T7.11–T10.2 implementation and verification are recorded in the capability matrix and release PR #457. Its caution against unsupported novelty claims remains applicable.
+> Historical research audit dated 2026-12-19. This document records the evidence and novelty assessment available at that date; it is not an accepted proof baseline. Later T7.11–T10.2 implementation and verification are merged into main at `9685aaf07aa3d1a9d76348d16a7212aed0b5f1d2` by PR #457 and recorded in the capability matrix. Its caution against unsupported novelty claims remains applicable.
 
 # AKSI: исследовательский протокол и аудит направления
 
