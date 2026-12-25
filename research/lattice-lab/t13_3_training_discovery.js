@@ -74,6 +74,9 @@ function discoverFromTraining(trainingGroup) {
     method: 'existing-structure-discovery-exact-rational-nullspace',
     event_kind: 'loop_state',
     feature_names: featureNames,
+    feature_provenance: (selected.provenance || [])
+      .filter(item => featureNames.includes(item.feature))
+      .map(item => ({ ...item })),
     excluded_features: excludedFeatures,
     training_trace_sha256: traceRefs,
     training_observation_count: matrix.length,
