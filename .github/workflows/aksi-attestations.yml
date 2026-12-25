@@ -23,6 +23,7 @@ jobs:
   lean-build-artifact:
     name: Lean build artifact
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout integrated tree (PR merge ref or pushed commit)
         uses: actions/checkout@v5
@@ -39,17 +40,17 @@ jobs:
             git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
           fi
 
-      - name: Install pinned Lean toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/.elan/bin:$PATH"
-          cd research/lattice-lab/formal
-          lake update
-          lake exe cache get
-          lake build --wfail
+      - name: Build Lean formalization with pinned toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
+          leanchecker: false
+          axiom-audit: false
 
       - name: Record source SHA and build job identity
         env:
@@ -86,6 +87,7 @@ jobs:
 
   attest-build:
     name: Attest Lean build provenance
+    timeout-minutes: 10
     needs: lean-build-artifact
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
