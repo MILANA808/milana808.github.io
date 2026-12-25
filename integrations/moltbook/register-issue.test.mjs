@@ -36,6 +36,9 @@ test("browser flow persists private key locally for resume and calls only public
   assert.match(html,/indexedDB\.open/);
   assert.match(html,/savePending\(requestId,privateKey\)/);
   assert.match(html,/loadPending/);
+  assert.match(html,/закрытый ключ сохраняется локально в IndexedDB/i);
+  assert.doesNotMatch(html,/закрытый ключ хранится только в памяти этой вкладки/i);
+  assert.match(html,/const pending=await loadPending\(\)\.catch\(\(\)=>null\)/);
   assert.match(html,/https:\/\/api\.github\.com/);
   assert.match(html,/AKSI_MOLTBOOK_REQUEST_V1/);
   assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);
