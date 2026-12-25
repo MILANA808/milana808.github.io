@@ -2,15 +2,21 @@
 
 ## Audit baseline
 
-T10 is a separate research branch based on T9 PR #450 at source HEAD
-`dec6f06c305de8341fef616b8e51a55abae204db`. This is a source baseline,
-not a statement that T9 has passed its current full pipeline.
+T10 is a separate research branch initially based on T9 PR #450 at source HEAD
+`dec6f06c305de8341fef616b8e51a55abae204db`. The T9 branch has since
+advanced; the current corrected source HEAD is recorded below. This T10
+branch has not yet been rebased onto that correction.
 
 T9 PR #450 remains open and Draft. Pipeline #537 (run
-`51691820180`) was still in progress at the last audit:
-- finite signed-sum regression: success;
-- Lean build / LeanChecker / axiom audit job: dependency resolution in progress;
-- Velvet job: pinned Lean toolchain installation in progress.
+`51691820180`) failed during Lean elaboration. Two concrete compiler errors
+were corrected in commit `250c86e4aa4c147239115faeacfc69baeae0d8af`.
+Pipeline #538 (run `51692232192`) resolved Lean dependencies, passed the
+finite signed-sum regression, and entered `lake build --wfail`; its final
+result had not yet been established at this audit. A further T9 commit
+`facf0a4b0b955e83088447a914482d4fbe85a8c7` adds a helper theorem deriving
+the Python initial-state invariant from the existing Lean initialization
+invariant and `python_initial_state_refines_lean`. A fresh exact-HEAD pipeline
+was queued as run `51692522769`.
 
 No T9 merge is authorized by this audit. Do not merge before the exact T9
 HEAD has completed the full required checks.
@@ -155,3 +161,29 @@ constructive finite recognizer that derives the constructor from the two
 states and builds a kernel-checkable `PythonDFSStep`. Do not replace this
 with a classical decision procedure or a theorem whose input already
 contains the desired transition proof.
+
+
+## Subsequent T9 work: deriving the initial invariant
+
+The previous certificate required a field
+`startInvariant : DFSOperationalStateInvariant ... (pythonDFSStateToLean start)`.
+That field is a proof obligation supplied by whoever constructs the
+certificate. It is not automatically obtained merely from the JSON start
+state.
+
+To close this specific gap, T9 commit
+`facf0a4b0b955e83088447a914482d4fbe85a8c7` adds
+`python_initial_state_invariant`. Under the same explicit initialization
+hypotheses used by `initial_state_invariant` (nonempty weights, duplicate-free
+moduli, valid moduli, and nonempty initial viable candidates), it transports
+the existing invariant across
+`python_initial_state_refines_lean`. This is a proof-producing bridge, not
+a proof that the hypotheses themselves are true for arbitrary input.
+
+The helper is not yet accepted: its exact HEAD requires a completed
+`lake build --wfail`, LeanChecker, axiom audit, placeholder scan, and the
+rest of the full pipeline. Run `51692522769` was queued for that exact HEAD.
+
+The T10 branch itself still has no executable recognizer. The initial-state
+helper does not solve the one-step recognition problem and must not be
+presented as T10 transition synthesis.
