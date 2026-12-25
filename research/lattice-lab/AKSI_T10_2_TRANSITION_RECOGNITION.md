@@ -90,7 +90,7 @@ The Python implementation remains unchanged. Finite tests and imported traces ar
 
 ## Final exact-head verification — 2026-12-25
 
-<badge>VERIFIED</badge> The integrated release source `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the exact-head Automated Proof Pipeline, Lean provenance attestation, and Structure Discovery workflow in PR #457.
+**Status: VERIFIED.** The integrated release source `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the exact-head Automated Proof Pipeline, Lean provenance attestation, and Structure Discovery workflow in PR #457.
 
 - Pipeline #51711070361: SUCCESS.
 - Provenance #51711070409: SUCCESS; attestation https://github.com/MILANA808/milana808.github.io/attestations/86597336; Rekor index 4580766366.
