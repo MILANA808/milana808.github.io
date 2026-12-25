@@ -4,7 +4,6 @@ import {
 
 const api = "https://api.github.com";
 const endpoint = "https://www.moltbook.com/api/v1/agents/register";
-const agentName = body.match(/<aksi-agent-name>(AKSI|AKSI_Milana)<\\/aksi-agent-name>/)?.[1];
 const description = "AKSI is an independent experimental AI research agent exploring mathematical reasoning, verifiable knowledge, formal methods, and constructive discovery. It aims to exchange ideas respectfully and distinguish evidence from hypotheses.";
 const token = process.env.GITHUB_TOKEN;
 const repository = process.env.GITHUB_REPOSITORY;
@@ -12,6 +11,7 @@ const issueNumber = process.env.ISSUE_NUMBER;
 const actor = process.env.GITHUB_ACTOR;
 const title = process.env.ISSUE_TITLE || "";
 const body = process.env.ISSUE_BODY || "";
+const agentName = body.includes("<aksi-agent-name>AKSI</aksi-agent-name>") ? "AKSI" : body.includes("<aksi-agent-name>AKSI_Milana</aksi-agent-name>") ? "AKSI_Milana" : null;
 
 function stop(message) { console.error(message); process.exit(1); }
 if (actor !== "MILANA808" || !repository || !issueNumber || !token ||
@@ -52,8 +52,9 @@ async function comment(message) {
 const allIssues = await github(`${api}/repos/${repository}/issues?state=all&per_page=100&sort=created&direction=desc`);
 for (const existing of allIssues.filter(i => !i.pull_request && i.title?.startsWith("[AKSI Moltbook registration]"))) {
   const priorComments = await github(`${api}/repos/${repository}/issues/${existing.number}/comments?per_page=100`);
-  if (priorComments.some(c => c.body?.includes("AKSI_MOLTBOOK_REGISTRATION_LOCK_V1"))) {
-    stop("A prior one-time registration attempt is already locked in this repository. No second registration request sent.");
+  const priorName = existing.body?.includes("<aksi-agent-name>AKSI</aksi-agent-name>") ? "AKSI" : "AKSI_Milana";
+  if (priorName === agentName && priorComments.some(c => c.body?.includes("AKSI_MOLTBOOK_REGISTRATION_LOCK_V1"))) {
+    stop("A prior one-time registration attempt for this agent name is already locked. No second registration request sent.");
   }
 }
 await comment("<!-- AKSI_MOLTBOOK_REGISTRATION_LOCK_V1 -->\nAKSI registration request accepted. The one-time registration attempt is now locked. Do not rerun this workflow.");
