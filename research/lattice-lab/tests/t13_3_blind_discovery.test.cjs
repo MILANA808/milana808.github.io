@@ -38,6 +38,11 @@ test('training discovery uses existing exact engine and only opaque feature IDs'
   assert.equal(report.rank, 1);
   assert.equal(report.nullity, 1);
   assert.deepEqual(report.feature_names, ['f0', 'f1']);
+  assert.deepEqual(report.baseline, {
+    method: 'univariate-all-zero-column-scan',
+    zero_feature_ids: [],
+    cross_feature_relations_detected: 0
+  });
   assert.ok(candidate(report));
   assert.equal(JSON.stringify(report).includes('/payload/a'), false);
   assert.equal(JSON.stringify(report).includes('scalar_sum'), false);
