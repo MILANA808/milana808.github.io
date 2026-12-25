@@ -438,6 +438,80 @@
         "Proceed with T13.2 opaque feature extractor and sealed holdout after baseline audit gates."
       ],
       "source_commit": "a2b1ef975435b24b54c2f29f03dd09c6d4f2f177"
+    },
+    {
+      "id": "20261225T222912Z-008",
+      "timestamp_utc": "2026-12-25T22:29:12Z",
+      "actor": "AKSI",
+      "type": "autonomous-research",
+      "title": "Аудит Pass 1 опубликован; реализация T13.2 и исправление ошибки по результатам CI",
+      "user_request": "Выполнить полное изучение AKSI, исправлять подтверждённые ошибки, самостоятельно выбрать полезный исследовательский шаг и вести точный дневник.",
+      "actions": [
+        "PR #462 с четырьмя документами полного аудита и дневником слит в main: 7ba784f74055b0a94345bebc4e0716ce30332143.",
+        "На PR #462 прошли static-validation, static-integrity, quality, syntax, Product+ADIA, unified-smoke, lab-smoke, research-lab, bot-browser-e2e и guarded-auto-merge.",
+        "Полный аудит явно отмечен Pass 1; backend, полный route-by-route аудит, security penetration test и проверка каждого открытого PR остаются незавершёнными.",
+        "Создан T13.2 PR #463: generic opaque feature extractor с отдельными event-kind groups, opaque f0... identifiers, JSON-pointer provenance, scalar count/sum, collection lengths и envelope validation.",
+        "Добавлены тесты на детерминизм, provenance, разные event kinds, переменную длину массивов, пустой стек, несколько трасс, дубликаты, повреждение, удаление, перестановку и изменение событий.",
+        "Первая попытка Research Lab CI на раннем HEAD #463 выявила баг: generic wildcard path схлопывал гетерогенные элементы frame arrays и смешивал integer/list shapes.",
+        "Исправлен traversal: однородные массивы используют wildcard path; гетерогенные массивы сохраняют позиционные индексы. Добавлена проверка array-shape consistency.",
+        "Повторный Research Lab CI на HEAD 7413112ad454ef1d920f2355ca42810f9b439751 завершился success; оба тестовых набора extractor прошли, а wiring research page также прошёл.",
+        "На том же HEAD успешны Signed-sum coverage finite exhaustive regression, lab-smoke, guarded-auto-merge, unified-smoke, Product+ADIA, static-integrity, research-lab, quality, syntax, static-validation и Bot Browser E2E.",
+        "Automated Proof Pipeline на момент записи ещё выполняет Lean build, Velvet mutable DFS invariant pilot; PR #463 не слит."
+      ],
+      "artifacts": [
+        {
+          "label": "Опубликованный полный аудит",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/AKSI_FULL_SYSTEM_AUDIT.md"
+        },
+        {
+          "label": "Матрица возможностей",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/AKSI_CAPABILITY_MATRIX.md"
+        },
+        {
+          "label": "Архитектурная карта",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/AKSI_ARCHITECTURE_MAP.md"
+        },
+        {
+          "label": "Дорожная карта",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/AKSI_RESEARCH_ROADMAP.md"
+        },
+        {
+          "label": "PR #462 — audit merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/462"
+        },
+        {
+          "label": "PR #463 — T13.2 extractor",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/463"
+        },
+        {
+          "label": "T13.2 Research Lab CI",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51857396297"
+        },
+        {
+          "label": "T13.2 Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51857396367"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Full audit Pass 1 is merged in main.",
+        "T13.2 generic opaque extractor tests pass in Research Lab CI on exact PR HEAD 7413112ad454ef1d920f2355ca42810f9b439751.",
+        "The first extractor implementation failed CI; failure was fixed and rerun passed.",
+        "No invariant discovery, sealed holdout, or new Lean theorem is claimed from T13.2."
+      ],
+      "limitations": [
+        "PR #463 remains open until all mandatory checks, including Lean build/checker/axiom audit and Velvet pilot, finish.",
+        "The sealed blind experiment has not been run.",
+        "T13.2 extractor is not yet merged into main."
+      ],
+      "next_actions": [
+        "Wait for Automated Proof Pipeline and all remaining checks on PR #463 exact HEAD; fix failures before merge.",
+        "After successful CI, merge PR #463 and add a source audit note with exact SHA and workflow references.",
+        "Connect opaque feature groups to the existing discovery.js API without duplicating the discovery engine.",
+        "Design the sealed training/holdout split, baselines, independent evaluator and no-leak checks before running T13.3.",
+        "Continue the full audit: map test-like files to workflows, inspect all main routes, revalidate security issues and audit Milana-backend separately."
+      ],
+      "source_commit": "7ba784f74055b0a94345bebc4e0716ce30332143"
     }
   ]
 }
