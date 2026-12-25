@@ -14,7 +14,7 @@ T13.3 adapter:
 - t13_3_training_discovery.js accepts one opaque loop_state feature group and has no holdout argument.
 - It passes only contiguous opaque IDs (f0, f1, …) and training integer rows into the existing discovery engine.
 - It removes constant-on-training and exact duplicate columns before discovery. Exclusions are reported by opaque feature ID and reason.
-- Semantic JSON-pointer provenance is not passed to the discovery engine or included in its candidate report.
+- Semantic JSON-pointer provenance is not passed into the discovery function. A separate post-discovery sidecar maps opaque feature IDs back to their source pointers/reducers for auditability; candidate terms themselves contain only opaque IDs.
 - Candidates are homogeneous integer linear relations over the selected observed features.
 - A deliberately simple baseline scans for all-zero individual feature columns; it does not detect cross-feature relations. The report records the baseline result beside the exact nullspace result.
 
