@@ -1,0 +1,71 @@
+# T13.3 — sealed blind discovery: implementation and experiment boundary
+
+## Purpose
+
+This stage connects the existing exact-rational AKSI discovery implementation to source-verified observations from the real Python DFS. It separates the training-only discovery API from a small independent holdout evaluator.
+
+This document distinguishes implementation, finite pilot execution, and a genuinely sealed experiment. They are not interchangeable.
+
+## Existing discovery engine reused
+
+research/structure-discovery/discovery.js is reused. Its discoverLinearInvariants implementation computes a rational RREF/nullspace using BigInt; no second RREF implementation was added to the discovery path.
+
+T13.3 adapter:
+- t13_3_training_discovery.js accepts one opaque loop_state feature group and has no holdout argument.
+- It passes only contiguous opaque IDs (f0, f1, …) and training integer rows into the existing discovery engine.
+- It removes constant-on-training and exact duplicate columns before discovery. Exclusions are reported by opaque feature ID and reason.
+- Semantic JSON-pointer provenance is not passed to the discovery engine or included in its candidate report.
+- Candidates are homogeneous integer linear relations over the selected observed features.
+
+Independent evaluator:
+- t13_3_independent_evaluator.js does not import discovery.js, the Python solver, or the trace generator.
+- It evaluates each candidate using exact BigInt arithmetic.
+- It rejects overlap between training and holdout trace IDs and checks row provenance and dimensions.
+- A passing result means only that the candidate passed the finite supplied holdout.
+
+## Real Python DFS data path
+
+t13_3_build_features.py captures the pinned signed_sum_solver.py execution, verifies each trace with the separate verify_python_execution_trace.py, and then extracts opaque feature groups. Training cases are in t13_3_training_cases.json.
+
+The builder does not pass solver inputs or case IDs into the numeric feature matrix. Trace hashes are retained for provenance.
+
+## Sealed workflow isolation
+
+.github/workflows/aksi-t13-3-sealed-blind.yml is manually dispatched and has three separate jobs:
+
+1. training: builds and uploads only the public TRAIN feature group.
+2. discovery: downloads TRAIN only and uploads the candidate report.
+3. independent-evaluator: receives the candidate report and the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON; it builds HOLDOUT inside this job and evaluates candidates. Raw holdout traces/features are not uploaded. Only the finite evaluation report is uploaded.
+
+The secret must be a JSON array of fresh cases, each with a unique nonempty id, integer weights array, nonnegative integer radius, integer scale, and integer moduli array (empty array disables modular pruning).
+
+The secret is deliberately not configured by this code change. The connected GitHub integration is read-only for repository secrets; no secret value can be created or inspected here. If the secret is absent, the evaluator job fails with an explicit message and no sealed experiment is claimed.
+
+## Controls
+
+Automated tests cover exact candidate discovery through the existing engine; exact finite holdout acceptance; rejection of a training-only coincidence by a mutated holdout; training/holdout trace overlap rejection; insufficient training observations; opaque feature ID enforcement; malformed holdout rejection; row-order invariance; constant and duplicate feature filtering and feature projection.
+
+The Research Lab workflow also builds source-verified feature groups from the real solver's public training cases and runs the discovery adapter on them.
+
+## What this does not establish
+
+- It does not discover arbitrary semantic features; the extractor still maps JSON structure to integer summaries.
+- It does not search arbitrary nonlinear relations in this stage.
+- It does not prove a universal DFS invariant.
+- A public deterministic case set is not a sealed holdout.
+- A workflow job boundary protects the holdout from the discovery job's runtime; it does not protect it from repository administrators or anyone who already knows the Actions secret.
+- A successful finite holdout is empirical validation, not a Lean theorem.
+- No result is described as independently novel without a separate literature/analogue review.
+
+## Run procedure
+
+1. Configure repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON with fresh, non-training cases.
+2. Dispatch AKSI T13.3 Sealed Blind Discovery from the default branch.
+3. Confirm training and discovery jobs completed before evaluator starts.
+4. Save the evaluation artifact and workflow run URL.
+5. Report candidate counts, accepted/rejected outcomes, counterexamples, trace hashes, and exact commit SHA.
+6. If no candidate survives, report that outcome and inspect whether the feature space, sample size, or data distribution explains it. Do not tune against the sealed holdout and reuse it as a new test set.
+
+## Current status at implementation time
+
+The adapter, evaluator, trace builder, tests, and isolated workflow are being added in a pull request. The public real-DFS training pilot is wired into Research Lab CI. A genuinely sealed run remains NOT RUN until the repository secret is supplied and the manual workflow completes.
