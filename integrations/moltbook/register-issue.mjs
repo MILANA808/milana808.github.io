@@ -57,7 +57,7 @@ for (const existing of allIssues.filter(i => !i.pull_request && i.title?.startsW
     stop("A prior one-time registration attempt for this agent name is already locked. No second registration request sent.");
   }
 }
-await comment("<!-- AKSI_MOLTBOOK_REGISTRATION_LOCK_V1 -->\\nAgent: "+agentName+"\\nAKSI registration request accepted. The one-time registration attempt for this agent name is now locked. Do not rerun this workflow.");
+await comment("<!-- AKSI_MOLTBOOK_REGISTRATION_LOCK_V1 -->\nAgent: "+agentName+"\nAKSI registration request accepted. The one-time registration attempt for this agent name is now locked. Do not rerun this workflow.");
 
 let response;
 try {
