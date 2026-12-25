@@ -1,0 +1,119 @@
+# AKSI T10 — Automatic Lean Transition Proof Synthesis
+
+## Audit baseline
+
+T10 is a separate research branch based on T9 PR #450 at source HEAD
+`dec6f06c305de8341fef616b8e51a55abae204db`. This is a source baseline,
+not a statement that T9 has passed its current full pipeline.
+
+T9 PR #450 remains open and Draft. Pipeline #537 (run
+`51691820180`) was still in progress at the last audit:
+- finite signed-sum regression: success;
+- Lean build / LeanChecker / axiom audit job: dependency resolution in progress;
+- Velvet job: pinned Lean toolchain installation in progress.
+
+No T9 merge is authorized by this audit. Do not merge before the exact T9
+HEAD has completed the full required checks.
+
+## Exact existing transition semantics
+
+The existing `PythonDFSStep` is reused. It has exactly three constructors:
+
+### advance
+
+Input stack must be `rest ++ [frame]`. The old cursor satisfies
+`frame.nextCoefficient ≤ r`; the indexed weight must exist. The transition
+increments only the active frame cursor and leaves `path` unchanged.
+Crucially, the constructor also requires negative branch guards:
+- no viable nonterminal child exists (`hnotPush`);
+- no terminal success exists (`hnotSuccess`).
+
+A recognizer cannot identify advance merely from “cursor changed by one”.
+It must recompute the candidate child and terminal-success conditions.
+
+### push
+
+Input stack must be `rest ++ [parent]`. The coefficient equals the old
+parent cursor; the indexed weight exists; the child index is parent index + 1;
+the child partial sum is parent partial plus coefficient times weight; the
+child cursor is `-r`; child candidates equal the executable viability filter;
+the child is nonterminal and viable.
+
+Output stack is `rest ++ [parent with cursor + 1, child]`; output path is
+input path appended with the coefficient. Parent cursor advancement and child
+creation are one atomic Lean relation, although CPython performs intermediate
+mutations while executing the loop.
+
+### pop
+
+Input stack must be `rest ++ [parent, child]`; child cursor is beyond radius.
+Output removes child, retains parent, and applies `dropLast` to path.
+Root pop is not this constructor: it is the separate
+`PythonDFSRootExhaustion` event and preserves the path.
+
+## T10 recognizer design
+
+Do not use a caller-supplied constructor tag. The input pair itself must
+determine the branch.
+
+The sound implementation should return a typed witness, not a bare Bool:
+an option/sum carrying a constructor-specific witness from which Lean can
+construct `PythonDFSStep r weights moduli previous next`.
+
+The implementation must inspect the finite stack shapes and verify every
+field equation and guard. A final soundness theorem should have the shape:
+
+`recognizePythonDFSTransition ... = some witness -> PythonDFSStep ...`
+
+The exact return type must be chosen after checking whether the constructor
+witness can be represented without duplicating the state model.
+
+A tempting implementation using `Classical.propDecidable` or
+`Classical.choice` is not an executable recognizer. It may yield a
+kernel-checked proposition but does not satisfy the automatic computational
+recognition goal. Prefer explicit decidable comparisons and a constructive
+sum of constructor witnesses. If this cannot be implemented without a
+classical/noncomputable step, document that limitation rather than presenting
+it as executable synthesis.
+
+## Trace construction
+
+Once one-step recognition returns a proof, recurse over the ordered state
+list without sorting, repairing, skipping, or normalizing states. Reject an
+empty list. For each adjacent pair, call the recognizer and build the existing
+`PythonDFSListTrace` by induction. Keep terminal success and root exhaustion
+as separate terminal relations; do not model them as ordinary steps.
+
+## Critical trust boundaries
+
+- Python generator/checker and JSON exporter are untrusted for transition
+  correctness.
+- SHA-256 and Git blob SHA-1 establish provenance/integrity relative to
+  supplied bytes, not semantic truth or authenticity.
+- Lean data literals are untrusted until checked by Lean propositions.
+- The Lean kernel checks constructed proof terms.
+- The existing Lean transition relation is the formal specification. This
+  task does not prove that all CPython executions implement it.
+- A finite successful trace is not universal implementation refinement.
+
+## Current blockers and next actions
+
+1. Complete T9 Pipeline #537 on exact HEAD
+   `dec6f06c305de8341fef616b8e51a55abae204db`.
+2. Inspect compiler/LeanChecker output before making any T10 Lean edits.
+3. Add a constructive one-step recognizer using explicit constructor witnesses.
+4. Prove recognizer soundness and rejection of malformed transitions.
+5. Build list-trace proof construction from adjacent states.
+6. Add positive tests for advance/push/pop and negative mutations of cursor,
+   path, stack, partial sum, candidates, index, and parameters.
+7. Exercise at least one real successful run and one root-exhaustion run.
+8. Run full exact-HEAD pipeline, LeanChecker, axiom audit, placeholder scan,
+   Python regressions, generated trace compilation, and Velvet.
+9. Only then consider merging T9. Keep T10 as a separate Draft until its
+   own checks pass.
+
+## Acceptance status at branch creation
+
+No T10 recognizer or new theorem is claimed as implemented by this audit note.
+This commit records the audited semantics and a constructive implementation
+plan. T10 acceptance levels remain pending.
