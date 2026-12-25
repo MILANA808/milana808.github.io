@@ -9921,3 +9921,104 @@ theorem python_root_exhaustion_refines_lean
           root hframes hcursorBeyond)
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-!
+## T9: proof-carrying finite Python DFS traces
+
+A list trace is accepted only when every adjacent pair carries an actual
+proof of PythonDFSStep. This is intentionally a proof object, not a Bool
+computed by an external checker. JSON and Python validation do not inhabit
+this proposition.
+-/
+
+/-- A finite, nonempty list of Python DFS states whose adjacent states are
+connected by the existing concrete Python transition relation. -/
+inductive PythonDFSListTrace
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → PythonDFSState → List PythonDFSState → Prop where
+  | singleton (state : PythonDFSState) :
+      PythonDFSListTrace r weights moduli state state [state]
+  | step {start next finish : PythonDFSState}
+      {tail : List PythonDFSState}
+      (hstep : PythonDFSStep r weights moduli start next)
+      (hrest : PythonDFSListTrace r weights moduli next finish tail) :
+      PythonDFSListTrace r weights moduli start finish (start :: tail)
+
+/-- Every proof-carrying list trace constructs the already-existing
+inductive reachability proof. No transition is inferred from JSON or trusted
+from Python: each transition is an explicit Lean proof input. -/
+theorem python_dfs_list_trace_to_reachable
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {start finish : PythonDFSState} {states : List PythonDFSState}
+    (htrace : PythonDFSListTrace r weights moduli start finish states) :
+    PythonDFSReachable r weights moduli start finish := by
+  induction htrace with
+  | singleton state =>
+      exact PythonDFSReachable.refl
+  | step hstep hrest ih =>
+      exact PythonDFSReachable.step ih hstep
+
+/-- A T9 certificate combines a nonempty proof-carrying trace, the invariant
+needed by the existing Python-to-Lean refinement theorem, and an explicit
+terminal event. It describes one finite execution only. -/
+structure PythonDFSTraceCertificate
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) where
+  start : PythonDFSState
+  finish : PythonDFSState
+  states : List PythonDFSState
+  trace : PythonDFSListTrace r weights moduli start finish states
+  startInvariant :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start)
+  terminal :
+    PythonDFSTerminalSuccess r weights moduli finish ∨
+      ∃ exhausted, PythonDFSRootExhaustion r finish exhausted
+
+/-- Extract concrete Python-state reachability from a T9 certificate. -/
+theorem python_dfs_trace_certificate_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    PythonDFSReachable r weights moduli certificate.start certificate.finish :=
+  python_dfs_list_trace_to_reachable r weights moduli certificate.trace
+
+/-- Lift the certificate's finite Python trace to the existing Lean
+operational reachability relation. The only side condition is the same
+modulus validity hypothesis already required by the established refinement
+theorem. -/
+theorem python_dfs_trace_certificate_lean_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    DFSReachable r weights moduli
+      (pythonDFSStateToLean certificate.start)
+      (pythonDFSStateToLean certificate.finish) :=
+  python_dfs_reachable_refines_lean r weights scale moduli hmoduli
+    certificate.startInvariant
+    (python_dfs_trace_certificate_reachable r weights scale moduli certificate)
+
+/-- The certificate's terminal event also maps to the existing Lean
+terminal-success or root-exhaustion event. -/
+theorem python_dfs_trace_certificate_terminal_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    DFSTerminalSuccess r weights moduli
+        (pythonDFSStateToLean certificate.finish) ∨
+      ∃ exhausted,
+        DFSRootExhaustion r
+          (pythonDFSStateToLean certificate.finish)
+          (pythonDFSStateToLean exhausted) := by
+  rcases certificate.terminal with hsuccess | ⟨exhausted, hexhausted⟩
+  · exact Or.inl (python_terminal_success_refines_lean hsuccess)
+  · exact Or.inr
+      ⟨pythonDFSStateToLean exhausted,
+        python_root_exhaustion_refines_lean hexhausted⟩
+
+#print axioms python_dfs_list_trace_to_reachable
+#print axioms python_dfs_trace_certificate_reachable
+#print axioms python_dfs_trace_certificate_lean_reachable
+#print axioms python_dfs_trace_certificate_terminal_refines_lean
+
+end AksiLatticeFormal
