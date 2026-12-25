@@ -10094,8 +10094,7 @@ def pythonDFSRecognizePop
 theorem pythonDFSRecognizePop_sound
     (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
     (s s' : PythonDFSState)
-    (w : PythonDFSPopWitness r s s')
-    (hrecognized : pythonDFSRecognizePop r s s' = some w) :
+    (w : PythonDFSPopWitness r s s') :
     PythonDFSStep r weights moduli s s' := by
   exact PythonDFSStep.pop s w.rest w.parent w.child
     w.sourceStack w.childExhausted
@@ -10104,7 +10103,7 @@ theorem pythonDFSRecognizePop_sound
 constructive pop recognizer. The target is kept explicit so no state is
 silently normalized or repaired. -/
 theorem pythonDFSRecognizePop_complete
-    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (r : ℕ)
     (s : PythonDFSState)
     (rest : List DFSOperationalFrame)
     (parent child : DFSOperationalFrame)
@@ -10114,8 +10113,6 @@ theorem pythonDFSRecognizePop_complete
         { stack := rest ++ [parent], path := s.path.dropLast },
       pythonDFSRecognizePop r s
         { stack := rest ++ [parent], path := s.path.dropLast } = some w := by
-  let target : PythonDFSState :=
-    { stack := rest ++ [parent], path := s.path.dropLast }
   have hrev : s.stack.reverse = child :: parent :: rest.reverse := by
     simp [hstack]
   refine ⟨{
@@ -10127,6 +10124,6 @@ theorem pythonDFSRecognizePop_complete
     targetPath := rfl
     childExhausted := hcursor
   }, ?_⟩
-  simp [pythonDFSRecognizePop, target, hrev, hcursor]
+  simp [pythonDFSRecognizePop, hrev, hcursor]
 
 end AksiLatticeFormal
