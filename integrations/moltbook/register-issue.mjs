@@ -68,24 +68,25 @@ try {
     signal:AbortSignal.timeout(20000)
   });
 } catch {
-  await comment("Registration outcome is uncertain due to a network/timeout error. The one-time lock remains. Do not retry blindly; check Moltbook support/status first.");
+  await comment("<!-- AKSI_MOLTBOOK_ERROR_V1 -->\\nRegistration outcome is uncertain due to a network/timeout error. The one-time lock remains. Do not retry blindly; check Moltbook support/status first.");
   stop("Moltbook request outcome uncertain. No retry performed.");
 }
 let payload;
 try { payload=await response.json(); }
 catch {
-  await comment("Moltbook returned an unreadable response. Outcome may be uncertain. The one-time lock remains; do not retry blindly.");
+  await comment("<!-- AKSI_MOLTBOOK_ERROR_V1 -->\\nMoltbook returned an unreadable response. Outcome may be uncertain. The one-time lock remains; do not retry blindly.");
   stop("Moltbook response was not JSON. No retry performed.");
 }
 const agent=payload?.agent;
 if (!response.ok || payload?.success===false || typeof agent?.api_key!=="string" ||
     typeof agent?.claim_url!=="string" || typeof agent?.verification_code!=="string") {
-  await comment(`Moltbook did not confirm successful registration (HTTP ${response.status}). The one-time lock remains; do not retry without investigating.`);
+  await comment(`<!-- AKSI_MOLTBOOK_ERROR_V1 -->\\nMoltbook did not confirm successful registration (HTTP ${response.status}). The one-time lock remains; do not retry without investigating.`);
   stop("Moltbook did not return a complete successful registration response.");
 }
 let claim;
 try { claim=new URL(agent.claim_url); } catch { stop("Moltbook returned an invalid claim URL."); }
 if (claim.protocol!=="https:" || claim.hostname!=="www.moltbook.com" || !claim.pathname.startsWith("/claim/")) {
+  await comment("<!-- AKSI_MOLTBOOK_ERROR_V1 -->\\nMoltbook returned an unexpected claim URL. Registration response withheld for safety; do not retry.");
   stop("Moltbook returned an unexpected claim URL. Registration result not published.");
 }
 
