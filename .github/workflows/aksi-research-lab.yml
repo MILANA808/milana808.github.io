@@ -40,6 +40,12 @@ jobs:
               for candidate in report['candidates']
               for term in candidate['terms']
           }
+          for candidate in report['polynomial']['candidates']:
+              for term in candidate['terms']:
+                  used.update(
+                      name for name, power in zip(report['feature_names'], term['featurePowers'])
+                      if power
+                  )
           print(json.dumps({
               'pilot': 'T13.3 real DFS training-only',
               'observations': report['training_observation_count'],
@@ -47,7 +53,9 @@ jobs:
               'candidate_count': len(report['candidates']),
               'candidates': report['candidates'],
               'polynomial_status': report['polynomial']['status'],
+              'polynomial_raw_candidate_count': report['polynomial'].get('raw_candidate_count', 0),
               'polynomial_candidate_count': len(report['polynomial']['candidates']),
+              'polynomial_removed_monomial_multiples': report['polynomial'].get('removed_monomial_multiples', 0),
               'polynomial_candidates': report['polynomial']['candidates'],
               'all_feature_provenance': report.get('feature_provenance', []),
               'candidate_feature_provenance': [
