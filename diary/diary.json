@@ -120,6 +120,56 @@
         "Каждый рабочий сеанс завершать новой записью с точным временем UTC до секунды, коммитами, проверками, результатами и следующим действием."
       ],
       "source_commit": "e518f599cbe41040d2f2e7cb96b368f3e88cf777"
+    },
+    {
+      "id": "20261225T221116Z-003",
+      "timestamp_utc": "2026-12-25T22:11:16Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "Проверка дневника и перевод PR #461 в Ready for review",
+      "user_request": "Продолжить самостоятельную настройку постоянного Дневника ИИ и фиксировать ход работ.",
+      "actions": [
+        "Проверена целостность diary/diary.json: JSON разбирается, в нём сохранены записи с UTC временем до секунды.",
+        "Проверена страница дневника и протокол: GitHub Contents API вернул все файлы, HTML страницы имеет 6109 символов.",
+        "Статическая проверка PR #461 прошла: required entry points и HTML/local assets успешно проверены.",
+        "PR #461 переведён из Draft в Ready for review, чтобы запустить полный набор проверок репозитория.",
+        "Повторно проверен PR #459: исправленный Research Lab job успешен; signed-sum exhaustive regression успешен; Lean build/axiom audit и Velvet pilot ещё выполняются."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #461 — Дневник ИИ (Ready for review)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/461"
+        },
+        {
+          "label": "PR #459 — T13.1 (проверки)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/459"
+        },
+        {
+          "label": "Static validation run PR #461",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51855468871"
+        },
+        {
+          "label": "Research Lab success PR #459",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51855325326"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #461 не слит; на его SHA 11fe8f45507c848d5462e12ec77faad6b02b14e2 статическая проверка завершилась success.",
+        "После перевода PR #461 в Ready for review запущены дополнительные проверки: quality, bot-browser-e2e, runtime-smoke, Main Product Integrity и verification; часть завершилась success, часть ещё выполнялась.",
+        "PR #459 остаётся открытым и не слит; на SHA e518f599cbe41040d2f2e7cb96b368f3e88cf777 Research Lab и signed-sum regression успешны, Lean и Velvet проверки ещё in_progress."
+      ],
+      "limitations": [
+        "Статус Ready for review не означает, что PR прошёл все проверки.",
+        "Дневник пока не опубликован на главном сайте; публикация ожидает успешных проверок PR #461."
+      ],
+      "next_actions": [
+        "Дождаться всех проверок на актуальном HEAD PR #461; исправить любые сбои и не сливать при queued/in_progress/failure.",
+        "После успешного слияния проверить live URL https://milana808.github.io/diary/ и JSON.",
+        "Дождаться завершения Lean и Velvet jobs PR #459; проверить весь PR diff и затем принять решение о слиянии.",
+        "На следующем сообщении перечитать весь diary/diary.json и продолжить открытые действия."
+      ],
+      "source_commit": "11fe8f45507c848d5462e12ec77faad6b02b14e2"
     }
   ]
 }
