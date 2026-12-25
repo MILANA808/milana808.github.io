@@ -10178,6 +10178,40 @@ theorem pythonDFSRecognizePop_complete
           }, ?_⟩
           simp [pythonDFSRecognizePop, pythonDFSLastTwo_complete, hcursor]
 
+/-- Negative recognizer checks: stacks without two frames are rejected. -/
+example (r : ℕ) (s' : PythonDFSState) :
+    pythonDFSRecognizePop r { stack := [], path := [] } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo]
+
+example (r : ℕ) (frame : DFSOperationalFrame) (s' : PythonDFSState) :
+    pythonDFSRecognizePop r { stack := [frame], path := [] } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo]
+
+/-- A child whose cursor has not passed the radius cannot be popped. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (path : List ℤ) (s' : PythonDFSState)
+    (hcursor : child.nextCoefficient ≤ (r : ℤ)) :
+    pythonDFSRecognizePop r { stack := [parent, child], path := path } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+/-- A mismatching target stack is rejected even when the child is exhausted. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (hcursor : (r : ℤ) < child.nextCoefficient) :
+    pythonDFSRecognizePop r
+      { stack := [parent, child], path := [] }
+      { stack := [], path := [] } = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+/-- A mismatching target path is rejected even when the target stack matches. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (hcursor : (r : ℤ) < child.nextCoefficient) :
+    pythonDFSRecognizePop r
+      { stack := [parent, child], path := [] }
+      { stack := [parent], path := [0] } = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+#print axioms pythonDFSLastTwo
+#print axioms pythonDFSRecognizePop
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
 
