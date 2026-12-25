@@ -69,4 +69,4 @@ The Research Lab workflow also builds source-verified feature groups from the re
 
 ## Current status at implementation time
 
-The adapter, evaluator, trace builder, tests, and isolated workflow are being added in a pull request. The public real-DFS training pilot is wired into Research Lab CI. A genuinely sealed run remains NOT RUN until the repository secret is supplied and the manual workflow completes.
+The adapter, evaluator, trace builder, tests, and isolated workflow are implemented in PR #464. Research Lab CI passed on PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc. The real-DFS TRAIN-only pilot processed 27 verified loop-state observations over 9 selected opaque features and produced 1 homogeneous linear candidate. This is a training candidate only: no independent holdout result exists yet. A genuinely sealed run remains NOT RUN until the repository Actions secret is supplied and the manual workflow completes.
