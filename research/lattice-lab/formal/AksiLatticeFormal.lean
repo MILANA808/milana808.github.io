@@ -9668,6 +9668,29 @@ theorem python_initial_state_refines_lean
   · simp [h]
   · simp [h]
 
+/-- Derive the Python-side initial invariant from the existing Lean
+initialization theorem. This avoids asking a trace producer to supply the
+invariant as an untrusted certificate field: the hypotheses are exactly the
+validated nonempty-input initialization conditions. -/
+theorem python_initial_state_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ []) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean (pythonDFSInitialState r weights scale moduli)) := by
+  have hmatch := python_initial_state_refines_lean
+    r weights scale moduli hweights
+  change pythonDFSStateToLean
+      (pythonDFSInitialState r weights scale moduli) =
+    dfsOperationalInitialState r weights scale moduli at hmatch
+  rw [hmatch]
+  exact initial_state_invariant r weights scale moduli
+    hweights hnodup hmoduli hinitial
+
 /-- Cursor bounds transported from the Lean operational invariant.
 This is a state predicate, not an extra guard in the Python transition. -/
 def PythonDFSStateCursorBound (r : ℕ) (s : PythonDFSState) : Prop :=
