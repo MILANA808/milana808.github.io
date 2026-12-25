@@ -32,3 +32,11 @@ jobs:
           ! grep -nE 'console\\.(log|error).*api_key|Authorization: Bearer' integrations/moltbook/register.mjs
           grep -q 'hostname !== "www.moltbook.com"' integrations/moltbook/register.mjs
           grep -q '"wx"' integrations/moltbook/register.mjs
+      - name: Browser page safety and syntax checks
+        shell: bash
+        run: |
+          node --check <(sed -n '/<script>/,/<\\/script>/p' integrations/moltbook/register.html | sed '1d;$d')
+          grep -q 'https://www.moltbook.com/api/v1/agents/register' integrations/moltbook/register.html
+          grep -q 'PBKDF2' integrations/moltbook/register.html
+          grep -q 'AES-GCM' integrations/moltbook/register.html
+          ! grep -nE 'localStorage|sessionStorage|sendBeacon|XMLHttpRequest' integrations/moltbook/register.html
