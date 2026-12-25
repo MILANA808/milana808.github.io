@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 import sys
 import tempfile
@@ -54,6 +56,31 @@ class T9LeanExportTests(unittest.TestCase):
         trace = dict(self.trace)
         trace["trace_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            render_lean(trace, SOLVER)
+
+    @staticmethod
+    def reseal(trace):
+        body = dict(trace)
+        body.pop("trace_sha256", None)
+        trace["trace_sha256"] = hashlib.sha256(
+            json.dumps(body, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=True).encode("ascii")
+        ).hexdigest()
+        return trace
+
+    def test_boolean_event_sequence_rejected(self):
+        trace = self.reseal(copy.deepcopy(self.trace))
+        trace["events"][1]["seq"] = True
+        self.reseal(trace)
+        with self.assertRaisesRegex(ValueError, "exact contiguous integers"):
+            render_lean(trace, SOLVER)
+
+    def test_unknown_event_payload_field_rejected(self):
+        trace = self.reseal(copy.deepcopy(self.trace))
+        query = next(e for e in trace["events"] if e["kind"] == "viability_query")
+        query["payload"]["unexpected"] = 0
+        self.reseal(trace)
+        with self.assertRaisesRegex(ValueError, "viability_query payload"):
             render_lean(trace, SOLVER)
 
     def test_source_mismatch_rejected(self):
