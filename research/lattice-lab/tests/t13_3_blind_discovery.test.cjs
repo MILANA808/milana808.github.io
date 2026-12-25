@@ -117,3 +117,10 @@ test('duplicate columns are excluded as representation redundancy', () => {
     { feature: 'f2', reason: 'duplicate-training-column', duplicate_of: 'f0' }
   ]);
 });
+
+test('independent random-like rows do not force a nontrivial relation', () => {
+  const report = discoverFromTraining(makeGroup(['train-random-a', 'train-random-b'],
+    [[1, 1], [2, 3], [4, 7]]));
+  assert.equal(report.nullity, 0);
+  assert.deepEqual(report.candidates, []);
+});
