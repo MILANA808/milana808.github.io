@@ -104,3 +104,11 @@ T13.3 also constructs differences between successive observed loop-state snapsho
 The independent evaluator checked this relation on 56 adjacent transitions from the separate public validation cases; all 56 passed. Provenance shows that this is the transition form of the same root-frame offset identity (path length versus stack-frame count), not a new mathematical invariant. It is still a useful end-to-end demonstration that the system can discover and check a transition relation from recorded traces.
 
 The evaluator now reports transition status explicitly. If a holdout has too few adjacent states, it reports insufficient transition observations rather than treating the candidate as passed or aborting unrelated state checks.
+
+## Final T13.3 disposition
+
+PR #464 is merged into main at commit afef3f3e4e82ffd40db48290a4894bb0b3f480e6. Full PR CI passed on exact head cd67c7884e81c87677c150c07653da26c82b718f; the run includes Research Lab tests and real-data pilot, the Lean build/checker/axiom pipeline, the Velvet pilot, static validation, and browser tests.
+
+The public experiments demonstrate candidate generation, falsification, and exact finite checking, but the surviving relations are simple implementation-level identities. No new mathematical invariant, universal theorem, or independent novelty claim is made.
+
+The evaluator is a separate implementation and workflow job from discovery, but it is still maintained in the same repository; this is not a third-party independent replication. The sealed workflow has **not** been dispatched. It requires the repository owner to configure AKSI_T13_HOLDOUT_CASES_JSON and manually run the workflow from main.
