@@ -33,6 +33,9 @@ test("browser flow persists private key locally for resume and calls only public
   const html=await readFile(new URL("./register.html",import.meta.url),"utf8");
   assert.match(html,/crypto\.subtle\.generateKey/);
   assert.match(html,/privateKey=pair\.privateKey/);
+  assert.match(html,/indexedDB\.open/);
+  assert.match(html,/savePending\(requestId,privateKey\)/);
+  assert.match(html,/loadPending/);
   assert.match(html,/https:\/\/api\.github\.com/);
   assert.match(html,/AKSI_MOLTBOOK_REQUEST_V1/);
   assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);\n  assert.match(html,/<aksi-agent-name>AKSI<\\/aksi-agent-name>/);
