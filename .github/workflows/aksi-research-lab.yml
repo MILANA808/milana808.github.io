@@ -86,6 +86,7 @@ jobs:
               'pilot': 'T13.3 public exploratory validation',
               'observations': report['holdout_observation_count'],
               'outcomes': report['outcomes'],
+              'transition_status': report['transition_status'],
               'scope': 'public-validation-not-sealed'
           }, sort_keys=True))
           PY
