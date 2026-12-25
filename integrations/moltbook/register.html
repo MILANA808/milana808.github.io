@@ -67,6 +67,12 @@ async function waitForResult(requestId){
     if(issue){
       status("Заявка #"+issue.number+" создана. GitHub выполняет регистрацию AKSI_Milana…\nМожно закрыть вкладку GitHub и оставить эту страницу открытой.");
       const comments=await gh("/repos/"+repo+"/issues/"+issue.number+"/comments?per_page=100");
+      const errorComment=comments.find(c=>c.body?.includes("AKSI_MOLTBOOK_ERROR_V1"));
+      if(errorComment){
+        status(errorComment.body.replace(/<[^>]*>/g,"").trim()+"\\nЗаявка заблокирована от повторной отправки. Не запускай регистрацию снова.");
+        $("register").disabled=true;
+        return;
+      }
       const resultComment=comments.find(c=>c.body?.includes("AKSI_MOLTBOOK_RESULT_V1"));
       if(resultComment){
         const fence="\x60\x60\x60json";
