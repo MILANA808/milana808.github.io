@@ -1,7 +1,7 @@
 name: AKSI Structure Discovery
 on:
   push:
-    branches: [aksi/omega-structure-discovery-2026-12-24]
+    branches: [aksi/omega-structure-discovery-release-2026-12-25]
     paths:
       - "research/structure-discovery/**"
       - "research/lattice-lab/formal/**"
@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "research/structure-discovery/**"
+      - "research/lattice-lab/formal/**"
       - ".github/workflows/aksi-structure-discovery.yml"
 permissions:
   contents: read
