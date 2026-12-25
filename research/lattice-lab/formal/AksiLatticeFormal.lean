@@ -10179,6 +10179,7 @@ theorem pythonDFSRecognizePop_complete
           }, ?_⟩
           simp [pythonDFSRecognizePop, pythonDFSLastTwo_complete, hcursor]
 
+/-- These compile-time examples define the recognizer's rejection boundary. -/
 /-- Negative recognizer checks: stacks without two frames are rejected. -/
 example (r : ℕ) (s' : PythonDFSState) :
     pythonDFSRecognizePop r { stack := [], path := [] } s' = none := by
