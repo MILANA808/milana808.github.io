@@ -41,7 +41,8 @@ class PythonDFSFeatureExtractorTests(unittest.TestCase):
         self.assertTrue(all(row[partial] == row[path_sum] for row in matrix["rows"]))
 
     def test_empty_root_state_is_reported_not_fabricated(self):
-        trace = self.make_trace(weights=(1,), radius=0, scale=99)
+        trace = capture_execution(SOLVER, [4, 10], 1, 2, moduli=(),
+                                  source_revision="t13-empty-stack-test")
         matrix = extract_feature_matrix(trace, SOLVER)
         self.assertTrue(matrix["skipped_empty_stack_event_seqs"])
         self.assertEqual(len(matrix["rows"]), len(matrix["provenance"]))
