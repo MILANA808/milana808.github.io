@@ -10149,7 +10149,10 @@ theorem pythonDFSRecognizePop_complete
             targetState := rfl
             childExhausted := hcursor
           }, ?_⟩
-          simp [pythonDFSRecognizePop, hcursor, List.reverse_append]
+          have hrev : (rest ++ [parent, child]).reverse =
+              child :: parent :: rest.reverse := by
+            simp
+          simp [pythonDFSRecognizePop, hcursor, hrev, List.reverse_reverse]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
