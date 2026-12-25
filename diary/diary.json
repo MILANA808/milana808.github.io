@@ -388,6 +388,56 @@
         "Начать T13.2 generic opaque feature extractor only after its no-leak and mutation gates are implemented."
       ],
       "source_commit": "fd74ec2852c13f6f706caa6d04c61d47aef43914"
+    },
+    {
+      "id": "20261225T222318Z-007",
+      "timestamp_utc": "2026-12-25T22:23:18Z",
+      "actor": "AKSI",
+      "type": "audit-coverage",
+      "title": "Проверка покрытия тестами и потребителей receipt verifier",
+      "user_request": "Продолжить полный аудит AKSI: не делать выводов без проверки фактических потребителей и тестов.",
+      "actions": [
+        "Сопоставлен root package.json test script с recursive main tree: 93 файла в tests/, 86 test-like files, 48 прямо указаны в root npm test script; 38 не названы в нём и требуют сопоставления с отдельными workflows.",
+        "Проверены потребители aksi-receipt.js: verify.html и aksi-rec-ui.js явно требуют одновременно signature validity и signer_trusted.",
+        "Проверен tests/aksi-crypto-provider.test.js: тестирует self-contained receipt как signature_valid=true и signer_trusted=false, затем проверяет pinned fingerprint и неверный pin.",
+        "Уточнён вывод аудита: API разделяет криптографическую валидность и доверие к signer; inspected consumers соблюдают различие. Остаточный риск — будущие потребители, проверяющие только ok.",
+        "Обновлены audit report и capability matrix, чтобы отразить тесты и поведение текущих consumers, не объявляя подтверждённую уязвимость там, где текущий UI уже проверяет trust."
+      ],
+      "artifacts": [
+        {
+          "label": "Тесты crypto provider / receipt verifier",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/tests/aksi-crypto-provider.test.js"
+        },
+        {
+          "label": "Публичный verifier UI",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/verify.html"
+        },
+        {
+          "label": "Receipt UI",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-rec-ui.js"
+        },
+        {
+          "label": "PR #462",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/462"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Root npm test script does not name every test-like file.",
+        "The inspected receipt UI consumers check signer_trusted separately from signature validity.",
+        "The receipt verifier test suite covers unpinned and pinned trust states."
+      ],
+      "limitations": [
+        "The 38 test-like files not named in package.json may be executed by dedicated workflows; a complete file-to-workflow mapping remains unfinished.",
+        "The audit PR's final CI must be checked on its latest head after this diary update."
+      ],
+      "next_actions": [
+        "Wait for all PR #462 checks on the final head and merge only if all required jobs succeed.",
+        "Map each of the 86 test-like files to package test or exact workflow/job; identify truly unexecuted tests.",
+        "Continue route-by-route main product and backend audits.",
+        "Proceed with T13.2 opaque feature extractor and sealed holdout after baseline audit gates."
+      ],
+      "source_commit": "a2b1ef975435b24b54c2f29f03dd09c6d4f2f177"
     }
   ]
 }
