@@ -1,6 +1,6 @@
 'use strict';
 
-// Independent finite evaluator. Does not import discovery.js or the solver.
+// Independent finite evaluator. Does not import discovery.js or the Python solver.
 const crypto = require('node:crypto');
 
 const REPORT_SCHEMA = 'aksi.t13.3-training-discovery-report.v1';
@@ -11,6 +11,61 @@ function evaluateCandidate(coefficients, row) {
       coefficients.length !== row.length) throw new TypeError('candidate dimension mismatch');
   return coefficients.reduce((sum, coefficient, index) =>
     sum + BigInt(coefficient) * BigInt(row[index]), 0n);
+}
+
+function evaluatePolynomialCandidate(candidate, row) {
+  if (!candidate || !Array.isArray(candidate.terms) || !Array.isArray(row)) {
+    throw new TypeError('invalid polynomial candidate');
+  }
+  let residual = 0n;
+  for (const term of candidate.terms) {
+    if (!Array.isArray(term.featurePowers) || term.featurePowers.length !== row.length ||
+        term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0)) {
+      throw new TypeError('invalid polynomial feature powers');
+    }
+    const monomial = row.reduce((product, value, index) =>
+      product * (BigInt(value) ** BigInt(term.featurePowers[index])), 1n);
+    residual += BigInt(term.coefficient) * monomial;
+  }
+  return residual;
+}
+
+function evaluateCandidateSet(candidates, candidateType, rows, projection, holdoutNames, holdoutTraceRefs) {
+  return candidates.map((candidate, candidateIndex) => {
+    let failures = 0;
+    let firstCounterexample = null;
+    for (const row of rows) {
+      if (!row || !holdoutTraceRefs.includes(row.trace_sha256) ||
+          !Number.isSafeInteger(row.event_seq) || row.event_seq < 0 ||
+          !Array.isArray(row.values) || row.values.length !== holdoutNames.length ||
+          row.values.some(value => !Number.isSafeInteger(value))) {
+        throw new TypeError('invalid holdout row');
+      }
+      const projected = projection.map(index => row.values[index]);
+      const residual = candidateType === 'linear'
+        ? evaluateCandidate(candidate.coefficients, projected)
+        : evaluatePolynomialCandidate(candidate, projected);
+      if (residual !== 0n) {
+        failures++;
+        if (firstCounterexample === null) {
+          firstCounterexample = {
+            trace_sha256: row.trace_sha256,
+            event_seq: row.event_seq,
+            residual: residual.toString()
+          };
+        }
+      }
+    }
+    return {
+      candidate_type: candidateType,
+      candidate_index: candidateIndex,
+      checked_rows: rows.length,
+      passing_rows: rows.length - failures,
+      failing_rows: failures,
+      accepted_on_finite_holdout: failures === 0,
+      first_counterexample: firstCounterexample
+    };
+  });
 }
 
 function evaluateHoldout(report, holdoutGroup) {
@@ -46,45 +101,19 @@ function evaluateHoldout(report, holdoutGroup) {
   if (projection.some(index => index < 0)) {
     throw new TypeError('holdout feature schema does not contain every discovered feature');
   }
-  const outcomes = report.candidates.map((candidate, candidateIndex) => {
-    const coefficients = candidate.coefficients.map(value => BigInt(value));
-    let failures = 0;
-    let firstCounterexample = null;
-    for (const row of rows) {
-      if (!row || !holdoutTraceRefs.includes(row.trace_sha256) ||
-          !Number.isSafeInteger(row.event_seq) || row.event_seq < 0 ||
-          !Array.isArray(row.values) || row.values.length !== holdoutNames.length ||
-          row.values.some(value => !Number.isSafeInteger(value))) {
-        throw new TypeError('invalid holdout row');
-      }
-      const projected = projection.map(index => row.values[index]);
-      const residual = evaluateCandidate(coefficients, projected);
-      if (residual !== 0n) {
-        failures++;
-        if (firstCounterexample === null) {
-          firstCounterexample = {
-            trace_sha256: row.trace_sha256,
-            event_seq: row.event_seq,
-            residual: residual.toString()
-          };
-        }
-      }
-    }
-    return {
-      candidate_index: candidateIndex,
-      checked_rows: rows.length,
-      passing_rows: rows.length - failures,
-      failing_rows: failures,
-      accepted_on_finite_holdout: failures === 0,
-      first_counterexample: firstCounterexample
-    };
-  });
+  const outcomes = [
+    ...evaluateCandidateSet(report.candidates, 'linear', rows, projection, holdoutNames, holdoutTraceRefs),
+    ...evaluateCandidateSet(
+      Array.isArray(report.polynomial?.candidates) ? report.polynomial.candidates : [],
+      'polynomial', rows, projection, holdoutNames, holdoutTraceRefs
+    )
+  ];
   const payload = {
     schema: EVALUATION_SCHEMA,
     training_matrix_sha256: report.training_matrix_sha256,
     holdout_trace_sha256: holdoutGroup.trace_refs.map(ref => ref.trace_sha256).sort(),
     holdout_observation_count: rows.length,
-    arithmetic: 'exact-bigint-integer-evaluation',
+    arithmetic: 'exact-bigint-integer-and-polynomial-evaluation',
     outcomes
   };
   payload.evaluation_sha256 = crypto.createHash('sha256')
@@ -92,4 +121,9 @@ function evaluateHoldout(report, holdoutGroup) {
   return payload;
 }
 
-module.exports = { evaluateHoldout, evaluateCandidate, EVALUATION_SCHEMA };
+module.exports = {
+  evaluateHoldout,
+  evaluateCandidate,
+  evaluatePolynomialCandidate,
+  EVALUATION_SCHEMA
+};
