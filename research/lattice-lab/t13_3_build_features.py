@@ -78,7 +78,7 @@ def main() -> None:
     args = parser.parse_args()
     result = build(load_cases(args), args.revision)
     Path(args.output).write_text(
-        json.dumps(result, sort_keys=True, separators=(",", ":")) + "\\n",
+        json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
 
