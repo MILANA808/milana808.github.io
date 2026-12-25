@@ -1,0 +1,91 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { discoverFromTraining } = require('./t13_3_training_discovery.js');
+const { evaluateHoldout } = require('./t13_3_independent_evaluator.js');
+
+function makeGroup(traceIds, rows) {
+  return {
+    schema: 'aksi.python-dfs-opaque-feature-groups.v1',
+    trace_count: traceIds.length,
+    trace_refs: traceIds.map(trace_sha256 => ({ trace_sha256 })),
+    groups: [{
+      event_kind: 'loop_state',
+      feature_names: ['f0', 'f1'],
+      provenance: [
+        { feature: 'f0', json_pointer: '/payload/a', reducer: 'scalar_sum' },
+        { feature: 'f1', json_pointer: '/payload/b', reducer: 'scalar_sum' }
+      ],
+      rows: rows.map((values, i) => ({
+        trace_sha256: traceIds[i % traceIds.length],
+        event_seq: i,
+        event_kind: 'loop_state',
+        values
+      }))
+    }]
+  };
+}
+
+function candidate(report) {
+  return report.candidates.find(item => item.coefficients.some(value => value !== '0'));
+}
+
+test('training discovery uses existing exact engine and only opaque feature IDs', () => {
+  const training = makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6], [4, 8]]);
+  const report = discoverFromTraining(training);
+  assert.equal(report.method, 'existing-structure-discovery-exact-rational-nullspace');
+  assert.equal(report.rank, 1);
+  assert.equal(report.nullity, 1);
+  assert.deepEqual(report.feature_names, ['f0', 'f1']);
+  assert.ok(candidate(report));
+  assert.equal(JSON.stringify(report).includes('/payload/a'), false);
+  assert.equal(JSON.stringify(report).includes('scalar_sum'), false);
+});
+
+test('independent evaluator accepts an exact candidate on disjoint holdout traces', () => {
+  const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6]]));
+  const result = evaluateHoldout(report, makeGroup(['holdout-x'], [[5, 10], [9, 18]]));
+  assert.equal(result.arithmetic, 'exact-bigint-integer-evaluation');
+  assert.equal(result.holdout_observation_count, 2);
+  assert.equal(result.outcomes.length, 1);
+  assert.equal(result.outcomes[0].accepted_on_finite_holdout, true);
+});
+
+test('independent evaluator rejects a training-only coincidence', () => {
+  const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6]]));
+  const result = evaluateHoldout(report, makeGroup(['holdout-y'], [[5, 10], [9, 19]]));
+  assert.equal(result.outcomes[0].accepted_on_finite_holdout, false);
+  assert.equal(result.outcomes[0].failing_rows, 1);
+  assert.ok(result.outcomes[0].first_counterexample);
+});
+
+test('holdout trace overlap with training is rejected', () => {
+  const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4]]));
+  assert.throws(() => evaluateHoldout(report, makeGroup(['train-a'], [[5, 10]])),
+    /holdout contains a training trace/);
+});
+
+test('insufficient training observations are rejected', () => {
+  assert.throws(() => discoverFromTraining(makeGroup(['train-a'], [[1, 2]])),
+    /at least two training observations/);
+});
+
+test('non-opaque or non-contiguous feature labels are rejected', () => {
+  const training = makeGroup(['train-a'], [[1, 2], [2, 4]]);
+  training.groups[0].feature_names = ['stack_depth', 'f1'];
+  assert.throws(() => discoverFromTraining(training), /contiguous opaque IDs/);
+});
+
+test('malformed holdout dimensions are rejected', () => {
+  const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4]]));
+  const holdout = makeGroup(['holdout-z'], [[5, 10]]);
+  holdout.groups[0].rows[0].values = [5];
+  assert.throws(() => evaluateHoldout(report, holdout), /invalid holdout row/);
+});
+
+test('discovery result is invariant to training row order', () => {
+  const a = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6]]));
+  const b = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[3, 6], [1, 2], [2, 4]]));
+  assert.deepEqual(a.candidates, b.candidates);
+});
