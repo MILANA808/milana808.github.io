@@ -84,6 +84,9 @@ function deriveHoldoutTransitions(rows, width) {
     for (let index = 1; index < traceRows.length; index++) {
       const previous = traceRows[index - 1];
       const current = traceRows[index];
+      if (current.event_seq <= previous.event_seq) {
+        throw new TypeError('holdout loop-state event sequence is not strictly increasing');
+      }
       const values = current.values.map((value, column) => value - previous.values[column]);
       if (values.length !== width || values.some(value => !Number.isSafeInteger(value))) {
         throw new TypeError('invalid holdout transition');
