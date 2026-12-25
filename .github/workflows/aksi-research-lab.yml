@@ -46,6 +46,9 @@ jobs:
               'selected_opaque_features': len(report['feature_names']),
               'candidate_count': len(report['candidates']),
               'candidates': report['candidates'],
+              'polynomial_status': report['polynomial']['status'],
+              'polynomial_candidate_count': len(report['polynomial']['candidates']),
+              'polynomial_candidates': report['polynomial']['candidates'],
               'candidate_feature_provenance': [
                   item for item in report.get('feature_provenance', [])
                   if item['feature'] in used
