@@ -55,7 +55,7 @@ test('training discovery uses existing exact engine and only opaque feature IDs'
 test('independent evaluator accepts an exact candidate on disjoint holdout traces', () => {
   const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6]]));
   const result = evaluateHoldout(report, makeGroup(['holdout-x'], [[5, 10], [9, 18]]));
-  assert.equal(result.arithmetic, 'exact-bigint-integer-evaluation');
+  assert.equal(result.arithmetic, 'exact-bigint-integer-and-polynomial-evaluation');
   assert.equal(result.holdout_observation_count, 2);
   assert.equal(result.outcomes.length, 1);
   assert.equal(result.outcomes[0].accepted_on_finite_holdout, true);
