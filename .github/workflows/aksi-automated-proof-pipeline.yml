@@ -15,7 +15,8 @@ on:
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
-      - "research/lattice-lab/DFS_REFINEMENT_AUDIT.md"
+      - "research/lattice-lab/**/*.md"
+      - "AKSI_PROOF_LOG.md"
       - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
   workflow_dispatch:
