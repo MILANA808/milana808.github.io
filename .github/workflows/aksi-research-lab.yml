@@ -26,7 +26,7 @@ jobs:
       - name: Run reproducible method tests
         run: node --test tests/aksi-research-lab.test.cjs
       - name: Run real Python DFS feature extractor tests
-        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_python_dfs_feature_extractor.py' -v
+        run: python -m unittest discover -s research/lattice-lab/tests -p 'test_python_dfs_*feature_extractor.py' -v
       - name: Check public page module wiring
         run: |
           node -e "const fs=require('fs');const h=fs.readFileSync('research/index.html','utf8');for(const s of ['/aksi-semantic-reasoning.js','/aksi-native-language-core.js','/aksi-symbolic-inference.js','/aksi-quantum.js','/aksi-core-v3.js','/aksi-research-lab.js'])if(!h.includes(s))throw Error('Missing script '+s);for(const id of ['semanticRun','logicRun','bayesRun','optRun','bellRun','foldRun','receiptRun'])if(!h.includes('id=\"'+id+'\"'))throw Error('Missing control '+id);console.log('Research page wiring passed');"
