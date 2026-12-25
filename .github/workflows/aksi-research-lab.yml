@@ -60,6 +60,25 @@ jobs:
           name: aksi-t13-3-training-pilot-report
           path: /tmp/aksi-t13-3-discovery.json
           retention-days: 30
+      - name: Run public exploratory validation on unseen DFS cases
+        run: |
+          python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_public_validation_cases.json --output /tmp/aksi-t13-3-public-validation.json
+          node research/lattice-lab/t13_3_evaluate_cli.cjs /tmp/aksi-t13-3-discovery.json /tmp/aksi-t13-3-public-validation.json /tmp/aksi-t13-3-public-validation-result.json
+          python - <<'PY'
+          import json
+          report = json.load(open('/tmp/aksi-t13-3-public-validation-result.json', encoding='utf-8'))
+          print(json.dumps({
+              'pilot': 'T13.3 public exploratory validation',
+              'observations': report['holdout_observation_count'],
+              'outcomes': report['outcomes'],
+              'scope': 'public-validation-not-sealed'
+          }, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-public-validation-report
+          path: /tmp/aksi-t13-3-public-validation-result.json
+          retention-days: 30
       - name: Run real Python DFS feature extractor tests
         run: python -m unittest discover -s research/lattice-lab/tests -p 'test_python_dfs_*feature_extractor.py' -v
       - name: Check public page module wiring
