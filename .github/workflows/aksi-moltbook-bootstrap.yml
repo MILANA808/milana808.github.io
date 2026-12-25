@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "aksi/moltbook-agent-bootstrap-2026-12-26"
+      - "aksi/moltbook-one-confirmation-2026-12-26"
     paths:
       - "integrations/moltbook/**"
       - ".github/workflows/aksi-moltbook-bootstrap.yml"
@@ -35,6 +36,7 @@ jobs:
       - name: Syntax check
         run: |
           node --check integrations/moltbook/register-issue.mjs
+          node --test integrations/moltbook/register-issue.test.mjs
       - name: Secret-handling static checks
         shell: bash
         run: |
