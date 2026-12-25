@@ -337,3 +337,18 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - **Critical scope boundary:** this is a formally checked abstract operational DFS model. It is not yet a proof that every concrete Python interpreter-loop step simulates a `DFSStep`, nor a full end-to-end refinement of Python return values, first-witness ordering, or complete search correctness/completeness. The Python implementation remains unchanged and is tested by finite regression; those tests do not establish universal refinement.
 - This checkpoint supersedes earlier A2 progress notes only for the exact declarations and verification evidence listed above. It does not erase the stated Python-refinement gap.
 - PR #429 remains open, Draft, and unmerged; auto-merge is not enabled.
+
+
+## T10.2 — constructive POP transition recognizer (2026-12-25; exact-head re-audit pending)
+
+- PR #452; branch `aksi/t10-2-transition-recognition-2026-12-25`.
+- First code-complete source HEAD: `9cb661f71afcf91d6ca62ad9c9e91581d54f93d8`.
+- On that exact code HEAD, Automated Proof Pipeline #51706167112, provenance #51706167290, and Research Lab #51706167070 completed SUCCESS.
+- The successful build log confirms `lake build --wfail` (8,925 jobs), LeanChecker, global axiom audit (1,339 declarations; allowlist `propext`, `Classical.choice`, `Quot.sound`), generated Python trace compilation, finite Python regression, Velvet pilot, and no `sorry`/`admit`/`sorryAx`.
+- Implemented declarations: `PythonDFSLastTwoWitness`, executable `pythonDFSLastTwo`, `pythonDFSLastTwo_complete`, `PythonDFSPopWitness`, `pythonDFSRecognizePop`, `pythonDFSRecognizePop_sound`, and `pythonDFSRecognizePop_complete`.
+- The soundness theorem's reported dependencies are `[propext, Classical.choice, Quot.sound]`; completeness reports `[propext]`. The source-level function-specific audit for `pythonDFSLastTwo` and `pythonDFSRecognizePop` has now been added, but its final exact-head result is pending.
+- Five negative compile-time checks were added: empty stack, singleton stack, non-exhausted child cursor, mismatching target stack, and mismatching target path. Their final exact-head CI result is pending.
+- CI workflow hardening removes unbounded manual elan installer commands in favor of the repository's pinned `leanprover/lean-action@v1`, and sets 30-minute job limits. Documentation changes now also trigger the proof pipeline.
+- Python source `signed_sum_solver.py` remains unchanged.
+- **Scope:** POP only. ADVANCE and PUSH recognizers, a unified constructive decider, arbitrary trace recognition, and proof synthesis remain NOT IMPLEMENTED.
+- This entry is not yet an accepted release. Do not mark T10.2 VERIFIED until the new function-specific axiom gate, negative checks, full exact-head pipeline, and provenance run all pass.

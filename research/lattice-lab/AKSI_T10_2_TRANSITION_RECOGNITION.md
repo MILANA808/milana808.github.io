@@ -1,131 +1,88 @@
-# AKSI T10.2 — Transition Recognition: Source Audit and Constructive Design
+# AKSI T10.2 — Constructive POP Transition Recognition
 
-**Status:** source audit completed; recognizers and proof synthesis are NOT IMPLEMENTED.
+**Status:** POP recognizer implemented; final exact-head CI and theorem-specific constructive audit pending.
 **Repository:** `MILANA808/milana808.github.io`
+**PR:** [#452](https://github.com/MILANA808/milana808.github.io/pull/452)
+**Base T9 HEAD:** `99817317e1b8bc6d01f7ae41060e58f7409ede38`
 **Research area:** `research/lattice-lab/`
 **Formal source:** `research/lattice-lab/formal/AksiLatticeFormal.lean`
 
-## 1. Immutable baseline and exact evidence
+## 1. Concrete POP contract
 
-- Verified T9 source HEAD: `99817317e1b8bc6d01f7ae41060e58f7409ede38`.
-- T9 PR: [#450](https://github.com/MILANA808/milana808.github.io/pull/450), open, Draft.
-- T9 base SHA: `7a77e337661a6e6a915a734f2d464873bbf8a367`.
-- Pipeline #540: [run 51693412971](https://github.com/MILANA808/milana808.github.io/actions/runs/51693412971), completed SUCCESS on the exact HEAD above.
-- Provenance: [run 51693412972](https://github.com/MILANA808/milana808.github.io/actions/runs/51693412972), completed SUCCESS on the same HEAD.
-- Research Lab: [run 51693412982](https://github.com/MILANA808/milana808.github.io/actions/runs/51693412982), completed SUCCESS on the same HEAD.
-- Pipeline #540 jobs: Lean build with warnings as errors; generated Python trace export and Lean compilation; placeholder scan; LeanChecker/axiom audit (1,283 declarations; allowlist `propext`, `Classical.choice`, `Quot.sound`); finite exhaustive regression; Velvet pilot; verification report — all successful.
-- No merge is claimed. PR #450 remains Draft by design.
+For the existing bottom-first Python stack, a POP transition has the exact shape:
 
-PR #451 remains open and Draft at HEAD `0a1effde13a903c6d7a9b7641926e39bfb71d8b7`, based on stale T9 SHA `dec6f06c305de8341fef616b8e51a55abae204db`. It is not rebased, overwritten, or used as the T10.2 base.
+- Source stack: `rest ++ [parent, child]`.
+- Target stack: `rest ++ [parent]`.
+- Target path: `source.path.dropLast`.
+- Child cursor: strictly greater than the radius.
 
-This T10.2 branch starts directly from the verified T9 HEAD above. The T10.2 PR is stacked on PR #450's branch; it must not be merged independently before its base is integrated.
+The original `PythonDFSStep.pop` relation and invariant have not been weakened or strengthened.
 
-## 2. Concrete Python behavior inspected
+## 2. Implemented constructive recognizer
 
-Source: `research/lattice-lab/signed_sum_solver.py`, blob SHA `14a00082fb858377ef1eb7b8124e526ba06fe10a` at the verified T9 HEAD.
+The Lean source now contains:
 
-For nonempty weights, the implementation initializes one frame:
-`(index=0, partial=0, candidates=viable_targets(0,0,targets), next=-radius)`.
-If that candidate list is empty, the live stack remains empty. Empty weights use a separate special branch and never create a DFS frame.
+- `PythonDFSLastTwoWitness`: proof-carrying final-two stack decomposition.
+- `pythonDFSLastTwo`: non-dependent reverse-stack match plus an explicit executable equality check for the reconstruction equation.
+- `pythonDFSLastTwo_complete`: every explicit final-two decomposition is recognized.
+- `PythonDFSPopWitness`: source/target stack and path witness plus exhausted-child condition.
+- `pythonDFSRecognizePop`: extracts the witness from source and target states using decidable comparisons.
+- `pythonDFSRecognizePop_sound`: constructs the original `PythonDFSStep.pop`.
+- `pythonDFSRecognizePop_complete`: any target state satisfying the exact POP equations is recognized.
 
-The loop examines the top frame:
-1. If `next_coefficient > radius`, pop the frame; pop the path only if a parent remains.
-2. Otherwise increment the stored parent cursor first, then evaluate the old coefficient.
-3. Compute child index and partial sum, then filter the parent's candidate tuple using the executable viability predicate.
-4. If the child candidate list is empty, continue without push.
-5. If at the final weight, test terminal success and return the path prefix plus the final coefficient without mutating the path.
-6. Otherwise append the coefficient to path and push the child frame with cursor `-radius`.
+The completeness proof no longer rewrites the scrutinee of a dependent equation-binder match. The recognizer's stack split uses a non-dependent match and an explicit decidable reconstruction equality.
 
-Coefficient order is ascending from `-radius` through `radius`. Candidate order is preserved by append-to-list filtering. Moduli are validated before equality-based de-duplication, preserving first occurrence order. Negative and zero weights are accepted.
+## 3. Negative checks added
 
-## 3. Existing Lean state and transition model
+The formal source now includes compile-time negative examples for:
 
-At the verified T9 HEAD:
+1. empty source stack;
+2. singleton source stack;
+3. child cursor not yet beyond the radius;
+4. target stack mismatch;
+5. target path mismatch.
 
-- `PythonDFSState` is a structure with `stack : List DFSOperationalFrame` and `path : List ℤ`, deriving `DecidableEq` and `Repr`.
-- Python stack order is bottom-first. `pythonDFSStateToLean` reverses it into the active-first Lean operational frame order and leaves path unchanged.
-- `PythonDFSInitialState` explicitly separates empty weights, empty initial viable candidates, and the one-root-frame case.
-- `PythonDFSStep` is an inductive proposition with exactly `advance`, `push`, and `pop`.
-- `PythonDFSReachable` is reflexive-transitive reachability generated by those steps.
-- `PythonDFSListTrace` is a proof-carrying nonempty state list; it does not infer a step from adjacent raw data.
-- `PythonDFSTraceCertificate` contains start, finish, states, proof-carrying trace, initial-state equality, start invariant, and a separate terminal event.
-- `PythonDFSTerminalSuccess` and `PythonDFSRootExhaustion` are separate from ordinary transitions.
+The positive completeness theorem covers the exact accepted transition shape.
 
-The Lean file's blob SHA at the verified HEAD is `ab3aa2a152df879c6af489ab5803743dac527b15`.
+## 4. Axiom boundary
 
-## 4. Necessary-and-sufficient transition table
+The prior exact code build reported:
 
-The table describes the existing `PythonDFSStep` constructors, not a recognizer already implemented.
+- `pythonDFSRecognizePop_sound`: `[propext, Classical.choice, Quot.sound]`;
+- `pythonDFSRecognizePop_complete`: `[propext]`.
 
-| Case | Source shape | Target shape | Required conditions |
-|---|---|---|---|
-| advance | `rest ++ [frame]` | `rest ++ [frame{cursor := cursor+1}]` | old cursor ≤ radius; indexed weight exists; path unchanged; no viable nonterminal child; no terminal success |
-| push | `rest ++ [parent]` | `rest ++ [parent{cursor := cursor+1}, child]` | old cursor ≤ radius; coefficient = old cursor; indexed weight exists; child index = parent index+1; exact partial sum; child cursor = -radius; child candidates equal ordered executable filter; child nonterminal and viable; path appends coefficient |
-| pop | `rest ++ [parent, child]` | `rest ++ [parent]` | child cursor > radius; path equals source path.dropLast |
+The soundness theorem's axiom set includes the transition relation's dependency graph; it must not be attributed automatically to the executable recognizer itself.
 
-Terminal events:
+A separate audit module now prints the axioms of only:
 
-- Success: current frame is at final weight, coefficient is in range, exact filtered candidate contains the target, and updated partial sum equals that target. The returned coefficient is not appended to the mutable path.
-- Root exhaustion: source stack is exactly one exhausted root frame; target stack is empty and path is unchanged. This is not `PythonDFSStep.pop`.
-- Empty-weight result: separate branch, not a DFS transition.
+- `pythonDFSLastTwo`;
+- `pythonDFSRecognizePop`.
 
-The advance guard is essential: a cursor increment alone is insufficient to identify `advance`. The recognizer must recompute both the viable-child and terminal-success exclusions.
+The proof pipeline rejects `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable` for those two executable declarations. This specific gate must pass before calling the recognizer constructive.
 
-## 5. Constructive recognizer design
+## 5. Exact verification state
 
-### 5.1 Why a generic existential search is the wrong implementation
+Code-complete HEAD `9cb661f71afcf91d6ca62ad9c9e91581d54f93d8` passed:
 
-The inductive relation stores witnesses (`rest`, frames, coefficient, weight) inside constructor arguments. An executable recognizer must recover those witnesses from the finite source/target state shapes and perform decidable field comparisons. It must not search arbitrary values in an unbounded domain, use `Classical.choice`, or convert the proposition to a classical decision.
+- `lake build --wfail` (8,925 jobs);
+- LeanChecker;
+- global axiom audit (1,339 declarations under `[propext, Classical.choice, Quot.sound]`);
+- Python DFS trace generation and Lean compilation;
+- finite Python regression;
+- Velvet mutable DFS invariant pilot;
+- placeholder scan: no `sorry`, `admit`, or `sorryAx`.
 
-### 5.2 Candidate witness API
+The final exact-head run for the newly added negative examples, function-specific axiom gate, and bounded CI workflow is pending. No merge is claimed yet.
 
-The preferred API is a constructor-tagged sum of finite witnesses, or constructor-specific witness structures, followed by a soundness function that constructs the original `PythonDFSStep`. The recognizer should return an option/result carrying a proof witness rather than a bare Boolean.
+## 6. Not implemented
 
-For pop, inspect the last two source frames in bottom-first order and compare:
-- exact target stack with the source stack after removing only the child;
-- parent frame unchanged;
-- child cursor strictly beyond radius;
-- exact path.dropLast.
+This PR does not implement:
 
-For push, recover the source's last frame and target's last two frames; check the parent cursor increment, child index, partial sum, cursor initialization, exact ordered candidate filter, viability, and path append. The coefficient is recovered from the source cursor and must also satisfy the explicit coefficient equation.
+- ADVANCE recognizer;
+- PUSH recognizer;
+- unified constructive `PythonDFSStep` decider;
+- arbitrary trace recognizer;
+- theorem/proof synthesis;
+- universal refinement proof from concrete Python execution to all Lean transitions.
 
-For advance, recover the last source and target frame; compare the unchanged prefix and path, verify the exact cursor increment, indexed weight, and both negative guards.
-
-### 5.3 Decidability boundary
-
-The state structures derive `DecidableEq`, and all arithmetic/list comparisons are executable. This makes a constructive recognizer plausible. It does **not** make the current existential inductive proposition automatically decidable: the constructor witnesses must first be bounded/extracted from the concrete state shapes. No `Decidable (PythonDFSStep ...)` instance is claimed in this audit.
-
-The existing file contains declarations whose audited dependencies include `Classical.choice`. The T10.2 recognizer must be audited separately and must not introduce classical decidability or choice. The existing global axiom allowlist is not permission to use classical choice in the new executable recognizer.
-
-## 6. Important formal limits
-
-1. The current `PythonDFSStep.pop` requires only child cursor > radius. It does not itself impose the reachable-state upper bound. The existing Python-to-Lean refinement theorem obtains the stronger exact cursor fact from the state invariant. Do not silently add the invariant as a premise to the recognizer or strengthen the original transition relation.
-2. `advance` has two negative guards. They must be decided by the actual executable candidate checker and terminal arithmetic.
-3. The Lean candidate filter preserves input order. Python's public API normalizes duplicate moduli after validating all original values. The formal invariant currently requires `moduli.Nodup`; tests for duplicate user inputs must exercise the normalization boundary rather than weakening that invariant.
-4. The trace importer produces Lean data, not proofs of `PythonDFSStep`. T9's successful generated-module compilation does not certify every adjacent transition in the imported trace.
-5. Finite traces are observations. They do not prove universal CPython refinement or source-code correctness.
-
-## 7. Implementation order and exit gates
-
-1. Implement pop witness extraction and prove soundness/completeness.
-2. Implement advance witness extraction; prove soundness/completeness including both negative guards.
-3. Implement push witness extraction; prove soundness/completeness.
-4. Assemble a unified constructive decider only after all three witness APIs compile.
-5. Build ordered trace recognition from adjacent pairs; retain terminal success and root exhaustion as separate final classifications.
-6. Add one-property-at-a-time Lean/Python mutation tests and compare only against actual captured Python runs.
-7. Run exhaustive small cases, empty weights, radius zero, negative weights, duplicate-modulus normalization, and candidate-order tests.
-8. Add timing measurements that distinguish recognition, proof construction, and proof checking.
-9. Run the exact-HEAD full acceptance pipeline and inspect theorem-specific axiom dependencies.
-
-No recognizer, soundness theorem, completeness theorem, trace recognizer, mutation suite, or proof synthesizer is implemented in this commit. Those items remain NOT IMPLEMENTED until source code and exact-HEAD CI evidence exist.
-
-## 8. Next research question
-
-Can a system infer a finite transition specification from executable traces, then synthesize a Lean-checkable theorem that the inferred specification is sound for the observed executions? The required trust chain has four separate levels:
-
-1. finite observations;
-2. inferred candidate transition model;
-3. universal theorem about that formal model;
-4. proof of correspondence between the formal model and the concrete source program.
-
-Evidence at one level must never be reported as proof of a later level.
+The Python implementation remains unchanged. Finite tests and imported traces are not universal Python refinement proofs.
