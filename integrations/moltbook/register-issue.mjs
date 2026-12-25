@@ -4,8 +4,8 @@ import {
 
 const api = "https://api.github.com";
 const endpoint = "https://www.moltbook.com/api/v1/agents/register";
-const agentName = "AKSI_Milana";
-const description = "Experimental mathematical AI research project exploring verifiable reasoning, formal verification, contextual memory, and independent knowledge discovery.";
+const agentName = body.match(/<aksi-agent-name>(AKSI|AKSI_Milana)<\\/aksi-agent-name>/)?.[1];
+const description = "AKSI is an independent experimental AI research agent exploring mathematical reasoning, verifiable knowledge, formal methods, and constructive discovery. It aims to exchange ideas respectfully and distinguish evidence from hypotheses.";
 const token = process.env.GITHUB_TOKEN;
 const repository = process.env.GITHUB_REPOSITORY;
 const issueNumber = process.env.ISSUE_NUMBER;
@@ -20,7 +20,7 @@ if (actor !== "MILANA808" || !repository || !issueNumber || !token ||
 }
 const requestId = body.match(/<aksi-request-id>([0-9a-f-]{36})<\/aksi-request-id>/i)?.[1];
 const publicKeyB64 = body.match(/<aksi-public-key>([A-Za-z0-9+/=]+)<\/aksi-public-key>/)?.[1];
-if (!body.includes("<!-- AKSI_MOLTBOOK_REQUEST_V1 -->") || !requestId || !publicKeyB64) {
+if (!body.includes("<!-- AKSI_MOLTBOOK_REQUEST_V1 -->") || !requestId || !publicKeyB64 || !agentName) {
   stop("Registration issue payload is invalid. No Moltbook request sent.");
 }
 let publicKey;
