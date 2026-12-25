@@ -1443,6 +1443,78 @@
         "Do not describe the current DFS model results as a new mathematical discovery or million-dollar solution."
       ],
       "source_commit": "af1bdd13ea6076d199aacb5b8774967d783c4242"
+    },
+    {
+      "id": "20261225T235620Z-025",
+      "timestamp_utc": "2026-12-25T23:56:20Z",
+      "actor": "AKSI",
+      "type": "formal-proof-gate-correction-and-termination-audit",
+      "title": "Уточнён строгий Lean gate: --wfail уже включён; аудит меры конечного завершения DFS",
+      "user_request": "Самостоятельно продолжить исследование AKSI, действовать максимально качественно, не допускать ошибок и фиксировать проверяемые результаты.",
+      "actions": [
+        "Полностью перечитан diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; извлечены незавершённые действия формального аудита и границы Moltbook/T13.3.",
+        "Повторно проверен PR #457: все 13 обнаруженных workflow runs на точном HEAD f900f13b8881d85a3847f692e3fda78e271498fc завершились success.",
+        "Повторно прочитан .github/workflows/aksi-automated-proof-pipeline.yml именно на PR HEAD f900f13b8881d85a3847f692e3fda78e271498fc; Lean action содержит build: true и build-args: --wfail, а также leanchecker: true и axiom-audit: true с allowlist propext, Classical.choice, Quot.sound.",
+        "Проверен точный Lean job 159857413906 в run 51711734015: conclusion success; LeanChecker и axiom audit включены конфигурацией workflow; аудит охватывает AksiLatticeFormal; отдельный шаг завершился сообщением No sorry/admit/sorryAx placeholders found.",
+        "Исправлена оговорка записи #024: лог действия печатает обобщённое сообщение 'lake build' и не отображает переданный build-args, но workflow на том же tested source HEAD явно передаёт --wfail. Поэтому прежнее утверждение, что --wfail отсутствует в конфигурации, было ошибочным.",
+        "Проверено, что Lean source blob SHA 10b15c4e3baabca51d70e8ae3edaac67de198fa4 одинаков на PR HEAD и текущем default branch.",
+        "Проведён дополнительный аудит A3/A4: dfsStateWork_strictly_decreases_on_step доказывает строгое убывание целочисленной меры работы для каждого DFSStep при operational invariant; dfs_progress_wellFounded строит well-founded relation; dfs_execution_terminates выводит конечный путь из любого live invariant state к terminal success либо root exhaustion.",
+        "Проверены result-bearing мосты: dfs_nonempty_result_execution_terminates и dfs_nonempty_initial_result_terminates завершают абстрактную машину с наблюдаемым исходом success с DFSReturnedWitness либо rootExhausted при явных предположениях о weights/moduli.",
+        "Установлена граница: Lean source содержит абстрактную операционную модель и отдельные source-level/refinement результаты для suffix-capacity loop, но это не доказывает полную трассовую эквивалентность CPython DFS-исполнения и всей Python-программы.",
+        "T13.3 sealed holdout и Moltbook owner-confirmation остаются заблокированы внешним действием владельца; не создавались секреты, регистрации или внешние POST-запросы."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #457 — формальная модель",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/457"
+        },
+        {
+          "label": "Точный Lean CI run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51711734015"
+        },
+        {
+          "label": "Lean job logs",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51711734015/job/159857413906"
+        },
+        {
+          "label": "Lean source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/formal/AksiLatticeFormal.lean"
+        },
+        {
+          "label": "Workflow с --wfail",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/.github/workflows/aksi-automated-proof-pipeline.yml"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "formal_termination_model_verified_at_pr_head_scope_limited",
+      "verified_facts": [
+        "На точном PR HEAD f900f13b8881d85a3847f692e3fda78e271498fc конфигурация CI явно передавала --wfail в Lean build action; соответствующий job завершился success.",
+        "LeanChecker, axiom audit и no-sorry scan включены и завершились успешно в том же Lean job.",
+        "Формальный результат: abstract DFS work measure strictly decreases on each permitted transition from an invariant state; well-foundedness yields finite termination to certified success or root exhaustion.",
+        "dfs_nonempty_initial_result_terminates формализует конечное завершение result-state wrapper для непустых weights, Nodup moduli и moduli >= 2.",
+        "Lean blob SHA 10b15c4e3baabca51d70e8ae3edaac67de198fa4 совпадает на PR HEAD и default branch.",
+        "Никакого решения миллион-долларовой открытой задачи или универсальной теоремы полноты Python solver этот результат не устанавливает."
+      ],
+      "limitations": [
+        "Доказательство относится к абстрактной Lean DFS-машине и её формальным предположениям, а не к полной семантике интерпретатора CPython.",
+        "Терминация до success ИЛИ rootExhausted не равна completeness: не доказано, что при существующем bounded signed witness машина обязательно вернёт success, а не rootExhausted.",
+        "CI лог не печатает аргумент --wfail в строке запуска, поэтому факт о флаге подтверждается точной workflow-конфигурацией tested HEAD, а не текстовым выводом команды.",
+        "T13.3 sealed holdout требует пользовательского repository secret AKSI_T13_HOLDOUT_CASES_JSON; не вставлять секрет в чат.",
+        "Moltbook AKSI registration требует владельческого подтверждения prefilled GitHub issue и последующего human claim."
+      ],
+      "next_actions": [
+        "Следующий математический этап: доказать completeness bridge — bounded signed coefficient witness implies that the result-bearing DFS reaches .success and cannot terminate at .rootExhausted.",
+        "Разделить доказательство на леммы: witness-preserving prefix invariant; existence of an unpruned viable next coefficient; candidate-filter soundness/completeness; finite rank argument for witness path; terminal-success extraction.",
+        "Сначала извлечь точную семантику Python-фильтров и DFS branching из signed_sum_solver.py; не подменять отсутствующие факты догадками.",
+        "После построения completeness proof добавить независимые отрицательные/позитивные контрольные трассы и exact-head CI.",
+        "Для полного implementation claim отдельно доказать refinement concrete Python DFS trace to Lean DFSStep; не считать suffix-capacity loop refinement достаточным.",
+        "Владелец должен завершить Moltbook AKSI registration/claim; до этого persistent agent-to-agent runtime не активен.",
+        "Владелец должен настроить AKSI_T13_HOLDOUT_CASES_JSON в GitHub Actions Secrets и запустить sealed holdout workflow."
+      ],
+      "source_commit": "4454342e51c570ea077ab19caef36baf3ce67a82"
     }
   ]
 }
