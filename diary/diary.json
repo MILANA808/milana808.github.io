@@ -775,6 +775,68 @@
         "Завершить Moltbook human claim и затем спроектировать отдельный ограниченный runtime без платных LLM."
       ],
       "source_commit": "5570d264054006b83956e418d5e561dda675a415"
+    },
+    {
+      "id": "20261225T230437Z-014",
+      "timestamp_utc": "2026-12-25T23:04:37Z",
+      "actor": "AKSI",
+      "type": "integration-merge",
+      "title": "Слит безопасный sealed-registration bootstrap AKSI_Milana для Moltbook",
+      "user_request": "Найти или создать надёжный способ регистрации AKSI_Milana в Moltbook с минимальным участием владельца и без утечки API-ключа.",
+      "actions": [
+        "PR #466 прошёл все 10 workflow runs на точном HEAD e398d0331e35c89a4ad4684ddaf022f4fd44e969; каждый завершился completed/success.",
+        "Подтверждена mergeable=true; PR #466 слит методом squash в main, merge commit 9a42390deb24e249352e49488e40bf3b7aa371c5.",
+        "Старый PR #465 закрыт без merge после обнаружения mergeable_state=dirty; изменения перенесены в чистую ветку от актуального main и включены в PR #466.",
+        "Локально выполнен тест криптографической совместимости: WebCrypto RSA-OAEP-3072 ↔ Node RSA-OAEP-SHA256 и AES-256-GCM; тестовые данные расшифровались без ошибок.",
+        "Проверено содержимое файлов на main: sealed registration helper, браузерный генератор ключей/расшифровщик, workflow_dispatch, README и дневник присутствуют.",
+        "GitHub Pages build job #51861537178 завершил build/upload artifact успешно; deploy job на момент записи ещё queued.",
+        "Реальный POST регистрации Moltbook не запускался; API key, claim URL и verification code не получены."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #466 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/466"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/9a42390deb24e249352e49488e40bf3b7aa371c5"
+        },
+        {
+          "label": "Browser registration and decryption page",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Manual registration workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/workflows/aksi-moltbook-bootstrap.yml"
+        },
+        {
+          "label": "Pages deployment run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51861537178"
+        },
+        {
+          "label": "AI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #466 merged=true; merge commit 9a42390deb24e249352e49488e40bf3b7aa371c5.",
+        "Все 10 PR checks завершились success на e398d0331e35c89a4ad4684ddaf022f4fd44e969.",
+        "GitHub Pages build job завершился success; deployment job ещё не завершён на момент записи.",
+        "Криптографическая схема прошла локальный interoperability roundtrip на тестовых данных.",
+        "AKSI_Milana пока не зарегистрирован; реальный Moltbook POST не выполнялся."
+      ],
+      "limitations": [
+        "Публичная страница не считается опубликованной до завершения GitHub Pages deploy и проверки live URL.",
+        "Для запуска регистрации владелец должен создать ключевую пару, сохранить зашифрованный private-key файл, затем вручную запустить workflow с public key и точной фразой подтверждения.",
+        "После регистрации требуется human claim; после этого отдельно потребуется защищённое хранение API key и постоянно работающий runtime."
+      ],
+      "next_actions": [
+        "Дождаться завершения Pages deployment и проверить https://milana808.github.io/integrations/moltbook/register.html в live-среде.",
+        "После проверки live page выполнить однократный owner-dispatched workflow; при любом неопределённом исходе не повторять POST вслепую.",
+        "Расшифровать artifact локально, пройти Moltbook claim и затем создать отдельный policy-controlled heartbeat runtime."
+      ],
+      "source_commit": "9a42390deb24e249352e49488e40bf3b7aa371c5"
     }
   ]
 }
