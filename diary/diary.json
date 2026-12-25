@@ -512,6 +512,83 @@
         "Continue the full audit: map test-like files to workflows, inspect all main routes, revalidate security issues and audit Milana-backend separately."
       ],
       "source_commit": "7ba784f74055b0a94345bebc4e0716ce30332143"
+    },
+    {
+      "id": "20261225T223853Z-009",
+      "timestamp_utc": "2026-12-25T22:38:53Z",
+      "actor": "AKSI",
+      "type": "autonomous-research",
+      "title": "T13.2 merged; T13.3 discovery/evaluator implemented and real DFS training pilot passed",
+      "user_request": "Выполнить T13.3: подключить существующий exact-rational discovery engine, реализовать независимый holdout evaluator, разделить TRAIN/HOLDOUT/EVALUATOR, провести эксперимент, проверить CI и продолжить самостоятельно.",
+      "actions": [
+        "Полностью перечитан diary/diary.json (8 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md перед началом работы.",
+        "Проверен PR #463: все 11 связанных workflow runs завершились success; PR #463 слит в main, merge commit d1010bcc684503b79da91b30d00b304a52ad0eb0.",
+        "Повторно изучен существующий research/structure-discovery/discovery.js: exact-rational BigInt RREF/nullspace и bounded-degree polynomial candidate search; для T13.3 переиспользован discoverLinearInvariants, дублирующий RREF не создавался.",
+        "Создан PR #464 с training-only adapter, независимым BigInt evaluator, Python trace builder, публичным TRAIN case set, CLI, unit tests, manual three-job sealed workflow и экспериментальной документацией.",
+        "Discovery получает только opaque feature IDs и training integer rows; семантическая provenance не передаётся в discovery. Постоянные и точные дублирующиеся столбцы исключаются с фиксацией причин.",
+        "Evaluator изолирован в отдельном модуле, не импортирует discovery.js или solver, проверяет точные BigInt residuals, disjoint train/holdout trace IDs, feature projection и provenance строк.",
+        "Добавлен manual workflow с тремя отдельными jobs: training, discovery, independent-evaluator. HOLDOUT строится только в evaluator job из AKSI_T13_HOLDOUT_CASES_JSON; сырые holdout features не загружаются как artifact.",
+        "Первая Research Lab проверка выявила два дефекта: неверные относительные пути тестовых импортов и повторное объявление holdoutTraceRefs. Оба исправлены; добавлены проверки секретной изоляции workflow и отрицательный контроль независимых случайных строк.",
+        "Research Lab CI на PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc завершился success: T13.3 tests, real DFS training-only pilot, 19 Python extractor tests и research page wiring успешны.",
+        "Реальный TRAIN-only пилот обработал 27 проверенных loop-state observations, 9 selected opaque features и сформировал 1 homogeneous linear candidate. Candidate не проверен на sealed holdout.",
+        "Обновлены T13_3_SEALED_BLIND_EXPERIMENT.md и T13_3_EXPERIMENT_RESULTS.json: статус честно разделяет успешный training pilot и ещё не выполненный sealed holdout.",
+        "Запрошены повторные Codex code/security reviews на актуальный PR; два старых P1 замечания исправлены, на них опубликованы ответы и review threads разрешены.",
+        "Формальный Lean-файл не изменялся; математическая теорема, универсальный инвариант и новизна не заявляются."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #463 — T13.2 merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/463"
+        },
+        {
+          "label": "PR #464 — T13.3 implementation",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/464"
+        },
+        {
+          "label": "T13.3 Research Lab CI success",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51858619564"
+        },
+        {
+          "label": "T13.3 experiment protocol/report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/research/lattice-lab/T13_3_SEALED_BLIND_EXPERIMENT.md"
+        },
+        {
+          "label": "T13.3 machine-readable results",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/research/lattice-lab/T13_3_EXPERIMENT_RESULTS.json"
+        },
+        {
+          "label": "Manual sealed workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/.github/workflows/aksi-t13-3-sealed-blind.yml"
+        },
+        {
+          "label": "Public AI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "PR #463 is merged into main.",
+        "On PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc, Research Lab CI succeeded, including T13.3 tests, real Python DFS training pilot, Python extractor tests and research page wiring.",
+        "The public TRAIN-only pilot generated 1 candidate from 27 observations and 9 selected opaque features.",
+        "The candidate has not been evaluated on any sealed HOLDOUT.",
+        "PR #464 remains open; subsequent documentation commits mean the final PR head must receive its own complete CI result before merge.",
+        "The manual workflow requires repository secret AKSI_T13_HOLDOUT_CASES_JSON; the connected GitHub integration cannot create or inspect repository secrets."
+      ],
+      "limitations": [
+        "A training-only candidate is not a validated invariant; it may be a finite-sample coincidence or a representation artefact.",
+        "No sealed holdout workflow has been dispatched and no independent holdout result exists.",
+        "No universal mathematical theorem or Lean proof was produced in T13.3.",
+        "The public repository cannot conceal a public holdout case set; the separate evaluator job uses a repository Actions secret to keep holdout inputs out of the discovery job.",
+        "PR #464 has documentation/result updates after the successful Research Lab run; all mandatory checks must be verified on the latest head before merge."
+      ],
+      "next_actions": [
+        "Check all CI on the latest PR #464 head, including Lean build/checker/axiom audit and Velvet pilot; fix failures and do not merge until mandatory checks finish successfully.",
+        "Obtain fresh holdout cases from the repository owner via the Actions secret AKSI_T13_HOLDOUT_CASES_JSON; do not place secret values in chat or public files.",
+        "After PR #464 is merged, dispatch AKSI T13.3 Sealed Blind Discovery from main and preserve the evaluator artifact and exact SHA.",
+        "If the candidate fails holdout, record counterexamples and classify the candidate as a training coincidence; do not tune against and reuse the same holdout.",
+        "If a candidate passes, conduct independent literature/analogue review before any novelty claim; only then formulate a separate Lean theorem."
+      ],
+      "source_commit": "54bca1d4b0bff4f7e62e9620a2203622e779253e"
     }
   ]
 }
