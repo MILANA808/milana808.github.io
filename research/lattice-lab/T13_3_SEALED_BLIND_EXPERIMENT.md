@@ -93,3 +93,14 @@ The 5 candidates were checked with the independent exact-BigInt evaluator on 61 
 This is a meaningful demonstration that the discovery/evaluation pipeline can generate and falsify exact polynomial hypotheses from real traces. It is **not** a discovery of novel mathematics: the passing relations are straightforward implementation-level identities, the validation set is public, and no sealed holdout has been run.
 
 The next useful direction is transition-relation discovery and richer semantic features, not relabeling these known stack identities as new knowledge.
+
+## Transition-relation discovery
+
+T13.3 also constructs differences between successive observed loop-state snapshots within each verified trace. It does not invent intermediate states and does not claim these pairs are identical to the Python DFSStep constructors. The existing exact-rational linear discovery engine found one relation over 166 training transitions:
+
+- delta(f2) - delta(f4) = 0
+- f2 is the count of path entries; f4 is the count of stack-frame slot-0 values.
+
+The independent evaluator checked this relation on 56 adjacent transitions from the separate public validation cases; all 56 passed. Provenance shows that this is the transition form of the same root-frame offset identity (path length versus stack-frame count), not a new mathematical invariant. It is still a useful end-to-end demonstration that the system can discover and check a transition relation from recorded traces.
+
+The evaluator now reports transition status explicitly. If a holdout has too few adjacent states, it reports insufficient transition observations rather than treating the candidate as passed or aborting unrelated state checks.
