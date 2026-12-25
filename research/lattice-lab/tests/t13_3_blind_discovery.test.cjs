@@ -46,8 +46,10 @@ test('training discovery uses existing exact engine and only opaque feature IDs'
     cross_feature_relations_detected: 0
   });
   assert.ok(candidate(report));
-  assert.equal(JSON.stringify(report).includes('/payload/a'), false);
-  assert.equal(JSON.stringify(report).includes('scalar_sum'), false);
+  assert.equal(JSON.stringify(report.candidates).includes('/payload/a'), false);
+  assert.equal(JSON.stringify(report.candidates).includes('scalar_sum'), false);
+  assert.ok(report.feature_provenance.some(item => item.json_pointer === '/payload/a'));
+  assert.ok(report.feature_provenance.some(item => item.reducer === 'scalar_sum'));
 });
 
 test('independent evaluator accepts an exact candidate on disjoint holdout traces', () => {
