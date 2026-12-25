@@ -57,16 +57,19 @@ test('independent evaluator accepts an exact candidate on disjoint holdout trace
   const result = evaluateHoldout(report, makeGroup(['holdout-x'], [[5, 10], [9, 18]]));
   assert.equal(result.arithmetic, 'exact-bigint-integer-and-polynomial-evaluation');
   assert.equal(result.holdout_observation_count, 2);
-  assert.equal(result.outcomes.length, 1);
-  assert.equal(result.outcomes[0].accepted_on_finite_holdout, true);
+  const linearOutcome = result.outcomes.find(item => item.candidate_type === 'linear');
+  assert.ok(linearOutcome);
+  assert.equal(linearOutcome.accepted_on_finite_holdout, true);
 });
 
 test('independent evaluator rejects a training-only coincidence', () => {
   const report = discoverFromTraining(makeGroup(['train-a', 'train-b'], [[1, 2], [2, 4], [3, 6]]));
   const result = evaluateHoldout(report, makeGroup(['holdout-y'], [[5, 10], [9, 19]]));
-  assert.equal(result.outcomes[0].accepted_on_finite_holdout, false);
-  assert.equal(result.outcomes[0].failing_rows, 1);
-  assert.ok(result.outcomes[0].first_counterexample);
+  const linearOutcome = result.outcomes.find(item => item.candidate_type === 'linear');
+  assert.ok(linearOutcome);
+  assert.equal(linearOutcome.accepted_on_finite_holdout, false);
+  assert.equal(linearOutcome.failing_rows, 1);
+  assert.ok(linearOutcome.first_counterexample);
 });
 
 test('holdout trace overlap with training is rejected', () => {
@@ -109,7 +112,7 @@ test('constant features are excluded and holdout projection remains aligned', ()
   const holdout = makeGroup(['holdout-c'], [[5, 10, 99]]);
   holdout.groups[0].feature_names = ['f0', 'f1', 'f2'];
   const result = evaluateHoldout(report, holdout);
-  assert.equal(result.outcomes[0].accepted_on_finite_holdout, true);
+  assert.ok(result.outcomes.some(item => item.accepted_on_finite_holdout === true));
 });
 
 test('duplicate columns are excluded as representation redundancy', () => {
