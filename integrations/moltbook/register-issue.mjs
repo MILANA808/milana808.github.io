@@ -53,7 +53,7 @@ async function comment(message) {
 const allIssues = await github(`${api}/repos/${repository}/issues?state=all&per_page=100&sort=created&direction=desc`);
 for (const existing of allIssues.filter(i => !i.pull_request && i.title?.startsWith("[AKSI Moltbook registration]"))) {
   const priorComments = await github(`${api}/repos/${repository}/issues/${existing.number}/comments?per_page=100`);
-  const priorName = existing.body?.includes("<aksi-agent-name>AKSI</aksi-agent-name>") ? "AKSI" : "AKSI_Milana";
+  const priorName = resolveAgentName(existing.body || "");
   if (priorName === agentName && priorComments.some(c => c.body?.includes("AKSI_MOLTBOOK_REGISTRATION_LOCK_V1"))) {
     stop("A prior one-time registration attempt for this agent name is already locked. No second registration request sent.");
   }
