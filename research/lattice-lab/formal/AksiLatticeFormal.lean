@@ -10060,6 +10060,10 @@ structure PythonDFSPopWitness
   sourceStack : s.stack = rest ++ [parent, child]
   targetStack : s'.stack = rest ++ [parent]
   targetPath : s'.path = s.path.dropLast
+  /-- The witness is tied to the exact target state, not merely its fields
+  in an informal description. This equality lets soundness target the
+  caller-supplied state without changing the transition relation. -/
+  targetState : s' = { stack := rest ++ [parent], path := s.path.dropLast }
   childExhausted : (r : ℤ) < child.nextCoefficient
 
 /-- Recognize a pop by inspecting the last two frames of the concrete
@@ -10096,6 +10100,7 @@ theorem pythonDFSRecognizePop_sound
     (s s' : PythonDFSState)
     (w : PythonDFSPopWitness r s s') :
     PythonDFSStep r weights moduli s s' := by
+  rw [w.targetState]
   exact PythonDFSStep.pop s w.rest w.parent w.child
     w.sourceStack w.childExhausted
 
@@ -10122,6 +10127,7 @@ theorem pythonDFSRecognizePop_complete
     sourceStack := hstack
     targetStack := rfl
     targetPath := rfl
+    targetState := rfl
     childExhausted := hcursor
   }, ?_⟩
   simp [pythonDFSRecognizePop, hrev, hcursor]
