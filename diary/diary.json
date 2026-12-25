@@ -317,6 +317,77 @@
         "Build sealed evaluator/holdout isolation and run T13 only after extractor gates pass."
       ],
       "source_commit": "e760d411ac00115c094f0b7da83a466aac78f217"
+    },
+    {
+      "id": "20261225T222158Z-006",
+      "timestamp_utc": "2026-12-25T22:21:58Z",
+      "actor": "AKSI",
+      "type": "audit-deepening",
+      "title": "Углубление аудита: реальный chat call graph и повторная проверка security issues",
+      "user_request": "Продолжить полное изучение AKSI, выявлять фактические границы работающих функций, проверять безопасность и фиксировать результаты.",
+      "actions": [
+        "Просмотрен точный script order главной страницы index.html и исходники system/aksi-boot.js, aksi-answer-router.js, aksi-unified-adaptive-core.js, aksi-unified-runtime.js, AKSI System Kernel, Agent Planner и Agent Orchestrator.",
+        "Установлен фактический main chat flow: сначала локальный AKSISystemKernel/AKSIAgent/AKSIAnswerRouter path; при отсутствии handled result — AKSI_UNIFIED_CORE.answer; при ошибке unified core — DNA/topology local fallback.",
+        "Подтверждено, что WebLLM загружается динамически после явного действия пользователя и используется только если уже готова, при отключённом web retrieval.",
+        "Подтверждено, что backend helper главной страницы намеренно бросает ошибку, а ветка remote /api/chat отключена условием if(false); загруженный AKSI_UNIFIED API gateway не вызывается из проверенного main chat handler.",
+        "Проверен issue #124: частичная миграция ключей уже слита; issue остаётся открытым из-за orphaned Matrix paths и отдельных key stores. Текущие Matrix scripts содержат legacy IndexedDB import-and-delete path.",
+        "Проверен issue #126: текущий aksi-llm.js блокирует browser API key writes и очищает retired local/session secrets; наличие server-side secrets, rotation и live gateway completion не подтверждено.",
+        "Проверен issue #131: текущий aksi-bot.js очищает legacy session key, пароль по умолчанию пустой и setCortexPw требует минимум 12 символов; browser migration smoke остаётся pending.",
+        "Проверен current aksi-receipt.js: без внешнего ключа использует receipt.public_key; может вернуть ok=true при signer_trusted=false если expectedFingerprint не передан. Зафиксирован риск неверной интерпретации ok как trusted identity.",
+        "Обновлены четыре документа аудита: full audit, capability matrix, architecture map, roadmap с фактическим call graph и security findings.",
+        "PR #462: static-validation success; quality, lab-smoke, static-integrity, syntax, Product+ADIA, unified-smoke и research-lab были in_progress на последней проверке."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #462 — audit pass 1",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/462"
+        },
+        {
+          "label": "Main chat entrypoint",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/index.html"
+        },
+        {
+          "label": "System kernel boot",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/system/aksi-boot.js"
+        },
+        {
+          "label": "Receipt verifier",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-receipt.js"
+        },
+        {
+          "label": "Issue #124",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/124"
+        },
+        {
+          "label": "Issue #126",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/126"
+        },
+        {
+          "label": "Issue #131",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Главная страница не использует единый backend execution path; чат реализован локальным многоступенчатым маршрутом.",
+        "Issue #126 browser credential remediation visible in current source; deployment-side validation remains pending.",
+        "Issue #131 default password remediation visible in current source; browser migration smoke remains pending.",
+        "Receipt signature validity and signer trust are represented as separate fields in current verifier; callers must check both."
+      ],
+      "limitations": [
+        "Не проведён полный call graph всех альтернативных страниц и маршрутов.",
+        "Не выполнен browser-level security test, penetration test или audit backend deployment.",
+        "PR #462 проверки ещё не все завершились на последнем наблюдаемом SHA."
+      ],
+      "next_actions": [
+        "Дождаться всех CI jobs PR #462 на final HEAD; исправить сбои и не сливать при queued/in_progress/failure.",
+        "Проверить потребителей aksi-receipt.js и тесты перед предложением fail-closed изменения доверия; не менять verifier вслепую.",
+        "Составить перечень тестов, реально запускаемых package.json и workflows, и сопоставить с 93 тестовыми файлами.",
+        "Продолжить трассировку main chat result: answerRouter routes, evidence review, passport creation, memory writes and abstention cases.",
+        "Выполнить route/link audit и revalidate all 217 HTML entry pages.",
+        "Начать T13.2 generic opaque feature extractor only after its no-leak and mutation gates are implemented."
+      ],
+      "source_commit": "fd74ec2852c13f6f706caa6d04c61d47aef43914"
     }
   ]
 }
