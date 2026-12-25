@@ -69,9 +69,12 @@ async function waitForResult(requestId){
       const comments=await gh("/repos/"+repo+"/issues/"+issue.number+"/comments?per_page=100");
       const resultComment=comments.find(c=>c.body?.includes("AKSI_MOLTBOOK_RESULT_V1"));
       if(resultComment){
-        const match=resultComment.body.match(/\`\`\`json\s*([\s\S]*?)\s*\`\`\`/);
-        if(!match)throw new Error("Получен ответ, но зашифрованный блок не найден. Не запускай регистрацию повторно.");
-        const envelope=JSON.parse(match[1]);
+        const fence="\x60\x60\x60json";
+        const start=resultComment.body.indexOf(fence);
+        const end=resultComment.body.indexOf("\x60\x60\x60",start+fence.length);
+        const jsonText=start>=0&&end>start?resultComment.body.slice(start+fence.length,end).trim():null;
+        if(!jsonText)throw new Error("Получен ответ, но зашифрованный блок не найден. Не запускай регистрацию повторно.");
+        const envelope=JSON.parse(jsonText);
         if(envelope.format!=="aksi-moltbook-sealed-registration-v1")throw new Error("Неизвестный формат защищённого ответа.");
         const rawAes=await crypto.subtle.decrypt({name:"RSA-OAEP"},privateKey,unb64(envelope.wrapped_key));
         const aes=await crypto.subtle.importKey("raw",rawAes,{name:"AES-GCM"},false,["decrypt"]);
@@ -126,7 +129,7 @@ $("register").addEventListener("click",async()=>{
       const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть подтверждение GitHub";
       $("status").replaceChildren(document.createTextNode("Браузер заблокировал новое окно. Нажми ссылку: "),link);
     }
-    status("Открылось подтверждение GitHub. Нажми там зелёную кнопку Submit new issue. Затем вернись сюда — остальное выполнится автоматически.");
+    if(popup)status("Открылось подтверждение GitHub. Нажми там зелёную кнопку Submit new issue. Затем вернись сюда — остальное выполнится автоматически.");
     await waitForResult(requestId);
   }catch(e){
     status("Остановка: "+String(e.message||e));
