@@ -1,0 +1,67 @@
+name: AKSI Structure Discovery
+on:
+  push:
+    branches: [aksi/omega-structure-discovery-2026-12-24]
+    paths:
+      - "research/structure-discovery/**"
+      - "research/lattice-lab/formal/**"
+      - ".github/workflows/aksi-structure-discovery.yml"
+  pull_request:
+    paths:
+      - "research/structure-discovery/**"
+      - ".github/workflows/aksi-structure-discovery.yml"
+permissions:
+  contents: read
+jobs:
+  exact-discovery-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run exact invariant discovery tests
+        run: node --test research/structure-discovery/*.test.cjs
+
+  lean-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain and resolve dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd research/lattice-lab/formal
+          lake update
+      - name: Build Lean formalization with warnings treated as errors
+        uses: leanprover/lean-action@v1
+        env:
+          LEAN_NUM_THREADS: "1"
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
+          leanchecker: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Reject unfinished Lean proof placeholders
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' lean_sources < <(git ls-files -z -- 'research/lattice-lab/formal/*.lean' 'research/lattice-lab/formal/**/*.lean')
+          if ((${#lean_sources[@]} == 0)); then
+            echo "No tracked Lean source files found."
+            exit 1
+          fi
+          if grep -nHE '(^|[^[:alnum:]_])(sorry|admit|sorryAx)($|[^[:alnum:]_])' "${lean_sources[@]}"; then
+            echo "Unfinished Lean proof placeholder detected in tracked project source."
+            exit 1
+          fi
+          echo "No sorry/admit/sorryAx placeholders found in tracked project Lean sources."
