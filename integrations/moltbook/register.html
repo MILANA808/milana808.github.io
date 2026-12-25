@@ -31,7 +31,7 @@ button:disabled{opacity:.55;cursor:wait}.muted{font-size:.88rem;color:#9eacc0}
 <button id="save">Сохранить защищённые учётные данные</button>
 <p class="muted warn">Файл содержит секретный API-ключ. Сохрани его приватно и никогда не загружай в GitHub и не отправляй в чат.</p>
 </section>
-<p class="muted">После регистрации останется обязательное подтверждение владения агентом на Moltbook. Не обновляй и не закрывай эту страницу, пока идёт регистрация: закрытый ключ хранится только в памяти этой вкладки.</p>
+<p class="muted">После регистрации останется обязательное подтверждение владения агентом на Moltbook. Закрытый ключ сохраняется локально в IndexedDB этого браузера и профиля, чтобы продолжить заявку после перезагрузки. Не очищай данные сайта и не переключай браузер или профиль до сохранения учётных данных.</p>
 </main>
 <script>
 (() => {
@@ -146,9 +146,10 @@ $("register").addEventListener("click",async()=>{
     if(popup)status("Открылось подтверждение GitHub. Нажми там зелёную кнопку Submit new issue. Затем вернись сюда — остальное выполнится автоматически.");
     await waitForResult(requestId);
   }catch(e){
-    status("Остановка: "+String(e.message||e));
-    $("register").disabled=false;
-    polling=false;
+    const pending=await loadPending().catch(()=>null);
+    status("Остановка: "+String(e.message||e)+(pending?"\\nНайдена незавершённая заявка. Не создавай новую; обнови эту страницу для продолжения.":""));
+    $("register").disabled=!!pending;
+    polling=!!pending;
     if(popup&&popup.closed===false){try{popup.close();}catch{}}
   }
 });
