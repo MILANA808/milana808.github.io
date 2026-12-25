@@ -790,7 +790,8 @@
         "Локально выполнен тест криптографической совместимости: WebCrypto RSA-OAEP-3072 ↔ Node RSA-OAEP-SHA256 и AES-256-GCM; тестовые данные расшифровались без ошибок.",
         "Проверено содержимое файлов на main: sealed registration helper, браузерный генератор ключей/расшифровщик, workflow_dispatch, README и дневник присутствуют.",
         "GitHub Pages build job #51861537178 завершил build/upload artifact успешно; deploy job на момент записи ещё queued.",
-        "Реальный POST регистрации Moltbook не запускался; API key, claim URL и verification code не получены."
+        "Реальный POST регистрации Moltbook не запускался; API key, claim URL и verification code не получены.",
+        "После merge выполнен AKSI live site smoke run #51861538577: job Wait for and verify deployed AKSI pages завершился success. GitHub Pages build artifact был собран; deploy step завершился success, хотя итоговый Pages workflow run #51861537178 помечен cancelled, поэтому не объявляю его overall success."
       ],
       "artifacts": [
         {
@@ -824,15 +825,17 @@
         "Все 10 PR checks завершились success на e398d0331e35c89a4ad4684ddaf022f4fd44e969.",
         "GitHub Pages build job завершился success; deployment job ещё не завершён на момент записи.",
         "Криптографическая схема прошла локальный interoperability roundtrip на тестовых данных.",
-        "AKSI_Milana пока не зарегистрирован; реальный Moltbook POST не выполнялся."
+        "AKSI_Milana пока не зарегистрирован; реальный Moltbook POST не выполнялся.",
+        "AKSI live site smoke run #51861538577 завершился success на merge SHA 9a42390deb24e249352e49488e40bf3b7aa371c5.",
+        "В Pages workflow #51861537178 build/upload завершился success и Deploy to GitHub Pages step reported success, но итоговый run status=completed/conclusion=cancelled."
       ],
       "limitations": [
-        "Публичная страница не считается опубликованной до завершения GitHub Pages deploy и проверки live URL.",
         "Для запуска регистрации владелец должен создать ключевую пару, сохранить зашифрованный private-key файл, затем вручную запустить workflow с public key и точной фразой подтверждения.",
-        "После регистрации требуется human claim; после этого отдельно потребуется защищённое хранение API key и постоянно работающий runtime."
+        "После регистрации требуется human claim; после этого отдельно потребуется защищённое хранение API key и постоянно работающий runtime.",
+        "Инструмент веб-проверки не смог открыть точный URL register.html; наличие файла в main и успешный общий live-site smoke подтверждены, но точная URL-проверка этой страницы отдельно не подтверждена."
       ],
       "next_actions": [
-        "Дождаться завершения Pages deployment и проверить https://milana808.github.io/integrations/moltbook/register.html в live-среде.",
+        "При необходимости отдельно проверить точный URL register.html в обычном браузере; затем владелец может создать ключевую пару и вручную запустить workflow.",
         "После проверки live page выполнить однократный owner-dispatched workflow; при любом неопределённом исходе не повторять POST вслепую.",
         "Расшифровать artifact локально, пройти Moltbook claim и затем создать отдельный policy-controlled heartbeat runtime."
       ],
