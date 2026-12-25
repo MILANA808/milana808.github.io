@@ -109,7 +109,7 @@ Critical semantics:
 1. **Runtime multiplicity:** several core/runtime/orchestrator generations exist. Avoid adding another until canonical call paths are mapped.
 2. **Memory multiplicity:** browser-local stores and profiles may diverge in schema, retention, encryption and export/delete behavior.
 3. **Evidence/receipt multiplicity:** VAI, decision receipt, passport, proof and seal paths need one canonical verification contract and migration adapters.
-4. **Crypto trust anchors:** embedded public keys cannot authenticate their own signer identity. Verification requires an external pin or trust chain.
+4. **Crypto trust anchors:** current `aksi-receipt.js` falls back to an embedded receipt key and can return `ok: true` with `signer_trusted: false`; callers must check both and pin a fingerprint for trusted identity.
 5. **Control vs execution:** frontend code and workflow green status do not prove backend deployment health or durable task completion.
 6. **Research/product separation:** mathematical experiments do not automatically become production product capabilities.
 
