@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           cd research/lattice-lab/formal
           lake env lean PopConstructiveAxiomAudit.lean 2>&1 | tee /tmp/aksi-pop-axioms.log
-          if grep -E 'Classical\\.choice|Classical\\.decEq|Classical\\.propDecidable' /tmp/aksi-pop-axioms.log; then
+          if grep -E 'Classical[.]choice|Classical[.]decEq|Classical[.]propDecidable' /tmp/aksi-pop-axioms.log; then
             echo "Executable POP recognizer depends on a forbidden classical axiom."
             exit 1
           fi
