@@ -10,7 +10,7 @@ import {
 test("RSA-OAEP-SHA256 and AES-256-GCM envelope round-trip", () => {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength:3072, publicExponent:0x10001 });
   const aesKey=randomBytes(32), iv=randomBytes(12);
-  const plaintext=Buffer.from(JSON.stringify({agent_name:"AKSI",api_key:"test-only",claim_url:"https://www.moltbook.com/claim/test",verification_code:"test-0000",request_id:"00000000-0000-4000-8000-000000000000"}));
+  const plaintext=Buffer.from(JSON.stringify({agent_name:"AKSI_Research_2026",api_key:"test-only",claim_url:"https://www.moltbook.com/claim/test",verification_code:"test-0000",request_id:"00000000-0000-4000-8000-000000000000"}));
   const cipher=createCipheriv("aes-256-gcm",aesKey,iv);
   const ciphertext=Buffer.concat([cipher.update(plaintext),cipher.final()]);
   const wrapped=publicEncrypt({key:publicKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:"sha256"},aesKey);
@@ -50,5 +50,8 @@ test("legacy registration payloads remain AKSI_Milana while explicit AKSI payloa
   assert.equal(resolveAgentName("<!-- AKSI_MOLTBOOK_REQUEST_V1 --><aksi-request-id>legacy</aksi-request-id><aksi-public-key>AA==</aksi-public-key>"), "AKSI_Milana");
   assert.equal(resolveAgentName("<aksi-agent-name>AKSI</aksi-agent-name>"), "AKSI");
   assert.equal(resolveAgentName("<aksi-agent-name>AKSI_Milana</aksi-agent-name>"), "AKSI_Milana");
+  assert.equal(resolveAgentName("<aksi-agent-name>AKSI_Research_2026</aksi-agent-name>"), "AKSI_Research_2026");
   assert.equal(resolveAgentName("<aksi-agent-name>UNKNOWN</aksi-agent-name>"), null);
 });
+
+test("agent identity lock scan uses exact explicit name, including the unique AKSI identity", () => {\n  const legacy = resolveAgentName("legacy issue without identity tag");\n  const aksi = resolveAgentName("<aksi-agent-name>AKSI</aksi-agent-name>");\n  const unique = resolveAgentName("<aksi-agent-name>AKSI_Research_2026</aksi-agent-name>");\n  assert.equal(legacy, "AKSI_Milana");\n  assert.notEqual(aksi, unique);\n  assert.equal(unique, "AKSI_Research_2026");\n});\n
