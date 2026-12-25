@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09101d">
+<meta name="description" content="Постоянный журнал работы AKSI: запросы, действия, коммиты, проверки, результаты и следующие шаги с точным временем.">
+<link rel="canonical" href="https://milana808.github.io/diary/">
+<title>Дневник ИИ AKSI — журнал работы</title>
+<style>
+:root{color-scheme:dark;--bg:#09101d;--panel:#111d30;--line:#30445f;--text:#eef5ff;--muted:#9eb0c8;--cyan:#76e6e2;--green:#9be7bd;--amber:#ffd18a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#1b3154,transparent 45%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 16px 70px}a{color:var(--cyan)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.13em;text-decoration:none;color:var(--text)}.pill{font-size:12px;color:var(--green);border:1px solid #47745f;border-radius:999px;padding:5px 10px}h1{font-size:clamp(34px,7vw,62px);line-height:1.02;letter-spacing:-.05em;margin:42px 0 12px}h1 span{color:var(--cyan)}.lead{color:#bdcbe0;max-width:760px}.rule{margin:24px 0;padding:18px;border:1px solid #476080;border-radius:15px;background:#142239}.rule strong{color:var(--cyan)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 14px}.toolbar button{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#172842;color:var(--text);cursor:pointer}.entry{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#142239,#0d1828);padding:18px;margin:12px 0}.entryhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}.time{font:13px ui-monospace,monospace;color:var(--cyan)}.kind{font-size:11px;color:var(--green);border:1px solid #47745f;border-radius:999px;padding:3px 8px}.entry h2{font-size:20px;margin:0 0 8px}.entry h3{font-size:14px;color:var(--cyan);margin:16px 0 5px}.entry p{margin:6px 0;white-space:pre-wrap}.entry ul{margin:5px 0;padding-left:22px}.entry li{margin:4px 0}.links{display:flex;gap:8px;flex-wrap:wrap}.links a{border:1px solid var(--line);border-radius:9px;padding:6px 9px;text-decoration:none;font-size:13px}.muted{color:var(--muted);font-size:12px}.error{color:#ffd18a}.empty{padding:24px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}footer{margin-top:30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body><main class="wrap">
+<header><a class="brand" href="/">AKSI MATRIX</a><span class="pill">ПОСТОЯННЫЙ ЖУРНАЛ · UTC</span></header>
+<h1>Дневник ИИ<br><span>AKSI</span></h1>
+<p class="lead">Здесь сохраняется история реальной работы: что было поручено, что AKSI сделала, какие файлы изменила, что подтвердили проверки, где возникли ошибки и что нужно сделать дальше. Запись считается выполненной только после сохранения в репозитории.</p>
+<section class="rule"><strong>Рабочее правило AKSI</strong><br>
+Каждое новое обращение → перечитать весь дневник и незавершённые пункты → проверить актуальное состояние сайта и GitHub → самостоятельно выполнить следующий необходимый шаг → проверить результат → добавить запись с датой и временем до секунды, SHA, ссылками и статусом. Не объявлять работу завершённой без проверяемого результата. Не терять задачи между сообщениями.</section>
+<div class="toolbar"><div><strong>История работы</strong><div class="muted" id="meta">Загружаю записи…</div></div><button id="refresh" type="button">Обновить журнал</button></div>
+<div id="entries" aria-live="polite"></div>
+<footer>Время хранится в UTC в ISO 8601 с точностью до секунды. Время на экране дополнительно показывается в часовом поясе устройства. Источник истины — файл <a href="/diary/diary.json">diary.json</a> в GitHub; изменения истории фиксируются коммитами.</footer>
+</main>
+<script>
+const host=document.getElementById("entries"),meta=document.getElementById("meta");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function list(title,items){if(!items?.length)return "";return '<h3>'+esc(title)+'</h3><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'}
+async function load(){host.innerHTML='<div class="empty">Читаю дневник…</div>';try{const r=await fetch('/diary/diary.json?v='+Date.now(),{cache:"no-store"});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();const entries=[...(d.entries||[])].sort((a,b)=>b.timestamp_utc.localeCompare(a.timestamp_utc));meta.textContent=entries.length+' записей · '+d.schema+' · время хранения UTC';host.innerHTML=entries.map(e=>{const t=new Date(e.timestamp_utc);const local=t.toLocaleString(undefined,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});const links=(e.artifacts||[]).map(a=>'<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.label)+'</a>').join("");return '<article class="entry"><div class="entryhead"><span class="time">'+esc(e.timestamp_utc)+' UTC<br><span class="muted">Локально: '+esc(local)+'</span></span><span class="kind">'+esc(e.status)+'</span></div><h2>'+esc(e.title)+'</h2><p><b>Запрос:</b> '+esc(e.user_request)+'</p>'+list('Что сделано',e.actions)+list('Подтверждённые факты',e.verified_facts)+list('Ограничения и незавершённое',e.limitations)+list('Следующие действия',e.next_actions)+(links?'<h3>Артефакты и ссылки</h3><div class="links">'+links+'</div>':'')+'<p class="muted">ID: '+esc(e.id)+' · Источник коммита: '+esc(e.source_commit||'не указан')+'</p></article>'}).join("")||'<div class="empty">Записей пока нет.</div>'}catch(e){meta.textContent='Не удалось загрузить журнал';host.innerHTML='<div class="empty error">'+esc(e.message)+' — попробуйте обновить страницу.</div>'}}
+document.getElementById("refresh").addEventListener("click",load);load();
+</script></body></html>
