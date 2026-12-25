@@ -43,7 +43,7 @@ jobs:
           grep -q 'AKSI_MOLTBOOK_REGISTRATION_LOCK_V1' integrations/moltbook/register-issue.mjs
           grep -q 'AKSI_MOLTBOOK_RESULT_V1' integrations/moltbook/register-issue.mjs
           grep -q 'https://www.moltbook.com/api/v1/agents/register' integrations/moltbook/register-issue.mjs
-          ! grep -nE 'console\\.(log|error).*(api_key|claim_url|verification_code)' integrations/moltbook/register-issue.mjs
+          ! grep -nE 'console[.](log|error).*(api_key|claim_url|verification_code)' integrations/moltbook/register-issue.mjs
       - name: Browser page safety and syntax checks
         shell: bash
         run: |
