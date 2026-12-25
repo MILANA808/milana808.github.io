@@ -122,6 +122,17 @@ On the pre-merge main snapshot `d505bd5653630383186d9b3783da34a6a6fd7ffb`, the l
 
 A green workflow proves only that workflow's declared checks passed at its tested SHA. It does not prove that every route works, backend services are healthy, secrets are configured, or the whole product is production-ready.
 
+
+## 7.1 Test inventory — root package script
+
+A static comparison of the current root `package.json` test command against the recursive main tree found:
+- 93 files under `tests/` in total;
+- 86 files matching test-like naming patterns;
+- the root `npm test` command explicitly references 48 of those test-like files;
+- 38 test-like files are not referenced by that root script.
+
+This does **not** mean those 38 tests are never run: several are covered by dedicated GitHub Actions workflows (browser E2E, Core v3, Math/Quantum, Research Lab, security, runtime, Lean and others). It does mean that a green root `npm test` alone is not a full test-directory run. The next pass must map each of the 86 test-like files to at least one CI workflow or mark it unexecuted.
+
 ## 8. Audit gaps — still open
 
 This is explicitly **Pass 1**, not the completed full-system audit. Remaining work:
