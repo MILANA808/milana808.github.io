@@ -10063,22 +10063,27 @@ structure PythonDFSPopWitness
   targetState : s' = { stack := rest ++ [parent], path := s.path.dropLast }
   childExhausted : (r : ℤ) < child.nextCoefficient
 
+/-- A proof-carrying decomposition of the final two list elements. -/
+structure PythonDFSLastTwoWitness (xs : List DFSOperationalFrame) where
+  rest : List DFSOperationalFrame
+  parent : DFSOperationalFrame
+  child : DFSOperationalFrame
+  sourceStack : xs = rest ++ [parent, child]
+
 /-- Split the final two elements from a list while carrying the exact
-reconstruction equation. This recursive helper avoids an equation-binder
-match on reverse, whose dependent equation proof obstructed completeness
-reduction. -/
+reconstruction equation. The recursive definition inspects the original
+bottom-first list and does not rely on a dependent equation-binder match. -/
 def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
-    Option { data : List DFSOperationalFrame × DFSOperationalFrame × DFSOperationalFrame //
-      xs = data.1 ++ [data.2.1, data.2.2] }
+    Option (PythonDFSLastTwoWitness xs)
   | [] => none
   | [_] => none
-  | [parent, child] => some ⟨([], parent, child), by simp⟩
+  | [parent, child] => some ⟨[], parent, child, by simp⟩
   | head :: parent :: child :: tail =>
       match pythonDFSLastTwo (parent :: child :: tail) with
       | none => none
       | some split =>
-          some ⟨(head :: split.val.1, split.val.2.1, split.val.2.2), by
-            simpa using congrArg (List.cons head) split.property
+          some ⟨head :: split.rest, split.parent, split.child, by
+            simpa using congrArg (List.cons head) split.sourceStack
           ⟩
 
 /-- Recognize a pop by extracting the last two frames from the concrete
@@ -10089,9 +10094,9 @@ def pythonDFSRecognizePop
   match pythonDFSLastTwo s.stack with
   | none => none
   | some split =>
-      let rest := split.val.1
-      let parent := split.val.2.1
-      let child := split.val.2.2
+      let rest := split.rest
+      let parent := split.parent
+      let child := split.child
       if hcursor : (r : ℤ) < child.nextCoefficient then
         if hstack : s'.stack = rest ++ [parent] then
           if hpath : s'.path = s.path.dropLast then
@@ -10099,7 +10104,7 @@ def pythonDFSRecognizePop
               rest := rest
               parent := parent
               child := child
-              sourceStack := split.property
+              sourceStack := split.sourceStack
               targetStack := hstack
               targetPath := hpath
               targetState := by
@@ -10169,7 +10174,7 @@ theorem pythonDFSRecognizePop_complete
           }, ?_⟩
           have hsplit :
               pythonDFSLastTwo (rest ++ [parent, child]) =
-                some ⟨(rest, parent, child), by simp⟩ := by
+                some ⟨rest, parent, child, by simp⟩ := by
             induction rest with
             | nil => simp [pythonDFSLastTwo]
             | cons head tail ih =>
