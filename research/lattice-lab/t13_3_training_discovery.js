@@ -8,10 +8,6 @@ const { discoverLinearInvariants } = require('../structure-discovery/discovery.j
 const INPUT_SCHEMA = 'aksi.python-dfs-opaque-feature-groups.v1';
 const REPORT_SCHEMA = 'aksi.t13.3-training-discovery-report.v1';
 
-function canonical(value) {
-  return JSON.stringify(value, Object.keys(value).sort());
-}
-
 function validateTrainingGroup(group) {
   if (!group || group.schema !== INPUT_SCHEMA || !Array.isArray(group.groups)) {
     throw new TypeError('unsupported opaque feature-group input');
@@ -44,6 +40,8 @@ function discoverFromTraining(trainingGroup) {
   const { selected, traceRefs } = validateTrainingGroup(trainingGroup);
   // Only opaque IDs and training values cross into the existing exact-rational engine.
   const fullMatrix = selected.rows.map(row => [...row.values]);
+  const baselineZeroColumns = selected.feature_names.filter((name, column) =>
+    fullMatrix.every(row => row[column] === 0));
   const excludedFeatures = [];
   const selectedIndices = [];
   for (let column = 0; column < selected.feature_names.length; column++) {
@@ -83,6 +81,11 @@ function discoverFromTraining(trainingGroup) {
     rank: result.rank,
     nullity: result.nullity,
     candidates: result.candidates,
+    baseline: {
+      method: 'univariate-all-zero-column-scan',
+      zero_feature_ids: baselineZeroColumns,
+      cross_feature_relations_detected: 0
+    },
     limitations: [
       'Candidates are homogeneous linear relations over observed opaque features.',
       'Training fit is not independent validation or a universal invariant proof.',
