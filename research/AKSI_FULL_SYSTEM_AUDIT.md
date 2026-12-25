@@ -136,6 +136,21 @@ This is explicitly **Pass 1**, not the completed full-system audit. Remaining wo
 9. Benchmark discovery quality and false-positive rates against explicit baselines.
 10. Implement and run the sealed T13 experiment; report PASS/FAIL/NO_CANDIDATE/UNKNOWN/INVALID honestly.
 
+
+## 8.1 Source-level homepage/chat path — first traced slice
+
+A source-level inspection of `index.html`, `system/aksi-boot.js`, `aksi-answer-router.js`, `aksi-unified-adaptive-core.js` and `aksi-unified-runtime.js` found this concrete arrangement:
+
+1. `index.html` loads a long ordered list of global scripts, including `aksi-unified-runtime.js`, calculator, knowledge base, system kernel, agent reflection/orchestrator/planner, claim-evidence, answer router, evidence kernel, integrated cognition, `system/aksi-boot.js`, Core v3, semantic/symbolic modules, native language core and unified adaptive core.
+2. `system/aksi-boot.js` registers the evidence core, answer router and agent orchestrator in `AKSISystemKernel`; it registers agent actions including answer routing, calculator, knowledge read/write and self-inspection. The agent action verifier explicitly checks result structure, not truth.
+3. The inline chat handler first attempts the system-kernel/agent route. With a planner available, it creates a plan and executes it through the agent. If the route returns `handled`, the UI renders it and returns early.
+4. If that path does not produce a handled answer, the handler falls through to `AKSI_UNIFIED_CORE.answer`; if the unified core throws, it falls back to the DNA/topology local generator.
+5. WebLLM is loaded dynamically after explicit user action; the main handler uses it only when the model is already ready and web retrieval is not selected.
+6. The static main-page backend path is explicitly disabled: its local `backend()` function throws “backend disabled” and the remote `if(false && ...)` branch cannot run. This is an intentional autonomous/static mode in the current page, not proof that the separate backend repository is broken.
+7. `aksi-unified-runtime.js` defines a configurable API gateway and task-polling method, but the inspected main chat handler does not call `AKSI_UNIFIED.runTask`. Its existence is not evidence that the default chat uses the remote agent execution plane.
+
+**Finding:** the homepage is a multi-path local flow, not a single call through one unified runtime. This is an important integration fact. The next audit pass must trace each branch, its conditions and tests, then decide which route is canonical. Do not remove any path until a regression suite covers it.
+
 ## 9. Decision
 
 Do not expand the number of named “intelligence” modules yet. The highest-value work is integration and verifiability: establish one tested user-facing execution path, one explicit evidence/receipt contract, clear memory boundaries, and a reproducible discovery pipeline with a hidden evaluator.
