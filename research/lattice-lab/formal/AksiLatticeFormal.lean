@@ -10143,7 +10143,9 @@ theorem pythonDFSRecognizePop_complete
     targetState := htargetState
     childExhausted := hcursor
   }, ?_⟩
-  simp [pythonDFSRecognizePop, hrev, hcursor, htargetStack, htargetPath]
+  unfold pythonDFSRecognizePop
+  rw [hrev]
+  simp [hcursor, htargetStack, htargetPath]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
