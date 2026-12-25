@@ -9972,6 +9972,8 @@ structure PythonDFSTraceCertificate
   finish : PythonDFSState
   states : List PythonDFSState
   trace : PythonDFSListTrace r weights moduli start finish states
+  startIsInitial :
+    start = pythonDFSInitialState r weights scale moduli
   startInvariant :
     DFSOperationalStateInvariant r weights scale moduli
       (pythonDFSStateToLean start)
