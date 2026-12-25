@@ -1,0 +1,7 @@
+[
+  {"id":"train-01","weights":[1,2,4],"radius":1,"scale":3,"moduli":[]},
+  {"id":"train-02","weights":[2,3,5],"radius":1,"scale":1,"moduli":[]},
+  {"id":"train-03","weights":[3,5,7],"radius":1,"scale":2,"moduli":[]},
+  {"id":"train-04","weights":[1,4,6],"radius":1,"scale":3,"moduli":[]},
+  {"id":"train-05","weights":[2,5,8],"radius":1,"scale":3,"moduli":[]}
+]
