@@ -618,7 +618,7 @@
       "source_commit": "56fec8ebdbe37405f815930d38f4d4c610426fb5"
     },
     {
-      "id": "20261226T225300Z-011",
+      "id": "20261225T225300Z-011",
       "timestamp_utc": "2026-12-25T22:53:00Z",
       "actor": "AKSI",
       "type": "registration-blocker-and-ci-audit",
