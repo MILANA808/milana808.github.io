@@ -9958,7 +9958,7 @@ theorem python_dfs_list_trace_to_reachable
     (htrace : PythonDFSListTrace r weights moduli start finish states) :
     PythonDFSReachable r weights moduli start finish := by
   induction htrace with
-  | singleton state =>
+  | singleton =>
       exact PythonDFSReachable.refl
   | snoc hprefix hstep ih =>
       exact PythonDFSReachable.step ih hstep
@@ -10017,7 +10017,7 @@ theorem python_dfs_trace_certificate_terminal_refines_lean
   rcases certificate.terminal with hsuccess | ⟨exhausted, hexhausted⟩
   · exact Or.inl (python_terminal_success_refines_lean r weights moduli hsuccess)
   · exact Or.inr
-      ⟨pythonDFSStateToLean exhausted,
+      ⟨exhausted,
         python_root_exhaustion_refines_lean r hexhausted⟩
 
 #print axioms python_dfs_list_trace_to_reachable
