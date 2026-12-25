@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { discoverFromTraining } = require('../t13_3_training_discovery.js');
+const { discoverFromTraining, normalizePolynomialCandidates } = require('../t13_3_training_discovery.js');
 const { evaluateHoldout } = require('../t13_3_independent_evaluator.js');
 
 function makeGroup(traceIds, rows) {
@@ -159,4 +159,26 @@ test('bounded-degree polynomial candidate is evaluated with exact BigInt arithme
   const rejectedPolynomial = rejected.outcomes.find(item => item.candidate_type === 'polynomial');
   assert.equal(rejectedPolynomial.accepted_on_finite_holdout, false);
   assert.ok(rejectedPolynomial.first_counterexample);
+});
+
+test('polynomial candidates that differ only by a monomial factor are deduplicated', () => {
+  const base = {
+    terms: [
+      { coefficient: '1', featurePowers: [0, 0] },
+      { coefficient: '1', featurePowers: [1, 0] },
+      { coefficient: '-1', featurePowers: [0, 1] }
+    ]
+  };
+  const multiple = {
+    terms: [
+      { coefficient: '1', featurePowers: [1, 0] },
+      { coefficient: '1', featurePowers: [2, 0] },
+      { coefficient: '-1', featurePowers: [1, 1] }
+    ]
+  };
+  const normalized = normalizePolynomialCandidates([base, multiple], ['f0', 'f1']);
+  assert.equal(normalized.raw_candidate_count, 2);
+  assert.equal(normalized.candidate_count, 1);
+  assert.equal(normalized.removed_monomial_multiples, 1);
+  assert.deepEqual(normalized.candidates[0].source_basis_indices, [0, 1]);
 });
