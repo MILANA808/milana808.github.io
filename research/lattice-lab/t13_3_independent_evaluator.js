@@ -33,7 +33,7 @@ function evaluatePolynomialCandidate(candidate, row) {
   return residual;
 }
 
-function evaluateCandidateSet(candidates, candidateType, rows, projection, holdoutNames, holdoutTraceRefs) {
+function evaluateCandidateSet(candidates, candidateType, rows, projection, holdoutNames, holdoutTraceRefs, outputType = candidateType) {
   return candidates.map((candidate, candidateIndex) => {
     let failures = 0;
     let firstCounterexample = null;
@@ -60,7 +60,7 @@ function evaluateCandidateSet(candidates, candidateType, rows, projection, holdo
       }
     }
     return {
-      candidate_type: candidateType,
+      candidate_type: outputType,
       candidate_index: candidateIndex,
       checked_rows: rows.length,
       passing_rows: rows.length - failures,
@@ -69,6 +69,33 @@ function evaluateCandidateSet(candidates, candidateType, rows, projection, holdo
       first_counterexample: firstCounterexample
     };
   });
+}
+
+
+function deriveHoldoutTransitions(rows, width) {
+  const byTrace = new Map();
+  for (const row of rows) {
+    if (!byTrace.has(row.trace_sha256)) byTrace.set(row.trace_sha256, []);
+    byTrace.get(row.trace_sha256).push(row);
+  }
+  const transitions = [];
+  for (const [trace_sha256, traceRows] of byTrace) {
+    traceRows.sort((left, right) => left.event_seq - right.event_seq);
+    for (let index = 1; index < traceRows.length; index++) {
+      const previous = traceRows[index - 1];
+      const current = traceRows[index];
+      const values = current.values.map((value, column) => value - previous.values[column]);
+      if (values.length !== width || values.some(value => !Number.isSafeInteger(value))) {
+        throw new TypeError('invalid holdout transition');
+      }
+      transitions.push({
+        trace_sha256,
+        event_seq: current.event_seq,
+        values
+      });
+    }
+  }
+  return transitions;
 }
 
 function evaluateHoldout(report, holdoutGroup) {
@@ -104,6 +131,14 @@ function evaluateHoldout(report, holdoutGroup) {
   if (projection.some(index => index < 0)) {
     throw new TypeError('holdout feature schema does not contain every discovered feature');
   }
+  for (const row of rows) {
+    if (!row || !holdoutTraceRefs.includes(row.trace_sha256) ||
+        !Number.isSafeInteger(row.event_seq) || row.event_seq < 0 ||
+        !Array.isArray(row.values) || row.values.length !== holdoutNames.length ||
+        row.values.some(value => !Number.isSafeInteger(value))) {
+      throw new TypeError('invalid holdout row');
+    }
+  }
   const outcomes = [
     ...evaluateCandidateSet(report.candidates, 'linear', rows, projection, holdoutNames, holdoutTraceRefs),
     ...evaluateCandidateSet(
@@ -111,6 +146,37 @@ function evaluateHoldout(report, holdoutGroup) {
       'polynomial', rows, projection, holdoutNames, holdoutTraceRefs
     )
   ];
+  const transition = report.transition_discovery;
+  if (transition && Array.isArray(transition.candidates) && transition.candidates.length > 0) {
+    const stateRows = rows.map(row => ({
+      trace_sha256: row.trace_sha256,
+      event_seq: row.event_seq,
+      values: projection.map(index => row.values[index])
+    }));
+    const transitions = deriveHoldoutTransitions(stateRows, report.feature_names.length);
+    const transitionProjection = transition.feature_names.map(name =>
+      report.feature_names.indexOf(name));
+    if (transitionProjection.some(index => index < 0)) {
+      throw new TypeError('transition feature schema differs from state feature schema');
+    }
+    const projectedTransitions = transitions.map(row => ({
+      trace_sha256: row.trace_sha256,
+      event_seq: row.event_seq,
+      values: transitionProjection.map(index => row.values[index])
+    }));
+    if (projectedTransitions.length === 0) {
+      throw new TypeError('holdout contains no adjacent observed loop-state transitions');
+    }
+    outcomes.push(...evaluateCandidateSet(
+      transition.candidates,
+      'linear',
+      projectedTransitions,
+      projectedTransitions[0].values.map((_, index) => index),
+      transition.feature_names,
+      holdoutTraceRefs,
+      'transition-linear'
+    ));
+  }
   const payload = {
     schema: EVALUATION_SCHEMA,
     training_matrix_sha256: report.training_matrix_sha256,
