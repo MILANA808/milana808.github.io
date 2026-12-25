@@ -3,7 +3,7 @@
 // T13.3 training-only adapter. This module has no holdout parameter and does
 // not import the trace generator, evaluator, solver, or semantic provenance.
 const crypto = require('node:crypto');
-const { discoverLinearInvariants } = require('../structure-discovery/discovery.js');
+const { discoverLinearInvariants, discoverPolynomialInvariants } = require('../structure-discovery/discovery.js');
 
 const INPUT_SCHEMA = 'aksi.python-dfs-opaque-feature-groups.v1';
 const REPORT_SCHEMA = 'aksi.t13.3-training-discovery-report.v1';
@@ -66,6 +66,22 @@ function discoverFromTraining(trainingGroup) {
   const featureNames = selectedIndices.map(index => selected.feature_names[index]);
   const matrix = fullMatrix.map(row => selectedIndices.map(index => row[index]));
   const result = discoverLinearInvariants(matrix, featureNames);
+  const polynomialMonomialCount = 1 + featureNames.length +
+    (featureNames.length * (featureNames.length + 1)) / 2;
+  const polynomial = matrix.length >= polynomialMonomialCount
+    ? {
+        status: 'computed',
+        ...discoverPolynomialInvariants(matrix, featureNames, 2)
+      }
+    : {
+        status: 'insufficient-observations',
+        maxDegree: 2,
+        monomial_count: polynomialMonomialCount,
+        observation_count: matrix.length,
+        rank: null,
+        nullity: null,
+        candidates: []
+      };
   const inputDigest = crypto.createHash('sha256')
     .update(JSON.stringify({ feature_names: featureNames, rows: matrix }))
     .digest('hex');
@@ -84,6 +100,7 @@ function discoverFromTraining(trainingGroup) {
     rank: result.rank,
     nullity: result.nullity,
     candidates: result.candidates,
+    polynomial,
     baseline: {
       method: 'univariate-all-zero-column-scan',
       zero_feature_ids: baselineZeroColumns,
