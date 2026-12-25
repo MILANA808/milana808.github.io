@@ -43,16 +43,40 @@ function validateTrainingGroup(group) {
 function discoverFromTraining(trainingGroup) {
   const { selected, traceRefs } = validateTrainingGroup(trainingGroup);
   // Only opaque IDs and training values cross into the existing exact-rational engine.
-  const matrix = selected.rows.map(row => [...row.values]);
-  const result = discoverLinearInvariants(matrix, [...selected.feature_names]);
+  const fullMatrix = selected.rows.map(row => [...row.values]);
+  const excludedFeatures = [];
+  const selectedIndices = [];
+  for (let column = 0; column < selected.feature_names.length; column++) {
+    const values = fullMatrix.map(row => row[column]);
+    if (values.every(value => value === values[0])) {
+      excludedFeatures.push({ feature: selected.feature_names[column], reason: 'constant-on-training' });
+      continue;
+    }
+    const signature = JSON.stringify(values);
+    const duplicateOf = selectedIndices.find(index =>
+      JSON.stringify(fullMatrix.map(row => row[index])) === signature);
+    if (duplicateOf !== undefined) {
+      excludedFeatures.push({ feature: selected.feature_names[column], reason: 'duplicate-training-column',
+        duplicate_of: selected.feature_names[duplicateOf] });
+      continue;
+    }
+    selectedIndices.push(column);
+  }
+  if (selectedIndices.length < 2) {
+    throw new TypeError('fewer than two nonconstant distinct training features remain');
+  }
+  const featureNames = selectedIndices.map(index => selected.feature_names[index]);
+  const matrix = fullMatrix.map(row => selectedIndices.map(index => row[index]));
+  const result = discoverLinearInvariants(matrix, featureNames);
   const inputDigest = crypto.createHash('sha256')
-    .update(JSON.stringify({ feature_names: selected.feature_names, rows: matrix }))
+    .update(JSON.stringify({ feature_names: featureNames, rows: matrix }))
     .digest('hex');
   return {
     schema: REPORT_SCHEMA,
     method: 'existing-structure-discovery-exact-rational-nullspace',
     event_kind: 'loop_state',
-    feature_names: [...selected.feature_names],
+    feature_names: featureNames,
+    excluded_features: excludedFeatures,
     training_trace_sha256: traceRefs,
     training_observation_count: matrix.length,
     training_matrix_sha256: inputDigest,
