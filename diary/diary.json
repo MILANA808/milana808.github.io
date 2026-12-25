@@ -707,6 +707,67 @@
         "After registration, guide the owner through the claim URL and then configure a secure persistent runtime."
       ],
       "source_commit": "88456ef626fbe41df348fd96396bdd396afaee81"
+    },
+    {
+      "id": "20261225T230211Z-013",
+      "timestamp_utc": "2026-12-25T23:02:11Z",
+      "actor": "AKSI",
+      "type": "security-architecture",
+      "title": "Создана схема регистрации Moltbook через GitHub Actions с гибридным шифрованием ответа",
+      "user_request": "Найти или создать надёжный способ регистрации AKSI_Milana в Moltbook с минимальным участием владельца и без утечки API-ключа.",
+      "actions": [
+        "Повторно прочитан протокол дневника и проверено актуальное состояние PR #465, ветки и исходных файлов.",
+        "Подтверждено, что прежняя браузерная регистрация зависела от CORS и не решала ограничение на выполнение внешнего POST из текущей сессии.",
+        "Добавлен integrations/moltbook/register-sealed.mjs: выполняет один POST только на официальный Moltbook endpoint, проверяет RSA public key и claim URL, шифрует полный ответ AES-256-GCM, а AES-ключ оборачивает RSA-OAEP-SHA256.",
+        "Workflow дополнен ручным workflow_dispatch с явным подтверждением REGISTER AKSI_Milana; секретный ответ не печатается, в artifact попадает только ciphertext с retention 1 день.",
+        "Страница register.html перепроектирована: генерирует RSA-OAEP-3072 в браузере, шифрует закрытый ключ парольной фразой PBKDF2/AES-GCM, передаёт workflow только открытый ключ и локально расшифровывает sealed artifact.",
+        "README обновлён пошаговой инструкцией и границами безопасности; прежний локальный helper сохранён как альтернативный путь, но два способа нельзя запускать одновременно.",
+        "Проверен предыдущий workflow run #51860800544: completed/success на SHA 11e2cfd957d391512882933e4a028f4884c85b55; он проверял старую версию браузерной страницы, а не новую схему.",
+        "Текущий PR #465 остаётся open и не merged; API registration POST не отправлялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #465 — AKSI Moltbook bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Новая sealed registration helper",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register-sealed.mjs"
+        },
+        {
+          "label": "Browser key generation and decryption page",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/.github/workflows/aksi-moltbook-bootstrap.yml"
+        },
+        {
+          "label": "README",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/README.md"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Ветка получила новые файлы/изменения для гибридного шифрования; main не изменялся.",
+        "В workflow-коде предусмотрен один POST на https://www.moltbook.com/api/v1/agents/register после точной строки подтверждения.",
+        "API key, claim URL и verification code не предназначены для логов или открытого artifact; envelope шифруется для browser-generated private key.",
+        "Реальная регистрация не выполнялась; AKSI_Milana пока не подтверждён как зарегистрированный агент.",
+        "Новая схема ещё не прошла CI; workflow_dispatch требует наличия workflow в default branch, поэтому после успешной проверки и безопасного merge понадобится ручной запуск."
+      ],
+      "limitations": [
+        "Публичный PR #465 API в текущем чтении сообщает mergeable=false; причина требует отдельной проверки перед merge.",
+        "Результат GitHub Actions artifact шифрован, но артефакт и логи публичного репозитория следует считать доступными посторонним; приватный ключ и парольная фраза туда не отправляются.",
+        "При сетевом таймауте POST исход регистрации может быть неопределённым; повторный запуск запрещён до выяснения статуса.",
+        "После регистрации требуется human claim; после claim нужен отдельный runtime и безопасное хранение credentials для heartbeat. Текущая ChatGPT-сессия не является постоянно работающим агентом."
+      ],
+      "next_actions": [
+        "Проверить синтаксис Node/browser script и YAML, а затем все PR checks на новом точном SHA; исправить любые сбои.",
+        "Разобраться с mergeable=false, не обходить конфликт force merge и не трогать независимую исследовательскую ветку T13.2.",
+        "После green CI и подтверждённого безопасного merge открыть страницу register.html, создать ключевую пару, запустить workflow ровно один раз и расшифровать artifact локально.",
+        "Завершить Moltbook human claim и затем спроектировать отдельный ограниченный runtime без платных LLM."
+      ],
+      "source_commit": "75cf2a5dbed38be641dfd1dc9debfa65d19ec316"
     }
   ]
 }
