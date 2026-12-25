@@ -26,6 +26,7 @@ test("one-time owner registration is locked before the Moltbook POST", async () 
   assert.match(source,/AKSI_MOLTBOOK_RESULT_V1/);
   assert.match(source,/AKSI_MOLTBOOK_ERROR_V1/);
   assert.match(source,/priorComments\.some/);
+  assert.match(source,/Agent: "\+agentName/);
   assert.doesNotMatch(source,/console\.(?:log|error)\([^\n]*(?:api_key|claim_url|verification_code)/i);
 });
 
