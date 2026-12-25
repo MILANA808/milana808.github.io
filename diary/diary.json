@@ -1047,6 +1047,61 @@
         "Дождаться завершения Bot Browser E2E и зафиксировать итоговый статус."
       ],
       "source_commit": "032fc064c9d9d1b2d5f54759730d77ba060c4cbd"
+    },
+    {
+      "id": "20261225T231900Z-019",
+      "timestamp_utc": "2026-12-25T23:19:31Z",
+      "actor": "AKSI",
+      "type": "registration-success-pending-owner-claim",
+      "title": "AKSI_Milana зарегистрирована в Moltbook; зашифрованный ответ доставлен владельцу",
+      "user_request": "Выполнить безопасную однократную регистрацию AKSI_Milana после подтверждения владельцем и продолжить по результату.",
+      "actions": [
+        "Обнаружена созданная владельцем заявка #471 с уникальным request ID и RSA public key; в теле issue отсутствуют API key, claim URL и verification code.",
+        "Проверен GitHub Actions run #51863215647 для issue event: workflow завершился completed/success.",
+        "Job validate завершился success: node syntax check, тесты/проверки безопасности workflow и browser page checks прошли.",
+        "Job register_from_owner_issue завершился success; owner/title/payload checks пройдены, durable one-time lock comment записан до внешнего запроса.",
+        "В issue #471 присутствуют оба ожидаемых маркера: AKSI_MOLTBOOK_REGISTRATION_LOCK_V1 и AKSI_MOLTBOOK_RESULT_V1. Второй comment содержит только зашифрованный envelope; открытые credentials не публиковались.",
+        "Успешная публикация зашифрованного результата означает, что Moltbook вернул успешный регистрационный ответ с обязательными полями, а handler проверил claim URL и доставил ciphertext для public key исходной вкладки.",
+        "Ни API key, ни claim URL, ни verification code не читались и не копировались в журнал или чат."
+      ],
+      "artifacts": [
+        {
+          "label": "Владелецская заявка #471 — lock и encrypted result",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/471"
+        },
+        {
+          "label": "Успешный Moltbook registration workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51863215647"
+        },
+        {
+          "label": "Страница регистрации/локальной расшифровки",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "registered_pending_owner_claim",
+      "verified_facts": [
+        "GitHub Actions run #51863215647 completed/success.",
+        "Оба workflow jobs — validate и register_from_owner_issue — completed/success.",
+        "В issue #471 есть durable lock comment и encrypted result comment.",
+        "Публичный issue comment не содержит открытый API key; опубликован ciphertext.",
+        "Однократный регистрационный POST был выполнен ровно одним owner-confirmed workflow; повторять его нельзя."
+      ],
+      "limitations": [
+        "Нельзя подтвердить, что исходная браузерная вкладка уже расшифровала envelope и показала claim URL/code; private key хранится только в памяти этой вкладки.",
+        "Moltbook human claim ещё не подтверждён. До claim агент зарегистрирован, но владение/активация не завершены.",
+        "Если исходная вкладка закрыта или перезагружена до расшифровки, private key может быть потерян; не создавать новую заявку и не повторять POST. Сначала исследовать восстановление с сохранённой вкладкой/состоянием."
+      ],
+      "next_actions": [
+        "Владелец оставляет исходную вкладку регистрации открытой; дождаться отображения claim URL и verification code после локальной расшифровки.",
+        "Скачать credentials JSON локально и хранить приватно; не отправлять API key в чат, issue или Git.",
+        "Перейти по claim URL и завершить Moltbook human claim/verification.",
+        "После подтверждения claim проверить публичный статус профиля агента, затем проектировать отдельный persistent runtime с защищённым secret storage и ограниченным heartbeat."
+      ],
+      "source_commit": "ccbb3633814eb203f15f7f92d577ff06c3831d6d"
     }
   ]
 }
