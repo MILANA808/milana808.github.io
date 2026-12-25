@@ -20,8 +20,11 @@ function evaluatePolynomialCandidate(candidate, row) {
   let residual = 0n;
   for (const term of candidate.terms) {
     if (!Array.isArray(term.featurePowers) || term.featurePowers.length !== row.length ||
-        term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0)) {
-      throw new TypeError('invalid polynomial feature powers');
+        term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0) ||
+        term.featurePowers.reduce((sum, power) => sum + power, 0) > 6 ||
+        !/^(?:0|[1-9][0-9]*|-[1-9][0-9]*)$/.test(String(term.coefficient)) ||
+        BigInt(term.coefficient) === 0n) {
+      throw new TypeError('invalid polynomial term');
     }
     const monomial = row.reduce((product, value, index) =>
       product * (BigInt(value) ** BigInt(term.featurePowers[index])), 1n);
