@@ -15,9 +15,9 @@
 | Browser-local memory | IMPLEMENTED | IndexedDB/localStorage-backed stores | Multiple memory profiles exist; no verified single canonical cross-device memory service. |
 | Evidence/provenance lifecycle | IMPLEMENTED | Evidence kernel, passport, claims and receipts modules | Hashes/signatures prove integrity relative to data/key, not truth. End-to-end source grounding still needs benchmark. |
 | Ed25519 signatures | VERIFIED (narrow primitive) | WebCrypto/Node/Python Ed25519 implementations and tests | Narrow primitive tests are not system security certification. Trust anchors/key lifecycle remain audit risks. |
-| Production cryptographic identity | INCOMPLETE | Several receipt/signing formats and trust mechanisms exist | Historic audit found self-selected embedded public-key verification and divergent formats; revalidate before production use. |
+| Production cryptographic identity | INCOMPLETE | Several receipt/signing formats and trust mechanisms exist | Current `aksi-receipt.js` still accepts the receipt's embedded public key if no verifier key is passed; `ok` may be true while `signer_trusted` is false. Trust-sensitive consumers must pin an expected fingerprint. Issue #124 remains open for legacy/orphan key paths. |
 | Local WebLLM model | EXPERIMENTAL | Separate browser model loading/runtime path | Requires compatible WebGPU, memory and model download; not the default native-first answer engine. |
-| Backend/API integration | INCOMPLETE | Backend adapters, endpoint contracts and service code exist | Current backend repository and live deployment not independently checked in this pass. |
+| Backend/API integration | INCOMPLETE | Backend adapters, endpoint contracts and service code exist | Main homepage backend branch is explicitly disabled; separate LLM router has a backend gateway path. Backend repository, secret configuration and live completion not independently checked. |
 | Agent planning/orchestration | IMPLEMENTED / INCOMPLETE | Planner, runtime, action contracts and orchestration modules/tests | Test presence does not establish unrestricted autonomous task completion. Need canonical flow E2E. |
 | Self-modification/autopilot | EXPERIMENTAL | Workflows and guarded self-apply/autopilot mechanisms | Open rolling failure issue #128; only constrained workflows, not autonomous safe self-improvement in general. |
 | Exact rational linear discovery | EXPERIMENTAL | BigInt rational RREF/nullspace over supplied feature rows | Feature map supplied externally; returns candidate relations, not universal proofs. |
@@ -36,7 +36,7 @@
 
 A green CI run establishes the declared test contract at a particular commit. A finite certificate establishes a finite calculation. A Lean theorem establishes the exact proposition compiled in Lean. A digital signature establishes integrity/authenticity only relative to a trusted key. These categories are not interchangeable.
 
-## Immediate blockers
+## Immediate blockers\n\n- #124: finish legacy/orphan key-store inventory and migration coverage.\n- #126: verify provider secrets and rotation through the deployed gateway; main homepage does not currently use this route.\n- #131: perform browser-level legacy Cortex migration smoke.\n- Receipt verification: separate signature validity from signer trust in consumer-facing contracts.
 
 1. Establish canonical runtime path from homepage/chat to answer, evidence, receipt and memory.
 2. Revalidate crypto/key storage and credential issues #124, #126, #131.
