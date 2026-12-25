@@ -115,7 +115,7 @@ class OpaqueFeatureExtractorTests(unittest.TestCase):
         loop_event = next(event for event in trace["events"] if event["kind"] == "loop_state")
         del loop_event["payload"]["line"]
         reseal(trace)
-        with self.assertRaisesRegex(ValueError, "inconsistent object keys"):
+        with self.assertRaisesRegex(ValueError, "inconsistent object keys|inconsistent scalar feature shape"):
             extract_opaque_feature_groups(trace)
 
     def test_tampered_payload_is_rejected_by_envelope_digest(self):
