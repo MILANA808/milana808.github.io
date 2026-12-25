@@ -1,7 +1,7 @@
 [
-  {"id":"public-validation-01","weights":[4,7,9],"radius":1,"scale":5,"moduli":[]},
-  {"id":"public-validation-02","weights":[5,8,11],"radius":1,"scale":3,"moduli":[]},
-  {"id":"public-validation-03","weights":[6,9,13],"radius":1,"scale":7,"moduli":[]},
-  {"id":"public-validation-04","weights":[7,10,15],"radius":1,"scale":5,"moduli":[]},
-  {"id":"public-validation-05","weights":[8,11,17],"radius":1,"scale":9,"moduli":[]}
+  {"id":"public-validation-01","weights":[2,3,5,7],"radius":1,"scale":1,"moduli":[]},
+  {"id":"public-validation-02","weights":[1,3,4,8],"radius":1,"scale":2,"moduli":[]},
+  {"id":"public-validation-03","weights":[2,5,7,9],"radius":1,"scale":3,"moduli":[]},
+  {"id":"public-validation-04","weights":[1,4,6,9,12],"radius":1,"scale":5,"moduli":[]},
+  {"id":"public-validation-05","weights":[3,5,8,11],"radius":2,"scale":6,"moduli":[]}
 ]
