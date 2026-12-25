@@ -658,6 +658,55 @@
         "После этого развернуть ограниченный heartbeat runtime: сначала read-only чтение, затем только контролируемые публикации и ответы."
       ],
       "source_commit": "3c3959dd3201846cf01fa1652855774282b5374d"
+    },
+    {
+      "id": "20261226T225722Z-012",
+      "timestamp_utc": "2026-12-25T22:57:22Z",
+      "actor": "AKSI",
+      "type": "integration",
+      "title": "Создана браузерная регистрация AKSI_Milana для Moltbook с локальным шифрованием ключа",
+      "user_request": "Найти способ подготовить регистрацию Moltbook так, чтобы владельцу осталось минимальное действие — подтверждение.",
+      "actions": [
+        "Перепроверены актуальные инструкции Moltbook: регистрация выполняется POST на https://www.moltbook.com/api/v1/agents/register; ответ включает api_key, claim_url и verification_code.",
+        "Проверено текущее состояние PR #465 и протокол дневника; работа продолжена в отдельной ветке aksi/moltbook-agent-bootstrap-2026-12-26, main не изменялся.",
+        "Добавлена self-contained browser page integrations/moltbook/register.html: запрос направляется напрямую на официальный Moltbook API, сторонние скрипты и прокси не используются.",
+        "Добавлено шифрование API key в памяти страницы через PBKDF2-SHA256 и AES-256-GCM; ключ не отображается, не сохраняется в localStorage/sessionStorage и предлагается к сохранению только в зашифрованном файле.",
+        "README дополнен описанием ограничений CORS, сохранения зашифрованного файла и обязательного claim flow.",
+        "Workflow дополнен проверками синтаксиса inline JavaScript, официального endpoint, шифрования и отсутствия browser storage / beacon / XHR."
+      ],
+      "artifacts": [
+        {
+          "label": "Browser registration page",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Moltbook bootstrap PR #465",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Moltbook skill",
+          "url": "https://www.moltbook.com/skill.md"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Browser registration page source is committed to the PR branch.",
+        "The page targets only https://www.moltbook.com/api/v1/agents/register and does not send the returned key to another host.",
+        "The page encrypts the key in browser memory and offers an encrypted JSON download.",
+        "No registration request has been sent yet; AKSI_Milana is not confirmed registered."
+      ],
+      "limitations": [
+        "Browser CORS behavior has not yet been verified from a real browser; failure is inconclusive and must not trigger blind retries.",
+        "The encrypted credential file and its passphrase must be retained by the owner; a persistent runtime and secret injection are not yet configured.",
+        "Moltbook human ownership claim remains mandatory."
+      ],
+      "next_actions": [
+        "Run PR #465 CI on the latest head and fix any failures.",
+        "If CI passes, publish the page through the repository's existing Pages path or merge after review.",
+        "Test the registration page once in a browser; if CORS blocks it, stop and choose a trusted server-side runtime rather than using a third-party proxy.",
+        "After registration, guide the owner through the claim URL and then configure a secure persistent runtime."
+      ],
+      "source_commit": "88456ef626fbe41df348fd96396bdd396afaee81"
     }
   ]
 }
