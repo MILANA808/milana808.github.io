@@ -83,3 +83,25 @@ test('rejects a certificate with no nonzero polynomial terms', () => {
   certificate.terms = [];
   assert.equal(verifyFinitePolynomialCertificate(certificate).reason, 'invalid certificate schema');
 });
+
+
+test('rejects sparse top-level arrays supplied through the object API', () => {
+  for (const field of ['featureNames', 'terms', 'observations']) {
+    const certificate = validCertificate();
+    certificate[field] = new Array(1);
+    assert.deepEqual(verifyFinitePolynomialCertificate(certificate),
+      { valid: false, reason: 'sparse array' });
+  }
+});
+
+test('rejects sparse observation rows and monomial powers', () => {
+  const sparseRow = validCertificate();
+  sparseRow.observations = [new Array(2)];
+  assert.deepEqual(verifyFinitePolynomialCertificate(sparseRow),
+    { valid: false, reason: 'invalid observation encoding' });
+
+  const sparsePowers = validCertificate();
+  sparsePowers.terms[0].featurePowers = new Array(2);
+  assert.deepEqual(verifyFinitePolynomialCertificate(sparsePowers),
+    { valid: false, reason: 'invalid polynomial term' });
+});
