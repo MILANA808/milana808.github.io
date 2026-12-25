@@ -10071,8 +10071,9 @@ structure PythonDFSLastTwoWitness (xs : List DFSOperationalFrame) where
   sourceStack : xs = rest ++ [parent, child]
 
 /-- Extract the final two frames. The match itself is non-dependent; the
-reconstruction equality is checked explicitly with executable decidable
-equality, so the recognizer does not rely on an equation-binder proof. -/
+reconstruction equality is checked explicitly with the structural decidable
+equality on frames. This avoids an equation-binder reduction dependency; CI
+separately audits this executable declaration for classical axioms. -/
 def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
     Option (PythonDFSLastTwoWitness xs) :=
   match xs.reverse with
