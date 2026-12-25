@@ -151,6 +151,19 @@ A source-level inspection of `index.html`, `system/aksi-boot.js`, `aksi-answer-r
 
 **Finding:** the homepage is a multi-path local flow, not a single call through one unified runtime. This is an important integration fact. The next audit pass must trace each branch, its conditions and tests, then decide which route is canonical. Do not remove any path until a regression suite covers it.
 
+
+## 8.2 Security issue revalidation — current source snapshot
+
+The open security Issues were read alongside current main source. The following distinctions are important:
+
+- **#124 — partially remediated, still open.** The issue records merged migrations to the shared provider and non-extractable IndexedDB CryptoKeys for several consumers. It also explicitly records remaining orphaned `matrix/app.js` and `matrix-app-v6.js` paths and a separate `aksi-pq.js` key store. Current Matrix files still contain legacy IndexedDB import-and-delete migration code. The source does not establish that these orphaned pages are linked from the current Matrix landing page or that every old browser database has been migrated. The issue's acceptance criteria require coverage of every listed path; do not close it yet.
+- **#126 — browser code path remediated; deployment validation pending.** Current `aksi-llm.js` states that browser API keys are not accepted, deletes retired secret keys from local/session storage, and `setSecret` throws if a key is supplied. The issue records merged backend gateway changes, but server-side provider secrets, rotation of formerly exposed credentials and a live completion through the gateway remain unverified. In addition, the main static homepage explicitly disables its backend call path. This is not a contradiction: the LLM router and main homepage are different entry paths.
+- **#131 — core code remediation merged; browser migration smoke still pending.** Current `aksi-bot.js` clears the old session password key, initializes the password as an empty in-memory value and enforces a 12-character minimum in `setCortexPw`. The issue records the migration implementation and tests, but remains open for browser-level migration smoke. This pass did not run that browser migration.
+- **Receipt trust boundary remains a concrete concern.** Current `aksi-receipt.js` falls back to `receipt.public_key` when no verifier key is supplied. It returns `ok: true` for a valid signature even if `signer_trusted: false` when no expected fingerprint is provided. `verifyChain` passes no explicit public key and only gains signer trust if the caller supplies an expected fingerprint. Therefore callers must not interpret `ok` alone as trusted signer identity. A safer API contract should distinguish cryptographic validity from trust and fail closed for trust-sensitive consumers. This requires consumer/test review before changing behavior.
+- **#386 and #128 are historical trackers.** #386 refers to a 2026-12-24 commit; #128's latest recorded run is from 2026-11-14. Current successful workflows do not close those records automatically, but neither issue proves a current main failure.
+
+These are source/issue-level findings, not a penetration test. No evidence of actual key theft or compromise was found in this pass.
+
 ## 9. Decision
 
 Do not expand the number of named “intelligence” modules yet. The highest-value work is integration and verifiability: establish one tested user-facing execution path, one explicit evidence/receipt contract, clear memory boundaries, and a reproducible discovery pipeline with a hidden evaluator.
@@ -171,4 +184,4 @@ The immediate research priority is T13 generic feature extraction and sealed eva
 - [Ed25519 audit](../docs/ED25519-SECURITY-AUDIT-2026-12-03.md)
 - [Open security issue #124](https://github.com/MILANA808/milana808.github.io/issues/124)
 - [Open security issue #126](https://github.com/MILANA808/milana808.github.io/issues/126)
-- [Open security issue #131](https://github.com/MILANA808/milana808.github.io/issues/131)
+- [Open security issue #131](https://github.com/MILANA808/milana808.github.io/issues/131)\n- [Current receipt verifier](https://github.com/MILANA808/milana808.github.io/blob/main/aksi-receipt.js)\n- [Current LLM router](https://github.com/MILANA808/milana808.github.io/blob/main/aksi-llm.js)\n- [Current Bot Cortex password flow](https://github.com/MILANA808/milana808.github.io/blob/main/aksi-bot.js)
