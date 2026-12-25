@@ -10143,7 +10143,11 @@ theorem pythonDFSRecognizePop_complete
     targetState := htargetState
     childExhausted := hcursor
   }, ?_⟩
-  simp [pythonDFSRecognizePop, hstack_reverse, hcursor, htargetStack, htargetPath]
+  -- Rewrite the scrutinee before simplifying. The simplifier alone does not
+  -- rewrite through the dependent equation binder of the match.
+  unfold pythonDFSRecognizePop
+  rw [hstack_reverse]
+  simp [hcursor, htargetStack, htargetPath]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
