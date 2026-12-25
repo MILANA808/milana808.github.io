@@ -36,6 +36,66 @@ function validateTrainingGroup(group) {
   return { selected, traceRefs: [...traceRefs].sort() };
 }
 
+
+function gcdBigInt(left, right) {
+  let a = left < 0n ? -left : left;
+  let b = right < 0n ? -right : right;
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+function normalizePolynomialCandidates(candidates, featureNames) {
+  const unique = new Map();
+  candidates.forEach((candidate, sourceIndex) => {
+    if (!candidate || !Array.isArray(candidate.terms) || candidate.terms.length === 0) return;
+    const common = featureNames.map((_, index) =>
+      Math.min(...candidate.terms.map(term => term.featurePowers[index])));
+    const terms = candidate.terms.map(term => ({
+      coefficient: BigInt(term.coefficient),
+      featurePowers: term.featurePowers.map((power, index) => power - common[index])
+    })).sort((a, b) => {
+      for (let i = 0; i < a.featurePowers.length; i++) {
+        if (a.featurePowers[i] !== b.featurePowers[i]) return a.featurePowers[i] - b.featurePowers[i];
+      }
+      return 0;
+    });
+    let divisor = terms.reduce((value, term) => gcdBigInt(value, term.coefficient), 0n);
+    if (divisor === 0n) return;
+    terms.forEach(term => { term.coefficient /= divisor; });
+    if (terms[0].coefficient < 0n) terms.forEach(term => { term.coefficient = -term.coefficient; });
+    const key = JSON.stringify(terms.map(term => [
+      term.coefficient.toString(), term.featurePowers
+    ]));
+    const existing = unique.get(key);
+    if (existing) {
+      existing.source_basis_indices.push(sourceIndex);
+      return;
+    }
+    const normalizedTerms = terms.map(term => ({
+      coefficient: term.coefficient.toString(),
+      featurePowers: term.featurePowers,
+      monomial: term.featurePowers.every(power => power === 0)
+        ? '1'
+        : featureNames.map((name, index) => {
+            const power = term.featurePowers[index];
+            return power === 0 ? null : power === 1 ? name : name + '^' + power;
+          }).filter(Boolean).join('*')
+    }));
+    unique.set(key, {
+      terms: normalizedTerms,
+      factored_common_monomial: common,
+      source_basis_indices: [sourceIndex]
+    });
+  });
+  const normalized = [...unique.values()];
+  return {
+    raw_candidate_count: candidates.length,
+    candidate_count: normalized.length,
+    removed_monomial_multiples: candidates.length - normalized.length,
+    candidates: normalized
+  };
+}
+
 function discoverFromTraining(trainingGroup) {
   const { selected, traceRefs } = validateTrainingGroup(trainingGroup);
   // Only opaque IDs and training values cross into the existing exact-rational engine.
@@ -69,10 +129,17 @@ function discoverFromTraining(trainingGroup) {
   const polynomialMonomialCount = 1 + featureNames.length +
     (featureNames.length * (featureNames.length + 1)) / 2;
   const polynomial = matrix.length >= polynomialMonomialCount
-    ? {
-        status: 'computed',
-        ...discoverPolynomialInvariants(matrix, featureNames, 2)
-      }
+    ? (() => {
+        const raw = discoverPolynomialInvariants(matrix, featureNames, 2);
+        return {
+          status: 'computed',
+          maxDegree: raw.maxDegree,
+          monomials: raw.monomials,
+          rank: raw.rank,
+          nullity: raw.nullity,
+          ...normalizePolynomialCandidates(raw.candidates, featureNames)
+        };
+      })()
     : {
         status: 'insufficient-observations',
         maxDegree: 2,
@@ -115,4 +182,9 @@ function discoverFromTraining(trainingGroup) {
   };
 }
 
-module.exports = { discoverFromTraining, validateTrainingGroup, REPORT_SCHEMA };
+module.exports = {
+  discoverFromTraining,
+  validateTrainingGroup,
+  normalizePolynomialCandidates,
+  REPORT_SCHEMA
+};
