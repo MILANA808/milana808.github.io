@@ -23,6 +23,15 @@ function verifyFinitePolynomialCertificate(certificate) {
     return invalid('invalid certificate schema');
   }
 
+  // Object API may receive sparse arrays, unlike parsed JSON.
+  const dense = a => {
+    for (let i = 0; i < a.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(a, i)) return false;
+    }
+    return true;
+  };
+  if (!dense(certificate.featureNames) || !dense(certificate.terms) ||
+      !dense(certificate.observations)) return invalid('sparse array');
   const width = certificate.featureNames.length;
   if (certificate.featureNames.some(name =>
       typeof name !== 'string' || name.trim().length === 0) ||
@@ -31,7 +40,7 @@ function verifyFinitePolynomialCertificate(certificate) {
   }
 
   for (const row of certificate.observations) {
-    if (!Array.isArray(row) || row.length !== width ||
+    if (!Array.isArray(row) || row.length !== width || !dense(row) ||
         row.some(value => typeof value !== 'string' || !INTEGER.test(value))) {
       return invalid('invalid observation encoding');
     }
@@ -42,7 +51,7 @@ function verifyFinitePolynomialCertificate(certificate) {
     if (!term || typeof term !== 'object' || Array.isArray(term) ||
         typeof term.coefficient !== 'string' || !INTEGER.test(term.coefficient) ||
         term.coefficient === '0' ||
-        !Array.isArray(term.featurePowers) || term.featurePowers.length !== width ||
+        !Array.isArray(term.featurePowers) || term.featurePowers.length !== width || !dense(term.featurePowers) ||
         term.featurePowers.some(power => !Number.isSafeInteger(power) || power < 0)) {
       return invalid('invalid polynomial term');
     }
