@@ -35,12 +35,21 @@ jobs:
           import json
           report = json.load(open('/tmp/aksi-t13-3-discovery.json', encoding='utf-8'))
           assert report['schema'] == 'aksi.t13.3-training-discovery-report.v1'
+          used = {
+              term['feature']
+              for candidate in report['candidates']
+              for term in candidate['terms']
+          }
           print(json.dumps({
               'pilot': 'T13.3 real DFS training-only',
               'observations': report['training_observation_count'],
               'selected_opaque_features': len(report['feature_names']),
               'candidate_count': len(report['candidates']),
               'candidates': report['candidates'],
+              'candidate_feature_provenance': [
+                  item for item in report.get('feature_provenance', [])
+                  if item['feature'] in used
+              ],
               'baseline': report['baseline'],
               'training_matrix_sha256': report['training_matrix_sha256'],
               'scope': 'training-only-no-holdout-validation'
