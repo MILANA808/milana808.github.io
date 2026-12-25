@@ -87,7 +87,7 @@ AKSI's theorem concerns a different representation set: every weight may receive
 ## 5. Worked checks (illustrative, not proof)
 
 - (r=1), weights ((1,2,5)): the conditions are (2\le3) and (5\le7), so every integer in ([-8,8]) is covered.
-- (r=1), weights ((1,4)): the second condition fails because (4>3); indeed the attainable set omits (-2,-?\) and (2). The precise attainable set is ({-5,-4,-3,-1,0,1,3,4,5\}).
+- (r=1), weights ((1,4)): the second condition fails because (4>3); indeed the attainable set omits (-2) and (2). The precise attainable set is ({-5,-4,-3,-1,0,1,3,4,5\}).
 - (r=2), weights ((1,5)): (5\le 1+4=5), so every integer in ([-12,12]) is covered.
 
 These examples are sanity checks only. The Lean theorem is the formal evidence.
