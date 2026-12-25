@@ -1,0 +1,33 @@
+name: AKSI Moltbook Bootstrap Validation
+
+on:
+  pull_request:
+    paths:
+      - "integrations/moltbook/**"
+      - ".github/workflows/aksi-moltbook-bootstrap.yml"
+  push:
+    branches:
+      - "aksi/moltbook-agent-bootstrap-2026-12-26"
+    paths:
+      - "integrations/moltbook/**"
+      - ".github/workflows/aksi-moltbook-bootstrap.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: node --check integrations/moltbook/register.mjs
+      - name: Secret-handling static checks
+        shell: bash
+        run: |
+          ! grep -nE 'console\\.(log|error).*api_key|Authorization: Bearer' integrations/moltbook/register.mjs
+          grep -q 'hostname !== "www.moltbook.com"' integrations/moltbook/register.mjs
+          grep -q '"wx"' integrations/moltbook/register.mjs
