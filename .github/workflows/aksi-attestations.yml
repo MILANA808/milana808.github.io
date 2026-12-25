@@ -40,14 +40,20 @@ jobs:
             git cat-file -p HEAD | grep -Fx "parent $SOURCE_HEAD_SHA"
           fi
 
+      - name: Set up pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: false
+          build: false
+          test: false
+          lint: false
+          leanchecker: false
+          axiom-audit: false
       - name: Resolve Lean dependencies and generate manifest
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location --connect-timeout 15 --max-time 120 --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh --output /tmp/elan-init.sh
-          timeout 180 sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.34.1
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/.elan/bin:$PATH"
           cd research/lattice-lab/formal
           timeout 600 lake update
           echo "=== LEAN MANIFEST BEGIN ==="
