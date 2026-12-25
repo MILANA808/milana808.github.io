@@ -58,6 +58,27 @@ def _validate_trace_envelope(trace: dict[str, Any]) -> None:
             raise ValueError("event payload must be an object")
 
 
+def _shape(node: Any) -> Any:
+    if node is None:
+        return ("null",)
+    if type(node) is bool:
+        return ("boolean",)
+    if type(node) is int:
+        return ("integer",)
+    if isinstance(node, str):
+        return ("string",)
+    if isinstance(node, list):
+        if not node:
+            return ("array", "empty")
+        shapes = tuple(_shape(item) for item in node)
+        if all(shape == shapes[0] for shape in shapes):
+            return ("array", "homogeneous", shapes[0])
+        return ("array", "positional", shapes)
+    if isinstance(node, dict):
+        return ("object", tuple((str(key), _shape(node[key])) for key in sorted(node)))
+    raise TypeError("unsupported trace payload value")
+
+
 def _collect(
     node: Any,
     pointer: str,
@@ -66,6 +87,7 @@ def _collect(
     empty_prefixes: list[str],
     node_types: dict[str, str],
     dict_keys: dict[str, tuple[str, ...]],
+    array_modes: dict[str, Any],
 ) -> None:
     if node is None:
         kind = "null"
@@ -81,16 +103,34 @@ def _collect(
         collection_lengths[pointer] = len(node)
         if not node:
             empty_prefixes.append(pointer)
-        for item in node:
-            _collect(
-                item,
-                _pointer_child(pointer, "*"),
-                scalar_values,
-                collection_lengths,
-                empty_prefixes,
-                node_types,
-                dict_keys,
-            )
+        if node:
+            shapes = tuple(_shape(item) for item in node)
+            if all(shape == shapes[0] for shape in shapes):
+                array_modes[pointer] = ("homogeneous", shapes[0])
+                for item in node:
+                    _collect(
+                        item,
+                        _pointer_child(pointer, "*"),
+                        scalar_values,
+                        collection_lengths,
+                        empty_prefixes,
+                        node_types,
+                        dict_keys,
+                        array_modes,
+                    )
+            else:
+                array_modes[pointer] = ("positional", shapes)
+                for index, item in enumerate(node):
+                    _collect(
+                        item,
+                        _pointer_child(pointer, str(index)),
+                        scalar_values,
+                        collection_lengths,
+                        empty_prefixes,
+                        node_types,
+                        dict_keys,
+                        array_modes,
+                    )
     elif isinstance(node, dict):
         kind = "object"
         collection_lengths[pointer] = len(node)
@@ -111,6 +151,7 @@ def _collect(
                 empty_prefixes,
                 node_types,
                 dict_keys,
+                array_modes,
             )
     else:
         raise TypeError("unsupported trace payload value at " + (pointer or "/"))
@@ -130,6 +171,7 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
     collection_paths: set[str] = set()
     expected_types: dict[str, str] = {}
     expected_keys: dict[str, tuple[str, ...]] = {}
+    expected_array_modes: dict[str, Any] = {}
     for row in rows:
         scalar_paths.update(row["scalar_values"])
         collection_paths.update(row["collection_lengths"])
@@ -143,6 +185,11 @@ def _extract_group(event_kind: str, rows: list[dict[str, Any]]) -> dict[str, Any
             if previous is not None and previous != keys:
                 raise ValueError("inconsistent object keys at " + (pointer or "/"))
             expected_keys[pointer] = keys
+        for pointer, mode in row["array_modes"].items():
+            previous = expected_array_modes.get(pointer)
+            if previous is not None and previous != mode:
+                raise ValueError("inconsistent array shape at " + (pointer or "/"))
+            expected_array_modes[pointer] = mode
 
     specs: list[tuple[str, str]] = []
     for pointer in sorted(scalar_paths):
@@ -230,6 +277,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
             empty_prefixes: list[str] = []
             node_types: dict[str, str] = {}
             dict_keys: dict[str, tuple[str, ...]] = {}
+            array_modes: dict[str, Any] = {}
             _collect(
                 event["payload"],
                 "/payload",
@@ -238,6 +286,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
                 empty_prefixes,
                 node_types,
                 dict_keys,
+                array_modes,
             )
             grouped[event["kind"]].append({
                 "trace_sha256": digest,
@@ -247,6 +296,7 @@ def extract_opaque_feature_groups(traces: dict[str, Any] | Iterable[dict[str, An
                 "empty_prefixes": empty_prefixes,
                 "node_types": node_types,
                 "dict_keys": dict_keys,
+                "array_modes": array_modes,
             })
 
     groups = [
