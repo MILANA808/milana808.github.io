@@ -27,17 +27,31 @@
         {
           "label": "Исходный T13 аудит",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_REAL_PYTHON_DFS_DISCOVERY_AUDIT.md"
+        },
+        {
+          "label": "Публичная страница дневника",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/diary/index.html"
+        },
+        {
+          "label": "Протокол непрерывной работы",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/docs/AKSI_AI_DIARY_PROTOCOL.md"
+        },
+        {
+          "label": "Главная страница со ссылкой на дневник",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/ai-diary-system-2026-12-26/index.html"
         }
       ],
       "status": "in_progress",
       "verified_facts": [
         "PR #459 остаётся draft и не слит.",
         "В первом CI запуске новый Python тест завершился 4 passed / 1 failed.",
-        "Причина падения подтверждена логом: skipped_empty_stack_event_seqs фактически равен [8]."
+        "Причина падения подтверждена логом: skipped_empty_stack_event_seqs фактически равен [8].",
+        "Создана отдельная публичная страница /diary/ с чтением JSON-журнала и отображением UTC + локального времени."
       ],
       "limitations": [
         "Исправление теста закоммичено, но повторный CI ещё не подтверждён.",
-        "Дневник не получает сообщения пользователя автоматически от сайта; AKSI должна добавлять запись при выполнении каждого обращения в рабочем процессе ChatGPT."
+        "Дневник не получает сообщения пользователя автоматически от сайта; AKSI должна добавлять запись при выполнении каждого обращения в рабочем процессе ChatGPT.",
+        "Система подготовлена в отдельной ветке и ещё не опубликована в main; публикация зависит от проверки PR и CI."
       ],
       "next_actions": [
         "Перечитать этот дневник перед каждой новой задачей.",
