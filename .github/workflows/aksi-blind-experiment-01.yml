@@ -1,0 +1,22 @@
+name: AKSI blind experiment 01
+on:
+  pull_request:
+    paths:
+      - "research/blind-experiment-01/**"
+      - "research/structure-discovery/discovery.js"
+      - ".github/workflows/aksi-blind-experiment-01.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sealed-blind-evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run evaluator unit tests
+        run: python3 -m unittest discover -s research/blind-experiment-01 -p 'test_*.py' -v
+      - name: Run sealed discovery experiment
+        run: python3 research/blind-experiment-01/blind_experiment.py
