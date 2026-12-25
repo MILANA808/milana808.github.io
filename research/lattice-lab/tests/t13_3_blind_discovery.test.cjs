@@ -128,7 +128,7 @@ test('independent random-like rows do not force a nontrivial relation', () => {
 });
 
 test('sealed workflow keeps the holdout secret confined to evaluator job', () => {
-  const workflowPath = path.resolve(__dirname, '../../.github/workflows/aksi-t13-3-sealed-blind.yml');
+  const workflowPath = path.resolve(__dirname, '../../../.github/workflows/aksi-t13-3-sealed-blind.yml');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
   const training = workflow.split('  training:')[1].split('  discovery:')[0];
   const discovery = workflow.split('  discovery:')[1].split('  independent-evaluator:')[0];
