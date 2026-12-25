@@ -94,13 +94,15 @@ jobs:
           axiom-audit-allow: propext,Classical.choice,Quot.sound
 
       - name: Generate and compile a real Python DFS trace as Lean data
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
           python3 research/lattice-lab/python_execution_trace.py \\
             --solver research/lattice-lab/signed_sum_solver.py \\
             --weights 1,2 --radius 1 --scale 3 \\
-            --revision "$GITHUB_SHA" \\
+            --revision "$SOURCE_HEAD_SHA" \\
             --output /tmp/aksi-t9-trace.json
           python3 research/lattice-lab/python_trace_to_lean.py \\
             /tmp/aksi-t9-trace.json \\
