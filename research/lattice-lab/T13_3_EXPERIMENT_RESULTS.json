@@ -1,6 +1,6 @@
 {
   "schema": "aksi.t13.3-experiment-results.v1",
-  "status": "training_pilot_complete_sealed_run_pending",
+  "status": "no_linear_candidate_after_artifact_filtering_sealed_run_pending",
   "sealed_experiment": false,
   "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
   "implementation": {
@@ -19,21 +19,61 @@
     "new_mathematical_invariant_discovered": false,
     "universal_theorem_proved": false,
     "novelty_established": false,
-    "training_only_candidate_generated": true
+    "training_only_candidate_generated": true,
+    "valid_linear_candidate_after_artifact_filtering": false,
+    "public_validation_found_validated_invariant": false
   },
   "pending": [
     "Complete all required checks on the final PR head and merge only after they pass.",
-    "Configure AKSI_T13_HOLDOUT_CASES_JSON with independent holdout cases.",
-    "Dispatch the sealed workflow from main.",
-    "Record evaluator artifact, workflow run URL, and exact evaluated commit SHA."
+    "Expand the feature space and sample count; inspect the existing bounded-degree polynomial and transition-relation discovery APIs before implementing duplicates.",
+    "Keep public validation separate from a fresh sealed holdout.",
+    "Configure AKSI_T13_HOLDOUT_CASES_JSON only after a nontrivial candidate-generation path is ready.",
+    "Dispatch the sealed workflow from main and preserve the evaluator artifact and exact SHA."
   ],
   "training_only_pilot": {
-    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51858619564",
-    "pull_request_head_sha": "46d9fabca97fa8d7b946d4950e54758e3a4cf9fc",
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51859404754",
+    "pull_request_head_sha": "42010716169b5fbf731ad5b9592465f71b26c65e",
     "source": "real signed_sum_solver.py traces, independently verified before feature extraction",
     "observations": 27,
-    "selected_opaque_features": 9,
-    "training_candidates": 1,
-    "interpretation": "One homogeneous linear candidate was generated from TRAIN only. It has not been evaluated on a sealed holdout, so it is not a validated invariant."
-  }
+    "selected_opaque_features": 8,
+    "training_candidates": 0,
+    "training_matrix_sha256": "e05b895fdf74c96366afd57b32a1ac29afb13634d09551e1aaae67a3e3ffb5d3",
+    "interpretation": "After excluding fixed-schema object and positional-record lengths, the exact linear discovery engine found no nontrivial candidate in this training feature space."
+  },
+  "public_exploratory_validation": {
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51859404754",
+    "observations": 61,
+    "candidate_count": 0,
+    "outcomes": [],
+    "scope": "public-validation-not-sealed",
+    "interpretation": "No candidate remained to evaluate. The validation workflow completed successfully but this is not evidence that an invariant passed holdout."
+  },
+  "false_positive_diagnostics": [
+    {
+      "stage": "before-wildcard-collection-aggregation-fix",
+      "training_matrix_sha256": "503fdf6a41273a46a8ad335f7c7587bdb040efac6851acb6aba482e4969fc5e8",
+      "candidate": "2*f2 - f8 + f16 = 0",
+      "public_validation": {
+        "observations": 61,
+        "passing_rows": 53,
+        "failing_rows": 8
+      },
+      "cause": "Repeated wildcard collection lengths were overwritten by the last occurrence, producing a misleading feature."
+    },
+    {
+      "stage": "after-aggregation-fix-before-fixed-schema-filter",
+      "training_matrix_sha256": "c0c42eb8576ad6ee75db7b5a8f999a0e87843978cc2d138b013f1a4f20a41d61",
+      "candidate": "4*f4 - f18 = 0",
+      "provenance": {
+        "f4": "scalar_count at /payload/stack/*/0",
+        "f18": "collection_length_sum at /payload/stack/*"
+      },
+      "public_validation": {
+        "observations": 61,
+        "passing_rows": 61,
+        "failing_rows": 0
+      },
+      "cause": "This relation follows from the fixed four-position stack-frame representation, not an independently meaningful DFS invariant. The extractor now excludes positional-record lengths and object-key counts."
+    }
+  ]
 }
