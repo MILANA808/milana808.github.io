@@ -371,3 +371,12 @@ These references are starting points, not an exhaustive literature review:
 - FunSearch, evolutionary search for mathematical and algorithmic discoveries: https://www.nature.com/articles/s41586-023-06924-6
 - Lean theorem prover: https://lean-lang.org/
 - Mathlib: https://leanprover-community.github.io/mathlib4_docs/
+
+
+## Status update — 2026-12-25
+
+The capability inventory and first sealed internal blind experiment are complete. The valid blind runs recovered 5/5 hidden homogeneous integer linear invariants, passed 500/500 holdout checks, and rejected 5/5 negative controls. The experiment is bounded to a predeclared four-coordinate linear hypothesis class; external independent replication and arbitrary discovery remain unproven.
+
+The T7.11–T10.2 release integration (PR #457, source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`) now includes finite Python-to-Lean trace certificates and a verified constructive POP recognizer. It does not yet include ADVANCE/PUSH recognizers or a universal source-refinement proof.
+
+**Superseding next action:** establish the source-level transition correspondence for every branch of the real Python DFS, then verify that the generated Lean trace relation covers those branches. Continue to separate finite experimental evidence from universal formal guarantees.

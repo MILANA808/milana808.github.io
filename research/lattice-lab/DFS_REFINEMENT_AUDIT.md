@@ -705,3 +705,17 @@ Pipeline #214 verifies compilation and configured component checks only. It does
 - No proof placeholder was accepted: the build failed and the axiom audit/LeanChecker stages were skipped. The resulting `sorryAx` diagnostics are treated as failure, not as evidence.
 - Corrective source commit: `70f5d635edb84c5a39f00e43fe61d461778874b8`. The viability proof now extracts the zero-GCD condition for the forward direction and discharges the zero-residue membership separately after substituting target zero. The filter proof explicitly splits on `scale = 0` and proves `-scale ≠ 0` in the nonzero branch.
 - Fresh CI is required on the corrected exact HEAD; no claim of Lean proof completion until that run passes.
+
+
+## T10.2 release integration update — 2026-12-25
+
+The integrated source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the exact-head proof pipeline and provenance checks (Pipeline #51711070361; provenance #51711070409; Structure Discovery #51711070521).
+
+Newly verified:
+- The real Python DFS trace certificate compiles as Lean data.
+- The POP extractor/recognizer compile and pass the function-specific classical-axiom gate.
+- The POP soundness and completeness theorems compile; soundness retains the dependency `Classical.choice`, while the executable recognizer itself reports only `[propext]`.
+- Five negative POP cases compile.
+- The full Lean build, LeanChecker, global axiom audit, and placeholder scan pass.
+
+This strengthens the finite implementation-to-Lean evidence. It does not prove that every possible execution of the Python source is represented by the Lean relation. ADVANCE/PUSH recognizers and a universal source-refinement theorem remain unimplemented.

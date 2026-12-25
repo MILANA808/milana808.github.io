@@ -86,3 +86,20 @@ This PR does not implement:
 - universal refinement proof from concrete Python execution to all Lean transitions.
 
 The Python implementation remains unchanged. Finite tests and imported traces are not universal Python refinement proofs.
+
+
+## Final exact-head verification — 2026-12-25
+
+<badge>VERIFIED</badge> The integrated release source `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the exact-head Automated Proof Pipeline, Lean provenance attestation, and Structure Discovery workflow in PR #457.
+
+- Pipeline #51711070361: SUCCESS.
+- Provenance #51711070409: SUCCESS; attestation https://github.com/MILANA808/milana808.github.io/attestations/86597336; Rekor index 4580766366.
+- Structure Discovery #51711070521: SUCCESS.
+- `lake build --wfail`: SUCCESS, 8,926 jobs.
+- LeanChecker, global axiom audit, DiscoveryExperiment01 check, trace compilation, and placeholder scan: SUCCESS.
+- Executable `pythonDFSLastTwo` and `pythonDFSRecognizePop`: `[propext]` only.
+- `pythonDFSRecognizePop_sound`: `[propext, Classical.choice, Quot.sound]`; do not describe this theorem as classically independent.
+- `pythonDFSRecognizePop_complete`: `[propext]`.
+- Five negative examples compile.
+
+**Boundary:** this closes POP recognition only. ADVANCE/PUSH recognizers and a unified transition recognizer remain NOT IMPLEMENTED. Finite Python trace certificates do not establish universal refinement of the Python implementation.

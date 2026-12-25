@@ -352,3 +352,41 @@ Status: implementation committed; exact-SHA verification pending. No A1 proof is
 - Python source `signed_sum_solver.py` remains unchanged.
 - **Scope:** POP only. ADVANCE and PUSH recognizers, a unified constructive decider, arbitrary trace recognition, and proof synthesis remain NOT IMPLEMENTED.
 - This entry is not yet an accepted release. Do not mark T10.2 VERIFIED until the new function-specific axiom gate, negative checks, full exact-head pipeline, and provenance run all pass.
+
+
+## T10.2.2 — Main-branch release integration acceptance (2026-12-25)
+
+**Status:** VERIFIED on the exact source tree below. This entry records the tested source SHA; the later documentation-only commit does not alter that source tree.
+
+- Release PR: #457 — https://github.com/MILANA808/milana808.github.io/pull/457
+- Tested source SHA: `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523`
+- Base main SHA: `72a4344846f1d69973565c58069c2195c9ca0ffd`
+- Automated Proof Pipeline: run [#51711070361](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070361) — SUCCESS.
+- Lean build provenance: run [#51711070409](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070409) — SUCCESS.
+- Structure Discovery: run [#51711070521](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070521) — SUCCESS.
+- Research Lab: run [#51711070506](https://github.com/MILANA808/milana808.github.io/actions/runs/51711070506) — SUCCESS.
+- Signed provenance attestation: https://github.com/MILANA808/milana808.github.io/attestations/86597336
+- Rekor transparency log entry: https://search.sigstore.dev?logIndex=4580766366
+
+### Verified checks
+
+- Lean 4.34.1 / Mathlib v4.34.1; `lake build --wfail` — SUCCESS (8,926 build jobs).
+- LeanChecker and global axiom audit — SUCCESS under the repository allowlist `[propext, Classical.choice, Quot.sound]`.
+- DiscoveryExperiment01 theorem/axiom check — SUCCESS; `step_preserves` reports `[propext, Quot.sound]`.
+- Executable POP extractor `pythonDFSLastTwo` — `[propext]`.
+- Executable POP recognizer `pythonDFSRecognizePop` — `[propext]`.
+- POP soundness theorem — `[propext, Classical.choice, Quot.sound]`; this classical dependency belongs to the theorem/dependency graph, not the executable recognizer.
+- POP completeness theorem — `[propext]`.
+- Five negative recognizer examples compiled: empty stack, singleton stack, non-exhausted child cursor, target-stack mismatch, target-path mismatch.
+- Python regression suite — 39 tests passed, including the Lake lockfile regression checks.
+- Finite signed-sum coverage regression — SUCCESS.
+- Velvet mutable DFS invariant pilot — SUCCESS.
+- Real Python DFS trace imported and compiled as Lean data — SUCCESS.
+- Placeholder scan for `sorry`, `admit`, and `sorryAx` — SUCCESS.
+- StructureCertificate import and DiscoveryExperiment01 integration — SUCCESS.
+
+### Exact scope and limitations
+
+This release verifies the POP recognizer only. ADVANCE and PUSH recognizers, a unified constructive transition decider, and a universal proof that every execution of the Python source refines to the Lean transition relation remain NOT IMPLEMENTED. The finite trace certificate is concrete finite evidence, not a universal source-refinement theorem.
+
+The first sealed internal blind experiment is separately recorded in `research/blind-experiment-01/RESULTS-2026-12-25.md`: valid runs #51705872444 and #51706105711 each report 5/5 hidden invariant recovery, 500/500 holdout checks, and 5/5 negative controls. The declared hypothesis class was homogeneous integer linear invariants over four raw coordinates; this is not evidence of arbitrary mathematical discovery or an independent external benchmark.

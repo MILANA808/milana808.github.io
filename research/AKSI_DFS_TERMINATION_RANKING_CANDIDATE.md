@@ -83,3 +83,10 @@ Do not claim:
 - that a passing CI run establishes scientific novelty.
 
 **Current conclusion:** the abstract DFS ranking and operational termination proof already exist in Lean. The next real gap is executable Python trace correspondence, not a new ranking function.
+
+
+## Update after T7.11–T10.2 — 2026-12-25
+
+The former gap "no concrete Python execution trace" has narrowed: the release integration PR #457 imports a real Python DFS trace into Lean, compiles a trace certificate, and verifies POP recognition. The exact source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` passed the Automated Proof Pipeline, provenance attestation, and Structure Discovery workflows.
+
+This is finite evidence only. It does not establish that every possible Python execution maps to a Lean transition sequence. The executable POP recognizer is verified; ADVANCE/PUSH recognizers and a unified transition decider are still absent. The remaining proof obligation is a universal source-derived correspondence covering all branches and edge cases, not another isolated finite trace.

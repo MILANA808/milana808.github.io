@@ -196,3 +196,10 @@ The POP recognizer is no longer merely a design proposal. PR #452 now contains t
 A separate axiom audit has been added for the executable extractor and recognizer, rejecting `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable`. The negative examples and this theorem-specific gate are awaiting final exact-head CI. Until that run passes, POP is IMPLEMENTED / BUILD-VERIFIED at the earlier code HEAD, but the complete T10.2 release is not yet VERIFIED.
 
 ADVANCE and PUSH recognizers, a unified decider, arbitrary trace recognition, and proof synthesis remain NOT IMPLEMENTED. The abstract DFS model still does not establish universal refinement of every concrete Python interpreter-loop step.
+
+
+## T10.2 release status — 2026-12-25
+
+The earlier statements in this document that no executable transition recognizer existed describe the pre-T10.2 state and are historical. The POP recognizer is now implemented and verified in the main-branch integration PR #457 at source SHA `2ec4ee57fa3497ad62eadf2bcc70d65b94ffd523` (Pipeline #51711070361; provenance #51711070409; Structure Discovery #51711070521).
+
+This does **not** complete automatic transition-proof synthesis for the whole DFS. Only POP has a constructive executable recognizer. ADVANCE and PUSH recognizers, a unified transition decider, and universal Python-source refinement remain open research tasks.
