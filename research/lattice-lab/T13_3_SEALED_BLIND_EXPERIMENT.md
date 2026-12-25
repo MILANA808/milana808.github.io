@@ -70,3 +70,12 @@ The Research Lab workflow also builds source-verified feature groups from the re
 ## Current status at implementation time
 
 The adapter, evaluator, trace builder, tests, and isolated workflow are implemented in PR #464. Research Lab CI passed on PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc. The real-DFS TRAIN-only pilot processed 27 verified loop-state observations over 9 selected opaque features and produced 1 homogeneous linear candidate. This is a training candidate only: no independent holdout result exists yet. A genuinely sealed run remains NOT RUN until the repository Actions secret is supplied and the manual workflow completes.
+## Public pilot outcome and false-positive audit
+
+The first unfiltered training run generated a candidate that failed 8 of 61 public validation observations. Investigation found that collection lengths at repeated wildcard JSON pointers were overwritten by the last occurrence. The extractor was corrected to aggregate repeated lengths using both sum and occurrence count.
+
+After that correction, a candidate passed all 61 public validation observations, but its provenance showed it was only a record-layout identity: four fixed slots per stack frame. It was not a meaningful DFS invariant. The extractor was therefore tightened to exclude object key counts and positional-record array lengths as fixed-schema artefacts.
+
+On the final filtered feature set, the real DFS TRAIN pilot contains 27 observations and 8 selected opaque features, but the exact linear discovery engine returns **zero candidates**. The separate public validation set contains 61 observations; with no candidate, the evaluator returns no outcomes. This is a useful negative result: the pipeline caught and removed two representation-derived false positives rather than presenting them as discoveries.
+
+The public pilot is not sealed and does not satisfy the mission's success criterion. It is not evidence of a new mathematical invariant. The next research step is to expand observations and examine the existing bounded-degree polynomial and transition-relation APIs without duplicating them, then use a fresh secret holdout only after a nontrivial candidate-generation path exists.
