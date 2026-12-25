@@ -10063,14 +10063,35 @@ structure PythonDFSPopWitness
   targetState : s' = { stack := rest ++ [parent], path := s.path.dropLast }
   childExhausted : (r : ℤ) < child.nextCoefficient
 
-/-- Recognize a pop by inspecting the last two frames of the concrete
+/-- Split the final two elements from a list while carrying the exact
+reconstruction equation. This recursive helper avoids an equation-binder
+match on reverse, whose dependent equation proof obstructed completeness
+reduction. -/
+def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
+    Option { data : List DFSOperationalFrame × DFSOperationalFrame × DFSOperationalFrame //
+      xs = data.1 ++ [data.2.1, data.2.2] }
+  | [] => none
+  | [_] => none
+  | [parent, child] => some ⟨([], parent, child), by simp⟩
+  | head :: parent :: child :: tail =>
+      match pythonDFSLastTwo (parent :: child :: tail) with
+      | none => none
+      | some split =>
+          some ⟨(head :: split.val.1, split.val.2.1, split.val.2.2), by
+            simpa using congrArg (List.cons head) split.property
+          ⟩
+
+/-- Recognize a pop by extracting the last two frames from the concrete
 bottom-first stack. Every comparison is executable. -/
 def pythonDFSRecognizePop
     (r : ℕ) (s s' : PythonDFSState) :
     Option (PythonDFSPopWitness r s s') :=
-  match hrev : s.stack.reverse with
-  | child :: parent :: reversedRest =>
-      let rest := reversedRest.reverse
+  match pythonDFSLastTwo s.stack with
+  | none => none
+  | some split =>
+      let rest := split.val.1
+      let parent := split.val.2.1
+      let child := split.val.2.2
       if hcursor : (r : ℤ) < child.nextCoefficient then
         if hstack : s'.stack = rest ++ [parent] then
           if hpath : s'.path = s.path.dropLast then
@@ -10078,9 +10099,7 @@ def pythonDFSRecognizePop
               rest := rest
               parent := parent
               child := child
-              sourceStack := by
-                have h := congrArg List.reverse hrev
-                simpa [rest] using h
+              sourceStack := split.property
               targetStack := hstack
               targetPath := hpath
               targetState := by
@@ -10092,7 +10111,6 @@ def pythonDFSRecognizePop
           else none
         else none
       else none
-  | _ => none
 
 /-- Soundness is conditional on the recognizer actually returning this
 witness for the exact caller-supplied target state. -/
@@ -10149,10 +10167,14 @@ theorem pythonDFSRecognizePop_complete
             targetState := rfl
             childExhausted := hcursor
           }, ?_⟩
-          have hrev : (rest ++ [parent, child]).reverse =
-              child :: parent :: rest.reverse := by
-            simp
-          simp [pythonDFSRecognizePop, hcursor, hrev, List.reverse_reverse]
+          have hsplit :
+              pythonDFSLastTwo (rest ++ [parent, child]) =
+                some ⟨(rest, parent, child), by simp⟩ := by
+            induction rest with
+            | nil => simp [pythonDFSLastTwo]
+            | cons head tail ih =>
+                simp [pythonDFSLastTwo, ih]
+          simp [pythonDFSRecognizePop, hsplit, hcursor]
 
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
