@@ -113,6 +113,7 @@ test('constant features are excluded and holdout projection remains aligned', ()
   holdout.groups[0].feature_names = ['f0', 'f1', 'f2'];
   const result = evaluateHoldout(report, holdout);
   assert.ok(result.outcomes.some(item => item.accepted_on_finite_holdout === true));
+  assert.equal(result.transition_status, 'insufficient-holdout-transitions');
 });
 
 test('duplicate columns are excluded as representation redundancy', () => {
@@ -198,6 +199,7 @@ test('adjacent observed-state deltas are discovered and independently checked', 
   const accepted = evaluateHoldout(report, makeGroup(
     ['holdout-transition'], [[20, 40], [21, 42], [22, 44]]
   ));
+  assert.equal(accepted.transition_status, 'evaluated');
   const transitionOutcome = accepted.outcomes.find(item => item.candidate_type === 'transition-linear');
   assert.ok(transitionOutcome);
   assert.equal(transitionOutcome.accepted_on_finite_holdout, true);
