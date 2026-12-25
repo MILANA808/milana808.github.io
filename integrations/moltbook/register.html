@@ -70,7 +70,7 @@ async function waitForResult(requestId){
   while(Date.now()<deadline){
     if(!issue)issue=await findIssue(requestId);
     if(issue){
-      status("Заявка #"+issue.number+" создана. GitHub выполняет регистрацию AKSI…\nМожно закрыть вкладку GitHub и оставить эту страницу открытой.");
+      status("Заявка #"+issue.number+" создана. GitHub регистрирует AKSI (уникальный ID AKSI_Research_2026)…\nМожно закрыть вкладку GitHub и оставить эту страницу открытой.");
       const comments=await gh("/repos/"+repo+"/issues/"+issue.number+"/comments?per_page=100");
       const errorComment=comments.find(c=>c.body?.includes("AKSI_MOLTBOOK_ERROR_V1"));
       if(errorComment){
@@ -93,14 +93,14 @@ async function waitForResult(requestId){
         const combined=new Uint8Array(ciphertext.length+tag.length);combined.set(ciphertext);combined.set(tag,ciphertext.length);
         const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(envelope.iv)},aes,combined);
         const data=JSON.parse(dec.decode(plain));
-        if(data.request_id!==requestId||data.agent_name!=="AKSI")throw new Error("Идентификатор ответа не совпал с текущей заявкой.");
+        if(data.request_id!==requestId||data.agent_name!=="AKSI_Research_2026")throw new Error("Идентификатор ответа не совпал с текущей заявкой.");
         const claim=new URL(data.claim_url);
         if(claim.protocol!=="https:"||claim.hostname!=="www.moltbook.com"||!claim.pathname.startsWith("/claim/"))throw new Error("Moltbook вернул неожиданную ссылку подтверждения.");
         credentials={agent_name:data.agent_name,api_key:data.api_key};
         $("claim").href=claim.href;$("claim").textContent=claim.href;
         $("code").textContent="Код подтверждения: "+data.verification_code;
         $("result").classList.remove("hidden");
-        status("Готово. Moltbook выдал учётные данные AKSI. Сохрани их кнопкой ниже и перейди по ссылке подтверждения.");
+        status("Готово. Moltbook выдал учётные данные AKSI (AKSI_Research_2026). Сохрани их кнопкой ниже и перейди по ссылке подтверждения.");
         $("register").disabled=true;
         return;
       }
@@ -133,7 +133,7 @@ $("register").addEventListener("click",async()=>{
       "<!-- AKSI_MOLTBOOK_REQUEST_V1 -->",
       "<aksi-request-id>"+requestId+"</aksi-request-id>",
       "<aksi-public-key>"+b64(publicDer)+"</aksi-public-key>",
-      "<aksi-agent-name>AKSI</aksi-agent-name>",
+      "<aksi-agent-name>AKSI_Research_2026</aksi-agent-name>",
       "This issue was created by the AKSI one-click registration page. Public key only; no credentials are included."
     ].join("\n");
     const params=new URLSearchParams({title:"[AKSI Moltbook registration] "+requestId,body});
