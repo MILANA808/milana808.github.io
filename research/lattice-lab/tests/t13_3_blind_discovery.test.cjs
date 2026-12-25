@@ -182,3 +182,26 @@ test('polynomial candidates that differ only by a monomial factor are deduplicat
   assert.equal(normalized.removed_monomial_multiples, 1);
   assert.deepEqual(normalized.candidates[0].source_basis_indices, [0, 1]);
 });
+
+test('adjacent observed-state deltas are discovered and independently checked', () => {
+  const training = makeGroup(
+    ['train-transition-a', 'train-transition-b', 'train-transition-c'],
+    [[0, 0], [1, 2], [2, 4], [5, 10], [6, 12], [7, 14], [10, 20], [11, 22], [12, 24]]
+  );
+  const report = discoverFromTraining(training);
+  assert.equal(report.transition_discovery.transition_observation_count, 6);
+  assert.ok(report.transition_discovery.candidates.length > 0);
+
+  const accepted = evaluateHoldout(report, makeGroup(
+    ['holdout-transition'], [[20, 40], [21, 42], [22, 44]]
+  ));
+  const transitionOutcome = accepted.outcomes.find(item => item.candidate_type === 'transition-linear');
+  assert.ok(transitionOutcome);
+  assert.equal(transitionOutcome.accepted_on_finite_holdout, true);
+
+  const rejected = evaluateHoldout(report, makeGroup(
+    ['holdout-transition-mutated'], [[20, 40], [21, 43], [22, 45]]
+  ));
+  const rejectedTransition = rejected.outcomes.find(item => item.candidate_type === 'transition-linear');
+  assert.equal(rejectedTransition.accepted_on_finite_holdout, false);
+});
