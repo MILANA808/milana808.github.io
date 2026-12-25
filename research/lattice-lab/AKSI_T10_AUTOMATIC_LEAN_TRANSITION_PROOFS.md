@@ -117,3 +117,41 @@ as separate terminal relations; do not model them as ordinary steps.
 No T10 recognizer or new theorem is claimed as implemented by this audit note.
 This commit records the audited semantics and a constructive implementation
 plan. T10 acceptance levels remain pending.
+
+
+## Follow-up audit: T9 Pipeline #537 failure and correction
+
+The exact T9 source HEAD `dec6f06c305de8341fef616b8e51a55abae204db`
+was checked by Pipeline #537 (run `51691820180`). Python regression and
+Velvet setup succeeded, but the Lean build failed before LeanChecker,
+placeholder rejection, and axiom audit could run. The compiler reported two
+concrete errors in the new T9 declarations:
+
+1. The `PythonDFSListTrace.singleton` induction alternative was written
+   with one pattern variable although Lean expected zero.
+2. The root-exhaustion refinement proof introduced
+   `pythonDFSStateToLean exhausted` as the existential witness even though
+   the target existential was over `PythonDFSState`. The witness must be
+   `exhausted`; the relation proof performs the state translation.
+
+Both exact defects were corrected in T9 commit
+`250c86e4aa4c147239115faeacfc69baeae0d8af` on the T9 branch.
+A new exact-HEAD pipeline was queued as run `51692232192` at the time of
+this update. This is a correction, not yet a verified pass. No merge is
+permitted until that run completes all mandatory checks.
+
+The original T9 failure also exposed why the `#print axioms` lines alone
+cannot be treated as acceptance: the failed build printed
+`sorryAx` in the terminal-refinement declaration after the elaboration
+errors. This declaration must be rechecked after the compiler errors are
+fixed, and the axiom audit must complete independently.
+
+## T10 implementation status
+
+At this point the T10 branch contains this audit and design document only.
+There is no executable transition recognizer, no proof synthesizer, and no
+new T10 soundness theorem yet. The implementation target remains a
+constructive finite recognizer that derives the constructor from the two
+states and builds a kernel-checkable `PythonDFSStep`. Do not replace this
+with a classical decision procedure or a theorem whose input already
+contains the desired transition proof.
