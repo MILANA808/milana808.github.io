@@ -141,3 +141,22 @@ test('sealed workflow keeps the holdout secret confined to evaluator job', () =>
   assert.match(evaluator, /name: aksi-t13-3-evaluation/);
   assert.equal(evaluator.includes('path: /tmp/aksi-t13-3-holdout.json'), false);
 });
+
+test('bounded-degree polynomial candidate is evaluated with exact BigInt arithmetic', () => {
+  const trainingRows = Array.from({ length: 8 }, (_, index) => {
+    const x = index + 1;
+    return [x, x * x];
+  });
+  const report = discoverFromTraining(makeGroup(['train-polynomial'], trainingRows));
+  assert.equal(report.polynomial.status, 'computed');
+  assert.ok(report.polynomial.candidates.length > 0);
+  const accepted = evaluateHoldout(report, makeGroup(['holdout-polynomial'], [[9, 81]]));
+  const polynomialOutcome = accepted.outcomes.find(item => item.candidate_type === 'polynomial');
+  assert.ok(polynomialOutcome);
+  assert.equal(polynomialOutcome.accepted_on_finite_holdout, true);
+
+  const rejected = evaluateHoldout(report, makeGroup(['holdout-polynomial-mutated'], [[9, 82]]));
+  const rejectedPolynomial = rejected.outcomes.find(item => item.candidate_type === 'polynomial');
+  assert.equal(rejectedPolynomial.accepted_on_finite_holdout, false);
+  assert.ok(rejectedPolynomial.first_counterexample);
+});
