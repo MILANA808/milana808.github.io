@@ -1,0 +1,159 @@
+# AKSI Full System Audit — Pass 1
+
+**Audit status:** IN PROGRESS — inventory and architecture pass, not a complete source/security review.  
+**Repository:** `MILANA808/milana808.github.io`  
+**Exact main baseline:** `e760d411ac00115c094f0b7da83a466aac78f217`  
+**Audit date:** 2026-12-26  
+**Method:** GitHub tree/API inspection, selected source and test review, open PR/issue inventory, workflow-run review, and cross-check against existing project audits.
+
+## 1. Executive conclusion
+
+AKSI is a large browser-first product/research repository with a substantial amount of executable JavaScript, Python research code, Lean formalization, tests, product pages, protocols, and CI automation. It is not accurate to describe the entire repository as one fully integrated autonomous intelligence system.
+
+The defensible current description is:
+
+> AKSI is an experimental browser-first assistant/product ecosystem containing deterministic calculators, curated semantic and symbolic components, retrieval and evidence tooling, browser-local memory, cryptographic receipt/signature components, agent/runtime prototypes, and a separate mathematical discovery/formalization research track.
+
+The project has real executable components. Their maturity varies significantly. A module name, page, workflow, badge, receipt, or green CI run does not establish that all modules are integrated, deployed, secure, or capable of general autonomous reasoning.
+
+## 2. Repository inventory at the frozen baseline
+
+The recursive Git tree at `e760d411ac00115c094f0b7da83a466aac78f217` was not truncated and contained:
+
+| Metric | Count | Interpretation |
+|---|---:|---|
+| Tree entries | 1,361 | Files plus directories |
+| Tracked files | 1,103 | Not equivalent to features |
+| HTML | 217 | Includes product pages, labs, demos and legacy pages |
+| JavaScript | 360 | `.js` only |
+| CJS | 89 | Node CommonJS modules/tests |
+| MJS | 11 | ES modules |
+| Python | 71 | Product utilities and research/verification code |
+| Lean | 10 | Formal project sources |
+| Markdown | 177 | Documentation, research and historical notes |
+| YAML workflows/config | 55 | Includes GitHub Actions and other YAML |
+
+The repository has 23 open PRs and 6 open non-PR Issues at this snapshot. This is a workflow/maintenance load, not evidence that 23 product features are ready.
+
+Primary areas identified include:
+- Root-level browser application modules and HTML entry points.
+- `.github/workflows/`: product, quality, runtime, browser, research, cryptography and Lean checks.
+- `research/`: lattice lab, structure discovery, blind experiments, scientific foundations and prior-art notes.
+- `tests/`: JavaScript/browser contracts, security, runtime, semantic, evidence and math tests.
+- `backend/`, `server/`, `crypto/`: backend or service-adjacent implementations and workers.
+- `docs/` and root Markdown: architecture, protocols, audits, claims and product baselines.
+- `diary/`: persistent AI work journal.
+
+## 3. Product and execution architecture
+
+The project documentation distinguishes two principal repositories/planes:
+- `milana808.github.io`: product/control plane — browser UI, public contracts, local/offline behavior, evidence/proof protocols, tests and docs.
+- `Milana-backend`: execution plane — API, agent workers, web/browser adapters, durable task state, model gateway and server-side operations.
+
+That separation is an architectural intent. This pass did not perform a full independent audit of the backend repository or verify every live deployment. Therefore backend health, stable key configuration, worker execution, and production integration remain NOT VERIFIED here.
+
+The main repository also contains multiple runtime/orchestration generations (for example Core v3, unified runtime, cognitive core, agent runtime/planner/orchestrator and local/native AI modules). The existence of those modules does not establish a single canonical runtime path. A route-by-route call graph and integration tests are still required.
+
+## 4. Capability findings
+
+See [AKSI_CAPABILITY_MATRIX.md](AKSI_CAPABILITY_MATRIX.md). Summary:
+
+- **Deterministic computation:** calculator and constrained math utilities are implemented and have targeted tests.
+- **Semantic/symbolic answers:** curated concept graph and explicit rule engine exist; capability is bounded by encoded data and rules.
+- **Retrieval:** browser RAG and web-evidence components exist; retrieval is not evidence that a source supports a claim.
+- **Memory:** browser-local persistence exists in multiple profiles/stores; cross-device synchronization and a single canonical memory contract are not established by this pass.
+- **Evidence/receipts:** provenance, hashes, signatures and independent verifiers exist in parts; integrity/authenticity is not truth.
+- **Cryptography:** real Ed25519/WebCrypto code exists, but older security audits identify trust-anchor and key-lifecycle risks. Do not treat the whole system as production-secure.
+- **Autonomous agents:** planner, runtime and orchestration modules/tests exist; universal autonomous task completion is not established.
+- **Mathematical discovery:** exact-rational linear and bounded-degree polynomial candidate discovery exists over supplied features. It does not infer arbitrary semantic feature maps.
+- **Formal proof:** Lean theorems exist for specific signed-sum/DFS mathematical properties. A Python trace exported as Lean data is not a proof of Python execution refinement.
+- **Blind discovery:** previous blind experiment is a constrained finite benchmark; T13 protocol is now merged, but T13 sealed experiment has not yet been run.
+
+## 5. Confirmed research facts
+
+### 5.1 Structure discovery
+
+`research/structure-discovery/discovery.js` implements exact rational RREF/nullspace discovery using JavaScript BigInt fractions. It can propose homogeneous integer linear relations and bounded-degree polynomial candidates over caller-supplied feature rows.
+
+The tests cover elementary examples (graph handshake identity, directed incidence identities, partition-size conservation, and a polynomial sequence) plus false candidates, counterexamples and finite certificate checking.
+
+The module's own README correctly limits the claim: this is a narrow executable research prototype, not a universal theorem prover, not arbitrary concept discovery, and not a novel discovery system by itself. Related prior art includes QuickSpec, IsaCoSy, Hipster and FunSearch. Automatic conjecture generation plus counterexample checking is not novel in itself.
+
+### 5.2 Real Python DFS and Lean boundary
+
+The research track has a real iterative Python DFS in `research/lattice-lab/signed_sum_solver.py`, an execution trace collector, independent trace verifier and strict JSON-to-Lean data exporter.
+
+T13.1 added a provenance-aware feature extractor that first verifies the source-bound trace. It emits observed/derived state coordinates and tests provenance, tampering and root exhaustion. It does not itself discover an invariant.
+
+PR #459 was merged as `5eede669d61eb722bdc0485fbbe112cc2949812a`. Its 11 associated workflow runs completed successfully. The Automated Proof Pipeline included:
+- Lean build with warnings treated as errors;
+- discovery theorem/axiom checks;
+- executable POP axiom rejection;
+- generation and compilation of a real Python DFS trace as Lean data;
+- unfinished-proof placeholder rejection;
+- Velvet mutable DFS pilot;
+- finite exhaustive signed-sum regression.
+
+These checks validate their specific targets on PR head `e518f599cbe41040d2f2e7cb96b368f3e88cf777`. They do not prove universal Python-to-Lean refinement or autonomous mathematical discovery.
+
+PR #460, which defines the sealed blind-discovery protocol, was merged as `e760d411ac00115c094f0b7da83a466aac78f217`. It is a protocol document, not an experiment result.
+
+### 5.3 Existing blind experiment limits
+
+The existing `research/blind-experiment-01/` report describes a finite, pre-structured invariant-recovery experiment. It must not be presented as arbitrary blind mathematical discovery. T13 is a stricter follow-on with opaque structural features, a separated evaluator, sealed holdout, baselines, and explicit invalid-experiment outcomes.
+
+## 6. Open maintenance and security signals
+
+At the frozen baseline, open issues include:
+- #124 — consolidate browser signing keys / remove plaintext private JWK storage.
+- #126 — move cloud LLM API keys out of browser localStorage.
+- #131 — remove default AKSI Cortex password.
+- #386 — automated verification failure.
+- #128 — Autopilot failure tracker.
+- #179 — autonomous product release tracker.
+
+These issue titles are risk signals requiring current source-level revalidation; they are not by themselves proof that every reported defect remains present. The earlier `AKSI-SYSTEM-MAP.md` and `ED25519-SECURITY-AUDIT-2026-12-03.md` document specific historic findings and explicitly warn against treating signatures as truth or self-selected public keys as trusted identities. This audit pass does not close those issues.
+
+## 7. Engineering and CI observations
+
+The root `package.json` test script is a long, explicit chain of selected Node tests and scripts. It is not a single command that automatically executes every file under `tests/`. Separate GitHub workflows cover browser E2E, runtime, product integrity, Core v3, math/quantum, research and Lean.
+
+On the pre-merge main snapshot `d505bd5653630383186d9b3783da34a6a6fd7ffb`, the latest listed Pages, live smoke, quality, PR validation, verification, runtime, browser E2E, Core v3, autopilot, Math/Quantum and Unified Core runs were green. After T13 merges, main advanced to `e760d411...`; the post-merge CI for that exact SHA must be checked separately before calling the new main baseline green.
+
+A green workflow proves only that workflow's declared checks passed at its tested SHA. It does not prove that every route works, backend services are healthy, secrets are configured, or the whole product is production-ready.
+
+## 8. Audit gaps — still open
+
+This is explicitly **Pass 1**, not the completed full-system audit. Remaining work:
+1. Build an entrypoint-to-module call graph for the actual homepage/chat and canonical user flows.
+2. Run and inspect the complete relevant test suites on the exact current main SHA.
+3. Audit all 217 HTML pages by route category and test reachable links/assets.
+4. Trace all duplicate runtime, memory, evidence and crypto implementations to determine canonical vs legacy.
+5. Revalidate open security findings against current source and current backend.
+6. Audit the backend repository and live deployment separately; verify runtime health without inferring it from CI.
+7. Review all 23 open PRs for stale branches, duplicate work, base divergence and risk before merging/closing.
+8. Inspect the 6 open issues and map them to current code and tests.
+9. Benchmark discovery quality and false-positive rates against explicit baselines.
+10. Implement and run the sealed T13 experiment; report PASS/FAIL/NO_CANDIDATE/UNKNOWN/INVALID honestly.
+
+## 9. Decision
+
+Do not expand the number of named “intelligence” modules yet. The highest-value work is integration and verifiability: establish one tested user-facing execution path, one explicit evidence/receipt contract, clear memory boundaries, and a reproducible discovery pipeline with a hidden evaluator.
+
+The immediate research priority is T13 generic feature extraction and sealed evaluation, while security issues #124/#126/#131 and the main product integration remain parallel audit tracks.
+
+## 10. Primary source references
+
+- [Repository baseline](https://github.com/MILANA808/milana808.github.io/tree/e760d411ac00115c094f0b7da83a466aac78f217)
+- [README](../README.md)
+- [System map](../AKSI-SYSTEM-MAP.md)
+- [Product baseline](../docs/AKSI-PRODUCT-BASELINE-2026-11-15.md)
+- [Structure discovery README](structure-discovery/README.md)
+- [Discovery implementation](structure-discovery/discovery.js)
+- [Python DFS](lattice-lab/signed_sum_solver.py)
+- [T13 source audit](lattice-lab/T13_REAL_PYTHON_DFS_DISCOVERY_AUDIT.md)
+- [T13 blind protocol](lattice-lab/T13_BLIND_DFS_DISCOVERY_PROTOCOL.md)
+- [Ed25519 audit](../docs/ED25519-SECURITY-AUDIT-2026-12-03.md)
+- [Open security issue #124](https://github.com/MILANA808/milana808.github.io/issues/124)
+- [Open security issue #126](https://github.com/MILANA808/milana808.github.io/issues/126)
+- [Open security issue #131](https://github.com/MILANA808/milana808.github.io/issues/131)
