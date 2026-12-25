@@ -93,6 +93,22 @@ jobs:
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
 
+      - name: Generate and compile a real Python DFS trace as Lean data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/lattice-lab/python_execution_trace.py \\
+            --solver research/lattice-lab/signed_sum_solver.py \\
+            --weights 1,2 --radius 1 --scale 3 \\
+            --revision "$GITHUB_SHA" \\
+            --output /tmp/aksi-t9-trace.json
+          python3 research/lattice-lab/python_trace_to_lean.py \\
+            /tmp/aksi-t9-trace.json \\
+            --source research/lattice-lab/signed_sum_solver.py \\
+            --output research/lattice-lab/formal/T9GeneratedTrace.lean
+          cd research/lattice-lab/formal
+          lake env lean -DwarningAsError=true T9GeneratedTrace.lean
+
       - name: Reject unfinished Lean proof placeholders
         shell: bash
         run: |
