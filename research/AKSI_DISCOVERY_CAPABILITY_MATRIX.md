@@ -11,7 +11,7 @@ The repository already contains the research programme in `research/AKSI_AUTONOM
 
 The next research step should connect the existing finite conjecture machinery to a source-derived transition model, while preserving the distinction between human-supplied structure and structure inferred by the system.
 
-No existing research PR was merged as part of this audit.
+At the audit snapshot no research PR had been merged as part of the audit. After that snapshot, PR #447 was separately merged as a clearly disclosed finite baseline; it is not a blind experiment.
 
 ## 2. Capability / evidence matrix
 
@@ -37,12 +37,12 @@ No existing research PR was merged as part of this audit.
 
 ### Main
 - Default branch: `main`
-- Exact observed main HEAD: `94799eead5725169f2c2cf7184033232971efa69`
-- This commit includes the research-programme document through PR #445.
+- Exact observed main HEAD at audit time: `94799eead5725169f2c2cf7184033232971efa69`
+- Subsequent release update: PR #447 merged to `main` as `c1eabb92cb7359d49f32c9754851e362e7e0a72a`.
 
-### PR #447 — Experiment 01
+### PR #447 — Experiment 01 (finite baseline; not blind)
 - URL: https://github.com/MILANA808/milana808.github.io/pull/447
-- State: open; Draft; not merged.
+- State: merged; merge commit `c1eabb92cb7359d49f32c9754851e362e7e0a72a`.
 - Source head: `6f7d10bbd3a87f6cfe1c600f6d58c7bbbb41643d`
 - PR Pipeline #518: SUCCESS; the job log checks out the synthetic PR merge commit `dbf71e29278999632d7b48285b3ffed000527f07`, which merges that head into main `94799eead5725169f2c2cf7184033232971efa69`.
 - Lean build with `--wfail`: SUCCESS.
@@ -52,7 +52,7 @@ No existing research PR was merged as part of this audit.
 - Signed-sum finite regression: SUCCESS.
 - The separate theorem compilation and axiom check are explicit; do not describe the project-wide LeanChecker or project axiom audit as having audited that standalone file unless the relevant tool output says so.
 - No `push` workflow run was returned for the PR source head; the recorded PR run is an integration build of the synthetic merge tree.
-- PR #447's description was updated to record Pipeline #518 and the exact integration-build scope; PR remains Draft.
+- PR #447's result is a reproducible finite baseline only. Its synthetic oracle and task authorship are visible; do not describe it as a blind benchmark.
 
 ### PR #433 — finite-structure discovery
 - URL: https://github.com/MILANA808/milana808.github.io/pull/433
@@ -127,14 +127,13 @@ A single successful toy example is not enough to establish a general capability.
 
 ## 5. Immediate engineering order
 
-1. Keep PRs #447, #433, #434, and #443 open Draft; do not merge them as part of this audit.
-2. Correct the stale “CI pending” statement in #447's PR description as a metadata-only update, preserving its scope and Draft state.
-3. Audit the #433/#434 certificate grammar and close the JSON semantic mismatch before claiming cross-language equivalence.
-4. Build a capability adapter around the existing #433 candidate API; do not duplicate RREF/polynomial search.
-5. Choose a new target algorithm only after checking that its target invariant/proof is absent from discovery-visible files.
-6. Implement source-to-state extraction as a separately tested component.
-7. Add a sealed challenge evaluator and publish its protocol before running.
-8. Only then open a separate Draft PR for the source-to-conjecture experiment.
+1. Treat #447 as a merged finite baseline, not as the blind experiment.
+2. Keep #433/#434 and #443 separate until their dependency chains, current-base integration, and exact-head checks are closed.
+3. Audit the #433/#434 certificate grammar and resolve the documented cross-language JSON semantic mismatch before claiming equivalence.
+4. Build on the existing #433 candidate API; do not duplicate RREF/polynomial search.
+5. Run a genuinely blind experiment on an independently authored target, with no target invariant, coefficients, proof notes, or answer-specific features exposed to the discovery process.
+6. Put hidden scoring and reference answers behind an evaluator boundary that the discovery process cannot read; publish the sealed protocol and hashes before the run.
+7. Record candidate failures, challenge cases, proof attempts, budgets, and independent reproduction. A finite pass is not a universal proof.
 
 ## 6. Non-claims
 
