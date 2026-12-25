@@ -1,0 +1,106 @@
+name: AKSI T13.3 Sealed Blind Discovery
+on:
+  workflow_dispatch:
+    inputs:
+      experiment_label:
+        description: "Non-secret label for this sealed run"
+        required: true
+        default: "t13.3-first-sealed-run"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  training:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build source-verified training traces
+        run: |
+          python research/lattice-lab/t13_3_build_features.py \
+            --cases research/lattice-lab/t13_3_training_cases.json \
+            --output /tmp/aksi-t13-3-training.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-training
+          path: /tmp/aksi-t13-3-training.json
+          retention-days: 1
+
+  discovery:
+    needs: training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: aksi-t13-3-training
+          path: /tmp/aksi-t13-3-training
+      - name: Discover candidates using TRAIN only
+        run: |
+          node research/lattice-lab/t13_3_discover_cli.cjs \
+            /tmp/aksi-t13-3-training/aksi-t13-3-training.json \
+            /tmp/aksi-t13-3-discovery.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-discovery-report
+          path: /tmp/aksi-t13-3-discovery.json
+          retention-days: 30
+
+  independent-evaluator:
+    needs: discovery
+    runs-on: ubuntu-latest
+    env:
+      AKSI_T13_HOLDOUT_CASES_JSON: ${{ secrets.AKSI_T13_HOLDOUT_CASES_JSON }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: aksi-t13-3-discovery-report
+          path: /tmp/aksi-t13-3-discovery
+      - name: Generate hidden HOLDOUT inside evaluator job only
+        run: |
+          if [ -z "$AKSI_T13_HOLDOUT_CASES_JSON" ]; then
+            echo "::error::Set repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON to a JSON array of fresh holdout cases. No sealed experiment was run."
+            exit 1
+          fi
+          python research/lattice-lab/t13_3_build_features.py \
+            --cases-env AKSI_T13_HOLDOUT_CASES_JSON \
+            --output /tmp/aksi-t13-3-holdout.json
+      - name: Evaluate candidates with independent exact arithmetic
+        run: |
+          node research/lattice-lab/t13_3_evaluate_cli.cjs \
+            /tmp/aksi-t13-3-discovery/aksi-t13-3-discovery.json \
+            /tmp/aksi-t13-3-holdout.json \
+            /tmp/aksi-t13-3-evaluation.json
+          python - <<'PY'
+          import json
+          report = json.load(open('/tmp/aksi-t13-3-evaluation.json', encoding='utf-8'))
+          print(json.dumps({
+              'schema': report['schema'],
+              'holdout_observation_count': report['holdout_observation_count'],
+              'outcomes': report['outcomes'],
+              'evaluation_sha256': report['evaluation_sha256'],
+              'scope': 'finite-holdout-only'
+          }, sort_keys=True))
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+              out.write('## AKSI T13.3 independent evaluator\\n\\n')
+              out.write('Finite holdout only; this is not a universal proof.\\n\\n')
+              for item in report['outcomes']:
+                  out.write(f"- Candidate {item['candidate_index']}: {item['passing_rows']}/{item['checked_rows']} passed; accepted={item['accepted_on_finite_holdout']}\\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-evaluation
+          path: /tmp/aksi-t13-3-evaluation.json
+          retention-days: 90
