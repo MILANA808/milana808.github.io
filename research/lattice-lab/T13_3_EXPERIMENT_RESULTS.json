@@ -1,0 +1,29 @@
+{
+  "schema": "aksi.t13.3-experiment-results.v1",
+  "status": "not_run",
+  "sealed_experiment": false,
+  "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
+  "implementation": {
+    "discovery_engine": "research/structure-discovery/discovery.js",
+    "training_adapter": "research/lattice-lab/t13_3_training_discovery.js",
+    "independent_evaluator": "research/lattice-lab/t13_3_independent_evaluator.js",
+    "trace_builder": "research/lattice-lab/t13_3_build_features.py",
+    "training_cases": "research/lattice-lab/t13_3_training_cases.json",
+    "workflow": ".github/workflows/aksi-t13-3-sealed-blind.yml"
+  },
+  "claims": {
+    "exact_rational_training_discovery_implemented": true,
+    "independent_bigint_holdout_evaluator_implemented": true,
+    "real_python_dfs_training_pilot_ci_wired": true,
+    "sealed_holdout_executed": false,
+    "new_mathematical_invariant_discovered": false,
+    "universal_theorem_proved": false,
+    "novelty_established": false
+  },
+  "pending": [
+    "Run Research Lab CI on the final T13.3 pull request head.",
+    "Configure AKSI_T13_HOLDOUT_CASES_JSON with independent holdout cases.",
+    "Dispatch the sealed workflow from main.",
+    "Record evaluator artifact, workflow run URL, and exact evaluated commit SHA."
+  ]
+}
