@@ -1,6 +1,6 @@
 {
   "schema": "aksi.t13.3-experiment-results.v1",
-  "status": "public_validation_passed_structural_identities_only_sealed_run_pending",
+  "status": "public_validation_passed_known_structural_relations_sealed_run_pending",
   "sealed_experiment": false,
   "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
   "implementation": {
@@ -24,18 +24,19 @@
     "public_validation_found_validated_invariant": false,
     "polynomial_candidates_generated": true,
     "public_validation_found_structural_identities": true,
-    "public_validation_found_novel_invariant": false
+    "public_validation_found_novel_invariant": false,
+    "transition_relation_discovered_and_publicly_validated": true
   },
   "pending": [
     "Complete all required checks on the final PR head and merge only after they pass.",
     "Keep the public validation cases separate from any future secret holdout.",
     "Configure AKSI_T13_HOLDOUT_CASES_JSON with fresh independent cases.",
     "Dispatch the sealed workflow from main and preserve the evaluator artifact and exact SHA.",
-    "Explore transition-relation discovery and broader feature representations; do not claim novelty from stack depth or triangular frame-index identities."
+    "Explore richer semantic features or a different mathematical problem; do not relabel stack-depth and triangular-index identities as new knowledge."
   ],
   "training_only_pilot": {
-    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51859843883",
-    "pull_request_head_sha": "ed9aea45eb241e013189682353f6f3782eb8baf4",
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860307890",
+    "pull_request_head_sha": "ca2ca39dab2a85666b6787f139c528684a61c846",
     "source": "15 real signed_sum_solver.py cases; every trace independently verified before feature extraction",
     "observations": 181,
     "selected_opaque_features": 8,
@@ -44,6 +45,9 @@
     "polynomial_raw_candidates": 11,
     "polynomial_candidates_after_monomial_factor_deduplication": 5,
     "monomial_multiples_removed": 6,
+    "transition_observations": 166,
+    "transition_candidates": 1,
+    "transition_relation": "delta(f2) - delta(f4) = 0",
     "training_matrix_sha256": "5eceb43b9b42eb8ed7cb7d5d262ad99a332dc793cacc31b3b8f9eba99ae05958",
     "baseline": {
       "method": "univariate-all-zero-column-scan",
@@ -52,19 +56,23 @@
     }
   },
   "public_exploratory_validation": {
-    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51859843883",
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860307890",
     "observations": 61,
-    "candidates_evaluated": 5,
+    "polynomial_candidates_evaluated": 5,
     "polynomial_candidates_passing_all_rows": 4,
     "polynomial_candidates_rejected": 1,
-    "rejected_candidate": {
+    "rejected_polynomial_candidate": {
       "candidate_index": 4,
       "passing_rows": 53,
       "failing_rows": 8,
       "first_counterexample_residual": "-48"
     },
+    "transition_observations": 56,
+    "transition_candidates_evaluated": 1,
+    "transition_candidates_passing_all_rows": 1,
+    "transition_status": "evaluated",
     "scope": "public-validation-not-sealed",
-    "interpretation": "Four candidates pass this finite public set, but provenance shows they encode simple stack depth/frame-index identities and algebraic combinations. One additional polynomial candidate is falsified. No novel invariant is established."
+    "interpretation": "The passing state-polynomial and transition relations are consistent with simple path-depth, stack-frame-count, and frame-index identities in this solver's representation. One polynomial candidate was falsified. No novel invariant is established."
   },
   "false_positive_diagnostics": [
     {
@@ -114,6 +122,10 @@
     {
       "equation": "1 + 2*f5 - f4^2 + f2 = 0",
       "interpretation": "An algebraic combination of the preceding depth and triangular-sum identities; not an independent discovery."
+    },
+    {
+      "equation": "delta(f2) - delta(f4) = 0",
+      "interpretation": "The path-length and stack-frame-count increments agree between adjacent observed loop-state snapshots. This is the transition form of the same root-frame offset identity."
     }
   ]
 }
