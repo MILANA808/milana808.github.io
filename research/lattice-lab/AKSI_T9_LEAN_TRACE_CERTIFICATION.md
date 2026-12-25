@@ -44,7 +44,8 @@ The Lean module now adds:
   `PythonDFSStep` relation for the last adjacent pair.
 - `python_dfs_list_trace_to_reachable`: constructs the existing
   `PythonDFSReachable` proof from the proof-carrying list trace.
-- `PythonDFSTraceCertificate`: bundles the finite trace, the starting
+- `PythonDFSTraceCertificate`: bundles the finite trace, an equality binding
+  its start state to the concrete `pythonDFSInitialState`, the starting
   operational invariant, and an explicit terminal-success or root-exhaustion
   event.
 - `python_dfs_trace_certificate_reachable`: extracts concrete Python
@@ -93,6 +94,8 @@ New tests in `tests/test_t9_trace_import.py` cover:
 - decimal-number rejection;
 - unknown top-level field rejection;
 - trace digest tampering;
+- non-exact Boolean-as-integer event sequence rejection;
+- unknown nested event-payload field rejection;
 - source-file mismatch.
 
 The existing T8 tests remain in place. The main Python regression workflow
