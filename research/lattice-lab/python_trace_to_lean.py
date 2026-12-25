@@ -81,7 +81,6 @@ def render_lean(trace: dict[str, Any], source_path: str | Path) -> str:
         raise ValueError("moduli must be exact integers >= 2")
 
     source = Path(source_path)
-    verify_trace(trace, source)
     if source_meta["path"] != source.name:
         raise ValueError("trace source basename does not match supplied source")
     if not source_meta["revision"]:
@@ -129,6 +128,10 @@ def render_lean(trace: dict[str, Any], source_path: str | Path) -> str:
             "{ stack := [" + ", ".join(frames) + "], path := "
             + lean_list(payload["path"]) + " }"
         )
+
+    # Structural schema checks deliberately precede semantic verification so
+    # malformed event objects are rejected by this import boundary itself.
+    verify_trace(trace, source)
     if not states:
         raise ValueError("trace has no loop-boundary states; this exporter only handles nonempty DFS runs")
 
