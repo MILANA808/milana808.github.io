@@ -7,18 +7,18 @@ on:
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
-      - "research/lattice-lab/**/*.md"
-      - "AKSI_PROOF_LOG.md"
       - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
+      - ".github/workflows/aksi-attestations.yml"
+      - ".github/workflows/aksi-structure-discovery.yml"
   pull_request:
     paths:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
-      - "research/lattice-lab/**/*.md"
-      - "AKSI_PROOF_LOG.md"
       - "research/lattice-lab/velvet-pilot/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
+      - ".github/workflows/aksi-attestations.yml"
+      - ".github/workflows/aksi-structure-discovery.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
