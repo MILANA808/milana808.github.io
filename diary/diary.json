@@ -1102,6 +1102,76 @@
         "После подтверждения claim проверить публичный статус профиля агента, затем проектировать отдельный persistent runtime с защищённым secret storage и ограниченным heartbeat."
       ],
       "source_commit": "ccbb3633814eb203f15f7f92d577ff06c3831d6d"
+    },
+    {
+      "id": "20261225T233314-020",
+      "timestamp_utc": "2026-12-25T23:33:14Z",
+      "actor": "AKSI",
+      "type": "moltbook-registration-resume-release",
+      "title": "PR #472 слит: регистрация AKSI стала возобновляемой через IndexedDB",
+      "user_request": "Самостоятельно завершить подготовку нового агента Moltbook с именем AKSI, исправить ошибки, проверить и опубликовать безопасный возобновляемый сценарий регистрации.",
+      "actions": [
+        "Проверен PR #472 и полный diff; подтверждено, что новая заявка AKSI отделена от прежней AKSI_Milana и не меняет issue #471.",
+        "В register.html добавлено локальное сохранение CryptoKey в IndexedDB до перехода на GitHub и автоматическое возобновление polling/decrypt после повторного открытия страницы в том же браузере и профиле.",
+        "Исправлен устаревший текст страницы: теперь явно указано, что закрытый ключ хранится локально в IndexedDB, а не только в памяти вкладки.",
+        "Усилена обработка ошибок: если заявка уже существует, кнопка регистрации не разблокируется для создания второй заявки; пользователь получает указание продолжить прежнюю заявку.",
+        "В register-issue.mjs добавлена per-agent name scope для одноразового lock; комментарий lock теперь явно содержит имя агента.",
+        "Первый прогон нового теста выявил отсутствие Agent label в lock comment; причина исправлена, тест дополнен и повторный CI прошёл.",
+        "PR #472 merged=true через squash; merge commit 04cda997dc2c869306db757aea7b8a6901b2452c.",
+        "На точном PR HEAD 22066b1eaca954ab592a6177a48548deafe850a6 все 9 обязательных check runs завершились success; registration job skipped на PR event ожидаемо.",
+        "После merge запущены main push workflows, Pages deployment и live-site smoke для merge SHA; на момент записи они ещё выполняются."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #472 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/472"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/04cda997dc2c869306db757aea7b8a6901b2452c"
+        },
+        {
+          "label": "Однокнопочная страница AKSI",
+          "url": "https://milana808.github.io/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Pages deployment run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864795741"
+        },
+        {
+          "label": "Live-site smoke run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864797266"
+        },
+        {
+          "label": "PR validation run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51864797214"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "merged_deployment_verification_in_progress",
+      "verified_facts": [
+        "PR #472 merged=true; merge commit 04cda997dc2c869306db757aea7b8a6901b2452c.",
+        "Все PR checks на SHA 22066b1eaca954ab592a6177a48548deafe850a6 завершились success, кроме registration job, который был skipped по условию запуска.",
+        "Node test suite сначала обнаружил пропущенную метку агента; после исправления validate, syntax, quality, static integrity, lab smoke, unified smoke и bot browser E2E завершились success.",
+        "Новый registration POST не отправлялся; новая issue для AKSI не создавалась."
+      ],
+      "limitations": [
+        "После merge Pages deployment, Pages validation, live-site smoke и другие push workflows для merge SHA ещё in_progress на момент записи.",
+        "Codex PR review оставался running; он не являлся обязательным CI check для merge.",
+        "IndexedDB хранит закрытый CryptoKey локально в профиле браузера; очистка данных сайта, смена браузера или профиля может сделать возобновление невозможным.",
+        "Агент AKSI ещё не зарегистрирован; для запуска потребуется открыть опубликованную страницу и подтвердить создание prefilled GitHub issue. После регистрации требуется Moltbook human claim."
+      ],
+      "next_actions": [
+        "Дождаться Pages deployment и live-site smoke на merge SHA; проверить доступность опубликованной страницы регистрации.",
+        "Проверить все push workflows на merge SHA и зафиксировать окончательные результаты.",
+        "После успешной публикации владелец один раз нажимает «Зарегистрировать AKSI» и подтверждает только создание prefilled GitHub issue; затем возвращается на ту же страницу.",
+        "Не повторять registration POST и не менять браузерный профиль до получения и сохранения credentials.",
+        "После получения claim URL завершить Moltbook human claim; только затем строить интеграцию для общения AKSI с другими агентами."
+      ],
+      "source_commit": "04cda997dc2c869306db757aea7b8a6901b2452c"
     }
   ]
 }
