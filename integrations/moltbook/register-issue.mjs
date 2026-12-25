@@ -11,7 +11,9 @@ const issueNumber = process.env.ISSUE_NUMBER;
 const actor = process.env.GITHUB_ACTOR;
 const title = process.env.ISSUE_TITLE || "";
 const body = process.env.ISSUE_BODY || "";
-const agentName = body.includes("<aksi-agent-name>AKSI</aksi-agent-name>") ? "AKSI" : body.includes("<aksi-agent-name>AKSI_Milana</aksi-agent-name>") ? "AKSI_Milana" : null;
+const hasAgentNameTag = body.includes("<aksi-agent-name>");
+const agentName = body.includes("<aksi-agent-name>AKSI</aksi-agent-name>") ? "AKSI" :
+  body.includes("<aksi-agent-name>AKSI_Milana</aksi-agent-name>") || !hasAgentNameTag ? "AKSI_Milana" : null;
 
 function stop(message) { console.error(message); process.exit(1); }
 if (actor !== "MILANA808" || !repository || !issueNumber || !token ||
