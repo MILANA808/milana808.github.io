@@ -1,0 +1,88 @@
+# AKSI T10.2 — Constructive POP Transition Recognition
+
+**Status:** POP recognizer implemented; final exact-head CI and theorem-specific constructive audit pending.
+**Repository:** `MILANA808/milana808.github.io`
+**PR:** [#452](https://github.com/MILANA808/milana808.github.io/pull/452)
+**Base T9 HEAD:** `99817317e1b8bc6d01f7ae41060e58f7409ede38`
+**Research area:** `research/lattice-lab/`
+**Formal source:** `research/lattice-lab/formal/AksiLatticeFormal.lean`
+
+## 1. Concrete POP contract
+
+For the existing bottom-first Python stack, a POP transition has the exact shape:
+
+- Source stack: `rest ++ [parent, child]`.
+- Target stack: `rest ++ [parent]`.
+- Target path: `source.path.dropLast`.
+- Child cursor: strictly greater than the radius.
+
+The original `PythonDFSStep.pop` relation and invariant have not been weakened or strengthened.
+
+## 2. Implemented constructive recognizer
+
+The Lean source now contains:
+
+- `PythonDFSLastTwoWitness`: proof-carrying final-two stack decomposition.
+- `pythonDFSLastTwo`: non-dependent reverse-stack match plus an explicit executable equality check for the reconstruction equation.
+- `pythonDFSLastTwo_complete`: every explicit final-two decomposition is recognized.
+- `PythonDFSPopWitness`: source/target stack and path witness plus exhausted-child condition.
+- `pythonDFSRecognizePop`: extracts the witness from source and target states using decidable comparisons.
+- `pythonDFSRecognizePop_sound`: constructs the original `PythonDFSStep.pop`.
+- `pythonDFSRecognizePop_complete`: any target state satisfying the exact POP equations is recognized.
+
+The completeness proof no longer rewrites the scrutinee of a dependent equation-binder match. The recognizer's stack split uses a non-dependent match and an explicit decidable reconstruction equality.
+
+## 3. Negative checks added
+
+The formal source now includes compile-time negative examples for:
+
+1. empty source stack;
+2. singleton source stack;
+3. child cursor not yet beyond the radius;
+4. target stack mismatch;
+5. target path mismatch.
+
+The positive completeness theorem covers the exact accepted transition shape.
+
+## 4. Axiom boundary
+
+The prior exact code build reported:
+
+- `pythonDFSRecognizePop_sound`: `[propext, Classical.choice, Quot.sound]`;
+- `pythonDFSRecognizePop_complete`: `[propext]`.
+
+The soundness theorem's axiom set includes the transition relation's dependency graph; it must not be attributed automatically to the executable recognizer itself.
+
+A separate audit module now prints the axioms of only:
+
+- `pythonDFSLastTwo`;
+- `pythonDFSRecognizePop`.
+
+The proof pipeline rejects `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable` for those two executable declarations. This specific gate must pass before calling the recognizer constructive.
+
+## 5. Exact verification state
+
+Code-complete HEAD `9cb661f71afcf91d6ca62ad9c9e91581d54f93d8` passed:
+
+- `lake build --wfail` (8,925 jobs);
+- LeanChecker;
+- global axiom audit (1,339 declarations under `[propext, Classical.choice, Quot.sound]`);
+- Python DFS trace generation and Lean compilation;
+- finite Python regression;
+- Velvet mutable DFS invariant pilot;
+- placeholder scan: no `sorry`, `admit`, or `sorryAx`.
+
+The final exact-head run for the newly added negative examples, function-specific axiom gate, and bounded CI workflow is pending. No merge is claimed yet.
+
+## 6. Not implemented
+
+This PR does not implement:
+
+- ADVANCE recognizer;
+- PUSH recognizer;
+- unified constructive `PythonDFSStep` decider;
+- arbitrary trace recognizer;
+- theorem/proof synthesis;
+- universal refinement proof from concrete Python execution to all Lean transitions.
+
+The Python implementation remains unchanged. Finite tests and imported traces are not universal Python refinement proofs.

@@ -1,0 +1,165 @@
+name: AKSI guarded auto-merge (non-main PRs only)
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
+    paths:
+      - "research/lattice-lab/formal/AksiLatticeFormal.lean"
+      - "AKSI_PROOF_LOG.md"
+      - "scripts/**"
+      - ".github/workflows/aksi-*.yml"
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: ["AKSI Automated Proof Pipeline"]
+    types: [completed]
+
+permissions:
+  actions: read
+  checks: read
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: aksi-auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  guarded-auto-merge:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure the frozen-change label exists
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            try {
+              await github.rest.issues.createLabel({
+                owner, repo,
+                name: "aksi-frozen-change",
+                color: "b60205",
+                description: "Frozen formal-proof or DFS source change; requires two human approvals."
+              });
+            } catch (error) {
+              if (error.status !== 422) throw error;
+              core.info("Label aksi-frozen-change already exists.");
+            }
+
+      - name: Evaluate path, base, CI, and human approval gates
+        id: gate
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            let pr;
+
+            if (context.eventName === "workflow_run") {
+              const run = context.payload.workflow_run;
+              if (run.name !== "AKSI Automated Proof Pipeline" || run.conclusion !== "success") {
+                core.info("Proof Pipeline did not succeed; no merge action.");
+                return;
+              }
+              const linked = run.pull_requests || [];
+              let number = linked[0]?.number;
+              if (!number && run.head_branch) {
+                const candidates = await github.rest.pulls.list({
+                  owner, repo, state: "open", head: `${owner}:${run.head_branch}`, per_page: 100
+                });
+                number = candidates.data.find(candidate =>
+                  candidate.head.ref === run.head_branch
+                )?.number;
+              }
+              if (!number) {
+                core.info("Workflow run is not associated with an open PR.");
+                return;
+              }
+              const response = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              pr = response.data;
+              if (linked[0]?.head?.sha && pr.head.sha !== linked[0].head.sha) {
+                core.info("PR head changed after this workflow run; waiting for CI on the new SHA.");
+                return;
+              }
+            } else {
+              pr = context.payload.pull_request;
+            }
+
+            if (!pr || pr.state !== "open") {
+              core.info("No open PR; stop.");
+              return;
+            }
+            if (pr.base.ref === "main") {
+              core.info("Automatic merge into main is forbidden.");
+              return;
+            }
+
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+            const allowed = path =>
+              path === "research/lattice-lab/formal/AksiLatticeFormal.lean" ||
+              path === "AKSI_PROOF_LOG.md" ||
+              path.startsWith("scripts/") ||
+              /^\.github\/workflows\/aksi-[^/]+\.ya?ml$/.test(path);
+
+            if (!files.length || !files.every(file => allowed(file.filename))) {
+              core.info("PR contains paths outside the explicit AKSI allowlist.");
+              return;
+            }
+
+            const frozen = files.some(file =>
+              file.filename === "research/lattice-lab/formal/AksiLatticeFormal.lean" ||
+              (file.filename.startsWith("research/lattice-lab/") && file.filename.endsWith(".py"))
+            );
+            const labels = (pr.labels || []).map(label => label.name);
+            if (frozen && !labels.includes("aksi-frozen-change")) {
+              core.info("Frozen-file PR requires the aksi-frozen-change label.");
+              return;
+            }
+
+            const reviews = await github.paginate(
+              github.rest.pulls.listReviews,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+            reviews.sort((a, b) => new Date(a.submitted_at || 0) - new Date(b.submitted_at || 0));
+            const latestByReviewer = new Map();
+            for (const review of reviews) {
+              const login = review.user?.login;
+              if (!login || review.user?.type === "Bot" || login.endsWith("[bot]") ||
+                  login.toLowerCase() === pr.user.login.toLowerCase() || !review.submitted_at) continue;
+              latestByReviewer.set(login, review.state);
+            }
+            const approvals = [...latestByReviewer.entries()]
+              .filter(([, state]) => state === "APPROVED").length;
+            const requiredApprovals = frozen ? 2 : 1;
+            if (approvals < requiredApprovals) {
+              core.info(`Human approvals: ${approvals}/${requiredApprovals}; no merge action.`);
+              return;
+            }
+
+            const runs = await github.rest.actions.listWorkflowRunsForRepo({
+              owner, repo, head_sha: pr.head.sha, event: "pull_request", per_page: 100
+            });
+            const successfulPipeline = runs.data.workflow_runs.some(run =>
+              run.name === "AKSI Automated Proof Pipeline" &&
+              run.conclusion === "success" &&
+              (run.pull_requests || []).some(linked => linked.number === pr.number &&
+                linked.head?.sha === pr.head.sha)
+            );
+            if (!successfulPipeline) {
+              core.info("No successful AKSI Automated Proof Pipeline for this exact PR head SHA.");
+              return;
+            }
+
+            core.setOutput("eligible", "true");
+            core.setOutput("pr_number", String(pr.number));
+            core.info(`All gates passed for PR #${pr.number}; requesting GitHub auto-merge.`);
+
+      - name: Request squash auto-merge
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.gate.outputs.pr_number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --squash

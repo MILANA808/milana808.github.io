@@ -1,0 +1,16 @@
+name = "aksiVelvetPilot"
+version = "0.1.0"
+defaultTargets = ["AksiVelvetPilot"]
+
+[[require]]
+name = "velvet"
+git = "https://github.com/verse-lab/velvet"
+rev = "099babae725f61d81c659aec7ef3d865e409a15e"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "AksiVelvetPilot"
