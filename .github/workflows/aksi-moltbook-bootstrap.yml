@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "integrations/moltbook/**"
+      - "diary/diary.json"
       - ".github/workflows/aksi-moltbook-bootstrap.yml"
   push:
     branches:
