@@ -5,6 +5,12 @@
 
 ## Priority 0 — establish a trustworthy baseline
 
+### P0.0 Test-to-CI coverage map
+- The root package test script names 48 of 86 test-like files under `tests/`; 38 are not directly named there.
+- Map all test-like files to the exact workflow/job that executes them.
+- Run uncovered tests or justify exclusion with a recorded reason.
+- Avoid claiming full test coverage from one green aggregate workflow.
+
 ### P0.1 Exact-main verification
 - Run required product, quality, browser, runtime and research workflows on the exact main SHA after merges.
 - Record every check with workflow URL, tested SHA and conclusion.
