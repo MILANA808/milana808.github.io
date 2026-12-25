@@ -9935,17 +9935,19 @@ this proposition.
 -/
 
 /-- A finite, nonempty list of Python DFS states whose adjacent states are
-connected by the existing concrete Python transition relation. -/
+connected by the existing concrete Python transition relation. The
+induction grows the trace at its right edge so reachability composes in the
+same direction as the existing inductive relation. -/
 inductive PythonDFSListTrace
     (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
     PythonDFSState → PythonDFSState → List PythonDFSState → Prop where
   | singleton (state : PythonDFSState) :
       PythonDFSListTrace r weights moduli state state [state]
-  | step {start next finish : PythonDFSState}
-      {tail : List PythonDFSState}
-      (hstep : PythonDFSStep r weights moduli start next)
-      (hrest : PythonDFSListTrace r weights moduli next finish tail) :
-      PythonDFSListTrace r weights moduli start finish (start :: tail)
+  | snoc {start previous finish : PythonDFSState}
+      {prefix : List PythonDFSState}
+      (hprefix : PythonDFSListTrace r weights moduli start previous prefix)
+      (hstep : PythonDFSStep r weights moduli previous finish) :
+      PythonDFSListTrace r weights moduli start finish (prefix ++ [finish])
 
 /-- Every proof-carrying list trace constructs the already-existing
 inductive reachability proof. No transition is inferred from JSON or trusted
@@ -9958,7 +9960,7 @@ theorem python_dfs_list_trace_to_reachable
   induction htrace with
   | singleton state =>
       exact PythonDFSReachable.refl
-  | step hstep hrest ih =>
+  | snoc hprefix hstep ih =>
       exact PythonDFSReachable.step ih hstep
 
 /-- A T9 certificate combines a nonempty proof-carrying trace, the invariant
