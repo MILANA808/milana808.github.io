@@ -9944,10 +9944,10 @@ inductive PythonDFSListTrace
   | singleton (state : PythonDFSState) :
       PythonDFSListTrace r weights moduli state state [state]
   | snoc {start previous finish : PythonDFSState}
-      {prefix : List PythonDFSState}
-      (hprefix : PythonDFSListTrace r weights moduli start previous prefix)
+      {statesPrefix : List PythonDFSState}
+      (hprefix : PythonDFSListTrace r weights moduli start previous statesPrefix)
       (hstep : PythonDFSStep r weights moduli previous finish) :
-      PythonDFSListTrace r weights moduli start finish (prefix ++ [finish])
+      PythonDFSListTrace r weights moduli start finish (statesPrefix ++ [finish])
 
 /-- Every proof-carrying list trace constructs the already-existing
 inductive reachability proof. No transition is inferred from JSON or trusted
@@ -10013,10 +10013,10 @@ theorem python_dfs_trace_certificate_terminal_refines_lean
           (pythonDFSStateToLean certificate.finish)
           (pythonDFSStateToLean exhausted) := by
   rcases certificate.terminal with hsuccess | ⟨exhausted, hexhausted⟩
-  · exact Or.inl (python_terminal_success_refines_lean hsuccess)
+  · exact Or.inl (python_terminal_success_refines_lean r weights moduli hsuccess)
   · exact Or.inr
       ⟨pythonDFSStateToLean exhausted,
-        python_root_exhaustion_refines_lean hexhausted⟩
+        python_root_exhaustion_refines_lean r hexhausted⟩
 
 #print axioms python_dfs_list_trace_to_reachable
 #print axioms python_dfs_trace_certificate_reachable
