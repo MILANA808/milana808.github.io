@@ -64,17 +64,47 @@ def render_lean(trace: dict[str, Any], source_path: str | Path) -> str:
         raise ValueError("runtime metadata fields do not match schema")
     if set(trace["input"]) != {"weights", "radius", "scale", "moduli"}:
         raise ValueError("input fields do not match schema")
+    source_meta = trace["source"]
+    runtime = trace["runtime"]
+    inp = trace["input"]
+    if not all(isinstance(source_meta.get(k), str) for k in ("path", "sha256", "git_blob_sha1", "revision")):
+        raise ValueError("source metadata values must be strings")
+    if not all(isinstance(runtime.get(k), str) for k in ("implementation", "version")):
+        raise ValueError("runtime metadata values must be strings")
+    if type(inp.get("weights")) is not list or any(type(x) is not int for x in inp["weights"]):
+        raise ValueError("weights must be exact integer values")
+    if type(inp.get("radius")) is not int or inp["radius"] < 0:
+        raise ValueError("radius must be a nonnegative exact integer")
+    if type(inp.get("scale")) is not int:
+        raise ValueError("scale must be an exact integer")
+    if type(inp.get("moduli")) is not list or any(type(x) is not int or x < 2 for x in inp["moduli"]):
+        raise ValueError("moduli must be exact integers >= 2")
+
     source = Path(source_path)
     verify_trace(trace, source)
-    if trace["source"]["path"] != source.name:
+    if source_meta["path"] != source.name:
         raise ValueError("trace source basename does not match supplied source")
-    if not isinstance(trace["source"]["revision"], str) or not trace["source"]["revision"]:
+    if not source_meta["revision"]:
         raise ValueError("source revision must be a nonempty string")
 
     states = []
-    for event in trace["events"]:
-        if event["kind"] != "loop_state":
+    for expected_seq, event in enumerate(trace["events"]):
+        if type(event) is not dict or set(event) != {"seq", "kind", "payload"}:
+            raise ValueError("event fields do not match schema")
+        if type(event["seq"]) is not int or event["seq"] != expected_seq:
+            raise ValueError("event sequence must use exact contiguous integers")
+        if type(event["kind"]) is not str or type(event["payload"]) is not dict:
+            raise ValueError("invalid event kind or payload")
+        if event["kind"] == "viability_query":
+            if set(event["payload"]) != {"index", "partial", "candidates", "viable"}:
+                raise ValueError("viability_query payload has missing or unknown fields")
             continue
+        if event["kind"] == "function_return":
+            if set(event["payload"]) != {"result"}:
+                raise ValueError("function_return payload has missing or unknown fields")
+            continue
+        if event["kind"] != "loop_state":
+            raise ValueError("unknown event kind")
         payload = event["payload"]
         if set(payload) != {"stack", "path", "line"}:
             raise ValueError("loop_state payload has missing or unknown fields")
