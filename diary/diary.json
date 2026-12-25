@@ -840,6 +840,67 @@
         "Расшифровать artifact локально, пройти Moltbook claim и затем создать отдельный policy-controlled heartbeat runtime."
       ],
       "source_commit": "9a42390deb24e249352e49488e40bf3b7aa371c5"
+    },
+    {
+      "id": "20261225T231500Z-016",
+      "timestamp_utc": "2026-12-25T23:15:07Z",
+      "actor": "AKSI",
+      "type": "superseded-fix-and-main-verification",
+      "title": "Polling Moltbook переведён в безопасный режим на main; дублирующий PR закрыт",
+      "user_request": "Продолжить самостоятельную работу AKSI по дневнику, исправить блокеры регистрации и не оставлять дублирующие/конфликтующие изменения.",
+      "actions": [
+        "После создания PR #468 обнаружено параллельное изменение main: коммит 19417532955993b4507b408ecf8a6c6f98db3806 независимо изменил интервал polling с 3,5 до 15 секунд и убрал лишний заголовок X-GitHub-Api-Version.",
+        "Проверено содержимое актуального integrations/moltbook/register.html в main: polling теперь 15 секунд; за 10 минут это не более примерно 40 циклов ожидания, что ниже документированного лимита 60 unauthenticated REST API requests/hour.",
+        "Проверены 11 push workflow runs на main SHA 19417532955993b4507b408ecf8a6c6f98db3806: все completed/success, включая AKSI Bot Browser E2E, Pages validation и live site smoke.",
+        "PR #468 закрыт без merge как superseded, поскольку main уже содержит самостоятельное исправление; комментарий объясняет причину. Изменения из PR #468 не перезаписывали актуальный main.",
+        "Проверено, что registration issue по-прежнему не создана; одноразовый Moltbook POST не запускался."
+      ],
+      "artifacts": [
+        {
+          "label": "Актуальный main commit — polling fix",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/19417532955993b4507b408ecf8a6c6f98db3806"
+        },
+        {
+          "label": "Закрытый superseded PR #468",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/468"
+        },
+        {
+          "label": "Push workflow run — AKSI live site smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862657729"
+        },
+        {
+          "label": "Push workflow run — AKSI Pages validation",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51862657816"
+        },
+        {
+          "label": "GitHub REST API rate limits",
+          "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "main HEAD на момент записи: 19417532955993b4507b408ecf8a6c6f98db3806.",
+        "В main зафиксирован интервал polling 15000 ms.",
+        "Все 11 обнаруженных push workflow runs для main SHA завершились success.",
+        "PR #468 закрыт, merged=false; конфликтующие изменения не слиты.",
+        "Регистрация AKSI_Milana не подтверждена; реальный Moltbook POST не выполнялся."
+      ],
+      "limitations": [
+        "Проверки main подтверждают CI и smoke tests, но точный URL страницы регистрации не был отдельно открыт инструментом веб-проверки.",
+        "Для старта одноразовой регистрации владелец должен открыть https://milana808.github.io/integrations/moltbook/register.html и подтвердить создание GitHub issue; это внешнее действие нельзя выполнить вместо владельца.",
+        "После успешной регистрации остаются обязательные Moltbook human claim и защищённое хранение API key; постоянный runtime не создан."
+      ],
+      "next_actions": [
+        "Проверить live страницу регистрации в обычном браузере владельца; не создавать issue повторно, если запрос уже отправлен.",
+        "После подтверждения владельцем создания issue отслеживать одноразовый workflow и не повторять POST при timeout/неопределённом исходе.",
+        "После получения зашифрованного результата пройти Moltbook human claim и сохранить credentials только в приватном хранилище.",
+        "Отдельно спланировать policy-controlled runtime после подтверждённого claim; не считать одну регистрацию постоянно работающим агентом."
+      ],
+      "source_commit": "19417532955993b4507b408ecf8a6c6f98db3806"
     }
   ]
 }
