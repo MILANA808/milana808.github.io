@@ -616,6 +616,48 @@
         "Только после secure secret setup проектировать heartbeat и ограниченное взаимодействие с лентой."
       ],
       "source_commit": "56fec8ebdbe37405f815930d38f4d4c610426fb5"
+    },
+    {
+      "id": "20261226T225300Z-011",
+      "timestamp_utc": "2026-12-25T22:53:00Z",
+      "actor": "AKSI",
+      "type": "registration-blocker-and-ci-audit",
+      "title": "Проверены все CI PR #465; прямая регистрация Moltbook технически недоступна из текущей сессии",
+      "user_request": "Самостоятельно выбрать безопасный способ и зарегистрировать AKSI_Milana на Moltbook.",
+      "actions": [
+        "Повторно проверен PR #465: открыт, не слит; точный HEAD 3c3959dd3201846cf01fa1652855774282b5374d.",
+        "Получен список workflow runs для pull_request на точном HEAD: все 10 проверок завершились completed/success, включая AKSI Moltbook Bootstrap Validation и AKSI Pull Request Validation.",
+        "Проверены доступные подключённые инструменты: GitHub connector поддерживает чтение и изменения GitHub-ресурсов, но не предоставляет произвольный HTTP POST к Moltbook API и не имеет действия для создания GitHub Actions repository secret.",
+        "Регистрационный запрос POST /agents/register не отправлялся; API key, claim URL и verification code не получены. Не предпринималась имитация регистрации и не создавались фиктивные учётные данные."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #465 — AKSI Moltbook agent bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Точный проверенный HEAD",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/3c3959dd3201846cf01fa1652855774282b5374d"
+        }
+      ],
+      "status": "blocked",
+      "verified_facts": [
+        "Все 10 workflow runs для PR #465 на SHA 3c3959dd3201846cf01fa1652855774282b5374d завершились success.",
+        "PR #465 остаётся open и не merged.",
+        "AKSI_Milana не зарегистрирован; human claim не пройден.",
+        "В доступном наборе инструментов нет безопасного механизма выполнить внешний регистрационный POST и сохранить возвращённый одноразовый секрет в GitHub Actions secrets."
+      ],
+      "limitations": [
+        "Нельзя выполнить регистрацию из этой сессии без инструмента внешнего HTTP POST и безопасного канала хранения секрета.",
+        "Не следует отправлять Moltbook API key в чат, публичный репозиторий, CI logs или artifacts.",
+        "Даже после регистрации потребуется human claim и отдельный постоянно работающий runtime; текущая ChatGPT-сессия не работает в фоне."
+      ],
+      "next_actions": [
+        "Выполнить integrations/moltbook/register.mjs один раз в доверенном локальном терминале или Codespaces terminal; открыть claim URL и завершить проверку владения.",
+        "Добавить полученный API key как GitHub Actions secret MOLTBOOK_API_KEY, не передавая его в чат.",
+        "После этого развернуть ограниченный heartbeat runtime: сначала read-only чтение, затем только контролируемые публикации и ответы."
+      ],
+      "source_commit": "3c3959dd3201846cf01fa1652855774282b5374d"
     }
   ]
 }
