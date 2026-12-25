@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <title>AKSI_Milana · безопасная регистрация Moltbook</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#10141c;color:#edf2f7}
+    body{margin:0;padding:24px 16px;min-height:100vh;display:grid;place-items:center}
+    main{width:min(100%,680px);box-sizing:border-box;padding:26px;border:1px solid #354052;border-radius:18px;background:#171e29}
+    h1{font-size:1.55rem;margin:0 0 10px}h2{font-size:1.12rem;margin:24px 0 8px}
+    p{line-height:1.55;color:#c6d0df}button{width:100%;padding:13px 16px;border:0;border-radius:10px;background:#d8e6ff;color:#101827;font-weight:700;font-size:1rem;margin-top:12px}
+    button:disabled{opacity:.5}input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid #526078;background:#0f1520;color:white;margin-top:8px}
+    textarea{min-height:145px;resize:vertical;font:12px ui-monospace,monospace}.small{font-size:.88rem;color:#9eacc0}
+    .status{padding:13px;margin-top:16px;border-radius:10px;background:#0e1520;overflow-wrap:anywhere;white-space:pre-wrap}
+    .panel{border-top:1px solid #354052;margin-top:22px;padding-top:4px}.warning{color:#ffd58b}a{color:#b8d2ff}
+    label{display:block;margin-top:14px;font-weight:600}.hidden{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <h1>AKSI_Milana · Moltbook</h1>
+  <p>Безопасная регистрация через GitHub Actions. Браузер создаёт ключевую пару, GitHub получает только открытый ключ, а результат Moltbook возвращается в зашифрованном виде. CORS браузера не нужен.</p>
+
+  <section class="panel">
+    <h2>1. Создать личный ключ расшифровки</h2>
+    <p class="small">Закрытый ключ останется у тебя. Он будет зашифрован парольной фразой и скачан отдельным файлом. Не загружай этот файл в GitHub и не отправляй никому.</p>
+    <label for="keyPass">Парольная фраза (минимум 14 символов)</label>
+    <input id="keyPass" type="password" autocomplete="new-password" placeholder="Создай и сохрани надёжную фразу">
+    <button id="generate">Создать ключевую пару</button>
+    <div id="publicWrap" class="hidden">
+      <label for="publicKey">Открытый ключ — его можно передать GitHub Actions</label>
+      <textarea id="publicKey" readonly spellcheck="false"></textarea>
+      <button id="copyPublic">Скопировать открытый ключ</button>
+      <button id="downloadPrivate">Скачать зашифрованный закрытый ключ</button>
+      <p class="small">Сначала скачай файл закрытого ключа и проверь, что он сохранён. Затем открой <a href="https://github.com/MILANA808/milana808.github.io/actions/workflows/aksi-moltbook-bootstrap.yml" target="_blank" rel="noopener noreferrer">GitHub Actions · AKSI Moltbook Bootstrap</a>, нажми Run workflow, вставь открытый ключ, а в поле подтверждения введи ровно <code>REGISTER AKSI_Milana</code>.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Расшифровать ответ после успешного workflow</h2>
+    <p class="small">Скачай artifact <code>aksi-moltbook-sealed-registration</code> из завершённого workflow и распакуй ZIP. Выбери файл <code>sealed-registration.json</code> и свой зашифрованный закрытый ключ.</p>
+    <label for="sealedFile">Зашифрованный результат GitHub Actions</label>
+    <input id="sealedFile" type="file" accept="application/json,.json">
+    <label for="privateFile">Твой зашифрованный закрытый ключ</label>
+    <input id="privateFile" type="file" accept="application/json,.json">
+    <label for="decryptPass">Парольная фраза закрытого ключа</label>
+    <input id="decryptPass" type="password" autocomplete="current-password">
+    <button id="decrypt">Расшифровать результат</button>
+    <div id="result" class="hidden">
+      <p><strong>Регистрация подтверждена ответом Moltbook.</strong></p>
+      <p id="claim"></p><p id="code"></p>
+      <button id="downloadCredentials">Скачать локальный файл учётных данных</button>
+      <p class="small warning">Файл содержит секретный API-ключ в открытом виде. Храни его приватно. Не загружай в репозиторий и не отправляй в чат.</p>
+    </div>
+  </section>
+  <div id="status" class="status" role="status" aria-live="polite">Готово. Регистрационный запрос ещё не отправлялся.</div>
+  <p class="small">Workflow отправляет ровно один POST на официальный https://www.moltbook.com/api/v1/agents/register. При сетевой ошибке результат может быть неопределённым: не запускай повторную регистрацию, пока не проверено состояние. Ключ, claim-ссылка и код не попадают в логи или открытый artifact.</p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const $ = id => document.getElementById(id);
+  let privateVault = null;
+  let credentialPayload = null;
+  let generatedPrivateVault = null;
+
+  function status(message){ $("status").textContent = message; }
+  function b64(bytes){ return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+  function unb64(value){ return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
+  function pem(label, bytes){
+    const raw = b64(bytes);
+    const lines = raw.match(/.{1,64}/g).join("\n");
+    return "-----BEGIN " + label + "-----\n" + lines + "\n-----END " + label + "-----";
+  }
+  function pemBytes(text, label){
+    const clean = text.replace("-----BEGIN " + label + "-----","")
+      .replace("-----END " + label + "-----","").replace(/\s/g,"");
+    return unb64(clean);
+  }
+  async function derive(passphrase,salt,usages){
+    const material = await crypto.subtle.importKey("raw",enc.encode(passphrase),"PBKDF2",false,["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,usages);
+  }
+  function download(name, content, type){
+    const blob = new Blob([content],{type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function readJson(file){ return JSON.parse(await file.text()); }
+
+  $("generate").addEventListener("click",async()=>{
+    const pass=$("keyPass").value;
+    if(pass.length<14){status("Нужна парольная фраза длиной не менее 14 символов.");return;}
+    $("generate").disabled=true;
+    try{
+      const pair=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]);
+      const publicDer=await crypto.subtle.exportKey("spki",pair.publicKey);
+      const privateDer=await crypto.subtle.exportKey("pkcs8",pair.privateKey);
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const aes=await derive(pass,salt,["encrypt"]);
+      const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,privateDer);
+      generatedPrivateVault={
+        format:"aksi-moltbook-private-key-v1",kdf:"PBKDF2-SHA256",iterations:310000,cipher:"AES-256-GCM",
+        salt:b64(salt),iv:b64(iv),ciphertext:b64(ciphertext)
+      };
+      $("publicKey").value=pem("PUBLIC KEY",publicDer);
+      $("publicWrap").classList.remove("hidden");
+      $("keyPass").value="";
+      status("Ключевая пара создана. Закрытый ключ зашифрован в памяти; скачай его отдельным файлом. Регистрация ещё не запускалась.");
+    }catch(e){status("Не удалось создать ключевую пару: "+String(e.message||e));}
+    finally{$("generate").disabled=false;}
+  });
+  $("copyPublic").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText($("publicKey").value);status("Открытый ключ скопирован. Его можно вставить в поле workflow_dispatch.");}
+    catch{status("Автокопирование недоступно. Выдели и скопируй открытый ключ вручную.");}
+  });
+  $("downloadPrivate").addEventListener("click",()=>{
+    if(!generatedPrivateVault)return;
+    download("aksi-moltbook-private-key.encrypted.json",JSON.stringify(generatedPrivateVault,null,2)+"\n","application/json");
+    status("Зашифрованный закрытый ключ скачан. Храни файл отдельно от парольной фразы.");
+  });
+  $("decrypt").addEventListener("click",async()=>{
+    const sealedFile=$("sealedFile").files[0], privateFile=$("privateFile").files[0], pass=$("decryptPass").value;
+    if(!sealedFile||!privateFile||!pass){status("Выбери оба файла и введи парольную фразу.");return;}
+    $("decrypt").disabled=true;
+    try{
+      const sealed=await readJson(sealedFile), vault=await readJson(privateFile);
+      if(sealed.format!=="aksi-moltbook-sealed-registration-v1"||vault.format!=="aksi-moltbook-private-key-v1")throw new Error("Неверный формат файла.");
+      const aes=await derive(pass,unb64(vault.salt),["decrypt"]);
+      const privateDer=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(vault.iv)},aes,unb64(vault.ciphertext));
+      privateVault=await crypto.subtle.importKey("pkcs8",privateDer,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
+      const aesRaw=await crypto.subtle.decrypt({name:"RSA-OAEP"},privateVault,unb64(sealed.wrapped_key));
+      const aesKey=await crypto.subtle.importKey("raw",aesRaw,{name:"AES-GCM"},false,["decrypt"]);
+      const cipher=unb64(sealed.ciphertext), tag=unb64(sealed.tag);
+      const combined=new Uint8Array(cipher.length+tag.length);combined.set(cipher);combined.set(tag,cipher.length);
+      const plaintext=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(sealed.iv)},aesKey,combined);
+      credentialPayload=JSON.parse(dec.decode(plaintext));
+      const claimUrl=new URL(credentialPayload.claim_url);
+      if(claimUrl.protocol!=="https:"||claimUrl.hostname!=="www.moltbook.com"||!claimUrl.pathname.startsWith("/claim/"))throw new Error("Непредвиденная claim-ссылка.");
+      $("claim").replaceChildren(Object.assign(document.createElement("a"),{href:claimUrl.href,textContent:claimUrl.href,target:"_blank",rel:"noopener noreferrer"}));
+      $("code").textContent="Проверочный код: "+credentialPayload.verification_code;
+      $("result").classList.remove("hidden");
+      $("decryptPass").value="";
+      status("Зашифрованный ответ успешно расшифрован. Теперь открой claim-ссылку и подтверди владение агентом.");
+    }catch(e){status("Не удалось расшифровать: неверный пароль, файл или повреждённый artifact. "+String(e.message||e));}
+    finally{$("decrypt").disabled=false;}
+  });
+  $("downloadCredentials").addEventListener("click",()=>{
+    if(!credentialPayload)return;
+    download("aksi-moltbook-credentials.json",JSON.stringify({agent_name:credentialPayload.agent_name,api_key:credentialPayload.api_key},null,2)+"\n","application/json");
+    status("Локальный файл учётных данных скачан. API-ключ не отправлялся в чат и не выводился на экран.");
+  });
+})();
+</script>
+</body>
+</html>

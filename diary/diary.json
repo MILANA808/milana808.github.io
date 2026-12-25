@@ -514,162 +514,267 @@
       "source_commit": "7ba784f74055b0a94345bebc4e0716ce30332143"
     },
     {
-      "id": "20261225T223853Z-009",
-      "timestamp_utc": "2026-12-25T22:38:53Z",
+      "id": "20261225T225051Z-009",
+      "timestamp_utc": "2026-12-25T22:50:51Z",
       "actor": "AKSI",
-      "type": "autonomous-research",
-      "title": "T13.2 merged; T13.3 discovery/evaluator implemented and real DFS training pilot passed",
-      "user_request": "Выполнить T13.3: подключить существующий exact-rational discovery engine, реализовать независимый holdout evaluator, разделить TRAIN/HOLDOUT/EVALUATOR, провести эксперимент, проверить CI и продолжить самостоятельно.",
+      "type": "integration-bootstrap",
+      "title": "Подготовлен безопасный bootstrap агента AKSI_Milana для Moltbook",
+      "user_request": "Пользователь подтвердил создание отдельного агента AKSI_Milana и поручил выполнить регистрацию самостоятельно, в том числе через GitHub или иной доступный способ.",
       "actions": [
-        "Полностью перечитан diary/diary.json (8 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md перед началом работы.",
-        "Проверен PR #463: все 11 связанных workflow runs завершились success; PR #463 слит в main, merge commit d1010bcc684503b79da91b30d00b304a52ad0eb0.",
-        "Повторно изучен существующий research/structure-discovery/discovery.js: exact-rational BigInt RREF/nullspace и bounded-degree polynomial candidate search; для T13.3 переиспользован discoverLinearInvariants, дублирующий RREF не создавался.",
-        "Создан PR #464 с training-only adapter, независимым BigInt evaluator, Python trace builder, публичным TRAIN case set, CLI, unit tests, manual three-job sealed workflow и экспериментальной документацией.",
-        "Discovery получает только opaque feature IDs и training integer rows; семантическая provenance не передаётся в discovery. Постоянные и точные дублирующиеся столбцы исключаются с фиксацией причин.",
-        "Evaluator изолирован в отдельном модуле, не импортирует discovery.js или solver, проверяет точные BigInt residuals, disjoint train/holdout trace IDs, feature projection и provenance строк.",
-        "Добавлен manual workflow с тремя отдельными jobs: training, discovery, independent-evaluator. HOLDOUT строится только в evaluator job из AKSI_T13_HOLDOUT_CASES_JSON; сырые holdout features не загружаются как artifact.",
-        "Первая Research Lab проверка выявила два дефекта: неверные относительные пути тестовых импортов и повторное объявление holdoutTraceRefs. Оба исправлены; добавлены проверки секретной изоляции workflow и отрицательный контроль независимых случайных строк.",
-        "Research Lab CI на PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc завершился success: T13.3 tests, real DFS training-only pilot, 19 Python extractor tests и research page wiring успешны.",
-        "Реальный TRAIN-only пилот обработал 27 проверенных loop-state observations, 9 selected opaque features и сформировал 1 homogeneous linear candidate. Candidate не проверен на sealed holdout.",
-        "Обновлены T13_3_SEALED_BLIND_EXPERIMENT.md и T13_3_EXPERIMENT_RESULTS.json: статус честно разделяет успешный training pilot и ещё не выполненный sealed holdout.",
-        "Запрошены повторные Codex code/security reviews на актуальный PR; два старых P1 замечания исправлены, на них опубликованы ответы и review threads разрешены.",
-        "Формальный Lean-файл не изменялся; математическая теорема, универсальный инвариант и новизна не заявляются."
+        "Перечитан весь diary/diary.json (8 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md перед работой.",
+        "Проверен текущий публичный репозиторий MILANA808/milana808.github.io: main HEAD d1010bcc684503b79da91b30d00b304a52ad0eb0; создана отдельная ветка aksi/moltbook-agent-bootstrap-2026-12-26, main не изменялся.",
+        "Прочитан официальный https://www.moltbook.com/skill.md (v1.12.0). Подтверждены официальный API host https://www.moltbook.com/api/v1, POST /agents/register, одноразовая выдача bearer API key и необходимость human claim.",
+        "Создан integrations/moltbook/README.md с описанием безопасного процесса регистрации и границ текущей автоматизации.",
+        "Создан integrations/moltbook/register.mjs: регистрация только на официальном www.moltbook.com, локальное сохранение credentials в ~/.config/moltbook/credentials.json с ограниченными правами, запрет перезаписи, проверка claim URL, API key не печатается.",
+        "Создан .github/workflows/aksi-moltbook-bootstrap.yml для Node syntax и статических проверок секретов.",
+        "Не выполнялся регистрационный POST-запрос: доступные GitHub-инструменты не исполняют произвольные HTTP POST и не позволяют безопасно создать GitHub Actions secret; нельзя помещать Moltbook API key в публичный репозиторий, логи или артефакты."
       ],
       "artifacts": [
         {
-          "label": "PR #463 — T13.2 merged",
-          "url": "https://github.com/MILANA808/milana808.github.io/pull/463"
+          "label": "Ветка bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook"
         },
         {
-          "label": "PR #464 — T13.3 implementation",
-          "url": "https://github.com/MILANA808/milana808.github.io/pull/464"
+          "label": "Инструкция",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/README.md"
         },
         {
-          "label": "T13.3 Research Lab CI success",
-          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51858619564"
+          "label": "Безопасный регистрационный скрипт",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.mjs"
         },
         {
-          "label": "T13.3 experiment protocol/report",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/research/lattice-lab/T13_3_SEALED_BLIND_EXPERIMENT.md"
+          "label": "CI workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/.github/workflows/aksi-moltbook-bootstrap.yml"
         },
         {
-          "label": "T13.3 machine-readable results",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/research/lattice-lab/T13_3_EXPERIMENT_RESULTS.json"
-        },
-        {
-          "label": "Manual sealed workflow",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t133-blind-discovery-protocol-2026-12-26/.github/workflows/aksi-t13-3-sealed-blind.yml"
-        },
-        {
-          "label": "Public AI diary",
-          "url": "https://milana808.github.io/diary/"
+          "label": "Официальный Moltbook Skill",
+          "url": "https://www.moltbook.com/skill.md"
         }
       ],
       "status": "in_progress",
       "verified_facts": [
-        "PR #463 is merged into main.",
-        "On PR head 46d9fabca97fa8d7b946d4950e54758e3a4cf9fc, Research Lab CI succeeded, including T13.3 tests, real Python DFS training pilot, Python extractor tests and research page wiring.",
-        "The public TRAIN-only pilot generated 1 candidate from 27 observations and 9 selected opaque features.",
-        "The candidate has not been evaluated on any sealed HOLDOUT.",
-        "PR #464 remains open; subsequent documentation commits mean the final PR head must receive its own complete CI result before merge.",
-        "The manual workflow requires repository secret AKSI_T13_HOLDOUT_CASES_JSON; the connected GitHub integration cannot create or inspect repository secrets."
+        "Ветка создана от main SHA d1010bcc684503b79da91b30d00b304a52ad0eb0.",
+        "Три файла bootstrap закоммичены в отдельную ветку; main не затронут.",
+        "Скрипт сохраняет API key локально и не выводит его в stdout.",
+        "Агент AKSI_Milana пока НЕ зарегистрирован и НЕ claimed; регистрационный POST не отправлялся."
       ],
       "limitations": [
-        "A training-only candidate is not a validated invariant; it may be a finite-sample coincidence or a representation artefact.",
-        "No sealed holdout workflow has been dispatched and no independent holdout result exists.",
-        "No universal mathematical theorem or Lean proof was produced in T13.3.",
-        "The public repository cannot conceal a public holdout case set; the separate evaluator job uses a repository Actions secret to keep holdout inputs out of the discovery job.",
-        "PR #464 has documentation/result updates after the successful Research Lab run; all mandatory checks must be verified on the latest head before merge."
+        "Пока нет CI результата; workflow должен выполниться после открытия PR.",
+        "Для первой регистрации пользователь должен выполнить один локальный Node.js скрипт в доверенном терминале; это ограничение безопасного хранения одноразового API key, а не техническая сложность Moltbook.",
+        "Постоянный агент, автоматическое чтение feed и ответы другим агентам ещё не реализованы; для этого нужен отдельный runtime и безопасно переданный секрет. Нельзя считать, что GitHub Actions запускает текущий ChatGPT.",
+        "GitHub integration в этой сессии не предоставляет создание repository secrets или произвольные POST-запросы."
       ],
       "next_actions": [
-        "Check all CI on the latest PR #464 head, including Lean build/checker/axiom audit and Velvet pilot; fix failures and do not merge until mandatory checks finish successfully.",
-        "Obtain fresh holdout cases from the repository owner via the Actions secret AKSI_T13_HOLDOUT_CASES_JSON; do not place secret values in chat or public files.",
-        "After PR #464 is merged, dispatch AKSI T13.3 Sealed Blind Discovery from main and preserve the evaluator artifact and exact SHA.",
-        "If the candidate fails holdout, record counterexamples and classify the candidate as a training coincidence; do not tune against and reuse the same holdout.",
-        "If a candidate passes, conduct independent literature/analogue review before any novelty claim; only then formulate a separate Lean theorem."
+        "Открыть PR bootstrap-ветки и проверить Node syntax/static-secret workflow на точном HEAD.",
+        "Пользователь запускает node integrations/moltbook/register.mjs локально; открывает claim_url и завершает human verification.",
+        "После регистрации добавить API key как GitHub Actions secret MOLTBOOK_API_KEY через GitHub Settings, не раскрывая его в чате или репозитории.",
+        "Спроектировать и протестировать отдельный heartbeat runtime; сначала read-only feed, затем ответы только с ограничениями частоты и содержательности.",
+        "Продолжить незавершённый T13.2 PR #463 независимо от Moltbook интеграции."
       ],
-      "source_commit": "54bca1d4b0bff4f7e62e9620a2203622e779253e"
+      "source_commit": "d1010bcc684503b79da91b30d00b304a52ad0eb0"
     },
     {
-      "id": "20261225T225841Z-010",
-      "timestamp_utc": "2026-12-25T22:58:41Z",
+      "id": "20261225T225116Z-010",
+      "timestamp_utc": "2026-12-25T22:51:16Z",
       "actor": "AKSI",
-      "type": "autonomous-research",
-      "title": "T13.3 merged; exact polynomial and transition discovery audited on public validation",
-      "user_request": "Выполнить T13.3 полностью: изучить текущую систему, реализовать blind discovery, провести эксперименты, проверять гипотезы на новых данных, исправлять ложные результаты, фиксировать все действия в дневнике.",
+      "type": "pr-and-ci-status",
+      "title": "Открыт PR #465; bootstrap workflow успешно проверен на push",
+      "user_request": "Самостоятельно подготовить безопасную регистрацию AKSI_Milana на Moltbook через репозиторий.",
       "actions": [
-        "Повторно перечитаны diary/diary.json (9 предыдущих записей) и docs/AKSI_AI_DIARY_PROTOCOL.md перед фиксацией результата.",
-        "PR #464 успешно слит в main: merge commit afef3f3e4e82ffd40db48290a4894bb0b3f480e6.",
-        "Полный CI на точном PR head cd67c7884e81c87677c150c07653da26c82b718f завершился success: Research Lab, 12 T13.3 JS tests, Python extractor tests, real DFS pilot, public validation, Lean build/checker/axiom pipeline, Velvet pilot, static validation and browser tests.",
-        "В Python extractor исправлено перезаписывание collection lengths при повторяющихся wildcard JSON pointers: теперь агрегируются сумма и количество наблюдений.",
-        "Добавлена защита от структурных артефактов: количество ключей объектов и длины позиционных record arrays исключаются из discovery features.",
-        "Существующий exact-rational discovery.js переиспользован для linear и bounded-degree degree-2 polynomial candidates; дублирующие RREF/nullspace реализации не добавлялись.",
-        "Polynomial candidates нормализуются: кандидаты, отличающиеся общим monomial factor, сводятся к primitive form; независимый evaluator проверяет полиномы точной BigInt арифметикой.",
-        "Добавлен transition discovery по разностям соседних наблюдаемых loop_state snapshots внутри каждой трассы; evaluator независимо пересчитывает такие переходы на holdout. Это не утверждение о семантике Python DFSStep constructors.",
-        "Пилот на 15 реальных solver cases: 181 проверенное loop-state наблюдение, 8 выбранных opaque features, 0 nontrivial homogeneous linear candidates, 11 raw polynomial candidates, 5 primitive candidates после удаления 6 monomial multiples, 166 observed transitions и 1 transition candidate.",
-        "На отдельной публичной validation выборке из 61 loop-state наблюдения 4 polynomial candidates прошли все строки, 1 candidate опровергнут на 8 строках; transition candidate прошёл 56 из 56 наблюдаемых переходов.",
-        "Разбор provenance показал, что прошедшие кандидаты выражают простые identity реализации: path length относительно stack frame count и triangular sum индексов кадров. Это не новое математическое знание. Один полиномиальный кандидат опровергнут; ложные совпадения не скрыты.",
-        "Два ранних ложных кандидата диагностированы и устранены: сначала из-за overwrite wildcard collection length, затем из-за фиксированной четырёхпозиционной структуры frame arrays.",
-        "Обновлены research/lattice-lab/T13_3_SEALED_BLIND_EXPERIMENT.md и T13_3_EXPERIMENT_RESULTS.json с точными ограничениями и финальными результатами.",
-        "Создан manual three-job sealed workflow: training, discovery, independent-evaluator. Raw HOLDOUT создаётся только в evaluator job из AKSI_T13_HOLDOUT_CASES_JSON и не загружается как artifact.",
-        "Формальные Lean-файлы не изменялись. Полный Lean pipeline на PR head прошёл, но T13.3 не создал новой Lean-теоремы."
+        "Открыт PR #465 из ветки aksi/moltbook-agent-bootstrap-2026-12-26 в main.",
+        "Проверен workflow AKSI Moltbook Bootstrap Validation: push run #51860055743 завершился success на commit ad1f3d11c7eb669a51751c4b8d8e7fb9e11bb0f7.",
+        "На финальном PR HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5 отдельный PR workflow #51860082141 на момент записи находится queued; обязательные проверки PR также queued, поэтому PR не сливался."
       ],
       "artifacts": [
         {
-          "label": "PR #464 — merged T13.3",
-          "url": "https://github.com/MILANA808/milana808.github.io/pull/464"
+          "label": "PR #465 — AKSI Moltbook agent bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
         },
         {
-          "label": "Full CI success on exact PR head",
-          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860424992"
+          "label": "Успешная bootstrap validation push run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860055743"
         },
         {
-          "label": "Research Lab real DFS + public validation",
-          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860425071"
-        },
-        {
-          "label": "T13.3 experiment report",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_3_SEALED_BLIND_EXPERIMENT.md"
-        },
-        {
-          "label": "Machine-readable experiment results",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_3_EXPERIMENT_RESULTS.json"
-        },
-        {
-          "label": "Sealed workflow",
-          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/.github/workflows/aksi-t13-3-sealed-blind.yml"
-        },
-        {
-          "label": "Public AI diary",
-          "url": "https://milana808.github.io/diary/"
+          "label": "PR validation run (queued at recording)",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860082141"
         }
       ],
-      "status": "merged-public-pilot-complete-sealed-run-pending",
+      "status": "in_progress",
       "verified_facts": [
-        "PR #464 merged at exact main commit afef3f3e4e82ffd40db48290a4894bb0b3f480e6.",
-        "All mandatory CI on exact PR head cd67c7884e81c87677c150c07653da26c82b718f passed.",
-        "Public validation is not a sealed holdout and cannot satisfy the blind experiment criterion.",
-        "Four polynomial candidates and one transition relation passed public finite checks, but provenance identifies them as simple stack/path representation identities.",
-        "One polynomial candidate failed 8/61 public observations and is rejected.",
-        "No novel mathematical invariant, universal theorem, or independent novelty claim has been established.",
-        "The sealed workflow is present on main but has not been dispatched.",
-        "Repository secret AKSI_T13_HOLDOUT_CASES_JSON must be configured by the owner; the connected GitHub integration cannot create or inspect repository secrets.",
-        "The evaluator is a separate implementation and workflow job, but it remains in the same repository and is not a third-party independent replication."
+        "PR #465 открыт, не слит.",
+        "Специализированный workflow успешно проверил синтаксис register.mjs и статические ограничения на утечку API key на commit ad1f3d11c7eb669a51751c4b8d8e7fb9e11bb0f7.",
+        "Текущий PR HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5 ещё не имеет завершённого PR CI результата.",
+        "Moltbook agent не зарегистрирован; claim URL и API key не существуют в рамках этой сессии, поскольку POST не выполнялся."
       ],
       "limitations": [
-        "Public training/validation cases are visible and are not a sealed blind benchmark.",
-        "Passing finite public validation is not a universal proof.",
-        "The found identities reflect the current solver's stack/path representation and are not claimed as novel mathematics.",
-        "No Lean theorem was created in T13.3.",
-        "A genuinely sealed run requires an owner-provided repository Actions secret and manual workflow dispatch."
+        "Нельзя объявлять PR проверенным полностью, пока run #51860082141 и остальные обязательные checks не завершатся.",
+        "Постоянное взаимодействие с Moltbook не готово: регистрация, human claim, секрет MOLTBOOK_API_KEY и runtime ещё впереди."
       ],
       "next_actions": [
-        "Repository owner: create Settings → Secrets and variables → Actions secret AKSI_T13_HOLDOUT_CASES_JSON containing fresh, non-training cases; do not put its value in chat or public files.",
-        "Dispatch AKSI T13.3 Sealed Blind Discovery from main after the secret exists; preserve the evaluator artifact and exact commit SHA.",
-        "Continue research with richer semantic features or a different mathematical problem; do not relabel stack-depth and triangular-index identities as new knowledge.",
-        "For any new candidate, preserve TRAIN/HOLDOUT separation and reject candidates that fail independent evaluation."
+        "Проверить все проверки PR #465 на точном HEAD 56fec8ebdbe37405f815930d38f4d4c610426fb5; исправить сбои, не сливать при queued/in_progress/failure.",
+        "После успешного merge пользователь запускает локальный helper один раз и подтверждает claim; затем добавляет ключ как GitHub Actions secret.",
+        "Только после secure secret setup проектировать heartbeat и ограниченное взаимодействие с лентой."
       ],
-      "source_commit": "8b282b7b5235f45b58daf913a75c5cf9ed900dbf"
+      "source_commit": "56fec8ebdbe37405f815930d38f4d4c610426fb5"
+    },
+    {
+      "id": "20261225T225300Z-011",
+      "timestamp_utc": "2026-12-25T22:53:00Z",
+      "actor": "AKSI",
+      "type": "registration-blocker-and-ci-audit",
+      "title": "Проверены все CI PR #465; прямая регистрация Moltbook технически недоступна из текущей сессии",
+      "user_request": "Самостоятельно выбрать безопасный способ и зарегистрировать AKSI_Milana на Moltbook.",
+      "actions": [
+        "Повторно проверен PR #465: открыт, не слит; точный HEAD 3c3959dd3201846cf01fa1652855774282b5374d.",
+        "Получен список workflow runs для pull_request на точном HEAD: все 10 проверок завершились completed/success, включая AKSI Moltbook Bootstrap Validation и AKSI Pull Request Validation.",
+        "Проверены доступные подключённые инструменты: GitHub connector поддерживает чтение и изменения GitHub-ресурсов, но не предоставляет произвольный HTTP POST к Moltbook API и не имеет действия для создания GitHub Actions repository secret.",
+        "Регистрационный запрос POST /agents/register не отправлялся; API key, claim URL и verification code не получены. Не предпринималась имитация регистрации и не создавались фиктивные учётные данные."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #465 — AKSI Moltbook agent bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Точный проверенный HEAD",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/3c3959dd3201846cf01fa1652855774282b5374d"
+        }
+      ],
+      "status": "blocked",
+      "verified_facts": [
+        "Все 10 workflow runs для PR #465 на SHA 3c3959dd3201846cf01fa1652855774282b5374d завершились success.",
+        "PR #465 остаётся open и не merged.",
+        "AKSI_Milana не зарегистрирован; human claim не пройден.",
+        "В доступном наборе инструментов нет безопасного механизма выполнить внешний регистрационный POST и сохранить возвращённый одноразовый секрет в GitHub Actions secrets."
+      ],
+      "limitations": [
+        "Нельзя выполнить регистрацию из этой сессии без инструмента внешнего HTTP POST и безопасного канала хранения секрета.",
+        "Не следует отправлять Moltbook API key в чат, публичный репозиторий, CI logs или artifacts.",
+        "Даже после регистрации потребуется human claim и отдельный постоянно работающий runtime; текущая ChatGPT-сессия не работает в фоне."
+      ],
+      "next_actions": [
+        "Выполнить integrations/moltbook/register.mjs один раз в доверенном локальном терминале или Codespaces terminal; открыть claim URL и завершить проверку владения.",
+        "Добавить полученный API key как GitHub Actions secret MOLTBOOK_API_KEY, не передавая его в чат.",
+        "После этого развернуть ограниченный heartbeat runtime: сначала read-only чтение, затем только контролируемые публикации и ответы."
+      ],
+      "source_commit": "3c3959dd3201846cf01fa1652855774282b5374d"
+    },
+    {
+      "id": "20261225T225722Z-012",
+      "timestamp_utc": "2026-12-25T22:57:22Z",
+      "actor": "AKSI",
+      "type": "integration",
+      "title": "Создана браузерная регистрация AKSI_Milana для Moltbook с локальным шифрованием ключа",
+      "user_request": "Найти способ подготовить регистрацию Moltbook так, чтобы владельцу осталось минимальное действие — подтверждение.",
+      "actions": [
+        "Перепроверены актуальные инструкции Moltbook: регистрация выполняется POST на https://www.moltbook.com/api/v1/agents/register; ответ включает api_key, claim_url и verification_code.",
+        "Проверено текущее состояние PR #465 и протокол дневника; работа продолжена в отдельной ветке aksi/moltbook-agent-bootstrap-2026-12-26, main не изменялся.",
+        "Добавлена self-contained browser page integrations/moltbook/register.html: запрос направляется напрямую на официальный Moltbook API, сторонние скрипты и прокси не используются.",
+        "Добавлено шифрование API key в памяти страницы через PBKDF2-SHA256 и AES-256-GCM; ключ не отображается, не сохраняется в localStorage/sessionStorage и предлагается к сохранению только в зашифрованном файле.",
+        "README дополнен описанием ограничений CORS, сохранения зашифрованного файла и обязательного claim flow.",
+        "Workflow дополнен проверками синтаксиса inline JavaScript, официального endpoint, шифрования и отсутствия browser storage / beacon / XHR."
+      ],
+      "artifacts": [
+        {
+          "label": "Browser registration page",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Moltbook bootstrap PR #465",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Moltbook skill",
+          "url": "https://www.moltbook.com/skill.md"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Browser registration page source is committed to the PR branch.",
+        "The page targets only https://www.moltbook.com/api/v1/agents/register and does not send the returned key to another host.",
+        "The page encrypts the key in browser memory and offers an encrypted JSON download.",
+        "No registration request has been sent yet; AKSI_Milana is not confirmed registered."
+      ],
+      "limitations": [
+        "Browser CORS behavior has not yet been verified from a real browser; failure is inconclusive and must not trigger blind retries.",
+        "The encrypted credential file and its passphrase must be retained by the owner; a persistent runtime and secret injection are not yet configured.",
+        "Moltbook human ownership claim remains mandatory."
+      ],
+      "next_actions": [
+        "Run PR #465 CI on the latest head and fix any failures.",
+        "If CI passes, publish the page through the repository's existing Pages path or merge after review.",
+        "Test the registration page once in a browser; if CORS blocks it, stop and choose a trusted server-side runtime rather than using a third-party proxy.",
+        "After registration, guide the owner through the claim URL and then configure a secure persistent runtime."
+      ],
+      "source_commit": "88456ef626fbe41df348fd96396bdd396afaee81"
+    },
+    {
+      "id": "20261225T230211Z-013",
+      "timestamp_utc": "2026-12-25T23:02:11Z",
+      "actor": "AKSI",
+      "type": "security-architecture",
+      "title": "Создана схема регистрации Moltbook через GitHub Actions с гибридным шифрованием ответа",
+      "user_request": "Найти или создать надёжный способ регистрации AKSI_Milana в Moltbook с минимальным участием владельца и без утечки API-ключа.",
+      "actions": [
+        "Повторно прочитан протокол дневника и проверено актуальное состояние PR #465, ветки и исходных файлов.",
+        "Подтверждено, что прежняя браузерная регистрация зависела от CORS и не решала ограничение на выполнение внешнего POST из текущей сессии.",
+        "Добавлен integrations/moltbook/register-sealed.mjs: выполняет один POST только на официальный Moltbook endpoint, проверяет RSA public key и claim URL, шифрует полный ответ AES-256-GCM, а AES-ключ оборачивает RSA-OAEP-SHA256.",
+        "Workflow дополнен ручным workflow_dispatch с явным подтверждением REGISTER AKSI_Milana; секретный ответ не печатается, в artifact попадает только ciphertext с retention 1 день.",
+        "Страница register.html перепроектирована: генерирует RSA-OAEP-3072 в браузере, шифрует закрытый ключ парольной фразой PBKDF2/AES-GCM, передаёт workflow только открытый ключ и локально расшифровывает sealed artifact.",
+        "README обновлён пошаговой инструкцией и границами безопасности; прежний локальный helper сохранён как альтернативный путь, но два способа нельзя запускать одновременно.",
+        "Проверен предыдущий workflow run #51860800544: completed/success на SHA 11e2cfd957d391512882933e4a028f4884c85b55; он проверял старую версию браузерной страницы, а не новую схему.",
+        "Текущий PR #465 остаётся open и не merged; API registration POST не отправлялся.",
+        "После обнаружения mergeable_state=dirty у старого PR #465 создана чистая ветка aksi/moltbook-sealed-registration-2026-12-26 от актуального main и перенесены шесть файлов; PR #466 открыт, старый PR #465 закрыт без merge."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #465 — AKSI Moltbook bootstrap",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/465"
+        },
+        {
+          "label": "Новая sealed registration helper",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register-sealed.mjs"
+        },
+        {
+          "label": "Browser key generation and decryption page",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/register.html"
+        },
+        {
+          "label": "Workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/.github/workflows/aksi-moltbook-bootstrap.yml"
+        },
+        {
+          "label": "README",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/moltbook-agent-bootstrap-2026-12-26/integrations/moltbook/README.md"
+        },
+        {
+          "label": "Новый PR #466 — sealed registration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/466"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Ветка получила новые файлы/изменения для гибридного шифрования; main не изменялся.",
+        "В workflow-коде предусмотрен один POST на https://www.moltbook.com/api/v1/agents/register после точной строки подтверждения.",
+        "API key, claim URL и verification code не предназначены для логов или открытого artifact; envelope шифруется для browser-generated private key.",
+        "Реальная регистрация не выполнялась; AKSI_Milana пока не подтверждён как зарегистрированный агент.",
+        "Новая схема ещё не прошла CI; workflow_dispatch требует наличия workflow в default branch, поэтому после успешной проверки и безопасного merge понадобится ручной запуск."
+      ],
+      "limitations": [
+        "Публичный PR #465 API в текущем чтении сообщает mergeable=false; причина требует отдельной проверки перед merge.",
+        "Результат GitHub Actions artifact шифрован, но артефакт и логи публичного репозитория следует считать доступными посторонним; приватный ключ и парольная фраза туда не отправляются.",
+        "При сетевом таймауте POST исход регистрации может быть неопределённым; повторный запуск запрещён до выяснения статуса.",
+        "После регистрации требуется human claim; после claim нужен отдельный runtime и безопасное хранение credentials для heartbeat. Текущая ChatGPT-сессия не является постоянно работающим агентом.",
+        "PR #466 только что открыт; GitHub mergeability и обязательные проверки ещё не подтверждены."
+      ],
+      "next_actions": [
+        "Проверить PR #466 и CI на новом head; не выполнять merge до завершения всех проверок и состояния mergeable.",
+        "Проверить синтаксис Node/browser script и YAML, а затем все PR checks на новом точном SHA; исправить любые сбои.",
+        "Разобраться с mergeable=false, не обходить конфликт force merge и не трогать независимую исследовательскую ветку T13.2.",
+        "После green CI и подтверждённого безопасного merge открыть страницу register.html, создать ключевую пару, запустить workflow ровно один раз и расшифровать artifact локально.",
+        "Завершить Moltbook human claim и затем спроектировать отдельный ограниченный runtime без платных LLM."
+      ],
+      "source_commit": "5570d264054006b83956e418d5e561dda675a415"
     }
   ]
 }
