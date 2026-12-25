@@ -40,7 +40,12 @@ const $=id=>document.getElementById(id);
 const enc=new TextEncoder(), dec=new TextDecoder();
 const repo="MILANA808/milana808.github.io";
 const owner="MILANA808";
-let privateKey=null, credentials=null, polling=false, popup=null, pendingRequestId=null;\nconst DB_NAME="aksi-moltbook-registration", STORE="pending";\nfunction openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}\nasync function savePending(id,key){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put({requestId:id,privateKey:key,createdAt:Date.now()},"active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}\nasync function loadPending(){const db=await openDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly");const req=tx.objectStore(STORE).get("active");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}\nasync function clearPending(){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete("active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+let privateKey=null, credentials=null, polling=false, popup=null, pendingRequestId=null;
+const DB_NAME="aksi-moltbook-registration", STORE="pending";
+function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function savePending(id,key){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put({requestId:id,privateKey:key,createdAt:Date.now()},"active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+async function loadPending(){const db=await openDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly");const req=tx.objectStore(STORE).get("active");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}
+async function clearPending(){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete("active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
 
 function status(s){$("status").textContent=s;}
 function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)));}
@@ -122,11 +127,14 @@ $("register").addEventListener("click",async()=>{
     privateKey=pair.privateKey;
     const publicDer=await crypto.subtle.exportKey("spki",pair.publicKey);
     const requestId=crypto.randomUUID();
+    await savePending(requestId,privateKey);
+    pendingRequestId=requestId;
     const body=[
       "<!-- AKSI_MOLTBOOK_REQUEST_V1 -->",
       "<aksi-request-id>"+requestId+"</aksi-request-id>",
       "<aksi-public-key>"+b64(publicDer)+"</aksi-public-key>",
-      "<aksi-agent-name>AKSI</aksi-agent-name>",\n      "This issue was created by the AKSI one-click registration page. Public key only; no credentials are included."
+      "<aksi-agent-name>AKSI</aksi-agent-name>",\n      "<aksi-agent-name>AKSI</aksi-agent-name>",
+      "This issue was created by the AKSI one-click registration page. Public key only; no credentials are included."
     ].join("\n");
     const params=new URLSearchParams({title:"[AKSI Moltbook registration] "+requestId,body});
     const url="https://github.com/"+repo+"/issues/new?"+params.toString();
@@ -149,6 +157,10 @@ $("save").addEventListener("click",()=>{
   download("aksi-moltbook-credentials.json",JSON.stringify(credentials,null,2)+"\n");
   status("Файл учётных данных скачан. Теперь открой ссылку подтверждения Moltbook выше.");
 });
+(async()=>{
+  try{const saved=await loadPending();if(saved?.requestId&&saved?.privateKey){privateKey=saved.privateKey;pendingRequestId=saved.requestId;polling=true;$("register").disabled=true;status("Найдена незавершённая заявка. Восстанавливаю процесс без повторной регистрации…");await waitForResult(saved.requestId);}}
+  catch(e){status("Не удалось восстановить локальный ключ: "+String(e.message||e)+". Используй тот же браузер и профиль; не запускай повторную регистрацию.");}
+})();
 })();
 </script>
 </body>
