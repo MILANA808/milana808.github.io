@@ -1,4 +1,5 @@
 import test from "node:test";
+import { resolveAgentName } from "./agent-name.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
@@ -43,4 +44,11 @@ test("browser flow persists private key locally for resume and calls only public
   assert.match(html,/https:\/\/api\.github\.com/);
   assert.match(html,/AKSI_MOLTBOOK_REQUEST_V1/);
   assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);
+});
+
+test("legacy registration payloads remain AKSI_Milana while explicit AKSI payloads stay distinct", () => {
+  assert.equal(resolveAgentName("<!-- AKSI_MOLTBOOK_REQUEST_V1 --><aksi-request-id>legacy</aksi-request-id><aksi-public-key>AA==</aksi-public-key>"), "AKSI_Milana");
+  assert.equal(resolveAgentName("<aksi-agent-name>AKSI</aksi-agent-name>"), "AKSI");
+  assert.equal(resolveAgentName("<aksi-agent-name>AKSI_Milana</aksi-agent-name>"), "AKSI_Milana");
+  assert.equal(resolveAgentName("<aksi-agent-name>UNKNOWN</aksi-agent-name>"), null);
 });
