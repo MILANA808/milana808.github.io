@@ -31,6 +31,15 @@ function evaluateHoldout(report, holdoutGroup) {
       new Set(holdoutTraceRefs).size !== holdoutTraceRefs.length) {
     throw new TypeError('invalid or duplicate holdout trace references');
   }
+  if (!Array.isArray(report.training_trace_sha256) ||
+      new Set(report.training_trace_sha256).size !== report.training_trace_sha256.length) {
+    throw new TypeError('invalid training trace references');
+  }
+  const holdoutTraceRefs = holdoutGroup.trace_refs.map(ref => ref && ref.trace_sha256);
+  if (holdoutTraceRefs.some(value => typeof value !== 'string' || !value) ||
+      new Set(holdoutTraceRefs).size !== holdoutTraceRefs.length) {
+    throw new TypeError('invalid or duplicate holdout trace references');
+  }
   const overlap = holdoutTraceRefs.some(value => report.training_trace_sha256.includes(value));
   if (overlap) throw new Error('holdout contains a training trace');
   const groups = holdoutGroup.groups.filter(item => item && item.event_kind === report.event_kind);
@@ -38,20 +47,27 @@ function evaluateHoldout(report, holdoutGroup) {
     throw new TypeError('exactly one nonempty matching holdout group is required');
   }
   const rows = groups[0].rows;
-  if (groups[0].feature_names.length !== report.feature_names.length ||
-      groups[0].feature_names.some((name, index) => name !== report.feature_names[index])) {
-    throw new TypeError('holdout feature schema differs from training');
+  const holdoutNames = groups[0].feature_names;
+  if (!Array.isArray(holdoutNames) || new Set(holdoutNames).size !== holdoutNames.length) {
+    throw new TypeError('invalid holdout feature names');
+  }
+  const projection = report.feature_names.map(name => holdoutNames.indexOf(name));
+  if (projection.some(index => index < 0)) {
+    throw new TypeError('holdout feature schema does not contain every discovered feature');
   }
   const outcomes = report.candidates.map((candidate, candidateIndex) => {
     const coefficients = candidate.coefficients.map(value => BigInt(value));
     let failures = 0;
     let firstCounterexample = null;
     for (const row of rows) {
-      if (!Array.isArray(row.values) || row.values.length !== coefficients.length ||
+      if (!row || !holdoutTraceRefs.includes(row.trace_sha256) ||
+          !Number.isSafeInteger(row.event_seq) || row.event_seq < 0 ||
+          !Array.isArray(row.values) || row.values.length !== holdoutNames.length ||
           row.values.some(value => !Number.isSafeInteger(value))) {
         throw new TypeError('invalid holdout row');
       }
-      const residual = evaluateCandidate(coefficients, row.values);
+      const projected = projection.map(index => row.values[index]);
+      const residual = evaluateCandidate(coefficients, projected);
       if (residual !== 0n) {
         failures++;
         if (firstCounterexample === null) {
