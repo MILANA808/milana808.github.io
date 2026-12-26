@@ -9,8 +9,6 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const EPS = 1e-12;
-
   function complex(re, im = 0) {
     if (!Number.isFinite(re) || !Number.isFinite(im)) throw new TypeError("Complex coordinates must be finite.");
     return { re, im };
@@ -27,9 +25,17 @@
     const add = (x, y) => complex(x.re + y.re, x.im + y.im);
     const sub = (x, y) => complex(x.re - y.re, x.im - y.im);
     const div = (x, y) => {
-      const den = y.re * y.re + y.im * y.im;
-      if (den < EPS) return { infinity: true };
-      return complex((x.re * y.re + x.im * y.im) / den, (x.im * y.re - x.re * y.im) / den);
+      // Only an exactly zero complex denominator maps to infinity.
+      // Scaling avoids the avoidable overflow/underflow of |y|^2.
+      const scale = Math.max(Math.abs(y.re), Math.abs(y.im));
+      if (scale === 0) return { infinity: true };
+      const yr = y.re / scale;
+      const yi = y.im / scale;
+      const den = yr * yr + yi * yi;
+      return complex(
+        ((x.re * yr + x.im * yi) / den) / scale,
+        ((x.im * yr - x.re * yi) / den) / scale
+      );
     };
     const numerator = add(mul(a, z), b);
     const denominator = add(mul(c, z), d);
@@ -42,10 +48,14 @@
     if (!Number.isFinite(radius) || radius <= 0) throw new RangeError("radius must be positive and finite.");
     const dx = z.re - center.re;
     const dy = z.im - center.im;
-    const r2 = dx * dx + dy * dy;
-    if (r2 < EPS) return { infinity: true };
-    const scale = radius * radius / r2;
-    return complex(center.re + scale * dx, center.im + scale * dy);
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return { infinity: true };
+    // Compute direction and radial scale separately. This avoids an unnecessary
+    // (radius / distance)^2 intermediate that can overflow while the final point is finite.
+    const radialScale = radius * (radius / distance);
+    const unitX = dx / distance;
+    const unitY = dy / distance;
+    return complex(center.re + radialScale * unitX, center.im + radialScale * unitY);
   }
 
   function eulerCharacteristic(vertices, edges, faces) {

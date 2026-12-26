@@ -1,0 +1,32 @@
+name: AKSI Geometry Regression Tests
+
+on:
+  push:
+    paths:
+      - "aksi-geometric-knowledge-core.js"
+      - "scripts/test_aksi_geometric_knowledge_core.cjs"
+      - "scripts/test_aksi_geometric_numerical_edges.cjs"
+      - ".github/workflows/aksi-geometry-regression.yml"
+  pull_request:
+    paths:
+      - "aksi-geometric-knowledge-core.js"
+      - "scripts/test_aksi_geometric_knowledge_core.cjs"
+      - "scripts/test_aksi_geometric_numerical_edges.cjs"
+      - ".github/workflows/aksi-geometry-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  geometry-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test geometric knowledge core
+        run: node scripts/test_aksi_geometric_knowledge_core.cjs
+      - name: Test numerical edge cases
+        run: node scripts/test_aksi_geometric_numerical_edges.cjs
