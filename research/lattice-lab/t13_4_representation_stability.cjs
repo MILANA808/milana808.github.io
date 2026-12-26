@@ -389,7 +389,8 @@ function runRepresentationStability(training) {
     JSON.stringify(run.candidates.linear_span) + '|' +
     JSON.stringify(run.candidates.polynomial_span) + '|' +
     JSON.stringify(run.candidates.transition_span) === candidateReference);
-  const mutation = semanticMutationCounterexample(training);\n  const roundTripsEqual = runs.every(run =>
+  const mutation = semanticMutationCounterexample(training);
+  const roundTripsEqual = runs.every(run =>
     run.canonical_round_trip_sha256 === runs[0].canonical_round_trip_sha256);
   const nativeOrdersDistinct = new Set(runs.map(run => JSON.stringify(run.native_feature_order))).size === runs.length;
   return {
