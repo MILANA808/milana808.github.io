@@ -10274,7 +10274,6 @@ theorem; no new pruning assumption is introduced. -/
 theorem dfs_initial_state_has_pending_completion
     (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
     (hweights : weights ≠ [])
-    (hnodup : moduli.Nodup)
     (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
     (hinitial :
       pythonViableCandidatesExecutable r weights 0 0 moduli
