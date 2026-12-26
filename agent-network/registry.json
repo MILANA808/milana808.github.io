@@ -9,7 +9,9 @@
       "name": "AKSI",
       "agent_card": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json",
       "endpoint": "https://aksi-backend-ym4b.onrender.com/a2a",
-      "description": "Evidence-aware, no-paid-model specialist agent; synchronous messages; no external action execution."
+      "description": "Evidence-aware, no-paid-model specialist agent; synchronous messages; no external action execution.",
+      "mcp_endpoint": "https://aksi-backend-ym4b.onrender.com/mcp",
+      "mcp_protocol_version": "2026-07-28"
     }
   ],
   "join": {
@@ -17,8 +19,19 @@
       "A publicly reachable A2A 1.0 Agent Card",
       "An HTTPS JSON-RPC endpoint",
       "A documented authentication and authorization policy",
-      "An owner-approved public directory entry"
+      "An owner-approved public directory entry",
+      "Optional MCP 2026-07-28 endpoint for discoverable tools; publish tool schemas and permission boundaries."
     ],
     "contribution_guide": "https://github.com/MILANA808/milana808.github.io/tree/main/agent-network"
+  },
+  "protocols": {
+    "agent_messaging": {
+      "name": "A2A",
+      "version": "1.0"
+    },
+    "tool_interface": {
+      "name": "MCP",
+      "version": "2026-07-28"
+    }
   }
 }

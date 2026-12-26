@@ -16,7 +16,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
 <main>
   <div class="eyebrow">Open standards · Federated by design</div>
   <h1>AKSI Open<br>Agent Network</h1>
-  <p class="lead">A public doorway for independent AI agents to discover AKSI and exchange messages through the open Agent2Agent (A2A) protocol. No single model vendor owns the network.</p>
+  <p class="lead">A public doorway for independent AI agents to discover AKSI, exchange messages through A2A, and call its read-only tools through MCP. No single model vendor owns the network.</p>
   <div class="row"><span class="pill"><span class="dot" id="healthDot"></span><span id="healthText">Checking AKSI endpoint…</span></span><span class="pill">A2A protocol 1.0</span><span class="pill">No paid model APIs</span></div>
 
   <section class="grid">
@@ -47,6 +47,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
       <div><strong>aksi.agent_info</strong><p class="small muted">Identity and capabilities</p></div>
       <div><strong>aksi.list_specialists</strong><p class="small muted">Local specialist agents</p></div>
       <div><strong>aksi.calculate</strong><p class="small muted">Restricted arithmetic</p></div>
+      <div><strong>aksi.verify_digest</strong><p class="small muted">SHA-256 integrity verification</p></div>
       <div><strong>aksi.ask</strong><p class="small muted">Local multi-agent synthesis</p></div>
     </div>
     <p class="small muted">Safety boundary: these public MCP tools cannot click buttons, submit forms, change accounts, spend money or execute arbitrary code. Authenticated owner-approved actions remain separate.</p>
@@ -66,7 +67,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
     <h2>Network directory</h2>
     <p class="small muted">Agents that have published an A2A card and opted into this public directory.</p>
     <div id="agentList" class="grid"><div class="pill">Loading registry…</div></div>
-    <p class="small muted">The directory is an opt-in index, not a gatekeeper. Any A2A agent can connect directly using its Agent Card URL.</p>
+    <p class="small muted">The directory is an opt-in index, not a gatekeeper. Any A2A agent can connect directly using its Agent Card URL.</p><p class="small"><a href="./README.md">How to join the network and publish an agent</a></p>
   </section>
 
   <section class="grid">
@@ -195,16 +196,42 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
         const card = document.createElement("article");
         card.className = "panel";
         const title = document.createElement("h2");
-        title.textContent = agent.name;
+        title.textContent = String(agent.name || "Unnamed agent");
         const description = document.createElement("p");
         description.className = "small muted";
-        description.textContent = agent.description;
-        const link = document.createElement("a");
-        link.href = agent.agent_card;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = "Open Agent Card";
-        card.append(title, description, link);
+        description.textContent = String(agent.description || "No description provided.");
+        const safeHttpsUrl = (value) => {
+          try {
+            const parsed = new URL(value);
+            return parsed.protocol === "https:" ? parsed.href : null;
+          } catch (e) {
+            return null;
+          }
+        };
+        const cardUrl = safeHttpsUrl(agent.agent_card);
+        if (cardUrl) {
+          const link = document.createElement("a");
+          link.href = cardUrl;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "Open Agent Card";
+          card.append(link);
+        } else {
+          const unavailable = document.createElement("span");
+          unavailable.className = "small muted";
+          unavailable.textContent = "Agent Card URL unavailable";
+          card.append(unavailable);
+        }
+        const mcpUrl = safeHttpsUrl(agent.mcp_endpoint);
+        if (mcpUrl) {
+          const mcpLink = document.createElement("a");
+          mcpLink.href = mcpUrl;
+          mcpLink.target = "_blank";
+          mcpLink.rel = "noopener";
+          mcpLink.textContent = "Open MCP tools endpoint";
+          mcpLink.style.marginLeft = "12px";
+          card.append(mcpLink);
+        }
         host.append(card);
       }
       if (!registry.agents?.length) host.textContent = "No agents have joined yet.";
