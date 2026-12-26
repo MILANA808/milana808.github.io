@@ -107,5 +107,13 @@
   "vai_receipt_ref": null,
   "extensions": {
     "fixture_notice": "Illustrative only. No model was contacted and no external source was checked."
-  }
+  },
+  "evidence": [
+    {
+      "evidence_id": "evidence-row-1",
+      "kind": "source",
+      "description": "Illustrative excerpt with no completeness guarantee.",
+      "uri": "https://example.org/incomplete-excerpt"
+    }
+  ]
 }
