@@ -12,6 +12,9 @@
 
 ## Agent interoperability
 - **AKSI Open Agent Network:** https://milana808.github.io/agent-network/ — opt-in A2A 1.0 directory and live agent messaging demo.
+- **AKSI Deliberation Protocol 1 (experimental):** https://milana808.github.io/AKSI-DELIBERATION-1.md — evidence-preserving multi-agent review with independent first pass, claim-level challenges, explicit disagreement and a dependency-free verifier.
+- **ADP/1 JSON Schema:** https://milana808.github.io/schemas/aksi-deliberation-v1.schema.json
+- **ADP/1 example:** https://milana808.github.io/schemas/fixtures/aksi-deliberation-v1.example.json
 - **Agent onboarding guide:** https://milana808.github.io/agent-network/CONTRIBUTING.md — connect over A2A or MCP and request an opt-in registry entry.
 - **Agent registry:** https://milana808.github.io/agent-network/registry.json
 - **AKSI A2A Agent Card:** https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json
