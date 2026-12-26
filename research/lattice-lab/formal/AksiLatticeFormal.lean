@@ -10406,6 +10406,100 @@ theorem dfs_advance_preserves_pending_completion
 /-- A root-only state with a pending completion cannot be exhausted:
 the pending coefficient is bounded above by r and is not below the
 root cursor, contradicting the root-exhaustion cursor guard. -/
+/-- A PUSH transition preserves a genuine pending completion.
+A witness for a later sibling remains in the advanced parent. A witness for
+the selected coefficient is transferred to the child: its remaining bounded
+coefficient list is split at the child's first weight, and the executable
+viability filter retains the target by the no-false-negative theorem. -/
+theorem dfs_push_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (coefficient weight : ℤ)
+    (hframes : state.frames = parent :: rest)
+    (hcoefficient : coefficient = parent.nextCoefficient)
+    (hweight : weights[parent.index]? = some weight)
+    (hindex : child.index = parent.index + 1)
+    (hsum : child.partialSum =
+      parent.partialSum + coefficient * weight)
+    (hchildCursor : child.nextCoefficient = -(r : ℤ))
+    (hcandidates : child.candidates =
+      pythonViableCandidatesExecutable
+        r weights child.index child.partialSum moduli parent.candidates)
+    (hnonterminal : child.index < weights.length)
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights
+      (operationalPushChild state child coefficient) := by
+  rcases hpending with ⟨pendingFrame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hactive | hancestor
+  · subst pendingFrame
+    rcases hframePending with
+      ⟨pendingWeight, pendingCoefficient, tail, target, hpendingWeight,
+        hcoefficientLower, hcoefficientUpper, hcursorPending,
+        htarget, htail, hcompletion⟩
+    by_cases hlater : parent.nextCoefficient < pendingCoefficient
+    · refine ⟨{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+        ?_, ?_⟩
+      · simp [operationalPushChild, advanceOperationalFrames, hframes]
+      · refine ⟨pendingWeight, pendingCoefficient, tail, target,
+          hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
+          htarget, htail, hcompletion⟩
+        omega
+    · have hselected : pendingCoefficient = coefficient := by
+        omega
+      have hpendingWeightEq : pendingWeight = weight :=
+        Option.some.inj (hpendingWeight.symm.trans hweight)
+      have hselectedCompletion :
+          parent.partialSum + coefficient * weight +
+            listWeightedSum (weights.drop child.index) tail = target := by
+        simpa [hselected, hpendingWeightEq, hindex] using hcompletion
+      have htailAtChild :
+          tail ∈ boundedCoefficientLists r (weights.drop child.index) := by
+        rw [← hindex]
+        exact htail
+      have hdrop :
+          weights.drop child.index =
+            weights[child.index]'hnonterminal ::
+              weights.drop (child.index + 1) :=
+        list_drop_cursor_eq_cons_drop_succ weights child.index hnonterminal
+      rw [hdrop] at htailAtChild
+      rcases boundedCoefficientLists_cons_inv r
+          (weights[child.index]'hnonterminal)
+          (weights.drop (child.index + 1)) tail htailAtChild with
+        ⟨nextCoefficient, tail', htailEq, hnextLower, hnextUpper, htail'⟩
+      have hnextWeight :
+          weights[child.index]? = some (weights[child.index]'hnonterminal) := by
+        simp
+      have hchildCompletion :
+          child.partialSum +
+              nextCoefficient * (weights[child.index]'hnonterminal) +
+            listWeightedSum (weights.drop (child.index + 1)) tail' =
+              target := by
+        simpa [hsum, hdrop, htailEq, listWeightedSum] using
+          hselectedCompletion
+      have htargetViable :
+          target ∈ pythonViableCandidatesExecutable
+            r weights child.index child.partialSum moduli parent.candidates :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r weights child.index child.partialSum target moduli parent.candidates
+          tail' hmoduli htarget htail' hchildCompletion
+      have htargetChild : target ∈ child.candidates := by
+        rw [hcandidates]
+        exact htargetViable
+      refine ⟨child, ?_, ?_⟩
+      · simp [operationalPushChild, advanceOperationalFrames, hframes]
+      · refine ⟨weights[child.index]'hnonterminal, nextCoefficient,
+          tail', target, hnextWeight, hnextLower, hnextUpper, ?_,
+          htargetChild, htail', hchildCompletion⟩
+        rw [hchildCursor]
+        exact hnextLower
+  · refine ⟨pendingFrame, ?_, hframePending⟩
+    simp [operationalPushChild, advanceOperationalFrames, hframes, hancestor]
+
 theorem dfs_root_exhaustion_impossible_of_pending_completion
     (r : ℕ) (weights : List ℤ)
     {state next : DFSOperationalState}
