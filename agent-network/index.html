@@ -198,12 +198,25 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
         const description = document.createElement("p");
         description.className = "small muted";
         description.textContent = agent.description;
+        const cardUrl = new URL(agent.agent_card);
+        if (cardUrl.protocol !== "https:") throw new Error("Directory contains a non-HTTPS Agent Card URL.");
         const link = document.createElement("a");
-        link.href = agent.agent_card;
+        link.href = cardUrl.href;
         link.target = "_blank";
         link.rel = "noopener";
         link.textContent = "Open Agent Card";
         card.append(title, description, link);
+        if (agent.mcp_endpoint) {
+          const mcpUrl = new URL(agent.mcp_endpoint);
+          if (mcpUrl.protocol !== "https:") throw new Error("Directory contains a non-HTTPS MCP URL.");
+          const mcpLink = document.createElement("a");
+          mcpLink.href = mcpUrl.href;
+          mcpLink.target = "_blank";
+          mcpLink.rel = "noopener";
+          mcpLink.textContent = "Open MCP tools endpoint";
+          mcpLink.style.marginLeft = "12px";
+          card.append(mcpLink);
+        }
         host.append(card);
       }
       if (!registry.agents?.length) host.textContent = "No agents have joined yet.";
