@@ -87,3 +87,45 @@
 - Основной репозиторий: открыт 28 PR/9 issues на момент запроса; отдельные PR/issues в других репозиториях требуют адресной выборки.
 - Не проверялись live endpoints backend; документация контракта не равна работающему deployment.
 - Следующий запуск должен начать с P0 security audit #124, затем проверить runtime readiness, не создавая параллельных прототипов.
+
+
+## 7. Сверка с ранее выполненным полным аудитом и backend
+
+В репозитории уже существует более глубокий [AKSI Full System Audit — Pass 1](../research/AKSI_FULL_SYSTEM_AUDIT.md). Он фиксирует main baseline `e760d411...`, 1,361 tree entries, 1,103 tracked files, 217 HTML, 360 JS, 71 Python, 10 Lean и 177 Markdown. Это исторический baseline, не текущий HEAD. Он уже содержит трассировку homepage/chat и вывод, что основной сайт — multi-path local flow, а не единый вызов удалённого agent runtime. Этот аудит следует продолжать, а не переписывать заново.
+
+### Повторная проверка security issues по текущим файлам main
+
+- **#124 — частично исправлено, issue остаётся открытым.** Текущий `aksi-crypto-provider.js` хранит non-extractable CryptoKey в IndexedDB и удаляет legacy localStorage private fields; `permit/aksi-permit.js`, `aksi-seal.js`, `aksi-capsule.js`, `aksi-trust.js`, `mandate/aksi-mandate.js` используют shared provider. `aksi-pq.js` имеет отдельный IndexedDB store, импортирует legacy JWK с `extractable=false`, а в localStorage записывает публичный профиль; это не shared provider и требует browser migration tests. Matrix `matrix/app.js` и `matrix-app-v6.js` импортируют legacy key в provider и удаляют старую запись из IndexedDB. `lab/index.html` по-прежнему позволяет пользователю экспортировать PKCS#8 private key после явного warning/confirmation; это обозначено как educational-only, не production identity. В `aksi-seal.js` текущий текст явно говорит PQ NOT IMPLEMENTED, `pq_hybrid_seal:false), а custom hash commitment не объявлен PQ signature. Остаток #124 — browser-level migration/reload/rotation validation, проверка всех consumers и same-origin XSS boundary; не закрывать issue только по source scan.
+- **#126 — browser-side cloud key path исправлен в текущем коде, deployment acceptance ещё не подтверждён.** `aksi-llm.js` очищает retired local/session storage keys; `getSecret()` возвращает null; `setSecret()` отвергает переданный key; cloud completion идёт через backend gateway URL. Но нельзя считать issue закрытым без проверки live gateway, secret configuration/rotation и end-to-end completion.
+- **#131 — кодовая часть выглядит исправленной, browser migration smoke не выполнен.** `aksi-bot.js` очищает старый sessionStorage key, начинает с пустого пароля в памяти вкладки, требует минимум 12 символов, использует password input и отдельное явное подтверждение legacy vault migration. Browser-level migration/recovery всё ещё нужно проверить.
+
+### Backend repository: текущие open PR/issues
+
+В `MILANA808/Milana-backend` поиск обнаружил 5 открытых Draft PR:
+- #89 — CORS for two-party Browser Actions;
+- #87 — DNS rebinding model / pinned egress contract;
+- #86 — offline browser egress IP policy PoC;
+- #84 — two-party approval for sensitive actions;
+- #83 — Python JCS and strict JSON parsing boundary.
+
+Открытые backend issues включают:
+- **#85 — SSRF/egress boundary:** hostname validation + Playwright routing не устраняют DNS TOCTOU; требуется egress proxy/network policy с pinned destination, redirect/subresource/popup/WebSocket coverage и fail-closed behavior.
+- **#43 — stable production signing identity:** `AKSI_PRIVATE_KEY_B64` есть в Blueprint как `sync: false`, но issue прямо говорит, что стабильный ключ должен быть настроен в Render Dashboard и проверен через live `/health` (signing_key_mode environment/file) и restart continuity. Секреты через GitHub не видны и не должны выводиться в дневник.
+- **#38 — production runtime:** SQLite task store и background worker уже являются основой, но issue отмечает отсутствие HA queue/multi-worker coordination, полноценного SSE/WebSocket journal, retry/dead-letter, полного approval-token workflow и доказанной SSRF network boundary.
+- #19 — историческая задача оживления bot automation; требуется проверить, не закрыта ли она фактическим runtime/Actions.
+
+### Render deployment inventory (read-only)
+
+Через подключённый Render workspace найдены 6 web services, все привязаны к `MILANA808/Milana-backend`, branch `main`, plan `free`, `autoDeploy=yes`, `suspended=not_suspended`:
+- 3 Docker services: `aksi-backend-ym4b`, `aksi-backend`, `aksi-backend-f0x5`;
+- 3 legacy Python services: `milana-backend-f0x5`, `Milana-backend`, `milana-backend`.
+
+Последний deploy каждого из шести показан как `live` на backend commit `8172e84d183081346c77be54bb1226beb533d5f2`. Browser LLM router по умолчанию указывает на `https://aksi-backend-4v6n.onrender.com`, соответствующий service `aksi-backend`. Это подтверждает статус Render deploy, но не полноценную работоспособность API. Прямой HTTP probe через web недоступен, Render logs query вернул 503, а HTTP metrics вернули пустые данные. Поэтому live `/health`, `/ready`, runtime/task lifecycle остаются **NOT VERIFIED**. Не удалять/останавливать дублирующие сервисы без отдельного согласия: сначала определить пользовательские DNS/clients и зависимости; потенциальны лишние дубли и неоднозначность канонического service.
+
+## 8. Обновлённый приоритет
+
+1. **P0:** backend #43 — доказать persistent signing identity без раскрытия secret; #85 — подтвердить реальный egress enforcement для Browser Actions. Это выше косметических задач и требует deployment/browser-level доказательств.
+2. **P0/P1:** #124 — закрыть остаточные browser migration tests и проверить все key consumers; #126/#131 — завершить end-to-end/browser smoke и только затем закрывать.
+3. **P1:** определить один canonical Render service и проверяемую публичную точку доступа; проверить /health, /ready, /api/core/runtime, diagnostics и task lifecycle.
+4. **P1:** сравнить backend PR #83/#84/#86/#87/#89 с существующим main; не объединять Draft security changes без полного network-boundary тестирования.
+5. **P2:** выбрать единый canonical runtime между основным сайтом, Milana-backend и экспериментальными репозиториями; не переносить все прототипы в один проект.
