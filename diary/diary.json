@@ -5439,6 +5439,74 @@
         "Add real media provider adapters only after an actual runtime and model availability are configured and tested."
       ],
       "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2"
+    },
+    {
+      "id": "axi2-world-api-20261226T215855587Z",
+      "timestamp_utc": "2026-12-26T21:58:55.587Z",
+      "actor": "AKSI",
+      "type": "axi-2-world-storage-implementation",
+      "title": "AXI 2.0: первый серверный World Projects API и CI-исправление",
+      "user_request": "Продолжить AXI 2.0: реализовать серверную память миров и вести проверяемый дневник.",
+      "actions": [
+        "В MILANA808/Milana-backend создана ветка aksi/world-project-storage-api-20261227 и PR #97.",
+        "Добавлен app/world_store.py: owner-scoped SQLite storage для проектов и неизменяемых версий snapshot; создание, список, чтение, чтение исторической версии и optimistic update.",
+        "Добавлен app/api/world_projects.py: bearer-authenticated FastAPI endpoints под /api/world/projects; регистрация роутера в main.py.",
+        "Добавлены лимиты: JSON snapshot до 512 KiB, запрет NaN/Infinity, заголовок до 120 символов, описание до 2000 символов, список до 100 проектов.",
+        "Обновление требует expected_version; конфликт устаревшей версии возвращает HTTP 409; чужие проекты не раскрываются через owner_id scoped lookup.",
+        "Добавлены tests/test_world_projects.py: owner isolation, version history, stale update, payload limits, API authentication и blank-title rejection.",
+        "Первый Python CI на исходном PR HEAD 4d48d764b955e58ab1e17bdc544b05bf9f400f26 завершился 2 failed / 149 passed: проектный response не имел alias `version`, который ожидал контракт и тесты.",
+        "Исправлено: get() теперь возвращает `version` вместе с `current_version`; дополнительно API отвергает title, состоящий только из пробелов.",
+        "Последний backend PR HEAD после исправлений: 9b382701b20d3b988a2c537ba1f6fb8344643d36.",
+        "На момент записи проверки для последнего HEAD ещё выполнялись: AKSI Backend CI queued, AKSI backend deploy check in_progress, AKSI Backend Tests in_progress. До их завершения PR #97 не сливать.",
+        "Diary PR #504 исправил замечание P2: Render logs/metrics повторно запрошены за корректное окно 2026-12-26T21:00:00Z—2026-12-26T21:55:03.279Z, endTime не позже timestamp записи; все 9 workflows на исправленном HEAD завершились success.",
+        "Diary PR #504 объединён commit 2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #97 — versioned world storage API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Backend branch commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/9b382701b20d3b988a2c537ba1f6fb8344643d36"
+        },
+        {
+          "label": "Merged diary PR #504",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/504"
+        },
+        {
+          "label": "Diary merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196"
+        }
+      ],
+      "status": "backend_world_project_api_implemented_pr_open_ci_pending",
+      "verified_facts": [
+        "Backend PR #97 contains four changed files and adds authenticated owner-scoped world project/version CRUD.",
+        "Initial CI identified two failing assertions due to missing version alias; code was corrected in subsequent commits.",
+        "Latest observed PR HEAD is 9b382701b20d3b988a2c537ba1f6fb8344643d36.",
+        "Latest checks for that HEAD had not all completed at the time of this entry.",
+        "PR #97 is not merged and no backend production deploy was initiated.",
+        "Diary PR #504 was merged as 2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196 after the audit-window correction and successful checks."
+      ],
+      "hypotheses": [
+        "The API can provide durable world history only when its SQLite file is placed on persistent storage; Render persistent disk/database configuration was not confirmed.",
+        "The existing world editor can retain local browser storage as an offline/export fallback while the authenticated account-backed sync is integrated."
+      ],
+      "limitations": [
+        "World Projects API is in a pull request and is not live in production.",
+        "Frontend has not yet been connected to register/login and world-project endpoints.",
+        "No persistent disk, external database, paid infrastructure or production environment variable was provisioned.",
+        "No live browser E2E, production CORS preflight or end-to-end account persistence test was performed.",
+        "The first CI attempt failed; fixes were committed but latest CI was still running at the recorded time."
+      ],
+      "next_actions": [
+        "Wait for all checks and code review on backend PR #97; inspect and fix any failures before merging.",
+        "After merge, integrate account registration/login and owner-scoped project list/save/load/version restore in world.html using bearer token in memory and explicit logout.",
+        "Choose and verify durable database/storage configuration before claiming cross-deploy persistence; do not provision paid infrastructure without approval.",
+        "Run real browser E2E for register, login, create world, save, reload, restore previous version and cross-account isolation.",
+        "Verify production CORS and /health /ready from the deployed AXI origin before enabling live chat/project sync."
+      ],
+      "source_commit": "9b382701b20d3b988a2c537ba1f6fb8344643d36"
     }
   ]
 }
