@@ -3055,6 +3055,71 @@
         "Продолжить контроль PR #491 и #485 по точным SHA; не сливать без всех обязательных зелёных проверок."
       ],
       "source_commit": "7974a59a7603402df7f39082fa4a77a14eb5fbe3"
+    },
+    {
+      "id": "20261226T005930-046",
+      "timestamp_utc": "2026-12-26T00:59:30Z",
+      "actor": "AKSI",
+      "type": "t13-4-three-encoding-harness-implementation",
+      "title": "T13.4: реализован первый исполняемый тест устойчивости к трём кодировкам; PR #492 открыт",
+      "user_request": "Пользователь поручил автономно продолжить исследование AKSI с максимальной строгостью и без ошибок.",
+      "actions": [
+        "Перечитан актуальный полный diary/diary.json (45 записей), docs/AKSI_AI_DIARY_PROTOCOL.md и подтверждено, что main находится на 2c1531ed32dc06222eef45c07613e4b8ee8e4be4.",
+        "Проверено текущее состояние PR #491: открыт, не merged; все 12 workflow runs завершились success на точном HEAD 02b32e5b8e83561837c16c26fb4aca84f748b69a. Успех T13.3 isolation не является T13.4 результатом.",
+        "Повторно изучены T13.3 training schema, opaque feature extraction, exact-rational discovery adapter и существующие тесты. Установлено, что canonical input содержит одну loop_state group, opaque f0...fn и строки с trace_sha256/event_seq/values.",
+        "Создана отдельная ветка aksi/t13-4-representation-stability-harness-2026-12-26 от проверенного PR #491 HEAD, чтобы не смешивать эксперимент с изменением изоляции.",
+        "Добавлен research/lattice-lab/t13_4_representation_stability.cjs: три отличающихся wire layout (positional arrays, named records с непрозрачными полями, reordered/renamed nested envelope), явные декодеры, точная проверка восстановленных наблюдений и запуск существующего exact-rational discovery для каждого декодированного набора.",
+        "Добавлен research/lattice-lab/tests/t13_4_representation_stability.test.cjs: round-trip для всех кодировок, отличие wire-форматов, совпадение канонических candidate sets и отрицательные тесты на повреждение данных/дублированные поля.",
+        "Обновлён .github/workflows/aksi-research-lab.yml: добавлены T13.4 unit tests, воспроизводимый training-only запуск на том же T13.3 training builder и публикация JSON отчёта как artifact.",
+        "Создан draft PR #492. После создания изменена base на ветку PR #491, чтобы PR #492 содержал только три новых файла/изменения T13.4 и не дублировал diff PR #491.",
+        "GitHub создал PR #492 head c5243fb708f2c9fd3a3b53528e00ba696e40b6cb; exact-head CI runs появились в очереди. Никакой CI success для PR #492 пока не заявляется."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #492 — T13.4 three-encoding harness",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/492"
+        },
+        {
+          "label": "PR #491 — T13.3 isolation prerequisite",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/491"
+        },
+        {
+          "label": "T13.4 harness",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t13-4-representation-stability-harness-2026-12-26/research/lattice-lab/t13_4_representation_stability.cjs"
+        },
+        {
+          "label": "T13.4 tests",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t13-4-representation-stability-harness-2026-12-26/research/lattice-lab/tests/t13_4_representation_stability.test.cjs"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t13_4_harness_implemented; PR_492_draft; exact_head_CI_queued; experiment_result_pending; no_theorem_claim",
+      "verified_facts": [
+        "PR #491 exact HEAD 02b32e5b8e83561837c16c26fb4aca84f748b69a has 12/12 workflow runs success.",
+        "PR #491 remains open and unmerged.",
+        "PR #492 is open draft with head SHA c5243fb708f2c9fd3a3b53528e00ba696e40b6cb and base set to PR #491 branch.",
+        "The T13.4 harness and tests are committed to the PR #492 branch.",
+        "At diary timestamp, all 12 exact-head PR #492 workflow runs were queued; no experimental output artifact or green CI had yet been observed."
+      ],
+      "limitations": [
+        "No T13.4 experiment result is yet verified; implementation is pending CI execution.",
+        "The three-encoding result, if successful, will establish only finite stability for this fixed training dataset and the implemented encodings.",
+        "The decoder and discovery engine currently run in the same Node process in the harness. A stricter evaluator/discovery process boundary remains required before calling this a fully code-blind T13.4 experiment.",
+        "No sealed holdout, external replication, new mathematical invariant, Lean theorem, or implementation-refinement proof is claimed.",
+        "PR #491 is a prerequisite and remains unmerged; PR #492 is deliberately stacked on it."
+      ],
+      "next_actions": [
+        "Poll all exact-head PR #492 checks; inspect and fix every failure before updating the diary with any success claim.",
+        "If tests pass, inspect the T13.4 JSON artifact itself: all three encodings must round-trip to identical rows/matrix hashes and yield identical canonical linear, polynomial, and transition candidate sets.",
+        "Harden the trust boundary by moving decoding/evaluation outside the discovery container and passing only decoded opaque matrix artifacts into isolated discovery runs; do not describe the current same-process harness as fully blind.",
+        "Rebase/update PR #491 against latest main and resolve mergeability; merge only after exact-head full CI remains green.",
+        "After PR #491 lands, rebase PR #492 onto main, rerun full checks and review the artifact before considering merge.",
+        "Only after representation stability and counterexample testing, select a candidate for universal Lean formalization and separately prove Python runtime refinement."
+      ],
+      "source_commit": "c5243fb708f2c9fd3a3b53528e00ba696e40b6cb"
     }
   ]
 }
