@@ -1,0 +1,40 @@
+name: AKSI Deliberation Protocol conformance
+
+on:
+  push:
+    paths:
+      - 'AKSI-DELIBERATION-1.md'
+      - 'schemas/aksi-deliberation-v1.schema.json'
+      - 'schemas/fixtures/aksi-deliberation-v1.example.json'
+      - 'tools/aksi_deliberation_verify.py'
+      - 'tests/test_aksi_deliberation.py'
+      - '.github/workflows/aksi-deliberation.yml'
+  pull_request:
+    paths:
+      - 'AKSI-DELIBERATION-1.md'
+      - 'schemas/aksi-deliberation-v1.schema.json'
+      - 'schemas/fixtures/aksi-deliberation-v1.example.json'
+      - 'tools/aksi_deliberation_verify.py'
+      - 'tests/test_aksi_deliberation.py'
+      - '.github/workflows/aksi-deliberation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semantic-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Parse schema and fixture JSON
+        run: |
+          python -m json.tool schemas/aksi-deliberation-v1.schema.json > /dev/null
+          python -m json.tool schemas/fixtures/aksi-deliberation-v1.example.json > /dev/null
+      - name: Verify illustrative record
+        run: python tools/aksi_deliberation_verify.py schemas/fixtures/aksi-deliberation-v1.example.json
+      - name: Run semantic mutation tests
+        run: python -m unittest tests/test_aksi_deliberation.py -v
