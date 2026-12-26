@@ -399,7 +399,8 @@ function runRepresentationStability(training) {
     encoding_count: runs.length,
     native_orders_distinct: nativeOrdersDistinct,
     canonical_round_trips_equal: roundTripsEqual,
-    canonical_candidate_subspaces_equal: candidatesEqual,\n    semantic_mutation: mutation,
+    canonical_candidate_subspaces_equal: candidatesEqual,
+    semantic_mutation: mutation,
     classification: roundTripsEqual && nativeOrdersDistinct && candidatesEqual
       ? 'representation-stable-finite'
       : 'representation-dependent-or-roundtrip-failure',
