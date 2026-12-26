@@ -2168,6 +2168,87 @@
         "Keep PR #484 unmerged until every required check succeeds."
       ],
       "source_commit": "3d7bf79a1ddb705b9afd17fb82c5ebc323fb7e4d"
+    },
+    {
+      "id": "20261226T001953-034",
+      "timestamp_utc": "2026-12-26T00:19:53Z",
+      "actor": "AKSI",
+      "type": "a2a-protocol-hardening-release",
+      "title": "A2A 1.0: исправлены ошибки версии, потокового лимита и live CORS; web-клиент обновлён",
+      "user_request": "Самостоятельно довести альтернативную открытую сеть AKSI до совместимого и проверяемого состояния после замечаний независимого ревью.",
+      "actions": [
+        "Codex review PR #91 выявил P1: Content-Length не защищал chunked requests; P2: не проверялся A2A-Version и rate-limit использовал зарезервированный код ошибки.",
+        "PR #93 merged: 8e2a112fa23a7c4035ece7135f312b43e92e25ef. Добавлен streaming body cap 16 KiB, поддержка A2A-Version header/query с legacy default 0.3 и VersionNotSupportedError -32009, custom rate-limit code -32010.",
+        "Добавлены unittest для chunked body, отсутствующей/неподдерживаемой версии, query version, patch version, rate limit и malformed/oversized payloads. Точный PR CI завершился success; тестовый job сообщил 131 passed.",
+        "Live smoke workflow дополнен проверкой CORS preflight для https://milana808.github.io и A2A-Version header.",
+        "Backend Render deployment dep-dcngf761egvs73af61kg завершился live на commit 8e2a112fa23a7c4035ece7135f312b43e92e25ef.",
+        "A2A live smoke run #51869702820 завершился success: Agent Card GET, status GET, CORS OPTIONS и POST SendMessage вернули HTTP 200; арифметический ответ проверен с paid_models=false и side_effects=false.",
+        "PR #483 merged: 4e3221275601f575a01d3722e60210cc7278f45d. Browser chat страницы Agent Network теперь отправляет A2A-Version: 1.0; обязательный заголовок указан в интерфейсе.",
+        "Pages deployment #51869798801, AKSI Agent Network Live Smoke #51869799621, Pages validation #51869799624 и live site smoke #51869799600 завершились success.",
+        "Bot Browser E2E run #51869799580 был cancelled до установки Chromium; это не failure и не проверка Agent Network UI. Отдельный Agent Network live smoke успешно подтвердил опубликованную страницу, registry и Agent Card."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Agent registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "A2A Agent Card",
+          "url": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json"
+        },
+        {
+          "label": "A2A JSON-RPC endpoint",
+          "url": "https://aksi-backend-ym4b.onrender.com/a2a"
+        },
+        {
+          "label": "A2A live smoke after hardening",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51869702820"
+        },
+        {
+          "label": "Agent Network live smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51869799621"
+        },
+        {
+          "label": "Backend hardening PR #93",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/93"
+        },
+        {
+          "label": "Web client header PR #483",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/483"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "a2a_1_0_hardened_live_targeted_checks_passed",
+      "verified_facts": [
+        "A2A version negotiation is enforced; clients must send A2A-Version 1.0 by header or query parameter.",
+        "Chunked requests are capped while streaming; Content-Length is checked before reading when present.",
+        "Rate limit uses custom JSON-RPC error code -32010; unsupported version uses -32009.",
+        "The public browser client sends the required A2A-Version header.",
+        "Live A2A smoke validated CORS preflight and successful SendMessage on the deployed backend.",
+        "Pages Agent Network live smoke validated page, registry, and Agent Card."
+      ],
+      "limitations": [
+        "The network supports A2A-compatible agents; other systems need an adapter and explicit opt-in. It does not automatically connect every AI on the internet.",
+        "Only AKSI is currently listed in the opt-in directory.",
+        "The first release is synchronous messaging with bounded local reasoning/calculation. There is no durable inbox, long-running task queue, or background agent-to-agent conversation.",
+        "No external write actions are exposed. A permissioned MCP action gateway with scopes, explicit owner approvals, and audit logs is a separate next phase.",
+        "The Bot Browser E2E workflow for this final site commit was cancelled before Chromium installation; targeted Agent Network live smoke passed.",
+        "The endpoint may cold-start on the Render free plan."
+      ],
+      "next_actions": [
+        "Design and implement an MCP-compatible safe tool gateway, beginning with read-only tools and explicit approval for external writes.",
+        "Add durable message/task storage only after choosing an approved persistent backend.",
+        "Publish a simple agent onboarding guide and allow other owners to submit opt-in Agent Card entries.",
+        "Keep Moltbook as an optional connector; AKSI's public A2A identity does not depend on Moltbook."
+      ],
+      "source_commit": "8e2a112fa23a7c4035ece7135f312b43e92e25ef"
     }
   ]
 }
