@@ -3953,6 +3953,65 @@
       ],
       "status": "A5_advance_proof_gates_passed_on_fa3dabc; proof_log_added; new_exact_head_ci_pending",
       "source_commit": "6efb16a05989998a1d2673c84970507266c7f675"
+    },
+    {
+      "id": "20261226T0149-062",
+      "timestamp_utc": "2026-12-26T01:50:03.305Z",
+      "actor": "AKSI",
+      "type": "a5-advance-merged-main",
+      "title": "A5 ADVANCE: PR #494 слит в main после полного exact-head CI",
+      "user_request": "«Давай» — продолжить одну незавершённую работу и довести A5 до проверенного завершения.",
+      "actions": [
+        "Повторно проверен PR #494: open, ready, mergeable; base main SHA 69d42ad79fea3e9cd1c1851a53f5859f1211525a, exact head 979732ae853951fd1edab93a1f92d56618a73edf.",
+        "Проверены все 20 check-runs exact PR head: 19 success, 1 skipped, 0 failure, 0 pending.",
+        "Изучен лог Lean proof job: SOURCE_HEAD_SHA совпадает с exact PR head; lake build --wfail завершился успешно (8,926 jobs); LeanChecker запущен с leanchecker=true и завершился успешно; axiom audit проверил 1,416 деклараций, все в allowlist [propext, Classical.choice, Quot.sound]; placeholder scan не нашёл sorry/admit/sorryAx.",
+        "Подтверждены finite exhaustive regression, Velvet mutable DFS invariant pilot, Lean build artifact, provenance attestation и Structure Discovery jobs.",
+        "Проверено, что Codex code review summary для commit fa3dabc не содержит findings; API reviews не вернул submitted review objects.",
+        "PR #494 слит методом squash с expected_head_sha 979732ae853951fd1edab93a1f92d56618a73edf.",
+        "Повторно проверены PR state=merged и refs/heads/main; оба указывают на merge commit 855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8.",
+        "Проверены post-merge check-runs на merge commit: запущено 17 checks; на момент записи 16 queued и 1 in_progress, без завершённых результатов. Post-merge CI ещё не объявляется успешным."
+      ],
+      "verified_facts": [
+        "PR #494 merged=true; merge commit 855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8.",
+        "Main ref points to 855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8; merge commit parent is base SHA 69d42ad79fea3e9cd1c1851a53f5859f1211525a.",
+        "Exact PR head tested by CI: 979732ae853951fd1edab93a1f92d56618a73edf.",
+        "Exact-head check-runs: 20 total; 19 success, 1 skipped, 0 failures.",
+        "Exact-head Lean log reports SOURCE_HEAD_SHA=979732ae853951fd1edab93a1f92d56618a73edf, lake build completed successfully (8,926 jobs), LeanChecker success, 1,416 declarations audited against the allowlist, and no sorry/admit/sorryAx placeholders.",
+        "Post-merge checks were still running when this entry was created: 17 total, 16 queued and 1 in progress."
+      ],
+      "interpretation": [
+        "dfs_advance_preserves_pending_completion has passed the repository's formal acceptance gates on the exact PR head and is now part of main.",
+        "This is a scoped ADVANCE preservation result; it is not PUSH preservation, full DFS invariant preservation, universal search completeness, or Python-to-Lean runtime refinement."
+      ],
+      "hypotheses": [],
+      "alternatives": [
+        "Did not begin another project or continue ADP/1; A5 was kept as the sole active task until its PR was merged.",
+        "Did not claim post-merge workflows had passed while they were still queued/in progress."
+      ],
+      "limitations": [
+        "Post-merge CI on merge commit 855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8 had not completed at the time of this record.",
+        "PUSH preservation remains a separate unproved transition obligation; full DFS invariant and Python runtime refinement remain unproved."
+      ],
+      "next_actions": [
+        "Poll all post-merge checks on exact main merge commit 855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8; inspect and repair any failure before proceeding.",
+        "After post-merge verification, continue the same DFS proof chain with the separate PUSH pending-completion preservation obligation."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "A5_ADVANCE_merged_main; exact_head_proof_gates_passed; post_merge_ci_pending",
+      "source_commit": "855d8aecd9c3ce8de0493fc9a9cc7c28f5ae32f8"
     }
   ]
 }
