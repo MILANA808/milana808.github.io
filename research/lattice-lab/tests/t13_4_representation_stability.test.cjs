@@ -58,6 +58,8 @@ test('same discovery engine runs on distinct native feature orders and translate
   assert.equal(result.canonical_round_trips_equal, true);
   assert.equal(result.canonical_candidate_subspaces_equal, true);
   assert.equal(result.classification, 'representation-stable-finite');
+  assert.equal(result.semantic_mutation.status, 'counterexample-found');
+  assert.notEqual(result.semantic_mutation.counterexample.residual, '0');
   assert.equal(new Set(result.runs.map(r=>r.discovery_matrix_sha256)).size, 3);
   assert.match(result.claim_boundary, /Not a semantic invariant/);
 });
