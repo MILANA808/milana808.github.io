@@ -12,6 +12,7 @@
     "task",
     "participants",
     "independent_round",
+    "evidence",
     "claims",
     "challenges",
     "adjudication",
@@ -192,6 +193,12 @@
     },
     "extensions": {
       "type": "object"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
     }
   },
   "$defs": {
@@ -393,6 +400,43 @@
         "rationale": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "kind",
+        "description"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "test",
+            "counterexample",
+            "dataset",
+            "human_observation",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     }
