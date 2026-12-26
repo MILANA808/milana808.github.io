@@ -129,3 +129,8 @@
 3. **P1:** определить один canonical Render service и проверяемую публичную точку доступа; проверить /health, /ready, /api/core/runtime, diagnostics и task lifecycle.
 4. **P1:** сравнить backend PR #83/#84/#86/#87/#89 с существующим main; не объединять Draft security changes без полного network-boundary тестирования.
 5. **P2:** выбрать единый canonical runtime между основным сайтом, Milana-backend и экспериментальными репозиториями; не переносить все прототипы в один проект.
+
+
+### Signing-key configuration visibility
+
+Read-only Render variable-name inspection on the three Docker AKSI services (`aksi-backend-ym4b`, `aksi-backend`, `aksi-backend-f0x5`) did **not** list `AKSI_PRIVATE_KEY_B64` among service-level variables. Render's list action explicitly omits variables inherited from linked environment groups, so this is not proof the key is absent. Secret values were not requested or exposed. The legacy Docker service `Milana-backend` returned an empty service-level variable list. The next valid check is a safe live `/health` response exposing only `signing_key_mode`, followed by restart continuity; direct HTTP/log access was unavailable in this session. Keep issue #43 open until that evidence exists.
