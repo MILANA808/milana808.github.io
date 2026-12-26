@@ -1745,6 +1745,93 @@
         "Keep any AGI, novelty, or open-problem claim disabled until independently justified."
       ],
       "source_commit": "f16e234a890d7f17cdb27b9e43241c7d4a87a9dc"
+    },
+    {
+      "id": "20261226T000805-028",
+      "timestamp_utc": "2026-12-26T00:08:05Z",
+      "actor": "AKSI",
+      "type": "formal-audit-and-release",
+      "title": "T15: инвентаризация формальных доказательств, live A2A smoke и публикация Open Agent Network",
+      "user_request": "Найти все уже доказанные результаты AKSI, проверить их через формальное ядро и зафиксировать честную карту доказанного и незавершённого.",
+      "actions": [
+        "Полностью перечитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md перед началом работ.",
+        "Проверен текущий Lean source blob 10b15c4e3baabca51d70e8ae3edaac67de198fa4: 10 222 строки, 342 именованных theorem, 102 def, 16 inductive и 11 structure.",
+        "Проверен Lean source на буквальные sorry/admit/sorryAx и явные axiom declarations: ничего не найдено.",
+        "Сверен exact Lean blob с формальным релизом PR #457 на commit f900f13b8881d85a3847f692e3fda78e271498fc; 13 workflow runs завершены SUCCESS, включая lake build --wfail, LeanChecker, axiom audit и placeholder scan. В proof log указан аудит 1402 деклараций с allowlist propext, Classical.choice, Quot.sound.",
+        "Составлен полный T15-индекс всех 342 theorem/lemma с группировкой по доказанным областям: bounded signed sums, interval/suffix pruning, residues/DP, GCD, executable candidate filter, DFS invariants, ranking/termination, proof-carrying Python traces и suffix-table machines.",
+        "В T15 явно отделены доказанные факты от незакрытых обязательств: DFS completeness, автоматическое превращение наблюдённой Python-трассы в Lean proof terms, универсальная CPython refinement и first-witness correctness.",
+        "Создан PR #480, исправлено форматирование математического утверждения, затем PR #480 закрыт как superseded; открыт чистый PR #481 с окончательным файлом. На момент записи 8 из 9 проверок exact head SUCCESS, bot-browser-e2e ещё in_progress.",
+        "Проверен backend PR #91: merged commit 0d78866c0f533788e4b7312a60ea93ba4009384e; backend CI, tests и deploy check завершились SUCCESS.",
+        "Проверен live A2A smoke на backend commit 065565553e91fee5fe6a02d9be2010c62dc3da1b: Agent Card validation, status endpoint и безопасный arithmetic SendMessage завершились SUCCESS; assertions подтвердили paid_models=false и side_effects=false.",
+        "PR #478 страницы Open Agent Network проверен: 8/8 checks SUCCESS на точном актуальном head 624e631bb47c9f7edffff603691cb2b584c3efe5; после live A2A smoke PR объединён squash в commit 5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5.",
+        "Проверено, что agent-network/index.html и registry content присутствуют в main; post-merge site workflows и Pages validation на момент записи ещё выполняются.",
+        "Render показывает шесть дублирующих web services, все отслеживают один backend repo/main; новые deploys workflow-only commit 065565553e91fee5fe6a02d9be2010c62dc3da1b ещё не завершились на момент последней проверки."
+      ],
+      "artifacts": [
+        {
+          "label": "T15 — полный индекс доказательств (PR #481)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/481"
+        },
+        {
+          "label": "Lean formal release PR #457",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/457"
+        },
+        {
+          "label": "Exact Lean proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51711734015"
+        },
+        {
+          "label": "T14 signed coverage characterization",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T14_SIGNED_COVERAGE_CHARACTERIZATION.md"
+        },
+        {
+          "label": "A2A backend live smoke",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51868579618"
+        },
+        {
+          "label": "A2A backend deployment commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/065565553e91fee5fe6a02d9be2010c62dc3da1b"
+        },
+        {
+          "label": "Open Agent Network page PR #478 (merged)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/478"
+        },
+        {
+          "label": "Public Open Agent Network page",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Public research diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t15_inventory_pr_open_ci_8_of_9_success_a2a_live_smoke_success_open_agent_network_page_merged_pages_deploy_pending",
+      "verified_facts": [
+        "The Lean source blob contains 342 named theorem declarations and no literal sorry/admit/sorryAx tokens or explicit axiom declarations.",
+        "The exact source blob was included in PR #457's successful formal pipeline with lake build --wfail, LeanChecker, axiom audit and no-placeholder scan.",
+        "The formal DFS result wrapper proves finite termination to certified success OR root exhaustion; it does not prove success whenever a witness exists.",
+        "The Lean Python trace refinement theorem is conditional on an already proof-carrying PythonDFSReachable trace; the runtime exporter emits data and does not itself construct Lean transition proofs.",
+        "The live A2A smoke passed status, Agent Card and safe arithmetic SendMessage checks with paid model use and external side effects disabled.",
+        "PR #478 is merged, but post-merge GitHub Pages deployment has not yet been confirmed.",
+        "PR #481 is open; 8 of 9 exact-head checks were success and bot-browser-e2e remained in_progress at last check."
+      ],
+      "limitations": [
+        "No new Lean theorem was added in this session; the T15 document indexes and classifies existing formal results.",
+        "No DFS completeness theorem, universal CPython-to-Lean refinement, or first-witness correctness theorem is established.",
+        "A2A live smoke validates the deployed endpoint for the tested request only; it is not proof of general agent interoperability or unrestricted external actions.",
+        "The six Render services are duplicate deployments; the workflow-only commit deployment status was still in progress when last checked.",
+        "The T15 PR is not merged yet; exact-head bot-browser-e2e was still running."
+      ],
+      "next_actions": [
+        "Poll PR #481 exact-head bot-browser-e2e; merge only after all 9 checks are complete and successful, then verify the merged report in main.",
+        "Poll post-merge workflows and GitHub Pages validation for commit 5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5 and verify the public Open Agent Network page.",
+        "Confirm Render deployment of commit 065565553e91fee5fe6a02d9be2010c62dc3da1b reaches live on the intended service; review duplicate services before any cleanup.",
+        "Continue the missing DFS completeness bridge from a bounded coefficient witness to a reachable terminal-success event, without duplicating existing suffix-filter preservation lemmas.",
+        "Build a Lean proof constructor or executable validator for imported Python trace transitions; do not treat JSON data or sampled loop-boundary observations as proof terms.",
+        "Keep first-witness correctness and universal CPython refinement marked open until exact Lean proofs and exact-head CI pass.",
+        "Keep T13.3 sealed holdout blocked until the repository owner configures AKSI_T13_HOLDOUT_CASES_JSON in GitHub Actions Secrets."
+      ],
+      "source_commit": "5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5"
     }
   ]
 }
