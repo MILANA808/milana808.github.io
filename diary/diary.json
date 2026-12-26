@@ -3574,6 +3574,46 @@
         "Keep PR #494 draft until the exact theorem checks are green."
       ],
       "source_commit": "1c1e8e8fc7fe8b3c2709b83059ae3891539717ca"
+    },
+    {
+      "id": "20261226T0122-055",
+      "timestamp_utc": "2026-12-26T01:23:07Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-ci-failure-and-repair",
+      "title": "A5 advance: разобраны ошибки Lean CI и исправлена структура доказательства; повторная проверка",
+      "actions": [
+        "Проверен итог exact-head CI для PR #494 на SHA dcba9ba085a8c1b178584c66a6a3497f331cedae: 15/20 checks success, 3 Lean checks failure, 2 checks skipped.",
+        "Получены job logs. Lean build показал проблемы: omega не нормализовал проекцию обновлённого frame; противоречия hnotPush/hnotSuccess требовали exfalso; некорректное применение List.drop_length; неверная форма доказательства membership для ancestor.",
+        "Проверена реальная семантика DFSStep.advance: guards используют старый cursor; operationalAdvance увеличивает только cursor активного frame.",
+        "Исправлено доказательство: явный change для нового cursor; equality текущего coefficient получено через le_antisymm и le_of_not_gt; противоречия оформлены через exfalso; terminal drop использует List.drop_length; ancestor membership явно переносится через Or.inr.",
+        "Обновлён только research/lattice-lab/formal/AksiLatticeFormal.lean на ветке PR #494."
+      ],
+      "verified_facts": [
+        "Неудачный exact head: dcba9ba085a8c1b178584c66a6a3497f331cedae.",
+        "Исправленный exact head: e71f15ee8a4bb3795e3a96ca024ea8705cd9a801.",
+        "Сборка, LeanChecker и axiom audit не завершились на предыдущем SHA, так как lake build упал; их успешность не утверждается.",
+        "Новый commit автоматически запускает повторные проверки PR #494."
+      ],
+      "limitations": [
+        "Исправленный вариант пока не проверен CI; theorem remains unproven.",
+        "Даже успешная лемма advance не закрывает push preservation или полный DFS invariant."
+      ],
+      "next_actions": [
+        "Проверить все exact-head checks для e71f15ee8a4bb3795e3a96ca024ea8705cd9a801.",
+        "Если Lean build падает, использовать новый лог и исправлять только конкретные диагностированные цели.",
+        "После зелёного Lean build проверить LeanChecker, axiom audit и отсутствие sorry/admit/sorryAx на точном финальном SHA."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "proof_attempt_repaired; exact_head_ci_pending; theorem_not_proven"
     }
   ]
 }
