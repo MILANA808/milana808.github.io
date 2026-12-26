@@ -1,0 +1,74 @@
+name: AKSI Agent Network Live Smoke
+
+on:
+  pull_request:
+    paths:
+      - "agent-network/**"
+      - ".github/workflows/agent-network-live-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "agent-network/**"
+      - ".github/workflows/agent-network-live-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-workflow:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/agent-network-live-smoke.yml"); puts "workflow YAML parsed"'
+
+  live-site:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for published agent network page
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            code="$(curl --silent --show-error --max-time 10 -o /tmp/agent-network.html -w '%{http_code}' https://milana808.github.io/agent-network/ || true)"
+            if [ "$code" = "200" ] && grep -q "AKSI Open" /tmp/agent-network.html; then
+              echo "Agent Network page is published."
+              break
+            fi
+            echo "Attempt $attempt: HTTP ${code:-no-response}; waiting for Pages deployment."
+            sleep 10
+          done
+          test -s /tmp/agent-network.html
+          grep -q "AKSI Open" /tmp/agent-network.html
+
+      - name: Validate public registry and discovery link
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://milana808.github.io/agent-network/registry.json -o /tmp/registry.json
+          python - <<'PY'
+          import json
+          registry = json.load(open("/tmp/registry.json", encoding="utf-8"))
+          assert registry["protocol"] == "A2A"
+          assert registry["protocol_version"] == "1.0"
+          aksi = next(agent for agent in registry["agents"] if agent["id"] == "aksi")
+          assert aksi["name"] == "AKSI"
+          assert aksi["agent_card"].endswith("/.well-known/agent-card.json")
+          assert aksi["endpoint"].endswith("/a2a")
+          print("Registry valid; AKSI is discoverable.")
+          PY
+
+      - name: Validate deployed Agent Card
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json -o /tmp/agent-card.json
+          python - <<'PY'
+          import json
+          card = json.load(open("/tmp/agent-card.json", encoding="utf-8"))
+          assert card["name"] == "AKSI"
+          assert card["supportedInterfaces"][0]["protocolVersion"] == "1.0"
+          assert card["supportedInterfaces"][0]["url"].endswith("/a2a")
+          print("Live Agent Card matches the public directory.")
+          PY
