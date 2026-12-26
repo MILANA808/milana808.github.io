@@ -37,6 +37,20 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path('/tmp/aksi-t13-4-report.json').read_text())
+          print(json.dumps({
+              'classification': report['classification'],
+              'native_orders_distinct': report['native_orders_distinct'],
+              'canonical_round_trips_equal': report['canonical_round_trips_equal'],
+              'canonical_candidate_subspaces_equal': report['canonical_candidate_subspaces_equal'],
+              'candidate_subspace_digests': [
+                  __import__('hashlib').sha256(json.dumps({
+                      'linear': run['candidates']['linear_span'],
+                      'polynomial': run['candidates']['polynomial_span'],
+                      'transition': run['candidates']['transition_span']
+                  }, sort_keys=True).encode()).hexdigest()
+                  for run in report['runs']
+              ]
+          }, sort_keys=True))
           assert report['schema'] == 'aksi.t13.4-native-order-report.v2'
           assert report['encoding_count'] == 3
           assert report['native_orders_distinct']
