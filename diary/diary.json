@@ -5582,6 +5582,57 @@
         "After production storage and E2E are verified, record exact deployment IDs and test results in the public diary."
       ],
       "source_commit": "ed812071b20d3b988a2c537ba1f6fb8344643d36"
+    },
+    {
+      "id": "axi2-world-sync-frontend-review-fix-20261226T221029898Z",
+      "timestamp_utc": "2026-12-26T22:10:29.898Z",
+      "actor": "AKSI",
+      "type": "frontend-review-correction",
+      "title": "Исправлена отказоустойчивость загрузки API в редакторе миров",
+      "actions": [
+        "Codex review frontend PR #8 обнаружил P1: при отсутствующей AXI_CONFIG инициализация createAxiApiClient могла остановить весь module script и не дать запуститься 3D-сцене.",
+        "В world.html добавлена безопасная инициализация API в try/catch; если конфигурация отсутствует, локальная 3D-сцена и локальная библиотека продолжают работать, а account API сообщает о недоступности.",
+        "Проверено, что <script src=\"./config.js\"></script> расположен до <script type=\"module\">.",
+        "В tests/api-client.test.mjs добавлен regression test на порядок загрузки config.js, наличие AXI_CONFIG и локальный fallback.",
+        "API auth contract сверён с app/api_phase1.py: POST /api/register, POST /api/login, GET /api/logout, GET /api/auth/user; username min 3, password min 6. Frontend routes and credential limits match.",
+        "Последний frontend commit: c4bd5406fbb59a18d33f5a2b9785a653c5e26f41.",
+        "На exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41 оба workflow завершились success: Verify AKSI Integrity #34 и AKSI Agent Bridge CI #23.",
+        "P1 review thread по config loading разрешён после добавления проверки и исправления; Codex повторный review на c4bd5406... ещё выполняется."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend exact commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/c4bd5406fbb59a18d33f5a2b9785a653c5e26f41"
+        }
+      ],
+      "status": "frontend_ci_passed_review_recheck_running_backend_pr_open_storage_not_durable",
+      "verified_facts": [
+        "Frontend PR #8 remains open and unmerged.",
+        "Both frontend workflows passed on exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41.",
+        "The config script appears before the module script in world.html.",
+        "A regression test asserts config script ordering and local fallback behavior.",
+        "The first Codex P1 finding was addressed and its review thread resolved; a second review was requested and was running at this timestamp.",
+        "Backend PR #97 remains open and unmerged; backend CI passed and Codex reported no major issues on its latest reviewed head.",
+        "Render service inspection found the canonical backend on Free plan, no AKSI_SQLITE environment variable, no Render Postgres instance, and no confirmed persistent disk.",
+        "No paid resource was created; no production deploy was triggered."
+      ],
+      "limitations": [
+        "No browser E2E for register/login/save/load/restore/account isolation has been performed.",
+        "Production CORS is not verified because AKSI_CORS_ORIGINS value was not exposed.",
+        "SQLite persistence across Render restarts/deploys remains unverified; server-side world data must not be described as durable.",
+        "Neither PR is merged or deployed."
+      ],
+      "next_actions": [
+        "Wait for Codex re-review on frontend PR #8 exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41 and address any new findings.",
+        "Wait for all workflows on diary PR #505 after the latest diary update.",
+        "Keep backend and frontend PRs open until a durable storage plan is selected; do not provision paid infrastructure without user approval.",
+        "After storage is approved, run real browser E2E for registration, login, owner isolation, create/save/load, reload and historical restore."
+      ],
+      "source_commit": "c4bd5406fbb59a18d33f5a2b9785a653c5e26f41"
     }
   ]
 }
