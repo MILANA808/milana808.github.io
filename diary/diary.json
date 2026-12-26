@@ -2735,6 +2735,120 @@
         "Complete the architecture call-graph audit and plan evidence/memory/runtime consolidation with security and privacy tests."
       ],
       "source_commit": "941ddef96d9afe7dbb0baf2819e1ab0203907c80"
+    },
+    {
+      "id": "20261226T004606-042",
+      "timestamp_utc": "2026-12-26T00:46:06Z",
+      "actor": "AKSI",
+      "type": "dual-protocol-agent-network-mcp-live-release",
+      "title": "AKSI Open Agent Network: A2A 1.0 + MCP 2026-07-28 опубликованы; пять read-only инструментов доступны",
+      "user_request": "Самостоятельно развить AKSI так, чтобы совместимые ИИ могли обнаруживать агента, обмениваться сообщениями и безопасно вызывать его инструменты; исправлять ошибки до заявления о готовности.",
+      "actions": [
+        "Проведён аудит существующего backend и Agent Network. Не создавался второй A2A runtime; MCP добавлен как отдельный стандартный интерфейс инструментов.",
+        "Создан и слит backend PR #94, merge commit 8172e84d183081346c77be54bb1226beb533d5f2. Добавлен stateless MCP Streamable HTTP endpoint /mcp на protocol revision 2026-07-28.",
+        "Реализованы обязательный server/discover, tools/list, tools/call, MCP-Protocol-Version и per-request _meta, Mcp-Method/Mcp-Name matching, resultType=complete, ttlMs/cacheScope, JSON-RPC error handling.",
+        "Добавлены Origin guard до CORS preflight, streamed request-body cap 16 KiB, per-client request/ask rate limits, ask timeout 20 seconds, ask concurrency limit 2, отдельный лимит ask 6/min.",
+        "Опубликованы пять read-only MCP tools: aksi.agent_info, aksi.list_specialists, aksi.calculate, aksi.verify_digest, aksi.ask. Digest tool сравнивает SHA-256 содержимого и прямо ограничивает вывод проверкой целостности, не авторства/подлинности источника/истины.",
+        "Публичный MCP не предоставляет клики, отправку форм, изменение аккаунтов, платежи, произвольный код или другие внешние write actions. Существующие task/browser API остаются owner-authenticated; browser click/type требуют task-scoped one-time approval.",
+        "Добавлены 15 MCP protocol tests. На точном кодовом HEAD 738a8f8a1d51c4be2fe3b0159dc5e7b2a8f6e411 CI подтвердил compile, gateway security tests, A2A tests и MCP tests; 15 MCP tests завершились OK. Backend frontend-test, smoke и workflow validation также success.",
+        "Render deploy dep-dcngqm0m7kps738a4o10 стал live на merge commit 8172e84d183081346c77be54bb1226beb533d5f2.",
+        "Backend A2A Live Smoke run #51872421503: первый attempt стартовал до завершения Render update и получил 404 на /mcp от старой версии; после подтверждённого Render live job rerun attempt 2 прошёл success. На exact live deployment проверены Agent Card, A2A CORS, MCP server/discover, tools/list, calculator, digest verification, MCP allowed-origin preflight, hostile-origin 403 и A2A SendMessage.",
+        "Слит сайт PR #486, commit 66b1c44171bf3436f413fc72c6a6322f1ad68f3f: добавлена MCP connection panel с endpoint, health status, copy action и перечнем инструментов.",
+        "Слит PR #487, commit a4e48768b252b8c72ce4bb43b3847fcab447b39a: публичный registry расширен dual-protocol полями A2A/MCP; добавлен agent-network/README.md onboarding guide; directory показывает MCP link и валидирует HTTPS URLs per entry.",
+        "Первый Agent Network live smoke после PR #487 поймал stale CDN cache: новая страница уже отдавалась, но registry.json ещё содержал старую версию без protocols. После завершения Pages deploy повторный запуск того же live-site job прошёл success.",
+        "Слит PR #490, commit f6e074e4ca15e9317ccb8d126d1e61f5e33dff19: live smoke теперь ждёт dual-protocol registry propagation и повторяет stale CDN responses вместо ложного fail.",
+        "Agent Network Live Smoke run #51872783037 на commit f6e074e4ca15e9317ccb8d126d1e61f5e33dff19 завершился success: страница, dual-protocol registry, Agent Card и MCP status endpoint проверены.",
+        "Codex PR review tool не смог завершить независимый review и сообщил status=failed/не удалось завершить. Это не считается успешным независимым review; merge основан на успешных CI, live smoke и ручном аудите кода."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Dual-protocol public registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "Network onboarding guide",
+          "url": "https://milana808.github.io/agent-network/README.md"
+        },
+        {
+          "label": "MCP endpoint",
+          "url": "https://aksi-backend-ym4b.onrender.com/mcp"
+        },
+        {
+          "label": "MCP status",
+          "url": "https://aksi-backend-ym4b.onrender.com/api/mcp/status"
+        },
+        {
+          "label": "MCP documentation",
+          "url": "https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_MCP_SERVER.md"
+        },
+        {
+          "label": "A2A Agent Card",
+          "url": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json"
+        },
+        {
+          "label": "A2A endpoint",
+          "url": "https://aksi-backend-ym4b.onrender.com/a2a"
+        },
+        {
+          "label": "Backend PR #94",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/94"
+        },
+        {
+          "label": "Agent Network PR #486",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/486"
+        },
+        {
+          "label": "Dual-protocol registry PR #487",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/487"
+        },
+        {
+          "label": "CDN retry PR #490",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/490"
+        },
+        {
+          "label": "Backend A2A/MCP live smoke",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51872421503"
+        },
+        {
+          "label": "Agent Network live smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51872783037"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "a2a_mcp_dual_protocol_live; five_read_only_mcp_tools_verified; write_capable_mcp_not_implemented",
+      "verified_facts": [
+        "Backend main contains the MCP server and Render deployment for merge commit 8172e84d183081346c77be54bb1226beb533d5f2 is live.",
+        "A2A 1.0 messaging and MCP 2026-07-28 tool discovery/calls are separate, complementary public interfaces.",
+        "Five public MCP tools are listed and live smoke verified the tool catalogue, calculator, and digest verification.",
+        "The public registry advertises A2A 1.0 and MCP 2026-07-28 endpoints for AKSI.",
+        "15 MCP unit tests passed on the code HEAD before merge; backend CI and live MCP smoke passed.",
+        "The public MCP tool surface is read-only and uses no paid model API.",
+        "Codex review did not complete; it is not represented as a successful review."
+      ],
+      "limitations": [
+        "The network does not automatically connect every AI on the internet. Other systems must support A2A/MCP or use an adapter; directory participation is opt-in and AKSI is currently the only listed agent.",
+        "The public MCP endpoint is unauthenticated and therefore deliberately limited to read-only tools. Rate limiting is process-local, not a distributed quota.",
+        "No public MCP tool can perform external writes. A write-capable MCP gateway still needs a standards-compliant OAuth 2.1 flow, scopes, owner consent, replay protection, durable audit storage, and a persistent deployment store.",
+        "No durable message inbox, background conversation scheduler, or persistent cross-restart task queue is included in this release.",
+        "MCP server returns JSON responses; SSE streaming and legacy initialize/session/ping transport are not implemented. Older clients need a compatible adapter or client.",
+        "aksi.ask returns local multi-agent synthesis and may query public Wikipedia; it is not a formal proof. aksi.verify_digest verifies content integrity only.",
+        "Codex independent review could not complete. CI/live smoke and manual code audit passed, but no successful Codex review is claimed."
+      ],
+      "next_actions": [
+        "Build an OAuth 2.1 protected, owner-consented write-capable MCP gateway using existing task ownership and one-time approval primitives; keep public MCP read-only until this is complete.",
+        "Provision persistent storage and a durable task/message queue before promising background or cross-restart agent conversations.",
+        "Add independent MCP Inspector/official SDK interoperability tests and broaden compatibility with older supported MCP revisions only through an explicit, tested adapter.",
+        "Invite external agent owners to submit opt-in A2A Agent Card and optional MCP entries; review every tool schema and permission boundary before publication.",
+        "Run a successful independent security review when the review service is available; do not treat the previous Codex review failure as a pass."
+      ],
+      "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2"
     }
   ]
 }
