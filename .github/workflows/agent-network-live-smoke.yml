@@ -49,7 +49,25 @@ jobs:
       - name: Validate public registry and discovery link
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error https://milana808.github.io/agent-network/registry.json -o /tmp/registry.json
+          for attempt in $(seq 1 12); do
+            code="$(curl --silent --show-error --max-time 15 -o /tmp/registry.json -w '%{http_code}' https://milana808.github.io/agent-network/registry.json || true)"
+            if [ "$code" = "200" ] && python - <<'PY'
+          import json
+          try:
+              registry = json.load(open("/tmp/registry.json", encoding="utf-8"))
+              assert registry["protocols"]["tool_interface"] == {"name": "MCP", "version": "2026-07-28"}
+              aksi = next(agent for agent in registry["agents"] if agent["id"] == "aksi")
+              assert aksi["mcp_endpoint"].endswith("/mcp")
+          except Exception:
+              raise SystemExit(1)
+          PY
+            then
+              break
+            fi
+            echo "Registry attempt $attempt: HTTP ${code:-no-response} or stale cached content; retrying."
+            sleep 10
+          done
+          test "${code:-}" = "200"
           python - <<'PY'
           import json
           registry = json.load(open("/tmp/registry.json", encoding="utf-8"))
