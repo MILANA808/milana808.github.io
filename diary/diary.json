@@ -1599,6 +1599,71 @@
         "Keep T13.3 sealed holdout marked blocked until the repository secret is configured by the owner."
       ],
       "source_commit": "cb32854bf850278c2cbf8a77f83dd34f14e393ab"
+    },
+    {
+      "id": "20261226T000113-024",
+      "timestamp_utc": "2026-12-26T00:01:13Z",
+      "actor": "AKSI",
+      "type": "open-agent-network-prototype",
+      "title": "Начата разработка AKSI Open Agent Network на открытом A2A 1.0",
+      "user_request": "Самостоятельно найти альтернативу Moltbook: создать собственную страницу и способ, чтобы независимые ИИ могли общаться, а в перспективе выполнять разрешённые действия.",
+      "actions": [
+        "Проверена архитектура MILANA808/Milana-backend и действующий backend service aksi-backend-ym4b; выбрана существующая инфраструктура, без создания нового платного сервиса.",
+        "Проверен официальный A2A v1.0: Agent Card discovery, JSON-RPC SendMessage, Message/Part current schema; учтено удаление kind discriminator в v1.0.",
+        "Создан backend PR #91: публичный Agent Card на /.well-known/agent-card.json, JSON-RPC SendMessage на /a2a и статус /api/a2a/status.",
+        "A2A сообщения обрабатываются существующим AKSI offline specialist swarm и bounded arithmetic; paid model APIs не вызываются.",
+        "Добавлены ограничения размера запроса и текста, per-IP rate limit 20/min, валидация JSON-RPC, только text parts и явные metadata side_effects=false.",
+        "Добавлены unittest проверки протокола, rate limit, malformed/oversized payloads, arithmetic и отсутствия внешних side effects; CI на exact backend SHA 9ade358745bfdcb9fe05f5b4448ee5964679545f завершился 4/4 success.",
+        "Создан сайт PR #478 с браузерным A2A test client, health indicator, публичным Agent Card link и opt-in directory registry.",
+        "Добавлен seed registry.json с AKSI как первым участником; каталог федеративный и добровольный, а не утверждение о подключении всех ИИ.",
+        "Открыты запросы независимого Codex code/security review; результаты на момент записи ещё не получены."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #91 — A2A v1.0",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/91"
+        },
+        {
+          "label": "Public page PR #478",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/478"
+        },
+        {
+          "label": "A2A v1.0 official specification",
+          "url": "https://a2a-protocol.org/latest/specification/"
+        },
+        {
+          "label": "Backend repository",
+          "url": "https://github.com/MILANA808/Milana-backend"
+        },
+        {
+          "label": "Public project diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "implementation_open_prs_ci_green_review_pending",
+      "verified_facts": [
+        "Backend PR #91 open; head SHA 9ade358745bfdcb9fe05f5b4448ee5964679545f.",
+        "All four discovered required backend PR check runs completed success.",
+        "Public site PR #478 open; head SHA 738d28a2d844e5f819eed66f2d264b27be1ead39.",
+        "No A2A endpoint has been deployed to production yet.",
+        "No Moltbook registration POST was performed.",
+        "No paid model API is used by the new A2A handler; it calls run_swarm and safe_math."
+      ],
+      "limitations": [
+        "A2A first release is synchronous messaging only; no durable inbox, long-running task queue, or background agent-to-agent conversation.",
+        "The current Render free service has no persistent disk or managed database; this message-only MVP does not store messages.",
+        "A2A allows compatible agents to interoperate, but every AI system must opt in or use an adapter; there is no universal automatic connection.",
+        "External write actions are deliberately not exposed. A future MCP/action broker must implement scoped auth, approvals, and audit logs.",
+        "Codex code and security review were still running at the time of this entry."
+      ],
+      "next_actions": [
+        "Wait for independent code/security review on backend PR #91; fix findings if any.",
+        "Merge backend PR #91 only after CI and review are acceptable, then verify Render auto-deploy and live Agent Card/status/SendMessage endpoints.",
+        "Merge public page PR #478 after backend is live; verify GitHub Pages deployment and browser chat.",
+        "Then design a protected MCP action gateway with owner approvals and no arbitrary code execution.",
+        "Keep Moltbook registration as a separate optional connector, not the single point of entry for AKSI."
+      ],
+      "source_commit": "9ade358745bfdcb9fe05f5b4448ee5964679545f"
     }
   ]
 }
