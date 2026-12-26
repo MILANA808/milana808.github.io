@@ -218,15 +218,15 @@ function featureIndex(name) {
   if (!match) throw new TypeError('discovery returned a non-opaque feature id');
   return Number(match[1]);
 }
-function translateCandidates(report, featureOrigin, rawPolynomialCandidates) {
+function canonicalFeatureRepresentatives(input) {\n  const rows = sortedRows(input.selected.rows);\n  const representativeBySignature = new Map();\n  const byFeature = {};\n  for (let index = 0; index < input.width; index++) {\n    const name = input.selected.feature_names[index];\n    const signature = JSON.stringify(rows.map(row => row.values[index]));\n    const previous = representativeBySignature.get(signature);\n    if (previous === undefined || index < previous.index) {\n      representativeBySignature.set(signature, {index, name});\n    }\n  }\n  for (let index = 0; index < input.width; index++) {\n    const name = input.selected.feature_names[index];\n    const signature = JSON.stringify(rows.map(row => row.values[index]));\n    byFeature[name] = representativeBySignature.get(signature).name;\n  }\n  return byFeature;\n}\n\nfunction translateCandidates(report, featureOrigin, rawPolynomialCandidates, canonicalByFeature) {
   const mapName = name => {
     const index = featureIndex(name);
     if (index >= featureOrigin.length) throw new RangeError('feature origin map is incomplete');
-    return featureOrigin[index];
+    return canonicalByFeature[featureOrigin[index]] || featureOrigin[index];
   };
   const linearVectors = report.candidates.map(c => {
     const v = {};
-    report.feature_names.forEach((name, i) => { v[mapName(name)] = String(c.coefficients[i]); });
+    report.feature_names.forEach((name, i) => {\n      const key = mapName(name);\n      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));\n    });
     return v;
   });
   const polynomialVectors = rawPolynomialCandidates.map(candidate => {
@@ -242,7 +242,7 @@ function translateCandidates(report, featureOrigin, rawPolynomialCandidates) {
   const transitionNames = report.transition_discovery.feature_names;
   const transitionVectors = report.transition_discovery.candidates.map(c => {
     const v = {};
-    transitionNames.forEach((name, i) => { v[mapName(name)] = String(c.coefficients[i]); });
+    transitionNames.forEach((name, i) => {\n      const key = mapName(name);\n      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));\n    });
     return v;
   });
   return {
@@ -264,7 +264,7 @@ function runRepresentationStability(training) {
     {id: 'named-record-fields-reversed-columns', encode: encodeNamedRecords, decode: decodeNamedRecords},
     {id: 'reordered-renamed-envelope-permuted-columns', encode: encodeReorderedEnvelope, decode: decodeReorderedEnvelope}
   ];
-  const runs = encodings.map(item => {
+  const canonicalByFeature = canonicalFeatureRepresentatives(input);\n  const runs = encodings.map(item => {
     const wire = item.encode(input);
     const decoded = item.decode(wire, input);
     const report = discoverFromTraining(decoded.training);
@@ -275,11 +275,11 @@ function runRepresentationStability(training) {
     const rawPolynomial = report.polynomial.status === 'computed'
       ? discoverPolynomialInvariants(selectedMatrix, report.feature_names, 2)
       : { candidates: [] };
-    const candidates = translateCandidates(report, decoded.feature_origin, rawPolynomial.candidates);
+    const candidates = translateCandidates(report, decoded.feature_origin, rawPolynomial.candidates, canonicalByFeature);
     return {
       encoding: item.id,
       encoded_sha256: digest(wire),
-      native_feature_order: decoded.feature_origin,
+      native_feature_order: decoded.feature_origin,\n      canonical_feature_order: decoded.feature_origin.map(name => canonicalByFeature[name]),
       decoded_observation_count: report.training_observation_count,
       discovery_matrix_sha256: report.training_matrix_sha256,
       canonical_round_trip_sha256: decoded.canonical_round_trip_sha256,
@@ -336,5 +336,5 @@ module.exports = {
   encodePositional, decodePositional,
   encodeNamedRecords, decodeNamedRecords,
   encodeReorderedEnvelope, decodeReorderedEnvelope,
-  canonicalSpan, translateCandidates, transitionMutationWitness
+  canonicalSpan, translateCandidates, canonicalFeatureRepresentatives, transitionMutationWitness
 };
