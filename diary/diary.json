@@ -5507,6 +5507,81 @@
         "Verify production CORS and /health /ready from the deployed AXI origin before enabling live chat/project sync."
       ],
       "source_commit": "9b382701b20d3b988a2c537ba1f6fb8344643d36"
+    },
+    {
+      "id": "axi2-account-world-sync-20261227T20261226T220755369Z",
+      "timestamp_utc": "2026-12-26T22:07:55.369Z",
+      "actor": "AKSI",
+      "type": "axi-2-account-world-sync-and-persistence-audit",
+      "title": "AXI 2.0: исправлен контракт версий, добавлен интерфейс аккаунта и проведён аудит постоянного хранения",
+      "user_request": "Продолжить автономную реализацию AXI 2.0 с проверяемыми изменениями, тестами и честным статусом.",
+      "actions": [
+        "В MILANA808/Milana-backend исправлен список проектов: SQL возвращает current_version AS version; в tests/test_world_projects.py добавлена регрессионная проверка, что список и карточка проекта используют один ключ version.",
+        "Актуальный backend PR #97 HEAD: ed812071fbc057176efec3e8e9d27950703c555b.",
+        "На точном backend HEAD ed812071fbc057176efec3e8e9d27950703c555b все три workflow завершились success: AKSI Backend Tests #381, AKSI Backend CI #372, AKSI backend deploy check #301.",
+        "Codex review на точном backend HEAD ed812071fb сообщил: Didn't find any major issues. Три прежних inline finding (version в get, blank title после trim, единый ключ version в list) исправлены и review threads разрешены.",
+        "Backend PR #97 намеренно оставлен открытым: текущая production-схема хранения не подтверждает долговечность SQLite между перезапусками/деплоями.",
+        "В MILANA808/AKSI- создан PR #8 и ветка aksi/account-world-sync-20261227; добавлены register/login/logout, current user, authenticated world project CRUD, version history и optimistic update в browser API client.",
+        "Добавлен account panel в world.html: вход/регистрация, список серверных миров, сохранение, загрузка, загрузка исторической версии; локальная библиотека и JSON export сохранены.",
+        "Bearer token хранится только в переменной текущей страницы; не сохраняется в localStorage или IndexedDB. После перезагрузки пользователь должен войти заново.",
+        "Добавлены tests/api-client.test.mjs для регистрации, bearer header, 409 version conflict и endpoint исторической версии.",
+        "Frontend PR #8 HEAD: c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b; на момент записи оба frontend workflow завершились success: Verify AKSI Integrity #33 и AKSI Agent Bridge CI #22.",
+        "Проведён read-only аудит Render: canonical aksi-backend-ym4b работает на Free plan, runtime Docker, autoDeploy включён для main; в сервисе нет переменной AKSI_SQLITE, нет Postgres instances, а get_service не показал настроенный disk.",
+        "Платная инфраструктура не создавалась, environment variables не менялись, production deploy не запускался."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #97 — versioned world project API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Backend latest commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/ed812071fbc057176efec3e8e9d27950703c555b"
+        },
+        {
+          "label": "Frontend PR #8 — account and world sync UI",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend latest commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b"
+        },
+        {
+          "label": "Render backend service dashboard",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        }
+      ],
+      "status": "backend_ci_passed_review_no_major_issues_pr_open_frontend_ci_passed_pr_open_storage_durability_unverified",
+      "verified_facts": [
+        "Backend PR #97 is open and not merged; all three workflows on exact HEAD ed812071b20d3b988a2c537ba1f6fb8344643d36 passed.",
+        "Codex review of backend HEAD ed812071fb found no major issues; the previously reported inline findings are resolved.",
+        "Frontend PR #8 is open and not merged; both workflows on exact HEAD c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b passed.",
+        "The account UI and API client are proposed in PR #8, not deployed to the public frontend.",
+        "The frontend bearer token is held in page memory only and is lost on reload.",
+        "The canonical Render backend is on the Free plan; no AKSI_SQLITE environment variable or Render Postgres instance was found in the inspected workspace.",
+        "No live browser E2E or production CORS test has been performed.",
+        "No paid resource was provisioned and no Render environment variable was modified."
+      ],
+      "hypotheses": [
+        "The backend SQLite file likely uses the default local path `aksi_phase1.db` because AKSI_SQLITE is not set; on the inspected Free service, cross-deploy durability cannot be assumed.",
+        "Once a durable database/storage target is selected, the current API contract and frontend sync layer can be connected without redesigning the project/version semantics."
+      ],
+      "limitations": [
+        "The server-side SQLite storage is not proven durable across instance restarts or deployments; current Render service is Free and no Postgres instance was found.",
+        "Backend PR #97 is not merged to avoid activating a feature whose persistence guarantees are unverified.",
+        "Frontend PR #8 is not merged or deployed and depends on backend PR #97.",
+        "The account UI has not undergone browser E2E for registration, login, create, reload, restore and cross-account isolation.",
+        "CORS from the public AXI origin has not been tested; the value of AKSI_CORS_ORIGINS was not read or exposed.",
+        "No real image/video generation provider or GPU runtime is configured by this work."
+      ],
+      "next_actions": [
+        "Select a durable storage target before production merge; do not create paid Render Postgres or upgrade the service without explicit user approval.",
+        "If user approves a storage plan, implement and test the chosen durable backend before merging PR #97 and then PR #8.",
+        "Run browser E2E for register/login, owner isolation, create/save/list/load, reload, optimistic conflict and historic-version restore.",
+        "Verify CORS preflight and production health/readiness from the actual frontend origin before enabling account sync publicly.",
+        "After production storage and E2E are verified, record exact deployment IDs and test results in the public diary."
+      ],
+      "source_commit": "ed812071b20d3b988a2c537ba1f6fb8344643d36"
     }
   ]
 }
