@@ -100,6 +100,6 @@ jobs:
           assert status["ok"] is True
           assert status["protocol_version"] == "2026-07-28"
           assert status["external_write_actions"] is False
-          assert {"aksi.agent_info", "aksi.list_specialists", "aksi.calculate", "aksi.ask"} <= set(status["tools"])
+          assert {"aksi.agent_info", "aksi.list_specialists", "aksi.calculate", "aksi.verify_digest", "aksi.ask"} <= set(status["tools"])
           print("MCP status valid; read-only tools are advertised.")
           PY
