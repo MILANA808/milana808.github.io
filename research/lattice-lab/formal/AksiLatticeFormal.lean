@@ -10365,7 +10365,7 @@ theorem dfs_advance_preserves_pending_completion
         subst tail
         have hsuccess :
             frame.partialSum + frame.nextCoefficient * weight = target := by
-          simpa using hselectedCompletion
+          simpa [hdrop] using hselectedCompletion
         exfalso
         exact hnotSuccess ⟨hterminal, target, hviable, hsuccess⟩
   · refine ⟨pendingFrame, ?_, hframePending⟩
