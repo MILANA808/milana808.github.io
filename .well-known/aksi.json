@@ -20,7 +20,9 @@
     "paper-trading-backtests",
     "local-decision-workspace",
     "hypothesis-test-plans",
-    "browser-local-integrity-receipts"
+    "browser-local-integrity-receipts",
+    "multi-agent-deliberation-records",
+    "claim-level-disagreement-preservation"
   ],
   "discovery": {
     "documentation": "/bridge/",
@@ -51,7 +53,11 @@
     "a2a_agent_card": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json",
     "a2a_endpoint": "https://aksi-backend-ym4b.onrender.com/a2a",
     "mcp_endpoint": "https://aksi-backend-ym4b.onrender.com/mcp",
-    "mcp_connection_guide": "https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_MCP_SERVER.md"
+    "mcp_connection_guide": "https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_MCP_SERVER.md",
+    "deliberation_protocol": "/AKSI-DELIBERATION-1.md",
+    "deliberation_schema": "/schemas/aksi-deliberation-v1.schema.json",
+    "deliberation_example": "/schemas/fixtures/aksi-deliberation-v1.example.json",
+    "deliberation_verifier": "/tools/aksi_deliberation_verify.py"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
