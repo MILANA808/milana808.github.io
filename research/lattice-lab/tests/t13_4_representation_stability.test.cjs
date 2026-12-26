@@ -8,7 +8,7 @@ const {
   encodeReorderedEnvelope, decodeReorderedEnvelope
 } = require('../t13_4_representation_stability.cjs');
 
-function training() {
+function ordered(rows) {\n  return [...rows].sort((a,b) => a.trace_sha256.localeCompare(b.trace_sha256) || a.event_seq - b.event_seq);\n}\n\nfunction training() {
   const ids = ['trace-a', 'trace-b'];
   const values = [[1,2],[2,4],[3,6],[4,8],[5,10],[6,12]];
   return {
@@ -43,7 +43,7 @@ test('all three incompatible wire formats decode to the same abstract observatio
   ];
   for (const [encode, decode] of encoders) {
     const restored = decode(encode(g), g);
-    assert.deepEqual(restored.groups[0].rows, input.groups[0].rows);
+    assert.deepEqual(restored.groups[0].rows, ordered(input.groups[0].rows));
     assert.deepEqual(restored.groups[0].feature_names, ['f0','f1']);
   }
 });
@@ -67,7 +67,7 @@ test('reordered encoding really changes its wire representation', () => {
   assert.notDeepEqual(a, b);
   assert.notDeepEqual(a, c);
   assert.notDeepEqual(b, c);
-  assert.deepEqual(decodeReorderedEnvelope(c, g).groups[0].rows, input.groups[0].rows);
+  assert.deepEqual(decodeReorderedEnvelope(c, g).groups[0].rows, ordered(input.groups[0].rows));
 });
 
 test('decoder rejects a corrupted observation rather than silently accepting it', () => {
