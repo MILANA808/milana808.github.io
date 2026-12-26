@@ -4761,7 +4761,7 @@
         },
         {
           "label": "OWASP WSTG SSRF",
-          "url": "https://wstg.org/latest/11-Injection/23-Server-Side_Request_Forgery/"
+          "url": "https://wstg.owasp.org/latest/11-Injection/23-Server-Side_Request_Forgery/"
         }
       ]
     }
