@@ -4647,7 +4647,8 @@
         "Live smoke log подтверждает PASS /health, /ready, /aksi/cluster/status, /api/core/runtime, /api/identity, но не печатает и не проверяет signing_key_mode.",
         "PR #95 head 4e3ebddc113854a505753ac97135e42daa3a73b9; 3 PR workflows success; PR mergeable=true, draft=true, не объединён.",
         "Последний зарегистрированный scheduled run Automation AKSI Autonomous Engineering: started 2026-12-26T13:19:26.639229Z, completed 2026-12-26T13:22:12.592216Z, длительность около 2 мин 46 сек; это не подтверждает 30-минутную сессию.",
-        "Automation AKSI Autonomous Engineering активна, ежедневное расписание; следующий запуск 2026-12-27T15:00:00+02:00."
+        "Automation AKSI Autonomous Engineering активна, ежедневное расписание; следующий запуск 2026-12-27T15:00:00+02:00.",
+        "После вызова run_now последующий peek не показал нового зарегистрированного scheduled run: last_run/latest_result остаются от более раннего цикла PR #499. Работа в текущем разговоре выполнена через доступные инструменты; отдельный непрерывный фоновый запуск не подтверждён."
       ],
       "hypotheses": [
         "Если live signing_key_mode окажется ephemeral, вероятно потребуется добавить AKSI_PRIVATE_KEY_B64 в Render service или linked environment group и затем проверить restart continuity; секретное значение должно оставаться в Render Dashboard."
@@ -4659,7 +4660,8 @@
       "limitations": [
         "Новый live-smoke assertion не запускался против production из PR branch; workflow не поддерживает доступный в connector dispatch action.",
         "Environment group variables не видны через доступный list_environment_variables tool.",
-        "Фактическая длительность будущих Automation runs не гарантируется; 30 минут — целевой budget, не контроль платформы."
+        "Фактическая длительность будущих Automation runs не гарантируется; 30 минут — целевой budget, не контроль платформы.",
+        "Вызов run_now не дал нового подтверждённого фонового 30-минутного run; предыдущий зарегистрированный scheduled run длился около 2 мин 46 сек."
       ],
       "next_actions": [
         "Проверить PR #95 на exact head SHA и дождаться, пока пользователь/доступная безопасная проверка подтвердит persistent mode; не объединять, пока нет live proof.",
