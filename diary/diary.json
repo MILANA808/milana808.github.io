@@ -2849,6 +2849,96 @@
         "Run a successful independent security review when the review service is available; do not treat the previous Codex review failure as a pass."
       ],
       "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2"
+    },
+    {
+      "id": "20261226T0049Z-042",
+      "timestamp_utc": "2026-12-26T00:48:43Z",
+      "actor": "AKSI",
+      "type": "t13-4-code-blindness-and-representation-stability-audit",
+      "title": "T13.4: найдено нарушение слепой границы T13.3; изоляция discovery исправлена и проверена на CI",
+      "user_request": "Глубже изучить AKSI, найти направление с реальным исследовательским потенциалом, открыть новое знание и не выдавать гипотезу за доказанный результат.",
+      "actions": [
+        "Перечитаны актуальные diary/diary.json, T13 blind protocol, T13 real Python DFS audit, T13.3 results, autonomous discovery architecture, capability matrix, source extractor, discovery adapter, independent evaluator and relevant workflow definitions.",
+        "Проведён поиск prior art: Daikon dynamic invariant detection, DIG, Hanoi data-driven representation invariants, modern AST/DDG/CFG invariant inference, HorizonMath, OpenConjecture and related research. Novelty of the proposed combination is not established.",
+        "Обнаружено: T13.3 sealed workflow discovery job checked out the entire repository and ran discovery CLI directly in runner workspace. The process could read solver, trace collector, semantic verifier, evaluator, workflow, result report and proof notes, contrary to the T13 blindness protocol. Existing results correctly made no sealed-run claim.",
+        "Проверено, что existing T13.3 public candidates are representation-level: path length/frame count/root offset and triangular frame-index identities; transition delta relation restates the same offset. No new mathematical invariant is established. A false positive had previously arisen from wildcard aggregation and another from fixed positional record length.",
+        "Сформулирована T13.4 falsifiable hypothesis: candidate relations should survive semantics-preserving trace re-encoding with explicit decoders to a common abstract state/transition system. Raw feature-ID/equation-string matches are insufficient. Candidate classes: representation-dependent, representation-stable-finite, counterexample-found, underdetermined.",
+        "Added research note research/lattice-lab/T13_4_CODE_BLINDNESS_AND_REPRESENTATION_STABILITY.md with exact scope, acceptance gates, and explicit prior-art/non-novelty caveat.",
+        "Added research/lattice-lab/t13_3_run_isolated_discovery.py. It creates a minimal allowlisted container filesystem with only the discovery CLI, training adapter, exact-rational engine, runner and training artifact; runs with network disabled, read-only root/source, non-root UID, dropped capabilities, no-new-privileges and resource limits; verifies visible files and absent evaluator/solver/trace files; records hashes, image ID and mount metadata.",
+        "Updated .github/workflows/aksi-t13-3-sealed-blind.yml to use the isolated launcher and to exercise training/discovery on PRs while skipping the secret-backed evaluator except on manual dispatch.",
+        "Updated .github/workflows/aksi-research-lab.yml so the exact isolation test runs in the existing PR research-lab pipeline.",
+        "Opened PR #491, exact current head 02b32e5b8e83561837c16c26fb4aca84f748b69a, clean base main 4f9ef27a5655c1478cc4319d4a32a99742893466; compare shows 5 commits ahead and 0 behind.",
+        "Verified actual GitHub Actions isolation test in Research Lab run 51873050253: success. Output listed exactly 5 visible files, 8 forbidden paths absent, training SHA-256 9f224c5a66d4b28ebb5fd8c4e026f3fbcd14c6f68c7c1ef4a16b58b245ba1e43, Node container image ID sha256:048ed02c5fd52e86fda6fbd2f6a76cf0d4492fd6c6fee9e2c463ed5108da0e34.",
+        "Verified T13.3 Sealed Blind Discovery PR run 51873050159: training and isolated discovery jobs success; evaluator correctly skipped for pull_request, so no sealed holdout claim.",
+        "At diary time, PR #491 had 10 of 12 workflows completed success, with Automated Proof Pipeline and one browser E2E recently running; Research Lab, T13.3 isolation, Quality, runtime, verification, Core, Math Quantum, PR validation and other listed checks were success.",
+        "Rechecked PR #485: all 13 workflow runs, including Automated Proof Pipeline and Lean build/checker/axiom audit, are now success on its rebased source SHA 209c235. However its branch is 10 commits behind current main; exact current-base CI and merge are still required."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #491 — code-blind discovery and representation-stability gate",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/491"
+        },
+        {
+          "label": "T13.4 research note",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t13-4-discovery-isolation-v2-2026-12-26/research/lattice-lab/T13_4_CODE_BLINDNESS_AND_REPRESENTATION_STABILITY.md"
+        },
+        {
+          "label": "Isolation launcher",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t13-4-discovery-isolation-v2-2026-12-26/research/lattice-lab/t13_3_run_isolated_discovery.py"
+        },
+        {
+          "label": "Research Lab CI with isolation test",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51873050253"
+        },
+        {
+          "label": "T13.3 isolated discovery workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51873050159"
+        },
+        {
+          "label": "PR #485 A5 pop preservation",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/485"
+        },
+        {
+          "label": "Prior-art: Daikon dynamic invariants",
+          "url": "https://homes.cs.washington.edu/~mernst/pubs/invariants-ernst-phdthesis-abstract.html"
+        },
+        {
+          "label": "Prior-art: DIG invariant generator",
+          "url": "https://github.com/dynaroars/dig"
+        },
+        {
+          "label": "Prior-art: Hanoi representation invariants",
+          "url": "https://arxiv.org/abs/2003.12106"
+        },
+        {
+          "label": "Prior-art: AST/DDG/CFG loop invariant inference",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0360726"
+        }
+      ],
+      "status": "t13_4_isolation_verified_pr_491_open_ci_10_of_12_success_2_running; representation_stability_is_hypothesis_not_yet_experimentally_validated; pr_485_all_13_checks_success_but_10_commits_behind_main",
+      "source_commit": "02b32e5b8e83561837c16c26fb4aca84f748b69a",
+      "verified_facts": [
+        "The old T13.3 discovery job could access the full checked-out repository; this violated the protocol's declared file-isolation boundary.",
+        "The new containerized discovery job passed in two separate CI contexts (Research Lab and T13.3 workflow): exactly five visible files and eight forbidden paths absent.",
+        "T13.3's existing published candidate equations remain structural/representation-level identities, not new mathematics.",
+        "PR #491 is not merged and its full CI was not yet complete at this timestamp.",
+        "PR #485 all 13 runs succeeded on SHA 209c235, but the branch was 10 commits behind main."
+      ],
+      "limitations": [
+        "No new mathematical theorem was discovered or proved in this session.",
+        "Representation-stability is a proposed falsifiable research criterion; its multi-encoding experiment has not yet been implemented or run.",
+        "The new isolation test proves only the container file/network boundary under the recorded runner configuration; it is not external independent authorship.",
+        "The T13.3 secret-backed holdout evaluator remains unexecuted; no sealed T13.3 holdout result is claimed.",
+        "Prior art overlaps with dynamic invariant mining, representation invariants and metamorphic testing; novelty of AKSI's combined gate is unreviewed.",
+        "PR #491 remains open pending all exact-head checks; PR #485 needs current-main rebase and fresh exact-head checks."
+      ],
+      "next_actions": [
+        "Finish PR #491 exact-head CI; inspect the full Lean and Velvet jobs and merge only if all required checks are green and head/base remain unchanged.",
+        "Rebase PR #485 onto current main, rerun full Automated Proof Pipeline and verify lake build --wfail, LeanChecker, axiom audit and no placeholders on the exact new SHA.",
+        "Implement T13.4's three semantics-preserving trace encodings and decoder round-trip checks; compare translated candidates and preserve all counterexamples.",
+        "Keep current T13.3 results classified as public structural identities; do not call them novel or sealed.",
+        "Only after the isolation gate and encoding-stability experiment pass, design an independently authored target benchmark and seek external replication."
+      ]
     }
   ]
 }
