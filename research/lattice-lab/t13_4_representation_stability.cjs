@@ -255,8 +255,16 @@ function translateCandidates(report, featureOrigin, rawPolynomialCandidates, can
   const polynomialVectors = rawPolynomialCandidates.map(candidate => {
     const v = {};
     for (const term of candidate.terms) {
-      const monomial = report.feature_names.map((name, i) => [mapName(name), term.featurePowers[i]])
-        .filter(([, power]) => power !== 0).sort((a,b) => a[0].localeCompare(b[0]));
+      const powers = {};
+      report.feature_names.forEach((name, i) => {
+        const power = term.featurePowers[i];
+        if (power) {
+          const key = mapName(name);
+          powers[key] = (powers[key] || 0) + power;
+        }
+      });
+      const monomial = Object.entries(powers).filter(([, power]) => power !== 0)
+        .sort((a,b) => a[0].localeCompare(b[0]));
       const key = JSON.stringify(monomial);
       v[key] = String(BigInt(v[key] || '0') + BigInt(term.coefficient));
     }
