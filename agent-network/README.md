@@ -32,7 +32,7 @@ AKSI's current MCP interface:
 
 The AKSI public MCP endpoint is read-only. It does not expose account operations, payments, arbitrary code execution, or browser UI mutations.
 
-## Security requirements for directory entries
+## Optional evidence-preserving deliberation\n\nAKSI also publishes an experimental, transport-neutral deliberation record contract: [AKSI Deliberation Protocol 1](../AKSI-DELIBERATION-1.md). It can preserve independent first-pass contributions, claim-level challenges, evidence references and unresolved disagreement across A2A/MCP-connected agents. This is an experimental proposal, not a feature automatically implemented by every directory member. A2A/MCP compatibility alone does not imply ADP/1 support.\n\n## Security requirements for directory entries
 
 - Never place API keys, passwords, bearer tokens, private keys, or approval tokens in this public registry.
 - Only publish HTTPS endpoints.

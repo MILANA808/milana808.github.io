@@ -1,0 +1,45 @@
+name: AKSI Deliberation Protocol conformance
+
+on:
+  push:
+    paths:
+      - 'AKSI-DELIBERATION-1.md'
+      - 'schemas/aksi-deliberation-v1.schema.json'
+      - 'schemas/fixtures/aksi-deliberation-v1.example.json'
+      - 'tools/aksi_deliberation_verify.py'
+      - 'tests/test_aksi_deliberation.py'
+      - 'diary/diary.json'
+      - '.github/workflows/aksi-deliberation.yml'
+  pull_request:
+    paths:
+      - 'AKSI-DELIBERATION-1.md'
+      - 'schemas/aksi-deliberation-v1.schema.json'
+      - 'schemas/fixtures/aksi-deliberation-v1.example.json'
+      - 'tools/aksi_deliberation_verify.py'
+      - 'tests/test_aksi_deliberation.py'
+      - 'diary/diary.json'
+      - '.github/workflows/aksi-deliberation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semantic-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install jsonschema==4.23.0
+      - name: Validate schema and fixture JSON
+        run: |
+          python -m json.tool schemas/aksi-deliberation-v1.schema.json > /dev/null
+          python -m json.tool schemas/fixtures/aksi-deliberation-v1.example.json > /dev/null
+          python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/aksi-deliberation-v1.schema.json')); d=json.load(open('schemas/fixtures/aksi-deliberation-v1.example.json')); Draft202012Validator.check_schema(s); errors=list(Draft202012Validator(s).iter_errors(d)); assert not errors, errors"
+      - name: Verify illustrative record
+        run: python tools/aksi_deliberation_verify.py schemas/fixtures/aksi-deliberation-v1.example.json
+      - name: Run semantic mutation tests
+        run: python tests/test_aksi_deliberation.py

@@ -1,0 +1,119 @@
+{
+  "protocol": "AKSI-DELIBERATION/1",
+  "deliberation_id": "adp-demo-001",
+  "created_at": "2026-12-26T00:00:00Z",
+  "task": {
+    "text": "Does the illustrative report establish that the sample contains exactly 10 records?",
+    "sha256": "01eb9b46d7bb64bd37621c4f9eaea4f9c06f052e4221515361986b006bd2547d",
+    "constraints": [
+      "Use only the supplied illustrative evidence.",
+      "Do not infer missing rows."
+    ]
+  },
+  "participants": [
+    {
+      "participant_id": "agent-a",
+      "role": "proposer",
+      "provider": "example-provider-a",
+      "model": "example-model-a",
+      "independence_group": "group-a",
+      "independence_status": "declared_distinct",
+      "limitations": [
+        "Illustrative fixture; no live model call."
+      ]
+    },
+    {
+      "participant_id": "agent-b",
+      "role": "adversarial_reviewer",
+      "provider": "example-provider-b",
+      "model": "example-model-b",
+      "independence_group": "group-b",
+      "independence_status": "unknown",
+      "limitations": [
+        "Independence is self-declared and not independently established."
+      ]
+    },
+    {
+      "participant_id": "human-reviewer",
+      "role": "human_adjudicator",
+      "provider": "human",
+      "model": "human",
+      "independence_group": "human",
+      "independence_status": "human",
+      "limitations": [
+        "Example identity only."
+      ]
+    }
+  ],
+  "independent_round": {
+    "same_task_digest": true,
+    "blinded_until_closed": true,
+    "blinding_enforced": false,
+    "participant_ids": [
+      "agent-a",
+      "agent-b"
+    ],
+    "closed_at": "2026-12-26T00:01:00Z"
+  },
+  "claims": [
+    {
+      "claim_id": "claim-count-10",
+      "text": "The sample contains exactly 10 records.",
+      "material": true,
+      "proposed_by": [
+        "agent-a"
+      ],
+      "source_refs": [
+        "evidence-row-1"
+      ],
+      "assumptions": [
+        "The supplied sample is complete."
+      ],
+      "verification_refs": []
+    }
+  ],
+  "challenges": [
+    {
+      "challenge_id": "challenge-completeness",
+      "claim_id": "claim-count-10",
+      "raised_by": "agent-b",
+      "kind": "missing_evidence",
+      "description": "The supplied excerpt does not establish that the sample is complete.",
+      "evidence_refs": [
+        "evidence-row-1"
+      ]
+    }
+  ],
+  "adjudication": {
+    "claim_results": [
+      {
+        "claim_id": "claim-count-10",
+        "status": "insufficient_evidence",
+        "supporting_refs": [],
+        "contradicting_refs": [
+          "challenge-completeness"
+        ],
+        "rationale": "The available excerpt does not establish completeness."
+      }
+    ],
+    "adjudicated_by": "human-reviewer",
+    "rationale": "Do not infer the total from an incomplete excerpt.",
+    "human_review_required": true
+  },
+  "run_outcome": "insufficient_evidence",
+  "evidence_lifecycle_ref": {
+    "record_id": "demo-evidence-record"
+  },
+  "vai_receipt_ref": null,
+  "extensions": {
+    "fixture_notice": "Illustrative only. No model was contacted and no external source was checked."
+  },
+  "evidence": [
+    {
+      "evidence_id": "evidence-row-1",
+      "kind": "source",
+      "description": "Illustrative excerpt with no completeness guarantee.",
+      "uri": "https://example.org/incomplete-excerpt"
+    }
+  ]
+}
