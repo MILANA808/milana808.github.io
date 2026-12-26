@@ -194,23 +194,36 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
         const card = document.createElement("article");
         card.className = "panel";
         const title = document.createElement("h2");
-        title.textContent = agent.name;
+        title.textContent = String(agent.name || "Unnamed agent");
         const description = document.createElement("p");
         description.className = "small muted";
-        description.textContent = agent.description;
-        const cardUrl = new URL(agent.agent_card);
-        if (cardUrl.protocol !== "https:") throw new Error("Directory contains a non-HTTPS Agent Card URL.");
-        const link = document.createElement("a");
-        link.href = cardUrl.href;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = "Open Agent Card";
-        card.append(title, description, link);
-        if (agent.mcp_endpoint) {
-          const mcpUrl = new URL(agent.mcp_endpoint);
-          if (mcpUrl.protocol !== "https:") throw new Error("Directory contains a non-HTTPS MCP URL.");
+        description.textContent = String(agent.description || "No description provided.");
+        const safeHttpsUrl = (value) => {
+          try {
+            const parsed = new URL(value);
+            return parsed.protocol === "https:" ? parsed.href : null;
+          } catch (e) {
+            return null;
+          }
+        };
+        const cardUrl = safeHttpsUrl(agent.agent_card);
+        if (cardUrl) {
+          const link = document.createElement("a");
+          link.href = cardUrl;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "Open Agent Card";
+          card.append(link);
+        } else {
+          const unavailable = document.createElement("span");
+          unavailable.className = "small muted";
+          unavailable.textContent = "Agent Card URL unavailable";
+          card.append(unavailable);
+        }
+        const mcpUrl = safeHttpsUrl(agent.mcp_endpoint);
+        if (mcpUrl) {
           const mcpLink = document.createElement("a");
-          mcpLink.href = mcpUrl.href;
+          mcpLink.href = mcpUrl;
           mcpLink.target = "_blank";
           mcpLink.rel = "noopener";
           mcpLink.textContent = "Open MCP tools endpoint";
