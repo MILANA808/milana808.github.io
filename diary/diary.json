@@ -3662,6 +3662,53 @@
       ],
       "status": "terminal_suffix_proof_repaired; exact_head_ci_pending; theorem_not_proven",
       "source_commit": "048f71fa00f04aede09a1e65690c5630c1993c2f"
+    },
+    {
+      "id": "20261226T012940-057",
+      "timestamp_utc": "2026-12-26T01:29:40Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-second-ci-failure-repair",
+      "title": "A5 advance: устранено несокращённое пустое взвешенное суммирование",
+      "user_request": "«Ошибка» — продолжить исправление PR #494 после повторного падения Lean CI.",
+      "actions": [
+        "Проверен exact-head b64c3524c4c41862ca5f96ed8da12c343b78fbcd: 15/20 checks success, 3 failure, 2 skipped; PR open Draft, not merged.",
+        "Изучены логи Lean build, Lean build artifact и lean-formalization. Во всех трёх одна первичная ошибка на строке 10368: после hdrop осталось listWeightedSum [] [] = 0 в цели.",
+        "Проверено определение listWeightedSum: рекурсивное определение с нулём для пустого списка весов. Причина — предыдущая команда раскрывала hdrop, но не раскрывала listWeightedSum.",
+        "Исправлено ровно одно выражение на `simpa [hdrop, listWeightedSum] using hselectedCompletion`; теперь simp должен раскрыть и пустой drop, и базовый случай рекурсии. Это пока гипотеза до CI.",
+        "Обновлён только research/lattice-lab/formal/AksiLatticeFormal.lean, затем добавлена эта запись в diary/diary.json."
+      ],
+      "verified_facts": [
+        "Exact head с повторным падением: b64c3524c4c41862ca5f96ed8da12c343b78fbcd.",
+        "Lean diagnostic: hselectedCompletion после simplification имеет тип frame.partialSum + frame.nextCoefficient * weight + listWeightedSum [] [] = target, ожидаемая цель без последнего слагаемого.",
+        "Определение listWeightedSum в файле: `| [], _ => 0`; значит `listWeightedSum [] []` вычисляется в 0.",
+        "Lean source commit: 387ead499faee723d51c5869c693a2ddbbef12dd."
+      ],
+      "limitations": [
+        "Новый точный SHA ещё не проверен CI; исправление не подтверждено компилятором.",
+        "LeanChecker, axiom audit и no-sorry checks остаются обязательными и не подтверждены на новом SHA.",
+        "Advance-лемма не закрывает push preservation или полный DFS invariant."
+      ],
+      "next_actions": [
+        "Проверить все exact-head checks на новом PR SHA и изучить логи, если build всё ещё упадёт.",
+        "После успешного lake build --wfail дождаться LeanChecker, axiom audit и no-sorry на том же SHA.",
+        "Не снимать Draft и не сливать PR до прохождения всех обязательных проверок."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Previous failing Lean run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877382850"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "second_terminal_simplification_repair_committed; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "387ead499faee723d51c5869c693a2ddbbef12dd"
     }
   ]
 }
