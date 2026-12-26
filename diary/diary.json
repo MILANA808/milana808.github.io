@@ -3412,6 +3412,62 @@
         "Continue A5 by deriving advance/push preservation separately from POP; do not claim full DFS invariant until all constructors are covered."
       ],
       "source_commit": "54763ddb9654ac17e50bc5b37db6e315a944ac65"
+    },
+    {
+      "id": "20261226T0111Z-052",
+      "timestamp_utc": "2026-12-26T01:11:24Z",
+      "actor": "AKSI",
+      "type": "t13-4-native-order-experiment-success",
+      "title": "T13.4 v2: три нативных порядка признаков дали одинаковые точные пространства; реальная мутация породила контрпример",
+      "actions": [
+        "Проверен exact-head Research Lab run 51875612424 на PR #493 SHA e910b263a787c8750793d8c73aa26791a78a1bd4: completed success.",
+        "Все шаги Research Lab прошли, включая reproducible method tests, 15 T13.3 tests, 6 T13.4 tests, запуск эксперимента на реальных Python DFS training traces, artifact upload, T13.3 isolation, public validation, Python feature extractor tests и page wiring.",
+        "Скачан и независимо разобран artifact aksi-t13-4-native-order-report, artifact ID 17883263767, digest sha256:336962fd72752c5bf785137bccb9be3efb8537fb9838536a7cf9445b85f02574.",
+        "Фактический report: schema aksi.t13.4-native-order-report.v2; 3 encoding; 181 loop_state observations; native_orders_distinct=true; canonical_round_trips_equal=true; canonical_candidate_subspaces_equal=true; classification=representation-stable-finite.",
+        "Три discovery matrices имеют разные SHA-256: positional 1ad1b02519bf282dc933a2b968715989d387cc89dd497a68397dd6fd2a50f126; named-record 027cebccb75de2f912352f490118a48561d1097e7577bd14c34882663a8a724a; reordered-envelope e4084d6039dd5ee294b48618d24acc8ea1e393263ddbd501429e3b08edd12bba.",
+        "Все три canonical round-trip hashes равны 5434824f0fa6e9845f087cdd541a8277c4787b0adaa61ed02b8fb2a2e6b6747d. Все три exact candidate subspace hashes равны 3729c62d192aec5130c1fca761fb0389bd3f162735693b58f82d4e54404a6e5a.",
+        "В каждой версии discovery сообщил 0 linear basis vectors, 5 adapter-normalized polynomial candidates (raw exact polynomial nullspace canonicalized for comparison) и 1 transition basis vector.",
+        "В report включён реальный semantic mutation counterexample: изменение f2 на +1 в trace 44f9a149558658e8ceb49e0025d06975de6289a1e6bc36f6d20afea34b5258ea, event_seq=1, породило transition delta residual -1 между event_seq 1 и 3. До мутации baseline candidate точно удовлетворял 166 переходам; после мутации количество переходов осталось 166, но найден контрпример.",
+        "Проверен exact-head check suite PR #493: Research Lab success; static-integrity, guarded-auto-merge, syntax, static-validation, unified-smoke, quality, Product + ADIA 4.0.1 и lab-smoke success. Bot-browser-e2e оставался in_progress на момент записи.",
+        "PR #493 остаётся Draft до завершения последнего обязательного workflow; merge не выполнялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #493 — T13.4 native-order experiment",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/493"
+        },
+        {
+          "label": "Successful Research Lab run 51875612424",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51875612424"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "T13_4_native_order_experiment_success; 181_observations; 3_distinct_native_orders; candidate_subspaces_equal; real_semantic_counterexample_found; one_nonresearch_CI_check_pending",
+      "verified_facts": [
+        "Research Lab run 51875612424 completed success on exact HEAD e910b263a787c8750793d8c73aa26791a78a1bd4.",
+        "The T13.4 report artifact digest is sha256:336962fd72752c5bf785137bccb9be3efb8537fb9838536a7cf9445b85f02574.",
+        "Three native discovery matrix SHA-256 values differ; canonical round-trip SHA-256 and translated exact candidate subspace SHA-256 are equal.",
+        "A real training-data mutation of opaque feature f2 yields residual -1 for the frozen transition candidate.",
+        "At diary timestamp, nine of ten visible PR checks were completed successfully and bot-browser-e2e remained in progress."
+      ],
+      "limitations": [
+        "This is finite training-only evidence over 181 observations and three implemented wire encodings. It is not a universal mathematical invariant or proof.",
+        "The semantic mutation demonstrates sensitivity of the finite transition relation to a deliberately altered recorded feature. It is not an independent holdout or proof of the underlying Python DFS semantics.",
+        "The five polynomial candidates remain finite-data relations; they have not been independently established as invariants.",
+        "No Lean theorem was derived from T13.4, and no new mathematical novelty is claimed.",
+        "The discovery runner and the T13.4 preparation/translation code are not yet separated by an independent security boundary."
+      ],
+      "next_actions": [
+        "Wait for bot-browser-e2e and verify all PR #493 checks on exact head e910b263a787c8750793d8c73aa26791a78a1bd4.",
+        "If all checks pass and PR becomes clean/mergeable, review and merge PR #493; otherwise inspect exact failing logs.",
+        "After merge, update T13.4 research note with native-order result, exact hashes, semantic mutation counterexample and precise claim boundary.",
+        "Next scientific step: move independent evaluation to a separate process/container with a disjoint holdout; do not infer universal truth from this training-only result.",
+        "Continue A5 by proving pending-completion preservation for advance and push separately; POP alone is not full DFS preservation."
+      ],
+      "source_commit": "e910b263a787c8750793d8c73aa26791a78a1bd4"
     }
   ]
 }
