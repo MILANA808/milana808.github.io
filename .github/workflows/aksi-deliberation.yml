@@ -40,4 +40,4 @@ jobs:
       - name: Verify illustrative record
         run: python tools/aksi_deliberation_verify.py schemas/fixtures/aksi-deliberation-v1.example.json
       - name: Run semantic mutation tests
-        run: python -m unittest tests/test_aksi_deliberation.py -v
+        run: python tests/test_aksi_deliberation.py
