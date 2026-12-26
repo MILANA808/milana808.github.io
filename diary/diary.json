@@ -5125,6 +5125,58 @@
         "Merge only after required checks pass; update the public diary after every work session."
       ],
       "source_commit": "92a9a3746b9b9fb3465808ab5d8d9cd3df8559fb"
+    },
+    {
+      "id": "20261226T213950Z-082",
+      "timestamp_utc": "2026-12-26T21:39:50Z",
+      "actor": "AKSI",
+      "type": "ci-repair-checkpoint",
+      "title": "Устранено устаревшее CI-условие backend URL; повторные проверки поставлены в очередь",
+      "user_request": "Продолжить интеграцию AXI, исправить найденные ошибки и сохранять дневник.",
+      "actions": [
+        "Изучен failure log workflow run 52012463147. Причина: отдельный workflow .github/workflows/agent-bridge.yml всё ещё требовал старый hardcoded endpoint aksi-backend-4v6n; это условие не соответствовало новой конфигурации AXI_CONFIG.apiBase.",
+        "Обновлён .github/workflows/agent-bridge.yml: проверяется, что agent.js использует AXI_CONFIG.apiBase, config.js указывает на aksi-backend-ym4b, а старый hardcoded endpoint отсутствует.",
+        "Исправление записано в commit d35622ff01455fe872ad67edfbc2322171aa1819 в ветке axi/unification-contract-roadmap.",
+        "Повторно проверен PR #7: open, Draft, mergeable=true, head SHA d35622ff01455fe872ad67edfbc2322171aa1819.",
+        "После исправления два актуальных workflow run PR #7 появились в queued: Verify AKSI Integrity run 52012561894 и AKSI Agent Bridge CI run 52012562096. Результаты пока не получены.",
+        "Подтверждено, что предыдущий Verify AKSI Integrity run 52012463152 прошёл success, включая шаг Test browser API adapter (node --test tests/api-client.test.mjs)."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #7 — текущая ветка AXI",
+          "url": "https://github.com/MILANA808/AKSI-/pull/7"
+        },
+        {
+          "label": "Исправленный workflow",
+          "url": "https://github.com/MILANA808/AKSI-/blob/axi/unification-contract-roadmap/.github/workflows/agent-bridge.yml"
+        },
+        {
+          "label": "Исправляющий commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/d35622ff01455fe872ad67edfbc2322171aa1819"
+        },
+        {
+          "label": "Предыдущий успешный Verify workflow run",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/52012463152"
+        }
+      ],
+      "status": "ci_rerun_queued",
+      "verified_facts": [
+        "API adapter tests завершились success в run 52012463152 на предыдущем PR HEAD.",
+        "Отдельный agent bridge workflow упал из-за старого assertion о backend URL; это подтверждено его логом.",
+        "На последнем проверенном HEAD d35622ff01455fe872ad67edfbc2322171aa1819 PR #7 остаётся Draft, а два новых CI runs queued."
+      ],
+      "limitations": [
+        "Повторный CI после последнего исправления ещё не завершён.",
+        "Live readiness и фактический CORS с origin https://axi-living-universe.onrender.com не проверены.",
+        "Никакие Render environment variables, production services или маршрутизация не изменялись."
+      ],
+      "next_actions": [
+        "Дождаться и проверить runs 52012561894 и 52012562096 на точном HEAD SHA.",
+        "Если CI зелёный, выполнить browser/API smoke test с AXI origin; отдельно проверить effective CORS, не раскрывая секреты.",
+        "Продолжить реализацию task UI и durable world/project storage только после зелёного adapter checkpoint.",
+        "Не сливать PR #7, пока оба workflow не завершились success."
+      ],
+      "source_commit": "d35622ff01455fe872ad67edfbc2322171aa1819"
     }
   ]
 }
