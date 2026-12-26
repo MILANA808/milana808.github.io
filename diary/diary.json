@@ -3304,6 +3304,56 @@
         "Revisit PR #485 separately; do not merge until its branch is current and all checks pass on the exact rebased head."
       ],
       "source_commit": "30832b3bbc98e9cecf957bfd5934df67c84f68ab"
+    },
+    {
+      "id": "20261226T0107Z-050",
+      "timestamp_utc": "2026-12-26T01:06:29Z",
+      "actor": "AKSI",
+      "type": "t13-4-native-order-ci-failure-and-polynomial-fix",
+      "title": "T13.4 native-order CI: unit-тесты прошли; эксперимент обнаружил несовпадение полиномиальных базисов после нормализации",
+      "actions": [
+        "Проверен exact-head Research Lab run для PR #493 на merge commit 55d7fb5b7d9a1a49efb6ace2ecdd7028f83e4f71, соответствующем head 30832b3bbc98e9cecf957bfd5934df67c84f68ab.",
+        "Все 5 новых T13.4 unit tests прошли, включая три разные native permutations, exact round-trip, отклонение повреждённого декодирования и semantic mutation counterexample sensitivity. Все 15 T13.3 tests также прошли.",
+        "Реальный T13.4 workflow дошёл до анализа настоящего DFS training data, но завершился assertion failure на canonical_candidate_subspaces_equal. До этого schema, три разных native orders и canonical round-trip assertions прошли.",
+        "Root cause analysis: первоначальный comparator сравнивал polynomial candidates после normalizePolynomialCandidates, который удаляет общий мономиальный множитель у каждого кандидата. Такая индивидуальная нормализация может изменить span, поэтому сравнение не является корректным сравнением полного polynomial nullspace.",
+        "Исправлено: T13.4 теперь повторно вычисляет raw exact polynomial nullspace на той же projected matrix через исходный discoverPolynomialInvariants и переводит raw candidates в исходные opaque feature IDs. Затем сравнивает точные rational row spaces через RREF. Это убирает артефакт basis/monomial normalization из критерия.",
+        "В workflow добавлена диагностика SHA-256 для каждого translated candidate subspace до assertion, чтобы при следующем несовпадении видеть, какой слой отличается.",
+        "Исправления находятся в PR #493 head 54763ddb9654ac17e50bc5b37db6e315a944ac65. На момент записи новые exact-head workflow runs ещё не появились в GitHub API; повторный результат не заявляется."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #493 — native-order T13.4",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/493"
+        },
+        {
+          "label": "Failed Research Lab run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51875039096"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "T13_4_unit_tests_passed; real_data_candidate_subspace_assertion_failed; polynomial_comparison_fixed_using_raw_nullspace; retry_pending",
+      "verified_facts": [
+        "All five T13.4 unit tests passed on PR #493 first head.",
+        "All fifteen T13.3 tests passed on that run.",
+        "The real-data run failed at canonical_candidate_subspaces_equal after the round-trip and native-order checks.",
+        "The comparator has been changed to use raw polynomial nullspace candidates before adapter-level monomial normalization."
+      ],
+      "limitations": [
+        "The polynomial comparison fix is not yet CI-verified.",
+        "The initial failed run did not publish its report artifact because artifact upload follows the assertions.",
+        "No native-order real DFS stability result is yet established.",
+        "No universal invariant, Lean theorem, sealed holdout, or runtime-refinement proof is claimed."
+      ],
+      "next_actions": [
+        "Wait for the new exact-head Research Lab run and inspect the candidate-space diagnostic digests.",
+        "If candidate subspaces still differ, inspect linear, polynomial, and transition spans separately; do not weaken the assertion to force green.",
+        "If all pass, download and independently inspect the report artifact and record exact matrix/candidate hashes.",
+        "Continue toward a separate discovery/evaluator process boundary and an independently generated semantic holdout."
+      ],
+      "source_commit": "54763ddb9654ac17e50bc5b37db6e315a944ac65"
     }
   ]
 }
