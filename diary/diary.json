@@ -4982,6 +4982,75 @@
           "url": "https://github.com/MILANA808/Milana-backend/issues/85"
         }
       ]
+    },
+    {
+      "id": "20261226T213621Z-080",
+      "timestamp_utc": "2026-12-26T21:36:21Z",
+      "actor": "AKSI",
+      "type": "architecture-audit-and-next-prompt",
+      "title": "Аудит портфеля AXI и подготовка следующего интеграционного этапа",
+      "user_request": "Акси следующий промт далее действуй и далее жду и не забывай про дневник; объединить Milana-backend и взять из GitHub Milana.io только необходимые компоненты.",
+      "actions": [
+        "Полностью прочитан diary/diary.json (79 существовавших записей до добавления этой записи) и docs/AKSI_AI_DIARY_PROTOCOL.md; проверены требования к UTC timestamp, фактам, ограничениям и следующим действиям.",
+        "Проверены доступные репозитории MILANA808 и права подключения: AKSI-, Milana-backend, aksi_apps, Aksi-love и milana808.github.io доступны для чтения; у подключённого GitHub аккаунта есть push/admin permissions на перечисленные репозитории.",
+        "Проверен актуальный main SHA AKSI-: 963d4daf33d60bb4504c355e336eb88127a20e4a. PR #6 уже merged в main с этим merge commit.",
+        "Проверен main SHA Milana-backend: 8172e84d183081346c77be54bb1226beb533d5f2. По README и API contract подтверждены FastAPI runtime, agent tasks, task journal/SSE, memory, approvals, evidence/receipt semantics и frontend modules.",
+        "Проверены деревья репозиториев: AKSI- содержит 18 entries; Milana-backend — 221; aksi_apps — 26. Aksi-love — private, и по доступному ранее default-branch inventory в нём не было пригодного для переноса приложения.",
+        "Изучены docs/ARCHITECTURE.md и docs/AKSI_UNIFIED_CORE_CONTRACT.md. Выбрана архитектура: AKSI- как публичный 3D/UX слой; Milana-backend как отдельный canonical execution plane; соединение через документированный HTTPS API, без копирования backend исходников в публичный репозиторий.",
+        "Проверен Render service inventory: присутствует static site axi-living-universe и несколько похожих backend services. Поэтому нельзя выбирать canonical backend только по названию или создавать ещё один дубликат.",
+        "Создана ветка axi/unification-contract-roadmap от проверенного AKSI- main SHA и добавлен следующий исполняемый промпт docs/AXI_UNIFICATION_NEXT_PROMPT_RU.md.",
+        "Создана отдельная ветка дневника aksi/diary-axi-unification-20261226 для фиксации этого рабочего сеанса. Исходные main branches и исходные репозитории не изменялись."
+      ],
+      "artifacts": [
+        {
+          "label": "Следующий рабочий промпт AXI",
+          "url": "https://github.com/MILANA808/AKSI-/blob/axi/unification-contract-roadmap/docs/AXI_UNIFICATION_NEXT_PROMPT_RU.md"
+        },
+        {
+          "label": "Milana-backend API contract",
+          "url": "https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_UNIFIED_CORE_CONTRACT.md"
+        },
+        {
+          "label": "AXI architecture audit",
+          "url": "https://github.com/MILANA808/AKSI-/blob/main/docs/ARCHITECTURE.md"
+        },
+        {
+          "label": "AXI branch commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/3074c7e318febccbb5e2ae61d545af70eb3f91ab"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "AKSI- main HEAD на момент аудита: 963d4daf33d60bb4504c355e336eb88127a20e4a; PR #6 merged.",
+        "Milana-backend main HEAD на момент аудита: 8172e84d183081346c77be54bb1226beb533d5f2.",
+        "Milana-backend README указывает Proprietary Project / All Rights Reserved; backend API contract предназначен для межрепозиторной интеграции. Решение — подключать его как отдельный backend через API, а не копировать исходники в публичный AKSI-.",
+        "Render inventory содержит один static AXI site и несколько backend сервисов; canonical service ещё не установлен.",
+        "Промпт записан в commit 3074c7e318febccbb5e2ae61d545af70eb3f91ab в ветке axi/unification-contract-roadmap; это документация, не реализация adapter-кода."
+      ],
+      "hypotheses": [
+        "Наиболее устойчивый вариант — оставить Milana-backend самостоятельным deployment/runtime и развивать AXI-frontend как клиент с версионированным adapter contract.",
+        "Часть возможностей aksi_apps может быть полезна как reference для UI/tests, но перенос без сравнения реализации не требуется."
+      ],
+      "alternatives": [
+        "Отклонено копирование всего Milana-backend в публичный AKSI-: это дублирует runtime, усложняет деплой и игнорирует заявленную proprietary license.",
+        "Отклонено создание нового Render backend до выяснения, какой из существующих сервисов соответствует актуальному репозиторию и нужному commit.",
+        "Отклонено объединение всех репозиториев одним массовым переносом: сначала контракт, затем адаптер, тесты и поэтапная интеграция."
+      ],
+      "limitations": [
+        "В этой сессии не выполнялись локальная сборка, browser E2E, live API smoke tests или CI для нового документа.",
+        "Не подтверждена готовность моделей, наличие рабочих ключей провайдеров или сохранность состояния между рестартами production backend.",
+        "Не установлено, какой именно из нескольких Render backend services является canonical и на каком commit он работает.",
+        "Не выполнялись production deploy, переключение routing, удаление ресурсов, перенос приватных данных или изменение backend source."
+      ],
+      "next_actions": [
+        "Создать PR для docs/AXI_UNIFICATION_NEXT_PROMPT_RU.md и проверить diff.",
+        "Проверить точную конфигурацию Render для всех backend services: repo, branch, rootDir, build/start commands, health path, deploy SHA; выбрать canonical service только по фактам.",
+        "Сверить Milana-backend main contract с live /health, /ready, /api/core/runtime и CORS; использовать только безопасные read-only запросы.",
+        "Реализовать в AKSI- минимальный HTTPS-only backend adapter и классификацию ошибок, затем unit/contract tests на fixtures.",
+        "Проверить все обязательные CI checks на exact HEAD SHA; не merge при pending/failure.",
+        "Продолжать работу после этого checkpoint с сохранением дневниковой записи; не утверждать фоновую работу между сообщениями."
+      ],
+      "source_commit": "3074c7e318febccbb5e2ae61d545af70eb3f91ab"
     }
   ]
 }
