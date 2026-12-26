@@ -5243,6 +5243,63 @@
         "Then implement authenticated agent task UI and cross-device persistence; only after that add real image/video provider adapters."
       ],
       "source_commit": "9b0a75abcb12b17f879a3a5a527cabc843251eea"
+    },
+    {
+      "id": "axi-release-20261226T214853Z",
+      "timestamp_utc": "2026-12-26T21:48:53Z",
+      "actor": "AKSI",
+      "type": "release-and-deployment-checkpoint",
+      "title": "AXI Living Universe PR #7 объединён; Render deployment запущен",
+      "user_request": "Сделать полноценный сайт AXI, объединить доступные части экосистемы и дать ссылку на работающий сайт.",
+      "actions": [
+        "На точном PR HEAD 4e9d58c72a53547a13a0d0d7e3989e1b333a9efc оба workflow завершились success: AKSI Agent Bridge CI и Verify AKSI Integrity.",
+        "PR #7 переименован в AXI Living Universe: connect Milana backend and build persistent 3D world studio, переведён из Draft в Ready и успешно merged.",
+        "Merge commit: 6d8457385ffd8d0bc5014f8f28e07de842871c71.",
+        "Render static service axi-living-universe автоматически запустил deploy dep-dco3ccnb9u1s73ejcuc0 по merge commit.",
+        "На последней проверке deploy status был build_in_progress; сайт ещё не объявлен обновлённым/live.",
+        "Публичная ссылка production: https://axi-living-universe.onrender.com; world route: https://axi-living-universe.onrender.com/world.html."
+      ],
+      "artifacts": [
+        {
+          "label": "Live AXI site",
+          "url": "https://axi-living-universe.onrender.com"
+        },
+        {
+          "label": "Interactive 3D universe",
+          "url": "https://axi-living-universe.onrender.com/world.html"
+        },
+        {
+          "label": "Merged PR #7",
+          "url": "https://github.com/MILANA808/AKSI-/pull/7"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/6d8457385ffd8d0bc5014f8f28e07de842871c71"
+        },
+        {
+          "label": "Implementation documentation",
+          "url": "https://github.com/MILANA808/AKSI-/blob/main/docs/LIVING_UNIVERSE_IMPLEMENTATION.md"
+        }
+      ],
+      "status": "merged_deploy_in_progress",
+      "verified_facts": [
+        "GitHub reports PR #7 merged=true and merge commit 6d8457385ffd8d0bc5014f8f28e07de842871c71.",
+        "Both required GitHub Actions workflows succeeded on PR head 4e9d58c72a53547a13a0d0d7e3989e1b333a9efc.",
+        "Render created deploy dep-dco3ccnb9u1s73ejcuc0 for the exact merge commit; status build_in_progress at last inspection."
+      ],
+      "limitations": [
+        "Live deployment has not yet reached status live.",
+        "Browser-based smoke test, effective CORS from the deployed origin, backend readiness and real chat request remain unverified.",
+        "World projects are saved locally in the browser, not synced across accounts/devices."
+      ],
+      "next_actions": [
+        "Poll Render deploy dep-dco3ccnb9u1s73ejcuc0 until live or failed; inspect build logs if failed.",
+        "After live, test homepage and /world.html, including save/load, PNG and JSON export.",
+        "Verify backend /health, /ready and CORS for https://axi-living-universe.onrender.com; do not expose environment values.",
+        "Fix CORS on canonical backend only if actual browser preflight confirms the origin is missing.",
+        "Continue with authenticated task UI, server-side project persistence and real media provider adapters."
+      ],
+      "source_commit": "6d8457385ffd8d0bc5014f8f28e07de842871c71"
     }
   ]
 }
