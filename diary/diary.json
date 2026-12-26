@@ -2871,7 +2871,9 @@
         "Verified actual GitHub Actions isolation test in Research Lab run 51873050253: success. Output listed exactly 5 visible files, 8 forbidden paths absent, training SHA-256 9f224c5a66d4b28ebb5fd8c4e026f3fbcd14c6f68c7c1ef4a16b58b245ba1e43, Node container image ID sha256:048ed02c5fd52e86fda6fbd2f6a76cf0d4492fd6c6fee9e2c463ed5108da0e34.",
         "Verified T13.3 Sealed Blind Discovery PR run 51873050159: training and isolated discovery jobs success; evaluator correctly skipped for pull_request, so no sealed holdout claim.",
         "At diary time, PR #491 had 10 of 12 workflows completed success, with Automated Proof Pipeline and one browser E2E recently running; Research Lab, T13.3 isolation, Quality, runtime, verification, Core, Math Quantum, PR validation and other listed checks were success.",
-        "Rechecked PR #485: all 13 workflow runs, including Automated Proof Pipeline and Lean build/checker/axiom audit, are now success on its rebased source SHA 209c235. However its branch is 10 commits behind current main; exact current-base CI and merge are still required."
+        "Rechecked PR #485: all 13 workflow runs, including Automated Proof Pipeline and Lean build/checker/axiom audit, are now success on its rebased source SHA 209c235. However its branch is 10 commits behind current main; exact current-base CI and merge are still required.",
+        "Follow-up exact-head poll: 11 of 12 PR #491 workflow runs are now success; only Automated Proof Pipeline #51873050215 remains in progress, with both Lean build/checker/axiom job and Velvet pilot currently building. T13.3 isolation workflow #51873050159 completed success; training/discovery success and evaluator skipped as intended on pull_request.",
+        "Compared current main to PR #491 base: the two commits by which main advanced modify only diary/diary.json (90 additions, 0 deletions); no source/workflow conflict is present. PR head remains unchanged and is 5 commits ahead, 2 behind due diary-only updates."
       ],
       "artifacts": [
         {
@@ -2915,14 +2917,16 @@
           "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0360726"
         }
       ],
-      "status": "t13_4_isolation_verified_pr_491_open_ci_10_of_12_success_2_running; representation_stability_is_hypothesis_not_yet_experimentally_validated; pr_485_all_13_checks_success_but_10_commits_behind_main",
+      "status": "t13_4_isolation_verified_pr_491_11_of_12_success_automated_proof_pipeline_running; representation_stability_is_hypothesis_not_yet_experimentally_validated; pr_485_all_13_checks_success_but_10_commits_behind_main",
       "source_commit": "02b32e5b8e83561837c16c26fb4aca84f748b69a",
       "verified_facts": [
         "The old T13.3 discovery job could access the full checked-out repository; this violated the protocol's declared file-isolation boundary.",
         "The new containerized discovery job passed in two separate CI contexts (Research Lab and T13.3 workflow): exactly five visible files and eight forbidden paths absent.",
         "T13.3's existing published candidate equations remain structural/representation-level identities, not new mathematics.",
         "PR #491 is not merged and its full CI was not yet complete at this timestamp.",
-        "PR #485 all 13 runs succeeded on SHA 209c235, but the branch was 10 commits behind main."
+        "PR #485 all 13 runs succeeded on SHA 209c235, but the branch was 10 commits behind main.",
+        "At latest poll, 11/12 PR #491 workflows are success; only Automated Proof Pipeline is still running.",
+        "The two commits by which main advanced beyond PR #491 base change only diary/diary.json (90 insertions, no deletions); PR #491 changes no diary file."
       ],
       "limitations": [
         "No new mathematical theorem was discovered or proved in this session.",
@@ -2930,7 +2934,8 @@
         "The new isolation test proves only the container file/network boundary under the recorded runner configuration; it is not external independent authorship.",
         "The T13.3 secret-backed holdout evaluator remains unexecuted; no sealed T13.3 holdout result is claimed.",
         "Prior art overlaps with dynamic invariant mining, representation invariants and metamorphic testing; novelty of AKSI's combined gate is unreviewed.",
-        "PR #491 remains open pending all exact-head checks; PR #485 needs current-main rebase and fresh exact-head checks."
+        "PR #491 remains open pending all exact-head checks; PR #485 needs current-main rebase and fresh exact-head checks.",
+        "PR #491 is not merged; its Automated Proof Pipeline Lean/Velvet jobs remain in progress. No merge is claimed."
       ],
       "next_actions": [
         "Finish PR #491 exact-head CI; inspect the full Lean and Velvet jobs and merge only if all required checks are green and head/base remain unchanged.",
