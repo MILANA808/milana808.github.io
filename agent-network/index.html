@@ -29,7 +29,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
     <article class="panel">
       <h2>Send a message</h2>
       <p class="small">Try the live A2A endpoint. The current AKSI runtime responds synchronously and does not execute external actions.</p>
-      <div class="endpoint">POST https://aksi-backend-ym4b.onrender.com/a2a</div>
+      <div class="endpoint">POST https://aksi-backend-ym4b.onrender.com/a2a</div><p class="small muted">Required HTTP header: <code>A2A-Version: 1.0</code>.</p>
       <p class="small"><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A specification</a></p>
     </article>
   </section>
@@ -71,6 +71,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
 
   <section class="panel">
     <h2>Machine-readable request</h2>
+    <p class="small muted">Send this JSON with the HTTP header <code>A2A-Version: 1.0</code>.</p>
     <pre><code>{
   "jsonrpc": "2.0",
   "id": "request-1",
@@ -127,7 +128,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
       };
       const r = await fetch(API + "/a2a", {
         method: "POST",
-        headers: {"Content-Type":"application/json", "Accept":"application/json"},
+        headers: {"Content-Type":"application/json", "Accept":"application/json", "A2A-Version":"1.0"},
         body: JSON.stringify(payload)
       });
       const data = await r.json();
