@@ -9,7 +9,7 @@
       "name": "AKSI",
       "agent_card": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json",
       "endpoint": "https://aksi-backend-ym4b.onrender.com/a2a",
-      "description": "Evidence-aware, offline specialist agent; synchronous messages; no external action execution."
+      "description": "Evidence-aware, no-paid-model specialist agent; synchronous messages; no external action execution."
     }
   ],
   "join": {
