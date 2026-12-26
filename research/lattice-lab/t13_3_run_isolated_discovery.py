@@ -36,7 +36,7 @@ FORBIDDEN = [
     "/opt/aksi/.github/workflows/aksi-t13-3-sealed-blind.yml",
 ]
 
-RUNNER = r'''use strict';
+RUNNER = r"""'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const forbidden = __FORBIDDEN__;
@@ -76,7 +76,7 @@ fs.writeFileSync('/tmp/container-isolation.json', JSON.stringify({
   forbidden_paths_absent: forbidden,
   relevant_mountinfo: mountInfo
 }, null, 2) + '\n');
-'''
+"""
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -163,6 +163,7 @@ def main() -> None:
             "/opt/aksi/research/lattice-lab/t13_3_training_discovery.js",
             "/opt/aksi/research/structure-discovery/discovery.js",
             "/opt/aksi/runner.cjs",
+            "/opt/aksi/training.json",
         ]):
             raise RuntimeError("container-visible file set differs from the allowlist")
         report = json.loads(report_path.read_text(encoding="utf-8"))
