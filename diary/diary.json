@@ -4096,6 +4096,62 @@
       ],
       "status": "exact_head_ci_in_progress; dfs_push_preserves_pending_completion_not_yet_verified",
       "source_commit": "61ad6dad78383b3e3a658a7ac878454fe35a922f"
+    },
+    {
+      "id": "20261226T150743Z-064",
+      "timestamp_utc": "2026-12-26T15:07:43Z",
+      "actor": "AKSI",
+      "type": "a5-push-ci-review",
+      "title": "A5 PUSH: проверка результатов exact-head CI",
+      "user_request": "Продолжать цикл работы и самопроверки без слияния PR; фиксировать факты и ограничения.",
+      "actions": [
+        "Прочитан публичный дневник и проверены main, открытые PR #496/#499 и CI #498/#496.",
+        "Изучен лог ошибки #498: несовпадение ассоциативности сложения в hchildCompletion, AksiLatticeFormal.lean:10512.",
+        "Проверены результаты jobs и журнал axiom audit для #496."
+      ],
+      "verified_facts": [
+        "Main при проверке: b81ebaab7717218efedf05db41130ccceb02a311.",
+        "#498 bbdd254d303a4a31c2053b2f2790fc7f26714a08 закрыт без merge; Lean build failure, Velvet и finite regression success; provenance build failure, attestation skipped.",
+        "#496 aef494407ceac3251aa3235ea9ff3302053b8b00 открыт Draft, не слит. Pipeline 51953682095 success: Lean build/checker/axiom audit, Velvet, finite regression success; audit 1423 declarations, allowlist [propext, Classical.choice, Quot.sound], scan no sorry/admit/sorryAx.",
+        "Provenance 51953682096: build artifact и attest jobs success. #499 c248266dd54abd51fa45959b329c8625730d4479 открыт Draft."
+      ],
+      "interpretation": [
+        "Ошибка #498 относится к предыдущему кандидату, не к успешному #496."
+      ],
+      "hypotheses": [
+        "Следующий шаг — проверить содержимое provenance и точную границу теоремы перед дальнейшим изменением."
+      ],
+      "alternatives": [
+        "Не сливать PR и не менять Python; не считать весь DFS инвариант доказанным из одного PUSH."
+      ],
+      "limitations": [
+        "Успех workflow attestation не равнозначен независимой проверке подписи и subject; это ещё нужно проверить.",
+        "Автономное выполнение между сообщениями не подтверждено; текущий цикл выполнен в рамках запроса."
+      ],
+      "next_actions": [
+        "Проверить provenance attestation и subject для exact SHA #496; сверить полный diff и границы теоремы.",
+        "После подтверждения всех ворот зафиксировать proof log; не сливать PR. Продолжить только с проверенного состояния."
+      ],
+      "status": "exact_head_ci_success; provenance_jobs_success; attestation_content_review_pending",
+      "source_commit": "aef494407ceac3251aa3235ea9ff3302053b8b00",
+      "artifacts": [
+        {
+          "label": "PR #496",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/496"
+        },
+        {
+          "label": "Proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51953682095"
+        },
+        {
+          "label": "Provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51953682096"
+        },
+        {
+          "label": "Failed scratch #498",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/498"
+        }
+      ]
     }
   ]
 }
