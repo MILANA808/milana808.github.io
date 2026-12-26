@@ -6035,31 +6035,6 @@ theorem initial_state_invariant
 
 
 
-namespace AksiLatticeFormal
-
-/-- Candidate composition of the three pending-completion preservation lemmas.
-This concerns the operational relation only, not a proof of Python refinement. -/
-theorem dfs_step_preserves_pending_completion
-    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
-    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
-    {s s' : DFSOperationalState}
-    (hpending : DFSStateHasPendingCompletion r weights s)
-    (hstep : DFSStep r weights moduli s s') :
-    DFSStateHasPendingCompletion r weights s' := by
-  cases hstep with
-  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
-      exact dfs_advance_preserves_pending_completion
-        r weights moduli hmoduli frame rest weight hframes hcursor hweight
-        hnotPush hnotSuccess hpending
-  | push parent child rest coefficient weight hframes hcursor hcoefficient
-      hweight hindex hsum hchildCursor hcandidates hnonterminal hviable =>
-      exact dfs_push_preserves_pending_completion
-        r weights moduli hmoduli parent child rest coefficient weight
-        hframes hcoefficient hweight hindex hsum hchildCursor hcandidates
-        hnonterminal hpending
-  | pop child parent rest hframes hcursor =>
-      exact dfs_pop_preserves_pending_completion
-        r weights child parent rest hframes hcursor hpending
 
 end AksiLatticeFormal
 
@@ -10614,6 +10589,31 @@ theorem dfs_initial_state_has_pending_completion
         omega
       · simpa [root] using htail
       · simpa [root, listWeightedSum] using hcompletion
+
+
+/-- Candidate composition of the three pending-completion preservation lemmas.
+This concerns the operational relation only, not a proof of Python refinement. -/
+theorem dfs_step_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : DFSOperationalState}
+    (hpending : DFSStateHasPendingCompletion r weights s)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSStateHasPendingCompletion r weights s' := by
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      exact dfs_advance_preserves_pending_completion
+        r weights moduli hmoduli frame rest weight hframes hcursor hweight
+        hnotPush hnotSuccess hpending
+  | push parent child rest coefficient weight hframes hcursor hcoefficient
+      hweight hindex hsum hchildCursor hcandidates hnonterminal hviable =>
+      exact dfs_push_preserves_pending_completion
+        r weights moduli hmoduli parent child rest coefficient weight
+        hframes hcoefficient hweight hindex hsum hchildCursor hcandidates
+        hnonterminal hpending
+  | pop child parent rest hframes hcursor =>
+      exact dfs_pop_preserves_pending_completion
+        r weights child parent rest hframes hcursor hpending
 
 
 end AksiLatticeFormal
