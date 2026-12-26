@@ -10218,4 +10218,107 @@ example (r : ℕ) (parent child : DFSOperationalFrame)
 #print axioms pythonDFSRecognizePop_sound
 #print axioms pythonDFSRecognizePop_complete
 
+
+/-! ## A5 — witness-pending frontier for DFS completeness
+
+A pending frame records a genuine bounded completion whose next coefficient
+has not yet been passed by that frame's cursor. The state-level predicate
+allows the witness to be pending in any frame, not only the active child:
+while a child is explored, its parent may still hold a later sibling choice.
+This is the frontier invariant needed to rule out root exhaustion.
+-/
+
+/-- A frame has a not-yet-passed coefficient choice with a genuine bounded
+completion of the remaining suffix to one of its retained targets. -/
+def DFSFrameHasPendingCompletion
+    (r : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame) : Prop :=
+  ∃ (weight coefficient : ℤ) (tail : List ℤ) (target : ℤ),
+    weights[frame.index]? = some weight ∧
+    -(r : ℤ) ≤ coefficient ∧
+    coefficient ≤ (r : ℤ) ∧
+    frame.nextCoefficient ≤ coefficient ∧
+    target ∈ frame.candidates ∧
+    tail ∈ boundedCoefficientLists r (weights.drop (frame.index + 1)) ∧
+    frame.partialSum + coefficient * weight +
+      listWeightedSum (weights.drop (frame.index + 1)) tail = target
+
+/-- Some frame in the live DFS stack still owns an unvisited coefficient
+choice with a genuine completion. -/
+def DFSStateHasPendingCompletion
+    (r : ℕ) (weights : List ℤ) (state : DFSOperationalState) : Prop :=
+  ∃ frame, frame ∈ state.frames ∧
+    DFSFrameHasPendingCompletion r weights frame
+
+/-- A root-only state with a pending completion cannot be exhausted:
+the pending coefficient is bounded above by r and is not below the
+root cursor, contradicting the root-exhaustion cursor guard. -/
+theorem dfs_root_exhaustion_impossible_of_pending_completion
+    (r : ℕ) (weights : List ℤ)
+    {state next : DFSOperationalState}
+    (hpending : DFSStateHasPendingCompletion r weights state)
+    (hevent : DFSRootExhaustion r state next) : False := by
+  rcases hevent with ⟨root, hframes, hrootCursor⟩
+  rcases hpending with
+    ⟨frame, hframeMem, weight, coefficient, tail, target,
+      _hweight, _hcoefficientLower, hcoefficientUpper,
+      hcursorPending, _htarget, _htail, _hcompletion⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_singleton] at hframeMem
+  subst frame
+  omega
+
+/-- Any concrete bounded signed-sum witness creates a pending completion
+in the actual initialized root frame. The root candidate is retained by
+the executable viability filter using the existing no-false-negative
+theorem; no new pruning assumption is introduced. -/
+theorem dfs_initial_state_has_pending_completion
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    (target : ℤ) (coefficients : List ℤ)
+    (htarget : target ∈ pythonSignedInitialTargets scale)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights)
+    (hcompletion : listWeightedSum weights coefficients = target) :
+    DFSStateHasPendingCompletion r weights
+      (dfsOperationalInitialState r weights scale moduli) := by
+  cases weights with
+  | nil =>
+      simp at hweights
+  | cons weight rest =>
+      obtain ⟨coefficient, tail, hsplit, hcoefficientLower,
+        hcoefficientUpper, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight rest coefficients hcoeff
+      subst coefficients
+      have htargetCandidate :
+          target ∈ pythonViableCandidatesExecutable
+            r (weight :: rest) 0 0 moduli
+              (pythonSignedInitialTargets scale) :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r (weight :: rest) 0 0 target moduli
+          (pythonSignedInitialTargets scale) (coefficient :: tail)
+          hmoduli htarget
+          (by simpa using
+            (bounded_coefficient_lists_cons_intro r weight rest
+              coefficient tail hcoefficientLower hcoefficientUpper htail))
+          (by simpa [listWeightedSum] using hcompletion)
+      let root : DFSOperationalFrame :=
+        { index := 0
+          partialSum := 0
+          candidates := pythonViableCandidatesExecutable
+            r (weight :: rest) 0 0 moduli (pythonSignedInitialTargets scale)
+          nextCoefficient := -(r : ℤ) }
+      refine ⟨root, ?_, weight, coefficient, tail, target, ?_, 
+        hcoefficientLower, hcoefficientUpper, ?_, htargetCandidate, ?_, ?_⟩
+      · simp [root, dfsOperationalInitialState, hinitial]
+      · simp [root]
+      · simp [root]
+        omega
+      · simpa [root] using htail
+      · simpa [root, listWeightedSum] using hcompletion
+
+
 end AksiLatticeFormal
