@@ -10288,7 +10288,7 @@ theorem dfs_advance_preserves_pending_completion
     (rest : List DFSOperationalFrame)
     (weight : ℤ)
     (hframes : state.frames = frame :: rest)
-    (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (_hcursor : frame.nextCoefficient ≤ (r : ℤ))
     (hweight : weights[frame.index]? = some weight)
     (hnotPush :
       ¬ (frame.index + 1 < weights.length ∧
