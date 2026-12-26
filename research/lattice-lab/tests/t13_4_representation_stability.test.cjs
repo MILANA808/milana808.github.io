@@ -62,6 +62,32 @@ test('same discovery engine runs on distinct native feature orders and translate
   assert.match(result.claim_boundary, /Not a semantic invariant/);
 });
 
+test('duplicate columns selected in different orders map to one canonical feature class', () => {
+  const ids = ['dup-a','dup-b'];
+  const values = Array.from({length:10},(_,i)=>{const x=i+1;return [x,2*x,x,99];});
+  const input = {
+    schema: 'aksi.python-dfs-opaque-feature-groups.v1',
+    trace_count: 2,
+    trace_refs: ids.map(trace_sha256 => ({trace_sha256})),
+    groups: [{
+      event_kind: 'loop_state',
+      feature_names: ['f0','f1','f2','f3'],
+      provenance: [],
+      rows: values.map((v,i)=>({
+        trace_sha256: ids[i%2],
+        event_seq: Math.floor(i/2),
+        event_kind: 'loop_state',
+        values: v
+      }))
+    }]
+  };
+  const result = runRepresentationStability(input);
+  assert.equal(result.native_orders_distinct,true);
+  assert.equal(result.canonical_round_trips_equal,true);
+  assert.equal(result.canonical_candidate_subspaces_equal,true);
+  assert.equal(result.classification,'representation-stable-finite');
+});
+
 test('wire encodings are materially distinct', () => {
   const g = wrapper(training());
   const a = encodePositional(g), b = encodeNamedRecords(g), c = encodeReorderedEnvelope(g);
