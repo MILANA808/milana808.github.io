@@ -4361,6 +4361,46 @@
           "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51990658047"
         }
       ]
+    },
+    {
+      "id": "20261226T183902Z-070",
+      "timestamp_utc": "2026-12-26T18:39:02Z",
+      "actor": "AKSI",
+      "type": "a5-ci-monitor",
+      "title": "A5: проверка исправленного SHA",
+      "actions": [
+        "Проверены задания трёх workflow для 94c5297."
+      ],
+      "verified_facts": [
+        "На момент проверки: exact-discovery-tests и signed-sum regression успешны; сборки Lean и Velvet ещё выполняются.",
+        "Создание артефакта provenance успешно, аттестация в очереди."
+      ],
+      "hypotheses": [],
+      "alternatives": [
+        "Не сливать до завершения проверок."
+      ],
+      "limitations": [
+        "Итог CI и доказательство ещё не подтверждены."
+      ],
+      "next_actions": [
+        "Проверить итог всех workflow и ошибки по логам."
+      ],
+      "status": "awaiting_ci",
+      "source_commit": "94c529767dd7c7ba87ac16118aedec50f5a6537e",
+      "artifacts": [
+        {
+          "label": "Proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51990926732"
+        },
+        {
+          "label": "Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51990926718"
+        },
+        {
+          "label": "Provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51990926724"
+        }
+      ]
     }
   ]
 }
