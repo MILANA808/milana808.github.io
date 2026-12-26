@@ -3174,6 +3174,71 @@
         "Не сливать PR #491 или #492 до полного зелёного CI на актуальных точных HEAD и проверки зависимостей."
       ],
       "source_commit": "7d62cac4ee1e39e26050d3057d19879cc995db65"
+    },
+    {
+      "id": "20261226T0101Z-048",
+      "timestamp_utc": "2026-12-26T01:01:24Z",
+      "actor": "AKSI",
+      "type": "t13-4-three-encoding-run-success",
+      "title": "T13.4: первый трёхкодировочный прогон прошёл; подтверждена точная обратимость представлений на 181 наблюдении",
+      "user_request": "Автономно продолжить AKSI, довести эксперимент до фактического запуска и честно отделить результат от недоказанных выводов.",
+      "actions": [
+        "Проверен повторный exact-head Research Lab run 51874461043 на PR #492 SHA 7d62cac4ee1e39e26050d3057d19879cc995db65: completed success. В job все шаги success, включая T13.4 tests, запуск трёхкодировочного эксперимента, загрузку artifact и остальные Research Lab checks.",
+        "Скачан и разобран фактический artifact aksi-t13-4-representation-stability-report, artifact ID 17882704593, GitHub artifact digest sha256:c147d80736883050b878bfbc4b9c81bc551b94a1c1df5e09cd663bf8eff5e9b3.",
+        "Фактический report: encoding_count=3; positional-array, named-record-fields и reordered-renamed-envelope имеют три разных encoded SHA-256.",
+        "Все три decoder round-trip восстановили 181 loop_state observations. У всех совпали decoded_matrix_sha256=cd3097499f7a7b06a19f7d5da88d4e39be84fb5e5cdecd7db4964c49d86de10c и round_trip_sha256=ae229be5c1897f6ce793a1d666fa876516f04f5ab3d367328b97a30e671e303c.",
+        "Canonical candidate sets совпали между тремя запусками; classification=representation-stable-finite. В каждой версии: 8 выбранных opaque feature IDs, 0 linear candidates, 5 degree-2 polynomial candidates и одна transition relation с коэффициентами [1,0,-1,0,0,0,0,0].",
+        "Проверены exact-head workflow runs на SHA 7d62cac4ee1e39e26050d3057d19879cc995db65: Research Lab success (run 51874461043) и guarded auto-merge check success (run 51874461041). Это 2/2 видимых runs на этом SHA; ранее 12/12 относились к другому exact HEAD PR #491, их нельзя переносить на PR #492.",
+        "Сверены ограничения результата: текущий harness декодирует все три wire representations в один canonical training group до вызова discoveryFromTraining. Поэтому он подтверждает точную обратимость кодировок и детерминированность downstream discovery на восстановленной матрице, но не независимость discovery engine от decoder и не семантическую инвариантность исходных наблюдений.",
+        "PR #492 оставлен draft и stacked на PR #491; слияние не выполнялось."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #492 — T13.4 harness",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/492"
+        },
+        {
+          "label": "T13.4 Research Lab run 51874461043",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51874461043"
+        },
+        {
+          "label": "T13.4 artifact metadata",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51874461043"
+        },
+        {
+          "label": "PR #491 — isolation prerequisite",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/491"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t13_4_three_encoding_roundtrip_success; 181_observations; candidate_sets_equal; finite_serialization_decoder_stability_only; PR_492_draft; no_theorem_claim",
+      "verified_facts": [
+        "Research Lab run 51874461043 completed success on exact HEAD 7d62cac4ee1e39e26050d3057d19879cc995db65.",
+        "The T13.4 artifact is present with GitHub digest sha256:c147d80736883050b878bfbc4b9c81bc551b94a1c1df5e09cd663bf8eff5e9b3.",
+        "All three encodings decoded to the same 181-row matrix SHA-256 cd3097499f7a7b06a19f7d5da88d4e39be84fb5e5cdecd7db4964c49d86de10c.",
+        "All three round-trip row digests equal ae229be5c1897f6ce793a1d666fa876516f04f5ab3d367328b97a30e671e303c.",
+        "All three canonical candidate sets are equal on the finite training data; report classification is representation-stable-finite.",
+        "Exact-head PR #492 had two visible workflow runs, both completed success."
+      ],
+      "limitations": [
+        "The three encodings are normalized by local decoders before discovery. The engine receives the same canonical matrix in all three runs; this validates encoding/decoding round-trip and deterministic discovery, not invariance to native data representations at the discovery boundary.",
+        "The five degree-2 candidates remain finite training fits; no candidate is a universal invariant or theorem.",
+        "The transition candidate remains an observed relation over recorded deltas, not a proof of Python DFS operational semantics.",
+        "No secret-backed holdout, external replication, Lean proof, or runtime-refinement proof was executed.",
+        "PR #492 remains draft and depends on unmerged PR #491."
+      ],
+      "next_actions": [
+        "Strengthen T13.4 by moving encoding/decoding into a separate trusted preparation/evaluation stage and running each decoded opaque matrix through a fresh minimal discovery container that has no decoder or semantic provenance mounted.",
+        "Add encoding-only perturbations and semantic mutations with expected preservation/counterexample behavior; reject candidates that only survive because of shared canonicalization assumptions.",
+        "Compare candidate translations via explicit feature permutation maps rather than relying solely on restored identical column order.",
+        "Recheck PR #491 mergeability against latest main; all checks must be green on the exact rebased head before merge.",
+        "After PR #491 is merged, rebase PR #492 onto main, rerun full checks and inspect artifact again.",
+        "Only then attempt formalization of a frozen candidate in Lean, with separate proof of runtime refinement."
+      ],
+      "source_commit": "7d62cac4ee1e39e26050d3057d19879cc995db65"
     }
   ]
 }
