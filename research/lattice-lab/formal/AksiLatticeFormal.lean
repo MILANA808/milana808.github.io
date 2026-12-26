@@ -6035,6 +6035,8 @@ theorem initial_state_invariant
 
 
 
+namespace AksiLatticeFormal
+
 /-- Candidate composition of the three pending-completion preservation lemmas.
 This concerns the operational relation only, not a proof of Python refinement. -/
 theorem dfs_step_preserves_pending_completion
@@ -6058,6 +6060,8 @@ theorem dfs_step_preserves_pending_completion
   | pop child parent rest hframes hcursor =>
       exact dfs_pop_preserves_pending_completion
         r weights child parent rest hframes hcursor hpending
+
+end AksiLatticeFormal
 
 end AksiLatticeFormal
 
