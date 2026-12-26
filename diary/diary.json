@@ -3757,6 +3757,71 @@
         }
       ],
       "status": "exact_head_ci_running; source_not_changed; theorem_not_proven"
+    },
+    {
+      "id": "20261226T0133-059",
+      "timestamp_utc": "2026-12-26T01:33:13Z",
+      "actor": "AKSI",
+      "type": "a5-advance-linter-repair",
+      "title": "A5 advance: устранены две ошибки lint, блокировавшие Lean build",
+      "user_request": "«Ошибка» — повторно проверить PR #494, найти конкретную причину красных workflow и исправить.",
+      "actions": [
+        "Повторно проверен PR #494 и exact-head workflows для 53a5226cf3c5cb835915a954ab3ca2851de0233e.",
+        "Получены полные job logs provenance build (160389958566) и Structure Discovery Lean job (160389945794).",
+        "Установлено, что Lean-файл компилировался до этапа финального отказа, но `lake build` завершился failure; в выводе присутствовали два предупреждения lint: unnecessarySimpa на строке 10360 и unused variable hcursor на строке 10291.",
+        "Проверен участок dfs_advance_preserves_pending_completion; исправлены предупреждения: hcursor переименован в _hcursor, доказательство hdrop заменено на `by simp [hterminal]`.",
+        "Изменение закоммичено в ветку PR: a0f9e0a3a226842729e8b474e1b4d3a64ba307a7."
+      ],
+      "verified_facts": [
+        "До исправления PR #494 имел exact head 53a5226cf3c5cb835915a954ab3ca2851de0233e, был открыт и Draft.",
+        "На этом SHA provenance workflow 51877845601 и Structure Discovery workflow 51877845604 завершились failure; в обоих соответствующие Lean build jobs завершились failure.",
+        "В логах зафиксированы предупреждения AksiLatticeFormal.lean:10360:10 `try 'simp' instead of 'simpa'` и AksiLatticeFormal.lean:10291:5 `hcursor` is not explicitly referenced; `lake build` завершился exit code 1.",
+        "Финальные LeanChecker и axiom audit в этих двух jobs были пропущены после провала сборки.",
+        "Новый fix commit a0f9e0a3a226842729e8b474e1b4d3a64ba307a создан; его CI ещё не проверен."
+      ],
+      "interpretation": [
+        "Это lint/build failure, а не установленная логическая контрпримерная ошибка самой advance-леммы.",
+        "До повторного exact-head CI нельзя утверждать, что замена `simpa` на `simp` успешно компилируется.",
+        "Успех других workflow не заменяет lake build --wfail, LeanChecker и axiom audit."
+      ],
+      "hypotheses": [
+        "Гипотеза: обе диагностированные lint-причины устранены точечными изменениями. Она подтверждается только если новый exact-head lake build завершится success."
+      ],
+      "alternatives": [
+        "Не отключать linter и не ослаблять warnings-as-errors; устранить предупреждения непосредственно в коде.",
+        "Не менять Python DFS и не трогать определения инвариантов: диагностика относится к двум предупреждениям в Lean-доказательстве."
+      ],
+      "limitations": [
+        "Нет успешного exact-head lake build --wfail на fix commit.",
+        "LeanChecker, axiom audit и no-placeholder checks для нового SHA ещё не завершены.",
+        "Теорема dfs_advance_preserves_pending_completion не считается доказанной."
+      ],
+      "next_actions": [
+        "Проверить все workflow, запущенные на exact SHA a0f9e0a3a226842729e8b474e1b4d3a64ba307a.",
+        "Если Lean build проходит, дождаться LeanChecker, axiom audit и проверки отсутствия sorry/admit/sorryAx.",
+        "Если сборка падает, получить новый job log и исправлять только конкретную диагностику.",
+        "Оставить PR #494 Draft и не сливать до полного прохождения обязательных критериев."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Failed provenance build",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877845601"
+        },
+        {
+          "label": "Failed Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877845604"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "lint_warnings_fixed_in_commit; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "a0f9e0a3a226842729e8b474e1b4d3a64ba307a7"
     }
   ]
 }
