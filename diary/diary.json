@@ -4688,6 +4688,82 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_AUTONOMY_PROMPT_RU.md"
         }
       ]
+    },
+    {
+      "id": "20261226T192440Z-076",
+      "timestamp_utc": "2026-12-26T19:24:40Z",
+      "actor": "AKSI",
+      "type": "ssrf-egress-boundary-audit",
+      "title": "P0: повторный аудит SSRF/DNS rebinding и live signing gate",
+      "actions": [
+        "Перечитаны последние записи дневника #074/#075 и активная Automation AKSI Autonomous Engineering; расписание ежедневно 15:00 Europe/Helsinki, следующий запуск 2026-12-27T15:00:00+02:00.",
+        "Проверен backend main SHA 8172e84d183081346c77be54bb1226beb533d5f2 и текущий app/api/browser_agent.py: _safe_public_url() делает socket.getaddrinfo(), после чего Chromium независимо разрешает hostname и устанавливает соединение; сетевой TOCTOU gap остаётся.",
+        "Проверен Draft PR #95: exact head 4e3ebddc113854a505753ac97135e42daa3a73b9; три PR workflow (Backend CI, Backend Tests, backend deploy check) завершились success.",
+        "Проверен diff PR #95: /health и /ready должны выдавать signing_key_mode environment или file; секретное значение ключа не читается и не раскрывается.",
+        "Подтверждено, что текущий main live-smoke.yml ещё не содержит persistent signing assertion; workflow_dispatch присутствует, но новая версия workflow живёт только в PR-ветке. Запуск изменённого gate без merge не подтверждён.",
+        "Проверены Draft PR #86/#87 и issue #85. PR #87 содержит pinned TCP proxy, A/AAAA collection, IP policy, Chromium launcher, proxy routing и real-Chromium HTTP/HTTPS integration test; exact historical head f029ae27fa8bb3975822ea3bf7291e5d38eacc41 имеет два профильных workflow success.",
+        "Проверен security_poc/pinned_tcp.py: connector повторно валидирует канонический план, соединяется с literal IP и сверяет peer IP; hostname не резолвится повторно в TCP connector.",
+        "Проверен security_poc/EGRESS_GATEWAY_ACCEPTANCE.md: release gates требуют независимого workload-level запрета прямого egress, проверки CONNECT/IPv4/IPv6/redirects/WebSockets/cache rebinding и наблюдения фактического peer.",
+        "Изучены актуальные OWASP SSRF Cheat Sheet и WSTG SSRF test guidance: DNS validation без pinning фактического подключения подвержена rebinding; redirect hops требуют отдельной валидации."
+      ],
+      "verified_facts": [
+        "Backend main SHA 8172e84d183081346c77be54bb1226beb533d5f2 всё ещё содержит уязвимый preflight DNS validation в browser_agent.py; main не использует pinned egress proxy.",
+        "PR #95 exact head 4e3ebddc113854a505753ac97135e42daa3a73b9 имеет 3 успешных PR workflow, но live signing_key_mode assertion не запускался на production из этой PR-ветки.",
+        "Render environment group membership не подтверждено; отсутствие AKSI_PRIVATE_KEY_B64 в service-level variable listing не доказывает отсутствия в linked environment group.",
+        "PR #87 exact head f029ae27fa8bb3975822ea3bf7291e5d38eacc41 имеет успешные Chromium Proxy Contract и Stacked Egress Contract workflow, но эти CI результаты не доказывают production egress isolation.",
+        "PR #87 proxy обеспечивает literal-IP TCP pinning в своей модели подключения, но Chromium proxy flags и loopback proxy сами по себе не блокируют прямой egress из browser workload.",
+        "PR #87 и #86 остаются Draft; production Render/network configuration не менялись."
+      ],
+      "hypotheses": [
+        "Следующий архитектурный шаг для Browser Actions — вынести Chromium в отдельный workload/network namespace с default-deny egress, разрешив только проверенный gateway; текущий long-lived Render web service не предоставляет подтверждённого сетевого firewall-контракта.",
+        "Render Sandboxes могут стать кандидатом для изолированного browser workload, но только после эмпирического PoC network policy и подтверждения реальной недоступности direct egress/metadata/forbidden destinations."
+      ],
+      "alternatives": [
+        "Не сливать PR #95 без фактического production signing_key_mode и DID continuity после restart.",
+        "Не сливать PR #87 и не объявлять SSRF закрытым по одному зелёному CI или по прокси-настройке Chromium.",
+        "Не менять production service, Render secrets, тариф, DNS или сетевую конфигурацию без подтверждённого плана и разрешения."
+      ],
+      "limitations": [
+        "Доступный GitHub connector не предоставил dispatch для workflow из PR-ветки; live signing assertion не был запущен.",
+        "Текущий доступ к Render не предоставляет sandbox lifecycle или execution/network policy test; production direct-egress denial не проверен.",
+        "Два профильных workflow PR #87 относятся к историческому head f029ae27fa8bb3975822ea3bf7291e5d38eacc41; более поздний branch head требует повторной проверки перед любым решением.",
+        "Не выполнялись активные сетевые пробы против production или внешних third-party targets."
+      ],
+      "next_actions": [
+        "P0 #43: получить non-secret /health и /ready signing_key_mode на canonical service; подтвердить persistent environment/file mode и DID continuity после controlled restart.",
+        "P0 #85: получить актуальный head PR #87 и повторить CI exact-head; проверить popup/new page, WebSocket, mixed A/AAAA, redirects, proxy failure и actual peer evidence.",
+        "P0 #85: создать disposable isolated network PoC с отдельным browser workload и deny-by-default direct egress; без этого не принимать PR #87 как production SSRF fix.",
+        "P1: проверить возможный Render Sandbox proof-of-concept только после подтверждения API/SDK возможностей и ограничений; не создавать платные ресурсы без одобрения.",
+        "После закрытия сетевой границы вернуться к PR #84 approval integration и browser lifecycle/multi-host storage blockers."
+      ],
+      "status": "security_audit_checkpoint",
+      "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2",
+      "artifacts": [
+        {
+          "label": "Backend SSRF issue #85",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        },
+        {
+          "label": "Pinned egress PR #87",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "Offline egress policy PR #86",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/86"
+        },
+        {
+          "label": "Persistent signing identity gate PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "OWASP SSRF Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP WSTG SSRF",
+          "url": "https://wstg.org/latest/11-Injection/23-Server-Side_Request_Forgery/"
+        }
+      ]
     }
   ]
 }
