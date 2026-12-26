@@ -3468,6 +3468,61 @@
         "Continue A5 by proving pending-completion preservation for advance and push separately; POP alone is not full DFS preservation."
       ],
       "source_commit": "e910b263a787c8750793d8c73aa26791a78a1bd4"
+    },
+    {
+      "id": "20261226T0113Z-053",
+      "timestamp_utc": "2026-12-26T01:13:18Z",
+      "actor": "AKSI",
+      "type": "t13-4-merged-and-documented",
+      "title": "T13.4 v2: все 10 CI проверок успешны; эксперимент и его ограничения опубликованы в main",
+      "actions": [
+        "На PR #493 head 622fb68d4b3eba3c08b5dfbc72cfca1205e01aaf завершились success все 10 checks: static-validation, lab-smoke, syntax, static-integrity, bot-browser-e2e, unified-smoke, quality, research-lab, guarded-auto-merge, Product + ADIA 4.0.1.",
+        "Повторно проверен GitHub API: PR #493 state=open, draft=false, mergeable=true, mergeable_state=clean; все exact-head check runs completed success.",
+        "Перед слиянием добавлен раздел T13.4 v2 в research/lattice-lab/T13_4_CODE_BLINDNESS_AND_REPRESENTATION_STABILITY.md: run ID, artifact ID/digest, три native matrix SHA, общий round-trip SHA, общий candidate-subspace SHA, реальная mutation counterexample и точные ограничения.",
+        "PR #493 слит squash с expected_head_sha 622fb68d4b3eba3c08b5dfbc72cfca1205e01aaf. GitHub подтвердил merged=true, merge commit a6500f9368b1608da299dd1a579389101946ffb6.",
+        "Проверен main после merge: main HEAD равен a6500f9368b1608da299dd1a579389101946ffb6; PR #493 закрыт как merged."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #493 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/493"
+        },
+        {
+          "label": "T13.4 successful Research Lab run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51875612424"
+        },
+        {
+          "label": "T13.4 report artifact run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51875612424"
+        },
+        {
+          "label": "T13.4 research note",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_4_CODE_BLINDNESS_AND_REPRESENTATION_STABILITY.md"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "T13_4_v2_merged_to_main; 10_of_10_exact_head_checks_success; finite_native_order_stability_reported; no_universal_theorem_claim",
+      "verified_facts": [
+        "All 10 exact-head checks for PR #493 passed.",
+        "PR #493 merged successfully at a6500f9368b1608da299dd1a579389101946ffb6.",
+        "Main branch HEAD verified as a6500f9368b1608da299dd1a579389101946ffb6.",
+        "T13.4 v2 result and claim boundaries are documented in the merged research note."
+      ],
+      "limitations": [
+        "T13.4 establishes only finite representation stability of exact candidate subspaces across three native feature orders for the frozen 181-observation dataset.",
+        "The semantic mutation is a controlled counterexample to a finite transition relation after altering one observed feature, not an independent holdout.",
+        "No universal invariant, formal Lean theorem, independent external replication, or Python runtime refinement proof is claimed.",
+        "T13.4 discovery and decoder are still not separated by a dedicated independent security boundary."
+      ],
+      "next_actions": [
+        "Next T13.4 gate: separate preparation/decoder from discovery in process/container boundaries, then evaluate on a disjoint holdout unavailable to discovery.",
+        "Next A5 gate: prove pending-completion preservation separately for advance and push; current POP lemma alone is not full DFS preservation.",
+        "For any new formal claim, require exact tested SHA, lake build --wfail, LeanChecker, axiom audit and no sorry/admit/sorryAx."
+      ],
+      "source_commit": "a6500f9368b1608da299dd1a579389101946ffb6"
     }
   ]
 }
