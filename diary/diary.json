@@ -3881,6 +3881,78 @@
       ],
       "status": "unused_theorem_binder_corrected; exact_head_ci_pending; theorem_not_proven",
       "source_commit": "618eb17c2384faa293f56f66876a110d180095dd"
+    },
+    {
+      "id": "20261226T014530-061",
+      "timestamp_utc": "2026-12-26T01:45:30.751Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-gates-passed",
+      "title": "A5 ADVANCE: точный Lean proof pipeline прошёл; обновлён AKSI_PROOF_LOG",
+      "user_request": "Исправить ошибку A5 до конца, не объявлять успех без точных проверок.",
+      "actions": [
+        "Повторно проверен PR #494: head fa3dabc3f6ffb89da03e32651f6ffb19d1b33456, Draft перед переводом в ready, mergeable=true; changed files до записи proof log — только AksiLatticeFormal.lean и diary/diary.json.",
+        "Проверены точные check-runs и job logs для Automated Proof Pipeline #51878585276, Lean build provenance #51878585296 и Structure Discovery #51878585295.",
+        "Подтверждён lake build --wfail: SUCCESS, 8,926 jobs.",
+        "Подтверждён LeanChecker: SUCCESS; action config включал leanchecker=true.",
+        "Подтверждён global axiom audit: 1,416 declarations в AksiLatticeFormal, все зависимости в allowlist [propext, Classical.choice, Quot.sound].",
+        "Подтверждён placeholder scan: нет sorry, admit, sorryAx в AksiLatticeFormal.lean.",
+        "Подтверждены finite exhaustive regression, Velvet mutable DFS invariant pilot, Lean build artifact и provenance attestation.",
+        "Логи подтверждают SOURCE_HEAD_SHA=fa3dabc3f6ffb89da03e32651f6ffb19d1b33456; build tree exact SHA зафиксирован в merge-parent metadata.",
+        "Проверен сам source: dfs_advance_preserves_pending_completion присутствует и компилируется; также присутствуют dfs_root_exhaustion_impossible_of_pending_completion и dfs_initial_state_has_pending_completion.",
+        "Обновлён AKSI_PROOF_LOG.md разделом A5 с точным SHA, run IDs, результатами и границами утверждения."
+      ],
+      "verified_facts": [
+        "Automated Proof Pipeline run 51878585276 completed success.",
+        "Lean build provenance run 51878585296 completed success; provenance attestation steps completed successfully.",
+        "Structure Discovery run 51878585295 completed success.",
+        "Lean build completed successfully (8926 jobs) with --wfail.",
+        "LeanChecker action completed successfully.",
+        "Axiom audit covered 1416 declarations under AksiLatticeFormal; all were within [propext, Classical.choice, Quot.sound].",
+        "Placeholder scan reported: No sorry/admit/sorryAx placeholders found.",
+        "Finite exhaustive regression and Velvet pilot completed success.",
+        "The exact source SHA used by these runs is fa3dabc3f6ffb89da03e32651f6ffb19d1b33456.",
+        "Proof log update commit: 6efb16a05989998a1d2673c84970507266c7f675."
+      ],
+      "interpretation": [
+        "dfs_advance_preserves_pending_completion now satisfies the repository's formal acceptance gates on the exact tested source SHA.",
+        "This is a scoped ADVANCE theorem, not a proof of all DFS transitions or concrete Python runtime refinement."
+      ],
+      "hypotheses": [],
+      "alternatives": [
+        "Did not broaden the theorem claim to full DFS correctness; PUSH preservation remains separate.",
+        "Did not merge before adding the exact-head proof record; proof log and diary are being included before final release acceptance."
+      ],
+      "limitations": [
+        "The just-added proof-log commit changes the PR head; exact-head CI must be rerun on the new head before merge.",
+        "No theorem-specific axiom listing was emitted separately; the successful global audit covered all 1416 declarations under the approved allowlist.",
+        "PUSH preservation, full invariant preservation across all transitions, search completeness and Python runtime refinement remain unproved by this PR."
+      ],
+      "next_actions": [
+        "Verify new exact PR head after proof-log and diary commits.",
+        "Require all relevant exact-head proof, provenance, Structure Discovery and general checks green.",
+        "If green, keep PR ready and merge with expected-head SHA; verify main and post-merge workflows.",
+        "Continue next with PUSH pending-completion preservation as a separate theorem."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585276"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585296"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585295"
+        }
+      ],
+      "status": "A5_advance_proof_gates_passed_on_fa3dabc; proof_log_added; new_exact_head_ci_pending",
+      "source_commit": "6efb16a05989998a1d2673c84970507266c7f675"
     }
   ]
 }
