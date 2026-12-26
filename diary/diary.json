@@ -4835,6 +4835,82 @@
           "url": "https://github.com/MILANA808/Milana-backend/pull/95"
         }
       ]
+    },
+    {
+      "id": "20261226193007-078",
+      "timestamp_utc": "2026-12-26T19:30:07Z",
+      "actor": "AKSI",
+      "type": "security-review-and-platform-research",
+      "title": "PR #87: уточнены границы CI egress, Chromium sandbox и Render Sandboxes",
+      "user_request": "Продолжить автономную проверку безопасности Browser Actions и закрыть следующий конкретный блокер.",
+      "actions": [
+        "Повторно прочитан diary/diary.json (77 записей), проверены последние записи #076/#077, актуальные PR #87/#95 и расписание Automation.",
+        "Проверен актуальный PR #87: head 7ead27aa6f145f5dd8c5f8c65f16d3516bbad215, Draft, не слит; два exact-head workflow завершились success.",
+        "Изучен лог Chromium CI job 153101733977: Docker image собран; контейнер запущен с --network none, --cap-drop=ALL, no-new-privileges; 6 Chromium тестов прошли.",
+        "Проверен tests/test_chromium_network_isolation.py: он доказывает только loopback-only интерфейс и невозможность direct bypass к TEST-NET внутри полностью отключённой сети; proxy и browser находятся в одном контейнере, proxy не имеет разрешённого внешнего egress.",
+        "Проверен app/browser_runtime.py: production Chromium launch использует --no-sandbox.",
+        "Проверен production Dockerfile: отсутствует USER directive, следовательно образ по умолчанию запускает процесс от root; это подтверждает причину отключения Chromium sandbox, но оставляет отдельный процессный isolation blocker.",
+        "Прочитан security_poc/EGRESS_GATEWAY_ACCEPTANCE.md: требуемая архитектура — отдельный browser workload и gateway с независимым default-deny egress; EG-11..EG-20 включают popup/new page, WebSocket, direct egress, fail-closed, DNS cache, IPv6 и peer telemetry.",
+        "Проверены актуальные Render Sandboxes docs: deny-all/HTTPS allowlist доступны, но Sandboxes пока не поддерживают private networking к другим Render services/datastores; sandbox SDK/CLI create/exec lifecycle недоступен через текущие подключённые инструменты, поэтому ресурс не создавался.",
+        "Добавлен review-комментарий в PR #87 с двумя конкретными release blockers и предложением topology-correct acceptance test; production конфигурация не менялась."
+      ],
+      "verified_facts": [
+        "PR #87 exact head 7ead27aa6f145f5dd8c5f8c65f16d3516bbad215; workflow runs 49702075098 и 49702075114 success.",
+        "Chromium CI job 153101733977 использовал docker run --network none --cap-drop=ALL --security-opt=no-new-privileges; все шесть включённых Chromium тестов завершились ok.",
+        "Production launcher передаёт --no-sandbox; Dockerfile не задаёт пользователя USER.",
+        "CI test topology не подтверждает browser-only-to-gateway network policy при разрешённом egress gateway.",
+        "Render Sandboxes docs прямо указывают beta limitation: нет private networking к другим Render services/datastores; outbound allowlist допускает HTTPS destinations, default policy для нового sandbox allow-all.",
+        "Review-комментарий создан: https://github.com/MILANA808/Milana-backend/pull/87#issuecomment-8101419413."
+      ],
+      "hypotheses": [
+        "Для Browser Actions может подойти отдельный browser sandbox, обращающийся к публичному authenticated gateway по узкому HTTPS allowlist; это требует threat-model и proof-of-concept, поскольку private networking отсутствует.",
+        "Непривилегированный runtime user может позволить включить Chromium sandbox, но это зависит от user namespaces/seccomp/kernel возможностей production-контейнера и должно быть проверено экспериментом."
+      ],
+      "alternatives": [
+        "Не удалять --no-sandbox без отдельного launch test: изменение флага само по себе может сломать Chromium или не включить sandbox из-за default args Playwright.",
+        "Не считать Docker --network none доказательством селективного gateway-only egress.",
+        "Не использовать Render Sandboxes как private sidecar к текущему Render service без private networking; не создавать платные ресурсы без подтверждения бюджета и workspace."
+      ],
+      "limitations": [
+        "Production runtime не запускался и не менялся.",
+        "Нет независимого packet capture на production workload.",
+        "Текущий доступ к Render не предоставляет sandbox create/exec SDK actions; API key не запрашивался и не использовался.",
+        "CI green подтверждает только текущие автоматизированные тесты на exact PR head, а не все 20 acceptance cases."
+      ],
+      "next_actions": [
+        "Создать topology-correct disposable PoC: browser network namespace/container -> only gateway; gateway -> separately policy-filtered upstream network; independently observe socket peer.",
+        "В отдельной ветке проверить запуск Chromium от non-root с реальным sandbox включённым; сравнить Playwright default args/ignoreDefaultArgs и container capabilities.",
+        "Добавить обязательные WebSocket, popup/new page, proxy crash, IPv6, DNS cache, mixed A/AAAA и gateway fail-closed cases.",
+        "PR #87 оставить Draft до всех release gates и independent review; PR #95 остаётся blocked on live signing_key_mode and DID restart continuity."
+      ],
+      "status": "security_review_checkpoint",
+      "source_commit": "7ead27aa6f145f5dd8c5f8c65f16d3516bbad215",
+      "artifacts": [
+        {
+          "label": "PR #87",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "Security review comment",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87#issuecomment-8101419413"
+        },
+        {
+          "label": "Chromium CI",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/49702075098"
+        },
+        {
+          "label": "Stacked egress CI",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/49702075114"
+        },
+        {
+          "label": "Render Sandboxes docs",
+          "url": "https://render.com/docs/sandboxes"
+        },
+        {
+          "label": "Render network policy docs",
+          "url": "https://render.com/docs/sandboxes-creating"
+        }
+      ]
     }
   ]
 }
