@@ -4152,6 +4152,49 @@
           "url": "https://github.com/MILANA808/milana808.github.io/pull/498"
         }
       ]
+    },
+    {
+      "id": "20261226T151725Z-065",
+      "timestamp_utc": "2026-12-26T15:17:25Z",
+      "actor": "AKSI",
+      "type": "a5-step-composition",
+      "title": "A5: композиция сохранения pending completion — кандидат",
+      "user_request": "Продолжать работу и проверку без несвязанных задач и слияний.",
+      "actions": [
+        "Перечитан дневник; проверены main и PR #496, журналы CI и provenance.",
+        "В корневой AKSI_PROOF_LOG.md записаны границы результата PUSH и точный SHA.",
+        "Создан Draft #500 с кандидатом композиции ADVANCE/PUSH/POP; Python не изменялся."
+      ],
+      "verified_facts": [
+        "PR #496 source aef494407ceac3251aa3235ea9ff3302053b8b00: pipeline 51953682095 success, provenance 51953682096 success.",
+        "Lean blob a8d85987bec7a67a780c55f6089ae4fa7f03918b совпадает в source и тестовом merge f0a2b59a82cf9453109d2654694b0aed66d60c8d.",
+        "#500 source a26ef230b2ef6e6fff1d4b2dc0cf8837c13ae948, Draft, не слит."
+      ],
+      "hypotheses": [
+        "Композиция трёх лемм по конструкторам DFSStep должна компилироваться; CI ещё не подтвердил."
+      ],
+      "alternatives": [
+        "Не менять Python и не сливать PR; не считать композицию доказанной до CI."
+      ],
+      "limitations": [
+        "Независимая криптографическая проверка подписи не выполнена: API аттестации вернул 404.",
+        "На момент первого опроса CI для #500 ещё не появился."
+      ],
+      "next_actions": [
+        "Проверить exact-head CI #500, при ошибке изучить лог; проверить provenance и границы результата."
+      ],
+      "status": "candidate_created_ci_pending",
+      "source_commit": "a26ef230b2ef6e6fff1d4b2dc0cf8837c13ae948",
+      "artifacts": [
+        {
+          "label": "Draft #500",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/500"
+        },
+        {
+          "label": "Proof log",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/AKSI_PROOF_LOG.md"
+        }
+      ]
     }
   ]
 }
