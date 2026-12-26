@@ -218,7 +218,27 @@ function featureIndex(name) {
   if (!match) throw new TypeError('discovery returned a non-opaque feature id');
   return Number(match[1]);
 }
-function canonicalFeatureRepresentatives(input) {\n  const rows = sortedRows(input.selected.rows);\n  const representativeBySignature = new Map();\n  const byFeature = {};\n  for (let index = 0; index < input.width; index++) {\n    const name = input.selected.feature_names[index];\n    const signature = JSON.stringify(rows.map(row => row.values[index]));\n    const previous = representativeBySignature.get(signature);\n    if (previous === undefined || index < previous.index) {\n      representativeBySignature.set(signature, {index, name});\n    }\n  }\n  for (let index = 0; index < input.width; index++) {\n    const name = input.selected.feature_names[index];\n    const signature = JSON.stringify(rows.map(row => row.values[index]));\n    byFeature[name] = representativeBySignature.get(signature).name;\n  }\n  return byFeature;\n}\n\nfunction translateCandidates(report, featureOrigin, rawPolynomialCandidates, canonicalByFeature) {
+function canonicalFeatureRepresentatives(input) {
+  const rows = sortedRows(input.selected.rows);
+  const representativeBySignature = new Map();
+  const byFeature = {};
+  for (let index = 0; index < input.width; index++) {
+    const name = input.selected.feature_names[index];
+    const signature = JSON.stringify(rows.map(row => row.values[index]));
+    const previous = representativeBySignature.get(signature);
+    if (previous === undefined || index < previous.index) {
+      representativeBySignature.set(signature, {index, name});
+    }
+  }
+  for (let index = 0; index < input.width; index++) {
+    const name = input.selected.feature_names[index];
+    const signature = JSON.stringify(rows.map(row => row.values[index]));
+    byFeature[name] = representativeBySignature.get(signature).name;
+  }
+  return byFeature;
+}
+
+function translateCandidates(report, featureOrigin, rawPolynomialCandidates, canonicalByFeature) {
   const mapName = name => {
     const index = featureIndex(name);
     if (index >= featureOrigin.length) throw new RangeError('feature origin map is incomplete');
@@ -226,7 +246,10 @@ function canonicalFeatureRepresentatives(input) {\n  const rows = sortedRows(inp
   };
   const linearVectors = report.candidates.map(c => {
     const v = {};
-    report.feature_names.forEach((name, i) => {\n      const key = mapName(name);\n      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));\n    });
+    report.feature_names.forEach((name, i) => {
+      const key = mapName(name);
+      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));
+    });
     return v;
   });
   const polynomialVectors = rawPolynomialCandidates.map(candidate => {
@@ -242,7 +265,10 @@ function canonicalFeatureRepresentatives(input) {\n  const rows = sortedRows(inp
   const transitionNames = report.transition_discovery.feature_names;
   const transitionVectors = report.transition_discovery.candidates.map(c => {
     const v = {};
-    transitionNames.forEach((name, i) => {\n      const key = mapName(name);\n      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));\n    });
+    transitionNames.forEach((name, i) => {
+      const key = mapName(name);
+      v[key] = String(BigInt(v[key] || '0') + BigInt(c.coefficients[i]));
+    });
     return v;
   });
   return {
@@ -264,7 +290,8 @@ function runRepresentationStability(training) {
     {id: 'named-record-fields-reversed-columns', encode: encodeNamedRecords, decode: decodeNamedRecords},
     {id: 'reordered-renamed-envelope-permuted-columns', encode: encodeReorderedEnvelope, decode: decodeReorderedEnvelope}
   ];
-  const canonicalByFeature = canonicalFeatureRepresentatives(input);\n  const runs = encodings.map(item => {
+  const canonicalByFeature = canonicalFeatureRepresentatives(input);
+  const runs = encodings.map(item => {
     const wire = item.encode(input);
     const decoded = item.decode(wire, input);
     const report = discoverFromTraining(decoded.training);
@@ -279,7 +306,8 @@ function runRepresentationStability(training) {
     return {
       encoding: item.id,
       encoded_sha256: digest(wire),
-      native_feature_order: decoded.feature_origin,\n      canonical_feature_order: decoded.feature_origin.map(name => canonicalByFeature[name]),
+      native_feature_order: decoded.feature_origin,
+      canonical_feature_order: decoded.feature_origin.map(name => canonicalByFeature[name]),
       decoded_observation_count: report.training_observation_count,
       discovery_matrix_sha256: report.training_matrix_sha256,
       canonical_round_trip_sha256: decoded.canonical_round_trip_sha256,
