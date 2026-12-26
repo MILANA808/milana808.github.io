@@ -167,6 +167,18 @@ def validate_record(record: Any) -> list[str]:
         issues.append("MULTI_AGENT_OUTCOME_MISLABELED")
 
     if outcome == "converged_with_evidence":
+        if independent.get("same_task_digest") is not True:
+            issues.append("CONVERGENCE_WITHOUT_SHARED_TASK")
+        declared_groups = {
+            p.get("independence_group") for p in participants
+            if isinstance(p, dict) and p.get("participant_id") in set(round_ids)
+        }
+        if len(declared_groups) < 2:
+            issues.append("CONVERGENCE_WITHOUT_DISTINCT_DECLARED_GROUPS")
+        challenge_by_id = {
+            c.get("challenge_id"): c for c in challenges
+            if isinstance(c, dict) and isinstance(c.get("challenge_id"), str)
+        }
         for claim_id, claim in claim_by_id.items():
             if claim.get("material") is True:
                 result = result_by_id.get(claim_id)
@@ -175,8 +187,19 @@ def validate_record(record: Any) -> list[str]:
                     continue
                 if result.get("status") not in ("supported", "refuted"):
                     issues.append("CONVERGENCE_WITH_UNRESOLVED_CLAIM")
-                refs = result.get("supporting_refs", []) + result.get("contradicting_refs", [])
-                if not refs:
+                supporting = result.get("supporting_refs", [])
+                contradicting = result.get("contradicting_refs", [])
+                has_support = bool(supporting)
+                has_contradiction = any(
+                    ref in evidence_set or
+                    (ref in challenge_by_id and bool(challenge_by_id[ref].get("evidence_refs")))
+                    for ref in contradicting
+                )
+                if result.get("status") == "supported" and not has_support:
+                    issues.append("SUPPORTED_WITHOUT_SUPPORTING_EVIDENCE")
+                if result.get("status") == "refuted" and not has_contradiction:
+                    issues.append("REFUTED_WITHOUT_CONTRADICTING_EVIDENCE")
+                if not (has_support or has_contradiction):
                     issues.append("CONVERGENCE_WITHOUT_EVIDENCE")
     return sorted(set(issues))
 
