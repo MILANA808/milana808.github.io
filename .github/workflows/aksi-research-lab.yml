@@ -27,6 +27,37 @@ jobs:
         run: node --test tests/aksi-research-lab.test.cjs
       - name: Run T13.3 exact discovery and evaluator tests
         run: node --test research/lattice-lab/tests/t13_3_blind_discovery.test.cjs
+      - name: Verify T13.3 discovery code-blind isolation
+        run: |
+          python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-3-isolation-training.json
+          python research/lattice-lab/t13_3_run_isolated_discovery.py --training /tmp/aksi-t13-3-isolation-training.json --output /tmp/aksi-t13-3-isolated-discovery.json --manifest /tmp/aksi-t13-3-isolation-manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('/tmp/aksi-t13-3-isolated-discovery.json').read_text())
+          manifest = json.loads(Path('/tmp/aksi-t13-3-isolation-manifest.json').read_text())
+          assert report['schema'] == 'aksi.t13.3-training-discovery-report.v1'
+          container = manifest['container']
+          assert len(container['visible_files']) == 5
+          assert len(container['forbidden_paths_absent']) >= 8
+          assert manifest['security_configuration']['network'] == 'none'
+          assert manifest['security_configuration']['root_filesystem'] == 'read-only'
+          print(json.dumps({
+              'pilot': 'T13.3 isolated discovery',
+              'visible_files': container['visible_files'],
+              'forbidden_paths_absent': len(container['forbidden_paths_absent']),
+              'training_sha256': manifest['training_sha256'],
+              'container_image_id': manifest['image_id'],
+              'scope': 'isolation-boundary-test-only'
+          }, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-isolation-manifest
+          path: |
+            /tmp/aksi-t13-3-isolated-discovery.json
+            /tmp/aksi-t13-3-isolation-manifest.json
+          retention-days: 30
       - name: Run T13.3 real DFS training-only pilot
         run: |
           python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-3-training.json

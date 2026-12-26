@@ -1,5 +1,12 @@
 name: AKSI T13.3 Sealed Blind Discovery
 on:
+  pull_request:
+    paths:
+      - "research/lattice-lab/t13_3_*.py"
+      - "research/lattice-lab/t13_3_*.js"
+      - "research/lattice-lab/t13_3_*.cjs"
+      - "research/structure-discovery/discovery.js"
+      - ".github/workflows/aksi-t13-3-sealed-blind.yml"
   workflow_dispatch:
     inputs:
       experiment_label:
@@ -33,25 +40,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "22"
       - uses: actions/download-artifact@v4
         with:
           name: aksi-t13-3-training
           path: /tmp/aksi-t13-3-training
-      - name: Discover candidates using TRAIN only
+      - name: Discover candidates in a minimal isolated container
         run: |
-          node research/lattice-lab/t13_3_discover_cli.cjs \
-            /tmp/aksi-t13-3-training/aksi-t13-3-training.json \
-            /tmp/aksi-t13-3-discovery.json
+          python research/lattice-lab/t13_3_run_isolated_discovery.py \
+            --training /tmp/aksi-t13-3-training/aksi-t13-3-training.json \
+            --output /tmp/aksi-t13-3-discovery.json \
+            --manifest /tmp/aksi-t13-3-isolation-manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: aksi-t13-3-discovery-report
-          path: /tmp/aksi-t13-3-discovery.json
+          path: |
+            /tmp/aksi-t13-3-discovery.json
+            /tmp/aksi-t13-3-isolation-manifest.json
           retention-days: 30
 
   independent-evaluator:
+    if: github.event_name == 'workflow_dispatch'
     needs: discovery
     runs-on: ubuntu-latest
     env:
