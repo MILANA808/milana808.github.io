@@ -76,6 +76,13 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
 <script src="/aksi-polynomial-proof.js?v=1"></script>
 <script src="/aksi-math-intelligence.js?v=1"></script>
 <script src="/aksi-bot.js?v=10"></script>
+<script src="/bridge/aksi-system-bridge.js?v=2"></script>
+<script src="/aksi-system-adapters.js?v=1"></script>
+<script src="/modules/aksi-system-kernel.js?v=1"></script>
+<script src="/modules/aksi-agent-orchestrator.js?v=1"></script>
+<script src="/modules/aksi-agent-planner.js?v=1"></script>
+<script src="/modules/aksi-self-model.js?v=1"></script>
+<script src="/modules/aksi-autonomous-runtime.js?v=1"></script>
 <script src="/aksi-bot-diagnostics.js?v=1"></script>
 <script>
 (function(){
@@ -85,6 +92,21 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
   if(window.AKSI_WEBLLM){paintLocal(AKSI_WEBLLM.status());window.addEventListener('aksi-webllm-progress',function(e){paintLocal(e.detail);});}
   localLoad.addEventListener('click',async function(){if(!window.AKSI_WEBLLM){localStatus.textContent='Модуль WebLLM не загружен.';return;}localLoad.disabled=true;localStatus.textContent='Проверяю поддержку WebGPU…';try{var s=await AKSI_WEBLLM.load();paintLocal(s);}catch(e){paintLocal(AKSI_WEBLLM.status());localStatus.textContent=(e&&e.message)||'Локальная модель недоступна; базовый AKSI Bot продолжит работать.';localLoad.disabled=false;}});
   if(!B){document.getElementById('st').textContent='Bot module missing';return;}
+  if(window.AKSIAutonomousRuntime){
+    try{
+      window.AKSI_AUTONOMOUS_RUNTIME=window.AKSIAutonomousRuntime.create({
+        bot:{version:'bot-adapter-1',think:async function(prompt){
+          if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()){
+            try{var local=await AKSI_WEBLLM.complete(prompt,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(local&&local.text)return local;}catch(_){}
+          }
+          return B.think(prompt);
+        }}
+      });
+      window.AKSI_AUTONOMOUS_RUNTIME.init().then(function(state){
+        document.getElementById('st').textContent='AKSI autonomous runtime · '+state.kernel.state+' · modules '+state.modules.filter(function(m){return m.state==='available';}).length+'/'+state.modules.length;
+      }).catch(function(error){document.getElementById('st').textContent='AKSI runtime init error · '+String(error&&error.message||error);});
+    }catch(error){document.getElementById('st').textContent='AKSI runtime unavailable · '+String(error&&error.message||error);}
+  }
   B.status().then(function(s){
     document.getElementById('st').textContent='v'+s.version+' · seed '+s.seed+' · cortex='+(s.cortexDocs||0)+' · gate='+!!s.flyGate+' · adia='+!!s.adia+' · org='+!!s.organism+' · math='+!!s.mathIntelligence+' · poly='+!!s.polynomialProof;
   });
@@ -99,15 +121,26 @@ header a{color:var(--muted);text-decoration:none;font-size:12px;margin-left:10px
     document.getElementById('q').value='';add('user',q);
     document.getElementById('go').disabled=true;
     try{
-      var out;
-      var command=/^(запомни|remember|исследуй|изучи|research|статус|status|кортекс пароль|кортекс миграция|cortex pass(word)?)\s*[:：]?/i.test(q);
-          var mathCommand=!!(window.AKSI_MATH_INTELLIGENCE&&AKSI_MATH_INTELLIGENCE.isMathIntent(q));
-          command=command||mathCommand;
-          var identityCommand=!!(window.AKSI_POLYNOMIAL_PROOF&&AKSI_POLYNOMIAL_PROOF.isIdentityIntent(q));
-          command=command||identityCommand;
-      if(window.AKSI_WEBLLM&&AKSI_WEBLLM.ready()&&!command){out=await AKSI_WEBLLM.complete(q,{max_tokens:AKSI_WEBLLM.isMobile()?256:640});if(!out||!out.text)out=await B.think(q);else out.offline=true;}
-      else out=await B.think(q);
-      var meta='<span class="badge">'+(out.source||'')+'</span>';
+      var out, meta='';
+      if(window.AKSI_AUTONOMOUS_RUNTIME){
+        var run=await window.AKSI_AUTONOMOUS_RUNTIME.run(q,{approve:async function(request){
+          return window.confirm('Разрешить AKSI выполнить действие с изменением локальной памяти?\\n\\n'+String(request.action||''));
+        }});
+        var report=run.report, item=report.results[report.results.length-1], value=item&&item.value;
+        if(report.status==='completed'){
+          if(value&&typeof value.text==='string')out=value;
+          else if(value&&typeof value.explanation==='string')out={text:value.explanation,source:'AKSI exact math'};
+          else if(value&&typeof value.value==='string')out={text:'Точный результат: '+value.value,source:'AKSI exact math'};
+          else out={text:value?JSON.stringify(value,null,2):'Задача выполнена без текстового результата.',source:'AKSI runtime'};
+        }else{
+          out={text:'Задача остановлена: '+report.status+'\\n'+(item&&item.reason||item&&item.error&&item.error.message||'Проверка или разрешение не пройдены.'),source:'AKSI runtime'};
+        }
+        meta='<span class="badge '+(report.status==='completed'?'ok':'no')+'">agent '+report.status+'</span><span class="badge">'+run.plan.intent+'</span>';
+        if(item&&item.verification)meta+='<span class="badge '+(item.verification.status==='passed'?'ok':'no')+'">check '+item.verification.status+'</span>';
+      }else{
+        out=await B.think(q);
+        meta='<span class="badge">legacy fallback</span>';
+      }
       if(out.gate)meta+='<span class="badge '+(out.gate.decision==='ALLOWED'?'ok':'no')+'">gate '+out.gate.decision+'</span>';
       if(out.eqs!=null)meta+='<span class="badge">EQS '+Math.round(Number(out.eqs))+'</span>';
       if(out.sources)meta+=' · sources '+out.sources.length;

@@ -1,0 +1,22 @@
+name: AKSI Autonomous Runtime
+on:
+  pull_request:
+    paths:
+      - "modules/aksi-autonomous-runtime.js"
+      - "tests/aksi-autonomous-runtime.test.cjs"
+      - ".github/workflows/aksi-autonomous-runtime.yml"
+  push:
+    branches: [main]
+    paths:
+      - "modules/aksi-autonomous-runtime.js"
+      - "tests/aksi-autonomous-runtime.test.cjs"
+      - ".github/workflows/aksi-autonomous-runtime.yml"
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/aksi-autonomous-runtime.test.cjs
