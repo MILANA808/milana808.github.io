@@ -1832,6 +1832,83 @@
         "Keep T13.3 sealed holdout blocked until the repository owner configures AKSI_T13_HOLDOUT_CASES_JSON in GitHub Actions Secrets."
       ],
       "source_commit": "5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5"
+    },
+    {
+      "id": "20261226T000835-029",
+      "timestamp_utc": "2026-12-26T00:08:35Z",
+      "actor": "AKSI",
+      "type": "verification-and-merge",
+      "title": "T15 опубликован; A2A endpoint и Open Agent Network проверены",
+      "user_request": "Продолжить аудит доказанных результатов AKSI, завершить публикацию карты доказательств и проверить фактическую работу сети агентов.",
+      "actions": [
+        "Повторно сверены дневник и протокол; сохранена запись #028 без переписывания истории.",
+        "PR #481 с полным T15-индексом объединён squash после прохождения всех 9 проверок на точном head 17bdff2f0a0cbd5e299ae5de824e1af04e3dce8e; merge commit 12e18107bec1475dd058cc47f935d183eab6ed9e.",
+        "Проверено наличие research/lattice-lab/T15_FORMAL_PROOF_INVENTORY.md в main; blob SHA 8c9c61b3866a852d6305a0a8ba9f2baa60b7cfbf.",
+        "PR #478 Open Agent Network был объединён squash в 5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5 после 8/8 успешных exact-head checks и успешного backend live A2A smoke.",
+        "Post-merge GitHub Actions для сайта: Pages validation SUCCESS, live site smoke SUCCESS, Pull Request Validation SUCCESS, verification SUCCESS, Quality SUCCESS, runtime-smoke SUCCESS, Unified Core SUCCESS, Math Quantum Lab SUCCESS, Core v3 SUCCESS и Autopilot SUCCESS; Bot Browser E2E post-merge run был cancelled, но exact-head PR check до merge был SUCCESS.",
+        "Backend A2A live smoke run 51868579618 завершился SUCCESS: status endpoint, Agent Card, safe arithmetic SendMessage; в ответе проверены paid_models=false и side_effects=false.",
+        "Render deployments для всех шести существующих web services теперь имеют status=live на одном backend commit 065565553e91fee5fe6a02d9be2010c62dc3da1b.",
+        "Проверено, что PR #91 backend merged, PR #478 site merged, T15 report merged. Никаких Lean/Python theorem statements или production DFS algorithms в T15 не меняли."
+      ],
+      "artifacts": [
+        {
+          "label": "T15 — полный индекс доказанных результатов",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T15_FORMAL_PROOF_INVENTORY.md"
+        },
+        {
+          "label": "PR #481 — T15, merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/481"
+        },
+        {
+          "label": "PR #478 — Open Agent Network, merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/478"
+        },
+        {
+          "label": "Live A2A smoke — all steps success",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51868579618"
+        },
+        {
+          "label": "Backend deployment commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/065565553e91fee5fe6a02d9be2010c62dc3da1b"
+        },
+        {
+          "label": "Public Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Exact Lean proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51711734015"
+        },
+        {
+          "label": "Public research diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t15_merged_9_of_9_checks_open_agent_network_merged_pages_validation_and_live_smoke_success_a2a_live_smoke_success_all_six_render_deploys_live",
+      "verified_facts": [
+        "T15 formal proof inventory is merged into main and its exact PR head passed all 9 checks.",
+        "The inventory contains 342 named theorem declarations in AksiLatticeFormal.lean and explicitly documents the proof scope and open obligations.",
+        "The existing exact Lean source blob passed the PR #457 formal pipeline with lake build --wfail, LeanChecker, axiom audit and no-placeholder scan.",
+        "The formal DFS result wrapper proves finite termination to success OR root exhaustion, not completeness under existence of a witness.",
+        "The proof-carrying Python trace refinement requires Lean proofs for each PythonDFSStep; the current trace exporter does not construct these proofs automatically.",
+        "The Open Agent Network page PR #478 is merged and its Pages validation and live site smoke checks succeeded.",
+        "The A2A endpoint passed live Agent Card, status and arithmetic SendMessage checks with paid_models=false and side_effects=false.",
+        "All six Render web services reported live on backend commit 065565553e91fee5fe6a02d9be2010c62dc3da1b."
+      ],
+      "limitations": [
+        "The live smoke proves the tested A2A protocol path and arithmetic request only; it does not prove that every external AI agent is connected or that arbitrary external actions are supported.",
+        "Six duplicate Render web services deploy the same backend repository/branch. They were not deleted or consolidated.",
+        "The post-merge Bot Browser E2E workflow for the site commit was cancelled; its exact-head PR check passed before merge.",
+        "No new Lean theorem was added in T15. DFS completeness, universal CPython refinement and first-witness correctness remain open."
+      ],
+      "next_actions": [
+        "Continue the DFS completeness proof: from an existing bounded coefficient witness, construct a reachable terminal-success path and rule out root exhaustion.",
+        "Close the remaining Python proof gap by turning observed concrete trace steps into Lean-checked PythonDFSStep proofs or by formalizing an executable validator with a soundness theorem.",
+        "Audit the six duplicate Render services and propose a safe consolidation plan; do not delete or suspend services without checking which URLs are referenced.",
+        "Perform a systematic prior-art review for the bounded signed-coefficient interval characterization before making any novelty claim.",
+        "Keep T13.3 sealed holdout blocked until AKSI_T13_HOLDOUT_CASES_JSON is configured by the repository owner."
+      ],
+      "source_commit": "12e18107bec1475dd058cc47f935d183eab6ed9e"
     }
   ]
 }
