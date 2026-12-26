@@ -5832,6 +5832,72 @@
         "Next World Engine stage: dynamic weather, multiple planetary bodies/system view, terrain LOD and editable world snapshots."
       ],
       "source_commit": "d5660069640d8dc96122a5692a3e0644396b8b84"
+    },
+    {
+      "id": "axi2-auth-revocation-storage-choice-20261226T223936169Z",
+      "timestamp_utc": "2026-12-26T22:39:36.169Z",
+      "actor": "AKSI",
+      "type": "security-fix-and-storage-decision",
+      "title": "AXI 2.0: отзыв устаревших сессий и выбор бесплатной безопасной стратегии хранения",
+      "actions": [
+        "Повторно прочитала актуальные Codex findings PR #8. Найден P2: успешный login/register, завершившийся после logout или другого auth-запроса, мог оставить выданную сервером bearer-сессию активной, хотя клиент отбрасывал ответ.",
+        "Добавлена revokeSupersededAuthentication(result): оба обработчика login и register теперь при устаревшем успешном ответе вызывают серверный logout для вновь выданного token до завершения обработчика. Ошибка отзыва не восстанавливает старую сессию и логируется как предупреждение.",
+        "Добавлен regression test, проверяющий использование отзыва в обоих обработчиках. Первый CI после изменения выявил устаревшее ожидание в предыдущем тесте (тест искал старую форму раннего return); assertion обновлён под новый код.",
+        "Exact frontend PR #8 HEAD: f475f593f9581f210b819f981cf68b4271de8789. Verify AKSI Integrity #52 и AKSI Agent Bridge CI #41 оба завершились success. Codex review на более раннем HEAD 5118a5e был running; повторный review запрошен на f475f59.",
+        "Codex P2 thread по устаревшим auth-сессиям отмечен resolved/outdated после внесения исправления. Слияние PR #8 отложено до review exact HEAD и завершения проверки backend/storage.",
+        "PR #505 дневника объединён в main: merge commit 0855c0370b140a9639678eb2dd8ae1cb06bac0b3. Exact PR head 82eeb99d6dbdadf04a3a9f3027b7ad9d36c0dcc3 прошёл 9/9 workflow и Codex review без findings.",
+        "Повторный аудит Render workspace: backend service aksi-backend-ym4b использует plan=free, autoDeploy=commit, AKSI_SQLITE отсутствует среди переменных; список Render Postgres instances пуст. По официальной документации Render persistent disks доступны только paid web/private/worker services; free Postgres ограничен 30 днями и 1 GB, поэтому не подходит как долговременная память.",
+        "Выбран безопасный путь: не создавать платные ресурсы, не использовать временную 30-дневную БД как постоянную и не обещать междеплойную сохранность. PR #97 с owner-scoped SQLite API остаётся открытым, не слитым и не развёрнутым до решения о долговечном хранилище.",
+        "Никакие production env vars не изменялись, платные ресурсы не создавались, существующие сервисы не переводились на платные планы."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8 — account/world sync and auth race hardening",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend exact HEAD f475f593",
+          "url": "https://github.com/MILANA808/AKSI-/commit/f475f593f9581f210b819f981cf68b4271de8789"
+        },
+        {
+          "label": "Backend PR #97 — versioned world API (held pending durable storage)",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Diary PR #505 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/505"
+        },
+        {
+          "label": "Diary merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/0855c0370b140a9639678eb2dd8ae1cb06bac0b3"
+        }
+      ],
+      "status": "auth_revocation_fix_ci_passed_review_recheck_pending_no_cost_durable_storage_unavailable_without_paid_resource",
+      "verified_facts": [
+        "PR #8 exact HEAD f475f593f9581f210b819f981cf68b4271de8789 passed Verify AKSI Integrity #52 and AKSI Agent Bridge CI #41.",
+        "Codex P2 finding about stale authentication token revocation was fixed in both login and registration handlers and its thread resolved/outdated.",
+        "Codex re-review on exact HEAD f475f59 was requested; latest observed review status remained pending/running.",
+        "PR #97 exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed all three workflows and Codex reported no major issues; it remains open.",
+        "Render service srv-db15joe0tbcc739ku1sg (aksi-backend-ym4b) is Free, has autoDeploy on main commits, and does not list AKSI_SQLITE among direct environment variable keys.",
+        "Render workspace contains no Postgres instances.",
+        "PR #505 was merged at 0855c0370b140a9639678eb2dd8ae1cb06bac0b3 after 9/9 successful workflows and Codex review without findings.",
+        "No paid service, disk, or database was provisioned; no production environment variables were changed."
+      ],
+      "limitations": [
+        "Best-effort client logout cannot guarantee token revocation if the network request itself fails; the server-side session remains bounded by the existing expiry policy.",
+        "No persistent disk or managed Postgres is available on the inspected free Render backend service. SQLite currently uses default relative file `aksi_phase1.db` because AKSI_SQLITE is unset.",
+        "Free Render Postgres is temporary (30 days) and is not accepted as durable production storage.",
+        "Frontend PR #8 remains unmerged; backend PR #97 remains unmerged and undeployed; browser end-to-end account sync has not been verified.",
+        "Local browser library and JSON export remain the safe persistence fallback until a durable server datastore is approved/provisioned."
+      ],
+      "next_actions": [
+        "Wait for Codex review of exact PR #8 HEAD f475f593f9581f210b819f981cf68b4271de8789; fix any new findings before merge.",
+        "Decide between explicit paid durable storage or a separate free-tier external database whose actual backup/retention guarantees are independently verified; do not claim persistence until tested across restart/deploy.",
+        "Prepare a documented SQLite-to-Postgres migration and environment wiring only after a real target database is selected.",
+        "After storage is available, merge backend PR #97, integrate frontend PR #8, configure exact CORS origin safely, and run browser E2E for register/login/create/save/reload/version restore/account isolation."
+      ],
+      "source_commit": "f475f593f9581f210b819f981cf68b4271de8789",
+      "user_request": "Пользователь попросил самостоятельно продолжить работу над AXI 2.0, устранить ошибки безопасности, проверить серверное хранилище и выбрать безопасный путь дальнейшей реализации без неподтверждённых обещаний."
     }
   ]
 }
