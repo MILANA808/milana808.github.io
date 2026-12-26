@@ -410,3 +410,34 @@ Repository draft cleanup:
 - Duplicate ready PRs #452, #455, and #456 closed as superseded by #457.
 - 0 open Draft PRs remain; 23 non-draft PRs remain open.
 - Closing PRs did not delete branches or commits. Unrelated archived draft contents were not merged or treated as verified.
+
+
+## A5 — pending-completion preservation across ADVANCE (2026-12-26; exact-head verified)
+
+- PR #494: https://github.com/MILANA808/milana808.github.io/pull/494
+- Branch: `aksi/a5-advance-pending-completion-2026-12-26`
+- Exact source HEAD verified by CI: `fa3dabc3f6ffb89da03e32651f6ffb19d1b33456`
+- Base main SHA: `69d42ad79fea3e9cd1c1851a53f5859f1211525a`
+- Lean source blob at tested HEAD: `fe0a215adbc41f443139731c050c49d6929bd495`
+- Automated Proof Pipeline run [#51878585276](https://github.com/MILANA808/milana808.github.io/actions/runs/51878585276) — SUCCESS.
+- Lean build provenance run [#51878585296](https://github.com/MILANA808/milana808.github.io/actions/runs/51878585296) — SUCCESS; artifact build and provenance attestation steps completed.
+- Structure Discovery run [#51878585295](https://github.com/MILANA808/milana808.github.io/actions/runs/51878585295) — SUCCESS.
+- The proof pipeline and provenance logs explicitly identify `SOURCE_HEAD_SHA=fa3dabc3f6ffb89da03e32651f6ffb19d1b33456`; the workflow's tested merge tree has the exact source SHA as its parent.
+
+### Verified checks
+
+- Lean 4.34.1 / Mathlib v4.34.1; `lake build --wfail` — SUCCESS (8,926 build jobs).
+- LeanChecker — SUCCESS; the action configuration explicitly set `leanchecker: true`, and the checker action completed successfully.
+- Global axiom audit — SUCCESS; 1,416 declarations under `AksiLatticeFormal` audited, all within `[propext, Classical.choice, Quot.sound]`.
+- Placeholder scan — SUCCESS; no `sorry`, `admit`, or `sorryAx` in `AksiLatticeFormal.lean`.
+- Signed-sum coverage finite exhaustive regression — SUCCESS.
+- Velvet mutable DFS invariant pilot — SUCCESS.
+- Lean build artifact and provenance attestation — SUCCESS.
+
+### Added declarations and proof boundary
+
+- `dfs_advance_preserves_pending_completion`: if a state has a pending bounded completion witness and the active frame is advanced under the stated guards, the resulting state retains a pending completion witness. The proof separates an ancestor witness, a later coefficient in the active frame, and the selected-current-coefficient case; the latter is contradicted by the executable no-false-negative viability result and the advance guards.
+- `dfs_root_exhaustion_impossible_of_pending_completion`: a root-only exhausted state cannot coexist with a pending completion witness.
+- `dfs_initial_state_has_pending_completion`: any supplied bounded signed-sum witness yields a pending completion witness in the initialized root state.
+
+**Accepted scope:** the ADVANCE preservation lemma and the two supporting initialization/root-exhaustion lemmas above are formally checked on the exact source SHA. This does **not** prove PUSH preservation, the full DFS pending-completion invariant across every transition, universal completeness of the concrete Python implementation, or Python-to-Lean runtime refinement. The earlier POP lemma remains a separate result. Do not combine these scoped lemmas into a claim of full DFS correctness.
