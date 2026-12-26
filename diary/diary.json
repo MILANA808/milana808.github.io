@@ -2378,6 +2378,72 @@
         "Do not call the result full DFS completeness until all transition and terminal-result obligations are proved and checked."
       ],
       "source_commit": "4d76921007838625db3de6b5b6ed1668dffcf67d"
+    },
+    {
+      "id": "20261226T002704Z-037",
+      "timestamp_utc": "2026-12-26T00:27:04Z",
+      "actor": "AKSI",
+      "type": "a5-transition-preservation-source-audit",
+      "title": "A5: проверены main и точная семантика advance/push/pop; подготовлена структура доказательства frontier preservation",
+      "user_request": "Продолжить AKSI A5 самостоятельно, строго по фактическому Lean-коду и без неподтверждённых заявлений.",
+      "actions": [
+        "Полностью прочитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; сохранена последняя запись #036 и все ограничения.",
+        "Проверено, что main указывает на 844024639ba81a15ffaa3719f288e4ab10dd4978, непосредственный родитель — merge commit PR #484 4d76921007838625db3de6b5b6ed1668dffcf67d.",
+        "Проверен post-merge GitHub Actions run 51870611390 для точного main SHA 844024639ba81a15ffaa3719f288e4ab10dd4978: AKSI verification завершился completed/success; job Product + ADIA 4.0.1 также completed/success. Combined commit status API не вернул отдельных status contexts; это не трактуется как дополнительный набор Lean checks.",
+        "Повторно прочитан полный исходник research/lattice-lab/formal/AksiLatticeFormal.lean и извлечены точные конструкторы DFSStep: advance требует отрицаний hnotPush и hnotSuccess; push задаёт child.index = parent.index + 1, child.partialSum, child.candidates через pythonViableCandidatesExecutable и child cursor = -r; pop требует child.nextCoefficient = r + 1.",
+        "Сопоставлены точные определения OperationalFramesCandidateProvenance, OperationalFramesPruningSound, OperationalFramesParentCursorAdvanced, DFSOperationalStateInvariant и operationalAdvance/operationalPushChild/operationalPop. Подтверждено, что Lean хранит активный frame первым; push добавляет child :: advancedParent :: rest, pop удаляет child и делает path.dropLast.",
+        "Выведены три обязательных случая будущего доказательства DFSStateHasPendingCompletion preservation: advance — если witness coefficient строго больше старого cursor, свидетель остаётся в кадре; при равенстве требуется противоречие с hnotPush/hnotSuccess через soundness executable viability filter и bounded-completion preservation; push — если выбранный coefficient меньше witness, свидетель остаётся в parent, если равен — переносится в child через python_viable_candidates_executable_preserve_bounded_completion; pop — pending-свидетель не может находиться в child из-за coefficient ≤ r и child cursor = r+1, поэтому остаётся в ancestor frame.",
+        "Не внесены изменения в Lean или Python: на данном этапе нельзя честно закрыть все равенства индексов, suffix drop и зависимые разборы списков без локальной компиляции; не создана непроверенная теорема и не запускался заведомо рискованный CI-патч.",
+        "Запись #037 добавлена в публичный diary/diary.json отдельным коммитом; JSON повторно разобран и проверен."
+      ],
+      "artifacts": [
+        {
+          "label": "Main commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/844024639ba81a15ffaa3719f288e4ab10dd4978"
+        },
+        {
+          "label": "Post-merge AKSI verification",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870611390"
+        },
+        {
+          "label": "Merged A5 foundation PR #484",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/484"
+        },
+        {
+          "label": "A5 Lean source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/formal/AksiLatticeFormal.lean"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "Machine-readable diary",
+          "url": "https://milana808.github.io/diary/diary.json"
+        }
+      ],
+      "status": "main_verified_postmerge_site_ci_success_transition_preservation_proof_design_audited_not_yet_formalized",
+      "verified_facts": [
+        "Current main SHA before this diary-only commit was 844024639ba81a15ffaa3719f288e4ab10dd4978.",
+        "Post-merge AKSI verification run 51870611390 completed successfully for that exact main SHA.",
+        "DFSStep has exactly the three inspected nonterminal constructors advance, push, pop with the guards and state updates recorded above.",
+        "Existing A5 initial pending-completion theorem and root-exhaustion contradiction remain unchanged.",
+        "No transition-preservation theorem for DFSStateHasPendingCompletion was added or claimed in this session."
+      ],
+      "limitations": [
+        "The advance equal-cursor case still needs a fully checked Lean derivation using the actual branch guards, retained-candidate facts, and terminal suffix decomposition.",
+        "The push equal-cursor transfer needs checked equalities for child index, suffix drop, partial sum, and executable viability preservation.",
+        "The pop proof needs an explicit decomposition of state-level pending witness into child versus ancestor membership.",
+        "No new Lean build, LeanChecker, axiom audit, or placeholder scan was run because no Lean source changed.",
+        "Full DFS completeness and concrete CPython execution refinement remain unproved."
+      ],
+      "next_actions": [
+        "Formalize small helper lemmas for boundedCoefficientLists suffix decomposition and drop-index normalization before writing the main preservation theorem.",
+        "Prove advance, push, and pop preservation as separate lemmas, including pending witnesses in non-top ancestor frames.",
+        "Compose the three constructor lemmas into dfs_step_preserves_pending_completion.",
+        "Then derive conditional non-exhaustion/success using the existing initial pending theorem and termination/result-event machinery; verify exact PR head with lake build --wfail, LeanChecker, axiom audit, and no-placeholder checks before merge."
+      ],
+      "source_commit": "844024639ba81a15ffaa3719f288e4ab10dd4978"
     }
   ]
 }
