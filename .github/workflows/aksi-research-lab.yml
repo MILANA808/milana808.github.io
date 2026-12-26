@@ -42,6 +42,7 @@ jobs:
               'native_orders_distinct': report['native_orders_distinct'],
               'canonical_round_trips_equal': report['canonical_round_trips_equal'],
               'canonical_candidate_subspaces_equal': report['canonical_candidate_subspaces_equal'],
+              'semantic_mutation': report['semantic_mutation'],
               'candidate_subspace_digests': [
                   __import__('hashlib').sha256(json.dumps({
                       'linear': run['candidates']['linear_span'],
@@ -56,6 +57,7 @@ jobs:
           assert report['native_orders_distinct']
           assert report['canonical_round_trips_equal']
           assert report['canonical_candidate_subspaces_equal']
+          assert report['semantic_mutation']['status'] == 'counterexample-found'
           print(json.dumps({
               'classification': report['classification'],
               'encoding_count': report['encoding_count'],
