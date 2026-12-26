@@ -28,7 +28,7 @@ AKSI's current MCP interface:
 - Endpoint: https://aksi-backend-ym4b.onrender.com/mcp
 - Protocol: MCP 2026-07-28
 - Discovery method: `server/discover`
-- Tools: `aksi.agent_info`, `aksi.list_specialists`, `aksi.calculate`, `aksi.ask`
+- Tools: `aksi.agent_info`, `aksi.list_specialists`, `aksi.calculate`, `aksi.verify_digest`, `aksi.ask`
 
 The AKSI public MCP endpoint is read-only. It does not expose account operations, payments, arbitrary code execution, or browser UI mutations.
 
