@@ -134,3 +134,8 @@
 ### Signing-key configuration visibility
 
 Read-only Render variable-name inspection on the three Docker AKSI services (`aksi-backend-ym4b`, `aksi-backend`, `aksi-backend-f0x5`) did **not** list `AKSI_PRIVATE_KEY_B64` among service-level variables. Render's list action explicitly omits variables inherited from linked environment groups, so this is not proof the key is absent. Secret values were not requested or exposed. The legacy Docker service `Milana-backend` returned an empty service-level variable list. The next valid check is a safe live `/health` response exposing only `signing_key_mode`, followed by restart continuity; direct HTTP/log access was unavailable in this session. Keep issue #43 open until that evidence exists.
+
+
+### Main chat / backend integration revalidation
+
+Current `index.html` at blob `daf657ed168cd50a125844fc7e38e54677fea0ca` still contains the server-model branch behind `if(false && $('aksiUseBackend')...)`. The visible main chat therefore does not call the remote `/api/chat` route through that branch. It can use WebLLM only if a browser-local model has been explicitly loaded; otherwise it falls through to the local native core. The separate `aksi-llm.js` module contains a backend gateway to `https://aksi-backend-4v6n.onrender.com/api/chat`, but the inspected main-page handler does not establish that it is wired into the primary chat path. This confirms a real integration gap, not a proof that the backend itself is down. Keep the route disabled until a provider-safe end-to-end test and explicit model/permission policy exist; never silently enable a paid provider.
