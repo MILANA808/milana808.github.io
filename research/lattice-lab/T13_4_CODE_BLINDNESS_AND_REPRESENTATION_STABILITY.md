@@ -33,11 +33,7 @@ The false-positive history is especially informative: a repeated wildcard aggreg
 
 **Hypothesis H-RS:** a candidate inferred from execution traces should not be promoted to a semantic program invariant until it survives semantics-preserving changes to the trace encoding, with an explicit decoder connecting each encoding to the same abstract state and transition system.
 
-Let (S) be an abstract state space, and let (E_i:S	o T_i) be an encoding with decoder (D_i:T_i	o S), where (D_i(E_i(s))=s). A trace predicate (P_i) is representation-stable across encodings (i,j) only when the translated predicates agree on the same abstract states:
-
-[
-orall sin S,quad P_i(E_i(s))iff P_j(E_j(s)).
-]
+Let `S` be an abstract state space. For each encoding `i`, let `E_i: S -> T_i` encode a semantic state and let `D_i: T_i -> S` decode it, with `D_i(E_i(s)) = s`. A trace predicate is representation-stable across encodings `i` and `j` only if, for every `s` in `S`, `P_i(E_i(s))` is equivalent to `P_j(E_j(s)).`
 
 For transition relations, require the analogous equivalence over every abstract transition ((s,t)). The decoders and translations must be explicit artifacts; matching opaque feature IDs or matching equation strings is not sufficient.
 
