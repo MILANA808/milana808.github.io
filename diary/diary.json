@@ -5761,6 +5761,77 @@
         "Perform browser visual E2E for planet lab and authenticated world CRUD after safe deployment."
       ],
       "source_commit": "1d0a93ec657909580f16b9c75419b8acf69c1c7a"
+    },
+    {
+      "id": "axi2-planet-live-and-auth-hardening-20261226T223226888Z",
+      "timestamp_utc": "2026-12-26T22:32:26.888Z",
+      "actor": "AKSI",
+      "type": "planet-lab-production-and-account-security-hardening",
+      "title": "Планетарная лаборатория опубликована; усилена безопасность account sync",
+      "actions": [
+        "PR #9 объединён в MILANA808/AKSI- методом squash. Merge commit: d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render static service axi-living-universe (srv-dco2v968bjmc73904ggg) автоматически развернул merge commit d5660069640d8dc96122a5692a3e0644396b8b84. Deploy ID dep-dco406m1egvs73b5gl10 завершился status=live.",
+        "Публичная точка входа планетарной лаборатории: https://axi-living-universe.onrender.com/planet.html. Render подтверждает live deployment и publishPath='.'; web inspection endpoint недоступен через текущий web reader, поэтому реальная браузерная отрисовка не подтверждена.",
+        "В frontend PR #8 добавлена защита authRequestGeneration: новый login/register инвалидирует предыдущую локальную сессию и старые ответы, очищает список; старый серверный token отзывается best-effort.",
+        "Добавлена сериализация сохранения через remoteSaveInFlight, чтобы двойной клик не создавал дубли проектов.",
+        "Logout очищает dropdown и пароль до сетевого отзыва сессии; при ошибке revoke список старого аккаунта всё равно не остаётся на экране.",
+        "Добавлены static regression tests для auth response generation, duplicate save guard и clear-before-await logout.",
+        "В test suite исправлена ошибка regex в logout selector assertion, из-за которой один ранний CI job падал на синтаксисе теста.",
+        "Exact frontend PR #8 HEAD: 71f68c57667aa4e8719838f3121602169a787fc3; Verify AKSI Integrity #49 и AKSI Agent Bridge CI #38 завершились success. Три последних Codex P2 findings исправлены и resolved/outdated. Code re-review на exact HEAD running; security review requested.",
+        "Backend PR #97 remains open; backend CI and Codex review clean, but no durable storage has been configured. No paid Render resources, DB, disk or env changes were made."
+      ],
+      "artifacts": [
+        {
+          "label": "Live AXI planet laboratory",
+          "url": "https://axi-living-universe.onrender.com/planet.html"
+        },
+        {
+          "label": "PR #9 — merged procedural planet lab",
+          "url": "https://github.com/MILANA808/AKSI-/pull/9"
+        },
+        {
+          "label": "PR #9 merge commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/d5660069640d8dc96122a5692a3e0644396b8b84"
+        },
+        {
+          "label": "Render static deploy",
+          "url": "https://dashboard.render.com/static/srv-dco2v968bjmc73904ggg"
+        },
+        {
+          "label": "PR #8 — account/world sync hardening",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Backend PR #97",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        }
+      ],
+      "status": "planet_lab_deployed_live_browser_render_unverified_frontend_account_ci_passed_review_running_backend_storage_unverified",
+      "verified_facts": [
+        "PR #9 is merged into main at d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render deploy dep-dco406m1egvs73b5gl10 for service axi-living-universe completed with status live and exact commit d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render service publishPath is '.' and the source repository contains root planet.html; the expected route is /planet.html.",
+        "The web reader could not access the Render route, so no actual browser render was confirmed.",
+        "PR #8 exact HEAD 71f68c57667aa4e8719838f3121602169a787fc3 passed both frontend workflows.",
+        "All review threads on PR #8 through the latest code-review cycle are resolved/outdated; Codex code re-review is running and security review was requested.",
+        "PR #8 remains open and unmerged; backend PR #97 remains open and unmerged.",
+        "The canonical backend Render service is Free; no Postgres instance or persistent disk was confirmed and AKSI_SQLITE is not configured.",
+        "No paid resource was provisioned and no production environment variable was modified."
+      ],
+      "limitations": [
+        "The planet lab is a deterministic procedural prototype, not a complete planetary simulation. Dynamic weather, tectonics, autonomous life, full city geometry, terrain editing, multiplayer and model-based image/video generation are not implemented.",
+        "No browser visual E2E verified planet rendering, mobile layout, GPU behavior or CDN availability.",
+        "Account-backed world sync is not deployed; PR #8 depends on backend PR #97 and durable storage configuration.",
+        "Server-side SQLite data durability across Render restarts/deploys is not established."
+      ],
+      "next_actions": [
+        "Wait for Codex code and security review on PR #8 exact HEAD 71f68c57667aa4e8719838f3121602169a787fc3; address any findings before merge.",
+        "Wait for latest diary PR #505 checks and Codex review after this entry; merge documentation when clean.",
+        "Perform real browser smoke test of https://axi-living-universe.onrender.com/planet.html when a supported browser automation path is available.",
+        "Keep backend PR #97 and frontend PR #8 unmerged until durable storage and production CORS/account isolation are verified.",
+        "Next World Engine stage: dynamic weather, multiple planetary bodies/system view, terrain LOD and editable world snapshots."
+      ],
+      "source_commit": "d5660069640d8dc96122a5692a3e0644396b8b84"
     }
   ]
 }
