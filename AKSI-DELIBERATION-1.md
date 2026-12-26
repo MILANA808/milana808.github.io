@@ -66,7 +66,7 @@ No numeric confidence is required. If a deployment later adds numeric scores, it
 - Illustrative fixture: [ADP/1 example](./schemas/fixtures/aksi-deliberation-v1.example.json)
 - Protocol discovery: [`.well-known/aksi.json`](./.well-known/aksi.json)
 
-The dependency-free semantic verifier is available at `tools/aksi_deliberation_verify.py`; its mutation tests are in `tests/test_aksi_deliberation.py` and run in `.github/workflows/aksi-deliberation.yml`. It checks task digests, duplicate IDs, participant/claim/evidence references, single-agent labeling, blinding declarations and unresolved claims in a convergence outcome. It is not a full JSON Schema validator. A schema-valid record may still contain false claims, fabricated participant declarations or unreliable sources.
+The dependency-free semantic verifier is available at `tools/aksi_deliberation_verify.py`; its mutation tests are in `tests/test_aksi_deliberation.py` and run in `.github/workflows/aksi-deliberation.yml`. It checks task digests, duplicate IDs, participant/claim/evidence references, single-agent labeling, blinding declarations and unresolved claims in a convergence outcome. It is not a full JSON Schema validator. A schema-valid record may still contain false claims, fabricated participant declarations or unreliable sources.\n\nRun the current example and mutation suite from the repository root:\n\n```sh\npython tools/aksi_deliberation_verify.py schemas/fixtures/aksi-deliberation-v1.example.json\npython tests/test_aksi_deliberation.py\n```
 
 The task digest is SHA-256 over the exact UTF-8 bytes of `task.text`. This simple rule is intentionally narrow. It is not a general canonical JSON or signature profile.
 
