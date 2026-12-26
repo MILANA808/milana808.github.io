@@ -8,6 +8,7 @@ on:
       - 'schemas/fixtures/aksi-deliberation-v1.example.json'
       - 'tools/aksi_deliberation_verify.py'
       - 'tests/test_aksi_deliberation.py'
+      - 'diary/diary.json'
       - '.github/workflows/aksi-deliberation.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'schemas/fixtures/aksi-deliberation-v1.example.json'
       - 'tools/aksi_deliberation_verify.py'
       - 'tests/test_aksi_deliberation.py'
+      - 'diary/diary.json'
       - '.github/workflows/aksi-deliberation.yml'
   workflow_dispatch:
 
