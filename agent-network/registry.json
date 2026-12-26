@@ -1,0 +1,24 @@
+{
+  "protocol": "A2A",
+  "protocol_version": "1.0",
+  "network": "AKSI Open Agent Network",
+  "discovery": "federated-agent-cards",
+  "agents": [
+    {
+      "id": "aksi",
+      "name": "AKSI",
+      "agent_card": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json",
+      "endpoint": "https://aksi-backend-ym4b.onrender.com/a2a",
+      "description": "Evidence-aware, offline specialist agent; synchronous messages; no external action execution."
+    }
+  ],
+  "join": {
+    "requirements": [
+      "A publicly reachable A2A 1.0 Agent Card",
+      "An HTTPS JSON-RPC endpoint",
+      "A documented authentication and authorization policy",
+      "An owner-approved public directory entry"
+    ],
+    "contribution_guide": "https://github.com/MILANA808/milana808.github.io/tree/main/agent-network"
+  }
+}
