@@ -5898,6 +5898,73 @@
       ],
       "source_commit": "f475f593f9581f210b819f981cf68b4271de8789",
       "user_request": "Пользователь попросил самостоятельно продолжить работу над AXI 2.0, устранить ошибки безопасности, проверить серверное хранилище и выбрать безопасный путь дальнейшей реализации без неподтверждённых обещаний."
+    },
+    {
+      "id": "axi2-visual-weather-and-review-state-20261226T224418621Z",
+      "timestamp_utc": "2026-12-26T22:44:18.621Z",
+      "actor": "AKSI",
+      "type": "world-engine-iteration",
+      "title": "AXI 2.0: процедурные штормовые фронты и повторная проверка безопасности аккаунтов",
+      "user_request": "Пользователь попросил самостоятельно продолжить развитие AXI 2.0 и принимать технические решения без дополнительных согласований, сохраняя проверяемость и не скрывая ограничения.",
+      "actions": [
+        "В MILANA808/AKSI- создан PR #10: https://github.com/MILANA808/AKSI-/pull/10. Exact HEAD `ea16b4de200dc4d5ea05bdd9c5c990167f19a84a`.",
+        "В world-engine.mjs добавлен детерминированный слой визуальных штормовых фронтов: ограничение до 1500 кандидатов, выбор покрытия через seeded FBM, вращение и мягкая пульсация прозрачности. Слой явно обозначен как визуальный эффект, а не физическая климатическая модель.",
+        "В planet.html добавлен регулятор интенсивности штормовых фронтов, статистика числа storm points и экспорт weatherIntensity в JSON. Изменения ползунков облачности и штормов сразу обновляют параметры экспорта, даже если пользователь ещё не нажал «Создать планету».",
+        "Добавлены regression tests для наличия storm control, экспорта, clamping, update loop, визуального характера слоя и синхронизации значений ползунков.",
+        "На exact PR #10 HEAD ea16b4de оба GitHub Actions workflow завершились success: Verify AKSI Integrity и AKSI Agent Bridge CI. Codex review на exact HEAD всё ещё running; предыдущая попытка завершилась инфраструктурной ошибкой setup, повторный review запрошен.",
+        "PR #8 exact HEAD `f475f593f9581f210b819f981cf68b4271de8789`: оба CI workflow success. P2 по устаревшим auth response закрыт: login и register вызывают server logout для токена от superseded request. Codex code review ещё running; отдельно запрошен security review.",
+        "PR #506 дневника объединён в main: merge commit `092d869543fc5a7713ac6b84998508c23f1ef33b`. Исправлено обязательное поле user_request, exact HEAD `e26fe2c5ef7373e6debee053d69f5b9624614d2c` прошёл 9/9 workflow и Codex review без findings.",
+        "PR #97 backend world storage API остаётся открытым и не развёрнутым. CI 3/3 success и Codex review без major findings, но storage пока SQLite на бесплатном Render service.",
+        "Проверка Render: backend service plan=free, direct environment key AKSI_SQLITE отсутствует, Postgres instances в workspace не найдены. Новые платные ресурсы не создавались; временный free Postgres с 30-дневным сроком не выбран как production storage.",
+        "Не запускались production deployments для PR #8, #10 или #97. Планетарная лаборатория в production остаётся на merge commit PR #9; новый storm layer пока только в PR."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #10 — visual storm fronts",
+          "url": "https://github.com/MILANA808/AKSI-/pull/10"
+        },
+        {
+          "label": "PR #10 exact HEAD",
+          "url": "https://github.com/MILANA808/AKSI-/commit/ea16b4de200dc4d5ea05bdd9c5c990167f19a84a"
+        },
+        {
+          "label": "PR #8 — account/world sync",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "PR #97 — backend world storage API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "PR #506 — diary entry merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/506"
+        },
+        {
+          "label": "PR #506 merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/092d869543fc5a7713ac6b84998508c23f1ef33b"
+        }
+      ],
+      "status": "planet_weather_visual_layer_ci_passed_review_pending_auth_fix_ci_passed_review_pending_storage_not_durable",
+      "verified_facts": [
+        "PR #10 exact HEAD ea16b4de200dc4d5ea05bdd9c5c990167f19a84a passed both available GitHub Actions workflows.",
+        "Codex review for PR #10 exact HEAD ea16b4de was still running at this entry timestamp; an earlier review attempt on d50d01c failed during setup, not due to a code finding.",
+        "PR #8 exact HEAD f475f593f9581f210b819f981cf68b4271de8789 passed both workflows; Codex code review was still running and security review had been requested.",
+        "PR #506 merged at 092d869543fc5a7713ac6b84998508c23f1ef33b after 9/9 workflows and a clean Codex review on exact HEAD e26fe2c.",
+        "Backend PR #97 remains open and not deployed; current Render backend is Free and no Postgres instance was found in the workspace."
+      ],
+      "limitations": [
+        "Storm fronts are deterministic visual particles with animation, not a physical atmospheric simulation. There is no pressure, temperature, humidity transport, precipitation, wind field or climate solver.",
+        "No real browser visual E2E has verified the new storm layer on desktop/mobile or different GPUs.",
+        "Account-backed cross-device world sync is not merged or deployed.",
+        "Server-side SQLite durability across Render restarts/deploys is not established; no permanent database or disk has been provisioned."
+      ],
+      "next_actions": [
+        "Wait for Codex review of PR #10 exact HEAD ea16b4de; fix any findings before merge.",
+        "Wait for code and security reviews of PR #8 exact HEAD f475f593; resolve any findings before merging.",
+        "Run browser visual smoke test of planet.html and the storm layer when browser automation is available.",
+        "Select and configure a genuinely durable datastore without creating recurring charges unless explicitly approved; then merge/deploy PR #97 and PR #8 and run account isolation and version-restore E2E."
+      ],
+      "source_commit": "ea16b4de200dc4d5ea05bdd9c5c990167f19a84a"
     }
   ]
 }
