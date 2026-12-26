@@ -10472,6 +10472,8 @@ theorem dfs_push_preserves_pending_completion
       have hnextWeight :
           weights[child.index]? = some (weights[child.index]'hnonterminal) := by
         simp
+      -- The child starts at child.index, so its viability filter needs
+      -- the coefficient for that first child weight as well as the remaining tail.
       have hchildCoefficients :
           nextCoefficient :: tail' ∈
             boundedCoefficientLists r (weights.drop child.index) := by
