@@ -441,3 +441,12 @@ Repository draft cleanup:
 - `dfs_initial_state_has_pending_completion`: any supplied bounded signed-sum witness yields a pending completion witness in the initialized root state.
 
 **Accepted scope:** the ADVANCE preservation lemma and the two supporting initialization/root-exhaustion lemmas above are formally checked on the exact source SHA. This does **not** prove PUSH preservation, the full DFS pending-completion invariant across every transition, universal completeness of the concrete Python implementation, or Python-to-Lean runtime refinement. The earlier POP lemma remains a separate result. Do not combine these scoped lemmas into a claim of full DFS correctness.
+
+
+## A5 — PUSH pending completion (2026-12-26; CI review)
+
+- PR #496 source: `aef494407ceac3251aa3235ea9ff3302053b8b00`; Lean blob `a8d85987bec7a67a780c55f6089ae4fa7f03918b`.
+- [Proof pipeline](https://github.com/MILANA808/milana808.github.io/actions/runs/51953682095) success: build, checker, axiom audit (1423 declarations, allowlist propext, Classical.choice, Quot.sound), placeholder scan, finite regression and Velvet.
+- [Provenance workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/51953682096) success. Workflow tested PR merge commit `f0a2b59a82cf9453109d2654694b0aed66d60c8d`, whose parents include the source SHA; Lean source blob identical in source and merge trees. [Lean artifact attestation](https://github.com/MILANA808/milana808.github.io/attestations/87104017), [Rekor](https://search.sigstore.dev?logIndex=4593921864). Independent signature verification not performed.
+- `dfs_push_preserves_pending_completion` preserves existence of a pending completion for the specified PUSH update under its explicit hypotheses. It is not a proof of full DFS correctness or Python refinement.
+- [Scratch #498](https://github.com/MILANA808/milana808.github.io/pull/498) failed on associativity mismatch; not the accepted candidate. #496 remains Draft and unmerged.
