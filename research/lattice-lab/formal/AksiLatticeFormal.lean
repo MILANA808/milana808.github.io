@@ -10253,6 +10253,34 @@ def DFSStateHasPendingCompletion
 The pending witness cannot belong to the child: its coefficient is at most
 the radius, while the exhausted child's cursor is radius plus one. Any
 pending witness in the parent or an older ancestor remains in the stack. -/
+/-- Invert one constructor of the bounded coefficient-list family.
+The head is a valid coefficient and the tail belongs to the remaining suffix. -/
+private theorem boundedCoefficientLists_cons_inv
+    (r : ℕ) (weight : ℤ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weight :: weights)) :
+    ∃ coefficient tail,
+      coefficients = coefficient :: tail ∧
+      -(r : ℤ) ≤ coefficient ∧
+      coefficient ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights := by
+  have hcoeff' :
+      coefficients ∈
+        ((Finset.univ : Finset (Fin (2 * r + 1))).product
+          (boundedCoefficientLists r weights)).image
+          (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+    simpa only [boundedCoefficientLists] using hcoeff
+  rcases Finset.mem_image.mp hcoeff' with ⟨⟨head, tail⟩, hpair, hEq⟩
+  have htail : tail ∈ boundedCoefficientLists r weights :=
+    (Finset.mem_product.mp hpair).2
+  have hheadLt : head.val < 2 * r + 1 := head.isLt
+  have hheadLower : -(r : ℤ) ≤ (head.val : ℤ) - (r : ℤ) := by
+    omega
+  have hheadUpper : (head.val : ℤ) - (r : ℤ) ≤ (r : ℤ) := by
+    omega
+  subst coefficients
+  exact ⟨(head.val : ℤ) - (r : ℤ), tail, rfl,
+    hheadLower, hheadUpper, htail⟩
+
 theorem dfs_pop_preserves_pending_completion
     (r : ℕ) (weights : List ℤ)
     {state : DFSOperationalState}
