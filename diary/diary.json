@@ -2656,7 +2656,9 @@
         "Перепроверен PR #485: исходный head d1b2928 прошёл 13 workflow runs, включая Lean build/LeanChecker/axiom audit/no-placeholder scan, но после rebase head 209c235 его Automated Proof Pipeline и provenance runs были cancelled; остальные наблюдавшиеся runs success. Новый exact-head формальный успех на 209c235 не подтверждён, PR остаётся открытым.",
         "После появления diary-only commit на main сравнение PR #488 показало diverged: head был на 1 коммит позади main; чтобы не оставлять mergeability ambiguity, создана новая ветка от актуального main и повторно внесены те же четыре файла.",
         "Создан PR #489 на чистой базе main 0fbecb753fa19f061c1105befb11f1c145bfb78c; сравнение commits показывает status=ahead, ahead_by=4, behind_by=0, merge_base=current main. Старый PR #488 закрыт без слияния.",
-        "Повторно запущены отменённые jobs PR #485 для Velvet и Lean build/provenance; оба workflow теперь in_progress. На exact rebased HEAD 209c235 свежий формальный результат ещё ожидается."
+        "Повторно запущены отменённые jobs PR #485 для Velvet и Lean build/provenance; оба workflow теперь in_progress. На exact rebased HEAD 209c235 свежий формальный результат ещё ожидается.",
+        "Повторная проверка PR #489: 7 из 9 workflow runs завершились success, включая AKSI Agent Network Live Smoke, PR Validation, Quality, runtime-smoke, Core v3, Unified Core и Math Quantum Lab; Bot Browser E2E и AKSI verification ещё in_progress.",
+        "Повторная проверка PR #485: после успешного повторного запуска Velvet pilot остаётся in_progress; Lean build artifact/provenance остаётся in_progress; Automated Proof Pipeline Lean job в текущем attempt cancelled, требуется повторить его после завершения остальных jobs workflow."
       ],
       "artifacts": [
         {
@@ -2692,7 +2694,7 @@
           "url": "https://github.com/MILANA808/milana808.github.io/pull/488"
         }
       ],
-      "status": "agent_network_onboarding_pr_489_open_clean_base_9_checks_queued; pr_485_rebased_formal_jobs_rerunning",
+      "status": "agent_network_onboarding_pr_489_7_of_9_success_2_in_progress_not_merged; pr_485_rebased_velvet_and_lean_artifact_in_progress_pipeline_lean_job_cancelled",
       "verified_facts": [
         "The repository already has AKSI-VAI/1 and an existing browser bridge; this work extends discoverability rather than introducing a duplicate answer protocol.",
         "The existing Agent Network page documents A2A 1.0 and MCP read-only tools; the new guide makes onboarding and opt-in contribution steps explicit.",
@@ -2700,7 +2702,10 @@
         "PR #485 is not merged. The original source SHA d1b2928 had a successful formal pipeline; the rebased SHA 209c235 does not yet have a fresh successful formal pipeline because its relevant workflow runs were cancelled.",
         "PR #489 exact HEAD 3f247f5a904fee8a22a1682a0088d14b6b35a3e2 is exactly 4 commits ahead of current main and 0 behind; all 9 workflow runs were queued at latest poll.",
         "PR #488 was closed without merging after its branch became one commit behind main; no duplicate PR remains open for this change.",
-        "PR #485 Automated Proof Pipeline and Lean build provenance jobs were successfully re-queued/rerun and were in progress at latest poll."
+        "PR #485 Automated Proof Pipeline and Lean build provenance jobs were successfully re-queued/rerun and were in progress at latest poll.",
+        "At latest poll, 7/9 PR #489 workflows were success; 2 were still in progress and none had failed.",
+        "The PR #489 Agent Network Live Smoke completed successfully.",
+        "PR #485's re-run still lacks a completed Lean build/LeanChecker/axiom audit on rebased HEAD 209c235; the Automated Proof Pipeline Lean job was cancelled again while other jobs remained in progress."
       ],
       "limitations": [
         "PR #488 is documentation/discovery work; it does not add a new agent runtime, global network federation, persistent inbox, or external action execution.",
@@ -2708,14 +2713,14 @@
         "The current public A2A/MCP surfaces remain message/read-only interfaces; external side effects are not enabled.",
         "PR #485 pop preservation remains unmerged; advance/push preservation and full DFS completeness remain open.",
         "The repository architecture map identifies unresolved multiplicity across runtime, memory, evidence/receipt formats, crypto trust anchors and CI workflows; full call-graph unification is not completed.",
-        "PR #489 is not merged; all nine checks must complete on exact HEAD 3f247f5a904fee8a22a1682a0088d14b6b35a3e2."
+        "PR #489 is not merged; all nine checks must complete on exact HEAD 3f247f5a904fee8a22a1682a0088d14b6b35a3e2.",
+        "Neither PR #489 nor PR #485 has been merged in this session; no new public release is claimed."
       ],
       "next_actions": [
-        "Poll all nine PR #489 checks; merge only if exact head remains unchanged and all required checks are green.",
-        "Poll rerun Lean build, LeanChecker, axiom audit, no-placeholder and Velvet jobs for PR #485 exact rebased head 209c235; merge only after fresh exact-head success.",
-        "After the agent onboarding guide is live, monitor external opt-in agent submissions; do not describe the directory as globally federated until independent agents join.",
-        "Continue A5 advance and push preservation; then compose the complete DFSStep preservation theorem and conditional DFS success proof.",
-        "Complete the architecture call-graph audit and consolidate runtime, memory and evidence formats only after dependency and privacy tests."
+        "Wait for the remaining PR #489 Bot Browser E2E and verification runs; inspect failures if any, then verify mergeability and merge only after all nine are green.",
+        "Wait for PR #485 Velvet and Lean artifact jobs to finish; rerun the cancelled Automated Proof Pipeline Lean job after the workflow completes, then inspect exact logs for lake build --wfail, LeanChecker, axiom audit and no placeholders.",
+        "After PR #489 merges, verify the live Agent Network page, onboarding guide, llms.txt and /.well-known/aksi.json.",
+        "Continue A5 advance/push lemmas only after PR #485 formal status is closed on exact rebased SHA."
       ],
       "source_commit": "3f247f5a904fee8a22a1682a0088d14b6b35a3e2"
     }
