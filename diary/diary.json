@@ -5896,7 +5896,8 @@
         "Prepare a documented SQLite-to-Postgres migration and environment wiring only after a real target database is selected.",
         "After storage is available, merge backend PR #97, integrate frontend PR #8, configure exact CORS origin safely, and run browser E2E for register/login/create/save/reload/version restore/account isolation."
       ],
-      "source_commit": "f475f593f9581f210b819f981cf68b4271de8789"
+      "source_commit": "f475f593f9581f210b819f981cf68b4271de8789",
+      "user_request": "Пользователь попросил самостоятельно продолжить работу над AXI 2.0, устранить ошибки безопасности, проверить серверное хранилище и выбрать безопасный путь дальнейшей реализации без неподтверждённых обещаний."
     }
   ]
 }
