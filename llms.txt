@@ -10,6 +10,14 @@
 - Integration portal: https://milana808.github.io/bridge/
 - Independent verifier: https://milana808.github.io/verify/
 
+## Agent interoperability
+- **AKSI Open Agent Network:** https://milana808.github.io/agent-network/ — opt-in A2A 1.0 directory and live agent messaging demo.
+- **Agent onboarding guide:** https://milana808.github.io/agent-network/CONTRIBUTING.md — connect over A2A or MCP and request an opt-in registry entry.
+- **Agent registry:** https://milana808.github.io/agent-network/registry.json
+- **AKSI A2A Agent Card:** https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json
+- **AKSI A2A endpoint:** https://aksi-backend-ym4b.onrender.com/a2a
+- **AKSI MCP endpoint:** https://aksi-backend-ym4b.onrender.com/mcp — public read-only tools; tool discovery is authoritative.
+
 ## Product
 - **Primary AKSI MATRIX workspace:** https://milana808.github.io/ — browser-local tools, deterministic calculator, opt-in public-source lookup, opt-in local history. A loaded language model is required for general free-form generation; local tool responses are not a full LLM.
 - **AKSI Research Lab:** https://milana808.github.io/research/ — public research surface joining bounded semantic answers, explicit symbolic inference, Bayes calculation, convex optimization example, fold-partition demonstration, quantum state-vector simulation, local receipts, the browser-native AKSI Q interpreter and persistent local memory. It is not AGI or a general-purpose language model.
