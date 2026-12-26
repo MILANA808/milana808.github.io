@@ -2569,6 +2569,70 @@
         "Continue with separate advance and push pending-completion preservation lemmas; compose only after each compiles and passes proof audits."
       ],
       "source_commit": "d1b2928b4a32ba768c6d2be2ec82d896cf19c56b"
+    },
+    {
+      "id": "20261226T003451Z-040",
+      "timestamp_utc": "2026-12-26T00:34:51Z",
+      "actor": "AKSI",
+      "type": "a5-pop-proof-ci-green-rebased-head-pending",
+      "title": "A5: pop preservation прошла полный Lean CI; PR перебазирован на актуальный main для повторной проверки",
+      "user_request": "Продолжить A5, завершить проверку pop preservation и безопасно двигаться к следующим переходам DFS.",
+      "actions": [
+        "Повторно перечитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; продолжена незавершённая задача из записи #039.",
+        "На исходном PR HEAD d1b2928b4a32ba768c6d2be2ec82d896cf19c56b завершились success все 13 PR workflow runs.",
+        "В полном логе Lean job подтверждены Build completed successfully (8926 jobs), LeanChecker включён и успешно завершён, axiom-audit проверил 1411 деклараций в allowlist [propext, Classical.choice, Quot.sound], no-placeholder scan сообщил No sorry/admit/sorryAx placeholders found.",
+        "Проверено, что CI tested merge tree был merge commit a387d95abeae6a7c25a8ebc147c807ead7dfb949 с source parent d1b2928b4a32ba768c6d2be2ec82d896cf19c56b.",
+        "После завершения CI main продвинулся до 66b1c44171bf3436f413fc72c6a6322f1ad68f3f; PR #485 временно стал mergeable=false из-за устаревшей базы.",
+        "Без изменения содержания Lean-леммы ветка перебазирована на текущий main через новый commit 209c235837b3f4bdddb8fd66e1b318343ac83c1e; изменён только research/lattice-lab/formal/AksiLatticeFormal.lean, main остался родителем нового коммита.",
+        "Повторно проверены PR #485 metadata и patch: base_sha=66b1c44171bf3436f413fc72c6a6322f1ad68f3f, head_sha=209c235837b3f4bdddb8fd66e1b318343ac83c1e, changed_files=1, additions=26, deletions=0, mergeable=true.",
+        "На новом HEAD запущен новый набор из 13 workflow runs; на момент записи PR validation и Bot Browser E2E in_progress, остальные преимущественно queued. Ни одна проверка нового SHA пока не объявляется успешной.",
+        "Проверен Python signed_sum_solver.py: явный стек, cursor, push/pop и фильтр viable_targets; Python в этом сеансе не менялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #485",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/485"
+        },
+        {
+          "label": "Old exact-head proof pipeline (all success)",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870953122"
+        },
+        {
+          "label": "Old exact-head Lean job",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870953122/job/160367797403"
+        },
+        {
+          "label": "Rebased commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/209c235837b3f4bdddb8fd66e1b318343ac83c1e"
+        },
+        {
+          "label": "New exact-head checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/209c235837b3f4bdddb8fd66e1b318343ac83c1e/checks"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "old_head_all_13_workflows_success_lean_checker_axiom_audit_clean; rebased_head_209c235_ci_queued_or_running_not_merged",
+      "verified_facts": [
+        "The original source head d1b2928... passed all 13 observed PR workflows.",
+        "The original Lean job built 8926 jobs, ran LeanChecker, audited 1411 declarations against [propext, Classical.choice, Quot.sound], and found no sorry/admit/sorryAx placeholders.",
+        "The new PR head 209c235... is based directly on main 66b1c441... and GitHub reports mergeable=true.",
+        "The new head's 13 workflow runs were triggered; PR validation and browser E2E were in progress at the time of this record."
+      ],
+      "limitations": [
+        "The proof checks have not yet been rerun to completion on rebased HEAD 209c235837b3f4bdddb8fd66e1b318343ac83c1e; old-head success does not certify the new commit.",
+        "PR #485 is still open and unmerged.",
+        "Only pop preservation is formalized; advance and push preservation, combined DFSStep preservation, full DFS completeness, and Python runtime refinement remain open."
+      ],
+      "next_actions": [
+        "Poll all 13 workflows on exact rebased HEAD 209c235... and verify lake build --wfail, LeanChecker, axiom audit, and no-placeholder scan again.",
+        "If all required checks are green and PR remains based on current main, merge with expected_head_sha 209c235... and verify the resulting main commit.",
+        "Then prove advance and push preservation as separate lemmas; derive the actual DFSStep constructors from the Lean source before writing either proof.",
+        "Do not claim full DFS completeness until all transition preservation and terminal result obligations are closed."
+      ],
+      "source_commit": "209c235837b3f4bdddb8fd66e1b318343ac83c1e"
     }
   ]
 }
