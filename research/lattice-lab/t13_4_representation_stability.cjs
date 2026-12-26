@@ -5,7 +5,7 @@
 // not restore canonical column order before discovery.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
-const { discoverFromTraining } = require('./t13_3_training_discovery.js');
+const { discoverFromTraining, deriveObservedTransitions } = require('./t13_3_training_discovery.js');
 const { discoverPolynomialInvariants } = require('../structure-discovery/discovery.js');
 
 const SCHEMA = 'aksi.t13.4-native-order-report.v2';
@@ -291,6 +291,66 @@ function translateCandidates(report, featureOrigin, rawPolynomialCandidates, can
   };
 }
 
+function semanticMutationCounterexample(training) {
+  const input = validate(training);
+  const report = discoverFromTraining(training);
+  const transition = report.transition_discovery;
+  if (!transition.candidates.length) return {status: 'no-transition-candidate'};
+  const selected = input.selected;
+  const selectedColumns = transition.feature_names.map(name => selected.feature_names.indexOf(name));
+  if (selectedColumns.some(index => index < 0)) throw new Error('transition feature projection is not aligned');
+  const projectedRows = selected.rows.map(row => ({...row, values: selectedColumns.map(index => row.values[index])}));
+  const baselineTransitions = deriveObservedTransitions(projectedRows, selectedColumns.length);
+  const candidate = transition.candidates[0];
+  const residual = row => candidate.coefficients.reduce(
+    (sum, coefficient, index) => sum + BigInt(coefficient) * BigInt(row.values[index]), 0n);
+  if (baselineTransitions.some(row => residual(row) !== 0n)) {
+    throw new Error('discovered transition candidate does not fit its own training observations');
+  }
+  for (let rowIndex = 0; rowIndex < selected.rows.length; rowIndex++) {
+    for (let projectedColumn = 0; projectedColumn < selectedColumns.length; projectedColumn++) {
+      if (candidate.coefficients[projectedColumn] === '0') continue;
+      const mutated = clone(training);
+      const mutatedGroup = mutated.groups.find(g => g.event_kind === 'loop_state');
+      const originalFeatureIndex = selectedColumns[projectedColumn];
+      mutatedGroup.rows[rowIndex].values[originalFeatureIndex] += 1;
+      const mutatedProjectedRows = mutatedGroup.rows.map(row => ({
+        ...row,
+        values: selectedColumns.map(index => row.values[index])
+      }));
+      const mutatedTransitions = deriveObservedTransitions(mutatedProjectedRows, selectedColumns.length);
+      const witness = mutatedTransitions.find(row => residual(row) !== 0n);
+      if (witness) {
+        return {
+          status: 'counterexample-found',
+          mutation: {
+            trace_sha256: mutatedGroup.rows[rowIndex].trace_sha256,
+            event_seq: mutatedGroup.rows[rowIndex].event_seq,
+            feature: selected.feature_names[originalFeatureIndex],
+            delta: 1
+          },
+          candidate: {
+            feature_names: transition.feature_names,
+            coefficients: candidate.coefficients
+          },
+          counterexample: {
+            trace_sha256: witness.trace_sha256,
+            event_seq_from: witness.event_seq_from,
+            event_seq_to: witness.event_seq_to,
+            delta_values: witness.values,
+            residual: residual(witness).toString()
+          },
+          baseline_transition_count: baselineTransitions.length,
+          mutated_transition_count: mutatedTransitions.length,
+          baseline_rows_sha256: digest(selected.rows),
+          mutated_rows_sha256: digest(mutatedGroup.rows)
+        };
+      }
+    }
+  }
+  return {status: 'no-counterexample-found'};
+}
+
 function runRepresentationStability(training) {
   const input = validate(training);
   const encodings = [
@@ -329,7 +389,7 @@ function runRepresentationStability(training) {
     JSON.stringify(run.candidates.linear_span) + '|' +
     JSON.stringify(run.candidates.polynomial_span) + '|' +
     JSON.stringify(run.candidates.transition_span) === candidateReference);
-  const roundTripsEqual = runs.every(run =>
+  const mutation = semanticMutationCounterexample(training);\n  const roundTripsEqual = runs.every(run =>
     run.canonical_round_trip_sha256 === runs[0].canonical_round_trip_sha256);
   const nativeOrdersDistinct = new Set(runs.map(run => JSON.stringify(run.native_feature_order))).size === runs.length;
   return {
@@ -338,7 +398,7 @@ function runRepresentationStability(training) {
     encoding_count: runs.length,
     native_orders_distinct: nativeOrdersDistinct,
     canonical_round_trips_equal: roundTripsEqual,
-    canonical_candidate_subspaces_equal: candidatesEqual,
+    canonical_candidate_subspaces_equal: candidatesEqual,\n    semantic_mutation: mutation,
     classification: roundTripsEqual && nativeOrdersDistinct && candidatesEqual
       ? 'representation-stable-finite'
       : 'representation-dependent-or-roundtrip-failure',
@@ -372,5 +432,5 @@ module.exports = {
   encodePositional, decodePositional,
   encodeNamedRecords, decodeNamedRecords,
   encodeReorderedEnvelope, decodeReorderedEnvelope,
-  canonicalSpan, translateCandidates, canonicalFeatureRepresentatives, transitionMutationWitness
+  canonicalSpan, translateCandidates, canonicalFeatureRepresentatives, transitionMutationWitness, semanticMutationCounterexample
 };
