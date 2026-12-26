@@ -27,6 +27,32 @@ jobs:
         run: node --test tests/aksi-research-lab.test.cjs
       - name: Run T13.3 exact discovery and evaluator tests
         run: node --test research/lattice-lab/tests/t13_3_blind_discovery.test.cjs
+      - name: Run T13.4 representation-stability tests
+        run: node --test research/lattice-lab/tests/t13_4_representation_stability.test.cjs
+      - name: Execute T13.4 three-encoding training experiment
+        run: |
+          python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-4-training.json
+          node research/lattice-lab/t13_4_representation_stability.cjs /tmp/aksi-t13-4-training.json /tmp/aksi-t13-4-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('/tmp/aksi-t13-4-report.json').read_text())
+          assert report['schema'] == 'aksi.t13.4-representation-stability-report.v1'
+          assert report['encoding_count'] == 3
+          assert report['same_decoded_matrix'] and report['same_round_trip']
+          print(json.dumps({
+              'classification': report['classification'],
+              'encoding_count': report['encoding_count'],
+              'candidate_sets_equal': report['candidate_sets_equal'],
+              'decoded_matrix_sha256': report['runs'][0]['decoded_matrix_sha256'],
+              'claim_boundary': report['claim_boundary']
+          }, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-4-representation-stability-report
+          path: /tmp/aksi-t13-4-report.json
+          retention-days: 30
       - name: Verify T13.3 discovery code-blind isolation
         run: |
           python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-3-isolation-training.json
