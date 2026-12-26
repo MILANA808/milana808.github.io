@@ -14,14 +14,14 @@ function ordered(rows) {
 }
 function training() {
   const ids = ['trace-a', 'trace-b'];
-  const values = [[1,2],[2,4],[3,6],[4,8],[5,10],[6,12]];
+  const values = Array.from({length:10},(_,i)=>{const x=i+1;return [x,2*x,x+2,x*x];});
   return {
     schema: 'aksi.python-dfs-opaque-feature-groups.v1',
     trace_count: 2,
     trace_refs: ids.map(trace_sha256 => ({trace_sha256})),
     groups: [{
       event_kind: 'loop_state',
-      feature_names: ['f0','f1'],
+      feature_names: ['f0','f1','f2','f3'],
       provenance: [],
       rows: values.map((v,i) => ({
         trace_sha256: ids[i % 2],
@@ -43,10 +43,10 @@ test('decoders preserve exact observations while retaining each native feature o
   const c = decodeReorderedEnvelope(encodeReorderedEnvelope(g), g);
   assert.deepEqual(ordered(a.training.groups[0].rows), ordered(input.groups[0].rows));
   assert.deepEqual(ordered(b.training.groups[0].rows).map(r=>r.values), ordered(input.groups[0].rows).map(r=>r.values).map(v=>[...v].reverse()));
-  assert.deepEqual(ordered(c.training.groups[0].rows).map(r=>r.values), ordered(input.groups[0].rows).map(r=>r.values).map(v=>[v[1],v[0]]));
-  assert.deepEqual(a.feature_origin, ['f0','f1']);
-  assert.deepEqual(b.feature_origin, ['f1','f0']);
-  assert.deepEqual(c.feature_origin, ['f1','f0']);
+  assert.deepEqual(ordered(c.training.groups[0].rows).map(r=>r.values), ordered(input.groups[0].rows).map(r=>r.values).map(v=>[v[1],v[3],v[0],v[2]]));
+  assert.deepEqual(a.feature_origin, ['f0','f1','f2','f3']);
+  assert.deepEqual(b.feature_origin, ['f3','f2','f1','f0']);
+  assert.deepEqual(c.feature_origin, ['f1','f3','f0','f2']);
   assert.equal(a.canonical_round_trip_sha256, b.canonical_round_trip_sha256);
   assert.equal(b.canonical_round_trip_sha256, c.canonical_round_trip_sha256);
 });
