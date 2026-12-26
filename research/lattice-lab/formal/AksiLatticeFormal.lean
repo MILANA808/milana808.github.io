@@ -10507,7 +10507,9 @@ theorem dfs_push_preserves_pending_completion
       · simp [operationalPushChild, advanceOperationalFrames, hframes]
       · refine ⟨weights[child.index]'hnonterminal, nextCoefficient,
           tail', target, hnextWeight, hnextLower, hnextUpper, ?_,
-          htargetChild, htail', hchildCompletion⟩
+          htargetChild, htail', (by
+            rw [hdrop, listWeightedSum] at hchildCompletion
+            simpa [add_assoc] using hchildCompletion)⟩
         rw [hchildCursor]
         exact hnextLower
   · refine ⟨pendingFrame, ?_, hframePending⟩
