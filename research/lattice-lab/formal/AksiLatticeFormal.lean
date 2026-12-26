@@ -6408,7 +6408,7 @@ inductive DFSStep
       (rest : List DFSOperationalFrame)
       (weight : ℤ)
       (hframes : s.frames = frame :: rest)
-      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (_hcursor : frame.nextCoefficient ≤ (r : ℤ))
       (hweight : weights[frame.index]? = some weight)
       (hnotPush :
         ¬ (frame.index + 1 < weights.length ∧
@@ -10357,7 +10357,7 @@ theorem dfs_advance_preserves_pending_completion
         simp at hviable
       · have hterminal : frame.index + 1 = weights.length := by omega
         have hdrop : weights.drop (frame.index + 1) = [] := by
-          simpa [hterminal] using (List.drop_length weights)
+          simp [hterminal]
         have htailEmpty : tail = [] := by
           have htail' : tail ∈ boundedCoefficientLists r [] := by
             simpa [hdrop] using htail
