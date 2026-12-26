@@ -6038,8 +6038,6 @@ theorem initial_state_invariant
 
 end AksiLatticeFormal
 
-end AksiLatticeFormal
-
 #print axioms AksiLatticeFormal.listWeightedSum_ge_head_of_exists_pos
 #print axioms AksiLatticeFormal.listWeightedSum_add_constant_shift
 #print axioms AksiLatticeFormal.bounded_signed_coverage_iff_digit_coverage
