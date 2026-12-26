@@ -6,6 +6,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { discoverFromTraining } = require('./t13_3_training_discovery.js');
+const { discoverPolynomialInvariants } = require('../structure-discovery/discovery.js');
 
 const SCHEMA = 'aksi.t13.4-native-order-report.v2';
 const INPUT_SCHEMA = 'aksi.python-dfs-opaque-feature-groups.v1';
@@ -217,7 +218,7 @@ function featureIndex(name) {
   if (!match) throw new TypeError('discovery returned a non-opaque feature id');
   return Number(match[1]);
 }
-function translateCandidates(report, featureOrigin) {
+function translateCandidates(report, featureOrigin, rawPolynomialCandidates) {
   const mapName = name => {
     const index = featureIndex(name);
     if (index >= featureOrigin.length) throw new RangeError('feature origin map is incomplete');
@@ -228,7 +229,7 @@ function translateCandidates(report, featureOrigin) {
     report.feature_names.forEach((name, i) => { v[mapName(name)] = String(c.coefficients[i]); });
     return v;
   });
-  const polynomialVectors = report.polynomial.candidates.map(candidate => {
+  const polynomialVectors = rawPolynomialCandidates.map(candidate => {
     const v = {};
     for (const term of candidate.terms) {
       const monomial = report.feature_names.map((name, i) => [mapName(name), term.featurePowers[i]])
@@ -267,7 +268,14 @@ function runRepresentationStability(training) {
     const wire = item.encode(input);
     const decoded = item.decode(wire, input);
     const report = discoverFromTraining(decoded.training);
-    const candidates = translateCandidates(report, decoded.feature_origin);
+    const selectedGroup = decoded.training.groups.find(g => g.event_kind === 'loop_state');
+    const selectedColumns = report.feature_names.map(name => selectedGroup.feature_names.indexOf(name));
+    if (selectedColumns.some(index => index < 0)) throw new Error('discovery feature projection is not aligned');
+    const selectedMatrix = selectedGroup.rows.map(row => selectedColumns.map(index => row.values[index]));
+    const rawPolynomial = report.polynomial.status === 'computed'
+      ? discoverPolynomialInvariants(selectedMatrix, report.feature_names, 2)
+      : { candidates: [] };
+    const candidates = translateCandidates(report, decoded.feature_origin, rawPolynomial.candidates);
     return {
       encoding: item.id,
       encoded_sha256: digest(wire),
