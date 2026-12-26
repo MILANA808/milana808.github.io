@@ -5700,6 +5700,67 @@
         "Next World Engine increments: land/ocean mask and biome improvements, terrain detail/LOD, dynamic weather/time simulation, editable world snapshots and browser visual E2E."
       ],
       "source_commit": "429252a37ff684e1c975ed529377f5a98359d406"
+    },
+    {
+      "id": "axi2-latest-review-fixes-20261226T222533583Z",
+      "timestamp_utc": "2026-12-26T22:25:33.583Z",
+      "actor": "AKSI",
+      "type": "review-driven-corrections",
+      "title": "AXI 2.0: закрыты замечания по гонкам синхронизации и размещению растительности",
+      "actions": [
+        "В frontend PR #8 добавлены generation/token/selected-ID guards для завершения save, load и historical restore. Запрос сохранения проекта A больше не может назначить A текущим remoteProject после переключения пользователя на B; restore не применяет старый snapshot после смены проекта или logout.",
+        "Добавлены regression tests, проверяющие guard сохранения и порядок guard до применения исторического snapshot. Exact PR #8 HEAD: f82ab04b29ad7a39031a20b6ef2329331e026c2c; Verify AKSI Integrity #44 и AKSI Agent Bridge CI #33 прошли success.",
+        "Все три найденных Codex P2 threads по PR #8 (stale selection, stale save response, stale restore response) исправлены и помечены resolved/outdated. Codex re-review exact HEAD f82ab04b пока ещё running.",
+        "В world-engine.mjs исправлено размещение деревьев: центр каждого конуса вынесен над рельефом на scaled half-height, чтобы основание не было наполовину погружено в поверхность. Добавлен regression test.",
+        "Планетарная лаборатория использует валидный import map для Three.js и OrbitControls; JSON import map проверяется тестом. Статистика земли помечена как оценка доли вершин, а не точная геодезическая площадь.",
+        "Exact PR #9 HEAD: 1d0a93ec657909580f16b9c75419b8acf69c1c7a; Verify AKSI Integrity #45 и AKSI Agent Bridge CI #34 прошли success. Найденный Codex P2 по деревьям исправлен и review thread resolved/outdated; повторный Codex review ещё running.",
+        "Diary PR #505 на exact HEAD 61452761b9b66b8ce979e10a80b667beab49ea51 имел 9/9 successful workflows и Codex review без findings; P2 mismatch SHA исправлен, source_commit совпадает с exact backend HEAD.",
+        "Backend PR #97 остаётся открытым и не развёрнутым: CI и Codex review без major findings, но durable storage не подтверждён. Render service остаётся Free; Postgres instance не найден; persistent disk не подтверждён.",
+        "Не создавались платные ресурсы, не менялись production env vars и не запускались production deployments."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8 — account sync and race guards",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend PR #9 — procedural planet engine",
+          "url": "https://github.com/MILANA808/AKSI-/pull/9"
+        },
+        {
+          "label": "Backend PR #97 — versioned world storage API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Diary PR #505",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/505"
+        }
+      ],
+      "status": "frontend_prs_ci_passed_review_rechecks_running_diary_previous_head_review_clean_backend_storage_not_durable",
+      "verified_facts": [
+        "PR #8 exact HEAD f82ab04b29ad7a39031a20b6ef2329331e026c2c passed both frontend workflows; all three Codex findings on that review cycle are resolved/outdated.",
+        "PR #8 Codex review on exact HEAD f82ab04b was still running at this timestamp.",
+        "PR #9 exact HEAD 1d0a93ec657909580f16b9c75419b8acf69c1c7a passed both frontend workflows; the tree placement finding is fixed and its thread resolved/outdated.",
+        "PR #9 Codex review on exact HEAD 1d0a93ec was still running at this timestamp.",
+        "Diary PR #505 prior HEAD 61452761b9b66b8ce979e10a80b667beab49ea51 passed all nine workflows and Codex reported no findings.",
+        "Backend PR #97 exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed all three workflows; Codex reported no major issues.",
+        "Neither PR #8 nor PR #9 is merged or deployed; browser visual testing of planet.html and account E2E have not been performed.",
+        "No durable Render database or disk was confirmed; no paid resources were provisioned."
+      ],
+      "limitations": [
+        "The planet page is a procedural prototype, not a complete planetary simulator; dynamic weather, tectonics, city geometry, life simulation, terrain editing and multiplayer are not implemented.",
+        "No browser screenshot or mobile/desktop visual E2E has confirmed the rendered planet.",
+        "Account API UI remains unmerged and is not available in production.",
+        "Backend SQLite persistence across Render restarts/deploys remains unverified."
+      ],
+      "next_actions": [
+        "Wait for Codex re-reviews on PR #8 and PR #9; address any remaining findings before merge.",
+        "Re-run diary PR #505 workflows and Codex review after this entry, then merge documentation if clean.",
+        "If PR #9 re-review is clean, merge it independently and verify static deployment plus /planet.html route.",
+        "Keep PR #8 and backend PR #97 unmerged until durable storage is selected and production CORS/account isolation are verified.",
+        "Perform browser visual E2E for planet lab and authenticated world CRUD after safe deployment."
+      ],
+      "source_commit": "1d0a93ec657909580f16b9c75419b8acf69c1c7a"
     }
   ]
 }
