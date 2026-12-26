@@ -138,3 +138,11 @@ Lean-теорема принимается только если на одном
 - **Блокер доказан:** указаны конкретная ошибка/недоступность, затронутый SHA, предпринятые ограниченные попытки и следующий безопасный шаг.
 
 Не подменять checkpoint списком планов. Не придумывать проценты, тесты, коммиты, длительность и результаты. Если инструмент недоступен — сообщить точное препятствие.
+
+
+## 13. Практики, на которых основан протокол
+
+- **OpenAI — Agent Evals:** изучать трассу конкретного запуска, находить место отклонения, превращать каждый наблюдавшийся сбой в воспроизводимый evaluation case; проверять не только финальный ответ, но и важные промежуточные действия/аргументы инструментов. См. [Evaluate agent workflows](https://developers.openai.com/api/docs/guides/agent-evals).
+- **OpenAI Agents SDK — orchestration/tracing:** специализированные агенты допустимы как инструменты менеджера, когда единый координатор должен отвечать за итог; handoff подходит, когда специалист должен временно владеть следующим этапом. Для детерминированных этапов порядок лучше задавать кодом. Сохранять trace/span событий, вызовов tools, guardrails и handoffs. См. [Agent orchestration](https://openai.github.io/openai-agents-js/guides/multi-agent/) и [Tracing](https://openai.github.io/openai-agents-python/tracing/).
+- **GitHub — Actions security:** минимальные `GITHUB_TOKEN` permissions, pin third-party actions к полным commit SHA, не проверять недоверенный PR-код в привилегированных `pull_request_target`/опасных `workflow_run` контекстах, не печатать secrets и ротировать раскрытые credentials. См. [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use).
+- **Применение в AKSI:** это не повод добавлять зависимость от OpenAI API или копировать SDK. Нужны те же инженерные свойства — traceability, repeatable evals, role separation, explicit permissions, reproducible exact-SHA checks и fail-closed behavior — независимо от того, какой runtime/provider используется.
