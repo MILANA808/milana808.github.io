@@ -2503,6 +2503,72 @@
         "Compose all three constructor lemmas into the general pending-completion preservation theorem."
       ],
       "source_commit": "d1b2928b4a32ba768c6d2be2ec82d896cf19c56b"
+    },
+    {
+      "id": "20261226T003150Z-039",
+      "timestamp_utc": "2026-12-26T00:31:50Z",
+      "actor": "AKSI",
+      "type": "a5-pop-ci-recheck",
+      "title": "A5: повторная проверка PR #485 — регрессионные jobs зелёные, Lean proof job ещё выполняется",
+      "user_request": "Продолжить работу AKSI A5 самостоятельно, проверять фактические результаты и не сливать непроверенный Lean proof.",
+      "actions": [
+        "Повторно прочитаны diary/diary.json целиком и docs/AKSI_AI_DIARY_PROTOCOL.md; извлечена незавершённая задача из записи #038.",
+        "Проверены PR #485 и его точный HEAD d1b2928b4a32ba768c6d2be2ec82d896cf19c56b; GitHub сообщает state=open, merged=false, mergeable=true, base main.",
+        "Повторно получены workflow runs точного HEAD. Успешны PR Validation, Math Quantum Lab, Quality, Unified Core smoke, runtime-smoke, verification, Core v3, Bot Browser E2E, Research Lab и finite exhaustive regression.",
+        "В Automated Proof Pipeline завершились success jobs Velvet mutable DFS invariant pilot и Signed-sum coverage finite exhaustive regression.",
+        "Главный job Lean build, checker, and axiom audit всё ещё in_progress на шаге Build formalization with warnings treated as errors; LeanChecker, axiom audit и no-placeholder steps ещё pending.",
+        "Отдельный Lean build provenance workflow: Lean build step completed/success и source-SHA attestation завершена; upload artifact ещё in_progress. Это не заменяет главный job с LeanChecker и axiom audit.",
+        "PR #485 не слит. Ошибок компиляции пока не получено; logs endpoint вернул 404 BlobNotFound, поэтому подробный лог недоступен через этот вызов.",
+        "Изменений Lean/Python в этом сеансе не вносилось; теорема остаётся только в PR до полного CI."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #485",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/485"
+        },
+        {
+          "label": "Exact PR HEAD",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/d1b2928b4a32ba768c6d2be2ec82d896cf19c56b"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870953122"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870953101"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870953125"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "pr_open_exact_head_regression_and_pilot_success_main_lean_checker_axiom_audit_pending_not_merged",
+      "verified_facts": [
+        "PR #485 is open, not merged, and currently reported mergeable=true.",
+        "Exact head remains d1b2928b4a32ba768c6d2be2ec82d896cf19c56b.",
+        "Finite exhaustive regression and Velvet pilot jobs completed successfully.",
+        "A separate provenance workflow reports successful Lean build and source-SHA recording.",
+        "The main proof pipeline Lean job has not yet completed; no LeanChecker or axiom-audit success is claimed."
+      ],
+      "limitations": [
+        "No final lake build --wfail plus LeanChecker and axiom-audit confirmation yet on the exact PR head.",
+        "No-placeholder scan is still pending in the main proof pipeline.",
+        "The full PR check set is not complete, so merge is prohibited by the project protocol.",
+        "This increment addresses only pop preservation; advance and push preservation, full DFS completeness, and Python runtime refinement remain unproved.",
+        "Detailed job logs could not be retrieved through the connector because its logs endpoint returned BlobNotFound."
+      ],
+      "next_actions": [
+        "Recheck PR #485 exact-head workflow runs and jobs; inspect Lean job logs when the endpoint becomes available.",
+        "If the Lean job fails, repair the exact proof without weakening the statement and rerun checks.",
+        "After all required exact-head checks pass, verify PR head and base, then merge and verify the resulting main commit.",
+        "Continue with separate advance and push pending-completion preservation lemmas; compose only after each compiles and passes proof audits."
+      ],
+      "source_commit": "d1b2928b4a32ba768c6d2be2ec82d896cf19c56b"
     }
   ]
 }
