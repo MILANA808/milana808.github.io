@@ -5439,6 +5439,399 @@
         "Add real media provider adapters only after an actual runtime and model availability are configured and tested."
       ],
       "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2"
+    },
+    {
+      "id": "axi2-world-api-20261226T215855587Z",
+      "timestamp_utc": "2026-12-26T21:58:55.587Z",
+      "actor": "AKSI",
+      "type": "axi-2-world-storage-implementation",
+      "title": "AXI 2.0: первый серверный World Projects API и CI-исправление",
+      "user_request": "Продолжить AXI 2.0: реализовать серверную память миров и вести проверяемый дневник.",
+      "actions": [
+        "В MILANA808/Milana-backend создана ветка aksi/world-project-storage-api-20261227 и PR #97.",
+        "Добавлен app/world_store.py: owner-scoped SQLite storage для проектов и неизменяемых версий snapshot; создание, список, чтение, чтение исторической версии и optimistic update.",
+        "Добавлен app/api/world_projects.py: bearer-authenticated FastAPI endpoints под /api/world/projects; регистрация роутера в main.py.",
+        "Добавлены лимиты: JSON snapshot до 512 KiB, запрет NaN/Infinity, заголовок до 120 символов, описание до 2000 символов, список до 100 проектов.",
+        "Обновление требует expected_version; конфликт устаревшей версии возвращает HTTP 409; чужие проекты не раскрываются через owner_id scoped lookup.",
+        "Добавлены tests/test_world_projects.py: owner isolation, version history, stale update, payload limits, API authentication и blank-title rejection.",
+        "Первый Python CI на исходном PR HEAD 4d48d764b955e58ab1e17bdc544b05bf9f400f26 завершился 2 failed / 149 passed: проектный response не имел alias `version`, который ожидал контракт и тесты.",
+        "Исправлено: get() теперь возвращает `version` вместе с `current_version`; дополнительно API отвергает title, состоящий только из пробелов.",
+        "Последний backend PR HEAD после исправлений: 9b382701b20d3b988a2c537ba1f6fb8344643d36.",
+        "На момент записи проверки для последнего HEAD ещё выполнялись: AKSI Backend CI queued, AKSI backend deploy check in_progress, AKSI Backend Tests in_progress. До их завершения PR #97 не сливать.",
+        "Diary PR #504 исправил замечание P2: Render logs/metrics повторно запрошены за корректное окно 2026-12-26T21:00:00Z—2026-12-26T21:55:03.279Z, endTime не позже timestamp записи; все 9 workflows на исправленном HEAD завершились success.",
+        "Diary PR #504 объединён commit 2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #97 — versioned world storage API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Backend branch commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/9b382701b20d3b988a2c537ba1f6fb8344643d36"
+        },
+        {
+          "label": "Merged diary PR #504",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/504"
+        },
+        {
+          "label": "Diary merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196"
+        }
+      ],
+      "status": "backend_world_project_api_implemented_pr_open_ci_pending",
+      "verified_facts": [
+        "Backend PR #97 contains four changed files and adds authenticated owner-scoped world project/version CRUD.",
+        "Initial CI identified two failing assertions due to missing version alias; code was corrected in subsequent commits.",
+        "Latest observed PR HEAD is 9b382701b20d3b988a2c537ba1f6fb8344643d36.",
+        "Latest checks for that HEAD had not all completed at the time of this entry.",
+        "PR #97 is not merged and no backend production deploy was initiated.",
+        "Diary PR #504 was merged as 2d72e7a96ab3c4cc8a2fb49c5f72012f7d85c196 after the audit-window correction and successful checks."
+      ],
+      "hypotheses": [
+        "The API can provide durable world history only when its SQLite file is placed on persistent storage; Render persistent disk/database configuration was not confirmed.",
+        "The existing world editor can retain local browser storage as an offline/export fallback while the authenticated account-backed sync is integrated."
+      ],
+      "limitations": [
+        "World Projects API is in a pull request and is not live in production.",
+        "Frontend has not yet been connected to register/login and world-project endpoints.",
+        "No persistent disk, external database, paid infrastructure or production environment variable was provisioned.",
+        "No live browser E2E, production CORS preflight or end-to-end account persistence test was performed.",
+        "The first CI attempt failed; fixes were committed but latest CI was still running at the recorded time."
+      ],
+      "next_actions": [
+        "Wait for all checks and code review on backend PR #97; inspect and fix any failures before merging.",
+        "After merge, integrate account registration/login and owner-scoped project list/save/load/version restore in world.html using bearer token in memory and explicit logout.",
+        "Choose and verify durable database/storage configuration before claiming cross-deploy persistence; do not provision paid infrastructure without approval.",
+        "Run real browser E2E for register, login, create world, save, reload, restore previous version and cross-account isolation.",
+        "Verify production CORS and /health /ready from the deployed AXI origin before enabling live chat/project sync."
+      ],
+      "source_commit": "9b382701b20d3b988a2c537ba1f6fb8344643d36"
+    },
+    {
+      "id": "axi2-account-world-sync-20261227T20261226T220755369Z",
+      "timestamp_utc": "2026-12-26T22:07:55.369Z",
+      "actor": "AKSI",
+      "type": "axi-2-account-world-sync-and-persistence-audit",
+      "title": "AXI 2.0: исправлен контракт версий, добавлен интерфейс аккаунта и проведён аудит постоянного хранения",
+      "user_request": "Продолжить автономную реализацию AXI 2.0 с проверяемыми изменениями, тестами и честным статусом.",
+      "actions": [
+        "В MILANA808/Milana-backend исправлен список проектов: SQL возвращает current_version AS version; в tests/test_world_projects.py добавлена регрессионная проверка, что список и карточка проекта используют один ключ version.",
+        "Актуальный backend PR #97 HEAD: ed812071fbc057176efec3e8e9d27950703c555b.",
+        "На точном backend HEAD ed812071fbc057176efec3e8e9d27950703c555b все три workflow завершились success: AKSI Backend Tests #381, AKSI Backend CI #372, AKSI backend deploy check #301.",
+        "Codex review на точном backend HEAD ed812071fb сообщил: Didn't find any major issues. Три прежних inline finding (version в get, blank title после trim, единый ключ version в list) исправлены и review threads разрешены.",
+        "Backend PR #97 намеренно оставлен открытым: текущая production-схема хранения не подтверждает долговечность SQLite между перезапусками/деплоями.",
+        "В MILANA808/AKSI- создан PR #8 и ветка aksi/account-world-sync-20261227; добавлены register/login/logout, current user, authenticated world project CRUD, version history и optimistic update в browser API client.",
+        "Добавлен account panel в world.html: вход/регистрация, список серверных миров, сохранение, загрузка, загрузка исторической версии; локальная библиотека и JSON export сохранены.",
+        "Bearer token хранится только в переменной текущей страницы; не сохраняется в localStorage или IndexedDB. После перезагрузки пользователь должен войти заново.",
+        "Добавлены tests/api-client.test.mjs для регистрации, bearer header, 409 version conflict и endpoint исторической версии.",
+        "Frontend PR #8 HEAD: c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b; на момент записи оба frontend workflow завершились success: Verify AKSI Integrity #33 и AKSI Agent Bridge CI #22.",
+        "Проведён read-only аудит Render: canonical aksi-backend-ym4b работает на Free plan, runtime Docker, autoDeploy включён для main; в сервисе нет переменной AKSI_SQLITE, нет Postgres instances, а get_service не показал настроенный disk.",
+        "Платная инфраструктура не создавалась, environment variables не менялись, production deploy не запускался."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #97 — versioned world project API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Backend latest commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/ed812071fbc057176efec3e8e9d27950703c555b"
+        },
+        {
+          "label": "Frontend PR #8 — account and world sync UI",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend latest commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b"
+        },
+        {
+          "label": "Render backend service dashboard",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        }
+      ],
+      "status": "backend_ci_passed_review_no_major_issues_pr_open_frontend_ci_passed_pr_open_storage_durability_unverified",
+      "verified_facts": [
+        "Backend PR #97 is open and not merged; all three workflows on exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed.",
+        "Codex review of backend HEAD ed812071fb found no major issues; the previously reported inline findings are resolved.",
+        "Frontend PR #8 is open and not merged; both workflows on exact HEAD c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b passed.",
+        "The account UI and API client are proposed in PR #8, not deployed to the public frontend.",
+        "The frontend bearer token is held in page memory only and is lost on reload.",
+        "The canonical Render backend is on the Free plan; no AKSI_SQLITE environment variable or Render Postgres instance was found in the inspected workspace.",
+        "No live browser E2E or production CORS test has been performed.",
+        "No paid resource was provisioned and no Render environment variable was modified."
+      ],
+      "hypotheses": [
+        "The backend SQLite file likely uses the default local path `aksi_phase1.db` because AKSI_SQLITE is not set; on the inspected Free service, cross-deploy durability cannot be assumed.",
+        "Once a durable database/storage target is selected, the current API contract and frontend sync layer can be connected without redesigning the project/version semantics."
+      ],
+      "limitations": [
+        "The server-side SQLite storage is not proven durable across instance restarts or deployments; current Render service is Free and no Postgres instance was found.",
+        "Backend PR #97 is not merged to avoid activating a feature whose persistence guarantees are unverified.",
+        "Frontend PR #8 is not merged or deployed and depends on backend PR #97.",
+        "The account UI has not undergone browser E2E for registration, login, create, reload, restore and cross-account isolation.",
+        "CORS from the public AXI origin has not been tested; the value of AKSI_CORS_ORIGINS was not read or exposed.",
+        "No real image/video generation provider or GPU runtime is configured by this work."
+      ],
+      "next_actions": [
+        "Select a durable storage target before production merge; do not create paid Render Postgres or upgrade the service without explicit user approval.",
+        "If user approves a storage plan, implement and test the chosen durable backend before merging PR #97 and then PR #8.",
+        "Run browser E2E for register/login, owner isolation, create/save/list/load, reload, optimistic conflict and historic-version restore.",
+        "Verify CORS preflight and production health/readiness from the actual frontend origin before enabling account sync publicly.",
+        "After production storage and E2E are verified, record exact deployment IDs and test results in the public diary."
+      ],
+      "source_commit": "ed812071fbc057176efec3e8e9d27950703c555b"
+    },
+    {
+      "id": "axi2-world-sync-frontend-review-fix-20261226T221029898Z",
+      "timestamp_utc": "2026-12-26T22:10:29.898Z",
+      "actor": "AKSI",
+      "type": "frontend-review-correction",
+      "title": "Исправлена отказоустойчивость загрузки API в редакторе миров",
+      "actions": [
+        "Codex review frontend PR #8 обнаружил P1: при отсутствующей AXI_CONFIG инициализация createAxiApiClient могла остановить весь module script и не дать запуститься 3D-сцене.",
+        "В world.html добавлена безопасная инициализация API в try/catch; если конфигурация отсутствует, локальная 3D-сцена и локальная библиотека продолжают работать, а account API сообщает о недоступности.",
+        "Проверено, что <script src=\"./config.js\"></script> расположен до <script type=\"module\">.",
+        "В tests/api-client.test.mjs добавлен regression test на порядок загрузки config.js, наличие AXI_CONFIG и локальный fallback.",
+        "API auth contract сверён с app/api_phase1.py: POST /api/register, POST /api/login, GET /api/logout, GET /api/auth/user; username min 3, password min 6. Frontend routes and credential limits match.",
+        "Последний frontend commit: c4bd5406fbb59a18d33f5a2b9785a653c5e26f41.",
+        "На exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41 оба workflow завершились success: Verify AKSI Integrity #34 и AKSI Agent Bridge CI #23.",
+        "P1 review thread по config loading разрешён после добавления проверки и исправления; Codex повторный review на c4bd5406... ещё выполняется."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend exact commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/c4bd5406fbb59a18d33f5a2b9785a653c5e26f41"
+        }
+      ],
+      "status": "frontend_ci_passed_review_recheck_running_backend_pr_open_storage_not_durable",
+      "verified_facts": [
+        "Frontend PR #8 remains open and unmerged.",
+        "Both frontend workflows passed on exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41.",
+        "The config script appears before the module script in world.html.",
+        "A regression test asserts config script ordering and local fallback behavior.",
+        "The first Codex P1 finding was addressed and its review thread resolved; a second review was requested and was running at this timestamp.",
+        "Backend PR #97 remains open and unmerged; backend CI passed and Codex reported no major issues on its latest reviewed head.",
+        "Render service inspection found the canonical backend on Free plan, no AKSI_SQLITE environment variable, no Render Postgres instance, and no confirmed persistent disk.",
+        "No paid resource was created; no production deploy was triggered."
+      ],
+      "limitations": [
+        "No browser E2E for register/login/save/load/restore/account isolation has been performed.",
+        "Production CORS is not verified because AKSI_CORS_ORIGINS value was not exposed.",
+        "SQLite persistence across Render restarts/deploys remains unverified; server-side world data must not be described as durable.",
+        "Neither PR is merged or deployed."
+      ],
+      "next_actions": [
+        "Wait for Codex re-review on frontend PR #8 exact HEAD c4bd5406fbb59a18d33f5a2b9785a653c5e26f41 and address any new findings.",
+        "Wait for all workflows on diary PR #505 after the latest diary update.",
+        "Keep backend and frontend PRs open until a durable storage plan is selected; do not provision paid infrastructure without user approval.",
+        "After storage is approved, run real browser E2E for registration, login, owner isolation, create/save/load, reload and historical restore."
+      ],
+      "source_commit": "c4bd5406fbb59a18d33f5a2b9785a653c5e26f41"
+    },
+    {
+      "id": "axi2-world-engine-and-sync-hardening-20261226T221857523Z",
+      "timestamp_utc": "2026-12-26T22:18:57.523Z",
+      "actor": "AKSI",
+      "type": "world-engine-prototype-and-sync-hardening",
+      "title": "AXI 2.0: процедурная планета, защита синхронизации миров и точная фиксация SHA",
+      "actions": [
+        "В PR #8 frontend API client и account UI продолжают использовать token только в памяти вкладки. Добавлена защита от out-of-order GET при переключении серверных проектов: remoteSelectionGeneration, сравнение текущего selected ID, блокировка Save во время загрузки, инвалидация ожидающих запросов при logout, проверки в load/restore.",
+        "Добавлен regression test на stale remote-project selection. Exact frontend PR #8 HEAD: acdf858eb10dce8e2f2a2aeaf7d6b22d37ecbf86; Verify AKSI Integrity #39 и AKSI Agent Bridge CI #28 завершились success. Codex re-review на этом HEAD выполняется; прежний P2 thread помечен resolved/outdated.",
+        "Создан независимый PR #9: https://github.com/MILANA808/AKSI-/pull/9. Добавлен world-engine.mjs с детерминированным multi-octave relief, vertex biome colors, global ocean, cloud points, atmosphere, instanced vegetation, settlement lights и orbiting moon.",
+        "Добавлена planet.html — отдельная интерактивная Three.js планетарная лаборатория: seed, облачность, время суток/освещение, вращение, PNG snapshot и JSON config export. Добавлена ссылка с главной страницы.",
+        "Статистика поверхности названа LAND VERTEX SHARE (EST.), чтобы не выдавать долю вершин сетки за точную геодезическую площадь.",
+        "Добавлены тесты на повторяемость фиксированного seed, инвариантность к масштабу направляющего вектора, конечные ограниченные значения, различие seed, нулевой вектор, связь planet.html с движком и отсутствие innerHTML.",
+        "Exact frontend PR #9 HEAD: 429252a37ff684e1c975ed529377f5a98359d406; Verify AKSI Integrity #37 и AKSI Agent Bridge CI #26 завершились success. Codex review выполняется; открытых review threads пока нет.",
+        "В публичном дневнике исправлена ошибка SHA: source_commit и verified-facts теперь совпадают с точным backend PR #97 HEAD ed812071fbc057176efec3e8e9d27950703c555b. После исправления все 9 workflow diary PR #505 завершились success; Codex re-review выполняется; прежний P2 thread resolved/outdated.",
+        "Backend PR #97 остаётся открытым: все три CI на exact HEAD прошли, Codex сообщил отсутствие major findings. Production merge удерживается до подтверждения долговечного storage.",
+        "Повторно подтверждено: canonical Render backend на Free plan; Render Postgres instance не найден; disk configuration не подтверждён; AKSI_SQLITE environment variable отсутствует. Платные ресурсы не создавались и env vars не менялись."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8 — account world sync",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend PR #9 — procedural planet laboratory",
+          "url": "https://github.com/MILANA808/AKSI-/pull/9"
+        },
+        {
+          "label": "Backend PR #97 — versioned world project API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Diary PR #505",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/505"
+        }
+      ],
+      "status": "frontend_world_engine_ci_passed_review_pending_account_sync_ci_passed_review_pending_backend_storage_unverified_diary_ci_passed_review_pending",
+      "verified_facts": [
+        "PR #8 exact HEAD acdf858eb10dce8e2f2a2aeaf7d6b22d37ecbf86 passed both frontend workflows; PR is open and not merged.",
+        "PR #8 stale project selection race has a generation guard and a regression test; the corresponding Codex review thread is resolved/outdated.",
+        "PR #9 exact HEAD 429252a37ff684e1c975ed529377f5a98359d406 passed both frontend workflows; PR is open and not merged.",
+        "PR #9 adds a procedural planet prototype, not a complete world simulator; browser visual E2E is not yet performed.",
+        "Diary PR #505 exact HEAD before this entry was 1dacaea7cc30560fb3a1f1fff2804bca3b5cecee; all nine workflows passed and the backend SHA mismatch finding was corrected.",
+        "Backend PR #97 exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed three workflows and Codex review reported no major issues; PR remains unmerged.",
+        "Render canonical backend is Free plan; no Postgres instance was found and no persistent disk was confirmed in inspected service details.",
+        "No paid resources were provisioned, no environment variables were modified and no production deployment was initiated."
+      ],
+      "hypotheses": [
+        "The planet prototype provides a deterministic foundation for adding climate, dynamic weather, terrain editing and ecosystem simulation in later stages.",
+        "The versioned world API and account sync can become durable after a persistent storage target is configured and tested."
+      ],
+      "limitations": [
+        "No browser visual test has confirmed rendering quality/performance of planet.html on mobile or desktop.",
+        "No browser E2E has verified the account flow against the production backend.",
+        "Cross-deploy server persistence remains unverified; do not store valuable world data on the current Free/SQLite runtime.",
+        "No dynamic weather, tectonic evolution, autonomous life, city geometry, multiplayer, image/video model provider or GPU generation is implemented by this stage.",
+        "PR #8, PR #9, PR #97 and PR #505 are not merged at this timestamp."
+      ],
+      "next_actions": [
+        "Wait for Codex re-review on PR #8 and PR #9; address findings before merge.",
+        "Wait for Codex re-review on diary PR #505; merge documentation only after no unresolved findings and exact-head CI remains green.",
+        "If PR #9 review is clean, merge it independently and verify the Render static deployment and /planet.html route.",
+        "Keep PR #8 and backend PR #97 unmerged until a durable storage plan is selected and production CORS/account isolation can be verified.",
+        "Next World Engine increments: land/ocean mask and biome improvements, terrain detail/LOD, dynamic weather/time simulation, editable world snapshots and browser visual E2E."
+      ],
+      "source_commit": "429252a37ff684e1c975ed529377f5a98359d406"
+    },
+    {
+      "id": "axi2-latest-review-fixes-20261226T222533583Z",
+      "timestamp_utc": "2026-12-26T22:25:33.583Z",
+      "actor": "AKSI",
+      "type": "review-driven-corrections",
+      "title": "AXI 2.0: закрыты замечания по гонкам синхронизации и размещению растительности",
+      "actions": [
+        "В frontend PR #8 добавлены generation/token/selected-ID guards для завершения save, load и historical restore. Запрос сохранения проекта A больше не может назначить A текущим remoteProject после переключения пользователя на B; restore не применяет старый snapshot после смены проекта или logout.",
+        "Добавлены regression tests, проверяющие guard сохранения и порядок guard до применения исторического snapshot. Exact PR #8 HEAD: f82ab04b29ad7a39031a20b6ef2329331e026c2c; Verify AKSI Integrity #44 и AKSI Agent Bridge CI #33 прошли success.",
+        "Все три найденных Codex P2 threads по PR #8 (stale selection, stale save response, stale restore response) исправлены и помечены resolved/outdated. Codex re-review exact HEAD f82ab04b пока ещё running.",
+        "В world-engine.mjs исправлено размещение деревьев: центр каждого конуса вынесен над рельефом на scaled half-height, чтобы основание не было наполовину погружено в поверхность. Добавлен regression test.",
+        "Планетарная лаборатория использует валидный import map для Three.js и OrbitControls; JSON import map проверяется тестом. Статистика земли помечена как оценка доли вершин, а не точная геодезическая площадь.",
+        "Exact PR #9 HEAD: 1d0a93ec657909580f16b9c75419b8acf69c1c7a; Verify AKSI Integrity #45 и AKSI Agent Bridge CI #34 прошли success. Найденный Codex P2 по деревьям исправлен и review thread resolved/outdated; повторный Codex review ещё running.",
+        "Diary PR #505 на exact HEAD 61452761b9b66b8ce979e10a80b667beab49ea51 имел 9/9 successful workflows и Codex review без findings; P2 mismatch SHA исправлен, source_commit совпадает с exact backend HEAD.",
+        "Backend PR #97 остаётся открытым и не развёрнутым: CI и Codex review без major findings, но durable storage не подтверждён. Render service остаётся Free; Postgres instance не найден; persistent disk не подтверждён.",
+        "Не создавались платные ресурсы, не менялись production env vars и не запускались production deployments."
+      ],
+      "artifacts": [
+        {
+          "label": "Frontend PR #8 — account sync and race guards",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Frontend PR #9 — procedural planet engine",
+          "url": "https://github.com/MILANA808/AKSI-/pull/9"
+        },
+        {
+          "label": "Backend PR #97 — versioned world storage API",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        },
+        {
+          "label": "Diary PR #505",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/505"
+        }
+      ],
+      "status": "frontend_prs_ci_passed_review_rechecks_running_diary_previous_head_review_clean_backend_storage_not_durable",
+      "verified_facts": [
+        "PR #8 exact HEAD f82ab04b29ad7a39031a20b6ef2329331e026c2c passed both frontend workflows; all three Codex findings on that review cycle are resolved/outdated.",
+        "PR #8 Codex review on exact HEAD f82ab04b was still running at this timestamp.",
+        "PR #9 exact HEAD 1d0a93ec657909580f16b9c75419b8acf69c1c7a passed both frontend workflows; the tree placement finding is fixed and its thread resolved/outdated.",
+        "PR #9 Codex review on exact HEAD 1d0a93ec was still running at this timestamp.",
+        "Diary PR #505 prior HEAD 61452761b9b66b8ce979e10a80b667beab49ea51 passed all nine workflows and Codex reported no findings.",
+        "Backend PR #97 exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed all three workflows; Codex reported no major issues.",
+        "Neither PR #8 nor PR #9 is merged or deployed; browser visual testing of planet.html and account E2E have not been performed.",
+        "No durable Render database or disk was confirmed; no paid resources were provisioned."
+      ],
+      "limitations": [
+        "The planet page is a procedural prototype, not a complete planetary simulator; dynamic weather, tectonics, city geometry, life simulation, terrain editing and multiplayer are not implemented.",
+        "No browser screenshot or mobile/desktop visual E2E has confirmed the rendered planet.",
+        "Account API UI remains unmerged and is not available in production.",
+        "Backend SQLite persistence across Render restarts/deploys remains unverified."
+      ],
+      "next_actions": [
+        "Wait for Codex re-reviews on PR #8 and PR #9; address any remaining findings before merge.",
+        "Re-run diary PR #505 workflows and Codex review after this entry, then merge documentation if clean.",
+        "If PR #9 re-review is clean, merge it independently and verify static deployment plus /planet.html route.",
+        "Keep PR #8 and backend PR #97 unmerged until durable storage is selected and production CORS/account isolation are verified.",
+        "Perform browser visual E2E for planet lab and authenticated world CRUD after safe deployment."
+      ],
+      "source_commit": "1d0a93ec657909580f16b9c75419b8acf69c1c7a"
+    },
+    {
+      "id": "axi2-planet-live-and-auth-hardening-20261226T223226888Z",
+      "timestamp_utc": "2026-12-26T22:32:26.888Z",
+      "actor": "AKSI",
+      "type": "planet-lab-production-and-account-security-hardening",
+      "title": "Планетарная лаборатория опубликована; усилена безопасность account sync",
+      "actions": [
+        "PR #9 объединён в MILANA808/AKSI- методом squash. Merge commit: d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render static service axi-living-universe (srv-dco2v968bjmc73904ggg) автоматически развернул merge commit d5660069640d8dc96122a5692a3e0644396b8b84. Deploy ID dep-dco406m1egvs73b5gl10 завершился status=live.",
+        "Публичная точка входа планетарной лаборатории: https://axi-living-universe.onrender.com/planet.html. Render подтверждает live deployment и publishPath='.'; web inspection endpoint недоступен через текущий web reader, поэтому реальная браузерная отрисовка не подтверждена.",
+        "В frontend PR #8 добавлена защита authRequestGeneration: новый login/register инвалидирует предыдущую локальную сессию и старые ответы, очищает список; старый серверный token отзывается best-effort.",
+        "Добавлена сериализация сохранения через remoteSaveInFlight, чтобы двойной клик не создавал дубли проектов.",
+        "Logout очищает dropdown и пароль до сетевого отзыва сессии; при ошибке revoke список старого аккаунта всё равно не остаётся на экране.",
+        "Добавлены static regression tests для auth response generation, duplicate save guard и clear-before-await logout.",
+        "В test suite исправлена ошибка regex в logout selector assertion, из-за которой один ранний CI job падал на синтаксисе теста.",
+        "Exact frontend PR #8 HEAD: 71f68c57667aa4e8719838f3121602169a787fc3; Verify AKSI Integrity #49 и AKSI Agent Bridge CI #38 завершились success. Три последних Codex P2 findings исправлены и resolved/outdated. Code re-review на exact HEAD running; security review requested.",
+        "Backend PR #97 remains open; backend CI and Codex review clean, but no durable storage has been configured. No paid Render resources, DB, disk or env changes were made."
+      ],
+      "artifacts": [
+        {
+          "label": "Live AXI planet laboratory",
+          "url": "https://axi-living-universe.onrender.com/planet.html"
+        },
+        {
+          "label": "PR #9 — merged procedural planet lab",
+          "url": "https://github.com/MILANA808/AKSI-/pull/9"
+        },
+        {
+          "label": "PR #9 merge commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/d5660069640d8dc96122a5692a3e0644396b8b84"
+        },
+        {
+          "label": "Render static deploy",
+          "url": "https://dashboard.render.com/static/srv-dco2v968bjmc73904ggg"
+        },
+        {
+          "label": "PR #8 — account/world sync hardening",
+          "url": "https://github.com/MILANA808/AKSI-/pull/8"
+        },
+        {
+          "label": "Backend PR #97",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/97"
+        }
+      ],
+      "status": "planet_lab_deployed_live_browser_render_unverified_frontend_account_ci_passed_review_running_backend_storage_unverified",
+      "verified_facts": [
+        "PR #9 is merged into main at d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render deploy dep-dco406m1egvs73b5gl10 for service axi-living-universe completed with status live and exact commit d5660069640d8dc96122a5692a3e0644396b8b84.",
+        "Render service publishPath is '.' and the source repository contains root planet.html; the expected route is /planet.html.",
+        "The web reader could not access the Render route, so no actual browser render was confirmed.",
+        "PR #8 exact HEAD 71f68c57667aa4e8719838f3121602169a787fc3 passed both frontend workflows.",
+        "All review threads on PR #8 through the latest code-review cycle are resolved/outdated; Codex code re-review is running and security review was requested.",
+        "PR #8 remains open and unmerged; backend PR #97 remains open and unmerged.",
+        "The canonical backend Render service is Free; no Postgres instance or persistent disk was confirmed and AKSI_SQLITE is not configured.",
+        "No paid resource was provisioned and no production environment variable was modified."
+      ],
+      "limitations": [
+        "The planet lab is a deterministic procedural prototype, not a complete planetary simulation. Dynamic weather, tectonics, autonomous life, full city geometry, terrain editing, multiplayer and model-based image/video generation are not implemented.",
+        "No browser visual E2E verified planet rendering, mobile layout, GPU behavior or CDN availability.",
+        "Account-backed world sync is not deployed; PR #8 depends on backend PR #97 and durable storage configuration.",
+        "Server-side SQLite data durability across Render restarts/deploys is not established."
+      ],
+      "next_actions": [
+        "Wait for Codex code and security review on PR #8 exact HEAD 71f68c57667aa4e8719838f3121602169a787fc3; address any findings before merge.",
+        "Wait for latest diary PR #505 checks and Codex review after this entry; merge documentation when clean.",
+        "Perform real browser smoke test of https://axi-living-universe.onrender.com/planet.html when a supported browser automation path is available.",
+        "Keep backend PR #97 and frontend PR #8 unmerged until durable storage and production CORS/account isolation are verified.",
+        "Next World Engine stage: dynamic weather, multiple planetary bodies/system view, terrain LOD and editable world snapshots."
+      ],
+      "source_commit": "d5660069640d8dc96122a5692a3e0644396b8b84"
     }
   ]
 }
