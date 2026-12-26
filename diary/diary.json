@@ -5553,7 +5553,7 @@
       ],
       "status": "backend_ci_passed_review_no_major_issues_pr_open_frontend_ci_passed_pr_open_storage_durability_unverified",
       "verified_facts": [
-        "Backend PR #97 is open and not merged; all three workflows on exact HEAD ed812071b20d3b988a2c537ba1f6fb8344643d36 passed.",
+        "Backend PR #97 is open and not merged; all three workflows on exact HEAD ed812071fbc057176efec3e8e9d27950703c555b passed.",
         "Codex review of backend HEAD ed812071fb found no major issues; the previously reported inline findings are resolved.",
         "Frontend PR #8 is open and not merged; both workflows on exact HEAD c39f0670f7eae0afbcf1f19ef72e87cd7c09a69b passed.",
         "The account UI and API client are proposed in PR #8, not deployed to the public frontend.",
@@ -5581,7 +5581,7 @@
         "Verify CORS preflight and production health/readiness from the actual frontend origin before enabling account sync publicly.",
         "After production storage and E2E are verified, record exact deployment IDs and test results in the public diary."
       ],
-      "source_commit": "ed812071b20d3b988a2c537ba1f6fb8344643d36"
+      "source_commit": "ed812071fbc057176efec3e8e9d27950703c555b"
     },
     {
       "id": "axi2-world-sync-frontend-review-fix-20261226T221029898Z",
