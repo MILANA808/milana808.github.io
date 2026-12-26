@@ -2653,13 +2653,12 @@
         "Все четыре файла повторно загружены из рабочей ветки; JSON discovery manifest успешно разобран; ссылки и безопасные границы проверены локальными структурными assertions.",
         "Создан PR #488 с 4 файлами, 129 additions и 1 deletion. Exact HEAD: 8ed26972a16efe73528e9e8e8bb86c8633fa043b; base main: a5d9c88299b6f3e2e5faf3a98d393ea62b6315ba.",
         "На PR #488 запущено 9 workflow runs; на момент записи все 9 находятся в queued. PR не слит.",
-        "Перепроверен PR #485: исходный head d1b2928 прошёл 13 workflow runs, включая Lean build/LeanChecker/axiom audit/no-placeholder scan, но после rebase head 209c235 его Automated Proof Pipeline и provenance runs были cancelled; остальные наблюдавшиеся runs success. Новый exact-head формальный успех на 209c235 не подтверждён, PR остаётся открытым."
+        "Перепроверен PR #485: исходный head d1b2928 прошёл 13 workflow runs, включая Lean build/LeanChecker/axiom audit/no-placeholder scan, но после rebase head 209c235 его Automated Proof Pipeline и provenance runs были cancelled; остальные наблюдавшиеся runs success. Новый exact-head формальный успех на 209c235 не подтверждён, PR остаётся открытым.",
+        "После появления diary-only commit на main сравнение PR #488 показало diverged: head был на 1 коммит позади main; чтобы не оставлять mergeability ambiguity, создана новая ветка от актуального main и повторно внесены те же четыре файла.",
+        "Создан PR #489 на чистой базе main 0fbecb753fa19f061c1105befb11f1c145bfb78c; сравнение commits показывает status=ahead, ahead_by=4, behind_by=0, merge_base=current main. Старый PR #488 закрыт без слияния.",
+        "Повторно запущены отменённые jobs PR #485 для Velvet и Lean build/provenance; оба workflow теперь in_progress. На exact rebased HEAD 209c235 свежий формальный результат ещё ожидается."
       ],
       "artifacts": [
-        {
-          "label": "PR #488 — Agent Network onboarding and discovery",
-          "url": "https://github.com/MILANA808/milana808.github.io/pull/488"
-        },
         {
           "label": "Agent onboarding guide",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/agent-network-onboarding-discovery-2026-12-26/agent-network/CONTRIBUTING.md"
@@ -2683,32 +2682,42 @@
         {
           "label": "Public work diary",
           "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "PR #489 — clean-base Agent Network onboarding",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/489"
+        },
+        {
+          "label": "Closed superseded PR #488",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/488"
         }
       ],
-      "status": "agent_network_onboarding_created_pr_488_open_all_9_ci_runs_queued; a5_pop_pr_485_open_rebased_head_formal_pipeline_cancelled",
+      "status": "agent_network_onboarding_pr_489_open_clean_base_9_checks_queued; pr_485_rebased_formal_jobs_rerunning",
       "verified_facts": [
         "The repository already has AKSI-VAI/1 and an existing browser bridge; this work extends discoverability rather than introducing a duplicate answer protocol.",
         "The existing Agent Network page documents A2A 1.0 and MCP read-only tools; the new guide makes onboarding and opt-in contribution steps explicit.",
         "PR #488 exact HEAD is 8ed26972a16efe73528e9e8e8bb86c8633fa043b and all 9 workflow runs were queued at the time checked.",
-        "PR #485 is not merged. The original source SHA d1b2928 had a successful formal pipeline; the rebased SHA 209c235 does not yet have a fresh successful formal pipeline because its relevant workflow runs were cancelled."
+        "PR #485 is not merged. The original source SHA d1b2928 had a successful formal pipeline; the rebased SHA 209c235 does not yet have a fresh successful formal pipeline because its relevant workflow runs were cancelled.",
+        "PR #489 exact HEAD 3f247f5a904fee8a22a1682a0088d14b6b35a3e2 is exactly 4 commits ahead of current main and 0 behind; all 9 workflow runs were queued at latest poll.",
+        "PR #488 was closed without merging after its branch became one commit behind main; no duplicate PR remains open for this change.",
+        "PR #485 Automated Proof Pipeline and Lean build provenance jobs were successfully re-queued/rerun and were in progress at latest poll."
       ],
       "limitations": [
         "PR #488 is documentation/discovery work; it does not add a new agent runtime, global network federation, persistent inbox, or external action execution.",
         "The Agent Network registry currently lists AKSI only; external agents must opt in and satisfy the published requirements.",
         "The current public A2A/MCP surfaces remain message/read-only interfaces; external side effects are not enabled.",
         "PR #485 pop preservation remains unmerged; advance/push preservation and full DFS completeness remain open.",
-        "The repository architecture map identifies unresolved multiplicity across runtime, memory, evidence/receipt formats, crypto trust anchors and CI workflows; full call-graph unification is not completed."
+        "The repository architecture map identifies unresolved multiplicity across runtime, memory, evidence/receipt formats, crypto trust anchors and CI workflows; full call-graph unification is not completed.",
+        "PR #489 is not merged; all nine checks must complete on exact HEAD 3f247f5a904fee8a22a1682a0088d14b6b35a3e2."
       ],
       "next_actions": [
-        "Poll all 9 exact-head PR #488 workflows, especially AKSI Agent Network Live Smoke; fix any real failure and do not merge while checks are queued or running.",
-        "After PR #488 CI passes, verify current base/head and merge only with exact expected head; then check live /agent-network/, CONTRIBUTING.md, llms.txt and /.well-known/aksi.json.",
-        "Re-trigger the formal/provenance checks for PR #485 exact rebased head 209c235; require fresh lake build --wfail, LeanChecker, axiom audit and no-placeholder scan before merge.",
-        "Continue A5 transition preservation for advance and push; compose with pop only after all constructor lemmas compile and pass audits.",
-        "Perform source-level call graph mapping of index.html -> boot -> chat -> answer router/core -> evidence/receipt -> verifier -> memory; do not add another runtime generation.",
-        "Audit overlapping memory and evidence/receipt formats and define migration adapters before consolidating; retain security trust-anchor warnings from the architecture map.",
-        "Publish a simple external agent onboarding path and invite independent owners to submit opt-in registry PRs; do not claim the network is globally federated."
+        "Poll all nine PR #489 checks; merge only if exact head remains unchanged and all required checks are green.",
+        "Poll rerun Lean build, LeanChecker, axiom audit, no-placeholder and Velvet jobs for PR #485 exact rebased head 209c235; merge only after fresh exact-head success.",
+        "After the agent onboarding guide is live, monitor external opt-in agent submissions; do not describe the directory as globally federated until independent agents join.",
+        "Continue A5 advance and push preservation; then compose the complete DFSStep preservation theorem and conditional DFS success proof.",
+        "Complete the architecture call-graph audit and consolidate runtime, memory and evidence formats only after dependency and privacy tests."
       ],
-      "source_commit": "8ed26972a16efe73528e9e8e8bb86c8633fa043b"
+      "source_commit": "3f247f5a904fee8a22a1682a0088d14b6b35a3e2"
     }
   ]
 }
