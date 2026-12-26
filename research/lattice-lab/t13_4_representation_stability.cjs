@@ -5,6 +5,7 @@
 // discovery implementation independently. This is finite representation
 // stability evidence only; it is not a semantic or universal proof.
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const { discoverFromTraining } = require('./t13_3_training_discovery.js');
 
 const SCHEMA = 'aksi.t13.4-representation-stability-report.v1';
@@ -195,6 +196,13 @@ function runRepresentationStability(training) {
     runs,
     claim_boundary: 'Finite stability over this frozen training dataset and these three implemented encodings only. Not a semantic invariant, universal theorem, sealed holdout, or proof of implementation refinement.'
   };
+}
+
+if (require.main === module) {
+  const [inputPath, outputPath] = process.argv.slice(2);
+  if (!inputPath || !outputPath) throw new Error('usage: node t13_4_representation_stability.cjs TRAIN.json REPORT.json');
+  const report = runRepresentationStability(JSON.parse(fs.readFileSync(inputPath, 'utf8')));
+  fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\\n');
 }
 
 module.exports = {
