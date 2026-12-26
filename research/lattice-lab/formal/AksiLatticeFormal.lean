@@ -10326,10 +10326,13 @@ theorem dfs_advance_preserves_pending_completion
     · refine ⟨{ frame with nextCoefficient := frame.nextCoefficient + 1 },
         ?_, ?_⟩
       · simp [operationalAdvance, advanceOperationalFrames, hframes]
-      · exact ⟨pendingWeight, coefficient, tail, target,
-          hpendingWeight, hcoefficientLower, hcoefficientUpper,
-          by omega, htarget, htail, hcompletion⟩
-    · have hselected : frame.nextCoefficient = coefficient := by omega
+      · refine ⟨pendingWeight, coefficient, tail, target,
+          hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
+          htarget, htail, hcompletion⟩
+        change frame.nextCoefficient + 1 ≤ coefficient
+        omega
+    · have hselected : frame.nextCoefficient = coefficient :=
+        le_antisymm hcursorPending (le_of_not_gt hlater)
       have hselectedCompletion :
           frame.partialSum + frame.nextCoefficient * weight +
             listWeightedSum (weights.drop (frame.index + 1)) tail =
@@ -10346,15 +10349,15 @@ theorem dfs_advance_preserves_pending_completion
           target moduli frame.candidates tail hmoduli htarget htail
           hselectedCompletion
       by_cases hnonterminal : frame.index + 1 < weights.length
-      · apply hnotPush
+      · exfalso
+        apply hnotPush
         refine ⟨hnonterminal, ?_⟩
         intro hempty
         rw [hempty] at hviable
         simp at hviable
       · have hterminal : frame.index + 1 = weights.length := by omega
         have hdrop : weights.drop (frame.index + 1) = [] := by
-          rw [hterminal]
-          exact List.drop_length weights
+          simpa [hterminal] using (List.drop_length weights)
         have htailEmpty : tail = [] := by
           have htail' : tail ∈ boundedCoefficientLists r [] := by
             simpa [hdrop] using htail
@@ -10363,10 +10366,14 @@ theorem dfs_advance_preserves_pending_completion
         have hsuccess :
             frame.partialSum + frame.nextCoefficient * weight = target := by
           simpa using hselectedCompletion
-        exact hnotSuccess
-          ⟨hterminal, target, hviable, hsuccess⟩
+        exfalso
+        exact hnotSuccess ⟨hterminal, target, hviable, hsuccess⟩
   · refine ⟨pendingFrame, ?_, hframePending⟩
-    simpa [operationalAdvance, advanceOperationalFrames, hframes] using hancestor
+    simpa [operationalAdvance, advanceOperationalFrames, hframes] using
+      (Or.inr hancestor :
+        pendingFrame =
+          { frame with nextCoefficient := frame.nextCoefficient + 1 } ∨
+        pendingFrame ∈ rest)
 
 /-- A root-only state with a pending completion cannot be exhausted:
 the pending coefficient is bounded above by r and is not below the
