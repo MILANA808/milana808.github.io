@@ -139,3 +139,10 @@ Read-only Render variable-name inspection on the three Docker AKSI services (`ak
 ### Main chat / backend integration revalidation
 
 Current `index.html` at blob `daf657ed168cd50a125844fc7e38e54677fea0ca` still contains the server-model branch behind `if(false && $('aksiUseBackend')...)`. The visible main chat therefore does not call the remote `/api/chat` route through that branch. It can use WebLLM only if a browser-local model has been explicitly loaded; otherwise it falls through to the local native core. The separate `aksi-llm.js` module contains a backend gateway to `https://aksi-backend-4v6n.onrender.com/api/chat`, but the inspected main-page handler does not establish that it is wired into the primary chat path. This confirms a real integration gap, not a proof that the backend itself is down. Keep the route disabled until a provider-safe end-to-end test and explicit model/permission policy exist; never silently enable a paid provider.
+
+
+### Latest backend CI evidence and signing-mode gate
+
+The exact current `Milana-backend/main` SHA at this check is `8172e84d183081346c77be54bb1226beb533d5f2`, and the six Render services' latest deploy records show this same SHA as `live`. Five push workflows on this SHA completed successfully: backend deploy check, Backend CI, live backend smoke, Backend Tests and A2A Live Smoke. The live smoke log explicitly reports PASS for `/health`, `/ready`, `/aksi/cluster/status`, `/api/core/runtime` and `/api/identity`.
+
+However, the current `.github/workflows/live-smoke.yml` only checks `/health.status == healthy` and `/ready.ready == true`; it does not assert `signing_key_mode`. Therefore the green live smoke does **not** establish persistent signing-key custody. Draft PR [Milana-backend #95](https://github.com/MILANA808/Milana-backend/pull/95) adds a fail-closed check requiring `signing_key_mode` to be `environment` or `file` on both endpoints. It is intentionally not merged pending CI and confirmation that the persistent key exists (possibly in a linked environment group). The change prints only the mode, never the secret value.
