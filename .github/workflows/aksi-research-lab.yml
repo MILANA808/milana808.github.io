@@ -27,6 +27,37 @@ jobs:
         run: node --test tests/aksi-research-lab.test.cjs
       - name: Run T13.3 exact discovery and evaluator tests
         run: node --test research/lattice-lab/tests/t13_3_blind_discovery.test.cjs
+      - name: Run T13.4 native-order representation tests
+        run: node --test research/lattice-lab/tests/t13_4_representation_stability.test.cjs
+      - name: Execute T13.4 native-order representation experiment
+        run: |
+          python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-4-training.json
+          node research/lattice-lab/t13_4_representation_stability.cjs /tmp/aksi-t13-4-training.json /tmp/aksi-t13-4-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('/tmp/aksi-t13-4-report.json').read_text())
+          assert report['schema'] == 'aksi.t13.4-native-order-report.v2'
+          assert report['encoding_count'] == 3
+          assert report['native_orders_distinct']
+          assert report['canonical_round_trips_equal']
+          assert report['canonical_candidate_subspaces_equal']
+          print(json.dumps({
+              'classification': report['classification'],
+              'encoding_count': report['encoding_count'],
+              'native_orders_distinct': report['native_orders_distinct'],
+              'canonical_round_trips_equal': report['canonical_round_trips_equal'],
+              'canonical_candidate_subspaces_equal': report['canonical_candidate_subspaces_equal'],
+              'observation_counts': [run['decoded_observation_count'] for run in report['runs']],
+              'discovery_matrix_sha256': [run['discovery_matrix_sha256'] for run in report['runs']],
+              'claim_boundary': report['claim_boundary']
+          }, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-4-native-order-report
+          path: /tmp/aksi-t13-4-report.json
+          retention-days: 30
       - name: Verify T13.3 discovery code-blind isolation
         run: |
           python research/lattice-lab/t13_3_build_features.py --cases research/lattice-lab/t13_3_training_cases.json --output /tmp/aksi-t13-3-isolation-training.json
