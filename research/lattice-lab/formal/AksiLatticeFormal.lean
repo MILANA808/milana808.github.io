@@ -10249,10 +10249,6 @@ def DFSStateHasPendingCompletion
   ∃ frame, frame ∈ state.frames ∧
     DFSFrameHasPendingCompletion r weights frame
 
-/-- Popping an exhausted child cannot destroy a pending completion.
-The pending witness cannot belong to the child: its coefficient is at most
-the radius, while the exhausted child's cursor is radius plus one. Any
-pending witness in the parent or an older ancestor remains in the stack. -/
 /-- Invert one constructor of the bounded coefficient-list family.
 The head is a valid coefficient and the tail belongs to the remaining suffix. -/
 private theorem boundedCoefficientLists_cons_inv
@@ -10281,6 +10277,10 @@ private theorem boundedCoefficientLists_cons_inv
   exact ⟨(head.val : ℤ) - (r : ℤ), tail, rfl,
     hheadLower, hheadUpper, htail⟩
 
+/-- Popping an exhausted child cannot destroy a pending completion.
+The pending witness cannot belong to the child: its coefficient is at most
+the radius, while the exhausted child's cursor is radius plus one. Any
+pending witness in the parent or an older ancestor remains in the stack. -/
 theorem dfs_pop_preserves_pending_completion
     (r : ℕ) (weights : List ℤ)
     {state : DFSOperationalState}
@@ -10403,9 +10403,6 @@ theorem dfs_advance_preserves_pending_completion
           { frame with nextCoefficient := frame.nextCoefficient + 1 } ∨
         pendingFrame ∈ rest)
 
-/-- A root-only state with a pending completion cannot be exhausted:
-the pending coefficient is bounded above by r and is not below the
-root cursor, contradicting the root-exhaustion cursor guard. -/
 /-- A PUSH transition preserves a genuine pending completion.
 A witness for a later sibling remains in the advanced parent. A witness for
 the selected coefficient is transferred to the child: its remaining bounded
@@ -10448,6 +10445,7 @@ theorem dfs_push_preserves_pending_completion
       · refine ⟨pendingWeight, pendingCoefficient, tail, target,
           hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
           htarget, htail, hcompletion⟩
+        change parent.nextCoefficient + 1 ≤ pendingCoefficient
         omega
     · have hselected : pendingCoefficient = coefficient := by
         omega
@@ -10459,7 +10457,7 @@ theorem dfs_push_preserves_pending_completion
         simpa [hselected, hpendingWeightEq, hindex] using hcompletion
       have htailAtChild :
           tail ∈ boundedCoefficientLists r (weights.drop child.index) := by
-        rw [← hindex]
+        rw [hindex]
         exact htail
       have hdrop :
           weights.drop child.index =
@@ -10474,19 +10472,32 @@ theorem dfs_push_preserves_pending_completion
       have hnextWeight :
           weights[child.index]? = some (weights[child.index]'hnonterminal) := by
         simp
+      have hchildCoefficients :
+          nextCoefficient :: tail' ∈
+            boundedCoefficientLists r (weights.drop child.index) := by
+        rw [hdrop, ← htailEq]
+        exact htailAtChild
+      have hchildTailSum :
+          listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+            listWeightedSum (weights.drop child.index) tail := by
+        rw [htailEq]
       have hchildCompletion :
           child.partialSum +
-              nextCoefficient * (weights[child.index]'hnonterminal) +
-            listWeightedSum (weights.drop (child.index + 1)) tail' =
-              target := by
-        simpa [hsum, hdrop, htailEq, listWeightedSum] using
-          hselectedCompletion
+              listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+                target := by
+        calc
+          child.partialSum +
+              listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+              parent.partialSum + coefficient * weight +
+                listWeightedSum (weights.drop child.index) tail := by
+                  rw [hsum, hchildTailSum]
+          _ = target := hselectedCompletion
       have htargetViable :
           target ∈ pythonViableCandidatesExecutable
             r weights child.index child.partialSum moduli parent.candidates :=
         python_viable_candidates_executable_preserve_bounded_completion
           r weights child.index child.partialSum target moduli parent.candidates
-          tail' hmoduli htarget htail' hchildCompletion
+          (nextCoefficient :: tail') hmoduli htarget hchildCoefficients hchildCompletion
       have htargetChild : target ∈ child.candidates := by
         rw [hcandidates]
         exact htargetViable
@@ -10500,6 +10511,9 @@ theorem dfs_push_preserves_pending_completion
   · refine ⟨pendingFrame, ?_, hframePending⟩
     simp [operationalPushChild, advanceOperationalFrames, hframes, hancestor]
 
+/-- A root-only state with a pending completion cannot be exhausted:
+the pending coefficient is bounded above by r and is not below the
+root cursor, contradicting the root-exhaustion cursor guard. -/
 theorem dfs_root_exhaustion_impossible_of_pending_completion
     (r : ℕ) (weights : List ℤ)
     {state next : DFSOperationalState}
