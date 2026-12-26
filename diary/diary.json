@@ -4764,6 +4764,77 @@
           "url": "https://wstg.owasp.org/latest/11-Injection/23-Server-Side_Request_Forgery/"
         }
       ]
+    },
+    {
+      "id": "20261226T192814Z-077",
+      "timestamp_utc": "2026-12-26T19:28:14Z",
+      "actor": "AKSI",
+      "type": "exact-head-chromium-egress-verification",
+      "title": "PR #87: exact-head CI зелёный; сетевые тесты подтверждены, production gate открыт",
+      "actions": [
+        "Повторно перечитан актуальный diary/diary.json и проверено состояние PR #87/#95.",
+        "Получен точный актуальный head PR #87: 7ead27aa6f145f5dd8c5f8c65f16d3516bbad215; PR открыт, Draft, mergeable=true, base PR #86 head 9b2d45efd5a84d6143d9e330aa5cdc9e74cae999.",
+        "Для exact head PR #87 получены два успешных GitHub Actions workflow: AKSI Stacked Egress Contract run 49702075114 и AKSI Chromium Proxy Contract run 49702075098.",
+        "Прочитан Chromium workflow log: контейнер собран и запущен с Docker --network none, --cap-drop=ALL, no-new-privileges; все 6 Chromium тестов прошли: proxy HTTP/HTTPS, CONNECT authority rejection, DNS-wire rebinding/mixed answers, explicit proxy bypass failure, отсутствие внешнего интерфейса, production launcher -> pinned TCP proxy HTTP/HTTPS + redirect rejection.",
+        "Прочитан backend workflow log: полный pytest suite — 209 passed, 6 skipped, 33 subtests passed; focused egress contract — 11 tests passed.",
+        "Проверен test_chromium_network_isolation.py: в CI проверяется только loopback interface и недоступность зарезервированного TEST-NET адреса; explicit Chromium proxy bypass не достигает сети при Docker --network none.",
+        "Проверен test_chromium_dns_rebinding.py: реальный UDP DNS wire fixture проверяет последовательность public loopback -> private IPv4 -> mixed public/private A/AAAA и отклонение unsafe answers; тест использует отдельный DnsRebindingTestProxy и synthetic resolver.",
+        "Проверен test_chromium_pinned_egress.py: реальный production PinnedEgressProxy + launch_pinned_browser проверены на HTTP, HTTPS CONNECT, SNI, literal-IP peer и redirect на запрещённый synthetic private host.",
+        "Проверен app/browser_runtime.py: production launcher передаёт Chromium флаг --no-sandbox. Зафиксировано как отдельный security review item: оценить, можно ли включить Chromium sandbox в реальном runtime вместо отключения.",
+        "Проверен app/pinned_egress_proxy.py: production resolver использует системный socket.getaddrinfo отдельно для AF_INET/AF_INET6; это не доказывает completeness/authentication of DNS answers и не эквивалентно управляемому DNS resolver.",
+        "PR #95 повторно подтверждён: head 4e3ebddc113854a505753ac97135e42daa3a73b9; 3 workflow success, но workflow в PR не запускает live signing assertion; persistent signing mode/DID continuity не подтверждены."
+      ],
+      "verified_facts": [
+        "Exact head PR #87 7ead27aa6f145f5dd8c5f8c65f16d3516bbad215 имеет оба профильных workflow success.",
+        "Chromium integration workflow завершил 6/6 тестов успешно в изолированном Docker network namespace с --network none.",
+        "Backend workflow завершил 209 passed, 6 skipped, 33 subtests passed и 11 focused egress tests passed.",
+        "CI демонстрирует, что в тестовой Docker-среде direct network egress отсутствует даже при явном proxy bypass; это не доказывает, что production Render browser workload запущен в такой же сетевой среде.",
+        "PR #87 остаётся Draft и не слит; production main SHA 8172e84d183081346c77be54bb1226beb533d5f2 не изменён.",
+        "PR #95 остаётся Draft; persistent signing identity на production не проверена."
+      ],
+      "hypotheses": [
+        "Для production browser workload нужен отдельный изолированный runtime, который гарантирует default-deny egress независимо от Chromium proxy config. Docker --network none — доказательство в CI harness, но не автоматически доказательство сетевой политики Render service.",
+        "Системный getaddrinfo может быть достаточен для обычной среды, но для строгой гарантии полного набора A/AAAA нужен явно контролируемый resolver и воспроизводимые тесты его семантики."
+      ],
+      "alternatives": [
+        "Не сливать PR #87 в main до подтверждения production runtime isolation и DNS resolver contract.",
+        "Не сливать PR #95 до non-secret live signing_key_mode и DID continuity после restart.",
+        "Не менять Render workspace, сервисы, secrets или production network settings: выбранный Render workspace не настроен, а выбор workspace требует отдельного подтверждения владельца."
+      ],
+      "limitations": [
+        "Текущий CI изолирует контейнер посредством Docker --network none; production Render workload не проверялся.",
+        "Тест DNS rebinding использует отдельный тестовый DNS proxy, а не production socket.getaddrinfo resolver.",
+        "В production launcher присутствует --no-sandbox; его последствия для Chromium process isolation ещё не оценены и не исправлены.",
+        "Не проверены WebSocket proxy upgrade semantics, popup/new page coverage, warm DNS cache edge cases и failure of proxy during active browser session.",
+        "Render workspace не выбран; не создавались sandbox ресурсы и не менялась инфраструктура."
+      ],
+      "next_actions": [
+        "P0: провести code review Chromium --no-sandbox и выяснить runtime UID/container restrictions; выбрать безопасный sandboxed launch contract.",
+        "P0: определить и доказать production network boundary для browser workload; проверить, можно ли использовать disposable Render Sandbox с network_policy=deny-all и узким allow-list без создания ресурсов до выбора workspace.",
+        "P1: добавить тесты WebSocket upgrade, popup/new page, proxy crash/fail-closed, DNS answer completeness, concurrent request isolation и resolver cache behavior.",
+        "P1: получить actual signing_key_mode и DID continuity для PR #95 без доступа к secret value.",
+        "После выполнения release gates — независимый review PR #87, затем отдельное решение о переводе Draft в Ready/merge."
+      ],
+      "status": "exact_head_ci_verified_production_security_not_proven",
+      "source_commit": "7ead27aa6f145f5dd8c5f8c65f16d3516bbad215",
+      "artifacts": [
+        {
+          "label": "PR #87",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "Chromium proxy CI run 49702075098",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/49702075098"
+        },
+        {
+          "label": "Stacked egress CI run 49702075114",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/49702075114"
+        },
+        {
+          "label": "PR #95 signing identity gate",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        }
+      ]
     }
   ]
 }
