@@ -202,7 +202,7 @@ if (require.main === module) {
   const [inputPath, outputPath] = process.argv.slice(2);
   if (!inputPath || !outputPath) throw new Error('usage: node t13_4_representation_stability.cjs TRAIN.json REPORT.json');
   const report = runRepresentationStability(JSON.parse(fs.readFileSync(inputPath, 'utf8')));
-  fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\\n');
+  fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\n');
 }
 
 module.exports = {
