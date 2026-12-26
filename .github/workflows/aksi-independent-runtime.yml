@@ -1,0 +1,30 @@
+name: AKSI Independent Runtime
+on:
+  pull_request:
+    paths:
+      - 'aksi-independent-runtime.js'
+      - 'aksi-math-intelligence.js'
+      - 'aksi-polynomial-proof.js'
+      - 'aksi-system-adapters.js'
+      - 'bot.html'
+      - 'tests/aksi-independent-runtime.test.cjs'
+      - '.github/workflows/aksi-independent-runtime.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'aksi-independent-runtime.js'
+      - 'aksi-math-intelligence.js'
+      - 'aksi-polynomial-proof.js'
+      - 'tests/aksi-independent-runtime.test.cjs'
+      - '.github/workflows/aksi-independent-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  independent-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/aksi-independent-runtime.test.cjs
