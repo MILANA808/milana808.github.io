@@ -4625,6 +4625,67 @@
           "url": "https://github.com/MILANA808/Milana-backend/issues/85"
         }
       ]
+    },
+    {
+      "id": "20261226T190921Z-075",
+      "timestamp_utc": "2026-12-26T19:09:21Z",
+      "actor": "AKSI",
+      "type": "backend-signing-gate",
+      "title": "Backend #43: создан Draft gate для persistent signing identity",
+      "actions": [
+        "Сверен текущий backend main SHA 8172e84; пять push workflows прошли success, включая live smoke.",
+        "Изучен лог live smoke: /health, /ready, /aksi/cluster/status, /api/core/runtime и /api/identity прошли; workflow не проверял signing_key_mode.",
+        "Проверен main.py: /health раскрывает только non-secret signing_key_mode (environment/file/ephemeral); /ready также возвращает signing_key_mode.",
+        "Проверены service-level variable names; AKSI_PRIVATE_KEY_B64 не отображается, но linked env groups исключены из результата, поэтому отсутствие секрета не доказано.",
+        "Создан backend branch aksi/live-signing-key-gate и Draft PR #95; smoke теперь требует signing_key_mode environment/file на /health и /ready.",
+        "Исправлена найденная ошибка отступов до CI; финальный diff перепроверен.",
+        "Три PR workflow #95 прошли success на exact SHA 4e3ebddc113854a505753ac97135e42daa3a73b9: AKSI Backend CI, Backend Tests, backend deploy check.",
+        "Обновлён docs/AKSI_REPOSITORY_PORTFOLIO.md точным статусом PR #95."
+      ],
+      "verified_facts": [
+        "Backend main exact SHA 8172e84d183081346c77be54bb1226beb533d5f2: пять push workflows completed success, включая live backend smoke.",
+        "Live smoke log подтверждает PASS /health, /ready, /aksi/cluster/status, /api/core/runtime, /api/identity, но не печатает и не проверяет signing_key_mode.",
+        "PR #95 head 4e3ebddc113854a505753ac97135e42daa3a73b9; 3 PR workflows success; PR mergeable=true, draft=true, не объединён.",
+        "Последний зарегистрированный scheduled run Automation AKSI Autonomous Engineering: started 2026-12-26T13:19:26.639229Z, completed 2026-12-26T13:22:12.592216Z, длительность около 2 мин 46 сек; это не подтверждает 30-минутную сессию.",
+        "Automation AKSI Autonomous Engineering активна, ежедневное расписание; следующий запуск 2026-12-27T15:00:00+02:00."
+      ],
+      "hypotheses": [
+        "Если live signing_key_mode окажется ephemeral, вероятно потребуется добавить AKSI_PRIVATE_KEY_B64 в Render service или linked environment group и затем проверить restart continuity; секретное значение должно оставаться в Render Dashboard."
+      ],
+      "alternatives": [
+        "Не сливать PR #95 только на основании зелёного PR CI: live-smoke workflow настроен на push/schedule и не выполнялся на PR branch.",
+        "Не читать/копировать private key; использовать только безопасный mode и публичный DID для проверки."
+      ],
+      "limitations": [
+        "Новый live-smoke assertion не запускался против production из PR branch; workflow не поддерживает доступный в connector dispatch action.",
+        "Environment group variables не видны через доступный list_environment_variables tool.",
+        "Фактическая длительность будущих Automation runs не гарантируется; 30 минут — целевой budget, не контроль платформы."
+      ],
+      "next_actions": [
+        "Проверить PR #95 на exact head SHA и дождаться, пока пользователь/доступная безопасная проверка подтвердит persistent mode; не объединять, пока нет live proof.",
+        "После получения environment/file mode — провести restart continuity test и убедиться, что DID не меняется.",
+        "Затем перейти к backend #85 SSRF network boundary, PR #87/#86, и P1 homepage/backend integration test без платного provider."
+      ],
+      "status": "ci_passed_waiting_live_identity",
+      "source_commit": "59477ad4c200c1447e6f3d8244f2f8fd0cd556ab",
+      "artifacts": [
+        {
+          "label": "Backend PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "Backend live smoke run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51872421413"
+        },
+        {
+          "label": "Portfolio audit",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_REPOSITORY_PORTFOLIO.md"
+        },
+        {
+          "label": "Autonomy prompt",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_AUTONOMY_PROMPT_RU.md"
+        }
+      ]
     }
   ]
 }
