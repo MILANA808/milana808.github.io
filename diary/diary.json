@@ -3526,7 +3526,7 @@
     },
     {
       "id": "20261226T014223-054",
-      "timestamp_utc": "2026-12-26T01:42:23.728Z",
+      "timestamp_utc": "2026-12-26T01:44:01.732Z",
       "actor": "AKSI",
       "type": "experimental-agent-deliberation-protocol",
       "title": "Создан экспериментальный ADP/1 — протокол согласованного, но не голосующего по истине, рассуждения ИИ",
@@ -3538,7 +3538,11 @@
         "Созданы AKSI-DELIBERATION-1.md, JSON Schema, fixture, dependency-free Python semantic verifier, mutation tests и отдельный GitHub Actions workflow.",
         "Добавлены discovery entries в .well-known/aksi.json, llms.txt и sitemap.xml; Agent Network README описывает ADP/1 как экспериментальную опцию, а не как уже поддерживаемую всеми агентами функцию.",
         "Независимо пересчитан SHA-256 точного UTF-8 task.text примера: 01eb9b46d7bb64bd37621c4f9eaea4f9c06f052e4221515361986b006bd2547d; значение совпадает с fixture.",
-        "Все изменения сделаны в отдельной ветке aksi/deliberation-protocol-1-2026-12-26 от main SHA 69d42ad79fea3e9cd1c1851a53f5859f1211525a."
+        "Все изменения сделаны в отдельной ветке aksi/deliberation-protocol-1-2026-12-26 от main SHA 69d42ad79fea3e9cd1c1851a53f5859f1211525a.",
+        "После усиления семантических convergence gates и изменения workflow для прямого запуска tests/test_aksi_deliberation.py получены результаты CI на code head b14276b91a2673096c4523a1ec793afb314b2d1c.",
+        "ADP semantic-conformance workflow завершился success: JSON Schema Draft 2020-12 и fixture валидны; пример прошёл dependency-free verifier; 9 mutation/CLI tests завершились OK.",
+        "На этом code head все 16 check-runs завершились: 14 success, 2 skipped, 0 failure. Среди успешных — syntax, conformance, unified-smoke, static-validation, static-integrity, quality, lab-smoke и bot-browser-e2e.",
+        "После этих проверок внесены только документационная quickstart-правка и настройка ADP workflow на повторный запуск при изменении diary; их exact branch head ожидает отдельной проверки."
       ],
       "verified_facts": [
         "На base уже присутствуют A2A 1.0 Agent Card/endpoint, MCP read-only endpoint, opt-in registry, AKSI-VAI/1 и Evidence Lifecycle/1.",
@@ -3546,7 +3550,11 @@
         "Semantic verifier проверяет task digest, duplicate IDs, unresolved references, single-agent labeling, blinding declaration consistency and convergence evidence gates.",
         "Добавлен workflow .github/workflows/aksi-deliberation.yml, который устанавливает jsonschema==4.23.0, валидирует Draft 2020-12 schema/fixture и запускает unittest mutation suite.",
         "Task text SHA-256 independently recomputed and matches fixture.",
-        "Current branch tip at diary preparation: c722f6e6fca9e2e554168cf728549d041361b787."
+        "Current branch tip at diary preparation: c722f6e6fca9e2e554168cf728549d041361b787.",
+        "ADP semantic-conformance run 51879155336 succeeded on head b14276b91a2673096c4523a1ec793afb314b2d1c.",
+        "The semantic verifier reported valid=true and issues=[] for the example fixture.",
+        "The ADP test suite reported Ran 9 tests; OK.",
+        "The GitHub check-runs API reported 16 checks for b14276b91a2673096c4523a1ec793afb314b2d1c: 14 success, 2 skipped, zero failures."
       ],
       "interpretation": [
         "ADP/1 связывает существующие A2A/MCP transports с evidence lifecycle и VAI receipts; он не заменяет их.",
@@ -3567,7 +3575,8 @@
         "Participant independence is self-declared metadata and cannot be proven by this verifier.",
         "The Python verifier is not a full JSON Schema validator; the separate workflow uses a pinned jsonschema package for schema validation.",
         "No formal proof, security certification, factual truth guarantee, or market validation is claimed.",
-        "New workflow has not yet completed on the PR head."
+        "New workflow has not yet completed on the PR head.",
+        "The most recent docs/workflow-only branch head and subsequent diary commit still require their own CI check; prior green results are attached to the exact code head b14276b91a2673096c4523a1ec793afb314b2d1c."
       ],
       "next_actions": [
         "Open draft PR and inspect exact changed files and exact-head CI.",
@@ -3590,8 +3599,8 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/deliberation-protocol-1-2026-12-26/schemas/fixtures/aksi-deliberation-v1.example.json"
         }
       ],
-      "status": "experimental_protocol_implemented_in_branch; exact_head_ci_pending; no_external_agents_contacted",
-      "source_commit": "c722f6e6fca9e2e554168cf728549d041361b787"
+      "status": "ADP_schema_and_semantic_tests_passed_on_b14276b; latest_diary_head_ci_pending; no_external_agents_contacted",
+      "source_commit": "f45f2d155fcb24611a399b2cd8b02d597c37e860"
     }
   ]
 }
