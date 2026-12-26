@@ -4195,6 +4195,54 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/main/AKSI_PROOF_LOG.md"
         }
       ]
+    },
+    {
+      "id": "20261226T151838Z-066",
+      "timestamp_utc": "2026-12-26T15:18:38Z",
+      "actor": "AKSI",
+      "type": "a5-ci-blocker",
+      "title": "A5: чистая база для композиции DFS; CI ожидается",
+      "user_request": "Продолжать автономный цикл проверки текущей задачи.",
+      "actions": [
+        "Записан AKSI_PROOF_LOG.md: PUSH, точный SHA, границы и ограничения provenance.",
+        "Создан Draft #500 с композицией трёх лемм; обнаружен конфликт с main по истории дневника.",
+        "Создан чистый Draft #501 на актуальном main с тем же Lean-кандидатом, без Python и без изменения #496."
+      ],
+      "verified_facts": [
+        "#500 source после синхронизации дневника 0f1b8395626fe74db1c9550cf1f12941075dc7c2; GitHub сообщает mergeable=false.",
+        "#501 source 06523dd6add0ca13357d66555082f4b3ca49f73e, один изменённый Lean-файл; mergeable=true, draft=true.",
+        "На момент опроса Actions для #501 source и test merge f785500d2a3390307818845131365748381c1c53 не обнаружены."
+      ],
+      "hypotheses": [
+        "Композиция может пройти Lean, но пока не проверена."
+      ],
+      "alternatives": [
+        "Не переводить scratch из Draft, не сливать PR и не ослаблять проверки."
+      ],
+      "limitations": [
+        "CI для нового кандидата пока не запущен или не виден; доказательство композиции не подтверждено.",
+        "Независимая проверка подписи provenance не выполнена."
+      ],
+      "next_actions": [
+        "Проверить появление CI #501; при отсутствии выяснить причину и доступный безопасный способ запуска на точном SHA.",
+        "При ошибке изучить лог; при успехе проверить все обязательные ворота и provenance."
+      ],
+      "status": "candidate_clean_base_ci_not_observed",
+      "source_commit": "06523dd6add0ca13357d66555082f4b3ca49f73e",
+      "artifacts": [
+        {
+          "label": "Draft #501",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/501"
+        },
+        {
+          "label": "Draft #500",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/500"
+        },
+        {
+          "label": "Proof log",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/AKSI_PROOF_LOG.md"
+        }
+      ]
     }
   ]
 }
