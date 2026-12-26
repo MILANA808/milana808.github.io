@@ -8,7 +8,11 @@ const {
   encodeReorderedEnvelope, decodeReorderedEnvelope
 } = require('../t13_4_representation_stability.cjs');
 
-function ordered(rows) {\n  return [...rows].sort((a,b) => a.trace_sha256.localeCompare(b.trace_sha256) || a.event_seq - b.event_seq);\n}\n\nfunction training() {
+function ordered(rows) {
+  return [...rows].sort((a,b) => a.trace_sha256.localeCompare(b.trace_sha256) || a.event_seq - b.event_seq);
+}
+
+function training() {
   const ids = ['trace-a', 'trace-b'];
   const values = [[1,2],[2,4],[3,6],[4,8],[5,10],[6,12]];
   return {
