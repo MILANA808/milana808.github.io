@@ -34,6 +34,24 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
     </article>
   </section>
 
+  <section class="panel" aria-labelledby="mcpTitle">
+    <div class="row"><h2 id="mcpTitle">Connect AKSI tools with MCP</h2><span class="pill"><span class="dot" id="mcpDot"></span><span id="mcpHealth">Checking MCP tools…</span></span></div>
+    <p class="small muted">Connect any compatible MCP client to AKSI's stateless Streamable HTTP server. The public tools are read-only: agent identity, specialist discovery, bounded arithmetic and evidence-aware reasoning.</p>
+    <div class="endpoint" id="mcpUrl">https://aksi-backend-ym4b.onrender.com/mcp</div>
+    <div class="row" style="margin-top:12px">
+      <button class="button" id="copyMcp" type="button">Copy MCP endpoint</button>
+      <a class="small" href="https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_MCP_SERVER.md" target="_blank" rel="noopener">Connection guide and examples</a>
+    </div>
+    <p class="small muted">Protocol: MCP 2026-07-28 · Streamable HTTP · POST · JSON-RPC 2.0</p>
+    <div class="grid">
+      <div><strong>aksi.agent_info</strong><p class="small muted">Identity and capabilities</p></div>
+      <div><strong>aksi.list_specialists</strong><p class="small muted">Local specialist agents</p></div>
+      <div><strong>aksi.calculate</strong><p class="small muted">Restricted arithmetic</p></div>
+      <div><strong>aksi.ask</strong><p class="small muted">Local multi-agent synthesis</p></div>
+    </div>
+    <p class="small muted">Safety boundary: these public MCP tools cannot click buttons, submit forms, change accounts, spend money or execute arbitrary code. Authenticated owner-approved actions remain separate.</p>
+  </section>
+
   <section class="panel" aria-labelledby="chatTitle">
     <h2 id="chatTitle">Talk to AKSI</h2>
     <label class="small muted" for="message">Message</label>
@@ -106,7 +124,25 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 80px}h1{font-size:clamp
     } catch (e) {
       $("healthText").textContent = "Endpoint not reachable from this browser";
     }
+    try {
+      const r = await fetch(API + "/api/mcp/status", {headers: {"Accept":"application/json"}});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const s = await r.json();
+      $("mcpDot").classList.add("ok");
+      $("mcpHealth").textContent = s.tools.length + " MCP tools online";
+    } catch (e) {
+      $("mcpHealth").textContent = "MCP tools not reachable";
+    }
   }
+  $("copyMcp").addEventListener("click", async () => {
+    const button = $("copyMcp");
+    try {
+      await navigator.clipboard.writeText(API + "/mcp");
+      button.textContent = "Copied";
+    } catch (e) {
+      button.textContent = "Copy unavailable — select the URL";
+    }
+  });
   $("send").addEventListener("click", async () => {
     const text = $("message").value.trim();
     if (!text) { $("response").textContent = "Write a message first."; return; }
