@@ -55,20 +55,21 @@ const expected = [
   '/opt/aksi/research/lattice-lab/t13_3_discover_cli.cjs',
   '/opt/aksi/research/lattice-lab/t13_3_training_discovery.js',
   '/opt/aksi/research/structure-discovery/discovery.js',
-  '/opt/aksi/runner.cjs'
+  '/opt/aksi/runner.cjs',
+  '/opt/aksi/training.json'
 ].sort();
 visible.sort();
 if (JSON.stringify(visible) !== JSON.stringify(expected)) {
   throw new Error('unexpected sandbox file set: ' + JSON.stringify(visible));
 }
 process.argv = ['node', '/opt/aksi/research/lattice-lab/t13_3_discover_cli.cjs',
-  '/input/training.json', '/output/report.json'];
+  '/opt/aksi/training.json', '/tmp/report.json'];
 require('/opt/aksi/research/lattice-lab/t13_3_discover_cli.cjs');
 const mountInfo = fs.readFileSync('/proc/self/mountinfo', 'utf8')
   .split('\n')
   .filter((line) => line.includes('/opt/aksi') || line.includes('/input') ||
     line.includes('/output') || line.includes('/tmp'));
-fs.writeFileSync('/output/container-isolation.json', JSON.stringify({
+fs.writeFileSync('/tmp/container-isolation.json', JSON.stringify({
   schema: 'aksi.t13.3-container-isolation.v1',
   node_version: process.version,
   visible_files: visible,
@@ -124,9 +125,10 @@ def main() -> None:
         os.chmod(runner_path, 0o444)
         mounted_hashes["runner.cjs"] = sha256(runner_path.read_bytes())
 
-        input_path = temp_root / "training.json"
-        input_path.write_bytes(training_bytes)
-        os.chmod(input_path, 0o444)
+        training_path = sandbox / "training.json"
+        training_path.write_bytes(training_bytes)
+        os.chmod(training_path, 0o444)
+        mounted_hashes["training.json"] = sha256(training_bytes)
 
         command = [
             "docker", "run", "--rm",
@@ -137,12 +139,10 @@ def main() -> None:
             "--memory=512m",
             "--cpus=1",
             "--read-only",
-            "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
             "--user", "65534:65534",
             "--workdir", "/opt/aksi/research/lattice-lab",
             "--mount", f"type=bind,src={sandbox.resolve()},dst=/opt/aksi,readonly",
-            "--mount", f"type=bind,src={input_path.resolve()},dst=/input/training.json,readonly",
-            "--mount", f"type=bind,src={output_dir.resolve()},dst=/output",
+            "--mount", f"type=bind,src={output_dir.resolve()},dst=/tmp",
             IMAGE,
             "node", "/opt/aksi/runner.cjs",
         ]
@@ -181,7 +181,7 @@ def main() -> None:
                 "root_filesystem": "read-only",
                 "source_mount": "read-only",
                 "training_mount": "read-only",
-                "output_mount": "separate writable directory only",
+                "output_mount": "separate writable /tmp directory only",
                 "user": "65534:65534",
                 "capabilities": "all dropped",
                 "no_new_privileges": True,
