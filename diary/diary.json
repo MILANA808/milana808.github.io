@@ -5358,6 +5358,87 @@
         "Update diary after each implementation and release checkpoint."
       ],
       "source_commit": "6d8457385ffd8d0bc5014f8f28e07de842871c71"
+    },
+    {
+      "id": "axi2-audit-20261226T215503279Z",
+      "timestamp_utc": "2026-12-26T21:55:03.279Z",
+      "actor": "AKSI",
+      "type": "axi-2-production-audit",
+      "title": "AXI 2.0: повторный аудит backend, Render, CORS и хранения миров",
+      "user_request": "Продолжить AXI 2.0 с актуального production-аудита, не начинать заново.",
+      "actions": [
+        "Повторно проверены default-branch commits и структуры MILANA808/AKSI-, MILANA808/Milana-backend, MILANA808/aksi_apps, MILANA808/Aksi-love и MILANA808/milana808.github.io.",
+        "Подтверждён frontend main SHA 6d8457385ffd8d0bc5014f8f28e07de842871c71; Render static service axi-living-universe указывает на тот же commit и имеет deploy status live.",
+        "Подтверждён backend main SHA 8172e84d183081346c77be54bb1226beb533d5f2; canonical service aksi-backend-ym4b подключён к MILANA808/Milana-backend main и имеет последний deploy status live на том же SHA.",
+        "Проверен config.js: frontend направляет запросы на https://aksi-backend-ym4b.onrender.com.",
+        "Изучены backend app/api/core.py, app/api/route_auth.py, app/api/web_agent.py, app/core/memory.py, app/task_store.py и тесты persistent memory/task backup.",
+        "Подтверждены существующие owner-scoped task endpoints, bearer-session authentication, SQLite task store с RECOVERABLE states, SQLite dialogue memory и backup/restore для задач.",
+        "В текущем наборе app/api маршрутов не найден отдельный authenticated CRUD API для world projects; старый aksi-globe использует in-memory snapshots и JSONL-файл истории.",
+        "Проверен Render: существует несколько параллельных web services, подключённых к одному backend repository; frontend config использует aksi-backend-ym4b. Никакие сервисы не удалялись и не перенастраивались.",
+        "Проверены имена переменных canonical backend service: AKSI_CORS_ORIGINS присутствует, но значение переменной через безопасный read-only список недоступно.",
+        "Сверен render.yaml: его committed default для AKSI_CORS_ORIGINS содержит только https://milana808.github.io; это не доказывает текущее runtime значение Render.",
+        "Проверены Render request logs и HTTP metrics за корректный интервал 2026-12-26T21:00:00Z—2026-12-26T21:55:03.279Z (не позднее timestamp этой записи): для frontend и canonical backend данные не возвращены.",
+        "Публичный page reader не смог получить homepage, world route, backend /health, /ready и /api/core/runtime; это фиксируется как невозможность независимой проверки через данный канал, а не как доказательство недоступности сервисов.",
+        "Проверены PR #503 дневника: все девять GitHub Actions workflows завершились success на точном HEAD 5f6dd06ebac68a3b84b2ebf24463ac26edc08b8f; PR переведён из Draft и объединён.",
+        "Diary PR #503 merge commit: 0ab15e49eba243f80d4935e0959cc7ff97815218."
+      ],
+      "artifacts": [
+        {
+          "label": "AXI production",
+          "url": "https://axi-living-universe.onrender.com"
+        },
+        {
+          "label": "AXI 3D world",
+          "url": "https://axi-living-universe.onrender.com/world.html"
+        },
+        {
+          "label": "Frontend main",
+          "url": "https://github.com/MILANA808/AKSI-/commit/6d8457385ffd8d0bc5014f8f28e07de842871c71"
+        },
+        {
+          "label": "Backend main",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/8172e84d183081346c77be54bb1226beb533d5f2"
+        },
+        {
+          "label": "Merged diary PR #503",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/503"
+        },
+        {
+          "label": "Diary merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/0ab15e49eba243f80d4935e0959cc7ff97815218"
+        }
+      ],
+      "status": "audit_complete_live_api_and_browser_verification_blocked",
+      "verified_facts": [
+        "Frontend production deploy is live and matches frontend main SHA 6d8457385ffd8d0bc5014f8f28e07de842871c71.",
+        "Canonical backend Render deploy is live and matches backend main SHA 8172e84d183081346c77be54bb1226beb533d5f2.",
+        "Frontend configuration points to the canonical aksi-backend-ym4b service.",
+        "Backend code contains authenticated owner-scoped task management, durable SQLite stores at code level, and recovery/backup logic.",
+        "The checked-in backend render.yaml default CORS origin is milana808.github.io; actual Render environment value was not visible to the audit.",
+        "No dedicated account-scoped world-project CRUD endpoint was found in the inspected FastAPI app/api route set.",
+        "All nine PR #503 workflow runs completed successfully and PR #503 was merged."
+      ],
+      "hypotheses": [
+        "If the live AKSI_CORS_ORIGINS value still matches render.yaml default, browser requests from axi-living-universe.onrender.com will fail CORS. This must be tested with an actual preflight before changing production configuration.",
+        "SQLite project persistence may not survive Render instance replacement unless its configured path is backed by a persistent disk or external database; the inspected service details did not expose a configured persistent disk."
+      ],
+      "limitations": [
+        "No live browser E2E interaction was performed in this audit.",
+        "The public reader could not independently retrieve live service endpoints, and queried Render request logs/metrics were empty for the selected time window.",
+        "The value of AKSI_CORS_ORIGINS is not available through the safe environment-variable-name listing; it was not modified.",
+        "No Render disk, database, external storage, or paid service was provisioned.",
+        "No backend/frontend application source code was changed in this audit checkpoint.",
+        "Image/video model provider credentials and GPU runtime are not confirmed; no media generation is claimed."
+      ],
+      "next_actions": [
+        "Run a real browser preflight from the AXI origin and verify /health, /ready and POST /api/chat; change AKSI_CORS_ORIGINS only after preserving the current allowlist and confirming the missing origin.",
+        "Choose an affordable durable storage target for world projects. Do not assume SQLite on the free service filesystem is durable across deploys; do not provision paid resources without explicit approval.",
+        "Implement authenticated owner-scoped world project/version CRUD in Milana-backend, with bounded JSON schema validation, size limits, optimistic versioning and isolated tests.",
+        "Connect the world editor to the authenticated API while retaining local export/import as a fallback.",
+        "Build an agent task panel against the existing /api/agent/tasks and /api/core/tasks endpoints, respecting bearer auth and one-time approvals.",
+        "Add real media provider adapters only after an actual runtime and model availability are configured and tested."
+      ],
+      "source_commit": "8172e84d183081346c77be54bb1226beb533d5f2"
     }
   ]
 }
