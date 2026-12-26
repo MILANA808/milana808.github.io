@@ -1,0 +1,49 @@
+name: AKSI Training Reproducibility
+
+on:
+  pull_request:
+    paths:
+      - "scripts/train_aksi_archive_model.cjs"
+      - "datasets/aksi-archive-theorem-corpus-v1.json"
+      - "aksi-visible-neural-lab.js"
+      - "training-results/**"
+      - ".github/workflows/aksi-training-reproducibility.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact PR merge ref
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Rebuild training model and report
+        run: node scripts/train_aksi_archive_model.cjs
+      - name: Validate neutral seed and report/model hashes
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const report = JSON.parse(fs.readFileSync('training-results/latest-report.json', 'utf8'));
+          const model = fs.readFileSync('training-results/aksi-theorem-pretrained.json');
+          const hash = crypto.createHash('sha256').update(model).digest('hex');
+          if (report.parameters.seed !== 20261203) throw new Error('training seed is not neutral');
+          if (report.model.sha256 !== hash) throw new Error('model SHA-256 mismatch');
+          if (report.model.file !== 'aksi-theorem-pretrained.json') throw new Error('unexpected model file');
+          console.log(JSON.stringify({seed: report.parameters.seed, modelSha256: hash, parameterCount: report.model.parameterCount, testMetrics: report.metrics.test}, null, 2));
+          NODE
+      - name: Upload regenerated model and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: aksi-training-regenerated
+          path: |
+            training-results/aksi-theorem-pretrained.json
+            training-results/training-report.json
+            training-results/latest-report.json
+          if-no-files-found: error
+          retention-days: 14
