@@ -4243,6 +4243,46 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/main/AKSI_PROOF_LOG.md"
         }
       ]
+    },
+    {
+      "id": "20261226T153836Z-067",
+      "timestamp_utc": "2026-12-26T15:38:36Z",
+      "actor": "AKSI",
+      "type": "a5-ci-fix",
+      "title": "A5: исправлена область видимости кандидата",
+      "user_request": "Продолжать работу над существенным результатом.",
+      "actions": [
+        "Проверены CI #501 и логи; обнаружены неизвестные идентификаторы DFSStateHasPendingCompletion и DFSStep вне namespace.",
+        "На ветке #501 кандидат помещён в namespace AksiLatticeFormal."
+      ],
+      "verified_facts": [
+        "Предыдущий SHA 06523dd6add0ca13357d66555082f4b3ca49f73e: Lean build failed, regression и Velvet success; provenance skipped.",
+        "Исправление записано в 8d33b0e05554d122aef09efc0c2e71c66dde9a0d; новый CI пока не наблюдался."
+      ],
+      "hypotheses": [
+        "Исправление namespace может устранить ошибки; это не подтверждено сборкой."
+      ],
+      "alternatives": [
+        "Не сливать PR и не ослаблять проверки."
+      ],
+      "limitations": [
+        "Новый SHA не проверен Lean; независимая проверка подписи не выполнена."
+      ],
+      "next_actions": [
+        "Проверить CI нового SHA и исправить оставшиеся ошибки по логам."
+      ],
+      "status": "awaiting_ci",
+      "source_commit": "8d33b0e05554d122aef09efc0c2e71c66dde9a0d",
+      "artifacts": [
+        {
+          "label": "Draft #501",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/501"
+        },
+        {
+          "label": "Failed build",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51967040205"
+        }
+      ]
     }
   ]
 }
