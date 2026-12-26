@@ -5377,7 +5377,7 @@
         "Проверен Render: существует несколько параллельных web services, подключённых к одному backend repository; frontend config использует aksi-backend-ym4b. Никакие сервисы не удалялись и не перенастраивались.",
         "Проверены имена переменных canonical backend service: AKSI_CORS_ORIGINS присутствует, но значение переменной через безопасный read-only список недоступно.",
         "Сверен render.yaml: его committed default для AKSI_CORS_ORIGINS содержит только https://milana808.github.io; это не доказывает текущее runtime значение Render.",
-        "Проверены Render request logs и HTTP metrics за 2026-12-26T21:00:00Z—2026-12-27T00:00:00Z: для frontend и canonical backend в этом интервале данных не возвращено.",
+        "Проверены Render request logs и HTTP metrics за корректный интервал 2026-12-26T21:00:00Z—2026-12-26T21:55:03.279Z (не позднее timestamp этой записи): для frontend и canonical backend данные не возвращены.",
         "Публичный page reader не смог получить homepage, world route, backend /health, /ready и /api/core/runtime; это фиксируется как невозможность независимой проверки через данный канал, а не как доказательство недоступности сервисов.",
         "Проверены PR #503 дневника: все девять GitHub Actions workflows завершились success на точном HEAD 5f6dd06ebac68a3b84b2ebf24463ac26edc08b8f; PR переведён из Draft и объединён.",
         "Diary PR #503 merge commit: 0ab15e49eba243f80d4935e0959cc7ff97815218."
