@@ -10249,6 +10249,32 @@ def DFSStateHasPendingCompletion
   ∃ frame, frame ∈ state.frames ∧
     DFSFrameHasPendingCompletion r weights frame
 
+/-- Popping an exhausted child cannot destroy a pending completion.
+The pending witness cannot belong to the child: its coefficient is at most
+the radius, while the exhausted child's cursor is radius plus one. Any
+pending witness in the parent or an older ancestor remains in the stack. -/
+theorem dfs_pop_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ)
+    {state : DFSOperationalState}
+    (child parent : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (hframes : state.frames = child :: parent :: rest)
+    (hcursor : child.nextCoefficient = (r : ℤ) + 1)
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights (operationalPop state) := by
+  rcases hpending with ⟨frame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hframeEq | hancestorMem
+  · subst frame
+    rcases hframePending with
+      ⟨weight, coefficient, tail, target, _hweight,
+        _hcoefficientLower, hcoefficientUpper, hcursorPending,
+        _htarget, _htail, _hcompletion⟩
+    omega
+  · refine ⟨frame, ?_, hframePending⟩
+    simpa [operationalPop, hframes] using hancestorMem
+
 /-- A root-only state with a pending completion cannot be exhausted:
 the pending coefficient is bounded above by r and is not below the
 root cursor, contradicting the root-exhaustion cursor guard. -/
