@@ -55,11 +55,14 @@ jobs:
           registry = json.load(open("/tmp/registry.json", encoding="utf-8"))
           assert registry["protocol"] == "A2A"
           assert registry["protocol_version"] == "1.0"
+          assert registry["protocols"]["tool_interface"] == {"name": "MCP", "version": "2026-07-28"}
           aksi = next(agent for agent in registry["agents"] if agent["id"] == "aksi")
           assert aksi["name"] == "AKSI"
           assert aksi["agent_card"].endswith("/.well-known/agent-card.json")
           assert aksi["endpoint"].endswith("/a2a")
-          print("Registry valid; AKSI is discoverable.")
+          assert aksi["mcp_endpoint"].endswith("/mcp")
+          assert aksi["mcp_protocol_version"] == "2026-07-28"
+          print("Registry valid; AKSI is discoverable through A2A and MCP.")
           PY
 
       - name: Validate deployed Agent Card with transient retry
