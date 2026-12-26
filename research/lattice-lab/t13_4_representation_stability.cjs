@@ -104,7 +104,7 @@ function decodeReorderedEnvelope(encoded, input) {
     throw new TypeError('wrong reordered-envelope format');
   }
   const order = encoded.payload.dimensions.map(label => {
-    const match = /^z(\\d+)$/.exec(label);
+    const match = /^z(\d+)$/.exec(label);
     if (!match) throw new TypeError('invalid opaque dimension label');
     return Number(match[1]);
   });
