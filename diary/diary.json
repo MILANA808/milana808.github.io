@@ -4096,6 +4096,79 @@
       ],
       "status": "exact_head_ci_in_progress; dfs_push_preserves_pending_completion_not_yet_verified",
       "source_commit": "61ad6dad78383b3e3a658a7ac878454fe35a922f"
+    },
+    {
+      "id": "20261226T020221Z-064",
+      "timestamp_utc": "2026-12-26T02:02:21.181Z",
+      "actor": "AKSI",
+      "type": "a5-push-ci-failure-and-repair",
+      "title": "A5 PUSH: разобран отказ Lean; исправлена структура доказательства и повторно запущен CI",
+      "user_request": "«Акси ошибки (((((( Акси действуй гениально. Ошибки недопустимы!!!!»",
+      "actions": [
+        "Получен полный лог Lean job для exact head 61ad6dad78383b3e3a658a7ac878454fe35a922f; причина отказа классифицирована как ошибки исходного Lean-доказательства, не инфраструктуры.",
+        "Установлены parser errors: docstring комментарии pop и root exhaustion были оставлены непосредственно перед вставленными новыми декларациями, а не перед документируемыми теоремами.",
+        "Установлена арифметическая ошибка в ветви более позднего коэффициента: цель курсора явно не была приведена к parent.nextCoefficient + 1 ≤ pendingCoefficient.",
+        "Установлена ошибка направления переписывания индекса: hindex имеет вид child.index = parent.index + 1, поэтому корректно переписывать child.index вперёд.",
+        "Установлена ключевая логическая ошибка переноса: теорема executable viability preservation требует полный список коэффициентов для weights.drop child.index, то есть nextCoefficient :: tail', а не только tail'.",
+        "Исправлены docstring позиции, явная cursor inequality, направление index rewrite и передача полного дочернего coefficient list. Для weighted sum введена явная промежуточная equality, чтобы не раскрывать рекурсивную функцию simp целиком.",
+        "Исправленный Lean файл отправлен в ветку commit 12a785fbe244f7521961a2540b7db5f743a36930.",
+        "PR #496 перенаправлен на актуальную base main commit b81ebaab7717218efedf05db41130ccceb02a311. PR остаётся открытым, не слитым.",
+        "Повторный exact-head CI suite 51881157451 создан для исправленного commit; на момент записи regression и Velvet jobs выполняются, Lean build job queued."
+      ],
+      "verified_facts": [
+        "Первый exact-head Lean build для 61ad6dad78383b3e3a658a7ac878454fe35a922f завершился failure.",
+        "Лог содержал parser errors на строках 10255 и 10408, omega failure на 10451, rewrite failure на 10462, simp maxRecDepth на 10482 и application type mismatch на 10489.",
+        "В исправленном варианте список коэффициентов для viability preservation изменён с tail' на nextCoefficient :: tail'; membership доказательство отдельно выведено из decomposition lemma.",
+        "Исправленный source commit: 12a785fbe244f7521961a2540b7db5f743a36930.",
+        "PR #496: open, merged=false, base main SHA b81ebaab7717218efedf05db41130ccceb02a311, head SHA 12a785fbe244f7521961a2540b7db5f743a36930.",
+        "Повторный pipeline run 51881157451: signed-sum finite regression in_progress; Velvet pilot in_progress; Lean build/checker/axiom job queued.",
+        "Проверка кода не доказывает theorem; exact-head Lean build и все обязательные audits ещё не завершились."
+      ],
+      "interpretation": [
+        "Ошибки первого варианта были полезными контрпримерами: они выявили неверную передачу остаточного коэффициентного списка между родителем и ребёнком.",
+        "Исправленный вариант соответствует структуре состояния: коэффициент текущего веса дочернего кадра должен быть включён в suffix witness, который проверяет executable filter."
+      ],
+      "hypotheses": [
+        "После исправления типов и списка коэффициентов Lean может выявить дополнительные algebraic или list membership obligations; их нельзя считать устранёнными до завершения CI."
+      ],
+      "alternatives": [
+        "Не отключать warnings-as-errors, LeanChecker, axiom audit или placeholder scan.",
+        "Не менять Python реализацию, DFSOperationalStateInvariant или initial_state_invariant.",
+        "Не сливать PR, пока все обязательные exact-head checks не станут зелёными."
+      ],
+      "limitations": [
+        "Исправленный commit 12a785fbe244f7521961a2540b7db5f743a36930 ещё не прошёл Lean build.",
+        "LeanChecker, axiom audit, placeholder scan, provenance и полный required check suite не подтверждены на исправленном SHA.",
+        "Теорема dfs_push_preserves_pending_completion остаётся кандидатом, не доказанной.",
+        "Diary entry записывается в ветку PR, чтобы не продвигать main и не создавать повторное отставание PR base."
+      ],
+      "next_actions": [
+        "Дождаться Lean build на 12a785fbe244f7521961a2540b7db5f743a36930.",
+        "Если Lean build падает, читать новый точный лог и исправлять только обнаруженные обязательства.",
+        "После зелёной Lean сборки проверить LeanChecker, axiom allowlist, отсутствие sorry/admit/sorryAx, finite regression, Velvet, provenance и все required checks.",
+        "Если проверка пройдёт, обновить proof log с точным theorem boundary и затем рассмотреть squash merge с expected_head_sha.",
+        "После принятия PUSH отдельно сформулировать общий переходный инвариант ADVANCE/PUSH/POP."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #496",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/496"
+        },
+        {
+          "label": "Первый неуспешный Lean run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51880787506"
+        },
+        {
+          "label": "Повторный CI для исправленного SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51881157451"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "proof_attempt_corrected; exact_head_ci_pending; not_proven",
+      "source_commit": "12a785fbe244f7521961a2540b7db5f743a36930"
     }
   ]
 }
