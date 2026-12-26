@@ -72,6 +72,48 @@ The T13.3 workflow must execute the discovery CLI inside a minimal container tha
 
 It must not mount the repository checkout, Python solver, trace builder, semantic verifier, evaluator, workflow, proof log, or T13 results. The container must have no network, a read-only root filesystem, a non-root user, dropped capabilities, and a recorded mount/file manifest.
 
+## T13.4 v2 — executed native-order experiment
+
+**Status:** completed in GitHub Actions; finite training result only.  
+**Exact source HEAD:** `e910b263a787c8750793d8c73aa26791a78a1bd4`  
+**Run:** `51875612424` (Research Lab, success)  
+**Report artifact:** `aksi-t13-4-native-order-report`, artifact ID `17883263767`  
+**Artifact digest:** `sha256:336962fd72752c5bf785137bccb9be3efb8537fb9838536a7cf9445b85f02574`
+
+The first T13.4 implementation was intentionally superseded: its decoders restored the same canonical column order before discovery. It verified serialization round-trips, not native-order invariance. The v2 harness keeps the decoded native feature order and invokes the exact-rational discovery adapter separately on each resulting matrix.
+
+### Observed result
+
+- 181 loop-state observations from the frozen real DFS training traces.
+- Three distinct native orders: positional identity, reversed named-record fields, and a renamed envelope using a separate odd/even permutation.
+- All three canonical round-trip hashes are equal: `5434824f0fa6e9845f087cdd541a8277c4787b0adaa61ed02b8fb2a2e6b6747d`.
+- The three native discovery matrices are distinct:
+  - positional: `1ad1b02519bf282dc933a2b968715989d387cc89dd497a68397dd6fd2a50f126`;
+  - named records: `027cebccb75de2f912352f490118a48561d1097e7577bd14c34882663a8a724a`;
+  - reordered envelope: `e4084d6039dd5ee294b48618d24acc8ea1e393263ddbd501429e3b08edd12bba`.
+- After translating features to the common opaque vocabulary and canonicalizing exact rational row spaces, all three candidate-space hashes agree: `3729c62d192aec5130c1fca761fb0389bd3f162735693b58f82d4e54404a6e5a`.
+- The adapter reports zero linear basis vectors, five normalized degree-2 polynomial candidates, and one transition basis vector. The comparison uses the raw polynomial nullspace before monomial-factor normalization so that a change of basis or normalization is not mistaken for a changed subspace.
+- The input contains constant and duplicate columns. Duplicate feature columns are mapped to a canonical representative by exact observed-column equality before cross-encoding candidate comparison; the report retains the original native feature order and the canonical feature mapping.
+
+### Semantic mutation control
+
+The report also performs a controlled mutation on the real training trace:
+
+- Frozen transition candidate: `delta(f2) - delta(f4) = 0` (coefficient vector `[1,0,-1,0,0,0,0,0]` in the report's transition feature order).
+- Mutation: increase opaque feature `f2` by 1 at trace `44f9a149558658e8ceb49e0025d06975de6289a1e6bc36f6d20afea34b5258ea`, event sequence 1.
+- The original candidate fits all 166 baseline transitions.
+- The mutated trace yields a counterexample on the transition from event sequence 1 to 3, with exact residual `-1`.
+
+This demonstrates that the finite relation is sensitive to a deliberately altered recorded feature. It is not independent validation: the mutation is constructed from the same public training data and does not establish that the relation holds for all executions.
+
+### Classification and limitations
+
+**Classification:** `representation-stable-finite`.
+
+This supports a narrow claim: the exact candidate subspaces are stable across these three native feature orders for this frozen finite dataset, after explicit alias translation for duplicate columns. It does not show semantic invariance for all states, a universal theorem, external replication, or implementation refinement.
+
+The T13.4 harness and decoders currently execute in the same Research Lab process with the repository checkout available. T13.3's isolated discovery runner is a separate security test; it does not automatically make this T13.4 harness code-blind. The next gate is to separate the preparation/decoder and discovery processes, then run a disjoint evaluator/holdout that is not available to discovery.
+
 ## Conclusion
 
 The new result from this audit is not a newly proved theorem. It is a concrete experimental-design defect and a stronger falsifiability criterion: **a trace-mined conjecture that cannot survive a semantics-preserving change of representation has not yet been shown to describe program semantics.** This is a testable research hypothesis, not a novelty claim.
