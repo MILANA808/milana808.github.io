@@ -2312,6 +2312,72 @@
         "Keep PR #484 open and unmerged until all required checks are green."
       ],
       "source_commit": "de1d001e67112cfd97494bf69ad3722e318e3a40"
+    },
+    {
+      "id": "20261226T002546Z-036",
+      "timestamp_utc": "2026-12-26T00:25:46Z",
+      "actor": "AKSI",
+      "type": "a5-foundation-merged",
+      "title": "A5: проверенная pending-completion frontier foundation принята в main; Lean build, LeanChecker, axiom audit и все exact-head checks успешны",
+      "user_request": "Проверить итог после исправления CI и продолжить A5; ошибки недопустимы.",
+      "actions": [
+        "Повторно прочитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md перед продолжением.",
+        "Проверен exact head PR #484: de1d001e67112cfd97494bf69ad3722e318e3a40. Все 18 check-runs завершились success, включая Automated Proof Pipeline, Structure Discovery, Lean provenance, Lean build/checker/axiom audit, finite regression, Velvet pilot и no-placeholder check.",
+        "В полном логе Lean job 160365174619 подтверждено: сборка с --wfail успешна (Build completed successfully, 8926 jobs); Lean action с leanchecker=true завершилась success; axiom-audit проверил 1408 declarations, все в allowlist [propext, Classical.choice, Quot.sound]; no-placeholder scan сообщил No sorry/admit/sorryAx placeholders found.",
+        "Подтверждено, что исполняемый POP recognizer не использует запрещённые classical axioms: отдельный audit step прошёл success; DiscoveryExperiment01.step_preserves зависит только от [propext, Quot.sound].",
+        "PR #484 был clean и mergeable после полного exact-head CI. Выполнено squash merge с expected_head_sha de1d001e67112cfd97494bf69ad3722e318e3a40.",
+        "GitHub подтвердил merged=true, state=closed, merged_at=2026-12-26T00:25:32Z. Merge commit: 4d76921007838625db3de6b5b6ed1668dffcf67d.",
+        "Проверены все 18 checks исходного exact head после merge: все completed/success. Main push workflow runs на момент проверки ещё не отображались."
+      ],
+      "artifacts": [
+        {
+          "label": "Merged PR #484",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/484"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/4d76921007838625db3de6b5b6ed1668dffcf67d"
+        },
+        {
+          "label": "Exact-head checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/de1d001e67112cfd97494bf69ad3722e318e3a40/checks"
+        },
+        {
+          "label": "Lean build/checker/axiom audit job",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870161462/job/160365174619"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51870161462"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "a5_foundation_merged_all_exact_head_checks_success_transition_preservation_pending",
+      "verified_facts": [
+        "PR #484 merged successfully as commit 4d76921007838625db3de6b5b6ed1668dffcf67d.",
+        "Exact tested head was de1d001e67112cfd97494bf69ad3722e318e3a40.",
+        "lake build --wfail succeeded: 8926 jobs.",
+        "LeanChecker was enabled in the successful Lean action.",
+        "Axiom audit covered 1408 declarations; allowed dependencies were exactly propext, Classical.choice, Quot.sound.",
+        "No sorry/admit/sorryAx placeholders were found in the Lean source.",
+        "All 18 exact-head check-runs were completed successfully.",
+        "The merged work defines frame/state pending-completion predicates, proves initial-state pending completion from a concrete bounded witness, and proves root exhaustion impossible when a pending completion exists."
+      ],
+      "limitations": [
+        "This is a foundational increment only. It does not prove that the pending-completion predicate is preserved by DFSStep constructors advance, push, and pop.",
+        "It does not prove full DFS completeness or a Python runtime refinement theorem.",
+        "Main push workflows triggered by merge were not yet visible at the time of this diary entry."
+      ],
+      "next_actions": [
+        "Verify main branch points to merge commit 4d76921007838625db3de6b5b6ed1668dffcf67d and inspect post-merge CI.",
+        "Continue formal proof of pending-completion frontier preservation for advance, push, and pop using exact constructor semantics and ancestor-frame witness cases.",
+        "Compose initial pending completion, preservation, and existing termination theorem to prove conditional DFS success for any concrete bounded witness.",
+        "Do not call the result full DFS completeness until all transition and terminal-result obligations are proved and checked."
+      ],
+      "source_commit": "4d76921007838625db3de6b5b6ed1668dffcf67d"
     }
   ]
 }
