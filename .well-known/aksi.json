@@ -44,7 +44,14 @@
     "evidence_lifecycle_verifier_guide": "/AKSI-EVIDENCE-LIFECYCLE-VERIFIER.md",
     "vai_evidence_lifecycle_extension": "/AKSI-VAI-EVIDENCE-LIFECYCLE-EXTENSION.md",
     "quant_lab": "/quant/",
-    "reality_engine": "/reality-engine/"
+    "reality_engine": "/reality-engine/",
+    "agent_network": "/agent-network/",
+    "agent_network_registry": "/agent-network/registry.json",
+    "agent_network_onboarding": "/agent-network/CONTRIBUTING.md",
+    "a2a_agent_card": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json",
+    "a2a_endpoint": "https://aksi-backend-ym4b.onrender.com/a2a",
+    "mcp_endpoint": "https://aksi-backend-ym4b.onrender.com/mcp",
+    "mcp_connection_guide": "https://github.com/MILANA808/Milana-backend/blob/main/docs/AKSI_MCP_SERVER.md"
   },
   "security": {
     "truth_claim": "A signature proves integrity and key association, not factual truth",
