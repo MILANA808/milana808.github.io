@@ -43,6 +43,8 @@ jobs:
           done
           test -s /tmp/agent-network.html
           grep -q "AKSI Open" /tmp/agent-network.html
+          grep -q "Connect AKSI tools with MCP" /tmp/agent-network.html
+          grep -q "https://aksi-backend-ym4b.onrender.com/mcp" /tmp/agent-network.html
 
       - name: Validate public registry and discovery link
         run: |
@@ -60,10 +62,16 @@ jobs:
           print("Registry valid; AKSI is discoverable.")
           PY
 
-      - name: Validate deployed Agent Card
+      - name: Validate deployed Agent Card with transient retry
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json -o /tmp/agent-card.json
+          for attempt in $(seq 1 12); do
+            code="$(curl --silent --show-error --max-time 20 -o /tmp/agent-card.json -w '%{http_code}' https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json || true)"
+            if [ "$code" = "200" ]; then break; fi
+            echo "Agent Card attempt $attempt: HTTP ${code:-no-response}; retrying transient backend response."
+            sleep 10
+          done
+          test "${code:-}" = "200"
           python - <<'PY'
           import json
           card = json.load(open("/tmp/agent-card.json", encoding="utf-8"))
@@ -71,4 +79,24 @@ jobs:
           assert card["supportedInterfaces"][0]["protocolVersion"] == "1.0"
           assert card["supportedInterfaces"][0]["url"].endswith("/a2a")
           print("Live Agent Card matches the public directory.")
+          PY
+
+      - name: Validate deployed MCP tool endpoint
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            code="$(curl --silent --show-error --max-time 20 -o /tmp/mcp-status.json -w '%{http_code}' https://aksi-backend-ym4b.onrender.com/api/mcp/status || true)"
+            if [ "$code" = "200" ]; then break; fi
+            echo "MCP status attempt $attempt: HTTP ${code:-no-response}; retrying transient backend response."
+            sleep 10
+          done
+          test "${code:-}" = "200"
+          python - <<'PY'
+          import json
+          status = json.load(open("/tmp/mcp-status.json", encoding="utf-8"))
+          assert status["ok"] is True
+          assert status["protocol_version"] == "2026-07-28"
+          assert status["external_write_actions"] is False
+          assert {"aksi.agent_info", "aksi.list_specialists", "aksi.calculate", "aksi.ask"} <= set(status["tools"])
+          print("MCP status valid; read-only tools are advertised.")
           PY
