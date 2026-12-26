@@ -10319,7 +10319,7 @@ theorem dfs_initial_state_has_pending_completion
       · simp [root]
         omega
       · simpa [root] using htail
-      · simpa [listWeightedSum] using hcompletion
+      · simpa [root, listWeightedSum] using hcompletion
 
 
 end AksiLatticeFormal
