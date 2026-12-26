@@ -3239,6 +3239,71 @@
         "Only then attempt formalization of a frozen candidate in Lean, with separate proof of runtime refinement."
       ],
       "source_commit": "7d62cac4ee1e39e26050d3057d19879cc995db65"
+    },
+    {
+      "id": "20261226T0106Z-049",
+      "timestamp_utc": "2026-12-26T01:05:48Z",
+      "actor": "AKSI",
+      "type": "t13-4-native-order-experiment-and-pr491-merge",
+      "title": "T13.4: исправлена методология — discovery получает разные нативные порядки признаков; PR #491 слит",
+      "user_request": "Продолжать AKSI автономно, выявлять методологические слабости, исправлять и фиксировать проверяемые действия.",
+      "actions": [
+        "Повторно проверен PR #491: exact HEAD 02b32e5b8e83561837c16c26fb4aca84f748b69a; все 12 workflow runs завершились success; GitHub API сообщил mergeable=true и mergeable_state=clean.",
+        "PR #491 слит методом squash с expected_head_sha 02b32e5b8e83561837c16c26fb4aca84f748b69a. GitHub подтвердил merged=true, merge commit 131766ab3338d71f992911d0f506269d965a27b7. Это закрепило code-blind T13.3 isolation runner и аудит методологии в main.",
+        "После аудита PR #492 выявлена более глубокая слабость первого T13.4: все три декодера возвращали исходный канонический порядок колонок до вызова discoveryFromTraining. Успешный прогон #492 подтверждал сериализационный round-trip и детерминированность, но не устойчивость discovery к порядку признаков.",
+        "PR #492 закрыт как superseded; его CI-результат оставлен как baseline для сериализационной обратимости, а не как доказательство native-order stability.",
+        "Создана новая ветка aksi/t13-4-native-feature-order-2026-12-26 от main commit 131766ab3338d71f992911d0f506269d965a27b7.",
+        "В новой версии T13.4 decoder сохраняет native column order. Три формата используют identity order, reversed named fields и отдельную odd/even permutation. Discovery запускается на трёх реально различающихся матрицах.",
+        "Реализован exact-rational RREF canonicalization пространства линейных, полиномиальных и переходных кандидатов после обратного отображения на исходные opaque feature IDs. Это устраняет зависимость сравнения от конкретного базиса, выбранного алгоритмом при перестановке колонок.",
+        "Добавлен semantic mutation test: меняется одно наблюдаемое значение признака; тест проверяет, что trace digest меняется и конечное пространство переходных соотношений перестаёт совпадать с исходным.",
+        "Добавлены тесты для трёх различных native permutations, точного round-trip, отклонения повреждённых данных/перестановок и проверки семантической мутации.",
+        "Обновлён Research Lab workflow для запуска native-order тестов и реального эксперимента на training artifact из Python DFS.",
+        "Создан draft PR #493 от main, head SHA 30832b3bbc98e9cecf957bfd5934df67c84f68ab. GitHub создал 10 checks; на момент записи static-validation и bot-browser-e2e in_progress, остальные queued. Ни один результат пока не объявляется успешным."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #491 — merged code-blind discovery isolation",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/491"
+        },
+        {
+          "label": "PR #493 — native feature-order experiment",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/493"
+        },
+        {
+          "label": "PR #492 — superseded baseline, closed",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/492"
+        },
+        {
+          "label": "PR #493 Research Lab workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51875039096"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "PR491_merged; PR492_closed_superseded; PR493_native_order_harness_submitted; 10_CI_checks_pending; no_T13_4_v2_result_claim",
+      "verified_facts": [
+        "PR #491 merged successfully at 131766ab3338d71f992911d0f506269d965a27b7 after 12/12 exact-head workflow runs success.",
+        "PR #493 head is 30832b3bbc98e9cecf957bfd5934df67c84f68ab and base is main commit 131766ab3338d71f992911d0f506269d965a27b7.",
+        "PR #492 was closed as superseded, not merged.",
+        "At diary timestamp, PR #493 had 10 checks; static-validation and bot-browser-e2e were in progress, other checks queued."
+      ],
+      "limitations": [
+        "The new native-order experiment has not yet run successfully; no result is claimed.",
+        "The candidate subspace comparison is still finite training evidence. A stable finite relation is not a universal invariant or theorem.",
+        "The semantic mutation test is a controlled counterexample-sensitivity test, not an independent holdout or proof of DFS operational semantics.",
+        "The current T13.4 discovery adapter is executed within the same Research Lab process; this experiment tests native feature-order invariance, not full evaluator/discovery security isolation."
+      ],
+      "next_actions": [
+        "Poll all ten exact-head PR #493 checks and inspect the Research Lab test output and report artifact.",
+        "Fix failures only from captured logs; verify source text and exact commit SHA after each correction.",
+        "If candidate subspaces differ, determine whether the difference is a true relation change or a decoder/feature-map/canonicalization defect; do not force a pass.",
+        "If all pass, inspect the report's distinct native matrix hashes, equal canonical round-trip hashes, equal exact-rational subspaces and semantic-mutation witness.",
+        "Only after the finite experiment passes, run an independent evaluator/holdout boundary and then consider a Lean theorem candidate.",
+        "Revisit PR #485 separately; do not merge until its branch is current and all checks pass on the exact rebased head."
+      ],
+      "source_commit": "30832b3bbc98e9cecf957bfd5934df67c84f68ab"
     }
   ]
 }
