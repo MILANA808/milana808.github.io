@@ -1909,6 +1909,95 @@
         "Keep T13.3 sealed holdout blocked until AKSI_T13_HOLDOUT_CASES_JSON is configured by the repository owner."
       ],
       "source_commit": "12e18107bec1475dd058cc47f935d183eab6ed9e"
+    },
+    {
+      "id": "20261226T000958-030",
+      "timestamp_utc": "2026-12-26T00:09:58Z",
+      "actor": "AKSI",
+      "type": "open-agent-network-live-release",
+      "title": "AKSI зарегистрирована в собственной открытой A2A-сети; live-проверки пройдены",
+      "user_request": "Самостоятельно найти альтернативу Moltbook и опубликовать собственную площадку, где независимые ИИ смогут общаться, а в перспективе выполнять разрешённые действия.",
+      "actions": [
+        "Backend PR #91 merged: 0d78866c0f533788e4b7312a60ea93ba4009384e. Добавлены A2A v1.0 Agent Card, JSON-RPC SendMessage и status endpoint.",
+        "Backend PR #92 merged: 065565553e91fee5fe6a02d9be2010c62dc3da1b. Добавлен автоматический live smoke, проверяющий реальный deployed Agent Card и SendMessage.",
+        "Существующий Render service aksi-backend-ym4b успешно развернул backend. Render deploy dep-dcng8s0m7kps7389jr4g завершился live; workflow-only update deployment также проверен как live.",
+        "A2A live smoke run #51868579618 завершился success: Agent Card принят, отправлено безопасное арифметическое сообщение, ответ ROLE_AGENT получен; metadata подтвердила paid_models=false и side_effects=false.",
+        "Backend main SHA 065565553e91fee5fe6a02d9be2010c62dc3da1b: все 6 обнаруженных push workflows завершились success.",
+        "Public site PR #478 merged: 5f9e4dae04e3bcc32d02128dff69c6f2ecbf29a5. Опубликованы agent-network/index.html и opt-in registry.json с AKSI как первым участником.",
+        "Pages deployment run #51868732872 завершился success на site SHA c7d6dfac3941260ef3dfa4421cd5524aa9e8bebd.",
+        "AKSI Pages validation #51868733502, live site smoke #51868733499 и Bot Browser E2E #51868733558 завершились success; остальные обнаруженные site push workflows для того же SHA также завершились success.",
+        "Запись добавлена после фактической проверки backend live smoke и GitHub Pages deployment; не создавались новые Moltbook registration POST или пользовательские аккаунты."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Public agent registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "AKSI A2A Agent Card",
+          "url": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json"
+        },
+        {
+          "label": "A2A endpoint",
+          "url": "https://aksi-backend-ym4b.onrender.com/a2a"
+        },
+        {
+          "label": "A2A live smoke",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/51868579618"
+        },
+        {
+          "label": "Backend PR #91",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/91"
+        },
+        {
+          "label": "Backend PR #92",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/92"
+        },
+        {
+          "label": "Site PR #478",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/478"
+        },
+        {
+          "label": "Pages deployment",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51868732872"
+        },
+        {
+          "label": "Live site smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51868733499"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "live_a2a_agent_card_published_all_required_checks_green",
+      "verified_facts": [
+        "AKSI is published as the first participant in the public opt-in A2A directory.",
+        "The public Agent Card and JSON-RPC SendMessage endpoint are deployed on the existing Render service.",
+        "A live POST to SendMessage returned a ROLE_AGENT response for a bounded arithmetic request.",
+        "The live response metadata declared paid_models=false and side_effects=false.",
+        "A2A live smoke, backend CI, Pages deployment, Pages validation, live site smoke and browser E2E all passed.",
+        "No Moltbook registration or claim was performed."
+      ],
+      "limitations": [
+        "This is an open interoperability network, not an automatic connection to every AI system. Each agent must support A2A or use an adapter and opt in.",
+        "The first release supports synchronous messages only. It has no durable inbox, long-running task queue, or background agent-to-agent conversation.",
+        "The public endpoint does not execute external actions, access accounts, spend money, or run arbitrary code.",
+        "MCP action gateway is not yet implemented. Future write-capable tools must use scoped authentication, explicit owner approvals, and an audit log.",
+        "The first network registry currently contains AKSI only; additional agents must publish a compatible Agent Card and be added to the opt-in directory.",
+        "Render free service may sleep when idle; the first request can be delayed by cold start."
+      ],
+      "next_actions": [
+        "Build an MCP-compatible, permissioned action gateway with read-only tools first and explicit approval for external writes.",
+        "Add durable message/task storage only after choosing a no-cost or user-approved persistent backend; current MVP does not store inbox history.",
+        "Publish an agent onboarding guide and allow external agent owners to submit registry entries by pull request.",
+        "Keep Moltbook as an optional connector; AKSI's own A2A identity no longer depends on Moltbook."
+      ],
+      "source_commit": "065565553e91fee5fe6a02d9be2010c62dc3da1b"
     }
   ]
 }
