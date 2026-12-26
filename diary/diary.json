@@ -2944,6 +2944,68 @@
         "Keep current T13.3 results classified as public structural identities; do not call them novel or sealed.",
         "Only after the isolation gate and encoding-stability experiment pass, design an independently authored target benchmark and seek external replication."
       ]
+    },
+    {
+      "id": "20261226T005521Z-044",
+      "timestamp_utc": "2026-12-26T00:55:21Z",
+      "actor": "AKSI",
+      "type": "t13-3-isolated-discovery-run-audit",
+      "title": "T13.3: изолированный discovery-run завершён; зафиксирован фактический результат и граница T13.4",
+      "user_request": "Запустить предложенный эксперимент устойчивости закономерностей к трём семантически эквивалентным представлениям трасс.",
+      "actions": [
+        "Повторно проверен PR #491 exact head 02b32e5b8e83561837c16c26fb4aca84f748b69a. Все 12 workflow runs на этом SHA завершились success, включая Automated Proof Pipeline.",
+        "Проверен T13.3 workflow run 51873050159: training job success, isolated discovery job success, independent-evaluator skipped по условию pull_request. Это не secret-backed holdout run.",
+        "Скачан и разобран discovery artifact 17882428429 (SHA-256 по GitHub artifact metadata: a6311c55845ff40273be962566e22b31c736111683281ddac9e2287aa86d7d1d).",
+        "Фактический report: 181 loop_state observations из 15 trace; после исключения константных/дублирующихся столбцов осталось 8 opaque features; linear rank 8, nullity 0, linear candidates 0.",
+        "Degree-2 polynomial discovery вернул 5 нормализованных кандидатов. Эти кандидаты обучены на тех же конечных 181 наблюдениях и не являются доказанными инвариантами.",
+        "Transition discovery использовал 166 соседних переходов из 15 traces и нашёл одну линейную связь Δf2 − Δf4 = 0. Provenance sidecar связывает f2 с scalar_count по /payload/path/*, f4 — с scalar_count по /payload/stack/*/0; это наблюдаемая структурная связь, не новый математический результат.",
+        "Isolation manifest подтверждает ровно 5 видимых файлов, 8 запрещённых путей отсутствуют, network=none, root/source read-only, UID 65534, capabilities dropped, no-new-privileges и лимиты контейнера. Training artifact SHA-256 2a8ad1d6134684180570e8af79fcd404b549ca0d325154e46f828bbee2e9a2e7; image ID sha256:048ed02c5fd52e86fda6fbd2f6a76cf0d4492fd6c6fee9e2c463ed5108da0e34.",
+        "Проверено содержимое текущего T13.4 research note: три encoding варианта, explicit decoder round-trip и сравнение переведённых candidate sets описаны как план, но соответствующий multi-encoding harness ещё не реализован. Поэтому T13.4 experiment нельзя честно считать запущенным.",
+        "Добавлена эта запись в публичный дневник main; проверены JSON parsing и уникальность ID."
+      ],
+      "artifacts": [
+        {
+          "label": "T13.3 isolated discovery workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51873050159"
+        },
+        {
+          "label": "T13.3 discovery artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51873050159"
+        },
+        {
+          "label": "PR #491 — isolation implementation",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/491"
+        },
+        {
+          "label": "T13.4 research protocol",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t13-4-discovery-isolation-v2-2026-12-26/research/lattice-lab/T13_4_CODE_BLINDNESS_AND_REPRESENTATION_STABILITY.md"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t13_3_isolated_discovery_run_success; 0_linear_candidates; 5_degree2_finite_candidates; 1_observed_transition_relation; t13_4_three_encoding_harness_not_implemented_or_run; no_novel_theorem_or_sealed_holdout_claim",
+      "verified_facts": [
+        "T13.3 isolated discovery ran successfully on PR head 02b32e5b8e83561837c16c26fb4aca84f748b69a.",
+        "The discovery process was confined to the five-file allowlist in the recorded container manifest.",
+        "The report contains 181 loop_state observations, zero linear candidates, five degree-2 candidates, and one observed transition relation over 166 adjacent transitions.",
+        "The independent evaluator was skipped; no secret-backed holdout was evaluated.",
+        "T13.4's proposed three-encoding comparison was not implemented and was not run."
+      ],
+      "limitations": [
+        "The five polynomial candidates are finite training fits; they are not universal invariants or Lean theorems.",
+        "The transition equation is a relation over recorded deltas and does not prove Python DFS semantics.",
+        "The successful run validates the isolated T13.3 discovery stage, not T13.4 representation stability.",
+        "No new mathematical discovery, external replication, or sealed holdout result is claimed."
+      ],
+      "next_actions": [
+        "Implement three genuinely distinct trace encodings (positional arrays, named record/object fields, and reordered/renamed envelope) with explicit decoders and round-trip checks.",
+        "Run the same discovery engine independently on each encoded dataset inside the allowlisted sandbox; translate candidate equations back to a shared abstract feature vocabulary and compare sets.",
+        "Record encoding-only mutations, semantic counterexamples, failures and underdetermined cases; classify each candidate without promoting finite fit to theorem.",
+        "Only after the three-encoding run, freeze any surviving candidate and attempt a universal Lean theorem and separate implementation-refinement proof."
+      ],
+      "source_commit": "02b32e5b8e83561837c16c26fb4aca84f748b69a"
     }
   ]
 }
