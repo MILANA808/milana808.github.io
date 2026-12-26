@@ -6408,7 +6408,7 @@ inductive DFSStep
       (rest : List DFSOperationalFrame)
       (weight : ℤ)
       (hframes : s.frames = frame :: rest)
-      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (_hcursor : frame.nextCoefficient ≤ (r : ℤ))
       (hweight : weights[frame.index]? = some weight)
       (hnotPush :
         ¬ (frame.index + 1 < weights.length ∧
@@ -10274,6 +10274,106 @@ theorem dfs_pop_preserves_pending_completion
     omega
   · refine ⟨frame, ?_, hframePending⟩
     simpa [operationalPop, hframes] using hancestorMem
+
+/-- Advancing the active frame preserves a genuine pending completion.
+If the witness coefficient is later than the current cursor, it remains
+unvisited. If it is the current coefficient, the executable no-false-negative
+filter forces either a viable child or terminal success, contradicting the
+guards of an advance event. -/
+theorem dfs_advance_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (frame : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (weight : ℤ)
+    (hframes : state.frames = frame :: rest)
+    (_hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnotPush :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnotSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights (operationalAdvance state) := by
+  rcases hpending with ⟨pendingFrame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hactive | hancestor
+  · subst pendingFrame
+    rcases hframePending with
+      ⟨pendingWeight, coefficient, tail, target, hpendingWeight,
+        hcoefficientLower, hcoefficientUpper, hcursorPending,
+        htarget, htail, hcompletion⟩
+    have hindex : frame.index < weights.length := by
+      by_contra hnot
+      have hnone : weights[frame.index]? = none :=
+        (List.getElem?_eq_none_iff).2 (by omega)
+      rw [hweight] at hnone
+      contradiction
+    have hpendingWeightEq : pendingWeight = weight :=
+      Option.some.inj (hpendingWeight.symm.trans hweight)
+    by_cases hlater : frame.nextCoefficient < coefficient
+    · refine ⟨{ frame with nextCoefficient := frame.nextCoefficient + 1 },
+        ?_, ?_⟩
+      · simp [operationalAdvance, advanceOperationalFrames, hframes]
+      · refine ⟨pendingWeight, coefficient, tail, target,
+          hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
+          htarget, htail, hcompletion⟩
+        change frame.nextCoefficient + 1 ≤ coefficient
+        omega
+    · have hselected : frame.nextCoefficient = coefficient :=
+        le_antisymm hcursorPending (le_of_not_gt hlater)
+      have hselectedCompletion :
+          frame.partialSum + frame.nextCoefficient * weight +
+            listWeightedSum (weights.drop (frame.index + 1)) tail =
+              target := by
+        simpa [hselected, hpendingWeightEq] using hcompletion
+      have hviable :
+          target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          target moduli frame.candidates tail hmoduli htarget htail
+          hselectedCompletion
+      by_cases hnonterminal : frame.index + 1 < weights.length
+      · exfalso
+        apply hnotPush
+        refine ⟨hnonterminal, ?_⟩
+        intro hempty
+        rw [hempty] at hviable
+        simp at hviable
+      · have hterminal : frame.index + 1 = weights.length := by omega
+        have hdrop : weights.drop (frame.index + 1) = [] := by
+          simp [hterminal]
+        have htailEmpty : tail = [] := by
+          have htail' : tail ∈ boundedCoefficientLists r [] := by
+            simpa [hdrop] using htail
+          simpa [boundedCoefficientLists] using htail'
+        subst tail
+        have hsuccess :
+            frame.partialSum + frame.nextCoefficient * weight = target := by
+          simpa [hdrop, listWeightedSum] using hselectedCompletion
+        exfalso
+        exact hnotSuccess ⟨hterminal, target, hviable, hsuccess⟩
+  · refine ⟨pendingFrame, ?_, hframePending⟩
+    simpa [operationalAdvance, advanceOperationalFrames, hframes] using
+      (Or.inr hancestor :
+        pendingFrame =
+          { frame with nextCoefficient := frame.nextCoefficient + 1 } ∨
+        pendingFrame ∈ rest)
 
 /-- A root-only state with a pending completion cannot be exhausted:
 the pending coefficient is bounded above by r and is not below the

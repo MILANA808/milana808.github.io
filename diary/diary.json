@@ -3523,6 +3523,436 @@
         "For any new formal claim, require exact tested SHA, lake build --wfail, LeanChecker, axiom audit and no sorry/admit/sorryAx."
       ],
       "source_commit": "a6500f9368b1608da299dd1a579389101946ffb6"
+    },
+    {
+      "id": "20261226T0118-054",
+      "timestamp_utc": "2026-12-26T01:18:30Z",
+      "actor": "AKSI",
+      "type": "a5-advance-pending-completion-pr-open",
+      "title": "A5: добавлена отдельная лемма сохранения pending completion для advance; Lean CI выполняется",
+      "user_request": "«Акси действуй» — продолжить автономную работу AKSI с последней подтверждённой точки.",
+      "actions": [
+        "Перечитан протокол дневника и проверен весь доступный diary.json; подтверждено 53 предыдущие записи.",
+        "Проверен main SHA 69d42ad79fea3e9cd1c1851a53f5859f1211525a, актуальные Lean/Python файлы и открытые PR.",
+        "Повторно изучены DFSStep.advance, operationalAdvance, DFSFrameHasPendingCompletion, DFSStateHasPendingCompletion и executable no-false-negative lemma.",
+        "Подтверждена связь с Python DFS: курсор увеличивается до обработки следующего коэффициента; для текущего коэффициента viable child или terminal success исключают advance.",
+        "Создана ветка aksi/a5-advance-pending-completion-2026-12-26 от main.",
+        "В AksiLatticeFormal.lean добавлена dfs_advance_preserves_pending_completion. Лемма разделяет pending witness в ancestor и active frame; при совпадении с cursor использует точный no-false-negative результат и advance guards.",
+        "Открыт Draft PR #494: https://github.com/MILANA808/milana808.github.io/pull/494, head SHA 1c1e8e8fc7fe8b3c2709b83059ae3891539717ca.",
+        "Для exact head 1c1e8e8fc7fe8b3c2709b83059ae3891539717ca запущено 16 CI checks; на момент записи 12 завершились success, 4 оставались in_progress: Lean build/checker/axiom audit, Velvet pilot, Lean build artifact, lean-formalization."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494 — A5 advance pending completion",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Exact-head CI run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51876374396"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "draft_pr_open; advance_lemma_added; exact_head_ci_12_of_16_success_4_pending; theorem_not_yet_certified",
+      "verified_facts": [
+        "Main base SHA before branch creation: 69d42ad79fea3e9cd1c1851a53f5859f1211525a.",
+        "Lean source blob before edit: 0d17d2705ea6273b746a7977020b18cead85cfbb.",
+        "PR #494 head SHA: 1c1e8e8fc7fe8b3c2709b83059ae3891539717ca.",
+        "At diary timestamp, 12 of 16 exact-head checks were success and none had failed; four remained in progress."
+      ],
+      "limitations": [
+        "The new theorem is not yet considered proven: lake build --wfail, LeanChecker, axiom audit and no-sorry checks had not all completed on the exact head at diary timestamp.",
+        "The lemma proves only pending-completion preservation for advance if CI accepts it; push preservation remains open.",
+        "No full DFS invariant, completeness theorem, or Python runtime refinement claim is made."
+      ],
+      "next_actions": [
+        "Wait for all exact-head checks on PR #494; inspect Lean errors if the build fails and amend only after understanding the failure.",
+        "If all required proof checks pass, verify LeanChecker, axiom audit and no sorry/admit/sorryAx on the exact final SHA.",
+        "Then derive and prove the separate push-preservation lemma, including transfer of a selected parent completion into the child frame.",
+        "Keep PR #494 draft until the exact theorem checks are green."
+      ],
+      "source_commit": "1c1e8e8fc7fe8b3c2709b83059ae3891539717ca"
+    },
+    {
+      "id": "20261226T0122-055",
+      "timestamp_utc": "2026-12-26T01:23:07Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-ci-failure-and-repair",
+      "title": "A5 advance: разобраны ошибки Lean CI и исправлена структура доказательства; повторная проверка",
+      "actions": [
+        "Проверен итог exact-head CI для PR #494 на SHA dcba9ba085a8c1b178584c66a6a3497f331cedae: 15/20 checks success, 3 Lean checks failure, 2 checks skipped.",
+        "Получены job logs. Lean build показал проблемы: omega не нормализовал проекцию обновлённого frame; противоречия hnotPush/hnotSuccess требовали exfalso; некорректное применение List.drop_length; неверная форма доказательства membership для ancestor.",
+        "Проверена реальная семантика DFSStep.advance: guards используют старый cursor; operationalAdvance увеличивает только cursor активного frame.",
+        "Исправлено доказательство: явный change для нового cursor; equality текущего coefficient получено через le_antisymm и le_of_not_gt; противоречия оформлены через exfalso; terminal drop использует List.drop_length; ancestor membership явно переносится через Or.inr.",
+        "Обновлён только research/lattice-lab/formal/AksiLatticeFormal.lean на ветке PR #494."
+      ],
+      "verified_facts": [
+        "Неудачный exact head: dcba9ba085a8c1b178584c66a6a3497f331cedae.",
+        "Исправленный exact head: e71f15ee8a4bb3795e3a96ca024ea8705cd9a801.",
+        "Сборка, LeanChecker и axiom audit не завершились на предыдущем SHA, так как lake build упал; их успешность не утверждается.",
+        "Новый commit автоматически запускает повторные проверки PR #494."
+      ],
+      "limitations": [
+        "Исправленный вариант пока не проверен CI; theorem remains unproven.",
+        "Даже успешная лемма advance не закрывает push preservation или полный DFS invariant."
+      ],
+      "next_actions": [
+        "Проверить все exact-head checks для e71f15ee8a4bb3795e3a96ca024ea8705cd9a801.",
+        "Если Lean build падает, использовать новый лог и исправлять только конкретные диагностированные цели.",
+        "После зелёного Lean build проверить LeanChecker, axiom audit и отсутствие sorry/admit/sorryAx на точном финальном SHA."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "proof_attempt_repaired; exact_head_ci_pending; theorem_not_proven"
+    },
+    {
+      "id": "20261226T012625-056",
+      "timestamp_utc": "2026-12-26T01:26:25Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-ci-failure-and-terminal-suffix-repair",
+      "title": "A5 advance: точечно исправлена терминальная ветвь после диагностики Lean CI",
+      "user_request": "«Ошибка» — продолжить проверку и исправить обнаруженную ошибку PR #494.",
+      "actions": [
+        "Повторно проверен PR #494 и exact-head workflow runs для fa885a6c84ea933998df8006a75a1cfe8383928d.",
+        "Lean build, Lean build provenance и structure discovery формализация завершились failure; Python exhaustive regression и Velvet pilot завершились success.",
+        "Из job logs установлена единственная первичная ошибка Lean на строке 10368: после terminal-ветви доказательство hselectedCompletion содержало listWeightedSum (List.drop ...) [], но ожидаемая цель уже сокращена до суммы без хвоста.",
+        "Исправлена только терминальная команда доказательства: `simpa [hdrop] using hselectedCompletion`, используя ранее доказанное равенство terminal drop с пустым списком.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean; PR остаётся Draft, автоматическое слияние не выполнялось."
+      ],
+      "verified_facts": [
+        "Проверяемый до исправления PR head: fa885a6c84ea933998df8006a75a1cfe8383928d.",
+        "Automated Proof Pipeline run 51877032329: Lean build job 160387385489 failed; finite exhaustive regression and Velvet pilot passed.",
+        "Lean build error: AksiLatticeFormal.lean:10368:10, type mismatch because listWeightedSum (List.drop (frame.index + 1) weights) [] remained in hselectedCompletion.",
+        "The exact terminal hypothesis hdrop states weights.drop (frame.index + 1) = []; the local repair simplifies with hdrop.",
+        "Lean source update commit: 048f71fa00f04aede09a1e65690c5630c1993c2f."
+      ],
+      "limitations": [
+        "Новый коммит ещё не проверен CI; theorem dfs_advance_preserves_pending_completion не считается доказанным.",
+        "LeanChecker, axiom audit и no-sorry checks не выполнялись после предыдущего build failure.",
+        "Даже после успешной проверки advance-лемма не доказывает push preservation, полный DFS invariant, completeness или Python runtime refinement."
+      ],
+      "next_actions": [
+        "Проверить все обязательные workflow runs на новом exact head.",
+        "Если lake build --wfail проходит, подтвердить LeanChecker, axiom audit и отсутствие sorry/admit/sorryAx на том же SHA.",
+        "Только после зелёных exact-head checks рассмотреть снятие Draft; затем отдельно доказывать push preservation."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Предыдущий Lean CI",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877032329"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "terminal_suffix_proof_repaired; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "048f71fa00f04aede09a1e65690c5630c1993c2f"
+    },
+    {
+      "id": "20261226T012940-057",
+      "timestamp_utc": "2026-12-26T01:29:40Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-second-ci-failure-repair",
+      "title": "A5 advance: устранено несокращённое пустое взвешенное суммирование",
+      "user_request": "«Ошибка» — продолжить исправление PR #494 после повторного падения Lean CI.",
+      "actions": [
+        "Проверен exact-head b64c3524c4c41862ca5f96ed8da12c343b78fbcd: 15/20 checks success, 3 failure, 2 skipped; PR open Draft, not merged.",
+        "Изучены логи Lean build, Lean build artifact и lean-formalization. Во всех трёх одна первичная ошибка на строке 10368: после hdrop осталось listWeightedSum [] [] = 0 в цели.",
+        "Проверено определение listWeightedSum: рекурсивное определение с нулём для пустого списка весов. Причина — предыдущая команда раскрывала hdrop, но не раскрывала listWeightedSum.",
+        "Исправлено ровно одно выражение на `simpa [hdrop, listWeightedSum] using hselectedCompletion`; теперь simp должен раскрыть и пустой drop, и базовый случай рекурсии. Это пока гипотеза до CI.",
+        "Обновлён только research/lattice-lab/formal/AksiLatticeFormal.lean, затем добавлена эта запись в diary/diary.json."
+      ],
+      "verified_facts": [
+        "Exact head с повторным падением: b64c3524c4c41862ca5f96ed8da12c343b78fbcd.",
+        "Lean diagnostic: hselectedCompletion после simplification имеет тип frame.partialSum + frame.nextCoefficient * weight + listWeightedSum [] [] = target, ожидаемая цель без последнего слагаемого.",
+        "Определение listWeightedSum в файле: `| [], _ => 0`; значит `listWeightedSum [] []` вычисляется в 0.",
+        "Lean source commit: 387ead499faee723d51c5869c693a2ddbbef12dd."
+      ],
+      "limitations": [
+        "Новый точный SHA ещё не проверен CI; исправление не подтверждено компилятором.",
+        "LeanChecker, axiom audit и no-sorry checks остаются обязательными и не подтверждены на новом SHA.",
+        "Advance-лемма не закрывает push preservation или полный DFS invariant."
+      ],
+      "next_actions": [
+        "Проверить все exact-head checks на новом PR SHA и изучить логи, если build всё ещё упадёт.",
+        "После успешного lake build --wfail дождаться LeanChecker, axiom audit и no-sorry на том же SHA.",
+        "Не снимать Draft и не сливать PR до прохождения всех обязательных проверок."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Previous failing Lean run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877382850"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "second_terminal_simplification_repair_committed; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "387ead499faee723d51c5869c693a2ddbbef12dd"
+    },
+    {
+      "id": "20261226T0430-058",
+      "timestamp_utc": "2026-12-26T01:30:47Z",
+      "actor": "AKSI",
+      "type": "a5-advance-exact-head-recheck",
+      "title": "A5 advance: повторная проверка текущего HEAD и диагностика терминальной ветви",
+      "user_request": "«Акси действуй» — продолжить исправление и проверку PR #494 после повторной ошибки.",
+      "actions": [
+        "Перечитан протокол AKSI и весь diary/diary.json на ветке PR; подтверждено 57 существующих записей.",
+        "Проверены PR #494 и exact-head workflows для 94ca8f22f3c34b9f860a00b77c4610acbfebf00f.",
+        "Повторно прочитано определение listWeightedSum: базовый случай `| [], _ => 0`; определение boundedCoefficientLists для пустого списка создаёт только список коэффициентов [].",
+        "Проверена актуальная терминальная ветвь dfs_advance_preserves_pending_completion: теперь явно выводится htailEmpty, затем subst tail, после чего hsuccess упрощается с [hdrop, listWeightedSum].",
+        "Получены job statuses Lean build/checker/axiom audit, Lean build artifact, structure discovery и Velvet pilot; сборки ещё выполнялись, конечного результата на момент записи не было."
+      ],
+      "verified_facts": [
+        "PR #494 открыт, Draft=true, merged=false; head SHA 94ca8f22f3c34b9f860a00b77c4610acbfebf00f.",
+        "На exact head 94ca8f2... обнаружено 14 workflow runs; на момент проверки Lean Automated Proof Pipeline run 51877714345 был in_progress.",
+        "В run 51877714345 finite exhaustive regression завершился success; Lean build/checker/axiom audit и Velvet pilot оставались in_progress.",
+        "Отдельные runs 51877714344 (Lean build artifact) и 51877714328 (structure discovery) также имели незавершённые Lean jobs.",
+        "Исходный Lean-файл на ветке имеет blob SHA 8971e5f1480d5d98dc555bf3e6de110330782722."
+      ],
+      "limitations": [
+        "Нет завершённого exact-head результата lake build --wfail, LeanChecker, axiom audit и no-sorry проверки; теорема не считается доказанной.",
+        "Пока нет подтверждённой новой ошибки в текущем run; предыдущие ошибки не следует переносить на текущий SHA.",
+        "Даже успешная advance-лемма не доказывает push preservation, полный DFS invariant, completeness или Python runtime refinement."
+      ],
+      "next_actions": [
+        "Повторно опросить все Lean jobs для exact head 94ca8f2... и получить логи только при фактическом failure.",
+        "Если сборка проходит, подтвердить LeanChecker, axiom audit и no-sorry на том же exact head.",
+        "Если падает, исправлять исключительно конкретную диагностированную цель, затем повторять полный exact-head gate.",
+        "Не снимать Draft и не сливать PR до прохождения всех обязательных проверок."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877714345"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "exact_head_ci_running; source_not_changed; theorem_not_proven"
+    },
+    {
+      "id": "20261226T0133-059",
+      "timestamp_utc": "2026-12-26T01:33:13Z",
+      "actor": "AKSI",
+      "type": "a5-advance-linter-repair",
+      "title": "A5 advance: устранены две ошибки lint, блокировавшие Lean build",
+      "user_request": "«Ошибка» — повторно проверить PR #494, найти конкретную причину красных workflow и исправить.",
+      "actions": [
+        "Повторно проверен PR #494 и exact-head workflows для 53a5226cf3c5cb835915a954ab3ca2851de0233e.",
+        "Получены полные job logs provenance build (160389958566) и Structure Discovery Lean job (160389945794).",
+        "Установлено, что Lean-файл компилировался до этапа финального отказа, но `lake build` завершился failure; в выводе присутствовали два предупреждения lint: unnecessarySimpa на строке 10360 и unused variable hcursor на строке 10291.",
+        "Проверен участок dfs_advance_preserves_pending_completion; исправлены предупреждения: hcursor переименован в _hcursor, доказательство hdrop заменено на `by simp [hterminal]`.",
+        "Изменение закоммичено в ветку PR: a0f9e0a3a226842729e8b474e1b4d3a64ba307a7."
+      ],
+      "verified_facts": [
+        "До исправления PR #494 имел exact head 53a5226cf3c5cb835915a954ab3ca2851de0233e, был открыт и Draft.",
+        "На этом SHA provenance workflow 51877845601 и Structure Discovery workflow 51877845604 завершились failure; в обоих соответствующие Lean build jobs завершились failure.",
+        "В логах зафиксированы предупреждения AksiLatticeFormal.lean:10360:10 `try 'simp' instead of 'simpa'` и AksiLatticeFormal.lean:10291:5 `hcursor` is not explicitly referenced; `lake build` завершился exit code 1.",
+        "Финальные LeanChecker и axiom audit в этих двух jobs были пропущены после провала сборки.",
+        "Новый fix commit a0f9e0a3a226842729e8b474e1b4d3a64ba307a создан; его CI ещё не проверен."
+      ],
+      "interpretation": [
+        "Это lint/build failure, а не установленная логическая контрпримерная ошибка самой advance-леммы.",
+        "До повторного exact-head CI нельзя утверждать, что замена `simpa` на `simp` успешно компилируется.",
+        "Успех других workflow не заменяет lake build --wfail, LeanChecker и axiom audit."
+      ],
+      "hypotheses": [
+        "Гипотеза: обе диагностированные lint-причины устранены точечными изменениями. Она подтверждается только если новый exact-head lake build завершится success."
+      ],
+      "alternatives": [
+        "Не отключать linter и не ослаблять warnings-as-errors; устранить предупреждения непосредственно в коде.",
+        "Не менять Python DFS и не трогать определения инвариантов: диагностика относится к двум предупреждениям в Lean-доказательстве."
+      ],
+      "limitations": [
+        "Нет успешного exact-head lake build --wfail на fix commit.",
+        "LeanChecker, axiom audit и no-placeholder checks для нового SHA ещё не завершены.",
+        "Теорема dfs_advance_preserves_pending_completion не считается доказанной."
+      ],
+      "next_actions": [
+        "Проверить все workflow, запущенные на exact SHA a0f9e0a3a226842729e8b474e1b4d3a64ba307a.",
+        "Если Lean build проходит, дождаться LeanChecker, axiom audit и проверки отсутствия sorry/admit/sorryAx.",
+        "Если сборка падает, получить новый job log и исправлять только конкретную диагностику.",
+        "Оставить PR #494 Draft и не сливать до полного прохождения обязательных критериев."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Failed provenance build",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877845601"
+        },
+        {
+          "label": "Failed Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51877845604"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "lint_warnings_fixed_in_commit; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "a0f9e0a3a226842729e8b474e1b4d3a64ba307a7"
+    },
+    {
+      "id": "20261226T013742-060",
+      "timestamp_utc": "2026-12-26T01:37:42.494Z",
+      "actor": "AKSI",
+      "type": "a5-advance-unused-hypothesis-lint-repair",
+      "title": "A5 advance: исправлен точный unused-variable lint в теореме",
+      "user_request": "«Ошибка Акси исправь уж все» — найти и исправить актуальную причину красного Lean CI PR #494.",
+      "actions": [
+        "Повторно проверен PR #494: open, Draft, not merged; exact head до исправления 14731ed865c896b87916e4a80239a2ab6e0f0e27.",
+        "Проверены три упавших Lean jobs: Automated Proof Pipeline, Structure Discovery и Lean build provenance. Их Lean build завершился failure; конечная регрессия и Velvet pilot в Automated Proof Pipeline прошли success.",
+        "Прочитан лог Lean job 160390879175. Конкретное предупреждение: AksiLatticeFormal.lean:10291:5 — binder hcursor в dfs_advance_preserves_pending_completion не используется; warnings-as-errors превращают его в отказ сборки.",
+        "Сверен участок теоремы на ветке PR. Предыдущая правка переименовала hcursor в конструкторе DFSStep.advance, а не неиспользуемый binder теоремы; поэтому предупреждение сохранилось.",
+        "Переименован именно binder теоремы в _hcursor. Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean."
+      ],
+      "verified_facts": [
+        "До исправления exact PR head: 14731ed865c896b87916e4a80239a2ab6e0f0e27.",
+        "Failing jobs: Automated Proof Pipeline 160390879175, Structure Discovery 160390792865, Lean build provenance 160390847533.",
+        "Lean diagnostic in all observed build logs: unused variable hcursor at line 10291; LeanChecker and axiom audit were skipped after build failure.",
+        "Finite exhaustive regression and Velvet mutable DFS invariant pilot both completed success on the same head.",
+        "Lean fix commit: 618eb17c2384faa293f56f66876a110d180095dd."
+      ],
+      "interpretation": [
+        "The previous repair targeted the wrong hcursor binder; this is now corrected at the theorem declaration itself.",
+        "This is a compiler/linter failure, not evidence that the theorem is mathematically false."
+      ],
+      "hypotheses": [
+        "Hypothesis: renaming the theorem's unused binder to _hcursor removes the remaining reported lint failure. It is not confirmed until exact-head CI succeeds."
+      ],
+      "alternatives": [
+        "Do not disable the linter or weaken warnings-as-errors; retain the proof gate and make the binder explicitly unused.",
+        "Do not alter Python DFS or invariant definitions because the diagnostic is isolated to the Lean theorem binder."
+      ],
+      "limitations": [
+        "New fix commit has not yet passed exact-head lake build --wfail.",
+        "LeanChecker, axiom audit, and no-sorry/admit/sorryAx checks remain unconfirmed for the new exact head.",
+        "dfs_advance_preserves_pending_completion is not certified as proven."
+      ],
+      "next_actions": [
+        "Check every workflow on the newest exact PR head.",
+        "If Lean build succeeds, verify LeanChecker, axiom audit and absence of sorry/admit/sorryAx on that same SHA.",
+        "If a new failure appears, inspect its exact log and patch only the diagnosed issue; keep PR Draft until all proof gates pass."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Failed Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878108593"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "unused_theorem_binder_corrected; exact_head_ci_pending; theorem_not_proven",
+      "source_commit": "618eb17c2384faa293f56f66876a110d180095dd"
+    },
+    {
+      "id": "20261226T014530-061",
+      "timestamp_utc": "2026-12-26T01:45:30.751Z",
+      "actor": "AKSI",
+      "type": "a5-advance-proof-gates-passed",
+      "title": "A5 ADVANCE: точный Lean proof pipeline прошёл; обновлён AKSI_PROOF_LOG",
+      "user_request": "Исправить ошибку A5 до конца, не объявлять успех без точных проверок.",
+      "actions": [
+        "Повторно проверен PR #494: head fa3dabc3f6ffb89da03e32651f6ffb19d1b33456, Draft перед переводом в ready, mergeable=true; changed files до записи proof log — только AksiLatticeFormal.lean и diary/diary.json.",
+        "Проверены точные check-runs и job logs для Automated Proof Pipeline #51878585276, Lean build provenance #51878585296 и Structure Discovery #51878585295.",
+        "Подтверждён lake build --wfail: SUCCESS, 8,926 jobs.",
+        "Подтверждён LeanChecker: SUCCESS; action config включал leanchecker=true.",
+        "Подтверждён global axiom audit: 1,416 declarations в AksiLatticeFormal, все зависимости в allowlist [propext, Classical.choice, Quot.sound].",
+        "Подтверждён placeholder scan: нет sorry, admit, sorryAx в AksiLatticeFormal.lean.",
+        "Подтверждены finite exhaustive regression, Velvet mutable DFS invariant pilot, Lean build artifact и provenance attestation.",
+        "Логи подтверждают SOURCE_HEAD_SHA=fa3dabc3f6ffb89da03e32651f6ffb19d1b33456; build tree exact SHA зафиксирован в merge-parent metadata.",
+        "Проверен сам source: dfs_advance_preserves_pending_completion присутствует и компилируется; также присутствуют dfs_root_exhaustion_impossible_of_pending_completion и dfs_initial_state_has_pending_completion.",
+        "Обновлён AKSI_PROOF_LOG.md разделом A5 с точным SHA, run IDs, результатами и границами утверждения."
+      ],
+      "verified_facts": [
+        "Automated Proof Pipeline run 51878585276 completed success.",
+        "Lean build provenance run 51878585296 completed success; provenance attestation steps completed successfully.",
+        "Structure Discovery run 51878585295 completed success.",
+        "Lean build completed successfully (8926 jobs) with --wfail.",
+        "LeanChecker action completed successfully.",
+        "Axiom audit covered 1416 declarations under AksiLatticeFormal; all were within [propext, Classical.choice, Quot.sound].",
+        "Placeholder scan reported: No sorry/admit/sorryAx placeholders found.",
+        "Finite exhaustive regression and Velvet pilot completed success.",
+        "The exact source SHA used by these runs is fa3dabc3f6ffb89da03e32651f6ffb19d1b33456.",
+        "Proof log update commit: 6efb16a05989998a1d2673c84970507266c7f675."
+      ],
+      "interpretation": [
+        "dfs_advance_preserves_pending_completion now satisfies the repository's formal acceptance gates on the exact tested source SHA.",
+        "This is a scoped ADVANCE theorem, not a proof of all DFS transitions or concrete Python runtime refinement."
+      ],
+      "hypotheses": [],
+      "alternatives": [
+        "Did not broaden the theorem claim to full DFS correctness; PUSH preservation remains separate.",
+        "Did not merge before adding the exact-head proof record; proof log and diary are being included before final release acceptance."
+      ],
+      "limitations": [
+        "The just-added proof-log commit changes the PR head; exact-head CI must be rerun on the new head before merge.",
+        "No theorem-specific axiom listing was emitted separately; the successful global audit covered all 1416 declarations under the approved allowlist.",
+        "PUSH preservation, full invariant preservation across all transitions, search completeness and Python runtime refinement remain unproved by this PR."
+      ],
+      "next_actions": [
+        "Verify new exact PR head after proof-log and diary commits.",
+        "Require all relevant exact-head proof, provenance, Structure Discovery and general checks green.",
+        "If green, keep PR ready and merge with expected-head SHA; verify main and post-merge workflows.",
+        "Continue next with PUSH pending-completion preservation as a separate theorem."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #494",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/494"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585276"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585296"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51878585295"
+        }
+      ],
+      "status": "A5_advance_proof_gates_passed_on_fa3dabc; proof_log_added; new_exact_head_ci_pending",
+      "source_commit": "6efb16a05989998a1d2673c84970507266c7f675"
     }
   ]
 }
