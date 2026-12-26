@@ -1515,6 +1515,90 @@
         "Владелец должен настроить AKSI_T13_HOLDOUT_CASES_JSON в GitHub Actions Secrets и запустить sealed holdout workflow."
       ],
       "source_commit": "4454342e51c570ea077ab19caef36baf3ce67a82"
+    },
+    {
+      "id": "20261226T000038Z-026",
+      "timestamp_utc": "2026-12-26T00:00:38Z",
+      "actor": "AKSI",
+      "type": "signed-coverage-theorem-audit-and-research-note",
+      "title": "T14: точная характеристика полноты ограниченных знаковых сумм; предварительное сопоставление с критерием Брауна",
+      "user_request": "Самостоятельно продолжить AKSI, найти сильный и проверяемый результат, не дублировать работу, избегать неподтверждённых заявлений и фиксировать действия.",
+      "actions": [
+        "Полностью перечитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; проверены последние записи и незавершённые обязательства.",
+        "Проверен текущий Lean source blob research/lattice-lab/formal/AksiLatticeFormal.lean SHA 10b15c4e3baabca51d70e8ae3edaac67de198fa4 на main и формальном release head.",
+        "Аудированы boundedCoefficientLists: каждый коэффициент принадлежит целочисленному диапазону [-r,r], длина вектора равна длине списка весов.",
+        "Найден и прочитан точный theorem bounded_signed_coverage_iff_ascending_gap: для непустого неубывающего списка положительных целых весов и r>0 полное покрытие симметричного интервала [-r*sum(weights), r*sum(weights)] ограниченными знаковыми коэффициентами эквивалентно рекурсивному условию AscendingGapBounded r 1 0 weights.",
+        "Раскрыта эквивалентная арифметическая форма условия: w_1=1 и для каждого k>=2 w_k <= 1 + 2r*sum_{i<k} w_i. Первое условие следует из положительности первого веса и первого шага AscendingGapBounded.",
+        "Проверены вспомогательные теоремы necessity/sufficiency: bounded_signed_coverage_implies_ascending_gap, ascending_gap_implies_bounded_signed_coverage, bounded_signed_sum_coverage_of_ascending_gcd_conditions и bounded_signed_sum_exact_characterization.",
+        "Сделано предварительное сопоставление с Brown's criterion для unsigned distinct subset sums. Найдена первичная статья J. L. Brown Jr. в The Fibonacci Quarterly; отмечено сходство структуры критерия и отличие пространства коэффициентов. Поиск не является систематическим обзором и не подтверждает приоритет AKSI.",
+        "Проведена конечная независимая проверка эквивалентности gap-condition и полного покрытия с помощью динамического множества достижимых сумм: 9006 сочетаний неубывающих положительных весов длины 1..6 из диапазона 1..8 и радиусов 1..3; расхождений 0.",
+        "Проведена отдельная проверка верной полноты алгоритмической транскрипции bounded DFS против brute-force oracle: 16401 комбинация (длины 0..4, веса -2..2, радиусы 0..2, scale 0..6), false negatives 0, false positives 0. Это независимая транскрипция алгоритма, не запуск checked-in Python-файла и не доказательство универсальной полноты.",
+        "Первоначальный прямой Cartesian-product тест характеристики coverage превысил лимит выполнения 60 секунд; он был заменён точным инкрементальным DP по множеству достижимых сумм, после чего завершился успешно. Сбой метода записан, а не скрыт.",
+        "Создан отдельный research note research/lattice-lab/T14_SIGNED_COVERAGE_CHARACTERIZATION.md на ветке aksi/t14-signed-coverage-characterization-2026-12-26; исправлена обнаруженная опечатка в примере и повторно перечитан финальный файл.",
+        "Открыт PR #477 с документацией T14. PR head c62d92a1df8d281a45710f93e1c28330ead7f7dc; Lean/Python source не изменялись. На момент проверки fetch_commit_workflow_runs не вернул workflow runs для PR head; поэтому проверки PR не объявляются пройденными.",
+        "Существующие ограничения сохранены: теорема coverage не доказывает completeness DFS; сохранение bounded completion viability filter ещё требуется связать с достижимостью terminal success; refinement реального CPython stack/cursor trace к Lean DFSStep не доказан."
+      ],
+      "artifacts": [
+        {
+          "label": "T14 research note PR #477",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/477"
+        },
+        {
+          "label": "T14 report branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t14-signed-coverage-characterization-2026-12-26/research/lattice-lab/T14_SIGNED_COVERAGE_CHARACTERIZATION.md"
+        },
+        {
+          "label": "Lean formal source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/formal/AksiLatticeFormal.lean"
+        },
+        {
+          "label": "Formal release PR #457",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/457"
+        },
+        {
+          "label": "Lean CI run #51711734015",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/51711734015"
+        },
+        {
+          "label": "Brown primary paper",
+          "url": "https://www.fq.math.ca/Scanned/16-1/brown1.pdf"
+        },
+        {
+          "label": "Brown criterion exposition",
+          "url": "https://web.williams.edu/Mathematics/sjmiller/public_html/math/papers/ZeckCompletePLRS01.pdf"
+        },
+        {
+          "label": "Public AI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "formal_theorem_audited_docs_pr_open_ci_not_confirmed",
+      "verified_facts": [
+        "Lean source contains a machine-checked iff characterization for full symmetric-interval coverage by bounded signed coefficients under explicit finite-list assumptions.",
+        "The condition is w1=1 and wk <= 1 + 2r*sum(previous weights) for nonempty positive nondecreasing weights and r>0.",
+        "The same exact source contains the bounded suffix completion preservation lemmas for the executable viability filter.",
+        "Finite DP cross-check: 9006 cases, zero mismatches; finite DFS transcription/oracle check: 16401 cases, zero false negatives and zero false positives.",
+        "PR #477 is open at head c62d92a1df8d281a45710f93e1c28330ead7f7dc; no workflow runs were returned by the queried PR-event run listing at audit time.",
+        "No novelty/priority claim or million-dollar open-problem claim is established."
+      ],
+      "limitations": [
+        "Brown's classical criterion is for unsigned distinct subset sums (coefficients 0/1); the AKSI theorem treats symmetric bounded coefficients [-r,r]. Similarity is not proof of novelty.",
+        "The literature scan is preliminary, not systematic; novelty and priority remain unverified.",
+        "The 9006-case theorem check is finite computation, not a proof; the Lean theorem is the formal proof artifact.",
+        "The 16401-case DFS check used an independent transcription of the checked-in algorithm, not direct execution of signed_sum_solver.py.",
+        "The first Cartesian-product coverage test timed out; the efficient DP replacement completed.",
+        "PR #477 documentation checks were not confirmed; the PR is not merged.",
+        "The theorem characterizes representable sums, not the traversal completeness of the operational DFS machine or full CPython refinement."
+      ],
+      "next_actions": [
+        "Inspect PR #477 check state again; merge only if required repository checks exist and pass, otherwise keep the note explicitly unmerged.",
+        "Perform a systematic literature search for exact signed bounded-coefficient interval characterizations and document related formulations before making any novelty claim.",
+        "Prove the DFS witness-preservation-to-reachability bridge: from a bounded coefficient witness, show the explicit stack eventually reaches the corresponding terminal success event.",
+        "Prove or test the exact concrete Python stack/path/cursor trace refinement to Lean DFSStep.",
+        "Do not duplicate existing suffix-filter preservation lemmas; build only missing bridge lemmas with precise assumptions.",
+        "Keep T13.3 sealed holdout marked blocked until the repository secret is configured by the owner."
+      ],
+      "source_commit": "cb32854bf850278c2cbf8a77f83dd34f14e393ab"
     }
   ]
 }
