@@ -279,7 +279,7 @@
       return {
         handled: true, version: VERSION, route: "web-evidence",
         statusText: evidence.length ? "Поиск завершён · найденные материалы не являются автоматически проверенным ответом." : "Поиск не дал источников.",
-        text: searchError && !evidence.length ? "Не удалось выполнить веб-поиск: " + searchError + "\\nПроверь соединение или повтори запрос. Я не буду выдумывать результат." : sourcesText(evidence, q),
+        text: searchError && !evidence.length ? "Не удалось выполнить веб-поиск: " + searchError + "\nПроверь соединение или повтори запрос. Я не буду выдумывать результат." : sourcesText(evidence, q),
         evidence, searchError,
         evidenceReview: evidenceCandidates(q, evidence),
         proof: evidence.map((x, i) => ({ type: "retrieved_source", index: i + 1, url: x.url || null, title: x.title || null }))
