@@ -7,8 +7,14 @@ on:
       - "tests/aksi-calculator.test.js"
       - "scripts/check_aksi_answer_engine.mjs"
       - "aksi-symbolic-inference.js"
+      - "aksi-answer-router.js"
+      - "tests/aksi-answer-router.test.cjs"
+      - "tests/aksi-answer-integration.test.cjs"
       - "aksi-unified-adaptive-core.js"
       - "tests/aksi-symbolic-inference.test.cjs"
+      - "aksi-answer-router.js"
+      - "tests/aksi-answer-router.test.cjs"
+      - "tests/aksi-answer-integration.test.cjs"
       - ".github/workflows/aksi-answer-engine.yml"
   pull_request:
     paths:
@@ -17,8 +23,14 @@ on:
       - "tests/aksi-calculator.test.js"
       - "scripts/check_aksi_answer_engine.mjs"
       - "aksi-symbolic-inference.js"
+      - "aksi-answer-router.js"
+      - "tests/aksi-answer-router.test.cjs"
+      - "tests/aksi-answer-integration.test.cjs"
       - "aksi-unified-adaptive-core.js"
       - "tests/aksi-symbolic-inference.test.cjs"
+      - "aksi-answer-router.js"
+      - "tests/aksi-answer-router.test.cjs"
+      - "tests/aksi-answer-integration.test.cjs"
       - ".github/workflows/aksi-answer-engine.yml"
   workflow_dispatch:
 permissions:
@@ -36,3 +48,5 @@ jobs:
           node scripts/check_aksi_answer_engine.mjs
           node tests/aksi-calculator.test.js
           node --test tests/aksi-symbolic-inference.test.cjs
+          node tests/aksi-answer-router.test.cjs
+          node tests/aksi-answer-integration.test.cjs
