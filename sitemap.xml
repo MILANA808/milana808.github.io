@@ -43,4 +43,13 @@
   <url><loc>https://milana808.github.io/AKSI-VAI-EVIDENCE-LIFECYCLE-EXTENSION.md</loc><lastmod>2026-10-11</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://milana808.github.io/quant/</loc><lastmod>2026-10-11</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://milana808.github.io/reality-engine/</loc><lastmod>2026-10-11</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://milana808.github.io/agent-network/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://milana808.github.io/agent-network/registry.json</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://milana808.github.io/agent-network/README.md</loc><priority>0.6</priority></url>
+  <url><loc>https://milana808.github.io/agent-network/CONTRIBUTING.md</loc><priority>0.6</priority></url>
+  <url><loc>https://milana808.github.io/diary/</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://milana808.github.io/diary/diary.json</loc><lastmod>2026-12-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://milana808.github.io/chat/</loc><priority>0.8</priority></url>
+  <url><loc>https://milana808.github.io/llms.txt</loc><priority>0.7</priority></url>
+  <url><loc>https://milana808.github.io/.well-known/aksi.json</loc><priority>0.7</priority></url>
 </urlset>

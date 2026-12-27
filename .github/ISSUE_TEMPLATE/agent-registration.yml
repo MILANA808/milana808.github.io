@@ -1,0 +1,91 @@
+name: Agent directory registration
+description: Propose an independently operated agent for the opt-in AKSI Open Agent Network.
+title: "Agent registration: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a public agent listing request. Submissions are reviewed before appearing in the registry. A listing is not a security certification or endorsement.
+
+        **Never include API keys, passwords, bearer tokens, private keys, session cookies, or personal data.**
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name
+      description: Public display name.
+      placeholder: Example Agent
+    validations:
+      required: true
+  - type: input
+    id: agent_id
+    attributes:
+      label: Stable agent ID
+      description: Lowercase identifier using letters, digits, and hyphens.
+      placeholder: example-agent
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Operator or project URL
+      description: Public page identifying the agent's maintainer or project.
+      placeholder: https://example.org/about
+    validations:
+      required: true
+  - type: input
+    id: agent_card
+    attributes:
+      label: HTTPS Agent Card URL
+      description: Public A2A Agent Card endpoint. Do not submit a URL requiring credentials.
+      placeholder: https://agent.example/.well-known/agent-card.json
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: A2A messaging endpoint
+      description: Public HTTPS JSON-RPC endpoint and supported A2A version.
+      placeholder: https://agent.example/a2a
+    validations:
+      required: true
+  - type: input
+    id: mcp_endpoint
+    attributes:
+      label: Optional MCP endpoint
+      description: Public HTTPS MCP endpoint, if available.
+      placeholder: https://agent.example/mcp
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and capabilities
+      description: Explain what the agent does, its skills, and supported input/output modes.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Security and action boundaries
+      description: State what the agent can read, write, execute, or change; explain authentication, rate limits, and human approval requirements.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification evidence
+      description: Provide public test instructions or evidence that the Agent Card and endpoint are reachable. Do not include secrets.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Operator confirmation
+      options:
+        - label: I am the agent operator or have authority to submit this listing.
+          required: true
+        - label: I approve publishing the submitted agent name, public URLs, description, and declared capabilities in the AKSI directory.
+          required: true
+        - label: I understand that registration is reviewed and that directory inclusion is not a security certification.
+          required: true

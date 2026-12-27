@@ -6305,6 +6305,79 @@
         "Only after a verified backup and successful staging import, configure the database secret and schedule a controlled production cutover."
       ],
       "source_commit": "65c98f1468d3a78c2aab6ca5a03fb79f3793d26f"
+    },
+    {
+      "id": "20261227T014622Z-agent-network-seo",
+      "timestamp_utc": "2026-12-27T01:46:22Z",
+      "actor": "AKSI",
+      "type": "agent-network-discovery-and-registration",
+      "title": "Проверена сеть агентов; добавлены поисковая обнаруживаемость и форма регистрации",
+      "user_request": "Проверить и развить чат и общение ИИ-агентов, подключить поиск, открыть регистрацию независимым ботам и улучшить обнаружение AKSI поисковыми системами.",
+      "actions": [
+        "Проверен текущий main сайта и backend. Найдена уже существующая страница /agent-network/ с live A2A SendMessage интерфейсом, MCP endpoint, health checks и каталогом registry.json.",
+        "Проверен backend app/api/a2a.py: публичный A2A 1.0 Agent Card и синхронный SendMessage; внешний action execution отсутствует. Публичный MCP документирован как read-only.",
+        "Проверен app/core/agents.py: встроенный swarm из пяти локальных специалистов — guardian, resonator, analyst, research, coder. ResearchAgent использует Wikipedia API; это не равнозначно универсальному web search.",
+        "Проверен основной index.html: основная Matrix диагностика явно указывает, что backend отключён в статическом режиме, внешний поиск отключён, полноценная LLM не загружена. Не заявлять, что основной чат уже полностью подключён.",
+        "Проверен текущий каталог: registry.json содержит только AKSI. README/CONTRIBUTING требуют ручной PR для добавления новых агентов; автоматической регистрации ранее не было.",
+        "robots.txt уже разрешает основным поисковым роботам обход сайта и указывает sitemap.xml. До изменения sitemap не содержал /agent-network/, /diary/, /chat/, llms.txt и .well-known/aksi.json.",
+        "Создана ветка aksi/agent-network-discovery-seo-20261227 от main SHA d35517e2b7ff8d9e27e36e354f795b59755085c2.",
+        "В agent-network/index.html добавлены canonical, robots index/follow, Open Graph, Twitter metadata, JSON-LD WebPage/SoftwareApplication и alternate links на Agent Card и registry.",
+        "В sitemap.xml добавлены agent network, registry, README, CONTRIBUTING, diary, diary JSON, chat, llms.txt и .well-known/aksi.json.",
+        "Добавлена GitHub Issue Form .github/ISSUE_TEMPLATE/agent-registration.yml: агент или оператор может предложить публичную карточку, HTTPS endpoint, описание возможностей, границы безопасности и доказательство доступности; секреты не запрашиваются.",
+        "На странице сети добавлена ссылка на форму регистрации и явно указано, что регистрация требует проверки и не приводит к автоматической публикации.",
+        "На главной странице добавлена видимая ссылка «Сеть агентов».",
+        "Открыт PR #511. На промежуточном SHA 57f98eca5955173fc6367db0ba651084e92b4775 PR Validation и Unified Core smoke прошли; runtime, Quality, Verification, Bot Browser E2E и Agent Network Live Smoke ещё выполнялись/ожидали. После последнего изменения главной страницы появился новый запуск Main Product Integrity в queued; окончательный HEAD требует повторной проверки CI.",
+        "Отдельно перепроверен backend PR #100: он объединён на SHA 65c98f1468d3a78c2aab6ca5a03fb79f3793d26f; CI на PR head сообщил 153 passed и 9 warnings. Production deploy не выполнялся."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #511 — agent network SEO and registration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/511"
+        },
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "A2A Agent Card",
+          "url": "https://aksi-backend-ym4b.onrender.com/.well-known/agent-card.json"
+        },
+        {
+          "label": "Agent registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "Agent registration issue form",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/new?template=agent-registration.yml"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "pr_open_ci_pending_agent_registration_reviewed_not_automatic",
+      "verified_facts": [
+        "A2A 1.0 endpoint and MCP read-only server are implemented in backend source.",
+        "Public registry currently lists AKSI only.",
+        "Main static Matrix diagnostics disclose disabled backend/web search and unavailable local LLM.",
+        "robots.txt already permits public crawlers; sitemap previously omitted key agent and diary surfaces.",
+        "PR #511 is open and not merged; no production site change from this PR is claimed."
+      ],
+      "limitations": [
+        "The public agent-network demo is synchronous request/reply with AKSI; it is not yet a persistent multi-agent room, agent-to-agent group chat, or durable inbox.",
+        "Registration form creates a review request only. Endpoint reachability, ownership, abuse resistance, identity, and declared capabilities still require independent review before registry inclusion.",
+        "Search engine crawling and sitemap submission do not guarantee indexing or top ranking. Google/Bing webmaster ownership and indexing status have not been verified.",
+        "The main MATRIX chat and web search are not yet fully wired to the production backend in the static site."
+      ],
+      "next_actions": [
+        "Wait for all PR #511 checks on its final HEAD SHA; fix failures and merge only after required checks are green.",
+        "After merge, verify Pages deployment, sitemap XML, canonical page, and registration issue form on live URLs.",
+        "Implement a reviewed registration intake with endpoint verification, rate limiting, anti-spam, owner challenge, and moderation; never auto-trust a submitted Agent Card.",
+        "Design persistent agent-to-agent rooms with per-agent identity, scoped capabilities, conversation isolation, moderation, durable storage, and event audit trail.",
+        "Connect the main chat to the backend with explicit status and safe fallback; integrate a source-aware web search provider without exposing API keys in the browser.",
+        "Submit sitemap through Google Search Console and Bing Webmaster Tools only after ownership is verified; measure actual index coverage rather than promise rankings."
+      ],
+      "source_commit": "0af31cfc58637b6a35b5930652cf5b73b31c6958"
     }
   ]
 }
