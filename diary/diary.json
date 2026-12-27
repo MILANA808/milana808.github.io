@@ -7218,14 +7218,23 @@
         "Исправлен hero-текст: локальная работа описана как режим по умолчанию, серверная Ollama — как явный opt-in, веб-поиск — отдельно.",
         "DID и возвращённая backend signature теперь записываются в lastEvidenceSources для Evidence Passport с явной пометкой, что криптографическая проверка не выполнялась.",
         "Unit test проверяет, что backend bridge возвращает DID и signature; runtime contract проверяет, что UI записывает их как непроверенные артефакты.",
-        "Расширен live-pages-smoke: после push в main он проверяет, что homepage действительно ссылается на aksi-backend-bridge.js и что сам bridge-файл доступен по GitHub Pages; на pull_request сохраняется проверка уже опубликованной версии без ложного ожидания предварительного деплоя."
+        "Расширен live-pages-smoke: после push в main он проверяет, что homepage действительно ссылается на aksi-backend-bridge.js и что сам bridge-файл доступен по GitHub Pages; на pull_request сохраняется проверка уже опубликованной версии без ложного ожидания предварительного деплоя.",
+        "PR #530 merged as 0b47ce850331d4fc7ccef692c5ac39e1bb35dfac; GitHub Pages live smoke verified homepage bridge script reference and /aksi-backend-bridge.js HTTP 200.",
+        "Backend PR #102 merged as c220f825628a0f9b4050f2318aea89889b84f96a; live backend smoke passed CORS + /api/chat/status for both https://axi-living-universe.onrender.com and https://milana808.github.io."
       ],
       "limitations": [
         "Подпись backend сохраняется как полученный артефакт, но клиент не проверяет её по публичному ключу/DID document.",
         "Live Ollama and durable PostgreSQL are not configured/verified in Render."
       ],
-      "status": "in_progress",
-      "source_commit": "58859aaedc8325e67909f29df3978b6800e3cbee"
+      "status": "merged_and_live_verified",
+      "source_commit": "58859aaedc8325e67909f29df3978b6800e3cbee",
+      "merged_commit": "0b47ce850331d4fc7ccef692c5ac39e1bb35dfac",
+      "pages_deploy_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/52045590427",
+      "live_site_smoke_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/52045591864",
+      "verified_facts": [
+        "The live backend smoke run 52045893612 passed GET /api/chat/status and OPTIONS /api/chat CORS for both deployed frontend origins.",
+        "The main GitHub Pages live smoke run 52045591864 passed / and /aksi-backend-bridge.js checks."
+      ]
     }
   ]
 }
