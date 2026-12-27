@@ -10,10 +10,12 @@ const { chromium } = require("playwright");
     const pageErrors = [];
     const failedRequests = [];
     page.on("pageerror", error => pageErrors.push(error.message));
-    page.on("requestfailed", request => failedRequests.push({
-      url: request.url(),
-      error: request.failure()?.errorText || "request_failed"
-    }));
+    page.on("requestfailed", request => {
+      if (request.url().startsWith("http://127.0.0.1:4173/")) failedRequests.push({
+        url: request.url(),
+        error: request.failure()?.errorText || "request_failed"
+      });
+    });
     await page.route("**/*", route => {
       const url = route.request().url();
       if (url.startsWith("http://127.0.0.1:4173/")) return route.continue();
