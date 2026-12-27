@@ -7426,6 +7426,46 @@
         "Обновить портфель по default branch/main SHA/PR/issues/CI/deploy evidence, не объявляя README pass полным аудитом."
       ],
       "source_commit": "83f92f151b3221087f780d90eee7e4c85d3fd12a"
+    },
+    {
+      "id": "20261227T150223Z-sandbox-ci-failure",
+      "timestamp_utc": "2026-12-27T15:02:23Z",
+      "title": "P0: Chromium sandbox CI failure",
+      "user_request": "Акси действуй",
+      "actions": [
+        "Перечитаны протокол, портфель и аудит; проверен exact-head CI PR #96 и лог job 161140713303.",
+        "Проверен diff и три успешных workflow PR #95."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #96",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        },
+        {
+          "label": "Failed run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52113196021"
+        },
+        {
+          "label": "PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        }
+      ],
+      "status": "BROKEN",
+      "verified_facts": [
+        "PR #96 head 83f92f151b3221087f780d90eee7e4c85d3fd12a: CI failed; browser executable found, Chromium reports No usable sandbox.",
+        "PR #95 head 4e3ebddc113854a505753ac97135e42daa3a73b9: three workflows success; diff checks signing_key_mode on health and ready."
+      ],
+      "limitations": [
+        "Sandbox failure root cause not established; production unchanged.",
+        "Live signing identity and restart continuity not verified; no secrets accessed.",
+        "Full portfolio refresh and repair not completed in this session."
+      ],
+      "next_actions": [
+        "Investigate sandbox compatibility without disabling sandbox or weakening isolation.",
+        "Verify live signing mode and DID continuity before merging #95.",
+        "Continue P0 egress boundary audit #85."
+      ],
+      "source_commit": "83f92f151b3221087f780d90eee7e4c85d3fd12a"
     }
   ]
 }
