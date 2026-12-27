@@ -69,14 +69,22 @@ const { chromium } = require("playwright");
     assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false, "backend may receive health/status probes but no chat content without explicit opt-in");
     await page.locator("#aksiUseBackend").check();
     await page.locator("#chatInput").fill("Проверь серверный режим без платной модели.");
+    const botCountBeforeOffline = await page.locator("#chatlog .bubble.bot").count();
     await page.locator("#chatForm").evaluate(form => form.requestSubmit());
-    await page.waitForFunction(() => document.querySelectorAll("#chatlog .bubble.bot").length >= 2);
+    await page.waitForFunction(before => {
+      const nodes = document.querySelectorAll("#chatlog .bubble.bot");
+      return nodes.length > before && !nodes[nodes.length - 1].textContent.includes("Анализирую");
+    }, botCountBeforeOffline);
     assert.ok(backendRequests.some(x => x.path === "/api/chat/status" && x.method === "GET"));
     assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false, "offline backend mode must not receive chat content");
     backendMode = "ollama";
     await page.locator("#chatInput").fill("Ответь через тестовую локальную Ollama.");
+    const botCountBeforeOllama = await page.locator("#chatlog .bubble.bot").count();
     await page.locator("#chatForm").evaluate(form => form.requestSubmit());
-    await page.waitForFunction(() => document.querySelectorAll("#chatlog .bubble.bot").length >= 3);
+    await page.waitForFunction(before => {
+      const nodes = document.querySelectorAll("#chatlog .bubble.bot");
+      return nodes.length > before && nodes[nodes.length - 1].textContent.includes("Ответ от локальной Ollama");
+    }, botCountBeforeOllama);
     assert.match(await page.locator("#chatlog .bubble.bot").last().textContent(), /Ответ от локальной Ollama/);
     assert.ok(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"));
     assert.ok(backendBodies[0] && backendBodies[0].memory.includes("MemoryHub context for AKSI"), "shared memory context must reach the backend only after opt-in");
