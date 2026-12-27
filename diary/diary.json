@@ -7072,6 +7072,84 @@
         "Continue T13 sealed evaluation and source-to-Lean refinement separately; no formal theorem claims are changed by the runtime work."
       ],
       "source_commit": "ec7cb52e3195ce0ef04b7b86a86bb626592e1bd4"
+    },
+    {
+      "id": "20261227T022445Z-unified-memory-hub",
+      "timestamp_utc": "2026-12-27T02:24:45Z",
+      "actor": "AKSI",
+      "type": "memory-integration",
+      "title": "Единый типизированный шлюз памяти для главной страницы и Math AI",
+      "user_request": "Объединить существующие механизмы AKSI, особенно память и контекст, без потери происхождения данных и без объявления пользовательских утверждений проверенными фактами.",
+      "actions": [
+        "Аудированы фактические хранилища: IndexedDB через AKSI_Q_BROWSER.MemoryStore; mirror заметок AKSI_UNIFIED_CORE в localStorage; native DNA-topology episodes/feedback в localStorage; Integrated Cognition claims в localStorage; Knowledge Base facts в localStorage; Dialogue Intelligence context остаётся оперативным.",
+        "Подтверждено, что aksi-q-site-memory.js уже переносит явные заметки из legacy homepage state в IndexedDB и зеркалирует их в AKSI_UNIFIED_CORE; другие типы памяти остаются отдельными.",
+        "Создан aksi-memory-hub.js — общий типизированный facade для поиска заметок, фактов, claims, dialogue context и native retrieval candidates с явным source/provenance/trust и source health.",
+        "Добавлена проверка SHA-256 целостности IndexedDB memory record; статус явно ограничен целостностью записи и не трактуется как истинность содержимого.",
+        "Добавлены rememberNote, removeNotesByTag и безопасная миграция legacy notes: удаление старых данных происходит только после успешного импорта; scoped deletion удаляет только записи с заданным тегом.",
+        "Главный чат теперь использует Memory Hub для команды сохранения заметки и команды просмотра памяти; основной IndexedDB store остаётся локальным для этого браузера.",
+        "Math AI подключён к тому же IndexedDB store; legacy заметки страницы мигрируются, новые заметки получают tag math-ai, кнопка очистки удаляет только записи Math AI и сохраняет заметки главного чата.",
+        "Добавлены unit tests для provenance, deduplication, миграции, scoped deletion и unavailable storage; добавлен browser E2E для обмена заметками между homepage и Math AI.",
+        "Добавлены workflow path filters и команды запуска тестов памяти; browser E2E включён в AKSI Bot Browser E2E.",
+        "Подключён memory hub к index.html после Q Browser/Shared Site Memory; команды главного чата для сохранения заметки и просмотра памяти используют общий typed facade.",
+        "Math AI загружает тот же Q Browser, Shared Site Memory и Memory Hub; его прежние заметки мигрируются в IndexedDB с tag math-ai, новые заметки сохраняются туда же, а кнопка Forget удаляет только записи этого тега.",
+        "Обновлён browser release contract: проверяется порядок загрузки memory modules на главной и Math AI страницах; cache-version checks остаются независимыми от конкретных номеров.",
+        "В AKSI Answer Engine workflow добавлены memory hub unit tests и path filters для обоих направлений push/pull_request; в Browser E2E добавлен cross-page memory scenario."
+      ],
+      "artifacts": [
+        {
+          "label": "Unified memory hub",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/aksi-memory-hub.js"
+        },
+        {
+          "label": "Memory hub unit tests",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/tests/aksi-memory-hub.test.cjs"
+        },
+        {
+          "label": "Cross-page memory browser E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/tests/aksi-memory-hub-browser-e2e.test.cjs"
+        },
+        {
+          "label": "Main page integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/index.html"
+        },
+        {
+          "label": "Math AI integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/math-ai.html"
+        },
+        {
+          "label": "Memory hub source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/aksi-memory-hub.js"
+        },
+        {
+          "label": "Memory hub unit test",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/tests/aksi-memory-hub.test.cjs"
+        },
+        {
+          "label": "Cross-page memory E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/tests/aksi-memory-hub-browser-e2e.test.cjs"
+        }
+      ],
+      "status": "memory_hub_implementation_committed_exact_head_ci_pending",
+      "verified_facts": [
+        "AKSI_MEMORY_HUB exposes search, rememberNote, removeNotesByTag, migrateLegacyNotes, verifyNoteRecord and status.",
+        "IndexedDB is the canonical store for shared notes; AKSI_UNIFIED_CORE receives a mirror through existing site memory bridge.",
+        "Knowledge facts, cognitive claims, dialogue turns and native retrieval candidates retain distinct kinds and provenance; no cross-store auto-promotion occurs.",
+        "Math AI page now loads AKSI_Q_BROWSER, AKSI_SITE_MEMORY and AKSIMemoryHub after the mathematical router and before its inline application code."
+      ],
+      "limitations": [
+        "The facade unifies access, not physical storage: native episodes, knowledge facts, cognition claims and dialogue context remain in their original stores.",
+        "The shared IndexedDB memory is local to the browser profile and does not synchronize across devices.",
+        "Conversation history is not automatically stored as durable user memory; only explicitly saved notes and existing explicit claim/fact operations are retained.",
+        "Exact-head CI and cross-page browser E2E have not yet completed for this branch."
+      ],
+      "next_actions": [
+        "Run exact-head unit, static, runtime and browser E2E tests; fix any migration, script order or UI failures.",
+        "After merge, verify a note saved on homepage is visible on Math AI and Math AI scoped forget leaves homepage notes intact.",
+        "Extend the same typed hub to all product routes only after their local stores and consent semantics are audited.",
+        "Design a versioned export/import contract for cross-device portability; do not silently upload personal memory to a backend.",
+        "Add bounded, relevance-ranked memory context to the native reasoning path only after a test demonstrates that it improves follow-up resolution without promoting user claims to facts."
+      ],
+      "source_commit": "a790fad3f75388d74610d488d9a4029ad81da75e"
     }
   ]
 }

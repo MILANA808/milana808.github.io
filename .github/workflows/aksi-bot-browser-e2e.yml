@@ -42,5 +42,7 @@ jobs:
         run: node tests/aksi-bot-browser-e2e.test.cjs
       - name: Test homepage chat unified-core route
         run: node tests/aksi-main-chat-browser-e2e.test.cjs
+      - name: Test shared memory across homepage and Math AI
+        run: node tests/aksi-memory-hub-browser-e2e.test.cjs
       - name: Test Local AI prompt context assembly with mocked model runtime
         run: node tests/aksi-local-ai-browser-e2e.test.cjs
