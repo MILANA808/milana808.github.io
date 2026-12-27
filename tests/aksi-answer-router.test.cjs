@@ -127,6 +127,12 @@ async function run() {
     assert.match(result.text, /не могу надёжно ответить/);
 
     let delegatedOptions = null;
+    const memoryItems = [{
+      kind: "note", key: "project-goal", value: "Создать математический интеллект AKSI.",
+      text: "project-goal: Создать математический интеллект AKSI.",
+      source: "indexeddb.notes", provenance: "user_saved",
+      trust: "user_authored_not_independently_verified", relevance: 0.6
+    }];
     root.AKSI_UNIFIED_CORE = {
       answer: async (query, options) => {
         delegatedOptions = { query, options };
@@ -138,7 +144,7 @@ async function run() {
         };
       }
     };
-    result = await router.answer("вопрос для единого ядра", { system: "контекст", history: [{ role: "user", content: "раньше" }] });
+    result = await router.answer("вопрос для единого ядра", { system: "контекст", history: [{ role: "user", content: "раньше" }], memoryItems });
     assert.equal(result.route, "unified-core");
     assert.equal(result.coreResult.source, "aksi-native-dna-topology");
     assert.match(result.text, /локального генератора/);
@@ -146,6 +152,30 @@ async function run() {
     assert.equal(delegatedOptions.options.system, "контекст");
     assert.equal(delegatedOptions.options.history.length, 1);
     assert.equal(delegatedOptions.options.useWeb, false);
+    assert.equal(delegatedOptions.options.memoryItems.length, 1, "typed memory items must reach the unified core");
+
+    root.AKSI_UNIFIED_CORE = {
+      answer: async (query, options) => {
+        delegatedOptions = { query, options };
+        return {
+          text: "Нашла сохранённую заметку о математическом интеллекте AKSI.",
+          route: "memory-recall",
+          mode: "memory_recall",
+          reasoning: [{ kind: "note", provenance: "user_saved" }]
+        };
+      }
+    };
+    result = await router.answer("Что ты помнишь о проекте AKSI?", { memoryItems });
+    assert.equal(result.route, "memory-recall");
+    assert.match(result.text, /сохранённую заметку/);
+    assert.equal(delegatedOptions.options.memoryItems[0].key, "project-goal");
+
+    root.AKSI_UNIFIED_CORE = {
+      answer: async () => ({ text: "В доступной памяти нет совпадений.", route: "memory-recall-empty", mode: "transparent_abstention" })
+    };
+    result = await router.answer("Напомни, что я говорила про проект?", { memoryItems: [] });
+    assert.equal(result.route, "memory-recall-empty");
+    assert.match(result.statusText, /честное воздержание/);
 
     root.AKSI_UNIFIED_CORE = {
       answer: async () => ({ text: "Недостаточно локальных данных.", mode: "transparent_abstention" })
