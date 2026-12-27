@@ -46,7 +46,7 @@ jobs:
           steps = workflow.dig("jobs", "notify-search-engines", "steps")
           python_step = steps.find { |step| step["name"] == "Detect changed public URLs" }
           notify_step = steps.find { |step| step["name"] == "Notify IndexNow participating search engines" }
-          python = python_step.fetch("run")[/python - <<'PY'\\n(.*?)\\nPY/m, 1]
+          python = python_step.fetch("run")[/python - <<'PY'\n(.*?)\nPY/m, 1]
           raise "embedded Python script not found" unless python
           File.write("/tmp/indexnow-urls.py", python)
           File.write("/tmp/indexnow-notify.sh", notify_step.fetch("run"))
