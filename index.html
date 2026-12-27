@@ -349,13 +349,14 @@ if(/^(память|покажи память|что ты помнишь)$/.test(
 if(n==='статус системы'||n==='диагностика') {await diagnostics();return $('diagOutput').textContent;}
 // Build one shared context from the current memory hub before any local early-return path.
 let sharedMemoryContext="";
+let sharedMemoryItems=[];
 if($("aksiRememberTurns").checked){
  const memoryBase=window.AKSI_SITE_MEMORY_CONTEXT||state.memory||{};
  const memoryLines=Object.keys(memoryBase).map(k=>k+" = "+memoryBase[k]);
  try{
   if(window.AKSIMemoryHub&&typeof window.AKSIMemoryHub.search==="function"){
    const memoryResult=await window.AKSIMemoryHub.search(q,{limit:8});
-   if(memoryResult&&Array.isArray(memoryResult.items))memoryResult.items.forEach(item=>memoryLines.push("["+String(item.kind||"memory")+" · "+String(item.provenance||"unknown")+" · "+String(item.source||"AKSI Memory Hub")+"] "+String(item.text||"")));
+   if(memoryResult&&Array.isArray(memoryResult.items)){sharedMemoryItems=memoryResult.items.slice(0,12);memoryResult.items.forEach(item=>memoryLines.push("["+String(item.kind||"memory")+" · "+String(item.provenance||"unknown")+" · "+String(item.source||"AKSI Memory Hub")+"] "+String(item.text||"")));}
   }
  }catch(memoryError){event("MEMORY_CONTEXT_ERROR",String(memoryError&&memoryError.message||memoryError).slice(0,160));}
  sharedMemoryContext=memoryLines.join("\n").slice(0,8000);
@@ -404,7 +405,7 @@ if(answerRouter&&typeof answerRouter.answer==="function"){
  const routeHistory=rememberTurns?(state.history||[]).slice(-10).map(x=>({role:x.role==="assistant"?"assistant":"user",content:String(x.content||"").slice(0,1200)})):[];
  const routeSystem=sharedMemoryContext?"Заметки пользователя и результаты поиска в общей памяти (не являются независимым подтверждением):\n"+sharedMemoryContext:"";
  try{
-  const routeOptions={useWeb:$("aksiUseWeb").checked,history:routeHistory,system:routeSystem};
+  const routeOptions={useWeb:$("aksiUseWeb").checked,history:routeHistory,system:routeSystem,memoryItems:sharedMemoryItems};
   const kernel=window.AKSIKernel;
   let routed;
   let kernelRouteUsed=false;
