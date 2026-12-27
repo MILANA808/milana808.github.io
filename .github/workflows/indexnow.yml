@@ -99,8 +99,28 @@ jobs:
               out.write("list=" + result + chr(10))
           print("Changed URLs:", result)
           PY
-      - name: Allow Pages deployment to settle
-        run: sleep 35
+      - name: Wait for public Pages surfaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            page_code="$(curl --silent --show-error --max-time 10 -o /tmp/agent-network.html -w '%{http_code}' https://milana808.github.io/agent-network/ || true)"
+            sitemap_code="$(curl --silent --show-error --max-time 10 -o /tmp/sitemap.xml -w '%{http_code}' https://milana808.github.io/sitemap.xml || true)"
+            diary_code="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' https://milana808.github.io/diary/ || true)"
+            chat_code="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' https://milana808.github.io/chat/ || true)"
+            if [[ "$page_code" == "200" && "$sitemap_code" == "200" && "$diary_code" == "200" && "$chat_code" == "200" ]] && grep -q "AKSI Open" /tmp/agent-network.html && grep -q "https://milana808.github.io/agent-network/" /tmp/sitemap.xml; then
+              echo "Agent network, sitemap, diary, and chat are published."
+              break
+            fi
+            echo "Attempt $attempt: page=$page_code sitemap=$sitemap_code diary=$diary_code chat=$chat_code; waiting for Pages."
+            sleep 10
+          done
+          test "${page_code:-}" = "200"
+          test "${sitemap_code:-}" = "200"
+          test "${diary_code:-}" = "200"
+          test "${chat_code:-}" = "200"
+          grep -q "AKSI Open" /tmp/agent-network.html
+          grep -q "https://milana808.github.io/agent-network/" /tmp/sitemap.xml
       - name: Notify IndexNow participating search engines
         if: steps.urls.outputs.list != '[]'
         env:
