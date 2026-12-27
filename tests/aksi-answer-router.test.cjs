@@ -53,7 +53,9 @@ async function run() {
     assert.equal(result.calculation.value, "4");
     assert.match(result.text, /4/);
     result = await router.answer("сколько будет 2+2?");
-    assert.equal(result.route, "calculator");
+    assert.equal(result.route, "exact-rational-math");
+    assert.equal(result.calculation.value, "4");
+    assert.equal(result.verification.ok, true);
     assert.match(result.text, /4/);
     result = await router.answer("sqrt(81)");
     assert.equal(result.route, "calculator");
