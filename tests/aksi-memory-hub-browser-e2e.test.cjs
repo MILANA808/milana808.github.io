@@ -56,14 +56,15 @@ const { chromium } = require("playwright");
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
     await page.evaluate(async () => window.AKSIMemoryHub.ready);
     const afterDelete = await page.evaluate(async () => ({
-      search: await window.AKSIMemoryHub.search("math-ai-shared-note-marker"),
+      deleted: await window.AKSIMemoryHub.search("math-ai-shared-note-marker"),
+      preserved: await window.AKSIMemoryHub.search("cross-page-marker-homepage"),
       core: window.AKSI_UNIFIED_CORE.listNotes()
     }));
-    assert.ok(!afterDelete.search.items.some(item => item.kind === "note" && item.key.includes("Math AI")),
+    assert.ok(!afterDelete.deleted.items.some(item => item.kind === "note" && item.key.includes("Math AI")),
       "deleted Math AI note must not reappear in shared memory search");
     assert.ok(!afterDelete.core.some(item => item.value.includes("math-ai-shared-note-marker")),
       "deleted Math AI note must be removed from the stale unified-core mirror");
-    assert.ok(afterDelete.search.items.some(item => item.kind === "note" && item.key === "homepage-e2e"),
+    assert.ok(afterDelete.preserved.items.some(item => item.kind === "note" && item.key === "homepage-e2e"),
       "Math AI scoped forget must preserve homepage notes");
     assert.deepEqual(pageErrors, [], "shared memory pages must not raise uncaught JavaScript errors");
 
