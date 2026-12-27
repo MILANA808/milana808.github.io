@@ -285,6 +285,39 @@
         proof: evidence.map((x, i) => ({ type: "retrieved_source", index: i + 1, url: x.url || null, title: x.title || null }))
       };
     }
+    // Route remaining general-language requests through the existing unified local core.
+    const unifiedCore = root.AKSI_UNIFIED_CORE;
+    if (unifiedCore && typeof unifiedCore.answer === "function") {
+      let coreResult;
+      try {
+        coreResult = await unifiedCore.answer(q, {
+          system: String(options.system || ""),
+          history: Array.isArray(options.history) ? options.history : [],
+          evidence: [],
+          useWeb: false
+        });
+      } catch (_) {
+        return {
+          handled: true, version: VERSION, route: "unified-core-error",
+          statusText: "Единое локальное ядро завершилось с ошибкой.",
+          text: "Не удалось выполнить локальный когнитивный контур AKSI. Ответ не сформирован; повтори запрос или проверь диагностику системы.",
+          proof: []
+        };
+      }
+      if (coreResult && typeof coreResult.text === "string" && coreResult.text.trim()) {
+        const abstained = coreResult.mode === "transparent_abstention";
+        return {
+          handled: true, version: VERSION, route: "unified-core",
+          statusText: abstained
+            ? "Единое локальное ядро: достаточного совпадения с локальными знаниями не найдено; выполнено честное воздержание."
+            : "Единое локальное ядро AKSI · " + String(coreResult.source || (coreResult.integration && coreResult.integration.generator) || "локальный механизм") + " · фактическая истинность отдельно не подтверждена.",
+          text: coreResult.text,
+          coreResult,
+          evidence: Array.isArray(coreResult.evidence) ? coreResult.evidence : [],
+          proof: Array.isArray(coreResult.reasoning) ? coreResult.reasoning : []
+        };
+      }
+    }
     return {
       handled: true, version: VERSION, route: "honest-abstention",
       statusText: "Для свободного ответа нужна загруженная локальная модель или разрешённый веб-поиск.",
