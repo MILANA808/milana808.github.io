@@ -6780,14 +6780,14 @@
       "source_commit": "bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0"
     },
     {
-      "id": "20261227T020546Z-107",
+      "id": "20261227T020546Z-108",
       "timestamp_utc": "2026-12-27T02:05:46Z",
       "actor": "AKSI",
       "type": "runtime-integration",
       "title": "Главный чат направлен в единое локальное когнитивное ядро",
       "user_request": "Применить AKSI Ω — The Sovereign Intelligence Protocol; продолжить существующую разработку, исследовать текущую архитектуру и воплощать единый когнитивный контур в проверяемом коде.",
       "actions": [
-        "Перечитан актуальный diary/diary.json (106 записей на момент чтения); проверены последние задачи и ограничения.",
+        "Перечитан актуальный diary/diary.json (107 записей на момент чтения); проверены последние задачи и ограничения.",
         "Подтверждено состояние PR #459: merged=true, merge commit 5eede669d61eb722bdc0485fbbe112cc2949812a. Это закрывает устаревшее в более ранних записях ожидание слияния T13.1.",
         "Изучены главный index.html, aksi-answer-router.js, aksi-unified-adaptive-core.js, AKSI native DNA/topology generator, system/aksi-boot.js, planner/orchestrator и исследовательские отчёты.",
         "Установлен runtime-дефект: homepage сначала направлял общий запрос в AKSIAnswerRouter; для неизвестного запроса router возвращал handled=true через honest-abstention, поэтому последующий AKSI_UNIFIED_CORE.answer в index.html не достигался для обычных общих запросов.",
@@ -6795,7 +6795,8 @@
         "Создана ветка aksi/unified-router-native-fallback-20261227 от main SHA 7b12dccd29d8a2f1e6baf6dd73dd983f3b0be24f.",
         "В aksi-answer-router.js добавлена делегация оставшихся не-web и неспециализированных запросов в существующий AKSI_UNIFIED_CORE.answer; сохранены приоритеты специальных маршрутов, честное воздержание и безопасный отказ при сбое.",
         "В tests/aksi-answer-router.test.cjs добавлены проверки делегации, передачи контекста, честного воздержания и сокрытия внутренних ошибок.",
-        "Создан PR #521 и переведён в Ready for review для запуска проверок; точный HEAD SHA a69fd4988b34c8bdc81db5b141999dd896a3dd2b."
+        "Создан PR #521 и переведён в Ready for review для запуска проверок; первоначальный HEAD SHA a69fd4988b34c8bdc81db5b141999dd896a3dd2b.",
+        "При проверке PR diff обнаружено лишнее экранирование перевода строки в сообщении об ошибке веб-поиска; исправлено отдельным коммитом efe81de8f934b40e4acd582c19fe6be7664be811."
       ],
       "artifacts": [
         {
@@ -6826,8 +6827,8 @@
       "status": "pr_open_exact_head_ci_pending",
       "verified_facts": [
         "PR #521 открыт, не слит, не опубликован в production.",
-        "PR #521 содержит два файла: aksi-answer-router.js и tests/aksi-answer-router.test.cjs; 71 добавление и 3 удаления.",
-        "На HEAD a69fd4988b34c8bdc81db5b141999dd896a3dd2b обнаружены 8 workflow runs: часть queued, часть in_progress; ни один на момент записи не имел финального conclusion.",
+        "PR #521 содержит три файла: aksi-answer-router.js, tests/aksi-answer-router.test.cjs и diary/diary.json; 137 добавлений и 2 удаления.",
+        "На первоначальном HEAD a69fd4988b34c8bdc81db5b141999dd896a3dd2b были обнаружены 8 workflow runs; после последующих коммитов exact-head CI для финального HEAD ещё не подтверждён.",
         "В T13.3_EXPERIMENT_RESULTS.json sealed holdout обозначен как not executed; для него требуется owner-configured GitHub Actions secret AKSI_T13_HOLDOUT_CASES_JSON.",
         "Существующие T13.3 кандидаты на публичных данных соответствуют структуре path/stack/frame-index; они не установлены как новая математика."
       ],
@@ -6844,7 +6845,7 @@
         "Продолжить P0.3: единый контракт capability status и канонические владельцы intent, answer, evidence, receipt и memory.",
         "Отдельно закрыть T13.3 isolation flaw: discovery process должен исполняться в минимальном контейнере с allowlisted mounts; sealed holdout запускать только после owner-provided secret."
       ],
-      "source_commit": "a69fd4988b34c8bdc81db5b141999dd896a3dd2b"
+      "source_commit": "efe81de8f934b40e4acd582c19fe6be7664be811"
     }
   ]
 }
