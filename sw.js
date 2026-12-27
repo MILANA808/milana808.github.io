@@ -1,5 +1,5 @@
-/* AKSI SW v312 — network-first, purge v310 */
-var CACHE = "aksi-shell-v312";
+/* AKSI SW v313 — network-first Math AI and purge v312 */
+var CACHE = "aksi-shell-v313";
 var PRE = [
   "/",
   "/index.html",
@@ -9,6 +9,7 @@ var NET_FIRST = [
   /\/$/,
   /index\.html$/,
   /\/ask\.html/,
+  /\/math-ai\.html$/,
   /\/aksi\.html/,
   /\/platform\.html/,
   /\/contour\//,

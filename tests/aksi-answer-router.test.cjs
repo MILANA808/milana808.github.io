@@ -1,5 +1,30 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const router = require("../aksi-answer-router.js");
+
+const homePage = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const homePoly = homePage.indexOf('<script src="/aksi-polynomial-proof.js');
+const homeRational = homePage.indexOf('<script src="/aksi-math-intelligence.js');
+const homeRouter = homePage.indexOf('<script src="/aksi-answer-router.js?v=6');
+assert.ok(homePoly >= 0 && homePoly < homeRouter, "Homepage must load polynomial proof before answer router");
+assert.ok(homeRational >= 0 && homeRational < homeRouter, "Homepage must load exact rational core before answer router");
+assert.ok(homeRouter >= 0, "Homepage must use the current answer-router cache version");
+const mathAiPage = fs.readFileSync(path.join(__dirname, "../math-ai.html"), "utf8");
+const polyScript = mathAiPage.indexOf('<script src="/aksi-polynomial-proof.js');
+const rationalScript = mathAiPage.indexOf('<script src="/aksi-math-intelligence.js');
+const calculatorScript = mathAiPage.indexOf('<script src="/aksi-calculator.js');
+const routerScript = mathAiPage.indexOf('<script src="/aksi-answer-router.js');
+assert.ok(polyScript >= 0 && polyScript < routerScript, "Math AI page must load polynomial proof before answer router");
+assert.ok(rationalScript >= 0 && rationalScript < routerScript, "Math AI page must load exact rational core before answer router");
+assert.ok(calculatorScript >= 0 && calculatorScript < routerScript, "Math AI page must load calculator before answer router");
+assert.match(mathAiPage, /AKSIAnswerRouter\.answer\(q\)/, "Math AI chat must use the shared answer router");
+assert.match(mathAiPage, /aksi-answer-router\.js\?v=6/, "Math AI page must bust the shared router cache after route changes");
+const inlineMathAiScripts = [...mathAiPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.ok(inlineMathAiScripts.length > 0, "Math AI page must retain its inline runtime");
+new vm.Script(inlineMathAiScripts[0][1], { filename: "math-ai.html:inline" });
+assert.match(mathAiPage, /showMathEvidence\(routed\)/, "Math AI page must display proof evidence");
 
 async function run() {
   const root = globalThis;
