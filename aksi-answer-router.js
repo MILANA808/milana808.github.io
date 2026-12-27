@@ -16,6 +16,9 @@
   function isExplicitSearch(query) {
     return /^(?:найди|поищи|поиск|узнай|проверь в интернете|найди в интернете|последние новости|актуальные новости)(?=\s|$)/i.test(clean(query));
   }
+  function isMemoryRecallIntent(query) {
+    return /(?:что\s+ты\s+помнишь|напомни|вспомни|что\s+я\s+(?:говорил[а]?|писал[а]?|просил[а]?|решил[а]?|выбрал[а]?|сохранил[а]?|упоминал[а]?)|что\s+мы\s+обсуждали|какие\s+у\s+нас\s+были\s+(?:решения|договоренности))/i.test(clean(query));
+  }
   function sourcesText(evidence, query) {
     if (!evidence.length) return "Я не нашла доступных источников по запросу «" + query + "». Попробуй переформулировать запрос или проверь подключение к интернету. Я не буду придумывать результат поиска.";
     return "Нашла материалы по запросу «" + query + "». Это выдержки из источников, а не автоматически проверенный вывод:\n\n" +
@@ -146,6 +149,38 @@
       } catch (_) {
         // The expression may use a function outside the exact-rational grammar.
         // Preserve the established calculator route instead of guessing.
+      }
+    }
+    // Explicit recall requests take precedence over generic semantic and knowledge routes.
+    // The core returns only matching stored records with provenance and trust labels.
+    if (isMemoryRecallIntent(q) && root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.answer === "function") {
+      try {
+        const memoryResult = await root.AKSI_UNIFIED_CORE.answer(q, {
+          system: String(options.system || ""),
+          history: Array.isArray(options.history) ? options.history : [],
+          evidence: [],
+          useWeb: false,
+          memoryItems: Array.isArray(options.memoryItems) ? options.memoryItems : []
+        });
+        if (memoryResult && typeof memoryResult.text === "string" && memoryResult.text.trim()) {
+          return {
+            handled: true, version: VERSION,
+            route: memoryResult.route || "memory-recall",
+            statusText: memoryResult.mode === "transparent_abstention"
+              ? "Честное воздержание: совпадающих записей в доступной памяти не найдено."
+              : "Найдены сохранённые записи; их происхождение и статус доверия указаны. Истинность отдельно не подтверждена.",
+            text: memoryResult.text,
+            coreResult: memoryResult,
+            proof: Array.isArray(memoryResult.reasoning) ? memoryResult.reasoning : []
+          };
+        }
+      } catch (_) {
+        return {
+          handled: true, version: VERSION, route: "memory-recall-error",
+          statusText: "Не удалось безопасно прочитать локальную память.",
+          text: "Запрос распознан как просьба вспомнить контекст, но память завершилась с ошибкой. Я не буду подменять её догадкой.",
+          proof: []
+        };
       }
     }
     const semantic = root.AKSISemanticReasoning;
@@ -296,7 +331,8 @@
           system: String(options.system || ""),
           history: Array.isArray(options.history) ? options.history : [],
           evidence: [],
-          useWeb: false
+          useWeb: false,
+          memoryItems: Array.isArray(options.memoryItems) ? options.memoryItems : []
         });
       } catch (_) {
         return {
