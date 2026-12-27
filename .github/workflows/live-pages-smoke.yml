@@ -19,6 +19,7 @@ jobs:
       - name: Wait for and verify deployed AKSI pages
         run: |
           python - <<'PY'
+          import os
           import time
           from urllib.request import Request, urlopen
 
@@ -35,6 +36,10 @@ jobs:
               "/aksi-self-github.js": 'var _token = ""',
               "/aksi-relay.js": 'serverToken = ""',
           }
+
+          if os.environ.get("GITHUB_EVENT_NAME") == "push":
+              checks["/"] = "aksi-backend-bridge.js?v=1"
+              checks["/aksi-backend-bridge.js"] = "AKSI Backend Bridge v1.1"
 
           for path, marker in checks.items():
               last_error = None
