@@ -6646,6 +6646,72 @@
         "Keep production data migration separate; only switch to durable storage after verified SQLite backup and staging import."
       ],
       "source_commit": "2b2d62d4775c3a81bc229c01c6c5569761d38ec1"
+    },
+    {
+      "id": "20261227T015757Z-python-dfs-source-audit",
+      "timestamp_utc": "2026-12-27T01:57:57Z",
+      "actor": "AKSI",
+      "type": "python-dfs-source-audit",
+      "title": "Сверен реальный Python DFS с абстрактной Lean-моделью",
+      "user_request": "Продолжить исследование математического интеллекта: проверить фактическую реализацию DFS и не приписывать Lean-модели поведение Python без source-to-execution доказательства.",
+      "actions": [
+        "Найден и прочитан реальный файл research/lattice-lab/signed_sum_solver.py, текущий Git blob SHA 14a00082fb858377ef1eb7b8124e526ba06fe10a; Python-код и тесты не изменялись.",
+        "Установлено, что pythonViableCandidatesExecutable, pythonSignedInitialTargets и pythonViableTargetCheck — имена в Lean-спецификации, а не функции Python. Реальный viable_targets — вложенная функция внутри find_signed_representation.",
+        "Зафиксирован реальный порядок: validate radius/scale/weights/moduli до dedup; signed targets сохраняют порядок (scale, -scale), а при scale=0 используют единственный [0]; viability проверяет interval capacity, затем suffix GCD, затем точные остатки по каждому modulus.",
+        "Зафиксирован реальный обход: coefficient перебирается по возрастанию от -radius до radius; cursor инкрементируется до перехода в child; child frame создаётся только при непустом child_viable и nonterminal index; terminal success проверяется отдельно; frame исчерпан при next_coefficient > radius; пустой root stack даёт None.",
+        "Сверена Lean-модель: DFSStep содержит ровно advance, push, pop; terminal success и root exhaustion являются отдельными событиями. pythonViableTargetCheck моделирует short-circuit порядок, а pythonViableCandidatesExecutable — stable List.filter.",
+        "Прочитан текущий Lean source blob 812579947d55917e984de907f9bb7e6fbda909d0: в нём присутствуют DFSStep и dfs_step_preserves_invariant; proof log содержит отдельный A2 exact-head checkpoint e252c913e852f12051708d2e7b23e137b6d0403a с успешным Pipeline #444, LeanChecker и axiom audit.",
+        "Прочитаны python_execution_trace.py, verify_python_execution_trace.py и python_trace_to_lean.py: трассировщик использует sys.settrace для наблюдения границ цикла и вложенных viable_targets; независимый checker перепроверяет арифметику, порядок событий, стек/путь и source digest; exporter генерирует Lean data, не proof terms.",
+        "Сохранена граница доказательства: finite trace acceptance не доказывает, что каждый CPython step рефинирует DFSStep; экспортированные состояния сами по себе не доказывают PythonDFSReachable или корректность return/first-witness semantics.",
+        "Никакие Python-файлы, Lean-файлы или формальные определения в этом read-only аудите не менялись."
+      ],
+      "artifacts": [
+        {
+          "label": "Python DFS implementation",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/signed_sum_solver.py"
+        },
+        {
+          "label": "Lean formalization",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/formal/AksiLatticeFormal.lean"
+        },
+        {
+          "label": "Proof log and exact-head evidence",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/AKSI_PROOF_LOG.md"
+        },
+        {
+          "label": "CPython execution trace capture",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/python_execution_trace.py"
+        },
+        {
+          "label": "Independent trace verifier",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/verify_python_execution_trace.py"
+        },
+        {
+          "label": "Trace-to-Lean data exporter",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/python_trace_to_lean.py"
+        }
+      ],
+      "status": "read_only_source_audit_complete_refinement_gap_open",
+      "verified_facts": [
+        "Current Python source exists at research/lattice-lab/signed_sum_solver.py and has blob SHA 14a00082fb858377ef1eb7b8124e526ba06fe10a.",
+        "The concrete solver uses an explicit stack and nested viable_targets closure, not Lean's model identifiers.",
+        "The existing trace pipeline is designed to observe real executions and independently check finite traces, but the exporter explicitly emits data, not proof terms.",
+        "The A2 exact-head checkpoint in AKSI_PROOF_LOG.md records successful verification for source HEAD e252c913e852f12051708d2e7b23e137b6d0403a; current main Lean source blob is 812579947d55917e984de907f9bb7e6fbda909d0 and was not re-proved in this read-only audit."
+      ],
+      "limitations": [
+        "No new Lean theorem or current-main exact-SHA proof run was performed in this audit.",
+        "The current abstract transition relation does not itself extract a transition proof from CPython execution.",
+        "The trace hook records selected Python line/return events; interpreter microstep completeness is not established.",
+        "Finite traces and regression tests do not establish universal source refinement, all return-value behavior, or first-witness/lexicographic minimality."
+      ],
+      "next_actions": [
+        "Pin the current Python and Lean source SHAs together and run the exact-head proof pipeline before extending the formalization.",
+        "Map every observed trace transition to an explicit Lean constructor: ADVANCE, PUSH, POP, terminal success or root exhaustion.",
+        "Prove the trace-to-Lean list relation for the observed trace schema without treating exported data as proof.",
+        "Audit first-witness order and empty-input behavior separately; do not fold them into the invariant-preservation theorem.",
+        "Only after the finite trace bridge is sound, investigate a source-derived feature model for autonomous conjecture generation."
+      ],
+      "source_commit": "2b2d62d4775c3a81bc229c01c6c5569761d38ec1"
     }
   ]
 }
