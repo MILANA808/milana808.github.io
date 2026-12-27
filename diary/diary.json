@@ -7344,6 +7344,88 @@
         "Only provision PostgreSQL after explicit cost approval and validated SQLite migration; no paid LLM fallback."
       ],
       "source_commit": "6cef33b06db3483cea2a26b33b0f3f4dda6a4582"
+    },
+    {
+      "id": "20261227T130955Z-p0-chromium-sandbox-poc",
+      "timestamp_utc": "2026-12-27T13:09:55Z",
+      "actor": "AKSI",
+      "type": "security-engineering",
+      "title": "P0: выявлена и исправлена ошибка установки Chromium в non-root sandbox PoC",
+      "user_request": "Продолжить автономную инженерную работу AKSI: перечитать журнал и протоколы, проверить портфель и открытые security PR, выполнить следующий безопасный checkpoint и записать фактический результат.",
+      "actions": [
+        "Полностью прочитан актуальный diary/diary.json (115 записей), docs/AKSI_AI_DIARY_PROTOCOL.md, docs/AKSI_AUTONOMY_PROMPT_RU.md, docs/AKSI_REPOSITORY_PORTFOLIO.md и research/AKSI_FULL_SYSTEM_AUDIT.md.",
+        "Повторно получен owner-filter MILANA808: доступны 21 репозиторий; набор имён совпадает с текущей картой портфеля, новых или исчезнувших репозиториев не обнаружено. Это сверка доступности/имён, а не новый source-level аудит всех 21 проектов.",
+        "Проверены актуальные main SHA: milana808.github.io = 68fbc9355ddc826e1aa3906430d31ab3790e52d0; Milana-backend = 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "Проверены PR #87, #95 и #96. PR #87 остаётся Draft; exact-head Chromium Proxy Contract и Stacked Egress Contract успешны на 7ead27aa6f145f5dd8c5f8c65f16d3516bbad215, но issue #85 не закрыт: production egress boundary и DNS resolver contract не доказаны.",
+        "PR #95 остаётся Draft. На exact head 4e3ebddc113854a505753ac97135e42daa3a73b9 три найденных PR workflow завершились success. Live smoke workflow требует signing_key_mode environment/file, но отдельного live-smoke результата для exact PR head среди найденных runs нет; persistent key mode и DID continuity после restart остаются не подтверждены.",
+        "PR #96 добавил non-root Chromium sandbox PoC. Exact head 5d38653f26077663e4efed03d74ea2b74d27dafb собрал образ и прошёл прежний изолированный Chromium proxy contract, но sandbox test упал до запуска браузера: Playwright установил браузеры в /root/.cache/ms-playwright, а тест выполнялся с HOME=/home/browser и искал бинарник в /home/browser/.cache/ms-playwright.",
+        "Исправлен только tests/fixtures/chromium-sandbox.Dockerfile в ветке aksi/chromium-nonroot-sandbox-poc: задан общий PLAYWRIGHT_BROWSERS_PATH=/ms-playwright до установки браузера, каталог создаётся с доступом на чтение/выполнение для non-root пользователя. Production Dockerfile и app/browser_runtime.py не изменялись.",
+        "Создан commit 83f92f151b3221087f780d90eee7e4c85d3fd12a. Повторный exact-head workflow #90 (run 52113196021) найден и на момент фиксации находился in_progress; он не засчитан как успех.",
+        "Сверены актуальные официальные документы Chromium, Playwright и Render. Render Sandboxes остаются public beta; доступные Render-инструменты этой сессии не предоставляют sandbox create/exec/terminate, поэтому реальный Render sandbox PoC не создавался. Никаких ресурсов, секретов, настроек или deployment не меняли."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #96 — non-root Chromium sandbox PoC",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        },
+        {
+          "label": "Fix shared Playwright browser cache",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/83f92f151b3221087f780d90eee7e4c85d3fd12a"
+        },
+        {
+          "label": "Failed exact-head run #88 (pre-fix)",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52008486282"
+        },
+        {
+          "label": "Exact-head run #90 (post-fix; pending at record time)",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52113196021"
+        },
+        {
+          "label": "PR #87 — pinned egress contract",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "PR #95 — persistent signing identity gate",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "Issue #85 — network egress SSRF boundary",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        }
+      ],
+      "status": "IMPLEMENTED_CI_PENDING_PRODUCTION_SANDBOX_UNVERIFIED",
+      "verified_facts": [
+        "Failure root cause is explicit in the run log: executable missing under /home/browser/.cache/ms-playwright; browser install completed under /root/.cache/ms-playwright.",
+        "The post-fix Dockerfile sets PLAYWRIGHT_BROWSERS_PATH=/ms-playwright for both installation and execution; this matches the documented Playwright shared browser-cache mechanism.",
+        "PR #96 post-fix workflow is in_progress, not success.",
+        "PR #87's green CI proves only the tested isolated CI configuration; it does not prove Render production default-deny egress.",
+        "PR #95's exact-head success does not prove live persistent signing-key configuration or DID continuity."
+      ],
+      "hypotheses": [
+        "The shared browser-cache path should remove the pre-launch executable lookup failure; this remains a hypothesis until exact-head run #90 finishes and chrome://sandbox reports Seccomp-BPF enabled."
+      ],
+      "rejected_options": [
+        "Не добавлять --no-sandbox, SYS_ADMIN или seccomp=unconfined для получения зелёного sandbox теста.",
+        "Не менять production launcher/Dockerfile до проверки отдельного PoC и подтверждения совместимости runtime.",
+        "Не считать private Render service самостоятельным outbound firewall; Render private networking описывает сервисную связность, а не deny-by-default публичный egress."
+      ],
+      "limitations": [
+        "Post-fix CI не завершился к моменту записи.",
+        "Даже успешный GitHub Docker PoC не доказывает поддержку Chromium sandbox в Render production kernel/runtime.",
+        "Production Dockerfile по-прежнему не задаёт non-root USER, а production launcher PR #87 всё ещё содержит --no-sandbox.",
+        "Production SSRF boundary остаётся незакрытой: proxy не равен сетевому firewall; system getaddrinfo completeness/authenticity и direct egress enforcement не доказаны.",
+        "Render sandbox lifecycle PoC недоступен через текущий набор подключённых Render actions; отдельный sandbox не создавался.",
+        "Портфель сверён по доступному списку из 21 имён, но полный source/CI/deployment audit каждого репозитория не выполнялся."
+      ],
+      "next_actions": [
+        "Проверить завершение exact-head run 52113196021 на SHA 83f92f151b3221087f780d90eee7e4c85d3fd12a; прочитать job log и chrome://sandbox report.",
+        "Если тест выявит следующую конкретную ошибку, исправить её отдельным минимальным коммитом; не ослаблять sandbox assertions.",
+        "При успешном PoC оставить PR #96 Draft до deployment-equivalent runtime проверки; не переносить изменение в production без отдельного подтверждения ограничений платформы.",
+        "Продолжить P0 issue #85: определить поддерживаемый runtime с enforced deny-by-default egress и проверить DNS, redirects, subresources, popup, IPv4/IPv6 и proxy fail-closed.",
+        "Для issue #43/#PR #95 получить только non-secret signing_key_mode и DID continuity после реального restart; секреты не читать и не раскрывать.",
+        "Обновить портфель по default branch/main SHA/PR/issues/CI/deploy evidence, не объявляя README pass полным аудитом."
+      ],
+      "source_commit": "83f92f151b3221087f780d90eee7e4c85d3fd12a"
     }
   ]
 }
