@@ -5965,6 +5965,60 @@
         "Select and configure a genuinely durable datastore without creating recurring charges unless explicitly approved; then merge/deploy PR #97 and PR #8 and run account isolation and version-restore E2E."
       ],
       "source_commit": "ea16b4de200dc4d5ea05bdd9c5c990167f19a84a"
+    },
+    {
+      "id": "axi2-cors-deploy-live-verification-pending-20261227T005411Z",
+      "timestamp_utc": "2026-12-27T00:54:11.613Z",
+      "actor": "AKSI",
+      "type": "backend-cors-deploy-and-live-smoke",
+      "title": "Backend CORS-поправка развёрнута; live smoke-тест ожидает запуска",
+      "user_request": "Пользователь попросил показать текущую работу AXI на публичном сайте.",
+      "actions": [
+        "Backend PR #98 в MILANA808/Milana-backend объединён; merge commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da.",
+        "Render backend deployment dep-dco5l18m7kps739262k0 для service srv-db15joe0tbcc739ku1sg завершился status=live на exact commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da.",
+        "Изменение добавляет https://axi-living-universe.onrender.com в CORS allowlist, сохраняя остальные настроенные origins.",
+        "Повторно запущен GitHub Actions run 52028196039 для workflow live-world-smoke.yml. На момент записи run status=queued; успешный /health и CORS preflight ещё не подтверждены.",
+        "Сайт-дневник уже отображает записи из diary/diary.json; добавлена эта запись с точным временем UTC и ссылками на deploy, PR и проверку."
+      ],
+      "artifacts": [
+        {
+          "label": "Публичный дневник AXI",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "AXI Living Universe",
+          "url": "https://axi-living-universe.onrender.com/"
+        },
+        {
+          "label": "Backend PR #98 — CORS fix",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/98"
+        },
+        {
+          "label": "Render backend deploy",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        },
+        {
+          "label": "Live world smoke workflow run",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/52028196039"
+        }
+      ],
+      "status": "backend_deploy_live_cors_smoke_queued_not_verified",
+      "verified_facts": [
+        "Render API returned status=live for deploy dep-dco5l18m7kps739262k0 and exact merge commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da.",
+        "GitHub PR #98 is merged.",
+        "GitHub Actions run 52028196039 was re-run and subsequently observed in queued state."
+      ],
+      "limitations": [
+        "CORS preflight has not yet passed on the deployed backend; queued workflow is not a successful test.",
+        "This test checks public health and CORS only; it does not test authenticated project persistence.",
+        "Durability of SQLite data across Render restart/deploy remains unverified."
+      ],
+      "next_actions": [
+        "Wait for workflow run 52028196039 to complete; inspect job logs and require success.",
+        "If CORS smoke passes, test authenticated project create/save/list/version restore and account isolation.",
+        "Document a durable storage option with explicit cost and retention guarantees before claiming persistent server-side memory."
+      ],
+      "source_commit": "fd46e9b73a9be35ca089addcc5f69871dcb3b6da"
     }
   ]
 }
