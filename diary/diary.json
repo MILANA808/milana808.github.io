@@ -7234,7 +7234,8 @@
         "Расширен live-pages-smoke: после push в main он проверяет, что homepage действительно ссылается на aksi-backend-bridge.js и что сам bridge-файл доступен по GitHub Pages; на pull_request сохраняется проверка уже опубликованной версии без ложного ожидания предварительного деплоя.",
         "PR #530 merged as 0b47ce850331d4fc7ccef692c5ac39e1bb35dfac; GitHub Pages live smoke verified homepage bridge script reference and /aksi-backend-bridge.js HTTP 200.",
         "Backend PR #102 merged as c220f825628a0f9b4050f2318aea89889b84f96a; live backend smoke passed CORS + /api/chat/status for both https://axi-living-universe.onrender.com and https://milana808.github.io.",
-        "PR #530 merged at 0b47ce850331d4fc7ccef692c5ac39e1bb35dfac; all 15 active PR workflows passed on exact head 2db1446f936933a637000fea9675ec426ca87a53."
+        "PR #530 merged at 0b47ce850331d4fc7ccef692c5ac39e1bb35dfac; all 15 active PR workflows passed on exact head 2db1446f936933a637000fea9675ec426ca87a53.",
+        "Backend PR #103 merged as 89ee6fabfa58ffef932ba7528753711c4aee7234: browser-safe agent.js now uses the same canonical endpoint as the homepage, LLM and Personal Intelligence clients."
       ],
       "limitations": [
         "Подпись backend сохраняется как полученный артефакт, но клиент не проверяет её по публичному ключу/DID document.",
@@ -7249,7 +7250,9 @@
       "verified_facts": [
         "The live backend smoke run 52045893612 passed GET /api/chat/status and OPTIONS /api/chat CORS for both deployed frontend origins.",
         "The main GitHub Pages live smoke run 52045591864 passed / and /aksi-backend-bridge.js checks.",
-        "The Evidence Passport can display the backend DID and returned signature as unverified artifacts; no client-side cryptographic verification is claimed."
+        "The Evidence Passport can display the backend DID and returned signature as unverified artifacts; no client-side cryptographic verification is claimed.",
+        "Backend main at 89ee6fabfa58ffef932ba7528753711c4aee7234 passed AKSI Backend CI, AKSI Backend Tests, backend deploy check and live backend smoke.",
+        "The AKSI- repository already uses the canonical backend URL in config.js and agent.js; its Agent Bridge CI and integrity verification are green."
       ],
       "artifacts": [
         {
@@ -7259,7 +7262,8 @@
       ],
       "next_actions": [
         "Implement actual DID/signature verification against a trusted DID document and public key, with explicit failure states.",
-        "Keep the receipt unverified until cryptographic validation exists."
+        "Keep the receipt unverified until cryptographic validation exists.",
+        "Configure and verify a local Ollama runtime if server-side generative inference is desired; until then the bridge safely falls back to local core."
       ]
     },
     {
