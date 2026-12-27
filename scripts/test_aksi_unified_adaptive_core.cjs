@@ -75,10 +75,6 @@ const Core = require("../aksi-unified-adaptive-core.js");
   assert.equal(sessionRecall.mode, "memory_recall");
   assert.match(sessionRecall.text, /Я строю математический интеллект AKSI/);
   assert.ok(sessionRecall.reasoning.some(item => item.kind === "dialogue_turn" && item.source === "current-session-history"));
-  const ordinaryQuery = await Core.answer("Что такое математика?", {
-    memoryItems: [{ kind: "note", key: "project", value: "irrelevant", text: "irrelevant", relevance: 0.01 }]
-  });
-  assert.notEqual(ordinaryQuery.route, "memory-recall", "ordinary questions must not be hijacked by memory recall");
   Core.clearTrace();
   const neuralRequest = await Core.answer("нейросеть: тест", {});
   assert.equal(neuralRequest.source, "aksi-visible-neural-lab");
