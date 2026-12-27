@@ -9,7 +9,7 @@ const inlineScript = html.match(/<script>\s*([\s\S]*?async function ask\(q\)[\s\
 
 const weatherTag = '<script src="/aksi-weather.js?v=2"></script>';
 const evidenceTag = '<script src="/modules/claim-evidence.js?v=2"></script>';
-const routerTag = '<script src="/aksi-answer-router.js?v=5"></script>';
+const routerTag = '<script src="/aksi-answer-router.js?v=6"></script>';
 const semanticTag = '<script src="/aksi-semantic-reasoning.js?v=3"></script>';
 const knowledgeTag = '<script src="/aksi-knowledge-base.js?v=2"></script>';
 assert.ok(html.includes(weatherTag), "weather adapter cache version must be refreshed");
@@ -25,6 +25,7 @@ assert.ok(html.indexOf(semanticTag) < html.indexOf("async function ask(q)"), "se
 const cacheVersion = sw.match(/var CACHE = "aksi-shell-v(\d+)"/);
 assert.ok(cacheVersion, "service worker cache must declare a version");
 assert.match(sw, new RegExp("AKSI SW v" + cacheVersion[1]), "service worker header and cache version must agree");
+assert.ok(sw.includes('/\\/math-ai\\.html$/'), "dedicated Math AI page must use network-first to avoid stale cached UI");
 assert.ok(Number(cacheVersion[1]) > 311, "service worker cache must invalidate the v311 shell");
 assert.ok(sw.includes("/aksi-.*\\.js$/"), "JavaScript assets must use network-first strategy");
 
@@ -56,7 +57,7 @@ assert.ok(html.includes('id="aksiKernelStatus"'), "homepage must expose kernel r
 assert.ok(html.includes('/modules/aksi-system-kernel.js?v=1'), "homepage must load the kernel API");
 assert.ok(html.includes('/system/aksi-boot.js?v=1'), "homepage must load the kernel bootstrap");
 assert.match(sw, /var CACHE = "aksi-shell-v(\d+)"/);
-assert.ok(html.indexOf('src="/aksi-answer-router.js?v=5"') < html.indexOf('src="/system/aksi-boot.js?v=1"'), "kernel boot must run after answer router loads");
+assert.ok(html.indexOf('src="/aksi-answer-router.js?v=6"') < html.indexOf('src="/system/aksi-boot.js?v=1"'), "kernel boot must run after answer router loads");
 assert.match(html, /async function runAnswerSelfTest\(\)/, "local answer self-test must be implemented");
 const selfTestStart = html.indexOf("async function runAnswerSelfTest()");
 const selfTestEnd = html.indexOf("$('runAnswerSelfTest').addEventListener", selfTestStart);
