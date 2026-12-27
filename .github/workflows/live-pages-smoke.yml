@@ -3,6 +3,12 @@ name: AKSI live site smoke
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/live-pages-smoke.yml
+      - diary/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +25,8 @@ jobs:
           base = "https://milana808.github.io"
           checks = {
               "/": "AKSI",
+              "/diary/": "Дневник ИИ",
+              "/diary/diary.json": "axi2-live-monitor-corrected-auth-smoke-pass-20261227",
               "/bot.html": "aksi-llm-cleanup.js?v=1",
               "/organism.html": "aksi-llm-cleanup.js?v=1",
               "/aksi-llm-cleanup.js": "localStorage.removeItem",
