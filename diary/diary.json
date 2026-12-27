@@ -7072,6 +7072,53 @@
         "Continue T13 sealed evaluation and source-to-Lean refinement separately; no formal theorem claims are changed by the runtime work."
       ],
       "source_commit": "ec7cb52e3195ce0ef04b7b86a86bb626592e1bd4"
+    },
+    {
+      "id": "20261227T022332Z-113",
+      "timestamp_utc": "2026-12-27T02:23:32Z",
+      "actor": "AKSI",
+      "type": "explicit-backend-bridge-mainline",
+      "title": "Безопасное подключение главного чата к backend перенесено на актуальный main",
+      "user_request": "Соединить основной чат, локальное ядро и backend без скрытого использования платных моделей.",
+      "actions": [
+        "Повторно применены изменения на ветке от актуального main после того, как main продвинулся независимым commit.",
+        "Главный чат использует backend только после явного opt-in; статус проверяется перед отправкой сообщения.",
+        "Отправка текста разрешена только при mode=ollama, local_ollama_enabled=true, paid_api_providers_enabled=false и healthy backend.",
+        "Добавлены ограничения HTTPS/origin, allowlist endpoints, timeout, credentials=omit, redirect=error и изолированный high-entropy session ID.",
+        "Обновлены LLM, Agent и Personal Intelligence клиенты на canonical endpoint aksi-backend-ym4b.onrender.com.",
+        "Добавлены unit и browser E2E сценарии для local-only default, offline gate, paid-auto rejection и mocked Ollama response."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend bridge",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-mainline-20261227/aksi-backend-bridge.js"
+        },
+        {
+          "label": "Homepage integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-mainline-20261227/index.html"
+        },
+        {
+          "label": "Bridge tests",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-mainline-20261227/tests/aksi-backend-bridge.test.cjs"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "The six Render backend services are on free plan and latest deploys are live; no Postgres instance was found.",
+        "Service-level environment listings did not show AKSI_DATABASE_URL or AKSI_GENERATION_MODE; linked env-group values may be omitted.",
+        "Backend generation defaults to offline; the bridge does not send chat content in offline or paid auto modes."
+      ],
+      "limitations": [
+        "Branch has not passed exact-head CI yet.",
+        "No live Ollama runtime or PostgreSQL persistence was verified.",
+        "The bridge does not verify response signatures cryptographically."
+      ],
+      "next_actions": [
+        "Run exact-head browser and Node tests.",
+        "Verify live backend health and generation status from the browser.",
+        "Provision durable Postgres only after cost approval and validated SQLite migration; do not delete duplicate services until dependencies are mapped."
+      ],
+      "source_commit": "20b2af0a7369c46d99e8966ddc38e25597d0fc5d"
     }
   ]
 }
