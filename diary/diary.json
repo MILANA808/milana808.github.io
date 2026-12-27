@@ -7217,7 +7217,8 @@
       "actions": [
         "Исправлен hero-текст: локальная работа описана как режим по умолчанию, серверная Ollama — как явный opt-in, веб-поиск — отдельно.",
         "DID и возвращённая backend signature теперь записываются в lastEvidenceSources для Evidence Passport с явной пометкой, что криптографическая проверка не выполнялась.",
-        "Unit test проверяет, что backend bridge возвращает DID и signature; runtime contract проверяет, что UI записывает их как непроверенные артефакты."
+        "Unit test проверяет, что backend bridge возвращает DID и signature; runtime contract проверяет, что UI записывает их как непроверенные артефакты.",
+        "Расширен live-pages-smoke: после push в main он проверяет, что homepage действительно ссылается на aksi-backend-bridge.js и что сам bridge-файл доступен по GitHub Pages; на pull_request сохраняется проверка уже опубликованной версии без ложного ожидания предварительного деплоя."
       ],
       "limitations": [
         "Подпись backend сохраняется как полученный артефакт, но клиент не проверяет её по публичному ключу/DID document.",
