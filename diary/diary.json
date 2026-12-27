@@ -7093,7 +7093,9 @@
         "Подключён memory hub к index.html после Q Browser/Shared Site Memory; команды главного чата для сохранения заметки и просмотра памяти используют общий typed facade.",
         "Math AI загружает тот же Q Browser, Shared Site Memory и Memory Hub; его прежние заметки мигрируются в IndexedDB с tag math-ai, новые заметки сохраняются туда же, а кнопка Forget удаляет только записи этого тега.",
         "Обновлён browser release contract: проверяется порядок загрузки memory modules на главной и Math AI страницах; cache-version checks остаются независимыми от конкретных номеров.",
-        "В AKSI Answer Engine workflow добавлены memory hub unit tests и path filters для обоих направлений push/pull_request; в Browser E2E добавлен cross-page memory scenario."
+        "В AKSI Answer Engine workflow добавлены memory hub unit tests и path filters для обоих направлений push/pull_request; в Browser E2E добавлен cross-page memory scenario.",
+        "Первоначальный Memory Hub PR #527 объединён в main commit cdbab1ad5c8589ae4a062394346068f81c395e3f; на exact PR head de0d144d3a1e79fc6f7b46ca78fea4075f0e9967 все 15 активных workflow завершились success.",
+        "После merge проведён дополнительный lifecycle audit и найден stale mirror edge case; tombstone fix вынесен в отдельный follow-up PR, чтобы не скрывать ограничение первой версии."
       ],
       "artifacts": [
         {
@@ -7127,27 +7129,36 @@
         {
           "label": "Cross-page memory E2E",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-memory-hub-20261227/tests/aksi-memory-hub-browser-e2e.test.cjs"
+        },
+        {
+          "label": "Merged Memory Hub PR #527",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/527"
+        },
+        {
+          "label": "Memory Hub merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/cdbab1ad5c8589ae4a062394346068f81c395e3f"
         }
       ],
-      "status": "memory_hub_implementation_committed_exact_head_ci_pending",
+      "status": "memory_hub_v1_merged_followup_tombstone_reconciliation_pending",
       "verified_facts": [
         "AKSI_MEMORY_HUB exposes search, rememberNote, removeNotesByTag, migrateLegacyNotes, verifyNoteRecord and status.",
         "IndexedDB is the canonical store for shared notes; AKSI_UNIFIED_CORE receives a mirror through existing site memory bridge.",
         "Knowledge facts, cognitive claims, dialogue turns and native retrieval candidates retain distinct kinds and provenance; no cross-store auto-promotion occurs.",
-        "Math AI page now loads AKSI_Q_BROWSER, AKSI_SITE_MEMORY and AKSIMemoryHub after the mathematical router and before its inline application code."
+        "Math AI page now loads AKSI_Q_BROWSER, AKSI_SITE_MEMORY and AKSIMemoryHub after the mathematical router and before its inline application code.",
+        "PR #527 merged into main at cdbab1ad5c8589ae4a062394346068f81c395e3f.",
+        "All 15 active PR workflows passed on exact head de0d144d3a1e79fc6f7b46ca78fea4075f0e9967."
       ],
       "limitations": [
         "The facade unifies access, not physical storage: native episodes, knowledge facts, cognition claims and dialogue context remain in their original stores.",
         "The shared IndexedDB memory is local to the browser profile and does not synchronize across devices.",
         "Conversation history is not automatically stored as durable user memory; only explicitly saved notes and existing explicit claim/fact operations are retained.",
-        "Exact-head CI and cross-page browser E2E have not yet completed for this branch."
+        "Exact-head CI and cross-page browser E2E have not yet completed for this branch.",
+        "The first merged version could leave a stale unified-core localStorage mirror after Math AI scoped deletion; follow-up tombstone reconciliation is pending."
       ],
       "next_actions": [
-        "Run exact-head unit, static, runtime and browser E2E tests; fix any migration, script order or UI failures.",
-        "After merge, verify a note saved on homepage is visible on Math AI and Math AI scoped forget leaves homepage notes intact.",
-        "Extend the same typed hub to all product routes only after their local stores and consent semantics are audited.",
-        "Design a versioned export/import contract for cross-device portability; do not silently upload personal memory to a backend.",
-        "Add bounded, relevance-ranked memory context to the native reasoning path only after a test demonstrates that it improves follow-up resolution without promoting user claims to facts."
+        "Merge the tombstone reconciliation only after exact-head CI and browser E2E prove stale mirror removal.",
+        "Then verify the deployed homepage and Math AI shared memory behavior.",
+        "Continue the typed context route and explicit local Ollama backend gate; no automatic paid-model fallback."
       ],
       "source_commit": "a790fad3f75388d74610d488d9a4029ad81da75e"
     },
@@ -7167,7 +7178,9 @@
         "Добавлены Playwright сценарии: Memory Hub retrieval, отсутствие сетевого вызова по умолчанию, offline mode без передачи сообщения, mocked Ollama с проверкой переданного memory context.",
         "Обновлены client endpoints, статические runtime/product contract tests, документация и дневник.",
         "Playwright обнаружил автоматический диагностический GET /health и GET /api/chat/status при загрузке страницы; это не передаёт пользовательский текст. E2E изменён: проверяет отсутствие POST /api/chat до явного opt-in, а не отсутствие безопасных status probes.",
-        "Второй Playwright E2E выявил гонку: тест проверял placeholder «Анализирую…» до завершения ответа. Добавлены ожидания фактического завершения каждого ответа и ожидаемого mocked Ollama текста."
+        "Второй Playwright E2E выявил гонку: тест проверял placeholder «Анализирую…» до завершения ответа. Добавлены ожидания фактического завершения каждого ответа и ожидаемого mocked Ollama текста.",
+        "PR #528 объединён в main: merge commit 58859aaedc8325e67909f29df3978b6800e3cbee.",
+        "На точном PR head 9f8a6fdd905e7b6e5e75661f4c549c05f9e890fc все 15 workflow завершились success, включая Main Product Integrity, runtime-smoke, Unified Core, Answer Engine, verification и Browser E2E."
       ],
       "artifacts": [
         {
@@ -7181,29 +7194,94 @@
         {
           "label": "Browser integration tests",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/backend-bridge-memoryhub-integration-20261227/tests/aksi-main-chat-browser-e2e.test.cjs"
+        },
+        {
+          "label": "Merged backend bridge PR #528",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/528"
+        },
+        {
+          "label": "Backend bridge merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/58859aaedc8325e67909f29df3978b6800e3cbee"
+        },
+        {
+          "label": "Backend bridge now on main",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-backend-bridge.js"
         }
       ],
-      "status": "in_progress",
+      "status": "merged_ci_passed_exact_head_live_runtime_unverified",
       "verified_facts": [
         "Main branch base includes Memory Hub commit cdbab1ad5c8589ae4a062394346068f81c395e3f.",
         "Backend adapter code has successful CI runs on backend main bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0.",
         "Render workspace contains six backend services and no PostgreSQL instance.",
-        "The bridge refuses offline and paid auto modes; browser E2E uses a mocked Ollama service."
+        "The bridge refuses offline and paid auto modes; browser E2E uses a mocked Ollama service.",
+        "PR #528 merged into main at 58859aaedc8325e67909f29df3978b6800e3cbee.",
+        "All 15 active PR workflows passed on exact head 9f8a6fdd905e7b6e5e75661f4c549c05f9e890fc."
       ],
       "limitations": [
-        "Branch has not passed exact-head CI yet.",
         "No live Ollama runtime or PostgreSQL instance was verified.",
         "The browser E2E mocks backend HTTP; live CORS and live Ollama generation remain unverified.",
         "Server-side dialogue memory is stored in SQLite unless deployment env config overrides it; durability across free-host restarts is not guaranteed.",
         "Status-only health probes may run during diagnostics without opt-in; no user prompt or memory is sent until the server checkbox is enabled and Ollama gate passes.",
-        "After fixing Playwright response waits, a new exact-head browser E2E run is pending."
+        "Live Ollama generation, live CORS and PostgreSQL provisioning remain unverified; no paid API or durable PostgreSQL service was enabled."
       ],
       "next_actions": [
-        "Run exact-head Node, static, and browser E2E checks.",
-        "If all required checks pass, merge and verify Pages deployment.",
+        "Verify the public deployment and explicit server opt-in behavior with a live backend health check.",
+        "Do not send user content unless the user enables server mode and the bridge confirms healthy Ollama with paid providers disabled.",
         "Provision durable PostgreSQL only after cost approval and validated SQLite migration; do not delete duplicate backend services until dependencies are mapped."
       ],
       "source_commit": "cdbab1ad5c8589ae4a062394346068f81c395e3f"
+    },
+    {
+      "id": "20261227T023450Z-memory-tombstone-followup",
+      "timestamp_utc": "2026-12-27T02:34:50Z",
+      "actor": "AKSI",
+      "type": "memory-consistency-fix",
+      "title": "Durable deletion tombstones for shared memory and core mirror",
+      "user_request": "Ensure Math AI scoped memory deletion remains effective after navigation and does not leave stale copies in the unified core.",
+      "actions": [
+        "Audited the initial merged Memory Hub lifecycle and found that deleting a note from IndexedDB in Math AI could leave its older localStorage mirror in AKSI_UNIFIED_CORE after navigating back to the homepage.",
+        "Created a follow-up branch from current main after PR #528; preserved the merged backend bridge and mainline context route.",
+        "Added AKSI_UNIFIED_CORE.forget(key) and a regression assertion in scripts/test_aksi_unified_adaptive_core.cjs.",
+        "Added durable IndexedDB tombstone records tagged _memory_tombstone; the hub applies them at initialization and search, filters deleted keys, and imports legacy core-only notes without reviving tombstoned keys.",
+        "Updated aksi-q-site-memory.js to exclude tombstones from the UI, prompt context, mirror and public all() results.",
+        "Updated Math AI to wait for shared-memory initialization before send/save/forget; it retains legacy localStorage notes if IndexedDB is unavailable.",
+        "Extended unit tests for core-only note migration, tombstone persistence and stale mirror cleanup.",
+        "Extended Chromium E2E to create a Math AI note, mirror it into the homepage core, delete it from Math AI, reload homepage, and verify that the note is absent from both hub search and core mirror while homepage notes remain."
+      ],
+      "artifacts": [
+        {
+          "label": "Follow-up branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/memory-tombstone-mainline-20261227"
+        },
+        {
+          "label": "Memory Hub tombstone reconciliation",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/memory-tombstone-mainline-20261227/aksi-memory-hub.js"
+        },
+        {
+          "label": "Scoped core forget",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/memory-tombstone-mainline-20261227/aksi-unified-adaptive-core.js"
+        },
+        {
+          "label": "Cross-page stale mirror E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/memory-tombstone-mainline-20261227/tests/aksi-memory-hub-browser-e2e.test.cjs"
+        }
+      ],
+      "status": "followup_branch_ready_for_pr_ci_pending",
+      "verified_facts": [
+        "The initial Memory Hub PR #527 and backend bridge PR #528 are already merged in main.",
+        "The follow-up branch is based on the latest mainline including PR #528, so the backend bridge and its explicit opt-in gates are preserved.",
+        "The follow-up adds durable tombstones and a core forget API; exact-head CI is pending."
+      ],
+      "limitations": [
+        "The follow-up is not yet merged.",
+        "This is a local-browser memory consistency fix; it does not provide cross-device synchronization."
+      ],
+      "next_actions": [
+        "Open the follow-up PR from the current-main branch and run exact-head Answer Engine, Main Product, Unified Core, Q Browser and Browser E2E checks.",
+        "Merge only if all required checks pass and the browser E2E proves stale mirror removal.",
+        "Then verify deployed public behavior."
+      ],
+      "source_commit": "aa00f291b29b456ad74e6e019f39d78c66d11093"
     }
   ]
 }
