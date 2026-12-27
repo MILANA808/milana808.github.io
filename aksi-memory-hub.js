@@ -213,17 +213,22 @@
     try {
       const store = await getStore();
       const record = await store.put(key, value, Array.isArray(tags) ? tags : []);
-      let bridgeRefreshed = false;
+      let bridgeRefreshed = false, mirrorWarning = null;
       if (root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") {
-        await root.AKSI_SITE_MEMORY.refresh();
-        bridgeRefreshed = true;
+        try { await root.AKSI_SITE_MEMORY.refresh(); bridgeRefreshed = true; }
+        catch (error) { mirrorWarning = String(error && error.message || error); }
       } else if (root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.remember === "function") {
-        root.AKSI_UNIFIED_CORE.remember(key, value);
+        try { root.AKSI_UNIFIED_CORE.remember(key, value); }
+        catch (error) { mirrorWarning = String(error && error.message || error); }
       }
       return {
         ok: true, persisted: true, schema: "AKSI-MEMORY/1", record,
         integrity: await verifyNoteRecord(record),
-        mirror: { unifiedCore: !!(root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.listNotes === "function"), siteBridgeRefreshed: bridgeRefreshed }
+        mirror: {
+          unifiedCore: !!(root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.listNotes === "function"),
+          siteBridgeRefreshed: bridgeRefreshed,
+          warning: mirrorWarning
+        }
       };
     } catch (error) {
       return { ok: false, persisted: false, error: String(error && error.message || error), reason: "indexeddb_write_failed" };
