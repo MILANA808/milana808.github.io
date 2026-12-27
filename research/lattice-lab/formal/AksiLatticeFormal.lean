@@ -1,5 +1,6 @@
 import Mathlib
 import AksiLatticeFormal.StructureCertificate
+import AksiLatticeFormal.JsonCertificate
 
 namespace AksiLatticeFormal
 
