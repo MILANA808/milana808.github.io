@@ -7004,7 +7004,8 @@
         "Создана ветка aksi/router-cache-bust-v7-20261227 от актуального main.",
         "В index.html и math-ai.html query string маршрутизатора обновлён с v6 на v7; код самого маршрутизатора не изменялся.",
         "Первый exact-head CI PR #524 выявил три failure, все сводятся к одной устаревшей статической проверке: tests/aksi-answer-router.test.cjs жёстко ожидал v=6 в index.html и math-ai.html.",
-        "Проверка обновлена: теперь она независимо проверяет порядок загрузки математических модулей перед router и наличие явного числового cache-version, не фиксируя конкретный номер v6."
+        "Проверка обновлена: теперь она независимо проверяет порядок загрузки математических модулей перед router и наличие явного числового cache-version, не фиксируя конкретный номер v6.",
+        "Повторный runtime-smoke выявил ещё одну статическую проверку с жёстким v6 в tests/aksi-knowledge-routing.test.cjs. Она также переведена на проверку порядка загрузки и наличия числовой версии без фиксации значения."
       ],
       "artifacts": [
         {
@@ -7025,18 +7026,20 @@
         "index.html and math-ai.html on the new branch both reference /aksi-answer-router.js?v=7.",
         "The service worker currently uses network-first handling for /aksi-*.js assets and /math-ai.html; no service worker version change was necessary for this cache-bust.",
         "На первом exact-head CI 10 workflow завершились success, 3 завершились failure из-за жёстко зафиксированного ожидания v=6; runtime logs показали assertion Homepage must load polynomial proof before answer router, вызванный индексом homeRouter=-1 после cache-bust.",
-        "В tests/aksi-answer-router.test.cjs исправлена проверка cache-version: порядок script load остаётся проверяемым, но версия не зашита как v6."
+        "В tests/aksi-answer-router.test.cjs исправлена проверка cache-version: порядок script load остаётся проверяемым, но версия не зашита как v6.",
+        "Второй CI failure был вызван отдельным тестом tests/aksi-knowledge-routing.test.cjs, который сравнивал script URL строго с v=6; исправлен в commit 3a02e29f91c1ebdf26c05ba34b2c88edb8827cb1."
       ],
       "limitations": [
         "Cache-bust change is not yet merged or deployed.",
         "Live browser cache propagation remains to be verified after deployment.",
-        "После исправления теста требуется новый exact-head CI; предыдущие failure не засчитываются как успешная проверка cache-bust."
+        "После исправления теста требуется новый exact-head CI; предыдущие failure не засчитываются как успешная проверка cache-bust.",
+        "После исправления всех обнаруженных v6-specific assertions требуется новый exact-head CI."
       ],
       "next_actions": [
         "Open PR for cache-bust changes and pass exact-head checks.",
         "After merge, confirm Pages deployment and inspect the live HTML/script URL."
       ],
-      "source_commit": "2560e23f8f00839f8616ec7f0e67a76132681a99"
+      "source_commit": "3a02e29f91c1ebdf26c05ba34b2c88edb8827cb1"
     }
   ]
 }
