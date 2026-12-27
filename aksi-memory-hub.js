@@ -51,25 +51,28 @@
       const tombstones = all.filter(isTombstone);
       const deleted = new Set(tombstones.map(record => normalize(record.value)));
       const core = root.AKSI_UNIFIED_CORE;
+      let importedCoreNotes = 0, tombstonesApplied = 0;
       if (core && typeof core.forget === "function") {
-        for (const record of tombstones) core.forget(record.value);
+        for (const record of tombstones) {
+          const result = core.forget(record.value);
+          if (result && result.removed) tombstonesApplied++;
+        }
       }
       if (core && typeof core.listNotes === "function") {
         const notes = core.listNotes();
         const existing = new Set(all.filter(record => !isTombstone(record)).map(record => normalize(record.key)));
-        let imported = 0;
         for (const note of Array.isArray(notes) ? notes : []) {
           const key = clean(note.key, 160), value = clean(note.value, 5000);
           if (!key || !value || deleted.has(normalize(key)) || existing.has(normalize(key))) continue;
           await store.put(key, value, ["legacy-core-mirror"]);
           existing.add(normalize(key));
-          imported++;
+          importedCoreNotes++;
         }
-        if (imported && root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") {
+        if (importedCoreNotes && root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") {
           await root.AKSI_SITE_MEMORY.refresh();
         }
       }
-      return { ok: true, importedCoreNotes: 0 + (root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.listNotes === "function" ? Math.max(0, (root.AKSI_UNIFIED_CORE.listNotes() || []).length - all.filter(record => !isTombstone(record)).length) : 0), tombstonesApplied: tombstones.length };
+      return { ok: true, importedCoreNotes, tombstonesApplied };
     } catch (error) {
       return { ok: false, error: String(error && error.message || error) };
     }
