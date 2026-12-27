@@ -32,8 +32,41 @@ const {chromium}=require("playwright");
 
     await page.reload({waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.AKSI_BOT&&window.AKSI_POLYNOMIAL_PROOF);
+
+    await page.goto("http://127.0.0.1:4173/math-ai.html",{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>window.AKSIAnswerRouter&&window.AKSI_MATH_INTELLIGENCE&&window.AKSI_POLYNOMIAL_PROOF);
+    await page.locator("#expr").fill("1/3+1/6");
+    await page.locator("#calculate").click();
+    await page.locator("#calcresult").filter({hasText:"= 1/2"}).waitFor();
+    await page.locator("#mathproof").waitFor({state:"visible"});
+    assert.match(await page.locator("#mathproof").textContent(),/AKSI-EXACT-RATIONAL\/1/);
+    assert.match(await page.locator("#mathproof").textContent(),/ПРОЙДЕНА/);
+
+    await page.locator("#question").fill("Сколько будет одна треть плюс одна шестая?");
+    await page.locator("#send").click();
+    await page.locator(".bubble.ai").filter({hasText:"1/2"}).waitFor();
+    assert.match(await page.locator("#mathproof").textContent(),/AKSI-EXACT-RATIONAL\/1/);
+
+    await page.locator("#question").fill("Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2");
+    await page.locator("#send").click();
+    await page.waitForFunction(()=>document.querySelector("#mathproof")?.textContent.includes("AKSI-POLY-ID/0.1"));
+    assert.match(await page.locator("#mathproof").textContent(),/ПРОЙДЕНА/);
+
+    await page.locator("#question").fill("x^2+1=(x+1)*(x-1)");
+    await page.locator("#send").click();
+    await page.waitForFunction(()=>document.querySelector("#mathproof")?.textContent.includes("РАВЕНСТВО НЕ ЯВЛЯЕТСЯ ТОЖДЕСТВОМ"));
+
+    await page.locator("#question").fill("x/y=y");
+    await page.locator("#send").click();
+    await page.waitForFunction(()=>document.querySelector("#mathproof")?.textContent.includes("ФОРМУЛА НЕ ДОКАЗАНА"));
+
+    await page.locator("#expr").fill("sqrt(81)");
+    await page.locator("#calculate").click();
+    await page.locator("#calcresult").filter({hasText:"9"}).waitFor();
+    assert.equal(await page.locator("#mathproof").isVisible(),false);
+
     assert.deepEqual(errors,[]);
-    console.log("AKSI browser E2E: offline load, Russian arithmetic, polynomial proof, reload — passed");
+    console.log("AKSI browser E2E: bot + dedicated Math AI exact arithmetic, polynomial proof, non-identity, unsupported formula and floating-point fallback — passed");
   } finally {
     await browser.close();
   }
