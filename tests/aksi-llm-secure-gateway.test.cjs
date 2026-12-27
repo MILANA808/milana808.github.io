@@ -33,7 +33,7 @@ function createRouter(seedSecrets = true) {
     },
   };
   sandbox.window = sandbox;
-  sandbox.AKSI_BACKEND_URL = 'https://aksi-backend-4v6n.onrender.com';
+  sandbox.AKSI_BACKEND_URL = 'https://aksi-backend-ym4b.onrender.com';
   vm.runInNewContext(fs.readFileSync('aksi-llm.js', 'utf8'), sandbox, { filename: 'aksi-llm.js' });
   return { router: sandbox.AKSI_LLM, local, session, calls };
 }
@@ -64,8 +64,8 @@ test('cloud completion goes only to AKSI backend without an Authorization header
   assert.equal(result.text, 'Ответ с сервера');
   assert.equal(result.providerId, 'aksi_backend');
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].url, 'https://aksi-backend-4v6n.onrender.com/health');
-  assert.equal(calls[1].url, 'https://aksi-backend-4v6n.onrender.com/api/chat');
+  assert.equal(calls[0].url, 'https://aksi-backend-ym4b.onrender.com/health');
+  assert.equal(calls[1].url, 'https://aksi-backend-ym4b.onrender.com/api/chat');
   assert.equal(calls[1].options.headers.Authorization, undefined);
   const body = JSON.parse(calls[1].options.body);
   assert.equal(body.message, 'Проверь подключение');

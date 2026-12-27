@@ -7150,6 +7150,60 @@
         "Add bounded, relevance-ranked memory context to the native reasoning path only after a test demonstrates that it improves follow-up resolution without promoting user claims to facts."
       ],
       "source_commit": "a790fad3f75388d74610d488d9a4029ad81da75e"
+    },
+    {
+      "id": "20261227T023053Z-114",
+      "timestamp_utc": "2026-12-27T02:30:53Z",
+      "actor": "AKSI",
+      "type": "memoryhub-backend-unification",
+      "title": "Memory Hub, основной чат и backend объединены единым контекстным маршрутом",
+      "user_request": "Соединить новые модули памяти с главным чатом и серверным backend, сохранив local-first и запрет платных моделей.",
+      "actions": [
+        "Перенесена интеграция на актуальный main после независимого коммита с AKSIMemoryHub; сохранены изменения памяти и версии router v7.",
+        "Добавлен aksi-backend-bridge.js и unit tests; основной чат загружает bridge до answer router.",
+        "При включённой истории главный чат извлекает до 8 релевантных записей AKSIMemoryHub и формирует общий bounded context для локального unified router.",
+        "При явном включении серверной Ollama тот же контекст может передаваться backend; backend получает текст только после healthy /health и при mode=ollama, local_ollama_enabled=true, paid_api_providers_enabled=false.",
+        "Серверный bridge расположен до локальных cognition early-return paths; E2E проверяет, что явный opt-in не обходится ранним ответом локальной когниции.",
+        "Добавлены Playwright сценарии: Memory Hub retrieval, отсутствие сетевого вызова по умолчанию, offline mode без передачи сообщения, mocked Ollama с проверкой переданного memory context.",
+        "Обновлены client endpoints, статические runtime/product contract tests, документация и дневник.",
+        "Playwright обнаружил автоматический диагностический GET /health и GET /api/chat/status при загрузке страницы; это не передаёт пользовательский текст. E2E изменён: проверяет отсутствие POST /api/chat до явного opt-in, а не отсутствие безопасных status probes.",
+        "Второй Playwright E2E выявил гонку: тест проверял placeholder «Анализирую…» до завершения ответа. Добавлены ожидания фактического завершения каждого ответа и ожидаемого mocked Ollama текста."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend bridge source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/backend-bridge-memoryhub-integration-20261227/aksi-backend-bridge.js"
+        },
+        {
+          "label": "Homepage integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/backend-bridge-memoryhub-integration-20261227/index.html"
+        },
+        {
+          "label": "Browser integration tests",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/backend-bridge-memoryhub-integration-20261227/tests/aksi-main-chat-browser-e2e.test.cjs"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Main branch base includes Memory Hub commit cdbab1ad5c8589ae4a062394346068f81c395e3f.",
+        "Backend adapter code has successful CI runs on backend main bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0.",
+        "Render workspace contains six backend services and no PostgreSQL instance.",
+        "The bridge refuses offline and paid auto modes; browser E2E uses a mocked Ollama service."
+      ],
+      "limitations": [
+        "Branch has not passed exact-head CI yet.",
+        "No live Ollama runtime or PostgreSQL instance was verified.",
+        "The browser E2E mocks backend HTTP; live CORS and live Ollama generation remain unverified.",
+        "Server-side dialogue memory is stored in SQLite unless deployment env config overrides it; durability across free-host restarts is not guaranteed.",
+        "Status-only health probes may run during diagnostics without opt-in; no user prompt or memory is sent until the server checkbox is enabled and Ollama gate passes.",
+        "After fixing Playwright response waits, a new exact-head browser E2E run is pending."
+      ],
+      "next_actions": [
+        "Run exact-head Node, static, and browser E2E checks.",
+        "If all required checks pass, merge and verify Pages deployment.",
+        "Provision durable PostgreSQL only after cost approval and validated SQLite migration; do not delete duplicate backend services until dependencies are mapped."
+      ],
+      "source_commit": "cdbab1ad5c8589ae4a062394346068f81c395e3f"
     }
   ]
 }
