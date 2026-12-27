@@ -38,11 +38,13 @@
       if (count) count.textContent = String(records.length);
     }
     async function refresh() {
-      const records = await store.all();
+      const allRecords = await store.all();
+      // Tombstones are durable deletion markers, never user-visible notes.
+      const records = allRecords.filter(record => !(Array.isArray(record.tags) && record.tags.includes("_memory_tombstone")));
       draw(records);
       const state = readState();
       state.memory = {};
-      // Keep the main chat's prompt context bounded; all records remain in IndexedDB.
+      // Keep the main chat's prompt context bounded; all visible records remain in IndexedDB.
       records.slice(0, 100).forEach(record => {
         try { state.memory[record.key] = JSON.parse(record.value); }
         catch (_) { state.memory[record.key] = record.value; }
@@ -110,7 +112,7 @@
     });
     root.AKSI_SITE_MEMORY = {
       ready: ready,
-      all: () => store.all(),
+      all: async () => (await store.all()).filter(record => !(Array.isArray(record.tags) && record.tags.includes("_memory_tombstone"))),
       refresh: refresh,
       clear: async () => {
         await ready;
