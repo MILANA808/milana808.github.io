@@ -7,6 +7,9 @@ on:
       - "tests/aksi-calculator.test.js"
       - "scripts/check_aksi_answer_engine.mjs"
       - "aksi-symbolic-inference.js"
+      - "aksi-answer-router.js"
+      - "tests/aksi-answer-router.test.cjs"
+      - "tests/aksi-answer-integration.test.cjs"
       - "aksi-unified-adaptive-core.js"
       - "tests/aksi-symbolic-inference.test.cjs"
       - ".github/workflows/aksi-answer-engine.yml"
@@ -36,3 +39,5 @@ jobs:
           node scripts/check_aksi_answer_engine.mjs
           node tests/aksi-calculator.test.js
           node --test tests/aksi-symbolic-inference.test.cjs
+          node tests/aksi-answer-router.test.cjs
+          node tests/aksi-answer-integration.test.cjs
