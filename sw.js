@@ -9,6 +9,7 @@ var NET_FIRST = [
   /\/$/,
   /index\.html$/,
   /\/ask\.html/,
+  /\/math-ai\.html$/,
   /\/aksi\.html/,
   /\/platform\.html/,
   /\/contour\//,
