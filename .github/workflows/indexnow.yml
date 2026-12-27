@@ -109,15 +109,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          payload="$(jq -n \\
-            --arg host "milana808.github.io" \\
-            --arg key "$INDEXNOW_KEY" \\
-            --arg keyLocation "https://milana808.github.io/AKSIMATRIX-INDEXNOW-20261011-8F3C9A21.txt" \\
-            --argjson urls "$URL_LIST" \\
-            '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urls}')"
-          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" \\
-            -H "Content-Type: application/json; charset=utf-8" \\
-            --data "$payload" https://api.indexnow.org/indexnow)"
+          payload="$(jq -n --arg host "milana808.github.io" --arg key "$INDEXNOW_KEY" --arg keyLocation "https://milana808.github.io/AKSIMATRIX-INDEXNOW-20261011-8F3C9A21.txt" --argjson urls "$URL_LIST" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urls}')"
+          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" -H "Content-Type: application/json; charset=utf-8" --data "$payload" https://api.indexnow.org/indexnow)"
           echo "IndexNow HTTP status: $code"
           cat response.json
           if [[ "$code" != "200" && "$code" != "202" ]]; then
