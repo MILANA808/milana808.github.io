@@ -7466,6 +7466,41 @@
         "Continue P0 egress boundary audit #85."
       ],
       "source_commit": "83f92f151b3221087f780d90eee7e4c85d3fd12a"
+    },
+    {
+      "id": "20261227T150532Z-sandbox-assertion",
+      "timestamp_utc": "2026-12-27T15:05:32Z",
+      "title": "P0: tighten Chromium sandbox assertion",
+      "user_request": "Акси действуй",
+      "actions": [
+        "Проверен исходник теста PR #96: поиск любого Yes в отчёте мог дать ложноположительный результат.",
+        "В ветке PR #96 изменена проверка на явное значение строки Seccomp-BPF sandbox; неизвестный формат отклоняется."
+      ],
+      "artifacts": [
+        {
+          "label": "Test fix",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/61410ec370795b40cbf79ae03bd59671ed25de87"
+        },
+        {
+          "label": "PR #96",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        }
+      ],
+      "status": "IMPLEMENTED",
+      "verified_facts": [
+        "Предыдущий CI завершился failure: No usable sandbox.",
+        "На новом SHA 61410ec370795b40cbf79ae03bd59671ed25de87 PR workflow runs пока не найдены."
+      ],
+      "limitations": [
+        "Новый формат проверки не подтверждён реальным chrome://sandbox отчётом; возможен false negative.",
+        "Причина недоступности sandbox не установлена. Production не изменён.",
+        "Полный портфель и повторный CI не проверены в этом цикле."
+      ],
+      "next_actions": [
+        "Проверить запуск CI нового SHA и формат отчёта; не ослаблять sandbox.",
+        "Продолжить P0 egress и проверку signing identity."
+      ],
+      "source_commit": "61410ec370795b40cbf79ae03bd59671ed25de87"
     }
   ]
 }
