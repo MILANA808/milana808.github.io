@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const core = fs.readFileSync('aksi-unified-adaptive-core.js', 'utf8');
+const bridge = fs.readFileSync('aksi-backend-bridge.js', 'utf8');
 
 assert.ok(core.includes('const neuralRequest = String(query == null ? "" : query).match(/^\\s*'), 'neural command must use a real whitespace regex in the unified core');
 assert.ok(!html.includes('const neuralMatch=String(q).match('), 'main page must not bypass the unified core for neural requests');
@@ -12,8 +13,12 @@ assert.ok(core.includes('generated.text + "\\n\\n["'), 'neural model caveat must
 assert.ok(html.includes(".join('\\n')"), 'lists must join with actual newline escape sequences');
 assert.ok(html.includes(".join('\\n\\n')"), 'paragraphs must join with blank lines');
 assert.ok(html.includes('id="aksiUseBackend"'), 'server model must be opt-in');
-assert.ok(html.includes("backend('/api/chat'"), 'opt-in server model must call the backend chat route');
-assert.ok(html.includes('using local fallback'), 'backend failure must preserve the local fallback');
+assert.ok(html.includes('window.AKSIBackendBridge.chat(q,routeSystem)'), 'explicit opt-in must call the safe backend bridge');
+assert.ok(html.includes('window.AKSIBackendBridge.status()'), 'diagnostics must query the real backend status');
+assert.ok(bridge.includes('generation.paid_api_providers_enabled === true'), 'bridge must reject paid auto mode');
+assert.ok(bridge.includes('credentials: "omit"'), 'bridge must not send browser credentials');
+assert.ok(bridge.includes('redirect: "error"'), 'bridge must reject backend redirects');
+assert.ok(html.includes('использую локальное ядро'), 'backend failure must preserve the local fallback');
 
 const command = /^\s*(?:нейросеть|нейронная модель|генерация)\s*[:：]\s*([\s\S]+)$/i;
 assert.equal(command.exec('нейросеть: проверь модель')[1], 'проверь модель');
