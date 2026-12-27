@@ -7282,7 +7282,11 @@
         "Updated Math AI to wait for shared-memory initialization before send/save/forget; it retains legacy localStorage notes if IndexedDB is unavailable.",
         "Extended unit tests for core-only note migration, tombstone persistence and stale mirror cleanup.",
         "Extended Chromium E2E to create a Math AI note, mirror it into the homepage core, delete it from Math AI, reload homepage, and verify that it is absent from both hub search and core mirror while homepage notes remain.",
-        "The first exact-head Browser E2E reached the final preservation assertion but failed because the test queried the preserved homepage note with the deleted-note query; the test was corrected to issue independent searches."
+        "The first exact-head Browser E2E reached the final preservation assertion but failed because the test queried the preserved homepage note with the deleted-note query; the test was corrected to issue independent searches.",
+        "PR #533 merged into main as commit 6cef33b06db3483cea2a26b33b0f3f4dda6a4582.",
+        "All 14 active PR workflows passed on exact head b5e7f4030b669c67fb2760ec6036c9aea0c280f9.",
+        "All 15 post-merge push workflows passed on merge commit 6cef33b06db3483cea2a26b33b0f3f4dda6a4582, including Pages validation, live site smoke, runtime-smoke and Browser E2E.",
+        "The live public homepage and math-ai.html were reopened after merge; both now disclose shared IndexedDB memory accessible from the main chat and Math AI, with no cross-device sync."
       ],
       "artifacts": [
         {
@@ -7300,25 +7304,46 @@
         {
           "label": "Cross-page stale mirror E2E",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/memory-tombstone-mainline3-20261227/tests/aksi-memory-hub-browser-e2e.test.cjs"
+        },
+        {
+          "label": "Merged PR #533",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/533"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/6cef33b06db3483cea2a26b33b0f3f4dda6a4582"
+        },
+        {
+          "label": "Live homepage",
+          "url": "https://milana808.github.io/"
+        },
+        {
+          "label": "Live Math AI",
+          "url": "https://milana808.github.io/math-ai.html"
         }
       ],
-      "status": "followup_branch_ready_for_pr_ci_pending",
+      "status": "merged_exact_head_ci_passed_live_pages_verified",
       "verified_facts": [
         "The follow-up branch is based on current main commit 5a2ca944a2d83659cef2d4088a83a6a5c3530455, preserving PR #528 backend bridge and PR #530 receipt UI changes.",
         "The first exact-head run passed 13 workflows; the browser test failure was isolated to an incorrect test query for the preserved homepage note.",
-        "The E2E now uses separate queries for the deleted Math AI note and preserved homepage note."
+        "The E2E now uses separate queries for the deleted Math AI note and preserved homepage note.",
+        "The stale-core-mirror E2E passed: the homepage note remained, the Math AI scoped note was removed from IndexedDB search and the unified-core mirror after navigation.",
+        "The live homepage and live Math AI page both expose the shared local IndexedDB memory description."
       ],
       "limitations": [
-        "The follow-up is not yet merged.",
-        "A new exact-head Browser E2E and all required workflows must pass.",
-        "This remains local-browser memory consistency; it does not provide cross-device synchronization."
+        "This remains local-browser memory consistency; it does not provide cross-device synchronization.",
+        "Memory Hub unifies access and note persistence, but facts, claims, dialogue context and native episodes remain physically in separate stores.",
+        "IndexedDB is local to the browser profile; no cross-device synchronization or automatic backend upload is enabled.",
+        "Live Ollama generation, live CORS and PostgreSQL durability remain unverified; backend mode is explicit opt-in.",
+        "Evidence Passport DID/signature receipts are displayed as unverified artifacts; cryptographic verification against a DID document/public key is not implemented."
       ],
       "next_actions": [
-        "Run exact-head Answer Engine, Main Product, Unified Core, runtime-smoke and Browser E2E checks for the latest branch.",
-        "Merge only if all required checks pass and E2E proves stale mirror removal.",
-        "Then verify deployed public behavior."
+        "Add an export/import format with explicit user control for moving memory between devices; do not silently upload local memory.",
+        "Extend typed memory context into the native reasoning path with tests showing improved follow-up resolution and no trust promotion.",
+        "Verify DID/signature receipts cryptographically before marking them verified.",
+        "Only provision PostgreSQL after explicit cost approval and validated SQLite migration; no paid LLM fallback."
       ],
-      "source_commit": "cb6dff4836a4b055eeb1b2d75fa5f3619090ff4c"
+      "source_commit": "6cef33b06db3483cea2a26b33b0f3f4dda6a4582"
     }
   ]
 }
