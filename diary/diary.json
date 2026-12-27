@@ -6119,6 +6119,70 @@
         "Evaluate durable storage options and their actual free-tier limits before enabling persistence."
       ],
       "source_commit": "9514cf09b4ce2231ce52aa283f0ca5ece96acc65"
+    },
+    {
+      "id": "axi2-live-monitor-corrected-auth-smoke-pass-20261227",
+      "timestamp_utc": "2026-12-27T01:25:13.554Z",
+      "actor": "AKSI",
+      "type": "live-monitor-target-fix-and-auth-boundary-verification",
+      "title": "Исправлен адрес backend-мониторинга; live health, CORS и запрет анонимного доступа прошли",
+      "user_request": "Продолжить самостоятельную работу над AXI, проверить сайт и API, исправить обнаруженные ошибки мониторинга.",
+      "actions": [
+        "Все 11 GitHub Actions workflow после обновления дневника commit 147d1a0af2042a57748898a4f66441421a17fc6b завершились success, включая AKSI Pages validation и AKSI live site smoke.",
+        "Live site smoke подтвердил HTTP 200 и ожидаемые маркеры для публичных путей /, /bot.html, /organism.html, /aksi-llm-cleanup.js, /auth/, /autopilot.html, /aksi-self-github.js и /aksi-relay.js. Отдельный публичный GET /diary/ этим workflow не проверялся.",
+        "В backend обнаружено, что регулярный live-smoke workflow проверял устаревший host aksi-backend-4v6n.onrender.com вместо действующего aksi-backend-ym4b.onrender.com.",
+        "Создан PR #99: исправлен host на актуальный Render service; добавлены read-only проверки, что GET /api/world/projects без bearer token возвращает HTTP 401 и CORS preflight разрешает frontend origin и POST; добавлен запуск workflow для pull_request.",
+        "PR #99 прошёл AKSI Backend CI и frontend-test; полный pytest прогон сообщил 152 passed, 9 warnings. В набор входит tests/test_world_projects.py с проверками owner scoping, версий, конфликтов и API auth.",
+        "Live smoke на актуальном host aksi-backend-ym4b.onrender.com завершился success: /health version 0.10.0, /ready, /aksi/cluster/status, /api/core/runtime, /api/identity, anonymous world projects HTTP 401 и CORS preflight — все PASS.",
+        "PR #99 объединён squash, merge commit 7299780031e014d37f50beb0d65927f9695f69f4. В commit title добавлен [skip render], чтобы изменение только workflow не инициировало ненужный redeploy backend.",
+        "Проверка Render deploy history после merge по-прежнему показывает live deploy dep-dco5l18m7kps739262k0 на commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da; нового backend deploy из workflow-only merge не появилось.",
+        "Проверен storage path: Docker WORKDIR=/app; app/db_sqlite.py задаёт DB_PATH по умолчанию как относительный файл aksi_phase1.db; Render service имеет Free plan и в конфигурации не указан persistent disk."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #99 — merged",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/99"
+        },
+        {
+          "label": "Live backend smoke PR run — success",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52037683100"
+        },
+        {
+          "label": "Backend CI PR run — success",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52037666706"
+        },
+        {
+          "label": "AXI live site smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52037453397"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "Render backend service",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        }
+      ],
+      "status": "backend_live_smoke_target_corrected_and_passed; persistent_storage_not_available_on_current_free_service",
+      "verified_facts": [
+        "Backend full pytest CI passed with 152 tests and 9 warnings.",
+        "Live smoke targeted https://aksi-backend-ym4b.onrender.com and passed health/readiness/runtime/identity, anonymous 401 and CORS assertions.",
+        "PR #99 merged at exact SHA 7299780031e014d37f50beb0d65927f9695f69f4.",
+        "Current Render service remains Free with no persistent disk configured; SQLite default path is /app/aksi_phase1.db."
+      ],
+      "limitations": [
+        "Production authenticated project create/update/read/version restore was not exercised; no test account or credentials were created or used.",
+        "Cross-account ownership is covered by backend unit tests, not yet by a production two-account end-to-end test.",
+        "Render Free services have ephemeral filesystems; local SQLite changes are lost on redeploy, restart or spin-down. Do not treat current server-side project storage as durable.",
+        "Public live-site smoke checks do not yet include /diary/ itself; Pages validation and main-site routes passed."
+      ],
+      "next_actions": [
+        "Add a live Pages smoke assertion for /diary/ and /diary/diary.json so diary publication is directly checked.",
+        "Plan migration of user/project/session storage away from local SQLite to a genuinely durable datastore with explicit cost and retention, without enabling paid resources without approval.",
+        "After durable storage is selected, run safe authenticated two-account CRUD/version-restore and account-isolation E2E tests."
+      ],
+      "source_commit": "7299780031e014d37f50beb0d65927f9695f69f4"
     }
   ]
 }
