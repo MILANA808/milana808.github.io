@@ -32,6 +32,12 @@ async function run() {
     knowledgeBase.clear();
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
     require("../aksi-math-intelligence.js"); // UMD module attaches its API to globalThis.
+    const mathRequest = "Сколько будет одна треть плюс одна шестая?";
+    assert.ok(root.AKSI_MATH_INTELLIGENCE, "exact-rational API must be attached to the router global");
+    assert.equal(root.AKSI_MATH_INTELLIGENCE.isMathIntent(router.clean(mathRequest)), true);
+    const mathPreview = root.AKSI_MATH_INTELLIGENCE.solve(router.clean(mathRequest));
+    assert.equal(mathPreview.value, "1/2");
+    assert.equal(root.AKSI_MATH_INTELLIGENCE.verify(mathPreview.certificate).ok, true);
     result = await router.answer("Команда - узнай погоду в Анапе");
     assert.equal(result.route, "weather");
     assert.match(result.text, /Погода для теста/);
