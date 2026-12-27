@@ -6846,6 +6846,47 @@
         "Отдельно закрыть T13.3 isolation flaw: discovery process должен исполняться в минимальном контейнере с allowlisted mounts; sealed holdout запускать только после owner-provided secret."
       ],
       "source_commit": "efe81de8f934b40e4acd582c19fe6be7664be811"
+    },
+    {
+      "id": "20261227T020737Z-109",
+      "timestamp_utc": "2026-12-27T02:07:37Z",
+      "actor": "AKSI",
+      "type": "ci-coverage",
+      "title": "Тесты нового маршрута подключены к GitHub Actions",
+      "user_request": "Обеспечить, чтобы новая интеграция главного чата проверялась на точном SHA, а не только соседними зелёными workflow.",
+      "actions": [
+        "Проверены path filters существующего .github/workflows/aksi-answer-engine.yml.",
+        "Обнаружено, что aksi-answer-router.js и tests/aksi-answer-router.test.cjs / tests/aksi-answer-integration.test.cjs отсутствовали в фильтрах push и pull_request; значит, прежние workflow не гарантировали запуск именно этих тестов.",
+        "Добавлены router source и оба теста в push/pull_request path filters, а также команды запуска node tests/aksi-answer-router.test.cjs и node tests/aksi-answer-integration.test.cjs.",
+        "Проверен итоговый workflow файл после редактирования: оба path filter блока включают router и integration tests; команды присутствуют в job.",
+        "Последний commit workflow — 260a40d98807fb92404dceaea606d073ea2a968e; exact-head Actions ещё не обнаружены и требуют повторного запуска после обновления PR."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #521 — runtime + CI coverage",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/521"
+        },
+        {
+          "label": "Answer Engine workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-router-native-fallback-20261227/.github/workflows/aksi-answer-engine.yml"
+        }
+      ],
+      "status": "ci_path_filters_fixed_exact_head_run_pending",
+      "verified_facts": [
+        "Workflow now runs tests/aksi-answer-router.test.cjs and tests/aksi-answer-integration.test.cjs when router or those tests change.",
+        "Both push and pull_request path filters include aksi-answer-router.js and the two test files.",
+        "No exact-head workflow result has yet been confirmed for commit 260a40d98807fb92404dceaea606d073ea2a968e."
+      ],
+      "limitations": [
+        "The added test commands have not yet been observed executing successfully in GitHub Actions on the final head.",
+        "Earlier green workflows ran on a previous head and are not substitutes for exact-head validation."
+      ],
+      "next_actions": [
+        "Re-trigger PR checks for the final branch HEAD and confirm AKSI Answer Engine Integrity runs.",
+        "Inspect the router and integration test logs; fix any failures before merge.",
+        "Require all relevant exact-head checks to finish before considering merge."
+      ],
+      "source_commit": "260a40d98807fb92404dceaea606d073ea2a968e"
     }
   ]
 }
