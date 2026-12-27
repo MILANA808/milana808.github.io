@@ -171,7 +171,9 @@
               : "Найдены сохранённые записи; их происхождение и статус доверия указаны. Истинность отдельно не подтверждена.",
             text: memoryResult.text,
             coreResult: memoryResult,
-            proof: Array.isArray(memoryResult.reasoning) ? memoryResult.reasoning : []
+            memory: Array.isArray(memoryResult.memory) ? memoryResult.memory : [],
+            reasoning: Array.isArray(memoryResult.reasoning) ? memoryResult.reasoning : [],
+            proof: []
           };
         }
       } catch (_) {
@@ -352,7 +354,9 @@
           text: coreResult.text,
           coreResult,
           evidence: Array.isArray(coreResult.evidence) ? coreResult.evidence : [],
-          proof: Array.isArray(coreResult.reasoning) ? coreResult.reasoning : []
+          memory: Array.isArray(coreResult.memory) ? coreResult.memory : [],
+          reasoning: Array.isArray(coreResult.reasoning) ? coreResult.reasoning : [],
+          proof: Array.isArray(coreResult.proof) ? coreResult.proof : []
         };
       }
     }
