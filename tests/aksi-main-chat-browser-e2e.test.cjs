@@ -67,6 +67,21 @@ const { chromium } = require("playwright");
     const memoryCalls = await page.evaluate(() => window.__aksiMemorySearchCalls);
     assert.ok(memoryCalls.some(x => x.query === query), "main chat must retrieve relevant shared Memory Hub context");
     assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false, "backend may receive health/status probes but no chat content without explicit opt-in");
+
+    const recallQuery = "Что ты помнишь о проекте AKSI?";
+    await page.locator("#chatInput").fill(recallQuery);
+    const botCountBeforeRecall = await page.locator("#chatlog .bubble.bot").count();
+    await page.locator("#chatForm").evaluate(form => form.requestSubmit());
+    await page.waitForFunction(before => {
+      const nodes = document.querySelectorAll("#chatlog .bubble.bot");
+      return nodes.length > before && nodes[nodes.length - 1].textContent.includes("MemoryHub context for AKSI");
+    }, botCountBeforeRecall);
+    const recallText = await page.locator("#chatlog .bubble.bot").last().textContent();
+    assert.match(recallText, /происхождение: user/);
+    assert.match(recallText, /истинности/);
+    assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false,
+      "local memory recall must not send chat content to backend without opt-in");
+
     await page.locator("#aksiUseBackend").check();
     await page.locator("#chatInput").fill("Проверь серверный режим без платной модели.");
     const botCountBeforeOffline = await page.locator("#chatlog .bubble.bot").count();
