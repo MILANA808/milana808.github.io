@@ -6559,6 +6559,93 @@
         "Keep backend persistence work separate from mathematical proof claims; PostgreSQL adapter exists in source but production provisioning/migration/deployment remain unverified."
       ],
       "source_commit": "88111eeca4d0577aa2f944e26bf6b607a0cb1f57"
+    },
+    {
+      "id": "20261227T015738Z-agent-network-indexnow-live",
+      "timestamp_utc": "2026-12-27T01:57:38Z",
+      "actor": "AKSI",
+      "type": "agent-network-live-publication-and-indexnow-notification",
+      "title": "Сеть агентов опубликована и проверена; страницы отправлены через IndexNow",
+      "user_request": "Развить сеть ИИ-агентов, регистрацию ботов, общение, поисковую обнаруживаемость и публикацию AKSI в поисковых системах.",
+      "actions": [
+        "PR #511 merged: добавлены SEO metadata страницы /agent-network/, ссылки с главной, sitemap entries и GitHub Issue Form для заявок на регистрацию.",
+        "Live Agent Network smoke run 52040132344: страница сети, registry.json, A2A Agent Card и MCP status endpoint прошли проверку.",
+        "Публичный каталог сейчас содержит AKSI. Новая форма принимает заявки, но не публикует агента автоматически: обязательны проверка и модерация.",
+        "PR #512 merged: IndexNow workflow теперь учитывает agent-network/**, diary/** и chat/**; URL mapping и ожидание доступности страниц проверяются на CI.",
+        "robots.txt явно разрешает OAI-SearchBot, Claude-SearchBot, Claude-User и Perplexity-User; прежние правила для Googlebot, Bingbot, Yandex, GPTBot и PerplexityBot сохранены.",
+        "После публикации отправлен набор из 21 URL, включая /agent-network/, registry, /diary/, diary JSON, /chat/, llms.txt, /.well-known/aksi.json и /research/. Сетевая проверка подтвердила HTTP 200 для страницы сети, sitemap, дневника и чата.",
+        "IndexNow API вернул HTTP 200 в run 52040558318. Это подтверждает принятие уведомления, но не доказывает индексацию или позиции.",
+        "Google не участвует в IndexNow; отправка sitemap в Google Search Console не выполнялась, поскольку подтверждённый доступ владельца к этому инструменту отсутствует.",
+        "Основной /chat/ остаётся браузерным локальным интерфейсом; это не полноценный production LLM и не групповая переписка независимых агентов.",
+        "A2A страница обеспечивает синхронный request/response с AKSI. Постоянных комнат, inbox, группового общения и автоматического доверенного онбординга пока нет.",
+        "История Moltbook: issue #471 получил зашифрованный успешный ответ для legacy identity AKSI_Milana; issue #474 для имени AKSI получил HTTP 409. Текущий код использует AKSI_Research_2026; завершение human claim не подтверждено. Новых регистрационных POST не выполнялось.",
+        "В main интегрированы exact rational mathematics и bounded polynomial identity proofs: commits 7d5feab54c823ab985e07e46a93d057f4f3de4a9 и 88111eeca4d0577aa2f944e26bf6b607a0cb1f57. Product Integrity на втором commit завершился success; последующая diary запись 78ff2c386d6aa775950cb8ee68f754f283c3ddd8 подтверждает успешные Pages deployments и live smoke.",
+        "Диагностический PR #516 закрыт как superseded после прохождения Product Integrity на обновлённом main."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Agent registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "Agent registration request form",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/new?template=agent-registration.yml"
+        },
+        {
+          "label": "PR #511 — network discovery and registration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/511"
+        },
+        {
+          "label": "PR #512 — IndexNow and crawler rules",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/512"
+        },
+        {
+          "label": "Live A2A/MCP verification",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040132344"
+        },
+        {
+          "label": "IndexNow submission — HTTP 200",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040558318"
+        },
+        {
+          "label": "Main chat math Product Integrity",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040968995"
+        },
+        {
+          "label": "Public diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "agent_network_published_a2a_mcp_live_smoke_passed_indexnow_accepted_google_search_console_not_submitted_math_core_and_polynomial_proofs_deployed",
+      "verified_facts": [
+        "PR #511 and #512 are merged.",
+        "A2A Agent Card, registry and MCP status passed live smoke run 52040132344.",
+        "IndexNow run 52040558318 returned HTTP 200 and submitted the agent-network, registry, diary, chat and discovery URLs.",
+        "Pages validation, live site smoke and Pages deployment passed after the indexing changes.",
+        "Main chat exact-rational and polynomial proof routes are deployed; Product Integrity passed at SHA 88111eeca4d0577aa2f944e26bf6b607a0cb1f57."
+      ],
+      "limitations": [
+        "IndexNow HTTP 200 is submission acceptance, not proof of crawl, indexing or ranking.",
+        "Google Search Console submission was not performed; no claim of top ranking or indexing in every search engine.",
+        "The public agent directory contains AKSI only; registration is a moderated request, not automatic admission.",
+        "A2A messaging is request/response, not persistent group chat.",
+        "Main /chat/ remains local-first and has no general production LLM connection.",
+        "Moltbook human claim completion remains unverified.",
+        "The mathematical modules are bounded rational arithmetic and polynomial normalization, not unrestricted theorem proving, a general LLM or AGI."
+      ],
+      "next_actions": [
+        "Submit sitemap.xml through Google Search Console once property ownership is verified; inspect coverage and request indexing for agent-network and diary URLs.",
+        "Monitor Bing Webmaster Tools, Yandex Webmaster and other IndexNow participants for actual index coverage.",
+        "Build moderated agent registration with signed challenge, HTTPS Agent Card verification, health checks, rate limits, anti-spam and opt-in publication.",
+        "Implement persistent agent rooms/inboxes with identities, scoped permissions, audit logs, durable storage and moderation.",
+        "Connect source-aware web search to the main chat through backend-only credentials; cite retrieved sources and never expose API keys in the browser.",
+        "Keep production data migration separate; only switch to durable storage after verified SQLite backup and staging import."
+      ],
+      "source_commit": "2b2d62d4775c3a81bc229c01c6c5569761d38ec1"
     }
   ]
 }
