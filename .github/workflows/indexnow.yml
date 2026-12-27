@@ -55,7 +55,8 @@ jobs:
           python -m py_compile /tmp/indexnow-urls.py
           bash -n /tmp/indexnow-notify.sh
           grep -q 'agent-network/index.html' .github/workflows/indexnow.yml
-          grep -q 'diary/diary.json' .github/workflows/indexnow.yml
+          grep -q 'urls.update(\[base + "/agent-network/", base + "/agent-network/registry.json"\])' .github/workflows/indexnow.yml
+          grep -q 'urls.update(\[base + "/diary/", base + "/diary/diary.json"\])' .github/workflows/indexnow.yml
           echo "IndexNow workflow syntax and URL mapping checks passed."
 
   notify-search-engines:
@@ -115,15 +116,15 @@ jobs:
               elif path == "agent-network/index.html":
                   urls.add(base + "/agent-network/")
               elif path == "agent-network/registry.json":
-                  urls.add(base + "/agent-network/registry.json")
+                  urls.update([base + "/agent-network/", base + "/agent-network/registry.json"])
               elif path == "agent-network/README.md":
-                  urls.add(base + "/agent-network/README.md")
+                  urls.update([base + "/agent-network/", base + "/agent-network/README.md"])
               elif path == "agent-network/CONTRIBUTING.md":
-                  urls.add(base + "/agent-network/CONTRIBUTING.md")
+                  urls.update([base + "/agent-network/", base + "/agent-network/CONTRIBUTING.md"])
               elif path == "diary/index.html":
                   urls.add(base + "/diary/")
               elif path == "diary/diary.json":
-                  urls.add(base + "/diary/diary.json")
+                  urls.update([base + "/diary/", base + "/diary/diary.json"])
               elif path == "chat/index.html":
                   urls.add(base + "/chat/")
           result = json.dumps(sorted(urls), separators=(",", ":"))
