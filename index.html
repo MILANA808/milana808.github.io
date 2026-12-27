@@ -346,6 +346,20 @@ function arithmetic(s){let src=String(s).replace(/[?=]/g,'').replace(/×/g,'*').
 async function ask(q){const n=normalize(q);if(!n)return;lastEvidenceSources=[];lastEvidenceProvider='aksi-native-core';lastEvidenceModel=null;let m=/^запомни\s+факт\s*[:：]/i.test(q)?null:q.match(/^запомни\s*[:：]?\s*(.+?)\s*[=:]\s*(.+)$/i);if(m){const k=m[1].trim(),v=m[2].trim();state.memory[k]=v;const saved=window.AKSI_UNIFIED_CORE&&window.AKSI_UNIFIED_CORE.remember?window.AKSI_UNIFIED_CORE.remember(k,v):{ok:false};persist();render();event('MEMORY','Saved through unified core: '+k);return saved.ok?'Сохранила в единую локальную память: '+k+' = '+v:'Запись сохранена в памяти интерфейса, но ядро не подтвердило сохранение.';}
 if(/^(память|покажи память|что ты помнишь)$/.test(n)){const notes=window.AKSI_UNIFIED_CORE&&window.AKSI_UNIFIED_CORE.listNotes?window.AKSI_UNIFIED_CORE.listNotes():[];const merged=window.AKSI_SITE_MEMORY_CONTEXT||state.memory||{};notes.forEach(x=>{merged[x.key]=x.value;});const keys=Object.keys(merged);return keys.length?keys.map(k=>k+' = '+merged[k]).join('\n'):'Локальная память пока пуста.';}
 if(n==='статус системы'||n==='диагностика') {await diagnostics();return $('diagOutput').textContent;}
+// Explicit server opt-in is evaluated before local cognition can return early.
+const serverRemember=$("aksiRememberTurns").checked;
+const serverContext=window.AKSI_SITE_MEMORY_CONTEXT||state.memory||{};
+const serverNotes=serverRemember?Object.keys(serverContext).map(k=>k+" = "+serverContext[k]).join("\n"):"";
+const serverSystem=serverNotes?"Заметки пользователя (контекст, не гарантированно проверенные факты):\n"+serverNotes:"";
+if($("aksiUseBackend")&&$("aksiUseBackend").checked&&window.AKSIBackendBridge){
+ try{
+  const remote=await window.AKSIBackendBridge.chat(q,serverSystem);
+  if(remote&&remote.used){lastEvidenceProvider="aksi-backend-ollama";lastEvidenceModel=remote.model||"Ollama";$("chatStatus").textContent="AKSI backend · локальная Ollama · платные API не разрешены этим маршрутом; подпись ответа не проверена.";event("BACKEND_CHAT","User opted in; answer returned by configured local Ollama backend.");return String(remote.answer||"")+"\n\n[ИСТОЧНИК ОТВЕТА] AKSI backend · локальная Ollama. Подпись/истинность ответа этим интерфейсом независимо не проверены."}
+  if(remote&&remote.reason==="backend_unhealthy"){$("chatStatus").textContent="Backend не прошёл health check; использую локальное ядро.";event("BACKEND_NOT_USED","Backend health check failed; local fallback selected.");}
+  else if(remote&&remote.generation){const mode=String(remote.generation.mode||"unknown");$("chatStatus").textContent="Backend проверен · режим "+mode+" · серверная генерация не включена или не разрешена; продолжаю локально.";event("BACKEND_NOT_USED","Backend generation mode="+mode+"; paid API route is never used by homepage bridge.");}
+  else if(remote){$("chatStatus").textContent="Backend недоступен для генерации; продолжаю локально.";event("BACKEND_NOT_USED",String(remote.reason||"not_ready"));}
+ }catch(backendError){const detail=String(backendError&&backendError.message||backendError).slice(0,180);$("chatStatus").textContent="Backend недоступен; использую локальное ядро.";event("BACKEND_FALLBACK",detail);}
+}
 const cognition=window.AKSIIntegratedCognition;
 if(cognition&&typeof cognition.create==="function"){
  try{
@@ -379,15 +393,6 @@ if(answerRouter&&typeof answerRouter.answer==="function"){
  const routeHistory=rememberTurns?(state.history||[]).slice(-10).map(x=>({role:x.role==="assistant"?"assistant":"user",content:String(x.content||"").slice(0,1200)})):[];
  const contextNotes=window.AKSI_SITE_MEMORY_CONTEXT||state.memory||{};const routeNotes=rememberTurns?Object.keys(contextNotes).map(k=>k+" = "+contextNotes[k]).join("\n"):"";
  const routeSystem=routeNotes?"Заметки пользователя (контекст, не гарантированно проверенные факты):\n"+routeNotes:"";
- if($("aksiUseBackend")&&$("aksiUseBackend").checked&&window.AKSIBackendBridge){
-  try{
-   const remote=await window.AKSIBackendBridge.chat(q,routeSystem);
-   if(remote&&remote.used){lastEvidenceProvider="aksi-backend-ollama";lastEvidenceModel=remote.model||"Ollama";$("chatStatus").textContent="AKSI backend · локальная Ollama · платные API не разрешены этим маршрутом; подпись ответа не проверена.";event("BACKEND_CHAT","User opted in; answer returned by configured local Ollama backend.");return String(remote.answer||"")+"\n\n[ИСТОЧНИК ОТВЕТА] AKSI backend · локальная Ollama. Подпись/истинность ответа этим интерфейсом независимо не проверены.";}
-   if(remote&&remote.reason==="backend_unhealthy"){$("chatStatus").textContent="Backend не прошёл health check; использую локальное ядро.";event("BACKEND_NOT_USED","Backend health check failed; local fallback selected.");}
-   else if(remote&&remote.generation){const mode=String(remote.generation.mode||"unknown");$("chatStatus").textContent="Backend проверен · режим "+mode+" · серверная генерация не включена или не разрешена; продолжаю локально.";event("BACKEND_NOT_USED","Backend generation mode="+mode+"; paid API route is never used by homepage bridge.");}
-   else if(remote){$("chatStatus").textContent="Backend недоступен для генерации; продолжаю локально.";event("BACKEND_NOT_USED",String(remote.reason||"not_ready"));}
-  }catch(backendError){const detail=String(backendError&&backendError.message||backendError).slice(0,180);$("chatStatus").textContent="Backend недоступен; использую локальное ядро.";event("BACKEND_FALLBACK",detail);}
- }
  try{
   const routeOptions={useWeb:$("aksiUseWeb").checked,history:routeHistory,system:routeSystem};
   const kernel=window.AKSIKernel;
