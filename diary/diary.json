@@ -6436,6 +6436,62 @@
         "Затем измерить качество понимания на зафиксированном наборе русскоязычных математических запросов и отказов."
       ],
       "source_commit": "bbc1c868491679adda08c5402fa88e5829f0919f"
+    },
+    {
+      "id": "20261227T015428Z-main-chat-polynomial-proof",
+      "timestamp_utc": "2026-12-27T01:54:28Z",
+      "actor": "AKSI",
+      "type": "main-chat-polynomial-proof-integration",
+      "title": "Подключён ограниченный доказатель тождеств к основному чату",
+      "user_request": "Продолжить воплощение математического интеллекта АКСИ: не только вычислять числа, но и понимать и проверять алгебраические выражения.",
+      "actions": [
+        "После объединения PR #513 найден следующий существующий математический компонент, который был подключён только к отдельному AKSI Bot: aksi-polynomial-proof.js.",
+        "Проверена реализация: разреженные многочлены над рациональными коэффициентами, точная нормализация, вычисление разности, ограничение степени/числа членов/размера коэффициентов и повторная проверка сертификата.",
+        "Создана ветка aksi/main-chat-polynomial-proof-20261227 от main SHA 7d5feab54c823ab985e07e46a93d057f4f3de4a9.",
+        "В aksi-answer-router.js добавлен маршрут polynomial-proof для тождеств, polynomial-analysis для ненулевой разности и polynomial-unsupported для формул вне поддерживаемой грамматики.",
+        "Доказательство возвращается только если identity=true и AKSI_POLYNOMIAL_PROOF.verify повторно подтверждает сертификат.",
+        "Для не тождеств система сообщает, что многочлены различны, показывает каноническую ненулевую разность и отдельно предупреждает, что числовой контрпример автоматически не найден.",
+        "В index.html добавлена загрузка polynomial proof модуля до answer-router и отображение сертификата/разности в панели оснований.",
+        "В tests/aksi-answer-router.test.cjs добавлены случаи тождества (x+y)^2, ложного тождества x^2+1=(x+1)(x-1) и неподдерживаемого деления x/y=y.",
+        "Добавлена документация docs/AKSI-POLYNOMIAL-PROOF-MAIN-CHAT.md; CI и production deployment ещё не подтверждены."
+      ],
+      "artifacts": [
+        {
+          "label": "Polynomial Proof source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-polynomial-proof.js"
+        },
+        {
+          "label": "Implementation branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/main-chat-polynomial-proof-20261227"
+        },
+        {
+          "label": "Integration specification",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/main-chat-polynomial-proof-20261227/docs/AKSI-POLYNOMIAL-PROOF-MAIN-CHAT.md"
+        },
+        {
+          "label": "Main chat exact rational foundation PR",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/513"
+        }
+      ],
+      "status": "implementation_committed_on_branch_ci_pending",
+      "verified_facts": [
+        "PR #513 merged at main commit 7d5feab54c823ab985e07e46a93d057f4f3de4a9 after all 13 active PR checks passed; one optional owner-registration check was skipped.",
+        "The polynomial proof module existed and was already integrated into AKSI Bot, but not loaded by the homepage.",
+        "The new main-chat polynomial route is committed on a separate branch; its CI and deployment are pending."
+      ],
+      "limitations": [
+        "The polynomial engine supports a bounded grammar over rational coefficients; it does not support division by variables/nonconstant polynomials.",
+        "A nonzero polynomial difference establishes non-identity of the expressions but the module does not automatically produce a numeric counterexample.",
+        "This is bounded symbolic mathematics, not unrestricted theorem proving, calculus, open-domain semantic understanding, a trained LLM or AGI.",
+        "No production deployment is claimed for this second integration."
+      ],
+      "next_actions": [
+        "Open a PR and run the complete exact-head CI suite.",
+        "Fix any test or integration failures before merge.",
+        "After merge, verify the live homepage loads both math modules and execute browser smoke tests for exact fractions, polynomial identities, false identities and unsupported expressions.",
+        "Next research step: connect typed semantic concepts to math expressions and proof traces while preserving provenance and strict abstention."
+      ],
+      "source_commit": "ad75df6535c54fda83de9493c670f89e7cee7e22"
     }
   ]
 }

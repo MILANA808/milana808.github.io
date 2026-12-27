@@ -4,7 +4,7 @@ const router = require("../aksi-answer-router.js");
 async function run() {
   const root = globalThis;
   const previous = {};
-  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSI_MATH_INTELLIGENCE","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
+  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSI_MATH_INTELLIGENCE","AKSI_POLYNOMIAL_PROOF","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
   try {
     root.AKSIClaimEvidence = require("../modules/claim-evidence.js");
     root.AKSIWeather = {
@@ -32,6 +32,7 @@ async function run() {
     knowledgeBase.clear();
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
     require("../aksi-math-intelligence.js"); // UMD module attaches its API to globalThis.
+    require("../aksi-polynomial-proof.js"); // UMD module attaches its API to globalThis.
     result = await router.answer("Команда - узнай погоду в Анапе");
     assert.equal(result.route, "weather");
     assert.match(result.text, /Погода для теста/);
@@ -41,6 +42,20 @@ async function run() {
     result = await router.answer("помощь");
     assert.equal(result.route, "help");
     assert.match(result.text, /локальная база знаний/i);
+    result = await router.answer("Докажи, что (x+y)^2 равно x^2 + 2*x*y + y^2");
+    assert.equal(result.route, "polynomial-proof");
+    assert.equal(result.identity, true);
+    assert.equal(result.verification.ok, true);
+    assert.equal(root.AKSI_POLYNOMIAL_PROOF.verify(result.certificate).ok, true);
+    assert.equal(result.proof[0].verified, true);
+    result = await router.answer("x^2+1=(x+1)*(x-1)");
+    assert.equal(result.route, "polynomial-analysis");
+    assert.equal(result.identity, false);
+    assert.match(result.text, /разные многочлены|не тождество/i);
+    result = await router.answer("x/y=y");
+    assert.equal(result.route, "polynomial-unsupported");
+    assert.equal(result.identity, null);
+    assert.match(result.text, /не считается доказанным/i);
     result = await router.answer("Сколько будет одна треть плюс одна шестая?");
     assert.equal(result.route, "exact-rational-math");
     assert.equal(result.calculation.value, "1/2");

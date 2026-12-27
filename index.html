@@ -202,6 +202,7 @@ h1 span{background:linear-gradient(100deg,#fff 0%,#b8f5ff 28%,#72e8ff 52%,#b8a4f
 <script src="/modules/aksi-self-model.js?v=1"></script>
 <script src="/modules/aksi-agent-planner.js?v=1"></script>
 <script src="/modules/claim-evidence.js?v=2"></script>
+<script src="/aksi-polynomial-proof.js?v=1"></script>
 <script src="/aksi-math-intelligence.js?v=1"></script>
 <script src="/aksi-answer-router.js?v=5"></script>
 <script src="/aksi-evidence-kernel.js?v=1"></script>
@@ -429,9 +430,13 @@ if(answerRouter&&typeof answerRouter.answer==="function"){
     const review=routed.evidenceReview;
     const reviewText=review?"\n\nОЦЕНКА ДОКАЗАТЕЛЬСТВ: "+(review.status==="insufficient"?"НЕДОСТАТОЧНО ДАННЫХ":review.status.toUpperCase())+"\n"+review.reason+"\n"+(review.candidates||[]).map((x,i)=>(i+1)+". "+(x.source.title||"Источник")+" · "+x.review_status+" · "+x.retrieval+" · лексический фильтр: "+x.lexical_screen.label+" · покрытие терминов: "+Math.round(x.lexical_screen.coverage*100)+"% · совпало: "+x.lexical_screen.matched_terms.join(", ")).join("\n")+"\nПоиск нашёл материалы, но их связь с утверждением ещё не проверена.": "";
     $("aksiEvidence").textContent="МАТЕРИАЛЫ ИСТОЧНИКОВ (не автоматически проверенные факты):\n"+sourceLines.join("\n\n")+reviewText;
-   }else if(routed.certificate&&routed.certificate.protocol==="AKSI-EXACT-RATIONAL/1"){
+   }else if(routed.certificate&&(routed.certificate.protocol==="AKSI-EXACT-RATIONAL/1"||routed.certificate.protocol==="AKSI-POLY-ID/0.1")){
     $("aksiEvidence").style.display="block";
-    $("aksiEvidence").textContent="СЕРТИФИКАТ ТОЧНОГО РАЦИОНАЛЬНОГО ВЫЧИСЛЕНИЯ\n"+JSON.stringify(routed.certificate,null,2)+"\n\nПроверка сертификата: "+(routed.verification&&routed.verification.ok?"ПРОЙДЕНА":"НЕ ПРОЙДЕНА");
+    const polynomialCertificate=routed.certificate.protocol==="AKSI-POLY-ID/0.1";
+    $("aksiEvidence").textContent=(polynomialCertificate?"СЕРТИФИКАТ АЛГЕБРАИЧЕСКОГО ТОЖДЕСТВА":"СЕРТИФИКАТ ТОЧНОГО РАЦИОНАЛЬНОГО ВЫЧИСЛЕНИЯ")+"\n"+JSON.stringify(routed.certificate,null,2)+"\n\nПроверка сертификата: "+(routed.verification&&routed.verification.ok?"ПРОЙДЕНА":"НЕ ПРОЙДЕНА");
+   }else if(routed.polynomial&&routed.route==="polynomial-analysis"){
+    $("aksiEvidence").style.display="block";
+    $("aksiEvidence").textContent="АНАЛИЗ РАВЕНСТВА: НЕ ТОЖДЕСТВО\nНенулевая каноническая разность:\n"+JSON.stringify(routed.polynomial.certificate.difference,null,2)+"\n\nЧисловой контрпример автоматически не найден.";
    }else if(routed.data&&routed.route==="weather"){
     $("aksiEvidence").style.display="block";
     $("aksiEvidence").textContent="ИСТОЧНИК ПОГОДЫ: Open-Meteo\n"+routed.data.city+" · "+routed.data.time+" · "+routed.data.timezone;
