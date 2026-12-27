@@ -7246,7 +7246,8 @@
         "Updated aksi-q-site-memory.js to exclude tombstones from the UI, prompt context, mirror and public all() results.",
         "Updated Math AI to wait for shared-memory initialization before send/save/forget; it retains legacy localStorage notes if IndexedDB is unavailable.",
         "Extended unit tests for core-only note migration, tombstone persistence and stale mirror cleanup.",
-        "Extended Chromium E2E to create a Math AI note, mirror it into the homepage core, delete it from Math AI, reload homepage, and verify that the note is absent from both hub search and core mirror while homepage notes remain."
+        "Extended Chromium E2E to create a Math AI note, mirror it into the homepage core, delete it from Math AI, reload homepage, and verify that the note is absent from both hub search and core mirror while homepage notes remain.",
+        "Первый exact-head Browser E2E подтвердил основные сценарии homepage → Math AI → core mirror, но завершился failure на последней проверке сохранённой homepage note: тест искал её тем же запросом, которым искал удалённую Math AI note. Продуктовый код и данные не изменялись; тест исправлен, чтобы выполнять два независимых поиска по соответствующим ключам."
       ],
       "artifacts": [
         {
@@ -7270,18 +7271,20 @@
       "verified_facts": [
         "The initial Memory Hub PR #527 and backend bridge PR #528 are already merged in main.",
         "The follow-up branch is based on the latest mainline including PR #528, so the backend bridge and its explicit opt-in gates are preserved.",
-        "The follow-up adds durable tombstones and a core forget API; exact-head CI is pending."
+        "The follow-up adds durable tombstones and a core forget API; exact-head CI is pending.",
+        "На первом exact head 64c66527839bfcf9d2fa8937ec5a09f1c4c7a6d3 13 workflow прошли success; Browser E2E дошёл до scoped deletion и stale-core reconciliation, а последняя assert проверяла homepage note по несовпадающему query. Исправление теста committed as a1a02ca842aa8dd966ed7619e27d8b74d4532685."
       ],
       "limitations": [
         "The follow-up is not yet merged.",
-        "This is a local-browser memory consistency fix; it does not provide cross-device synchronization."
+        "This is a local-browser memory consistency fix; it does not provide cross-device synchronization.",
+        "Требуется новый exact-head Browser E2E после исправления независимого поиска homepage note."
       ],
       "next_actions": [
         "Open the follow-up PR from the current-main branch and run exact-head Answer Engine, Main Product, Unified Core, Q Browser and Browser E2E checks.",
         "Merge only if all required checks pass and the browser E2E proves stale mirror removal.",
         "Then verify deployed public behavior."
       ],
-      "source_commit": "aa00f291b29b456ad74e6e019f39d78c66d11093"
+      "source_commit": "a1a02ca842aa8dd966ed7619e27d8b74d4532685"
     }
   ]
 }
