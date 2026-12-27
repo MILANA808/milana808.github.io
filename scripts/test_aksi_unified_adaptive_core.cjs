@@ -51,6 +51,28 @@ const Core = require("../aksi-unified-adaptive-core.js");
   assert.equal(Core.recall("project")[0].value, "AKSI unifies evidence, memory and calculations");
   assert.ok(Core.prepare("AKSI project", []).context.notes.length > 0, "saved notes should enter relevant context");
   assert.equal(Core.listNotes().length, 1);
+  const recalled = await Core.answer("Что ты помнишь о проекте AKSI?", {
+    memoryItems: [{
+      kind: "note", key: "project", value: "AKSI unifies evidence, memory and calculations",
+      text: "project: AKSI unifies evidence, memory and calculations",
+      source: "indexeddb.notes", provenance: "user_saved",
+      trust: "user_authored_not_independently_verified", relevance: 0.8
+    }]
+  });
+  assert.equal(recalled.route, "memory-recall");
+  assert.equal(recalled.mode, "memory_recall");
+  assert.match(recalled.text, /AKSI unifies evidence/);
+  assert.match(recalled.text, /user_authored_not_independently_verified/);
+  assert.ok(recalled.reasoning.some(item => item.kind === "note" && item.provenance === "user_saved"));
+  const noRecall = await Core.answer("Напомни, что я говорила о проекте?", { memoryItems: [] });
+  assert.equal(noRecall.mode, "transparent_abstention");
+  assert.equal(noRecall.route, "memory-recall-empty");
+  assert.match(noRecall.text, /не нашла совпадающих записей/);
+  const ordinaryQuery = await Core.answer("Что такое математика?", {
+    memoryItems: [{ kind: "note", key: "project", value: "irrelevant", text: "irrelevant", relevance: 0.01 }]
+  });
+  assert.notEqual(ordinaryQuery.route, "memory-recall", "ordinary questions must not be hijacked by memory recall");
+  Core.clearTrace();
   const neuralRequest = await Core.answer("нейросеть: тест", {});
   assert.equal(neuralRequest.source, "aksi-visible-neural-lab");
   assert.equal(neuralRequest.integration.modelReady, false, "untrained model should not be represented as ready");
