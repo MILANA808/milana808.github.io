@@ -7093,7 +7093,13 @@
         "Подключён memory hub к index.html после Q Browser/Shared Site Memory; команды главного чата для сохранения заметки и просмотра памяти используют общий typed facade.",
         "Math AI загружает тот же Q Browser, Shared Site Memory и Memory Hub; его прежние заметки мигрируются в IndexedDB с tag math-ai, новые заметки сохраняются туда же, а кнопка Forget удаляет только записи этого тега.",
         "Обновлён browser release contract: проверяется порядок загрузки memory modules на главной и Math AI страницах; cache-version checks остаются независимыми от конкретных номеров.",
-        "В AKSI Answer Engine workflow добавлены memory hub unit tests и path filters для обоих направлений push/pull_request; в Browser E2E добавлен cross-page memory scenario."
+        "В AKSI Answer Engine workflow добавлены memory hub unit tests и path filters для обоих направлений push/pull_request; в Browser E2E добавлен cross-page memory scenario.",
+        "Дополнительный аудит выявил, что Math AI scoped deletion могло оставить старое зеркало заметки в AKSI_UNIFIED_CORE localStorage после перехода на главную.",
+        "Добавлен AKSI_UNIFIED_CORE.forget(key) с отдельным тестом; Memory Hub теперь создаёт durable tombstone record в IndexedDB для каждого удалённого ключа.",
+        "Memory Hub на старте применяет tombstones к unified-core mirror, импортирует legacy core-only notes в IndexedDB и не импортирует/не показывает ключи с tombstone.",
+        "aksi-q-site-memory.js исключает tombstones из UI, AKSI_SITE_MEMORY_CONTEXT и core mirror; публичный all() также возвращает только видимые записи.",
+        "Math AI E2E расширен: заметка сначала зеркалируется в unified core на главной, затем удаляется через Math AI; после повторной загрузки главной проверяется, что она удалена и из IndexedDB-поиска, и из старого core mirror, а homepage note сохранена.",
+        "Math AI теперь ждёт завершения миграции памяти перед отправкой, сохранением и scoped forget; при недоступности IndexedDB старые localStorage заметки остаются доступными и не удаляются."
       ],
       "artifacts": [
         {
@@ -7134,13 +7140,18 @@
         "AKSI_MEMORY_HUB exposes search, rememberNote, removeNotesByTag, migrateLegacyNotes, verifyNoteRecord and status.",
         "IndexedDB is the canonical store for shared notes; AKSI_UNIFIED_CORE receives a mirror through existing site memory bridge.",
         "Knowledge facts, cognitive claims, dialogue turns and native retrieval candidates retain distinct kinds and provenance; no cross-store auto-promotion occurs.",
-        "Math AI page now loads AKSI_Q_BROWSER, AKSI_SITE_MEMORY and AKSIMemoryHub after the mathematical router and before its inline application code."
+        "Math AI page now loads AKSI_Q_BROWSER, AKSI_SITE_MEMORY and AKSIMemoryHub after the mathematical router and before its inline application code.",
+        "Unified core exposes forget(key) and the dedicated integration script asserts exact-note removal.",
+        "Deletion markers are stored in the shared IndexedDB store with the internal tag _memory_tombstone and are filtered from user-visible memory.",
+        "The browser E2E now exercises the previously missed stale-core-mirror lifecycle across homepage → Math AI → homepage."
       ],
       "limitations": [
         "The facade unifies access, not physical storage: native episodes, knowledge facts, cognition claims and dialogue context remain in their original stores.",
         "The shared IndexedDB memory is local to the browser profile and does not synchronize across devices.",
         "Conversation history is not automatically stored as durable user memory; only explicitly saved notes and existing explicit claim/fact operations are retained.",
-        "Exact-head CI and cross-page browser E2E have not yet completed for this branch."
+        "Exact-head CI and cross-page browser E2E have not yet completed for this branch.",
+        "The new tombstone/reconciliation path is committed but still awaits a fresh exact-head CI and browser E2E run.",
+        "The facade still unifies access, not all underlying persistence; non-note stores remain separate."
       ],
       "next_actions": [
         "Run exact-head unit, static, runtime and browser E2E tests; fix any migration, script order or UI failures.",
@@ -7149,7 +7160,7 @@
         "Design a versioned export/import contract for cross-device portability; do not silently upload personal memory to a backend.",
         "Add bounded, relevance-ranked memory context to the native reasoning path only after a test demonstrates that it improves follow-up resolution without promoting user claims to facts."
       ],
-      "source_commit": "a790fad3f75388d74610d488d9a4029ad81da75e"
+      "source_commit": "5ff28f2052225b08dbbbe5ec552e8c705be0a329"
     }
   ]
 }
