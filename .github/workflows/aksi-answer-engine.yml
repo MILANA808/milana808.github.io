@@ -29,6 +29,11 @@ on:
       - "tests/aksi-answer-router.test.cjs"
       - "tests/aksi-answer-integration.test.cjs"
       - "aksi-unified-adaptive-core.js"
+      - "aksi-memory-hub.js"
+      - "tests/aksi-memory-hub.test.cjs"
+      - "index.html"
+      - "math-ai.html"
+      - "tests/aksi-browser-release-contract.test.cjs"
       - "tests/aksi-symbolic-inference.test.cjs"
       - ".github/workflows/aksi-answer-engine.yml"
   workflow_dispatch:
