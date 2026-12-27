@@ -279,11 +279,46 @@
       return {
         handled: true, version: VERSION, route: "web-evidence",
         statusText: evidence.length ? "Поиск завершён · найденные материалы не являются автоматически проверенным ответом." : "Поиск не дал источников.",
-        text: searchError && !evidence.length ? "Не удалось выполнить веб-поиск: " + searchError + "\nПроверь соединение или повтори запрос. Я не буду выдумывать результат." : sourcesText(evidence, q),
+        text: searchError && !evidence.length ? "Не удалось выполнить веб-поиск: " + searchError + "\\nПроверь соединение или повтори запрос. Я не буду выдумывать результат." : sourcesText(evidence, q),
         evidence, searchError,
         evidenceReview: evidenceCandidates(q, evidence),
         proof: evidence.map((x, i) => ({ type: "retrieved_source", index: i + 1, url: x.url || null, title: x.title || null }))
       };
+    }
+    // The router is the first public-chat entry point. Delegate its remaining
+    // general-language requests to the existing unified core instead of returning
+    // early and making the native generator/core fallback unreachable.
+    const unifiedCore = root.AKSI_UNIFIED_CORE;
+    if (unifiedCore && typeof unifiedCore.answer === "function") {
+      let coreResult;
+      try {
+        coreResult = await unifiedCore.answer(q, {
+          system: String(options.system || ""),
+          history: Array.isArray(options.history) ? options.history : [],
+          evidence: [],
+          useWeb: false
+        });
+      } catch (_) {
+        return {
+          handled: true, version: VERSION, route: "unified-core-error",
+          statusText: "Единое локальное ядро завершилось с ошибкой.",
+          text: "Не удалось выполнить локальный когнитивный контур AKSI. Ответ не сформирован; повтори запрос или проверь диагностику системы.",
+          proof: []
+        };
+      }
+      if (coreResult && typeof coreResult.text === "string" && coreResult.text.trim()) {
+        const abstained = coreResult.mode === "transparent_abstention";
+        return {
+          handled: true, version: VERSION, route: "unified-core",
+          statusText: abstained
+            ? "Единое локальное ядро: достаточного совпадения с локальными знаниями не найдено; выполнено честное воздержание."
+            : "Единое локальное ядро AKSI · " + String(coreResult.source || (coreResult.integration && coreResult.integration.generator) || "локальный механизм") + " · фактическая истинность отдельно не подтверждена.",
+          text: coreResult.text,
+          coreResult,
+          evidence: Array.isArray(coreResult.evidence) ? coreResult.evidence : [],
+          proof: Array.isArray(coreResult.reasoning) ? coreResult.reasoning : []
+        };
+      }
     }
     return {
       handled: true, version: VERSION, route: "honest-abstention",
