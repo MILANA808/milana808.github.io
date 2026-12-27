@@ -176,6 +176,70 @@
   }
   async function answer(query, options) {
     options = options || {};
+    const rawQuery = String(query == null ? "" : query);
+    const wantsMemoryRecall = /(?:что\\s+ты\\s+помнишь|напомни|вспомни|что\\s+я\\s+(?:говорил[а]?|писал[а]?|просил[а]?|решил[а]?|выбрал[а]?|сохранил[а]?|упоминал[а]?)|что\\s+мы\\s+обсуждали|какие\\s+у\\s+нас\\s+были\\s+(?:решения|договоренности))/i.test(rawQuery);
+    if (wantsMemoryRecall) {
+      let memoryItems;
+      if (Array.isArray(options.memoryItems)) {
+        memoryItems = options.memoryItems;
+      } else {
+        memoryItems = listNotes().map(note => ({
+          kind: "note", key: note.key, value: note.value,
+          text: note.key + ": " + note.value, source: "unified-core.notes",
+          provenance: "user_saved", trust: "user_authored_not_independently_verified"
+        }));
+      }
+      const allowedKinds = new Set(["note", "fact", "claim", "dialogue_turn"]);
+      const selected = memoryItems.filter(item => item && allowedKinds.has(item.kind))
+        .filter(item => item.relevance == null || Number(item.relevance) > 0)
+        .slice(0, 8);
+      const labels = {
+        note: "заметка пользователя",
+        fact: "запись базы знаний",
+        claim: "утверждение в графе знаний",
+        dialogue_turn: "фрагмент диалога"
+      };
+      const lines = selected.map((item, index) => {
+        const content = item.kind === "note"
+          ? clean(item.key, 160) + " = " + clean(item.value, 1200)
+          : clean(item.text, 1200);
+        const source = clean(item.source || "unknown", 80);
+        const provenance = clean(item.provenance || "unknown", 100);
+        const trust = clean(item.trust || "not_assessed", 140);
+        return (index + 1) + ". [" + labels[item.kind] + " · источник: " + source +
+          " · происхождение: " + provenance + " · статус: " + trust + "] " + content;
+      });
+      recordTrace({
+        type: "memory_recall", generator: "aksi-memory-hub",
+        status: selected.length ? "matched" : "abstained",
+        memoryCount: selected.length
+      });
+      if (!selected.length) {
+        return {
+          handled: true, version: VERSION, route: "memory-recall-empty",
+          mode: "transparent_abstention", source: "aksi-memory-hub",
+          text: "В доступной памяти не нашла совпадающих записей. Это не доказывает, что обсуждения не было: сохранённая память может быть неполной или отключённой.",
+          reasoning: ["Запрос распознан как просьба вспомнить сохранённый контекст.", "Совпадающих заметок, фактов, claims или фрагментов диалога не найдено."]
+        };
+      }
+      return {
+        handled: true, version: VERSION, route: "memory-recall",
+        mode: "memory_recall", source: "aksi-memory-hub",
+        text: "Нашла в доступной памяти следующие записи по запросу:\\n\\n" + lines.join("\\n\\n") +
+          "\\n\\nВажно: это сохранённые записи и утверждения с указанным происхождением, а не независимое подтверждение их истинности.",
+        memory: selected,
+        reasoning: selected.map(item => ({
+          kind: item.kind, source: item.source || "unknown",
+          provenance: item.provenance || "unknown", trust: item.trust || "not_assessed",
+          relevance: Number(item.relevance || 0)
+        })),
+        integration: {
+          schema: "AKSI-CORE-RESULT/1", coreVersion: VERSION,
+          generator: "aksi-memory-hub", memoryItemsCount: selected.length,
+          memoryKinds: Array.from(new Set(selected.map(item => item.kind)))
+        }
+      };
+    }
     // Explicit symbolic mode is intentionally narrow: it proves only what follows from the supplied rules.
     if (/^\s*(?:логика|выведи)\s*[:：]/i.test(String(query == null ? "" : query))) {
       const engine = root.AKSISymbolicInference;
