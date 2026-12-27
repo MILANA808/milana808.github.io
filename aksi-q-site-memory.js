@@ -112,7 +112,7 @@
     });
     root.AKSI_SITE_MEMORY = {
       ready: ready,
-      all: async () => (await store.all()).filter(record => !(Array.isArray(record.tags) && record.tags.includes("_memory_tombstone")),
+      all: async () => (await store.all()).filter(record => !(Array.isArray(record.tags) && record.tags.includes("_memory_tombstone"))),
       refresh: refresh,
       clear: async () => {
         await ready;
