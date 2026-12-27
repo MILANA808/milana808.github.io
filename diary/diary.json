@@ -7166,7 +7166,8 @@
         "Серверный bridge расположен до локальных cognition early-return paths; E2E проверяет, что явный opt-in не обходится ранним ответом локальной когниции.",
         "Добавлены Playwright сценарии: Memory Hub retrieval, отсутствие сетевого вызова по умолчанию, offline mode без передачи сообщения, mocked Ollama с проверкой переданного memory context.",
         "Обновлены client endpoints, статические runtime/product contract tests, документация и дневник.",
-        "Playwright обнаружил автоматический диагностический GET /health и GET /api/chat/status при загрузке страницы; это не передаёт пользовательский текст. E2E изменён: проверяет отсутствие POST /api/chat до явного opt-in, а не отсутствие безопасных status probes."
+        "Playwright обнаружил автоматический диагностический GET /health и GET /api/chat/status при загрузке страницы; это не передаёт пользовательский текст. E2E изменён: проверяет отсутствие POST /api/chat до явного opt-in, а не отсутствие безопасных status probes.",
+        "Второй Playwright E2E выявил гонку: тест проверял placeholder «Анализирую…» до завершения ответа. Добавлены ожидания фактического завершения каждого ответа и ожидаемого mocked Ollama текста."
       ],
       "artifacts": [
         {
@@ -7194,7 +7195,8 @@
         "No live Ollama runtime or PostgreSQL instance was verified.",
         "The browser E2E mocks backend HTTP; live CORS and live Ollama generation remain unverified.",
         "Server-side dialogue memory is stored in SQLite unless deployment env config overrides it; durability across free-host restarts is not guaranteed.",
-        "Status-only health probes may run during diagnostics without opt-in; no user prompt or memory is sent until the server checkbox is enabled and Ollama gate passes."
+        "Status-only health probes may run during diagnostics without opt-in; no user prompt or memory is sent until the server checkbox is enabled and Ollama gate passes.",
+        "After fixing Playwright response waits, a new exact-head browser E2E run is pending."
       ],
       "next_actions": [
         "Run exact-head Node, static, and browser E2E checks.",
