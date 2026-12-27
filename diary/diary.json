@@ -7006,7 +7006,8 @@
         "Первый exact-head CI PR #524 выявил три failure, все сводятся к одной устаревшей статической проверке: tests/aksi-answer-router.test.cjs жёстко ожидал v=6 в index.html и math-ai.html.",
         "Проверка обновлена: теперь она независимо проверяет порядок загрузки математических модулей перед router и наличие явного числового cache-version, не фиксируя конкретный номер v6.",
         "Повторный runtime-smoke выявил ещё одну статическую проверку с жёстким v6 в tests/aksi-knowledge-routing.test.cjs. Она также переведена на проверку порядка загрузки и наличия числовой версии без фиксации значения.",
-        "После исправления v6 в router test runtime-smoke выявил скрытый дефект старого условия в tests/aksi-knowledge-routing.test.cjs: оно ссылалось на claim-evidence.js?v=1, тогда как текущий index.html загружает claim-evidence.js?v=2. Отсутствие старого пути раньше маскировалось сравнением с несуществующим router v6. Проверка теперь сравнивает порядок модулей независимо от их cache version и отдельно проверяет явную числовую версию каждого asset."
+        "После исправления v6 в router test runtime-smoke выявил скрытый дефект старого условия в tests/aksi-knowledge-routing.test.cjs: оно ссылалось на claim-evidence.js?v=1, тогда как текущий index.html загружает claim-evidence.js?v=2. Отсутствие старого пути раньше маскировалось сравнением с несуществующим router v6. Проверка теперь сравнивает порядок модулей независимо от их cache version и отдельно проверяет явную числовую версию каждого asset.",
+        "Третий runtime-smoke выявил ещё один v6-specific контракт в tests/aksi-browser-release-contract.test.cjs. Проверка обновлена на динамическое извлечение script tag с числовой cache version; порядок weather/knowledge/evidence/router/chat handler остаётся проверяемым."
       ],
       "artifacts": [
         {
@@ -7029,20 +7030,22 @@
         "На первом exact-head CI 10 workflow завершились success, 3 завершились failure из-за жёстко зафиксированного ожидания v=6; runtime logs показали assertion Homepage must load polynomial proof before answer router, вызванный индексом homeRouter=-1 после cache-bust.",
         "В tests/aksi-answer-router.test.cjs исправлена проверка cache-version: порядок script load остаётся проверяемым, но версия не зашита как v6.",
         "Второй CI failure был вызван отдельным тестом tests/aksi-knowledge-routing.test.cjs, который сравнивал script URL строго с v=6; исправлен в commit 3a02e29f91c1ebdf26c05ba34b2c88edb8827cb1.",
-        "Текущий main index.html содержит /modules/claim-evidence.js?v=2 и /aksi-answer-router.js?v=7; static route test обновлён так, чтобы проверять оба asset независимо."
+        "Текущий main index.html содержит /modules/claim-evidence.js?v=2 и /aksi-answer-router.js?v=7; static route test обновлён так, чтобы проверять оба asset независимо.",
+        "На exact head 5bec87b31ebea84eae2580459d1a4783a8c70337 router и knowledge-routing tests прошли, но browser-release-contract.test.cjs упал на жёстком v6; обновлено в commit 0d5e460af936b132f992de283fb0ca10c7afe280."
       ],
       "limitations": [
         "Cache-bust change is not yet merged or deployed.",
         "Live browser cache propagation remains to be verified after deployment.",
         "После исправления теста требуется новый exact-head CI; предыдущие failure не засчитываются как успешная проверка cache-bust.",
         "После исправления всех обнаруженных v6-specific assertions требуется новый exact-head CI.",
-        "Требуется третий exact-head CI после корректировки claim-evidence version assertion; до этого PR #524 не объединять."
+        "Требуется третий exact-head CI после корректировки claim-evidence version assertion; до этого PR #524 не объединять.",
+        "Требуется новый exact-head CI после третьей правки версии; merge не выполнять до прохождения runtime-smoke и browser E2E."
       ],
       "next_actions": [
         "Open PR for cache-bust changes and pass exact-head checks.",
         "After merge, confirm Pages deployment and inspect the live HTML/script URL."
       ],
-      "source_commit": "6a5e8810c27846816f06f6382f6802ae9d16e428"
+      "source_commit": "0d5e460af936b132f992de283fb0ca10c7afe280"
     }
   ]
 }
