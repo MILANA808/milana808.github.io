@@ -181,7 +181,7 @@
     if (wantsMemoryRecall) {
       let memoryItems;
       if (Array.isArray(options.memoryItems)) {
-        memoryItems = options.memoryItems;
+        memoryItems = options.memoryItems.slice();
       } else {
         memoryItems = listNotes().map(note => ({
           kind: "note", key: note.key, value: note.value,
@@ -189,9 +189,29 @@
           provenance: "user_saved", trust: "user_authored_not_independently_verified"
         }));
       }
+      // Current-session history is recallable only when the caller explicitly supplies it.
+      // It is context, not durable memory and never a verified fact.
+      const queryTokens = new Set(tokens(rawQuery));
+      (Array.isArray(options.history) ? options.history : []).forEach((turn, index) => {
+        const content = clean(turn && turn.content, 1200);
+        if (!content || !queryTokens.size) return;
+        const turnTokens = new Set(tokens(content));
+        const overlap = Array.from(queryTokens).filter(token => turnTokens.has(token)).length;
+        const union = new Set([...queryTokens, ...turnTokens]).size;
+        const relevance = union ? overlap / union : 0;
+        if (relevance <= 0) return;
+        const text = clean((turn && turn.role || "conversation") + ": " + content, 1400);
+        if (memoryItems.some(item => item && item.kind === "dialogue_turn" && item.text === text)) return;
+        memoryItems.push({
+          id: "session-history:" + index, kind: "dialogue_turn", text,
+          source: "current-session-history", provenance: "current_session",
+          trust: "conversation_context_not_a_verified_fact", relevance
+        });
+      });
       const allowedKinds = new Set(["note", "fact", "claim", "dialogue_turn"]);
       const selected = memoryItems.filter(item => item && allowedKinds.has(item.kind))
         .filter(item => item.relevance == null || Number(item.relevance) > 0)
+        .sort((a, b) => Number(b.relevance || 0) - Number(a.relevance || 0))
         .slice(0, 8);
       const labels = {
         note: "заметка пользователя",
