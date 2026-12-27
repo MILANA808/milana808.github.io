@@ -22,7 +22,7 @@ The chat calls the shared answer router before the optional local WebLLM model. 
 - Unsupported polynomial expression: show that it was not proven.
 - General calculator route: label it as floating-point, not an exact proof.
 
-The standalone calculator also prefers exact rational evaluation when the bounded parser accepts the expression, and falls back to its existing floating-point parser for transcendental functions.
+The standalone calculator also prefers exact rational evaluation when the bounded parser accepts the expression, and falls back to its existing floating-point parser for transcendental functions. The service worker shell was advanced to v313 and `/math-ai.html` was added to the network-first routes so the dedicated page does not remain stale in an older cache.
 
 ## Limits
 
@@ -30,4 +30,4 @@ The local WebLLM remains optional and probabilistic. Exact arithmetic and polyno
 
 ## Tests
 
-`tests/aksi-answer-router.test.cjs` enforces script load order and the presence of the shared router/evidence path on `math-ai.html`, in addition to exercising the exact arithmetic and polynomial routes.
+`tests/aksi-answer-router.test.cjs` enforces script load order and the presence of the shared router/evidence path on `math-ai.html`, in addition to exercising the exact arithmetic and polynomial routes. `tests/aksi-bot-browser-e2e.test.cjs` now drives the dedicated page in Chromium through exact fraction calculation, exact math chat, polynomial proof, non-identity analysis, unsupported formula refusal and floating-point fallback.
