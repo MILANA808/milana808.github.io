@@ -646,3 +646,62 @@ The remaining distinction is now stated more narrowly: mathematical recurrences 
 5. Prove preservation for cursor advance, rejected child, terminal check, child push, and exhausted-frame pop; then prove termination and result properties.
 
 Pipeline #214 verifies compilation and configured component checks only. It does not discharge these remaining obligations. PR #414 remains Draft and unmerged.
+
+
+## Execution log — T7.8 result-bearing transition layer — 2026-12-25
+
+- Source commit: `9930ad1475936ce2d596140b71c8298a2252b2ca`.
+- Added `DFSResultStep`, an explicit transition relation over `DFSResultState`.
+- The relation distinguishes three reachable outcomes: continuing with a `DFSStep`, returning a concrete `DFSReturnedWitness` from a reachable terminal-success event, and terminating with `rootExhausted`.
+- Added `dfs_reachable_live_state_has_result_step`: from the validated nonempty-input initial state, every reachable live state has a next result-machine event. The proof reuses the established exact event partition and reachable-state invariant with index bound.
+- The result witness is materialized by the existing `dfs_reachable_terminal_produces_result`; its fields certify coefficient-vector length, coefficient bounds, exact weighted sum, and signed target.
+- Scope qualification: this remains a transition-layer theorem over the Lean operational model. It does not yet establish a concrete Python while-loop simulation, prove that the Python function's actual return value equals this Lean result, or show lexicographic first-witness correctness. Invalid Python inputs are outside this typed Lean transition system and remain a boundary-validation obligation.
+- CI for this source commit must pass `lake build --wfail`, LeanChecker, full axiom audit (allowlist `propext`, `Classical.choice`, `Quot.sound`), placeholder scan, Python regression, and Velvet pilot before this increment is accepted.
+
+
+## Execution log — T7.9 finite result-machine termination — 2026-12-25
+
+- Source commit: `27974013b0eb2c27cf0c148a191632e433cdfb9b`.
+- Added `DFSResultReachable`, a finite transition closure over observable result states.
+- Added `dfs_reachable_lifts_to_result_reachable`, lifting every operational `DFSStep` in a finite trace to a `DFSResultStep`.
+- Added `dfs_nonempty_result_execution_terminates`: for validated nonempty weights and a nonempty initially viable signed-target list, the result-bearing machine reaches either a certified `DFSReturnedWitness` or `rootExhausted` in finitely many transitions. It reuses `dfs_execution_terminates` and its well-founded work measure, then appends the terminal result transition.
+- Added `dfsNonemptyInitialResultState` and `dfs_nonempty_initial_result_terminates` to cover the immediate no-root-candidate case as well as the live-root case.
+- Scope qualification: this is a Lean termination theorem for the abstract operational machine over the validated nonempty-input domain. It is not yet a full refinement proof of Python's concrete loop, empty-weight special case, Python exception behavior, or lexicographic first-witness equivalence. The new declarations require exact-head CI before acceptance.
+
+
+## T7.9 CI correction — 2026-12-25
+
+- First exact-head build identified a type-boundary error: the terminal materializer returned the whole `DFSResultState`, while the result transition and termination theorem needed the contained `DFSReturnedWitness`.
+- Corrected `dfs_reachable_terminal_produces_result` to return the witness value itself; only the transition constructor now wraps it in `.success`.
+- Corrected root-exhaustion event unpacking (the event classifier returns an existential next state) and the immediate root-empty reflexive reachability proof.
+- Corrective source commit: `4ea89a78c7fb5b349261c8957f1b9c246278929b`.
+- The failed first run is retained as a real failure; no proof is claimed until the corrective exact-head run completes all checks.
+
+
+## T7.9 strict-warning correction — 2026-12-25
+
+- The next exact-head run reached the new termination theorem but failed `lake build --wfail` because the proof used deprecated `if_pos`; under warnings-as-errors, this warning is a build failure.
+- Replaced the deprecated rewrite with a simplification against an explicit reflexive `DFSResultReachable` witness.
+- Corrective source commit: `7b2d77cb12a2bc3668d15ca24ab7115b7d8571e2`.
+- This is a compiler-warning correction, not a change to the theorem statement. Exact-head CI must be rerun before acceptance.
+
+
+## Execution log — T7.10 empty-weight result semantics — 2026-12-25
+
+- Working base: `b741459694d3190732e3689ba51fbb1c03edf495` (A2 branch after T7.7–T7.9 and strict modulus validation integration).
+- Formal increment: `python_viable_target_empty_weights_iff` proves that an empty suffix retains exactly target zero; `python_viable_candidates_empty_weights_exact` proves the executable-order initial filter is `[0]` iff scale is zero and `[]` otherwise.
+- Added `dfsEmptyWeightsWitness` and `dfsEmptyInitialResultState`; `dfs_empty_weights_result_terminates` proves immediate success or root exhaustion without entering the nonempty DFS stack.
+- `dfs_empty_weights_exhaustion_matches_python_filter` connects the formal result-state outcome to the executable viability filter.
+- Python source inspection confirmed the concrete `if not ws` branch: it scans viable signed targets, returns `(target, ())` only when `target == 0`, and otherwise leaves the result as `None`.
+- Added a regression covering empty weights at scale (0), (1), and (-1) for no modular pruning, one modulus, and several moduli.
+- Scope boundary: this proves the empty-input branch of the Lean viability/result model and tests the concrete Python branch; it is not yet a proof of Python interpreter execution or a byte-level Python-to-Lean refinement.
+- CI must be checked on the final source HEAD before this increment can be called PROVED/TESTED.
+
+
+### T7.10 proof-debug record
+
+- First CI attempt on source `8e479b6c9e1d63886adb76b3404cc34f7a7b7946` failed at `lake build --wfail`.
+- Two proof obligations were under-discharged: the empty-suffix viability iff theorem left the modular residue conjunct unresolved, and the final candidate-filter equality did not split the symbolic zero/nonzero scale cases.
+- No proof placeholder was accepted: the build failed and the axiom audit/LeanChecker stages were skipped. The resulting `sorryAx` diagnostics are treated as failure, not as evidence.
+- Corrective source commit: `70f5d635edb84c5a39f00e43fe61d461778874b8`. The viability proof now extracts the zero-GCD condition for the forward direction and discharges the zero-residue membership separately after substituting target zero. The filter proof explicitly splits on `scale = 0` and proves `-scale ≠ 0` in the nonzero branch.
+- Fresh CI is required on the corrected exact HEAD; no claim of Lean proof completion until that run passes.
