@@ -7553,6 +7553,43 @@
       "next_actions": [
         "Read completed CI logs and determine whether namespace restrictions explain failure."
       ]
+    },
+    {
+      "id": "20261227T161849Z-userns-probe",
+      "timestamp_utc": "2026-12-27T16:18:49Z",
+      "title": "Chromium sandbox: isolate user-namespace denial",
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "CI run 52134993906 failed at non-root Chromium launch with No usable sandbox.",
+        "In that run unprivileged_userns_clone=1, apparmor_restrict_unprivileged_userns=1, max_user_namespaces=58121, CapEff=0, NoNewPrivs=1 and Seccomp=2.",
+        "Added a child-process unshare(CLONE_NEWUSER) probe and AppArmor profile readout in commit 1939e9a3ed263e8e3065896bfe65f904e7c5766c.",
+        "Exact-head pull_request workflow run 52136495178 was queued when recorded."
+      ],
+      "hypotheses": [
+        "The host/container security policy likely denies unprivileged user namespaces; direct unshare errno and AppArmor profile are needed before attributing the denial."
+      ],
+      "limitations": [
+        "No direct unshare probe result yet; no AppArmor audit/kernel log access established; production unchanged."
+      ],
+      "artifacts": [
+        {
+          "label": "CI 92 diagnostics",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52134993906"
+        },
+        {
+          "label": "User namespace probe commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/1939e9a3ed263e8e3065896bfe65f904e7c5766c"
+        },
+        {
+          "label": "CI 93",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52136495178"
+        }
+      ],
+      "next_actions": [
+        "Inspect CI 93 for unshare errno and AppArmor profile; distinguish AppArmor from seccomp or other host policy.",
+        "Do not relax AppArmor, seccomp, capabilities or no-new-privileges to force a green result.",
+        "Continue network egress boundary design separately; Chromium sandbox success does not close SSRF issue #85."
+      ]
     }
   ]
 }
