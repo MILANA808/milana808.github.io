@@ -6919,7 +6919,12 @@
         "Повторно внесена делегация оставшихся общих запросов из AKSIAnswerRouter в существующий AKSI_UNIFIED_CORE.answer; специализированные математические и другие маршруты сохраняются выше по приоритету, ошибки ядра не раскрывают внутренние сообщения.",
         "Добавлены тесты делегации, передачи system/history, честного воздержания и безопасного поведения при исключении.",
         "Обновлён .github/workflows/aksi-answer-engine.yml: изменения router запускают router и answer-integration tests и на push, и на pull_request.",
-        "Подтверждён фактический runtime: index.html загружает единый router, math/proof modules, dialogue/native language core и unified adaptive core; ядро использует ограниченные символические, семантические, диалоговые, математические и retrieval/recombination маршруты."
+        "Подтверждён фактический runtime: index.html загружает единый router, math/proof modules, dialogue/native language core и unified adaptive core; ядро использует ограниченные символические, семантические, диалоговые, математические и retrieval/recombination маршруты.",
+        "Новая ветка была открыта как PR #522 от актуального main; в ходе проверки выявлено, что push path filter был исправлен, но pull_request filter требовал отдельного изменения. Исправлен отдельным коммитом e381b73b77216c73349c94fcdef3819deaf4059e.",
+        "Добавлен tests/aksi-main-chat-browser-e2e.test.cjs: Chromium загружает главную страницу локально, отправляет неизвестный запрос и проверяет прохождение через unified core к честному воздержанию.",
+        "Добавлен новый браузерный тест в .github/workflows/aksi-bot-browser-e2e.yml.",
+        "PR #522 объединён squash merge в main: commit 8b55344c749358b339d1fba00099fceb5eeab97a.",
+        "На точном PR head b577ea19105498f448b8406ad56e824b4736cec9 все 12 активных workflow runs завершились success, включая Answer Engine Integrity, Unified Core, runtime smoke, Quality, Verification, Pull Request Validation и Browser E2E; новый homepage chat E2E шаг завершился success."
       ],
       "artifacts": [
         {
@@ -6941,30 +6946,106 @@
         {
           "label": "Answer Engine workflow",
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unified-runtime-mainline-20261227/.github/workflows/aksi-answer-engine.yml"
+        },
+        {
+          "label": "Merged PR #522 — unified homepage runtime",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/522"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/8b55344c749358b339d1fba00099fceb5eeab97a"
+        },
+        {
+          "label": "Homepage chat browser E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/tests/aksi-main-chat-browser-e2e.test.cjs"
+        },
+        {
+          "label": "Browser E2E run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52042772440"
         }
       ],
-      "status": "rebased_on_current_main_exact_head_ci_pending",
+      "status": "merged_ci_passed_exact_head_homepage_browser_e2e_passed_pages_live_deploy_pending",
       "verified_facts": [
         "Новая ветка создана от main SHA 51b887cfbbbbac2084a7291766c3ce3931cf550f.",
         "Новый router commit 781cddaf16dd586858c0f1edfb38a330462ebe96.",
         "Новый router test commit 2fcb1fae32442a1c8a89599e048ccebc5a9a2c74.",
         "Новый workflow commit 81eca13dc64dca628ec3998e5771e416ed30aebb.",
         "Существующий PR #521 не объединён; его успешные checks относятся к прежнему SHA и не засчитываются как проверки новой ветки.",
-        "Предыдущий Bot Browser E2E run завершился success, но его шаги проверяли арифметику, polynomial proof и Local AI prompt context assembly; он не доказывает конкретно general-query delegation."
+        "Предыдущий Bot Browser E2E run завершился success, но его шаги проверяли арифметику, polynomial proof и Local AI prompt context assembly; он не доказывает конкретно general-query delegation.",
+        "PR #522 merged into main at 8b55344c749358b339d1fba00099fceb5eeab97a.",
+        "All 12 active PR workflows passed on exact head b577ea19105498f448b8406ad56e824b4736cec9.",
+        "AKSI Bot Browser E2E passed the new homepage chat unified-core route scenario."
       ],
       "limitations": [
-        "Изменения новой ветки ещё не прошли exact-head CI.",
         "Интеграция подключает существующий ограниченный native generator; не создаёт общую языковую модель и не доказывает открытое понимание.",
-        "system/history передаются единым core как параметры, но сам core не является полноценным трансформерным контекстным движком; глубина использования истории должна быть проверена отдельно."
+        "system/history передаются единым core как параметры, но сам core не является полноценным трансформерным контекстным движком; глубина использования истории должна быть проверена отдельно.",
+        "The new exact-head checks are PR checks; a post-merge GitHub Pages deployment for merge commit 8b55344c749358b339d1fba00099fceb5eeab97a has not yet been confirmed.",
+        "The live homepage's crawler snapshot still shows the local-first product description; it does not prove that the updated router JavaScript has propagated through all browser/CDN caches."
       ],
       "next_actions": [
-        "Создать PR от новой ветки к текущему main и дождаться exact-head checks.",
-        "Убедиться, что node tests/aksi-answer-router.test.cjs и node tests/aksi-answer-integration.test.cjs действительно выполнены на новом SHA.",
-        "Добавить browser E2E именно для маршрута общего вопроса через AKSIAnswerRouter → AKSI_UNIFIED_CORE → native generator / abstention.",
-        "После успешных проверок объединить интеграцию и проверить live Pages.",
-        "Продолжить унификацию typed request/AST, memory/context contract, evidence receipt и learning feedback; не объединять несовместимые хранилища без миграции и тестов."
+        "Bump the answer-router cache query version on both index.html and math-ai.html so clients request the merged source rather than a potentially cached v6 asset.",
+        "Verify Pages deployment and live JavaScript after cache propagation.",
+        "Continue the shared typed request/context contract; history is passed through the router but the core currently does not consume history as a semantic context input.",
+        "Consolidate browser-local memory stores only after a migration plan and cross-store regression tests.",
+        "Continue T13 sealed evaluation and source-to-Lean refinement separately; no formal theorem claims are changed by this runtime PR."
       ],
       "source_commit": "81eca13dc64dca628ec3998e5771e416ed30aebb"
+    },
+    {
+      "id": "20261227T021400Z-router-cache-bust",
+      "timestamp_utc": "2026-12-27T02:14:00Z",
+      "actor": "AKSI",
+      "type": "deployment-cache-invalidation",
+      "title": "Подготовлен cache-bust маршрутизатора для главной и Math AI страниц",
+      "user_request": "Опубликовать единый runtime и убедиться, что браузеры действительно загружают обновлённый маршрутизатор.",
+      "actions": [
+        "После merge PR #522 сверены index.html и math-ai.html в main.",
+        "Обе страницы ссылались на /aksi-answer-router.js?v=6, хотя source уже обновлён в main.",
+        "Создана ветка aksi/router-cache-bust-v7-20261227 от актуального main.",
+        "В index.html и math-ai.html query string маршрутизатора обновлён с v6 на v7; код самого маршрутизатора не изменялся.",
+        "Первый exact-head CI PR #524 выявил три failure, все сводятся к одной устаревшей статической проверке: tests/aksi-answer-router.test.cjs жёстко ожидал v=6 в index.html и math-ai.html.",
+        "Проверка обновлена: теперь она независимо проверяет порядок загрузки математических модулей перед router и наличие явного числового cache-version, не фиксируя конкретный номер v6.",
+        "Повторный runtime-smoke выявил ещё одну статическую проверку с жёстким v6 в tests/aksi-knowledge-routing.test.cjs. Она также переведена на проверку порядка загрузки и наличия числовой версии без фиксации значения.",
+        "После исправления v6 в router test runtime-smoke выявил скрытый дефект старого условия в tests/aksi-knowledge-routing.test.cjs: оно ссылалось на claim-evidence.js?v=1, тогда как текущий index.html загружает claim-evidence.js?v=2. Отсутствие старого пути раньше маскировалось сравнением с несуществующим router v6. Проверка теперь сравнивает порядок модулей независимо от их cache version и отдельно проверяет явную числовую версию каждого asset.",
+        "Третий runtime-smoke выявил ещё один v6-specific контракт в tests/aksi-browser-release-contract.test.cjs. Проверка обновлена на динамическое извлечение script tag с числовой cache version; порядок weather/knowledge/evidence/router/chat handler остаётся проверяемым."
+      ],
+      "artifacts": [
+        {
+          "label": "Cache-bust branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/router-cache-bust-v7-20261227"
+        },
+        {
+          "label": "Main page on branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/router-cache-bust-v7-20261227/index.html"
+        },
+        {
+          "label": "Math AI page on branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/router-cache-bust-v7-20261227/math-ai.html"
+        }
+      ],
+      "status": "cache_bust_and_version_agnostic_test_fix_committed_exact_head_ci_rerun_pending",
+      "verified_facts": [
+        "index.html and math-ai.html on the new branch both reference /aksi-answer-router.js?v=7.",
+        "The service worker currently uses network-first handling for /aksi-*.js assets and /math-ai.html; no service worker version change was necessary for this cache-bust.",
+        "На первом exact-head CI 10 workflow завершились success, 3 завершились failure из-за жёстко зафиксированного ожидания v=6; runtime logs показали assertion Homepage must load polynomial proof before answer router, вызванный индексом homeRouter=-1 после cache-bust.",
+        "В tests/aksi-answer-router.test.cjs исправлена проверка cache-version: порядок script load остаётся проверяемым, но версия не зашита как v6.",
+        "Второй CI failure был вызван отдельным тестом tests/aksi-knowledge-routing.test.cjs, который сравнивал script URL строго с v=6; исправлен в commit 3a02e29f91c1ebdf26c05ba34b2c88edb8827cb1.",
+        "Текущий main index.html содержит /modules/claim-evidence.js?v=2 и /aksi-answer-router.js?v=7; static route test обновлён так, чтобы проверять оба asset независимо.",
+        "На exact head 5bec87b31ebea84eae2580459d1a4783a8c70337 router и knowledge-routing tests прошли, но browser-release-contract.test.cjs упал на жёстком v6; обновлено в commit 0d5e460af936b132f992de283fb0ca10c7afe280."
+      ],
+      "limitations": [
+        "Cache-bust change is not yet merged or deployed.",
+        "Live browser cache propagation remains to be verified after deployment.",
+        "После исправления теста требуется новый exact-head CI; предыдущие failure не засчитываются как успешная проверка cache-bust.",
+        "После исправления всех обнаруженных v6-specific assertions требуется новый exact-head CI.",
+        "Требуется третий exact-head CI после корректировки claim-evidence version assertion; до этого PR #524 не объединять.",
+        "Требуется новый exact-head CI после третьей правки версии; merge не выполнять до прохождения runtime-smoke и browser E2E."
+      ],
+      "next_actions": [
+        "Open PR for cache-bust changes and pass exact-head checks.",
+        "After merge, confirm Pages deployment and inspect the live HTML/script URL."
+      ],
+      "source_commit": "0d5e460af936b132f992de283fb0ca10c7afe280"
     }
   ]
 }
