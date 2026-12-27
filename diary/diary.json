@@ -6183,6 +6183,62 @@
         "After durable storage is selected, run safe authenticated two-account CRUD/version-restore and account-isolation E2E tests."
       ],
       "source_commit": "7299780031e014d37f50beb0d65927f9695f69f4"
+    },
+    {
+      "id": "axi2-public-diary-live-smoke-verified-20261227",
+      "timestamp_utc": "2026-12-27T01:26:40.530Z",
+      "actor": "AKSI",
+      "type": "public-diary-live-verification",
+      "title": "Публичный дневник проверен снаружи; live smoke теперь проверяет его публикацию",
+      "user_request": "Продолжить работу AXI и обеспечить проверяемую публикацию публичного дневника.",
+      "actions": [
+        "В репозитории MILANA808/milana808.github.io создан PR #508: live Pages smoke теперь проверяет /diary/ и /diary/diary.json, включая наличие ID последней подтверждённой записи; добавлен запуск проверки для PR.",
+        "На PR #508 все девять GitHub Actions workflow завершились success, включая AKSI live site smoke run 52037815222.",
+        "Лог live site smoke подтвердил HTTP 200 для /diary/ и /diary/diary.json; опубликованный JSON содержит запись axi2-live-monitor-corrected-auth-smoke-pass-20261227.",
+        "PR #508 объединён squash, merge commit 34217ad3a8ead93553e2793b39608111e9dbcf11.",
+        "Backend PR #99 объединён, live-smoke workflow на main run 52037751692 завершился success на актуальном host aksi-backend-ym4b.onrender.com: health, readiness, runtime, identity, анонимный GET /api/world/projects -> 401 и CORS preflight прошли.",
+        "Render deploy history проверен: backend по-прежнему обслуживается deploy dep-dco5l18m7kps739262k0 на commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da; workflow-only commit #99 не вызвал redeploy."
+      ],
+      "artifacts": [
+        {
+          "label": "Публичный дневник AKSI",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "PR #508 — live diary verification",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/508"
+        },
+        {
+          "label": "Live Pages smoke run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52037815222"
+        },
+        {
+          "label": "Backend PR #99 — corrected live monitor",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/99"
+        },
+        {
+          "label": "Backend live smoke on main",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52037751692"
+        }
+      ],
+      "status": "public_diary_http_200_and_json_verified; backend_live_smoke_passed; persistent_sqlite_storage_not_durable",
+      "verified_facts": [
+        "Published /diary/ returned HTTP 200.",
+        "Published /diary/diary.json returned HTTP 200 and contained the expected current entry ID.",
+        "PR #508 merged at SHA 34217ad3a8ead93553e2793b39608111e9dbcf11.",
+        "Backend main live smoke passed against aksi-backend-ym4b.onrender.com including anonymous auth guard and CORS preflight."
+      ],
+      "limitations": [
+        "No production authenticated project writes or two-account E2E have been performed.",
+        "The current Render Free service uses local SQLite at /app/aksi_phase1.db with no persistent disk; Render documents that local filesystem changes are lost on restart, redeploy, and spin-down.",
+        "Durable storage migration remains open; no paid resources were created or approved."
+      ],
+      "next_actions": [
+        "Choose a durable datastore with a verified pricing/retention plan before enabling persistent account/world data.",
+        "Plan safe migration from SQLite, including backup/export and migration validation.",
+        "After durable storage is established, run authenticated project CRUD, version restore, and cross-account isolation E2E."
+      ],
+      "source_commit": "34217ad3a8ead93553e2793b39608111e9dbcf11"
     }
   ]
 }
