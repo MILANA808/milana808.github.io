@@ -73,6 +73,53 @@
         return { handled: true, version: VERSION, route: "symbolic-inference", statusText: "Символический вывод по явно заданным фактам и правилам.", text: result.text, proof: result.proof || [], inference: result };
       }
     }
+    // Use the existing exact polynomial engine for bounded identity proofs.
+    // A non-identity is reported as an analysis result, never as a proof or counterexample.
+    const polynomial = root.AKSI_POLYNOMIAL_PROOF;
+    if (polynomial && typeof polynomial.isIdentityIntent === "function" &&
+        typeof polynomial.prove === "function" && polynomial.isIdentityIntent(q)) {
+      try {
+        const analysis = polynomial.prove(q);
+        if (analysis.identity) {
+          const verification = typeof polynomial.verify === "function"
+            ? polynomial.verify(analysis.certificate)
+            : { ok: false, status: "VERIFIER_UNAVAILABLE" };
+          if (verification.ok) return {
+            handled: true, version: VERSION, route: "polynomial-proof",
+            statusText: "Алгебраическое тождество доказано точной нормализацией многочленов и сертификат повторно проверен.",
+            text: analysis.explanation + "\n\nСертификат доказательства проверен повторным вычислением AKSI Polynomial Proof.",
+            identity: true, polynomial: analysis,
+            certificate: analysis.certificate, verification,
+            proof: [{
+              type: "polynomial_identity",
+              protocol: analysis.certificate.protocol,
+              verifier: "AKSI_POLYNOMIAL_PROOF.verify",
+              verified: true
+            }]
+          };
+          return {
+            handled: true, version: VERSION, route: "polynomial-verification-error",
+            statusText: "Сертификат тождества не прошёл повторную проверку.",
+            text: "Я получила кандидат на тождество, но не могу подтвердить его сертификат. Доказательство не засчитывается.",
+            identity: false, polynomial: analysis, proof: []
+          };
+        }
+        const difference = JSON.stringify(analysis.certificate.difference);
+        return {
+          handled: true, version: VERSION, route: "polynomial-analysis",
+          statusText: "Левая и правая части не являются одним и тем же многочленом.",
+          text: analysis.explanation + "\n\nНенулевая каноническая разность: " + difference + "\nЭто не автоматически найденный числовой контрпример.",
+          identity: false, polynomial: analysis, proof: []
+        };
+      } catch (error) {
+        return {
+          handled: true, version: VERSION, route: "polynomial-unsupported",
+          statusText: "Формула находится вне поддерживаемой грамматики доказателя.",
+          text: "Я не смогла проверить это равенство: " + String(error && error.message || error) + ". Результат не считается доказанным.",
+          identity: null, proof: []
+        };
+      }
+    }
     // Prefer exact rational arithmetic when the bounded parser can verify a certificate.
     // Unsupported functions fall through to the existing general calculator below.
     const exactMath = root.AKSI_MATH_INTELLIGENCE;
