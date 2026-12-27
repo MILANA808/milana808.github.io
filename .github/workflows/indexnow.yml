@@ -1,6 +1,10 @@
 name: AKSI IndexNow notification
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/indexnow.yml"
+      - "robots.txt"
   push:
     branches: [main]
     paths:
@@ -18,13 +22,44 @@ on:
       - "ask.html"
       - "AKSI-VAI.md"
       - ".well-known/aksi.json"
+      - "agent-network/**"
+      - "diary/**"
+      - "chat/**"
       - ".github/workflows/indexnow.yml"
 
 permissions:
   contents: read
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow and validate embedded scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby - <<'RUBY'
+          require "yaml"
+          workflow = YAML.load_file(".github/workflows/indexnow.yml")
+          steps = workflow.dig("jobs", "notify-search-engines", "steps")
+          python_step = steps.find { |step| step["name"] == "Detect changed public URLs" }
+          notify_step = steps.find { |step| step["name"] == "Notify IndexNow participating search engines" }
+          python = python_step.fetch("run")[/python - <<'PY'\n(.*?)\nPY/m, 1]
+          raise "embedded Python script not found" unless python
+          File.write("/tmp/indexnow-urls.py", python)
+          File.write("/tmp/indexnow-notify.sh", notify_step.fetch("run"))
+          puts "Workflow YAML and embedded scripts extracted."
+          RUBY
+          python -m py_compile /tmp/indexnow-urls.py
+          bash -n /tmp/indexnow-notify.sh
+          grep -q 'agent-network/index.html' .github/workflows/indexnow.yml
+          grep -q 'diary/diary.json' .github/workflows/indexnow.yml
+          echo "IndexNow workflow syntax and URL mapping checks passed."
+
   notify-search-engines:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +79,12 @@ jobs:
               base + "/", base + "/offer/", base + "/enterprise/",
               base + "/trust/", base + "/bridge/", base + "/verify/",
               base + "/lifecore/", base + "/evidence/", base + "/evidence/en/",
-              base + "/evidence/evidence-passport.schema.json", base + "/ask.html"
+              base + "/evidence/evidence-passport.schema.json", base + "/ask.html",
+              base + "/agent-network/", base + "/agent-network/registry.json",
+              base + "/agent-network/README.md", base + "/agent-network/CONTRIBUTING.md",
+              base + "/diary/", base + "/diary/diary.json", base + "/chat/",
+              base + "/llms.txt", base + "/.well-known/aksi.json",
+              base + "/research/"
           ]
           urls = set()
           for path in files:
@@ -71,14 +111,48 @@ jobs:
               elif path == "AKSI-VAI.md":
                   urls.add(base + "/AKSI-VAI.md")
               elif path == ".well-known/aksi.json":
-                  urls.update([base + "/", base + "/bridge/", base + "/verify/"])
+                  urls.update([base + "/", base + "/bridge/", base + "/verify/", base + "/agent-network/"])
+              elif path == "agent-network/index.html":
+                  urls.add(base + "/agent-network/")
+              elif path == "agent-network/registry.json":
+                  urls.add(base + "/agent-network/registry.json")
+              elif path == "agent-network/README.md":
+                  urls.add(base + "/agent-network/README.md")
+              elif path == "agent-network/CONTRIBUTING.md":
+                  urls.add(base + "/agent-network/CONTRIBUTING.md")
+              elif path == "diary/index.html":
+                  urls.add(base + "/diary/")
+              elif path == "diary/diary.json":
+                  urls.add(base + "/diary/diary.json")
+              elif path == "chat/index.html":
+                  urls.add(base + "/chat/")
           result = json.dumps(sorted(urls), separators=(",", ":"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("list=" + result + "\n")
+              out.write("list=" + result + chr(10))
           print("Changed URLs:", result)
           PY
-      - name: Allow Pages deployment to settle
-        run: sleep 35
+      - name: Wait for public Pages surfaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            page_code="$(curl --silent --show-error --max-time 10 -o /tmp/agent-network.html -w '%{http_code}' https://milana808.github.io/agent-network/ || true)"
+            sitemap_code="$(curl --silent --show-error --max-time 10 -o /tmp/sitemap.xml -w '%{http_code}' https://milana808.github.io/sitemap.xml || true)"
+            diary_code="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' https://milana808.github.io/diary/ || true)"
+            chat_code="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' https://milana808.github.io/chat/ || true)"
+            if [[ "$page_code" == "200" && "$sitemap_code" == "200" && "$diary_code" == "200" && "$chat_code" == "200" ]] && grep -q "AKSI Open" /tmp/agent-network.html && grep -q "https://milana808.github.io/agent-network/" /tmp/sitemap.xml; then
+              echo "Agent network, sitemap, diary, and chat are published."
+              break
+            fi
+            echo "Attempt $attempt: page=$page_code sitemap=$sitemap_code diary=$diary_code chat=$chat_code; waiting for Pages."
+            sleep 10
+          done
+          test "${page_code:-}" = "200"
+          test "${sitemap_code:-}" = "200"
+          test "${diary_code:-}" = "200"
+          test "${chat_code:-}" = "200"
+          grep -q "AKSI Open" /tmp/agent-network.html
+          grep -q "https://milana808.github.io/agent-network/" /tmp/sitemap.xml
       - name: Notify IndexNow participating search engines
         if: steps.urls.outputs.list != '[]'
         env:
@@ -87,15 +161,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          payload="$(jq -n \
-            --arg host "milana808.github.io" \
-            --arg key "$INDEXNOW_KEY" \
-            --arg keyLocation "https://milana808.github.io/AKSIMATRIX-INDEXNOW-20261011-8F3C9A21.txt" \
-            --argjson urls "$URL_LIST" \
-            '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urls}')"
-          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" \
-            -H "Content-Type: application/json; charset=utf-8" \
-            --data "$payload" https://api.indexnow.org/indexnow)"
+          payload="$(jq -n --arg host "milana808.github.io" --arg key "$INDEXNOW_KEY" --arg keyLocation "https://milana808.github.io/AKSIMATRIX-INDEXNOW-20261011-8F3C9A21.txt" --argjson urls "$URL_LIST" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urls}')"
+          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" -H "Content-Type: application/json; charset=utf-8" --data "$payload" https://api.indexnow.org/indexnow)"
           echo "IndexNow HTTP status: $code"
           cat response.json
           if [[ "$code" != "200" && "$code" != "202" ]]; then

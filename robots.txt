@@ -53,4 +53,24 @@ Allow: /
 Disallow: /admin/
 Disallow: /.git/
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /.git/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /.git/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /.git/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /.git/
+
 Sitemap: https://milana808.github.io/sitemap.xml
