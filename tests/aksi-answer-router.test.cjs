@@ -14,7 +14,7 @@ assert.ok(rationalScript >= 0 && rationalScript < routerScript, "Math AI page mu
 assert.ok(calculatorScript >= 0 && calculatorScript < routerScript, "Math AI page must load calculator before answer router");
 assert.match(mathAiPage, /AKSIAnswerRouter\.answer\(q\)/, "Math AI chat must use the shared answer router");
 assert.match(mathAiPage, /aksi-answer-router\.js\?v=6/, "Math AI page must bust the shared router cache after route changes");
-const inlineMathAiScripts = [...mathAiPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const inlineMathAiScripts = [...mathAiPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.ok(inlineMathAiScripts.length > 0, "Math AI page must retain its inline runtime");
 new vm.Script(inlineMathAiScripts[0][1], { filename: "math-ai.html:inline" });
 assert.match(mathAiPage, /showMathEvidence\(routed\)/, "Math AI page must display proof evidence");
