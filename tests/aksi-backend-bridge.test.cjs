@@ -50,7 +50,7 @@ test("paid auto mode is rejected even when configured", async () => {
 });
 test("explicit local Ollama mode sends a bounded, isolated session request", async () => {
   const { bridge, calls } = createBridge("ollama"); const result = await bridge.chat("hello", "user notes");
-  assert.equal(result.used, true); assert.equal(result.answer, "Ответ от локальной модели.");
+  assert.equal(result.used, true); assert.equal(result.answer, "Ответ от локальной модели."); assert.equal(result.did, "did:aksi:test"); assert.equal(result.signature, "test-signature");
   const post = calls.find(x => new URL(x.url).pathname === "/api/chat"); assert.ok(post);
   assert.equal(post.options.credentials, "omit"); const body = JSON.parse(post.options.body);
   assert.equal(body.message, "hello"); assert.equal(body.memory, "user notes"); assert.match(body.session_id, /^[0-9a-f]{48}$/);
