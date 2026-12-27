@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ serviceWorkers: "block" });
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
@@ -36,14 +36,34 @@ const { chromium } = require("playwright");
       return result.items.some(item => item.kind === "note" && (item.tags || []).includes("math-ai"));
     });
 
+    // Visit the homepage once so the old core mirror contains the Math AI note.
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(async () => window.AKSIMemoryHub.ready);
+    const mirrored = await page.evaluate(() => window.AKSI_UNIFIED_CORE.listNotes());
+    assert.ok(mirrored.some(item => item.value.includes("math-ai-shared-note-marker")),
+      "homepage bridge should mirror the shared Math AI note into the unified core");
+
+    await page.goto("http://127.0.0.1:4173/math-ai.html", { waitUntil: "domcontentloaded" });
+    await page.evaluate(async () => window.AKSIMemoryHub.ready);
     page.on("dialog", dialog => dialog.accept());
     await page.locator("#forget").click();
     await page.waitForFunction(async () => {
       const result = await window.AKSIMemoryHub.search("math-ai-shared-note-marker");
       return !result.items.some(item => item.kind === "note" && (item.tags || []).includes("math-ai"));
     });
-    const preserved = await page.evaluate(async () => window.AKSIMemoryHub.search("cross-page-marker-homepage"));
-    assert.ok(preserved.items.some(item => item.kind === "note" && item.key === "homepage-e2e"),
+
+    // Reload the homepage: tombstones must remove the stale core mirror too.
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(async () => window.AKSIMemoryHub.ready);
+    const afterDelete = await page.evaluate(async () => ({
+      search: await window.AKSIMemoryHub.search("math-ai-shared-note-marker"),
+      core: window.AKSI_UNIFIED_CORE.listNotes()
+    }));
+    assert.ok(!afterDelete.search.items.some(item => item.kind === "note" && item.key.includes("Math AI")),
+      "deleted Math AI note must not reappear in shared memory search");
+    assert.ok(!afterDelete.core.some(item => item.value.includes("math-ai-shared-note-marker")),
+      "deleted Math AI note must be removed from the stale unified-core mirror");
+    assert.ok(afterDelete.search.items.some(item => item.kind === "note" && item.key === "homepage-e2e"),
       "Math AI scoped forget must preserve homepage notes");
     assert.deepEqual(pageErrors, [], "shared memory pages must not raise uncaught JavaScript errors");
 
