@@ -6239,6 +6239,72 @@
         "After durable storage is established, run authenticated project CRUD, version restore, and cross-account isolation E2E."
       ],
       "source_commit": "34217ad3a8ead93553e2793b39608111e9dbcf11"
+    },
+    {
+      "id": "aksi-postgres-adapter-merged-not-deployed-20261227",
+      "timestamp_utc": "2026-12-27T01:35:12.336Z",
+      "actor": "AKSI",
+      "type": "database-portability-layer",
+      "title": "Единый SQLite/PostgreSQL адаптер объединён; production-переключение намеренно отложено",
+      "user_request": "Продолжить самостоятельное развитие AKSI, устранить риск потери аккаунтов, проектов, задач и диалоговой памяти при работе на эфемерной файловой системе.",
+      "actions": [
+        "Проведён аудит постоянных хранилищ backend: auth/users/sessions и world projects используют app/db_sqlite.py + app/world_store.py; tasks используют app/task_store.py; dialogue memory использует app/core/memory.py; admin API содержал отдельные прямые подключения sqlite3.",
+        "Добавлен app/db_backend.py: единый транзакционный слой выбирает PostgreSQL по AKSI_DATABASE_URL или DATABASE_URL; без этих переменных сохраняет SQLite-пути для локальных тестов.",
+        "Auth, world projects, tasks, dialogue memory и admin user listing/blocking переведены на общий слой. Добавлен psycopg 3; реализована совместимость qmark-параметров, SQLite-подобного доступа к строкам, AUTOINCREMENT для serial id и DOUBLE PRECISION для Unix timestamp сессии.",
+        "Добавлен PostgreSQL integration test, проверяющий создание аккаунта, логин, сессию, owner-scoped world project, task store и dialogue memory; дополнительно проверяются unique username и тип expires_at.",
+        "В GitHub Actions добавлен временный PostgreSQL 16 service для CI. На точном PR head SHA 510439c412e23addbfcf805c60c3305c151e5005 все три workflow завершились success: AKSI Backend CI #52038683570, AKSI Backend Tests #52038683631 и backend deploy check #52038683665. Полный CI сообщил 153 passed, 9 warnings.",
+        "PR #100 объединён squash: https://github.com/MILANA808/Milana-backend/pull/100. Merge SHA 65c98f1468d3a78c2aab6ca5a03fb79f3793d26f.",
+        "Merge commit содержит [skip render]. Проверена история Render: новый deploy не создан; текущий live deploy остаётся dep-dco5l18m7kps739262k0 на старом runtime commit fd46e9b73a9be35ca089addcc5f69871dcb3b6da. Это сделано намеренно, чтобы не перезапускать Free service до резервного копирования его локальных SQLite данных.",
+        "Список прямых environment variable keys Render service не содержит AKSI_DATABASE_URL или DATABASE_URL; tool не показывает переменные, унаследованные из linked environment groups. Ни один секрет не читался и не изменялся.",
+        "Добавлена документация docs/postgres-storage.md: настройка, охват таблиц, backup/migration/cutover/rollback границы."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #100 — merged",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/100"
+        },
+        {
+          "label": "Backend CI with PostgreSQL 16 — success",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52038683570"
+        },
+        {
+          "label": "Backend test workflow — success",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52038683631"
+        },
+        {
+          "label": "PostgreSQL storage configuration guide",
+          "url": "https://github.com/MILANA808/Milana-backend/blob/main/docs/postgres-storage.md"
+        },
+        {
+          "label": "Current Render backend deploy",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        },
+        {
+          "label": "Public AKSI work diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "postgres_adapter_merged_ci_passed_not_deployed; production_sqlite_and_data_migration_still_pending",
+      "verified_facts": [
+        "PR #100 merged at SHA 65c98f1468d3a78c2aab6ca5a03fb79f3793d26f.",
+        "Exact PR head CI passed; test suite reported 153 passed and 9 warnings.",
+        "PostgreSQL integration ran against an ephemeral PostgreSQL 16 CI service.",
+        "Render deploy history contains no deployment for the merge SHA; current live deployment remains on fd46e9b73a9be35ca089addcc5f69871dcb3b6da."
+      ],
+      "limitations": [
+        "The adapter is merged but deliberately not deployed to production.",
+        "No PostgreSQL instance has been provisioned and no production connection secret has been configured.",
+        "No existing SQLite account, session, world, task, or dialogue-memory data has been exported or migrated.",
+        "Render Free local filesystem remains ephemeral. Existing data may be lost on restart, spin-down, or redeploy; this limitation has not been repaired yet.",
+        "The CI integration test validates backend adapter behavior against a temporary PostgreSQL 16 instance, not a production provider or production dataset."
+      ],
+      "next_actions": [
+        "Build a read-only SQLite inventory/export utility for each existing store with row counts, checksums, and a dry-run report; do not expose passwords or plaintext bearer tokens.",
+        "Select and provision a durable PostgreSQL provider only after verifying current free-tier recovery/backups and limits.",
+        "Implement repeatable import with conflict detection and rollback; compare user/project/version/task/memory counts and ownership invariants.",
+        "Only after a verified backup and successful staging import, configure the database secret and schedule a controlled production cutover."
+      ],
+      "source_commit": "65c98f1468d3a78c2aab6ca5a03fb79f3793d26f"
     }
   ]
 }
