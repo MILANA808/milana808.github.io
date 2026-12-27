@@ -14,6 +14,9 @@
     return clean(value, 5000).toLocaleLowerCase("ru-RU").replace(/[ё]/g, "е")
       .replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
   }
+  function keyIdentity(value) {
+    return clean(value, 160).toLocaleLowerCase("ru-RU").replace(/[ё]/g, "е");
+  }
   function tokens(value) {
     return Array.from(new Set(normalize(value).split(" ").filter(x => x.length > 1)));
   }
@@ -38,6 +41,53 @@
     if (!storeInstance) storeInstance = new root.AKSI_Q_BROWSER.MemoryStore();
     return storeInstance;
   }
+  function isTombstone(record) {
+    return !!(record && Array.isArray(record.tags) && record.tags.includes("_memory_tombstone"));
+  }
+  function tombstoneKey(key) {
+    const value = keyIdentity(key);
+    let a = 2166136261, b = 2246822519;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 16777619);
+      b = Math.imul(b ^ code, 3266489917);
+    }
+    return "__aksi_memory_tombstone__:" + (a >>> 0).toString(16) + (b >>> 0).toString(16);
+  }
+  async function initialize() {
+    try {
+      const store = await getStore();
+      const all = await store.all();
+      const tombstones = all.filter(isTombstone);
+      const deleted = new Set(tombstones.map(record => keyIdentity(record.value)));
+      const core = root.AKSI_UNIFIED_CORE;
+      let importedCoreNotes = 0, tombstonesApplied = 0;
+      if (core && typeof core.forget === "function") {
+        for (const record of tombstones) {
+          const result = core.forget(record.value);
+          if (result && result.removed) tombstonesApplied++;
+        }
+      }
+      if (core && typeof core.listNotes === "function") {
+        const notes = core.listNotes();
+        const existing = new Set(all.filter(record => !isTombstone(record)).map(record => normalize(record.key)));
+        for (const note of Array.isArray(notes) ? notes : []) {
+          const key = clean(note.key, 160), value = clean(note.value, 5000);
+          if (!key || !value || deleted.has(keyIdentity(key)) || existing.has(normalize(key))) continue;
+          await store.put(key, value, ["legacy-core-mirror"]);
+          existing.add(normalize(key));
+          importedCoreNotes++;
+        }
+        if (importedCoreNotes && root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") {
+          await root.AKSI_SITE_MEMORY.refresh();
+        }
+      }
+      return { ok: true, importedCoreNotes, tombstonesApplied };
+    } catch (error) {
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+  const ready = initialize();
   async function verifyNoteRecord(record) {
     if (!record || !record.sha256) return { status: "unavailable", algorithm: "SHA-256" };
     if (!root.crypto || !root.crypto.subtle || typeof TextEncoder === "undefined") {
@@ -62,10 +112,10 @@
     if (!item.sources.includes(source)) item.sources.push(source);
   }
   function addNote(items, note, source, verification) {
-    const key = clean(note && note.key, 160);
+    const key = clean(note && note.key, 120);
     const value = clean(note && note.value, 5000);
     if (!key || !value) return;
-    const existing = items.find(x => x.kind === "note" && normalize(x.key) === normalize(key) && x.value === value);
+    const existing = items.find(x => x.kind === "note" && keyIdentity(x.key) === keyIdentity(key) && x.value === value);
     if (existing) {
       addSource(existing, source);
       if (verification && verification.status === "mismatch") existing.integrity = verification;
@@ -84,13 +134,17 @@
   }
 
   async function search(query, options) {
+    await ready;
     options = options || {};
     const q = clean(query, 1200);
     const items = [], sources = [];
     let store;
     try {
       store = await getStore();
-      const notes = await store.all();
+      const allNotes = await store.all();
+      const tombstones = allNotes.filter(isTombstone);
+      const deleted = new Set(tombstones.map(record => keyIdentity(record.value)));
+      const notes = allNotes.filter(note => !isTombstone(note) && !deleted.has(normalize(note.key)));
       for (const note of notes) {
         const integrity = await verifyNoteRecord(note);
         addNote(items, note, "indexeddb.notes", integrity);
@@ -103,8 +157,17 @@
     try {
       const core = root.AKSI_UNIFIED_CORE;
       const notes = core && typeof core.listNotes === "function" ? core.listNotes() : [];
-      (Array.isArray(notes) ? notes : []).forEach(note => addNote(items, note, "unified-core.notes"));
-      sources.push(sourceState("unified-core.notes", !!(core && core.listNotes), notes.length));
+      const tombstoneKeys = new Set((store ? await store.all() : []).filter(isTombstone).map(record => keyIdentity(record.value)));
+      let visibleCoreNotes = 0;
+      (Array.isArray(notes) ? notes : []).forEach(note => {
+        if (tombstoneKeys.has(keyIdentity(note.key))) {
+          if (core && typeof core.forget === "function") core.forget(note.key);
+          return;
+        }
+        visibleCoreNotes++;
+        addNote(items, note, "unified-core.notes");
+      });
+      sources.push(sourceState("unified-core.notes", !!(core && core.listNotes), visibleCoreNotes));
     } catch (error) {
       sources.push(sourceState("unified-core.notes", false, 0, String(error && error.message || error)));
     }
@@ -207,11 +270,13 @@
   }
 
   async function rememberNote(key, value, tags) {
-    key = clean(key, 160);
+    key = clean(key, 120);
     value = clean(value, 5000);
     if (!key || !value) return { ok: false, persisted: false, error: "memory key and value are required" };
     try {
+      await ready;
       const store = await getStore();
+      await store.remove(tombstoneKey(key));
       const record = await store.put(key, value, Array.isArray(tags) ? tags : []);
       let bridgeRefreshed = false, mirrorWarning = null;
       if (root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") {
@@ -239,12 +304,19 @@
     tag = clean(tag, 80);
     if (!tag) return { ok: false, removed: 0, error: "tag is required" };
     try {
+      await ready;
       const store = await getStore();
       const records = await store.all();
-      const matches = records.filter(record => Array.isArray(record.tags) && record.tags.includes(tag));
-      for (const record of matches) await store.remove(record.key);
+      const matches = records.filter(record => !isTombstone(record) && Array.isArray(record.tags) && record.tags.includes(tag));
+      for (const record of matches) {
+        await store.remove(record.key);
+        await store.put(tombstoneKey(record.key), record.key, ["_memory_tombstone"]);
+        if (root.AKSI_UNIFIED_CORE && typeof root.AKSI_UNIFIED_CORE.forget === "function") {
+          root.AKSI_UNIFIED_CORE.forget(record.key);
+        }
+      }
       if (root.AKSI_SITE_MEMORY && typeof root.AKSI_SITE_MEMORY.refresh === "function") await root.AKSI_SITE_MEMORY.refresh();
-      return { ok: true, removed: matches.length, remaining: records.length - matches.length, scope: "tag:" + tag };
+      return { ok: true, removed: matches.length, remaining: records.filter(record => !isTombstone(record)).length - matches.length, scope: "tag:" + tag, tombstones: matches.length };
     } catch (error) {
       return { ok: false, removed: 0, error: String(error && error.message || error) };
     }
@@ -254,12 +326,12 @@
     storageKey = clean(storageKey, 160);
     markerKey = clean(markerKey, 160);
     if (!storageKey || !markerKey || !root.localStorage) return { ok: false, imported: 0, reason: "legacy_storage_unavailable" };
+    let imported = 0;
     try {
       if (root.localStorage.getItem(markerKey) === "1") return { ok: true, imported: 0, alreadyMigrated: true };
       const raw = root.localStorage.getItem(storageKey);
       const legacy = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(legacy)) return { ok: false, imported: 0, reason: "legacy_format_invalid" };
-      let imported = 0;
       for (let i = 0; i < legacy.length; i++) {
         const item = legacy[i];
         const text = clean(item && (item.text || item.value), 1600);
@@ -273,7 +345,7 @@
       root.localStorage.removeItem(storageKey);
       return { ok: true, imported, legacyRemoved: true };
     } catch (error) {
-      return { ok: false, imported: 0, reason: "legacy_migration_failed", error: String(error && error.message || error) };
+      return { ok: false, imported, reason: "legacy_migration_failed", error: String(error && error.message || error) };
     }
   }
 
@@ -285,7 +357,7 @@
   }
 
   root.AKSIMemoryHub = Object.freeze({
-    version: VERSION, search, rememberNote, removeNotesByTag, migrateLegacyNotes,
+    version: VERSION, ready, search, rememberNote, removeNotesByTag, migrateLegacyNotes,
     verifyNoteRecord, status
   });
   if (typeof module === "object" && module.exports) module.exports = root.AKSIMemoryHub;

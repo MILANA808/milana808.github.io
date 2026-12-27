@@ -43,6 +43,7 @@ assert.match(html, /AKSI_SITE_MEMORY\.clear\(\)/, "clear-memory control must cle
 assert.match(html, /window\.AKSI_SITE_MEMORY_CONTEXT=\{\}/, "clear-memory control must clear in-memory prompt context");
 assert.match(html, /Не удалось подтвердить полную очистку памяти/, "clear-memory control must not claim success when storage deletion fails");
 assert.match(memoryBridge, /ready: ready/);
+assert.match(memoryBridge, /record\.tags\.includes\("_memory_tombstone"\)/, "site memory bridge must never mirror deletion tombstones as user notes");
 assert.match(memoryBridge, /await ready;\s*const result = await store\.clear\(\)/, "clear must wait for the initial migration to finish");
 
 assert.match(html, /href="\/seal\//, "main module navigation must link to AKSI Seal");

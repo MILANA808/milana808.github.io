@@ -25,14 +25,19 @@ globalThis.AKSI_SITE_MEMORY = {
   ready: Promise.resolve(),
   refresh: async () => {
     coreNotes.clear();
-    for (const record of records.values()) coreNotes.set(record.key, { value: record.value, updatedAt: record.updatedAt });
+    for (const record of records.values()) {
+      if (Array.isArray(record.tags) && record.tags.includes("_memory_tombstone")) continue;
+      coreNotes.set(record.key, { value: record.value, updatedAt: record.updatedAt });
+    }
   },
   all: async () => Array.from(records.values())
 };
 globalThis.AKSI_UNIFIED_CORE = {
   remember: (key, value) => { coreNotes.set(key, { value, updatedAt: new Date().toISOString() }); return { ok: true, persisted: true }; },
+  forget: key => ({ ok: true, removed: coreNotes.delete(key), persisted: true }),
   listNotes: () => Array.from(coreNotes, ([key, note]) => ({ key, value: note.value, updatedAt: note.updatedAt }))
 };
+coreNotes.set("core-only-note", { value: "legacy core memory marker", updatedAt: "2026-01-04T00:00:00.000Z" });
 globalThis.AKSIKnowledgeBase = {
   listFacts: () => [{ subject: "cat", predicate: "is-a", object: "animal", source: "user_asserted", createdAt: "2026-01-01T00:00:00.000Z" }]
 };
@@ -60,6 +65,10 @@ const hub = require("../aksi-memory-hub.js");
   assert.equal(saved.persisted, true);
   assert.equal(saved.schema, "AKSI-MEMORY/1");
 
+  const coreMigrated = await hub.search("legacy core memory marker");
+  assert.ok(coreMigrated.items.some(item => item.kind === "note" && item.key === "core-only-note"),
+    "legacy core-only notes must be imported into the canonical IndexedDB store");
+
   const result = await hub.search("cross page marker");
   const note = result.items.find(item => item.kind === "note" && item.key === "homepage-note");
   assert.ok(note, "IndexedDB note should be searchable");
@@ -86,6 +95,12 @@ const hub = require("../aksi-memory-hub.js");
   const removed = await hub.removeNotesByTag("math-ai");
   assert.equal(removed.ok, true);
   assert.equal(removed.removed, 1);
+  const deletedKey = Array.from(records.values()).find(record => Array.isArray(record.tags) && record.tags.includes("_memory_tombstone") && record.value.includes("Math AI legacy"));
+  assert.ok(deletedKey, "scoped deletion must persist a tombstone");
+  coreNotes.set(deletedKey.value, { value: "legacy note marker", updatedAt: new Date().toISOString() });
+  const afterReload = await hub.search("legacy note marker");
+  assert.ok(!afterReload.items.some(item => item.kind === "note" && item.key === deletedKey.value), "deleted core mirror must not reappear after page reload");
+  assert.ok(!coreNotes.has(deletedKey.value), "stale unified-core mirror must be forgotten");
   const remaining = await hub.search("cross page marker");
   assert.ok(remaining.items.some(item => item.kind === "note" && item.key === "homepage-note"), "scoped deletion must preserve homepage notes");
   assert.ok(!remaining.items.some(item => item.tags && item.tags.includes("math-ai")));
