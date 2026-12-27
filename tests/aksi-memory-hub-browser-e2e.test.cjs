@@ -19,7 +19,7 @@ const { chromium } = require("playwright");
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.AKSIMemoryHub && window.AKSI_Q_BROWSER);
     const saved = await page.evaluate(async () =>
-      window.AKSIMemoryHub.rememberNote("homepage-e2e", "cross-page-marker-homepage", ["homepage-e2e"])
+      window.AKSIMemoryHub.rememberNote("homepage-e2e", "cross-page-marker-homepage; AKSI project context: mathematical intelligence", ["homepage-e2e"])
     );
     assert.equal(saved.ok, true, "homepage note must persist to shared IndexedDB");
 
@@ -28,6 +28,13 @@ const { chromium } = require("playwright");
     const shared = await page.evaluate(async () => window.AKSIMemoryHub.search("cross-page-marker-homepage"));
     assert.ok(shared.items.some(item => item.kind === "note" && item.key === "homepage-e2e"),
       "Math AI must read the note created by the homepage");
+
+    await page.locator("#question").fill("Что ты помнишь о проекте AKSI?");
+    await page.locator("#send").click();
+    await page.waitForFunction(() => document.querySelector("#chat")?.textContent.includes("cross-page-marker-homepage"));
+    const recallText = await page.locator("#chat").textContent();
+    assert.match(recallText, /происхождение: user_saved/);
+    assert.match(recallText, /истинности/);
 
     await page.locator("#question").fill("math-ai-shared-note-marker");
     await page.locator("#save").click();
