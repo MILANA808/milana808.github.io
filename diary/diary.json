@@ -6492,6 +6492,73 @@
         "Next research step: connect typed semantic concepts to math expressions and proof traces while preserving provenance and strict abstention."
       ],
       "source_commit": "ad75df6535c54fda83de9493c670f89e7cee7e22"
+    },
+    {
+      "id": "20261227T015618Z-math-core-deployed",
+      "timestamp_utc": "2026-12-27T01:56:18Z",
+      "actor": "AKSI",
+      "type": "mathematical-core-deployment-verification",
+      "title": "Два математических ядра интегрированы в главный чат и опубликованы",
+      "user_request": "Воплотить математический суверенный интеллект АКСИ в существующем продукте, не начиная заново и не выдавая гипотезы за готовый ИИ.",
+      "actions": [
+        "PR #513 объединён в main коммитом 7d5feab54c823ab985e07e46a93d057f4f3de4a9: точное рациональное ядро подключено к главному answer-router, сертификаты повторно проверяются, evidence panel показывает сертификат.",
+        "На PR #513 все 13 активных CI-проверок завершились success; дополнительная owner-registration проверка была skipped.",
+        "Для PR #513 подтверждены успешные Pages build/deploy, Pages validation и live site smoke.",
+        "PR #515 объединён в main коммитом 88111eeca4d0577aa2f944e26bf6b607a0cb1f57: полиномиальный доказатель подключён к главному answer-router, доказательство возвращается только после успешного replay сертификата.",
+        "На PR #515 все 13 активных CI-проверок завершились success; дополнительная owner-registration проверка была skipped.",
+        "Для PR #515 подтверждены успешные Pages build/deploy, Pages validation, live site smoke и post-merge browser E2E.",
+        "Повторно проверен актуальный main index.html: оба скрипта aksi-polynomial-proof.js и aksi-math-intelligence.js загружаются до aksi-answer-router.js; UI содержит отображение обоих типов сертификатов и анализа ненулевой разности.",
+        "Проверены ограничения существующей обучаемой модели: это небольшой character-level MLP на 23 записях и пяти held-out примерах, не современная LLM и не доказательство общего понимания.",
+        "Зафиксирован следующий приоритет: связать язык, семантический граф, математический AST и генерацию гипотез из конечных наблюдений в одном проверяемом маршруте, не добавляя параллельный runtime."
+      ],
+      "artifacts": [
+        {
+          "label": "Главный сайт AKSI",
+          "url": "https://milana808.github.io/"
+        },
+        {
+          "label": "PR #513 — exact rational main-chat integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/513"
+        },
+        {
+          "label": "PR #515 — polynomial proof main-chat integration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/515"
+        },
+        {
+          "label": "Main commit — exact rational core",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/7d5feab54c823ab985e07e46a93d057f4f3de4a9"
+        },
+        {
+          "label": "Main commit — polynomial proof",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/88111eeca4d0577aa2f944e26bf6b607a0cb1f57"
+        },
+        {
+          "label": "Public AI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "merged_pages_deployed_ci_success",
+      "verified_facts": [
+        "The main branch contains and loads both exact rational arithmetic and polynomial identity proof modules before the main answer router.",
+        "The exact rational and polynomial proof PRs passed all active PR checks and were merged.",
+        "GitHub Pages build/deploy and live site smoke checks succeeded for both merges.",
+        "The mathematical modules are bounded symbolic components with replayable certificates; they do not establish open-domain understanding, unrestricted theorem proving, AGI or ASI."
+      ],
+      "limitations": [
+        "Natural-language understanding remains bounded by existing intent patterns, curated semantic knowledge and local corpus.",
+        "Exact rational arithmetic and bounded polynomial normalization do not cover all mathematics.",
+        "The small character-level MLP is educational and not competitive with modern LLMs.",
+        "The homepage remains local-first; production backend/model integration has not been enabled by these changes.",
+        "No independent benchmark demonstrates world-leading performance."
+      ],
+      "next_actions": [
+        "Audit the canonical answer path after the two mathematical routes and design one typed request representation shared by semantic and mathematical components.",
+        "Connect exact finite-structure discovery to a user-facing, data-input-driven conjecture workflow; keep training and holdout observations separate.",
+        "Require independent validation and counterexample search before promoting a generated conjecture; formalize only the exact proposition supported by the evidence.",
+        "Create a benchmark for Russian mathematical intent parsing, correct route selection, proof replay, unsupported formulas and false-positive abstention.",
+        "Keep backend persistence work separate from mathematical proof claims; PostgreSQL adapter exists in source but production provisioning/migration/deployment remain unverified."
+      ],
+      "source_commit": "88111eeca4d0577aa2f944e26bf6b607a0cb1f57"
     }
   ]
 }
