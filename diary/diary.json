@@ -7086,7 +7086,8 @@
         "Отправка текста разрешена только при mode=ollama, local_ollama_enabled=true, paid_api_providers_enabled=false и healthy backend.",
         "Добавлены ограничения HTTPS/origin, allowlist endpoints, timeout, credentials=omit, redirect=error и изолированный high-entropy session ID.",
         "Обновлены LLM, Agent и Personal Intelligence клиенты на canonical endpoint aksi-backend-ym4b.onrender.com.",
-        "Добавлены unit и browser E2E сценарии для local-only default, offline gate, paid-auto rejection и mocked Ollama response."
+        "Добавлены unit и browser E2E сценарии для local-only default, offline gate, paid-auto rejection и mocked Ollama response.",
+        "Уточнён текст opt-in переключателя: пользователь предупреждается, что запрос/контекст передаются серверу и сессионная память может сохраняться."
       ],
       "artifacts": [
         {
@@ -7111,7 +7112,8 @@
       "limitations": [
         "Branch has not passed exact-head CI yet.",
         "No live Ollama runtime or PostgreSQL persistence was verified.",
-        "The bridge does not verify response signatures cryptographically."
+        "The bridge does not verify response signatures cryptographically.",
+        "Server-side session memory may be stored in SQLite; with no configured PostgreSQL instance, durability across Render restarts/deploys is not guaranteed."
       ],
       "next_actions": [
         "Run exact-head browser and Node tests.",
