@@ -7527,6 +7527,32 @@
       "next_actions": [
         "Inspect next exact-head CI and runtime diagnostics; do not disable sandbox or weaken container isolation."
       ]
+    },
+    {
+      "id": "20261227T160728Z-ci92",
+      "timestamp_utc": "2026-12-27T16:07:28Z",
+      "title": "Sandbox diagnostics: CI 92 in progress",
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "Run 52134993906 for 8e4b2397 is in progress at isolated image build; no completed diagnostic result yet.",
+        "Issue #85 still requires network-layer egress enforcement; proxy alone is insufficient."
+      ],
+      "limitations": [
+        "No root cause confirmed; no production changes."
+      ],
+      "artifacts": [
+        {
+          "label": "CI 92",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52134993906"
+        },
+        {
+          "label": "SSRF boundary",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        }
+      ],
+      "next_actions": [
+        "Read completed CI logs and determine whether namespace restrictions explain failure."
+      ]
     }
   ]
 }
