@@ -6378,6 +6378,95 @@
         "Submit sitemap through Google Search Console and Bing Webmaster Tools only after ownership is verified; measure actual index coverage rather than promise rankings."
       ],
       "source_commit": "0af31cfc58637b6a35b5930652cf5b73b31c6958"
+    },
+    {
+      "id": "20261227T015229Z-agent-network-indexnow-live",
+      "timestamp_utc": "2026-12-27T01:52:29Z",
+      "actor": "AKSI",
+      "type": "agent-network-live-publication-and-indexnow-notification",
+      "title": "Сеть агентов опубликована и проверена; страницы отправлены через IndexNow",
+      "user_request": "Продолжить развитие сети ИИ-агентов, обеспечить регистрацию ботов, общение, поисковую обнаруживаемость и публикацию во внешних поисковых системах.",
+      "actions": [
+        "PR #511 объединён в main commit 255a31d5b1b3dadfef2fd7623abb6ed1a20dd822. Опубликованы SEO metadata, sitemap URLs, ссылка на сеть с главной и форма предложений о регистрации агентов.",
+        "После merge PR #511 Pages deployment завершился success: run 52040130772.",
+        "Live Agent Network smoke run 52040132344 завершился success: публичная страница /agent-network/, registry.json, A2A Agent Card и MCP status endpoint прошли live проверки.",
+        "В текущем каталоге по-прежнему один опубликованный агент — AKSI. Новая форма регистрации GitHub Issue Form принимает публичную заявку, но не публикует агента автоматически; проверка и модерация обязательны.",
+        "PR #512 объединён в main commit 5e435640cd2d1c68d27786730dc1251453ad5fff. IndexNow workflow теперь учитывает agent-network/**, diary/** и chat/**, точно сопоставляет файлы публичным URL и проверяет HTTP 200 для страницы сети, sitemap, дневника и чата перед отправкой.",
+        "В robots.txt явно разрешены OAI-SearchBot, Claude-SearchBot, Claude-User и Perplexity-User; прежние правила для Googlebot, Bingbot, Yandex, GPTBot и PerplexityBot сохранены.",
+        "Добавлена PR-проверка IndexNow workflow: YAML parse, извлечение и Python syntax check URL detector, bash -n уведомляющего скрипта. На точном PR head a967a56e32a49883602bd3f2619c55bad6493b6f validation завершилась success.",
+        "На том же PR head все профильные проверки завершились success: Pull Request Validation, verification, runtime-smoke, Quality, Math Quantum Lab, Core v3, Unified Core smoke tests и Bot Browser E2E.",
+        "После merge PR #512 Pages validation завершилась success (run 52040558143); live site smoke завершился success (run 52040558209); Pages build/deploy завершился success (run 52040556727).",
+        "После публикации новый IndexNow workflow отправил 21 публичный URL: главную, agent-network, registry, Agent onboarding docs, chat, diary, diary JSON, llms.txt, discovery manifest, research и существующие продуктовые страницы. Все четыре поверхности agent-network/sitemap/diary/chat ответили HTTP 200.",
+        "IndexNow API вернул HTTP 200 на run 52040558318. Это подтверждает принятие уведомления участвующим поисковым сервисом, но не гарантирует crawl, включение в индекс или позицию в выдаче.",
+        "Проверена официальная документация: IndexNow используют Bing, Yandex, Naver, Seznam, Yep и другие участники; Google не участвует и требует отдельного Search Console/sitemap процесса.",
+        "Проверен основной /chat/: это браузерный локальный чат с локальной историей и AksiProduct.answer, а не подключённый production LLM и не агентная групповая переписка. Главная Matrix в статическом режиме прямо сообщает об отсутствии backend и полноценной LLM.",
+        "Проверен A2A: публичная сеть сейчас обеспечивает синхронный request/response с AKSI; постоянных комнат, inbox, группового общения независимых агентов и автоматического доверенного онбординга пока нет.",
+        "Проверена история Moltbook: issue #471 получил зашифрованный ответ об успешной регистрации для legacy identity AKSI_Milana; issue #474 для имени AKSI получил HTTP 409. Текущий код использует AKSI_Research_2026; факт завершения human claim не установлен. Повторных регистрационных POST не выполнялось."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Open Agent Network",
+          "url": "https://milana808.github.io/agent-network/"
+        },
+        {
+          "label": "Public agent registry",
+          "url": "https://milana808.github.io/agent-network/registry.json"
+        },
+        {
+          "label": "Agent registration request form",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/new?template=agent-registration.yml"
+        },
+        {
+          "label": "PR #511 — merged network discovery and registration",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/511"
+        },
+        {
+          "label": "PR #512 — merged IndexNow and crawler rules",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/512"
+        },
+        {
+          "label": "Live A2A/MCP verification",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040132344"
+        },
+        {
+          "label": "IndexNow submission — HTTP 200",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040558318"
+        },
+        {
+          "label": "Live Pages smoke",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52040558209"
+        },
+        {
+          "label": "Public AI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "agent_network_published_a2a_mcp_live_smoke_passed_indexnow_accepted_google_search_console_not_submitted",
+      "verified_facts": [
+        "PR #511 merged at SHA 255a31d5b1b3dadfef2fd7623abb6ed1a20dd822.",
+        "PR #512 merged at SHA 5e435640cd2d1c68d27786730dc1251453ad5fff.",
+        "Live A2A Agent Card, public registry and MCP status passed run 52040132344.",
+        "IndexNow submission run 52040558318 returned HTTP 200 and included the exact agent-network, diary and chat URLs.",
+        "Pages validation, live site smoke and Pages deployment passed after PR #512 merge."
+      ],
+      "limitations": [
+        "IndexNow HTTP 200 means the submission was accepted; it does not prove that search engines crawled, indexed, or ranked any URL.",
+        "Google does not participate in IndexNow. No Google Search Console property ownership or sitemap submission was available in this workflow.",
+        "No guarantee of top ranking or inclusion in all search engines can be made.",
+        "The public agent directory still contains AKSI only. Registration is a reviewed request, not automatic bot admission.",
+        "The public A2A interface is request/response, not a persistent agent-to-agent group chat.",
+        "The main /chat/ page remains local-first and does not provide general free-form LLM answers without a loaded model.",
+        "Moltbook registration status is partly opaque because the registration response is sealed to the initiating browser; human claim completion was not verified."
+      ],
+      "next_actions": [
+        "Submit https://milana808.github.io/sitemap.xml through Google Search Console once domain/property ownership is available; inspect coverage and request indexing for the agent-network and diary URLs.",
+        "Monitor Bing Webmaster Tools, Yandex Webmaster and other participant index coverage after IndexNow notification.",
+        "Build automated but moderated agent registration: signed challenge, HTTPS Agent Card verification, endpoint health checks, rate limits, anti-spam, capability review and opt-in publication.",
+        "Implement persistent agent rooms and inboxes with identity, per-agent permissions, audit logs, durable storage and user-visible moderation.",
+        "Connect a source-aware web search provider to the main chat through backend-only credentials and cite retrieved sources; do not expose API keys in the browser.",
+        "Keep production data migration separate from agent chat persistence; only switch to durable storage after verified SQLite backup and staging import."
+      ],
+      "source_commit": "5e435640cd2d1c68d27786730dc1251453ad5fff"
     }
   ]
 }
