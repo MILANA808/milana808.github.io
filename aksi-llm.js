@@ -13,7 +13,7 @@
   var RETIRED_SECRETS_KEY = "aksi:llm:secrets:v1";
   var DEFAULT_ORDER = ["ollama", "custom", "aksi_backend"];
   var BACKEND_URL = String(
-    global.AKSI_BACKEND_URL || "https://aksi-backend-4v6n.onrender.com"
+    global.AKSI_BACKEND_URL || "https://aksi-backend-ym4b.onrender.com"
   ).replace(/\/$/, "");
   var DEFAULT_SYSTEM =
     "Ты АКСИ — суверенный local-first цифровой напарник. " +
