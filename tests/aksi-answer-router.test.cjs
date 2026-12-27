@@ -12,6 +12,7 @@ assert.ok(polyScript >= 0 && polyScript < routerScript, "Math AI page must load 
 assert.ok(rationalScript >= 0 && rationalScript < routerScript, "Math AI page must load exact rational core before answer router");
 assert.ok(calculatorScript >= 0 && calculatorScript < routerScript, "Math AI page must load calculator before answer router");
 assert.match(mathAiPage, /AKSIAnswerRouter\.answer\(q\)/, "Math AI chat must use the shared answer router");
+assert.match(mathAiPage, /aksi-answer-router\.js\?v=6/, "Math AI page must bust the shared router cache after route changes");
 assert.match(mathAiPage, /showMathEvidence\(routed\)/, "Math AI page must display proof evidence");
 
 async function run() {
