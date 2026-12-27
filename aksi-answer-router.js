@@ -73,6 +73,34 @@
         return { handled: true, version: VERSION, route: "symbolic-inference", statusText: "Символический вывод по явно заданным фактам и правилам.", text: result.text, proof: result.proof || [], inference: result };
       }
     }
+    // Prefer exact rational arithmetic when the bounded parser can verify a certificate.
+    // Unsupported functions fall through to the existing general calculator below.
+    const exactMath = root.AKSI_MATH_INTELLIGENCE;
+    if (exactMath && typeof exactMath.isMathIntent === "function" &&
+        typeof exactMath.solve === "function" && exactMath.isMathIntent(q)) {
+      try {
+        const calculation = exactMath.solve(q);
+        const verification = typeof exactMath.verify === "function"
+          ? exactMath.verify(calculation.certificate)
+          : { ok: false, classification: "VERIFIER_UNAVAILABLE" };
+        if (calculation.ok && verification.ok) return {
+          handled: true, version: VERSION, route: "exact-rational-math",
+          statusText: "Точное рациональное вычисление выполнено и сертификат повторно проверен.",
+          text: calculation.explanation + "\n\nСертификат вычисления проверен повторным запуском независимого пути проверки AKSI Math Intelligence.",
+          calculation, certificate: calculation.certificate, verification,
+          proof: [{
+            type: "exact_rational_calculation",
+            protocol: calculation.certificate.protocol,
+            result: calculation.value,
+            verifier: "AKSI_MATH_INTELLIGENCE.verify",
+            verified: true
+          }]
+        };
+      } catch (_) {
+        // The expression may use a function outside the exact-rational grammar.
+        // Preserve the established calculator route instead of guessing.
+      }
+    }
     const semantic = root.AKSISemanticReasoning;
     if (semantic && typeof semantic.answer === "function") {
       const result = semantic.answer(q);
