@@ -6965,6 +6965,54 @@
         "Продолжить унификацию typed request/AST, memory/context contract, evidence receipt и learning feedback; не объединять несовместимые хранилища без миграции и тестов."
       ],
       "source_commit": "81eca13dc64dca628ec3998e5771e416ed30aebb"
+    },
+    {
+      "id": "20261227T021957Z-112",
+      "timestamp_utc": "2026-12-27T02:19:57Z",
+      "actor": "AKSI",
+      "type": "explicit-backend-bridge",
+      "title": "Подключён безопасный opt-in мост главного чата к каноническому backend",
+      "user_request": "Объединить главную страницу и backend, сохранив local-first режим и запрет неявного использования платных моделей.",
+      "actions": [
+        "Добавлен aksi-backend-bridge.js с allowlist путей, HTTPS-only origin policy (HTTP только localhost), timeout, credentials=omit и запретом redirects.",
+        "Главный чат теперь обращается к backend только при явном включении checkbox; перед отправкой сообщения проверяется generation status.",
+        "Chat payload отправляется только если backend сообщает mode=ollama, local_ollama_enabled=true и paid_api_providers_enabled=false. Offline и paid auto modes не получают содержимое запроса.",
+        "Диагностика главной страницы теперь проверяет /health и /api/chat/status вместо безусловного статуса backend disabled.",
+        "Согласован default backend URL с agent-network registry: https://aksi-backend-ym4b.onrender.com; старые 4v6n ссылки в LLM router и страницах приведены к каноническому endpoint.",
+        "Добавлены Node tests для origin validation, offline/paid mode gate, bounded session ID и Ollama route, а также расширен Playwright E2E главной страницы."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend bridge source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-20261227/aksi-backend-bridge.js"
+        },
+        {
+          "label": "Main homepage",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-20261227/index.html"
+        },
+        {
+          "label": "Browser E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/explicit-backend-bridge-20261227/tests/aksi-main-chat-browser-e2e.test.cjs"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "В Render workspace найдено шесть web services из одного backend repo; все последние deploys имеют status live.",
+        "На трёх Docker AKSI services нет service-level key AKSI_DATABASE_URL или AKSI_GENERATION_MODE; secrets from env groups may be omitted by listing.",
+        "В workspace не найдено PostgreSQL instance.",
+        "Backend generation gateway defaults to offline; only explicit ollama mode enables local Ollama, while auto may enable paid APIs."
+      ],
+      "limitations": [
+        "Изменения находятся в новой ветке и ещё не прошли CI.",
+        "Live HTTP probe через web не удался; успешные Render deploy records и CI smoke не заменяют browser-level live API test.",
+        "No live Ollama model or PostgreSQL database is configured/verified."
+      ],
+      "next_actions": [
+        "Run exact-head Node and browser E2E tests.",
+        "Verify canonical backend CORS and live /health + /api/chat/status from the deployed site.",
+        "Do not switch the server to PostgreSQL until a database is provisioned and SQLite data migration is backed up and validated."
+      ],
+      "source_commit": "8b55344c749358b339d1fba00099fceb5eeab97a"
     }
   ]
 }
