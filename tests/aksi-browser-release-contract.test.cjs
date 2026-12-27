@@ -46,6 +46,8 @@ assert.ok(inlineScript, "main inline application script must be present");
 assert.doesNotThrow(() => new vm.Script(inlineScript[1], { filename: "index-inline.js" }), "inline application script must parse without syntax errors");
 const ask = html.slice(askStart, askEnd);
 assert.ok(ask.includes("agent.execute"), "main chat must route answers through the agent orchestrator");
+assert.ok(ask.includes("memoryItems:sharedMemoryItems"), "typed memory results must reach the local reasoning route");
+assert.ok(ask.includes("sharedMemoryItems=memoryResult.items.slice(0,12)"), "main chat must bound the typed memory context passed to reasoning");
 assert.ok(ask.includes('action:"answer.respond"'), "main chat must use the registered answer action");
 assert.ok(ask.includes('kernel.runTask("answer.route"'), "a bounded kernel fallback must remain available");
 assert.ok(ask.includes('kernel.getModule("answer.router")'), "answer routing must require an initialized kernel module");
