@@ -31,7 +31,7 @@ async function run() {
     assert.match(result.text, /противоречие/i);
     knowledgeBase.clear();
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
-    root.AKSI_MATH_INTELLIGENCE = require("../aksi-math-intelligence.js");
+    require("../aksi-math-intelligence.js"); // UMD module attaches its API to globalThis.
     result = await router.answer("Команда - узнай погоду в Анапе");
     assert.equal(result.route, "weather");
     assert.match(result.text, /Погода для теста/);
