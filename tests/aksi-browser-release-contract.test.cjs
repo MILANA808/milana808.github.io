@@ -12,6 +12,9 @@ const evidenceTag = '<script src="/modules/claim-evidence.js?v=2"></script>';
 const routerTag = (html.match(/<script src="\/aksi-answer-router\.js\?v=\d+"><\/script>/) || [])[0] || "";
 const semanticTag = '<script src="/aksi-semantic-reasoning.js?v=3"></script>';
 const knowledgeTag = '<script src="/aksi-knowledge-base.js?v=2"></script>';
+const qBrowserTag = '<script src="/aksi-q-browser.js?v=0.3.0"></script>';
+const siteMemoryTag = '<script src="/aksi-q-site-memory.js?v=1"></script>';
+const memoryHubTag = '<script src="/aksi-memory-hub.js?v=1"></script>';
 assert.ok(html.includes(weatherTag), "weather adapter cache version must be refreshed");
 assert.ok(html.includes(routerTag), "answer router cache version must be refreshed");
 assert.ok(html.includes(evidenceTag), "claim evidence module must be loaded");
@@ -20,6 +23,8 @@ assert.ok(html.includes(knowledgeTag), "knowledge base cache version must be ref
 assert.ok(html.indexOf(weatherTag) < html.indexOf(routerTag), "weather adapter must load before router");
 assert.ok(html.indexOf(knowledgeTag) < html.indexOf(evidenceTag), "knowledge base must load before evidence module");
 assert.ok(html.indexOf(evidenceTag) < html.indexOf(routerTag), "claim evidence module must load before router");
+assert.ok(html.includes(qBrowserTag) && html.includes(siteMemoryTag) && html.includes(memoryHubTag), "homepage must load the shared memory modules");
+assert.ok(html.indexOf(qBrowserTag) < html.indexOf(siteMemoryTag) && html.indexOf(siteMemoryTag) < html.indexOf(memoryHubTag), "homepage memory modules must load in dependency order");
 assert.ok(html.indexOf(routerTag) < html.indexOf("async function ask(q)"), "router must load before chat handler");
 assert.ok(html.indexOf(semanticTag) < html.indexOf("async function ask(q)"), "semantic engine must load before chat handler");
 const cacheVersion = sw.match(/var CACHE = "aksi-shell-v(\d+)"/);
@@ -28,6 +33,11 @@ assert.match(sw, new RegExp("AKSI SW v" + cacheVersion[1]), "service worker head
 assert.ok(sw.includes('/\\/math-ai\\.html$/'), "dedicated Math AI page must use network-first to avoid stale cached UI");
 assert.ok(Number(cacheVersion[1]) > 311, "service worker cache must invalidate the v311 shell");
 assert.ok(sw.includes("/aksi-.*\\.js$/"), "JavaScript assets must use network-first strategy");
+
+const mathAiPage = fs.readFileSync(path.join(root, "math-ai.html"), "utf8");
+assert.ok(mathAiPage.includes(qBrowserTag) && mathAiPage.includes(siteMemoryTag) && mathAiPage.includes(memoryHubTag), "Math AI must load the shared memory modules");
+assert.ok(mathAiPage.indexOf(qBrowserTag) < mathAiPage.indexOf(siteMemoryTag) && mathAiPage.indexOf(siteMemoryTag) < mathAiPage.indexOf(memoryHubTag), "Math AI memory modules must load in dependency order");
+assert.match(mathAiPage, /общей IndexedDB-памяти AKSI/, "Math AI must disclose the shared local memory store");
 
 const askStart = html.indexOf("async function ask(q)");
 const askEnd = html.indexOf("async function diagnostics()", askStart);
@@ -57,7 +67,7 @@ assert.ok(html.includes('id="aksiKernelStatus"'), "homepage must expose kernel r
 assert.ok(html.includes('/modules/aksi-system-kernel.js?v=1'), "homepage must load the kernel API");
 assert.ok(html.includes('/system/aksi-boot.js?v=1'), "homepage must load the kernel bootstrap");
 assert.match(sw, /var CACHE = "aksi-shell-v(\d+)"/);
-assert.ok(html.indexOf('src="/aksi-answer-router.js?v=6"') < html.indexOf('src="/system/aksi-boot.js?v=1"'), "kernel boot must run after answer router loads");
+assert.ok(html.indexOf(routerTag) < html.indexOf('src="/system/aksi-boot.js?v=1"'), "kernel boot must run after answer router loads");
 assert.match(html, /async function runAnswerSelfTest\(\)/, "local answer self-test must be implemented");
 const selfTestStart = html.indexOf("async function runAnswerSelfTest()");
 const selfTestEnd = html.indexOf("$('runAnswerSelfTest').addEventListener", selfTestStart);
