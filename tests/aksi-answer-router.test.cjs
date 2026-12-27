@@ -168,6 +168,8 @@ async function run() {
     result = await router.answer("Что ты помнишь о проекте AKSI?", { memoryItems });
     assert.equal(result.route, "memory-recall");
     assert.match(result.text, /сохранённую заметку/);
+    assert.equal(result.proof.length, 0, "memory provenance must not be mislabeled as a formal proof");
+    assert.ok(result.reasoning.length > 0);
     assert.equal(delegatedOptions.options.memoryItems[0].key, "project-goal");
 
     root.AKSI_UNIFIED_CORE = {
