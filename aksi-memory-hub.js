@@ -326,12 +326,12 @@
     storageKey = clean(storageKey, 160);
     markerKey = clean(markerKey, 160);
     if (!storageKey || !markerKey || !root.localStorage) return { ok: false, imported: 0, reason: "legacy_storage_unavailable" };
+    let imported = 0;
     try {
       if (root.localStorage.getItem(markerKey) === "1") return { ok: true, imported: 0, alreadyMigrated: true };
       const raw = root.localStorage.getItem(storageKey);
       const legacy = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(legacy)) return { ok: false, imported: 0, reason: "legacy_format_invalid" };
-      let imported = 0;
       for (let i = 0; i < legacy.length; i++) {
         const item = legacy[i];
         const text = clean(item && (item.text || item.value), 1600);
@@ -345,7 +345,7 @@
       root.localStorage.removeItem(storageKey);
       return { ok: true, imported, legacyRemoved: true };
     } catch (error) {
-      return { ok: false, imported: 0, reason: "legacy_migration_failed", error: String(error && error.message || error) };
+      return { ok: false, imported, reason: "legacy_migration_failed", error: String(error && error.message || error) };
     }
   }
 
