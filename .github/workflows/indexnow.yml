@@ -1,6 +1,10 @@
 name: AKSI IndexNow notification
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/indexnow.yml"
+      - "robots.txt"
   push:
     branches: [main]
     paths:
@@ -27,7 +31,35 @@ permissions:
   contents: read
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow and validate embedded scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby - <<'RUBY'
+          require "yaml"
+          workflow = YAML.load_file(".github/workflows/indexnow.yml")
+          steps = workflow.dig("jobs", "notify-search-engines", "steps")
+          python_step = steps.find { |step| step["name"] == "Detect changed public URLs" }
+          notify_step = steps.find { |step| step["name"] == "Notify IndexNow participating search engines" }
+          python = python_step.fetch("run")[/python - <<'PY'\\n(.*?)\\nPY/m, 1]
+          raise "embedded Python script not found" unless python
+          File.write("/tmp/indexnow-urls.py", python)
+          File.write("/tmp/indexnow-notify.sh", notify_step.fetch("run"))
+          puts "Workflow YAML and embedded scripts extracted."
+          RUBY
+          python -m py_compile /tmp/indexnow-urls.py
+          bash -n /tmp/indexnow-notify.sh
+          grep -q 'agent-network/index.html' .github/workflows/indexnow.yml
+          grep -q 'diary/diary.json' .github/workflows/indexnow.yml
+          echo "IndexNow workflow syntax and URL mapping checks passed."
+
   notify-search-engines:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
