@@ -29,7 +29,7 @@ assert.match(mathAiPage, /showMathEvidence\(routed\)/, "Math AI page must displa
 async function run() {
   const root = globalThis;
   const previous = {};
-  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSI_MATH_INTELLIGENCE","AKSI_POLYNOMIAL_PROOF","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
+  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSI_MATH_INTELLIGENCE","AKSI_POLYNOMIAL_PROOF","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM","AKSI_UNIFIED_CORE"]) previous[name] = root[name];
   try {
     root.AKSIClaimEvidence = require("../modules/claim-evidence.js");
     root.AKSIWeather = {
@@ -124,7 +124,40 @@ async function run() {
     result = await router.answer("почему небо голубое?");
     assert.equal(result.route, "honest-abstention");
     assert.match(result.text, /не могу надёжно ответить/);
-    console.log("AKSI answer router tests: OK (weather, semantic, knowledge graph, contradictions, math, web, abstention)");
+
+    let delegatedOptions = null;
+    root.AKSI_UNIFIED_CORE = {
+      answer: async (query, options) => {
+        delegatedOptions = { query, options };
+        return {
+          text: "Ответ из локального генератора.",
+          source: "aksi-native-dna-topology",
+          mode: "retrieval_recombination",
+          reasoning: ["retrieval/recombination"]
+        };
+      }
+    };
+    result = await router.answer("вопрос для единого ядра", { system: "контекст", history: [{ role: "user", content: "раньше" }] });
+    assert.equal(result.route, "unified-core");
+    assert.equal(result.coreResult.source, "aksi-native-dna-topology");
+    assert.match(result.text, /локального генератора/);
+    assert.equal(delegatedOptions.query, "вопрос для единого ядра");
+    assert.equal(delegatedOptions.options.system, "контекст");
+    assert.equal(delegatedOptions.options.history.length, 1);
+    assert.equal(delegatedOptions.options.useWeb, false);
+
+    root.AKSI_UNIFIED_CORE = {
+      answer: async () => ({ text: "Недостаточно локальных данных.", mode: "transparent_abstention" })
+    };
+    result = await router.answer("совершенно неизвестный вопрос");
+    assert.equal(result.route, "unified-core");
+    assert.match(result.statusText, /честное воздержание/);
+
+    root.AKSI_UNIFIED_CORE = { answer: async () => { throw new Error("private internal detail"); } };
+    result = await router.answer("вопрос при сбое ядра");
+    assert.equal(result.route, "unified-core-error");
+    assert.ok(!result.text.includes("private internal detail"));
+    console.log("AKSI answer router tests: OK (weather, semantic, knowledge graph, contradictions, math, web, unified core, abstention)");
   } finally {
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) delete root[name]; else root[name] = value;
