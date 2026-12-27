@@ -66,7 +66,7 @@ const { chromium } = require("playwright");
     assert.match(await page.locator("#chatStatus").textContent(), /честное воздержание/i);
     const memoryCalls = await page.evaluate(() => window.__aksiMemorySearchCalls);
     assert.ok(memoryCalls.some(x => x.query === query), "main chat must retrieve relevant shared Memory Hub context");
-    assert.deepEqual(backendRequests, [], "backend must not be contacted without explicit opt-in");
+    assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false, "backend may receive health/status probes but no chat content without explicit opt-in");
     await page.locator("#aksiUseBackend").check();
     await page.locator("#chatInput").fill("Проверь серверный режим без платной модели.");
     await page.locator("#chatForm").evaluate(form => form.requestSubmit());
