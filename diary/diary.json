@@ -7165,7 +7165,8 @@
         "При явном включении серверной Ollama тот же контекст может передаваться backend; backend получает текст только после healthy /health и при mode=ollama, local_ollama_enabled=true, paid_api_providers_enabled=false.",
         "Серверный bridge расположен до локальных cognition early-return paths; E2E проверяет, что явный opt-in не обходится ранним ответом локальной когниции.",
         "Добавлены Playwright сценарии: Memory Hub retrieval, отсутствие сетевого вызова по умолчанию, offline mode без передачи сообщения, mocked Ollama с проверкой переданного memory context.",
-        "Обновлены client endpoints, статические runtime/product contract tests, документация и дневник."
+        "Обновлены client endpoints, статические runtime/product contract tests, документация и дневник.",
+        "Playwright обнаружил автоматический диагностический GET /health и GET /api/chat/status при загрузке страницы; это не передаёт пользовательский текст. E2E изменён: проверяет отсутствие POST /api/chat до явного opt-in, а не отсутствие безопасных status probes."
       ],
       "artifacts": [
         {
@@ -7192,7 +7193,8 @@
         "Branch has not passed exact-head CI yet.",
         "No live Ollama runtime or PostgreSQL instance was verified.",
         "The browser E2E mocks backend HTTP; live CORS and live Ollama generation remain unverified.",
-        "Server-side dialogue memory is stored in SQLite unless deployment env config overrides it; durability across free-host restarts is not guaranteed."
+        "Server-side dialogue memory is stored in SQLite unless deployment env config overrides it; durability across free-host restarts is not guaranteed.",
+        "Status-only health probes may run during diagnostics without opt-in; no user prompt or memory is sent until the server checkbox is enabled and Ollama gate passes."
       ],
       "next_actions": [
         "Run exact-head Node, static, and browser E2E checks.",
