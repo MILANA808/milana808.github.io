@@ -96,7 +96,7 @@ jobs:
                   urls.add(base + "/chat/")
           result = json.dumps(sorted(urls), separators=(",", ":"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("list=" + result + "\\n")
+              out.write("list=" + result + chr(10))
           print("Changed URLs:", result)
           PY
       - name: Allow Pages deployment to settle
