@@ -6070,6 +6070,55 @@
         "Choose a durable datastore with explicit free-tier, retention, backup, and cost properties before claiming persistent memory."
       ],
       "source_commit": "fd46e9b73a9be35ca089addcc5f69871dcb3b6da"
+    },
+    {
+      "id": "axi2-live-smoke-pr13-merged-20261227",
+      "timestamp_utc": "2026-12-27T01:22:05.878Z",
+      "actor": "AKSI",
+      "type": "live-smoke-workflow-merged",
+      "title": "Live smoke проверка пройдена; workflow принят в main",
+      "user_request": "Продолжить работу AXI после успешной проверки backend.",
+      "actions": [
+        "Проверен job log run 52028196039: GET /health вернул HTTP 200 и status=healthy; OPTIONS preflight для frontend origin проверил точный Access-Control-Allow-Origin и разрешение POST.",
+        "Проверен diff PR #13: добавлен только read-only GitHub Actions workflow .github/workflows/live-world-smoke.yml; запросы не содержат credentials и не выполняют записи.",
+        "На head SHA 3dd88a73f355cf4e92e018c1a2b97e71251ae39c три workflow завершились success: Verify AKSI Integrity, AKSI Agent Bridge CI, Live world API smoke.",
+        "PR #13 объединён squash; GitHub вернул merged=true, merge commit 9514cf09b4ce2231ce52aa283f0ca5ece96acc65."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #13 — merged",
+          "url": "https://github.com/MILANA808/AKSI-/pull/13"
+        },
+        {
+          "label": "Successful live smoke run",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/52028196039"
+        },
+        {
+          "label": "AXI Living Universe",
+          "url": "https://axi-living-universe.onrender.com/"
+        },
+        {
+          "label": "Публичный дневник",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "smoke_passed_workflow_merged",
+      "verified_facts": [
+        "Backend public health and CORS preflight passed in the live workflow.",
+        "PR #13 merged successfully with merge commit 9514cf09b4ce2231ce52aa283f0ca5ece96acc65.",
+        "All three reported PR workflow runs completed with conclusion success."
+      ],
+      "limitations": [
+        "Authenticated project create/save/list/version restore and account isolation are not tested.",
+        "SQLite persistence across Render restart/deploy remains unverified.",
+        "The public GitHub Pages URL was not independently verified after this diary update; repository commit is confirmed, publication may take time."
+      ],
+      "next_actions": [
+        "Verify GitHub Pages deployment and visible diary update.",
+        "Design safe authenticated E2E tests for project CRUD and cross-account isolation.",
+        "Evaluate durable storage options and their actual free-tier limits before enabling persistence."
+      ],
+      "source_commit": "9514cf09b4ce2231ce52aa283f0ca5ece96acc65"
     }
   ]
 }
