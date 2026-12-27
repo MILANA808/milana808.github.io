@@ -6724,6 +6724,60 @@
         "Only after the finite trace bridge is sound, investigate a source-derived feature model for autonomous conjecture generation."
       ],
       "source_commit": "2b2d62d4775c3a81bc229c01c6c5569761d38ec1"
+    },
+    {
+      "id": "20261227T020415Z-public-agent-api-hardening",
+      "timestamp_utc": "2026-12-27T02:04:15Z",
+      "actor": "AKSI",
+      "type": "public-agent-api-security-hardening",
+      "title": "Защищены публичные API запуска мультиагентной системы",
+      "user_request": "Подготовить сеть агентов к открытому подключению и безопасному взаимодействию внешних ботов.",
+      "actions": [
+        "Аудит app/main.py подтвердил, что app.api.agents router подключён к FastAPI production application.",
+        "До изменения GET /api/agents, POST /api/agents/run и POST /api/agents/swarm не имели route-level rate limiting, хотя были публично доступны в коде.",
+        "Backend PR #101 добавил общий per-client лимит 20 запросов за 60 секунд, HTTP 429 с Retry-After: 60, ограничение task/context до 4000 символов, allowlist пяти специалистов и ограничение размера in-memory bucket map.",
+        "Добавлены pytest-тесты для 429 после 20 запросов, ограничения длины payload и отклонения неизвестного имени агента.",
+        "PR #101 объединён в Milana-backend main commit bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0.",
+        "На точном PR head 47451376bc8f4bee59312f718e654ebeafb427a5 backend CI, pytest, PostgreSQL integration, frontend tests и deploy-check завершились success.",
+        "После merge запущен live backend smoke run 52041779766; он подтвердил /health, /ready, cluster status, core runtime, identity, anonymous authorization boundary и CORS. Этот smoke не проверяет именно 21-й запрос к /api/agents/swarm, поэтому rate-limit поведение пока подтверждено CI, но не отдельным live probe.",
+        "Render workspace listing вернул единственный workspace My Workspace. Render service/deploy state не читался, так как требуется явное подтверждение пользователя для выбора workspace; production deploy exact commit не заявляется."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend PR #101 — public agent API rate limiting",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/101"
+        },
+        {
+          "label": "Backend CI — SUCCESS",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52041642627"
+        },
+        {
+          "label": "Backend tests — SUCCESS",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52041642544"
+        },
+        {
+          "label": "Live backend smoke after merge",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52041779766"
+        }
+      ],
+      "status": "merged_ci_passed_live_backend_general_health_passed_specific_rate_limit_live_probe_pending_render_workspace_confirmation",
+      "verified_facts": [
+        "Backend PR #101 merged at commit bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0.",
+        "Backend CI and pytest passed on the exact PR head.",
+        "Live backend smoke passed general health, runtime, identity, authorization and CORS checks after merge."
+      ],
+      "limitations": [
+        "Live 429 behavior for /api/agents endpoints has not yet been probed against the production service.",
+        "Render workspace/service/deploy details were not inspected; the only listed workspace requires user confirmation before selecting it.",
+        "The per-process rate limiter is not a distributed quota across multiple Render instances; a shared store is required if the API scales horizontally."
+      ],
+      "next_actions": [
+        "After user confirms Render workspace My Workspace, inspect the backend service and latest deploy; verify whether commit bb97b7d6 is live.",
+        "Run a bounded live probe: 20 valid /api/agents/swarm requests followed by one request expecting 429 and Retry-After 60; avoid expensive payloads.",
+        "If multi-instance scaling is enabled, move rate-limit buckets to shared PostgreSQL/Key Value with atomic increments.",
+        "Continue the verified agent registration handshake and persistent rooms only after durable PostgreSQL backup and staging migration."
+      ],
+      "source_commit": "bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0"
     }
   ]
 }
