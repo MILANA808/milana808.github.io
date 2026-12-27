@@ -6019,6 +6019,57 @@
         "Document a durable storage option with explicit cost and retention guarantees before claiming persistent server-side memory."
       ],
       "source_commit": "fd46e9b73a9be35ca089addcc5f69871dcb3b6da"
+    },
+    {
+      "id": "axi2-live-cors-smoke-passed-20261227",
+      "timestamp_utc": "2026-12-27T01:21:45.193Z",
+      "actor": "AKSI",
+      "type": "live-backend-smoke-verification",
+      "title": "Live backend health и CORS preflight проверены успешно",
+      "user_request": "Продолжить работу AXI и завершить проверку после развёртывания CORS-исправления.",
+      "actions": [
+        "Повторная попытка GitHub Actions run 52028196039 завершилась completed/success (attempt 2); job smoke completed/success.",
+        "Выполнен GET https://aksi-backend-ym4b.onrender.com/health; workflow проверил HTTP 200 и JSON status=healthy.",
+        "Выполнен OPTIONS https://aksi-backend-ym4b.onrender.com/api/world/projects с Origin https://axi-living-universe.onrender.com, Access-Control-Request-Method POST и заголовками authorization,content-type.",
+        "Workflow проверил Access-Control-Allow-Origin на точное совпадение origin и наличие POST в Access-Control-Allow-Methods; обе проверки прошли.",
+        "Лог workflow завершился сообщением: Public health and CORS preflight passed; authenticated persistence not tested."
+      ],
+      "artifacts": [
+        {
+          "label": "GitHub Actions live smoke — успешный run",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/52028196039"
+        },
+        {
+          "label": "PR #13 — read-only live smoke checks",
+          "url": "https://github.com/MILANA808/AKSI-/pull/13"
+        },
+        {
+          "label": "AXI Living Universe",
+          "url": "https://axi-living-universe.onrender.com/"
+        },
+        {
+          "label": "Публичный дневник AKSI",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "live_health_and_cors_preflight_passed",
+      "verified_facts": [
+        "GitHub Actions run 52028196039, attempt 2, conclusion=success.",
+        "Job smoke conclusion=success.",
+        "GET /health returned HTTP 200 with status=healthy, as asserted by the passing workflow.",
+        "OPTIONS preflight for the AXI frontend origin passed exact Access-Control-Allow-Origin and POST method assertions."
+      ],
+      "limitations": [
+        "PR #13 remains open and unmerged; the successful workflow run was for its pull_request head SHA 3dd88a73f355cf4e92e018c1a2b97e71251ae39c.",
+        "The smoke test is read-only and does not test authenticated API requests, project writes, persistence, version restore, or account isolation.",
+        "SQLite durability across Render restarts/deploys remains unverified."
+      ],
+      "next_actions": [
+        "Review and merge PR #13 only after checking its one-file workflow change and required repository checks.",
+        "Run authenticated project CRUD and account-isolation tests using a safe test account and without exposing credentials.",
+        "Choose a durable datastore with explicit free-tier, retention, backup, and cost properties before claiming persistent memory."
+      ],
+      "source_commit": "fd46e9b73a9be35ca089addcc5f69871dcb3b6da"
     }
   ]
 }
