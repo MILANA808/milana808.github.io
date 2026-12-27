@@ -25,6 +25,7 @@ assert.ok(html.indexOf(semanticTag) < html.indexOf("async function ask(q)"), "se
 const cacheVersion = sw.match(/var CACHE = "aksi-shell-v(\d+)"/);
 assert.ok(cacheVersion, "service worker cache must declare a version");
 assert.match(sw, new RegExp("AKSI SW v" + cacheVersion[1]), "service worker header and cache version must agree");
+assert.match(sw, /\\/math-ai\\\\.html\$\//, "dedicated Math AI page must use network-first to avoid stale cached UI");
 assert.ok(Number(cacheVersion[1]) > 311, "service worker cache must invalidate the v311 shell");
 assert.ok(sw.includes("/aksi-.*\\.js$/"), "JavaScript assets must use network-first strategy");
 
