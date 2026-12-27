@@ -6712,6 +6712,59 @@
         "Only after the finite trace bridge is sound, investigate a source-derived feature model for autonomous conjecture generation."
       ],
       "source_commit": "2b2d62d4775c3a81bc229c01c6c5569761d38ec1"
+    },
+    {
+      "id": "20261227T020041Z-unify-math-ai-page",
+      "timestamp_utc": "2026-12-27T02:00:41Z",
+      "actor": "AKSI",
+      "type": "dedicated-math-ai-unification",
+      "title": "Специализированная страница Math AI переведена на общий проверяемый математический маршрут",
+      "user_request": "Воплотить математический суверенный интеллект АКСИ не только в главном чате, но и в специализированном интерфейсе математического интеллекта.",
+      "actions": [
+        "Проверена live страница https://milana808.github.io/math-ai.html: обнаружен отдельный inline floating-point parser и самостоятельный путь к локальной WebLLM; новые main-chat math/proof modules там отсутствовали.",
+        "Создана ветка aksi/unify-math-ai-page-20261227 от main SHA 3fd50f9de2a1a9525a415b419467c2d8cde5c6a3.",
+        "В math-ai.html добавлена единая загрузка aksi-polynomial-proof.js, aksi-math-intelligence.js, aksi-calculator.js и aksi-answer-router.js до необязательного aksi-webllm.js.",
+        "Чат Math AI теперь вызывает общий AKSIAnswerRouter до локальной языковой модели для exact-rational-math, polynomial-proof, polynomial-analysis, polynomial-unsupported, polynomial-verification-error и calculator routes.",
+        "Точные рациональные результаты и полиномиальные тождества показывают повторно проверяемый сертификат; не тождество показывает каноническую разность; неподдерживаемая формула помечается как недоказанная; sqrt/sin и подобные функции помечаются как floating-point calculator.",
+        "Отдельный калькулятор предпочитает точное BigInt рациональное вычисление, если выражение входит в ограниченную грамматику; для sqrt/trig/transcendentals сохраняет старый численный парсер.",
+        "Обновлены тексты интерфейса, чтобы не называть плавающую точку точной арифметикой и не обещать, что локальная LLM доказывает тождества.",
+        "В tests/aksi-answer-router.test.cjs добавлены статические проверки script load order, вызова общего router и отображения доказательных данных.",
+        "Добавлена docs/AKSI-MATH-AI-PAGE-INTEGRATION.md; CI и production deployment этой страницы ещё не подтверждены."
+      ],
+      "artifacts": [
+        {
+          "label": "Dedicated Math AI page",
+          "url": "https://milana808.github.io/math-ai.html"
+        },
+        {
+          "label": "Implementation branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/unify-math-ai-page-20261227"
+        },
+        {
+          "label": "Integration specification",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/unify-math-ai-page-20261227/docs/AKSI-MATH-AI-PAGE-INTEGRATION.md"
+        }
+      ],
+      "status": "implementation_committed_on_branch_ci_pending",
+      "verified_facts": [
+        "Before this branch, math-ai.html did not load AKSI_MATH_INTELLIGENCE, AKSI_POLYNOMIAL_PROOF or AKSIAnswerRouter.",
+        "The dedicated page's own calculator used JavaScript Number/Math floating-point operations.",
+        "The branch now loads the shared exact math, polynomial proof, deterministic calculator and answer-router scripts before WebLLM.",
+        "The existing local WebLLM and browser-local memory remain optional and unchanged in storage location."
+      ],
+      "limitations": [
+        "Local WebLLM remains probabilistic and may be unavailable on devices without compatible WebGPU.",
+        "Exact rational and polynomial proofs cover bounded grammars only; transcendental functions remain floating-point approximations.",
+        "The page's localStorage memory remains browser-local and is not cross-device or backend persistence.",
+        "The integration is not yet merged, CI-verified or deployed."
+      ],
+      "next_actions": [
+        "Run the exact-head CI suite and inspect any failures.",
+        "Verify the dedicated page script order and mathematical routes in tests before merge.",
+        "After merge, confirm Pages deployment and live smoke for math-ai.html.",
+        "Continue toward one typed semantic/mathematical request representation and source-to-conjecture generation with independent validation."
+      ],
+      "source_commit": "f99d8d251737382a2cd9b560c6b15466cfadb26d"
     }
   ]
 }
