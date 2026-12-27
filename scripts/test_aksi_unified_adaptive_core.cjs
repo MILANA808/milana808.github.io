@@ -68,6 +68,13 @@ const Core = require("../aksi-unified-adaptive-core.js");
   assert.equal(noRecall.mode, "transparent_abstention");
   assert.equal(noRecall.route, "memory-recall-empty");
   assert.match(noRecall.text, /не нашла совпадающих записей/);
+  const sessionRecall = await Core.answer("Что ты помнишь о проекте AKSI?", {
+    memoryItems: [],
+    history: [{ role: "user", content: "Я строю математический интеллект AKSI." }]
+  });
+  assert.equal(sessionRecall.mode, "memory_recall");
+  assert.match(sessionRecall.text, /Я строю математический интеллект AKSI/);
+  assert.ok(sessionRecall.reasoning.some(item => item.kind === "dialogue_turn" && item.source === "current-session-history"));
   const ordinaryQuery = await Core.answer("Что такое математика?", {
     memoryItems: [{ kind: "note", key: "project", value: "irrelevant", text: "irrelevant", relevance: 0.01 }]
   });
