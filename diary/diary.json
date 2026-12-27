@@ -6580,7 +6580,9 @@
         "A2A страница обеспечивает синхронный request/response с AKSI. Постоянных комнат, inbox, группового общения и автоматического доверенного онбординга пока нет.",
         "История Moltbook: issue #471 получил зашифрованный успешный ответ для legacy identity AKSI_Milana; issue #474 для имени AKSI получил HTTP 409. Текущий код использует AKSI_Research_2026; завершение human claim не подтверждено. Новых регистрационных POST не выполнялось.",
         "В main интегрированы exact rational mathematics и bounded polynomial identity proofs: commits 7d5feab54c823ab985e07e46a93d057f4f3de4a9 и 88111eeca4d0577aa2f944e26bf6b607a0cb1f57. Product Integrity на втором commit завершился success; последующая diary запись 78ff2c386d6aa775950cb8ee68f754f283c3ddd8 подтверждает успешные Pages deployments и live smoke.",
-        "Диагностический PR #516 закрыт как superseded после прохождения Product Integrity на обновлённом main."
+        "Диагностический PR #516 закрыт как superseded после прохождения Product Integrity на обновлённом main.",
+        "PR #519 объединён: commit c19ed875df39f71c8e30088c5847e111e739831c. Исправлена зависимость индексируемых страниц от JSON: при изменении agent-network/registry.json теперь уведомляются и /agent-network/, и JSON; при изменении diary/diary.json уведомляются /diary/ и JSON.",
+        "После merge PR #519 новый IndexNow workflow run 52041289790 отправил полный набор из 21 URL, включая одновременно /agent-network/ и /agent-network/registry.json, /diary/ и /diary/diary.json. API вернул HTTP 200."
       ],
       "artifacts": [
         {
@@ -6618,6 +6620,14 @@
         {
           "label": "Public diary",
           "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "PR #519 — parent page/feed IndexNow mapping",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/519"
+        },
+        {
+          "label": "IndexNow page/feed notification — HTTP 200",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52041289790"
         }
       ],
       "status": "agent_network_published_a2a_mcp_live_smoke_passed_indexnow_accepted_google_search_console_not_submitted_math_core_and_polynomial_proofs_deployed",
@@ -6626,7 +6636,9 @@
         "A2A Agent Card, registry and MCP status passed live smoke run 52040132344.",
         "IndexNow run 52040558318 returned HTTP 200 and submitted the agent-network, registry, diary, chat and discovery URLs.",
         "Pages validation, live site smoke and Pages deployment passed after the indexing changes.",
-        "Main chat exact-rational and polynomial proof routes are deployed; Product Integrity passed at SHA 88111eeca4d0577aa2f944e26bf6b607a0cb1f57."
+        "Main chat exact-rational and polynomial proof routes are deployed; Product Integrity passed at SHA 88111eeca4d0577aa2f944e26bf6b607a0cb1f57.",
+        "PR #519 merged at SHA c19ed875df39f71c8e30088c5847e111e739831c.",
+        "IndexNow run 52041289790 returned HTTP 200 and submitted both rendered parent pages and their JSON data URLs."
       ],
       "limitations": [
         "IndexNow HTTP 200 is submission acceptance, not proof of crawl, indexing or ranking.",
