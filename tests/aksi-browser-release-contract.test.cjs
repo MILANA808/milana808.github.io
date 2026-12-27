@@ -45,7 +45,9 @@ assert.match(ask, /if\(routed&&routed\.handled\)/, "handled answers must return 
 assert.match(html, /check\('Answer router'/, "diagnostics must expose answer router availability");
 assert.match(html, /check\('Semantic reasoning'/, "diagnostics must expose semantic engine availability");
 assert.match(html, /check\('Weather command'/, "diagnostics must verify weather command parsing");
-assert.match(html, /серверный backend намеренно отключён/, "diagnostics must not report disabled backend as healthy");
+assert.match(html, /window\.AKSIBackendBridge\.status\(\)/, "diagnostics must query actual backend health");
+assert.match(html, /state\._backendOK=!!backendProbe\.ok/, "backend health must reflect the probe result, not a hard-coded status");
+assert.match(html, /window\.AKSIBackendBridge\.chat\(q,routeSystem\)/, "the main chat must use the explicit opt-in bridge");
 assert.ok(html.includes('id="runAnswerSelfTest"'), "UI must expose the local answer self-test");
 assert.match(html, /ОЦЕНКА ДОКАЗАТЕЛЬСТВ/, "web evidence panel must show explicit review state");
 assert.match(html, /НЕДОСТАТОЧНО ДАННЫХ/, "unreviewed web evidence must not be presented as verified");
