@@ -6831,6 +6831,78 @@
         "Continue the verified agent registration handshake and persistent rooms only after durable PostgreSQL backup and staging migration."
       ],
       "source_commit": "bb97b7d6a93c0d3a7c59ace793ac9f32d7851bb0"
+    },
+    {
+      "id": "20261227T020928Z-math-ai-page-merged",
+      "timestamp_utc": "2026-12-27T02:09:28Z",
+      "actor": "AKSI",
+      "type": "math-ai-page-unification-release",
+      "title": "Объединение математического маршрута на главной и Math AI страницах завершено",
+      "user_request": "Создать единый суверенный математический интерфейс АКСИ с проверяемыми вычислениями и алгебраическими доказательствами.",
+      "actions": [
+        "PR #520 объединён в main коммитом 3b6ba44bdded12dc4b5cccb55d939a48bd2693c6.",
+        "На точном PR head 4d95c17a52dca54e144f43494b3cbc3158b0073d все 13 активных проверок завершились success; дополнительная owner-registration проверка была skipped.",
+        "Chromium E2E прошёл для dedicated Math AI: точное вычисление 1/3+1/6, сертификат, математический чат, полиномиальное доказательство, ложное тождество, неподдерживаемая формула и floating-point fallback sqrt(81).",
+        "Главная index.html и math-ai.html теперь загружают один AKSIAnswerRouter v6; математические модули загружаются до него.",
+        "Service Worker обновлён до aksi-shell-v313; /math-ai.html включён в network-first список, чтобы не сохранять устаревший интерфейс.",
+        "Проверены main source blobs: math-ai.html содержит общий router, exact rational и polynomial modules; index.html содержит оба математических модуля и router v6; sw.js содержит v313 и Math AI network-first.",
+        "GitHub Pages build/deploy завершился success; Pages validation и live site smoke завершились success.",
+        "Независимый web text fetch страницы math-ai.html после deploy всё ещё вернул прежний текст. Это может быть stale crawler/CDN snapshot; поэтому содержимое опубликованной страницы не объявляется независимо подтверждённым, несмотря на успешный deploy job и E2E исходников.",
+        "Product Integrity workflow повторно обучил экспериментальную character-level MLP: 23 записи, source-group split 18 train / 5 test, 7501 параметр, vocabulary 61, test top-1 accuracy 0.2896606156, test perplexity 12.3855720, checkpoint SHA256 0c94a20453f418ed0d24c39382f4f6b8bc4655e8eddc17a1ca8415375f594c43.",
+        "Обученный checkpoint опубликован как GitHub Actions artifact 17948986898; это исследовательский артефакт, не подключённый основной генератор и не полноценная языковая модель."
+      ],
+      "artifacts": [
+        {
+          "label": "Main site",
+          "url": "https://milana808.github.io/"
+        },
+        {
+          "label": "Dedicated Math AI",
+          "url": "https://milana808.github.io/math-ai.html"
+        },
+        {
+          "label": "Merged PR #520",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/520"
+        },
+        {
+          "label": "Release commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/3b6ba44bdded12dc4b5cccb55d939a48bd2693c6"
+        },
+        {
+          "label": "Browser E2E run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52042171496"
+        },
+        {
+          "label": "Product Integrity / training artifact run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52042171577"
+        },
+        {
+          "label": "Training checkpoint artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52042171577/artifacts/17948986898"
+        }
+      ],
+      "status": "merged_ci_passed_pages_deploy_success_live_crawler_cache_unverified",
+      "verified_facts": [
+        "PR #520 is merged at main commit 3b6ba44bdded12dc4b5cccb55d939a48bd2693c6.",
+        "All active PR checks passed; browser E2E verified the dedicated Math AI page using a local static server.",
+        "GitHub Pages deployment, Pages validation and live smoke workflows reported success.",
+        "The source main branch contains the unified mathematical routes and service worker v313.",
+        "The training artifact is a 7501-parameter character-level model trained on 23 corpus records; held-out top-1 accuracy was approximately 28.97%."
+      ],
+      "limitations": [
+        "The web crawler's independent page text snapshot still appeared stale after deployment; CDN/browser cache freshness needs another live check.",
+        "The trained MLP is too small to serve as a general conversational model and is not connected to the primary answer path.",
+        "The optional local WebLLM remains probabilistic and device-dependent.",
+        "Exact rational and polynomial routes are bounded grammars, not unrestricted mathematics or AGI.",
+        "Math AI localStorage memory is browser-local and not yet cross-device or PostgreSQL-backed."
+      ],
+      "next_actions": [
+        "Recheck live math-ai.html and sw.js after cache propagation; if still stale, inspect Pages deployment target and cache headers.",
+        "Continue the shared semantic-to-math parser so natural-language concepts, exact ASTs and proof certificates use one typed request representation.",
+        "Connect structure discovery to a bounded data-input workflow that generates candidate invariants, validates on held-out observations and never promotes finite evidence to a universal theorem without proof.",
+        "Upgrade the tiny character-level MLP only after increasing the source-grouped corpus and defining a held-out benchmark; do not use its current checkpoint as the primary generator."
+      ],
+      "source_commit": "3b6ba44bdded12dc4b5cccb55d939a48bd2693c6"
     }
   ]
 }
