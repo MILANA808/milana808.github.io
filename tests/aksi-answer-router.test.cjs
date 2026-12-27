@@ -4,6 +4,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 const router = require("../aksi-answer-router.js");
 
+const homePage = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const homePoly = homePage.indexOf('<script src="/aksi-polynomial-proof.js');
+const homeRational = homePage.indexOf('<script src="/aksi-math-intelligence.js');
+const homeRouter = homePage.indexOf('<script src="/aksi-answer-router.js?v=6');
+assert.ok(homePoly >= 0 && homePoly < homeRouter, "Homepage must load polynomial proof before answer router");
+assert.ok(homeRational >= 0 && homeRational < homeRouter, "Homepage must load exact rational core before answer router");
+assert.ok(homeRouter >= 0, "Homepage must use the current answer-router cache version");
 const mathAiPage = fs.readFileSync(path.join(__dirname, "../math-ai.html"), "utf8");
 const polyScript = mathAiPage.indexOf('<script src="/aksi-polynomial-proof.js');
 const rationalScript = mathAiPage.indexOf('<script src="/aksi-math-intelligence.js');
