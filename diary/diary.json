@@ -6903,6 +6903,47 @@
         "Upgrade the tiny character-level MLP only after increasing the source-grouped corpus and defining a held-out benchmark; do not use its current checkpoint as the primary generator."
       ],
       "source_commit": "3b6ba44bdded12dc4b5cccb55d939a48bd2693c6"
+    },
+    {
+      "id": "20261227T021310Z-110",
+      "timestamp_utc": "2026-12-27T02:13:10Z",
+      "actor": "AKSI",
+      "type": "runtime-integration-rebase",
+      "title": "Повторное применение интеграции единого ядра на актуальный main",
+      "user_request": "Продолжить объединение существующих компонентов AKSI и не оставлять интеграцию главного чата в конфликтующей ветке.",
+      "actions": [
+        "Повторно проверен PR #521: 13 workflow runs на точном HEAD 61f5fbefd29afd9f55b49d59bb3cf36a76f16325 завершились success; включая bot-browser-e2e.",
+        "Bot Browser E2E проверил offline arithmetic/polynomial flows и сборку контекста Local AI с mock runtime; это не является проверкой генеративной модели на открытых вопросах.",
+        "Попытка слияния PR #521 отклонена GitHub с 405 Pull Request has merge conflicts; PR не слит.",
+        "Обнаружено, что main продвинулся до 51b887cfbbbbac2084a7291766c3ce3931cf550f после исходной ветки PR.",
+        "Создана новая ветка от актуального main и перенесены изменения делегации router, тесты и CI path filters; сохранены честное воздержание и безопасная обработка ошибок.",
+        "Следующий шаг: проверить точный diff, тесты и все workflow на новой ветке; затем открыть новый PR."
+      ],
+      "artifacts": [
+        {
+          "label": "Предыдущий PR #521 (конфликтующая ветка)",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/521"
+        },
+        {
+          "label": "Новая ветка от актуального main",
+          "url": "https://github.com/MILANA808/milana808.github.io/tree/aksi/unified-router-native-fallback-rebased-20261227"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Все 13 workflow runs для прежнего exact HEAD завершились success.",
+        "bot-browser-e2e успешно выполнил browser checks с mock model runtime.",
+        "PR #521 остаётся неслитым из-за merge conflict."
+      ],
+      "limitations": [
+        "Новая ветка ещё не прошла CI и не опубликована.",
+        "Unified core остаётся ограниченным локальным retrieval/recombination механизмом, не универсальной языковой моделью."
+      ],
+      "next_actions": [
+        "Проверить новую ветку на актуальном main, открыть PR и дождаться exact-head CI.",
+        "Исследовать интеграцию backend storage и cognitive runtime отдельно, без переноса секретов и без смешения формальных Lean доказательств с прикладными тестами."
+      ],
+      "source_commit": "51b887cfbbbbac2084a7291766c3ce3931cf550f"
     }
   ]
 }
