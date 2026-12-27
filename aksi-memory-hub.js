@@ -14,6 +14,9 @@
     return clean(value, 5000).toLocaleLowerCase("ru-RU").replace(/[ё]/g, "е")
       .replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
   }
+  function keyIdentity(value) {
+    return clean(value, 160).toLocaleLowerCase("ru-RU").replace(/[ё]/g, "е");
+  }
   function tokens(value) {
     return Array.from(new Set(normalize(value).split(" ").filter(x => x.length > 1)));
   }
@@ -42,14 +45,21 @@
     return !!(record && Array.isArray(record.tags) && record.tags.includes("_memory_tombstone"));
   }
   function tombstoneKey(key) {
-    return "__aksi_memory_tombstone__:" + encodeURIComponent(normalize(key)).slice(0, 180);
+    const value = keyIdentity(key);
+    let a = 2166136261, b = 2246822519;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 16777619);
+      b = Math.imul(b ^ code, 3266489917);
+    }
+    return "__aksi_memory_tombstone__:" + (a >>> 0).toString(16) + (b >>> 0).toString(16);
   }
   async function initialize() {
     try {
       const store = await getStore();
       const all = await store.all();
       const tombstones = all.filter(isTombstone);
-      const deleted = new Set(tombstones.map(record => normalize(record.value)));
+      const deleted = new Set(tombstones.map(record => keyIdentity(record.value)));
       const core = root.AKSI_UNIFIED_CORE;
       let importedCoreNotes = 0, tombstonesApplied = 0;
       if (core && typeof core.forget === "function") {
@@ -63,7 +73,7 @@
         const existing = new Set(all.filter(record => !isTombstone(record)).map(record => normalize(record.key)));
         for (const note of Array.isArray(notes) ? notes : []) {
           const key = clean(note.key, 160), value = clean(note.value, 5000);
-          if (!key || !value || deleted.has(normalize(key)) || existing.has(normalize(key))) continue;
+          if (!key || !value || deleted.has(keyIdentity(key)) || existing.has(normalize(key))) continue;
           await store.put(key, value, ["legacy-core-mirror"]);
           existing.add(normalize(key));
           importedCoreNotes++;
@@ -102,10 +112,10 @@
     if (!item.sources.includes(source)) item.sources.push(source);
   }
   function addNote(items, note, source, verification) {
-    const key = clean(note && note.key, 160);
+    const key = clean(note && note.key, 120);
     const value = clean(note && note.value, 5000);
     if (!key || !value) return;
-    const existing = items.find(x => x.kind === "note" && normalize(x.key) === normalize(key) && x.value === value);
+    const existing = items.find(x => x.kind === "note" && keyIdentity(x.key) === keyIdentity(key) && x.value === value);
     if (existing) {
       addSource(existing, source);
       if (verification && verification.status === "mismatch") existing.integrity = verification;
@@ -133,7 +143,7 @@
       store = await getStore();
       const allNotes = await store.all();
       const tombstones = allNotes.filter(isTombstone);
-      const deleted = new Set(tombstones.map(record => normalize(record.value)));
+      const deleted = new Set(tombstones.map(record => keyIdentity(record.value)));
       const notes = allNotes.filter(note => !isTombstone(note) && !deleted.has(normalize(note.key)));
       for (const note of notes) {
         const integrity = await verifyNoteRecord(note);
@@ -147,10 +157,10 @@
     try {
       const core = root.AKSI_UNIFIED_CORE;
       const notes = core && typeof core.listNotes === "function" ? core.listNotes() : [];
-      const tombstoneKeys = new Set((store ? await store.all() : []).filter(isTombstone).map(record => normalize(record.value)));
+      const tombstoneKeys = new Set((store ? await store.all() : []).filter(isTombstone).map(record => keyIdentity(record.value)));
       let visibleCoreNotes = 0;
       (Array.isArray(notes) ? notes : []).forEach(note => {
-        if (tombstoneKeys.has(normalize(note.key))) {
+        if (tombstoneKeys.has(keyIdentity(note.key))) {
           if (core && typeof core.forget === "function") core.forget(note.key);
           return;
         }
@@ -260,7 +270,7 @@
   }
 
   async function rememberNote(key, value, tags) {
-    key = clean(key, 160);
+    key = clean(key, 120);
     value = clean(value, 5000);
     if (!key || !value) return { ok: false, persisted: false, error: "memory key and value are required" };
     try {
