@@ -47,7 +47,7 @@ const { chromium } = require("playwright");
       window.AKSIMemoryHub = {
         search: async (query, options) => {
           window.__aksiMemorySearchCalls.push({ query, options });
-          return { items: [{ kind: "fact", provenance: "user", source: "browser-e2e", text: "MemoryHub context for AKSI." }] };
+          return { items: query.toLowerCase().startsWith("напомни") ? [] : [{ kind: "fact", provenance: "user", source: "browser-e2e", text: "MemoryHub context for AKSI." }] };
         }
       };
     });
@@ -79,6 +79,17 @@ const { chromium } = require("playwright");
     const recallText = await page.locator("#chatlog .bubble.bot").last().textContent();
     assert.match(recallText, /происхождение: user/);
     assert.match(recallText, /истинности/);
+
+    const sessionRecallQuery = "Напомни, какой объект я просила исследовать?";
+    await page.locator("#chatInput").fill(sessionRecallQuery);
+    const botCountBeforeSessionRecall = await page.locator("#chatlog .bubble.bot").count();
+    await page.locator("#chatForm").evaluate(form => form.requestSubmit());
+    await page.waitForFunction(before => {
+      const nodes = document.querySelectorAll("#chatlog .bubble.bot");
+      return nodes.length > before && nodes[nodes.length - 1].textContent.includes("qzxv7419");
+    }, botCountBeforeSessionRecall);
+    const sessionRecallText = await page.locator("#chatlog .bubble.bot").last().textContent();
+    assert.match(sessionRecallText, /current-session-history/);
     assert.equal(backendRequests.some(x => x.path === "/api/chat" && x.method === "POST"), false,
       "local memory recall must not send chat content to backend without opt-in");
 
