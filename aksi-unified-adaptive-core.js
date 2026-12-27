@@ -480,6 +480,14 @@
     if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(k => { delete state.notes[k]; });
     return { ok: true, persisted: save(), key, value };
   }
+  function forget(key) {
+    key = clean(key, 120);
+    if (!key) return { ok: false, removed: false, error: "A non-empty note key is required." };
+    state.notes = state.notes && typeof state.notes === "object" ? state.notes : {};
+    const removed = Object.prototype.hasOwnProperty.call(state.notes, key);
+    if (removed) delete state.notes[key];
+    return { ok: true, removed, persisted: removed ? save() : true, key };
+  }
   function listNotes() {
     return Object.entries(state.notes || {}).map(([key, note]) => ({
       key, value: typeof note === "string" ? note : clean(note && note.value, 5000),
@@ -560,6 +568,6 @@
   }
   function getTrace() { return trace.map(item => Object.assign({}, item)); }
   function clearTrace() { trace.length = 0; return { ok: true }; }
-  root.AKSI_UNIFIED_CORE = { version: VERSION, answer, decide, prepare, feedback, stats, remember, listNotes, recall, clearMemory, semanticAddress, lorenz, inspect, getTrace, clearTrace };
+  root.AKSI_UNIFIED_CORE = { version: VERSION, answer, decide, prepare, feedback, stats, remember, forget, listNotes, recall, clearMemory, semanticAddress, lorenz, inspect, getTrace, clearTrace };
   if (typeof module === "object" && module.exports) module.exports = root.AKSI_UNIFIED_CORE;
 })(typeof window !== "undefined" ? window : globalThis);
