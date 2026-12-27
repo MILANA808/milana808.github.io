@@ -18,6 +18,8 @@ assert.ok(html.includes('window.AKSIBackendBridge.status()'), 'diagnostics must 
 assert.ok(bridge.includes('generation.paid_api_providers_enabled === true'), 'bridge must reject paid auto mode');
 assert.ok(bridge.includes('credentials: "omit"'), 'bridge must not send browser credentials');
 assert.ok(bridge.includes('redirect: "error"'), 'bridge must reject backend redirects');
+assert.ok(html.includes('lastEvidenceSources.push({title:"Backend DID'), 'backend DID must be captured in the Evidence Passport source list');
+assert.ok(html.includes('lastEvidenceSources.push({title:"Backend signature returned'), 'returned signature must be recorded with an explicit unverified label');
 assert.ok(html.includes('использую локальное ядро'), 'backend failure must preserve the local fallback');
 
 const command = /^\s*(?:нейросеть|нейронная модель|генерация)\s*[:：]\s*([\s\S]+)$/i;
