@@ -1,5 +1,18 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const router = require("../aksi-answer-router.js");
+
+const mathAiPage = fs.readFileSync(path.join(__dirname, "../math-ai.html"), "utf8");
+const polyScript = mathAiPage.indexOf('<script src="/aksi-polynomial-proof.js');
+const rationalScript = mathAiPage.indexOf('<script src="/aksi-math-intelligence.js');
+const calculatorScript = mathAiPage.indexOf('<script src="/aksi-calculator.js');
+const routerScript = mathAiPage.indexOf('<script src="/aksi-answer-router.js');
+assert.ok(polyScript >= 0 && polyScript < routerScript, "Math AI page must load polynomial proof before answer router");
+assert.ok(rationalScript >= 0 && rationalScript < routerScript, "Math AI page must load exact rational core before answer router");
+assert.ok(calculatorScript >= 0 && calculatorScript < routerScript, "Math AI page must load calculator before answer router");
+assert.match(mathAiPage, /AKSIAnswerRouter\.answer\(q\)/, "Math AI chat must use the shared answer router");
+assert.match(mathAiPage, /showMathEvidence\(routed\)/, "Math AI page must display proof evidence");
 
 async function run() {
   const root = globalThis;
