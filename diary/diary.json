@@ -7087,7 +7087,8 @@
         "Добавлены ограничения HTTPS/origin, allowlist endpoints, timeout, credentials=omit, redirect=error и изолированный high-entropy session ID.",
         "Обновлены LLM, Agent и Personal Intelligence клиенты на canonical endpoint aksi-backend-ym4b.onrender.com.",
         "Добавлены unit и browser E2E сценарии для local-only default, offline gate, paid-auto rejection и mocked Ollama response.",
-        "Уточнён текст opt-in переключателя: пользователь предупреждается, что запрос/контекст передаются серверу и сессионная память может сохраняться."
+        "Уточнён текст opt-in переключателя: пользователь предупреждается, что запрос/контекст передаются серверу и сессионная память может сохраняться.",
+        "Первый Playwright E2E обнаружил, что локальный cognition runtime мог вернуть ответ раньше backend bridge; перенесён opt-in check перед ранние cognitive returns, чтобы явный выбор пользователя действительно работал."
       ],
       "artifacts": [
         {
@@ -7110,10 +7111,10 @@
         "Backend generation defaults to offline; the bridge does not send chat content in offline or paid auto modes."
       ],
       "limitations": [
-        "Branch has not passed exact-head CI yet.",
         "No live Ollama runtime or PostgreSQL persistence was verified.",
         "The bridge does not verify response signatures cryptographically.",
-        "Server-side session memory may be stored in SQLite; with no configured PostgreSQL instance, durability across Render restarts/deploys is not guaranteed."
+        "Server-side session memory may be stored in SQLite; with no configured PostgreSQL instance, durability across Render restarts/deploys is not guaranteed.",
+        "After moving the opt-in bridge ahead of local early returns, a fresh exact-head Playwright E2E run is required; the earlier browser run failed at the expected status-request assertion."
       ],
       "next_actions": [
         "Run exact-head browser and Node tests.",
