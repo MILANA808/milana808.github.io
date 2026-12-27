@@ -13,6 +13,7 @@ const routerTag = (html.match(/<script src="\/aksi-answer-router\.js\?v=\d+"><\/
 const semanticTag = '<script src="/aksi-semantic-reasoning.js?v=3"></script>';
 const knowledgeTag = '<script src="/aksi-knowledge-base.js?v=2"></script>';
 const qBrowserTag = '<script src="/aksi-q-browser.js?v=0.3.0"></script>';
+const coreTag = '<script src="/aksi-unified-adaptive-core.js?v=1"></script>';
 const siteMemoryTag = '<script src="/aksi-q-site-memory.js?v=1"></script>';
 const memoryHubTag = '<script src="/aksi-memory-hub.js?v=1"></script>';
 assert.ok(html.includes(weatherTag), "weather adapter cache version must be refreshed");
@@ -36,6 +37,8 @@ assert.ok(sw.includes("/aksi-.*\\.js$/"), "JavaScript assets must use network-fi
 
 const mathAiPage = fs.readFileSync(path.join(root, "math-ai.html"), "utf8");
 assert.ok(mathAiPage.includes(qBrowserTag) && mathAiPage.includes(siteMemoryTag) && mathAiPage.includes(memoryHubTag), "Math AI must load the shared memory modules");
+assert.ok(mathAiPage.includes(coreTag) && mathAiPage.indexOf(coreTag) < mathAiPage.indexOf(routerTag), "Math AI must load the unified core before the answer router for local memory recall");
+assert.match(mathAiPage, /wantsMemoryRecall/, "Math AI must route explicit memory-recall requests through the local core");
 assert.ok(mathAiPage.indexOf(qBrowserTag) < mathAiPage.indexOf(siteMemoryTag) && mathAiPage.indexOf(siteMemoryTag) < mathAiPage.indexOf(memoryHubTag), "Math AI memory modules must load in dependency order");
 assert.match(mathAiPage, /общей IndexedDB-памяти AKSI/, "Math AI must disclose the shared local memory store");
 
