@@ -4,7 +4,7 @@ const router = require("../aksi-answer-router.js");
 async function run() {
   const root = globalThis;
   const previous = {};
-  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
+  for (const name of ["AKSIClaimEvidence","AKSIWeather","AKSISemanticReasoning","AKSICalculator","AKSI_MATH_INTELLIGENCE","AKSISymbolicInference","AKSIKnowledgeBase","AKSI_INTERNET","AKSI_WEBLLM"]) previous[name] = root[name];
   try {
     root.AKSIClaimEvidence = require("../modules/claim-evidence.js");
     root.AKSIWeather = {
@@ -31,6 +31,7 @@ async function run() {
     assert.match(result.text, /противоречие/i);
     knowledgeBase.clear();
     root.AKSICalculator = { evaluate: expression => expression === "2+2" ? { ok: true, value: 4, formatted: "4" } : expression === "sqrt(81)" ? { ok: true, value: 9, formatted: "9" } : { ok: false, error: "bad expression" } };
+    root.AKSI_MATH_INTELLIGENCE = require("../aksi-math-intelligence.js");
     result = await router.answer("Команда - узнай погоду в Анапе");
     assert.equal(result.route, "weather");
     assert.match(result.text, /Погода для теста/);
@@ -40,8 +41,16 @@ async function run() {
     result = await router.answer("помощь");
     assert.equal(result.route, "help");
     assert.match(result.text, /локальная база знаний/i);
+    result = await router.answer("Сколько будет одна треть плюс одна шестая?");
+    assert.equal(result.route, "exact-rational-math");
+    assert.equal(result.calculation.value, "1/2");
+    assert.equal(result.calculation.exact, true);
+    assert.equal(result.verification.ok, true);
+    assert.equal(root.AKSI_MATH_INTELLIGENCE.verify(result.certificate).ok, true);
+    assert.equal(result.proof[0].verified, true);
     result = await router.answer("сколько будет 2+2");
-    assert.equal(result.route, "calculator");
+    assert.equal(result.route, "exact-rational-math");
+    assert.equal(result.calculation.value, "4");
     assert.match(result.text, /4/);
     result = await router.answer("сколько будет 2+2?");
     assert.equal(result.route, "calculator");
