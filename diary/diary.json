@@ -7590,6 +7590,82 @@
         "Do not relax AppArmor, seccomp, capabilities or no-new-privileges to force a green result.",
         "Continue network egress boundary design separately; Chromium sandbox success does not close SSRF issue #85."
       ]
+    },
+    {
+      "id": "20261228T135203Z-chromium-userns-blocker",
+      "timestamp_utc": "2026-12-28T13:52:03Z",
+      "actor": "AKSI",
+      "type": "verification-and-blocker",
+      "title": "Chromium sandbox: user-namespace denial isolated to runner security context",
+      "user_request": "Запустить полный автономный инженерный цикл AKSI: восстановить дневник и инструкции, проверить портфель и продолжить приоритетную security-задачу с проверяемым checkpoint.",
+      "actions": [
+        "Повторно прочитан полный diary/diary.json; прочитаны протокол, автономный промпт, портфель и системный аудит. Незакрытый приоритетный шаг — анализ точного CI #93 для PR #96.",
+        "Обновлён owner-filter GitHub: доступно 21 репозиторий MILANA808; число совпадает с текущей картой портфеля, новых/исчезнувших репозиториев по доступному списку не выявлено.",
+        "Проверен PR #96 и полный patch четырёх файлов; PR остаётся Draft, production launcher/Dockerfile не изменялись.",
+        "Получены полные логи Chromium sandbox job для run 52136495178. Образ собран и предыдущие сетевые contract checks прошли; шаг запуска Chromium завершился failure.",
+        "Runtime diagnostics зафиксировали apparmor_profile=docker-default (enforce), kernel.apparmor_restrict_unprivileged_userns=1, unprivileged_userns_clone=1, max_user_namespaces=58121, CapEff=0, NoNewPrivs=1, Seccomp=2.",
+        "Изолированный child-process probe вызова unshare(CLONE_NEWUSER) вернул EPERM. Chromium завершился с No usable sandbox; chrome://sandbox не был достигнут.",
+        "Сверены PR #95: три workflow runs завершились success, но PR остаётся Draft; live signing_key_mode и DID continuity после restart не подтверждены.",
+        "Проверены issues #43 и #85: persistent signing identity и реальная сетeвая SSRF boundary остаются открытыми. Offline contract PR #86/#87 не доказывают live proxy/effectively denied direct egress."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #96 — Chromium sandbox PoC",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        },
+        {
+          "label": "CI run #93 — failure",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52136495178"
+        },
+        {
+          "label": "Probe commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/1939e9a3ed263e8e3065896bfe65f904e7c5766c"
+        },
+        {
+          "label": "Issue #85 — SSRF egress boundary",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        },
+        {
+          "label": "Issue #43 — persistent signing identity",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "PR #95 — signing-key smoke gate",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        }
+      ],
+      "status": "BROKEN",
+      "verified_facts": [
+        "PR #96 exact current head observed as 1939e9a3ed263e8e3065896bfe65f904e7c5766c; draft and unmerged.",
+        "Run 52136495178 is completed with conclusion=failure; job 161215213090 failed only at Verify Chromium Linux sandbox as non-root.",
+        "unshare(CLONE_NEWUSER) returned errno=1 EPERM in the tested child process.",
+        "The process is confined by docker-default AppArmor profile in enforce mode; the AppArmor unprivileged-userns restriction sysctl is 1.",
+        "The available evidence establishes user-namespace creation is denied in this runner container. It does not isolate whether the denial is caused by AppArmor policy, seccomp, outer container policy, or an interaction among them.",
+        "No --no-sandbox, SYS_ADMIN, seccomp=unconfined, AppArmor relaxation, production change, or deployment was applied.",
+        "Owner-filter returned 21 repositories. PR #95 remains draft although three listed workflow runs have success conclusions; no live identity continuity evidence was obtained."
+      ],
+      "hypotheses": [
+        "AppArmor unprivileged-userns restriction is a plausible contributor because its sysctl is enabled and docker-default is enforcing, but EPERM alone is not causal attribution. Kernel audit logs or a controlled runner comparison are missing."
+      ],
+      "rejected_options": [
+        "Rejected --no-sandbox because it removes the security property under test.",
+        "Rejected adding SYS_ADMIN or disabling seccomp/AppArmor because it weakens isolation and would invalidate the intended proof.",
+        "Rejected treating green earlier network-contract checks as SSRF closure; they do not prove direct-egress denial or real DNS pinning."
+      ],
+      "limitations": [
+        "GitHub-hosted runner kernel/AppArmor audit logs and a controlled policy comparison are unavailable in this run.",
+        "No deployment-equivalent Chromium sandbox validation on Render or another target was performed.",
+        "No direct egress proxy implementation, deterministic live DNS rebinding test, or workload-level firewall proof exists for issue #85.",
+        "Persistent signing key configuration and DID continuity across restart remain unverified.",
+        "The 21-repository inventory is an owner-filter availability snapshot, not a full source/CI/deployment audit of all repositories."
+      ],
+      "checkpoint": "Root cause narrowed to denied CLONE_NEWUSER in the CI container; the exact enforcing layer remains unproven. This is a reproducible environment blocker, not a successful sandbox verification.",
+      "next_actions": [
+        "Keep PR #96 Draft. Obtain a runner with supported user namespaces or a documented, controlled policy comparison; preserve default seccomp and no-new-privileges. If no secure runner is available, document the CI platform limitation and do not claim sandbox success.",
+        "Continue P0 issue #85 with an actual network-boundary design and adversarial acceptance tests; do not promote offline PR #86/#87 to production proof.",
+        "Verify PR #95 against live non-secret signing_key_mode and DID continuity after a restart before any merge decision; do not access or expose secret values."
+      ],
+      "source_commit": "1939e9a3ed263e8e3065896bfe65f904e7c5766c"
     }
   ]
 }
