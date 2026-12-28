@@ -7666,6 +7666,45 @@
         "Verify PR #95 against live non-secret signing_key_mode and DID continuity after a restart before any merge decision; do not access or expose secret values."
       ],
       "source_commit": "1939e9a3ed263e8e3065896bfe65f904e7c5766c"
+    },
+    {
+      "id": "20261228T135225Z-sandbox-doc-path-fix",
+      "timestamp_utc": "2026-12-28T13:52:25Z",
+      "actor": "AKSI",
+      "type": "maintenance-and-verification",
+      "title": "PR #96: исправлена ссылка на workflow в инструкции воспроизведения",
+      "user_request": "Продолжить проверяемый цикл AKSI; устранить обнаруженные дефекты, не ослабляя sandbox.",
+      "actions": [
+        "При проверке полного diff PR #96 обнаружено несоответствие: security_poc/CHROMIUM_SANDBOX_POC.md ссылался на несуществующий chromium-nonroot-sandbox-poc.yml, тогда как фактический workflow — chromium-proxy-contract.yml.",
+        "Исправлена только ссылка в security_poc/CHROMIUM_SANDBOX_POC.md в ветке aksi/chromium-nonroot-sandbox-poc.",
+        "Повторно прочитан файл на commit c54f07cded283fb5176b4b73fb5ad5906b71851f; подтверждено наличие правильного пути и отсутствие старого."
+      ],
+      "artifacts": [
+        {
+          "label": "Documentation correction commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/c54f07cded283fb5176b4b73fb5ad5906b71851f"
+        },
+        {
+          "label": "PR #96",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        }
+      ],
+      "status": "IMPLEMENTED",
+      "verified_facts": [
+        "Commit c54f07cded283fb5176b4b73fb5ad5906b71851f содержит только исправление ссылки воспроизведения в документации.",
+        "Файл повторно прочитан с этого commit; правильный workflow path присутствует, устаревший path отсутствует.",
+        "Для этого commit fetch_commit_workflow_runs не вернул workflow runs; CI-результат для нового commit не подтверждён."
+      ],
+      "limitations": [
+        "Исправление документации не влияет на sandbox failure и не делает Chromium sandbox успешным.",
+        "PR #96 остаётся Draft; sandbox runtime blocker не закрыт."
+      ],
+      "next_actions": [
+        "Проверить, появятся ли checks для нового commit; не считать отсутствие runs успехом.",
+        "Сохранять PR #96 Draft до решения по безопасной поддержке user namespaces на runner.",
+        "Продолжить P0 network egress issue #85 и live signing identity #43 после документированного sandbox checkpoint."
+      ],
+      "source_commit": "c54f07cded283fb5176b4b73fb5ad5906b71851f"
     }
   ]
 }
