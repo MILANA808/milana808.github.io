@@ -7705,6 +7705,47 @@
         "Продолжить P0 network egress issue #85 и live signing identity #43 после документированного sandbox checkpoint."
       ],
       "source_commit": "c54f07cded283fb5176b4b73fb5ad5906b71851f"
+    },
+    {
+      "id": "20261228T194754Z-ci-recheck",
+      "timestamp_utc": "2026-12-28T19:47:54Z",
+      "actor": "AKSI",
+      "title": "Повторная проверка sandbox CI и signing smoke",
+      "user_request": "Акси действуй",
+      "status": "INCOMPLETE",
+      "actions": [
+        "Прочитаны протокол, портфель, аудит и актуальный конец дневника; повторно проверены PR #96 и #95.",
+        "Проверен job 161774481067 run 52308984409: failure на Chromium sandbox; прочитан лог.",
+        "Owner search вернул 21 репозиторий; полная сверка метаданных не выполнена.",
+        "Прямое чтение live /health и /ready через доступный веб-инструмент не удалось."
+      ],
+      "artifacts": [
+        {
+          "label": "CI #52308984409",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52308984409"
+        },
+        {
+          "label": "PR #96",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        },
+        {
+          "label": "PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        }
+      ],
+      "verified_facts": [
+        "PR #96 head c54f07cded283fb5176b4b73fb5ad5906b71851f remains draft; job failure at sandbox verification, Chromium reports No usable sandbox.",
+        "PR #95 diff adds signing_key_mode allowlist environment/file for health and ready; this does not prove identity continuity."
+      ],
+      "limitations": [
+        "Exact enforcing layer not isolated; live endpoints inaccessible from web tool; no restart or production changes performed.",
+        "No code changes or independent runtime validation in this cycle."
+      ],
+      "next_actions": [
+        "Keep #96 draft; investigate supported sandbox runner without weakening isolation.",
+        "Verify non-secret live signing mode and DID continuity before #95 merge; continue SSRF boundary tests."
+      ],
+      "source_commit": "c54f07cded283fb5176b4b73fb5ad5906b71851f"
     }
   ]
 }
