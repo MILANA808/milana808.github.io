@@ -10806,8 +10806,29 @@ theorem pythonDFSRecognizeAdvance_complete
             noViableChild := hnoChild
             noTerminalSuccess := hnoSuccess
           }, ?_⟩
+          have hnoChildGuard :
+              frame.index + 1 < weights.length →
+                pythonViableCandidatesExecutable
+                  r weights (frame.index + 1)
+                  (frame.partialSum + frame.nextCoefficient * weight)
+                  moduli frame.candidates = [] := by
+            intro hnonterminal
+            by_contra hnonempty
+            exact hnoChild ⟨hnonterminal, hnonempty⟩
+          have hnoSuccessGuard :
+              frame.index + 1 = weights.length →
+                frame.partialSum + frame.nextCoefficient * weight ∉
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates := by
+            intro hterminal
+            by_contra hsuccess
+            exact hnoSuccess ⟨hterminal,
+              ⟨frame.partialSum + frame.nextCoefficient * weight,
+                hsuccess, rfl⟩⟩
           simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete,
-            hcursor, hweight, hnoChild, hnoSuccess]
+            hcursor, hweight, hnoChildGuard, hnoSuccessGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -10982,9 +11003,19 @@ theorem pythonDFSRecognizePush_complete
             childNonterminal := hchildNonterminal
             childViable := hchildViable
           }, ?_⟩
-          simp [pythonDFSRecognizePush, pythonDFSLast_complete,
-            hcursor, hweight, hchildIndex, hchildSum, hchildCursor,
-            hchildCandidates, hchildNonterminal, hchildViable]
+          let updated : DFSOperationalFrame :=
+            { parent with nextCoefficient := parent.nextCoefficient + 1 }
+          have hsourceLast :
+              pythonDFSLast (rest ++ [parent]) =
+                some ⟨rest, parent, by simp⟩ :=
+            pythonDFSLast_complete rest parent
+          have htargetLast :
+              pythonDFSLast (rest ++ [updated, child]) =
+                some ⟨rest ++ [updated], child, by simp⟩ :=
+            pythonDFSLast_complete (rest ++ [updated]) child
+          simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
+            updated, hcursor, hweight, hchildIndex, hchildSum,
+            hchildCursor, hchildCandidates, hchildNonterminal, hchildViable]
 
 /-! Negative checks for the new recognizers: missing source frames and
 invalid cursor bounds are rejected rather than mapped to a transition. -/
