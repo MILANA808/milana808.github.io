@@ -7908,6 +7908,66 @@
         "Do not treat PR branch CI as deployment evidence or read private key material."
       ],
       "source_commit": "4e3ebddc113854a505753ac97135e42daa3a73b9"
+    },
+    {
+      "id": "20261229T151202Z-t10-3-recognizer-repair",
+      "timestamp_utc": "2026-12-29T15:12:02Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: исправление распознавателей ADVANCE/PUSH и повторная формальная проверка",
+      "user_request": "Продолжить автономную работу над AKSI; приоритет — завершить текущую доказательную цепочку без неподтверждённых заявлений.",
+      "actions": [
+        "Проверен PR #535 и точный head 60ce5317723df24299b6205f251c8992aef660f6; исходная проверка Lean выявила два незакрытых proof goals и несовпадение типов в PUSH stack witness.",
+        "Изучены точные CI-логи Lean. Первый диагностический commit 2377a8e16e7efe4f7e44a773e55c9f497a285234 устранил не все ошибки; CI остался красным.",
+        "Внесено дополнительное изменение доказательств: явное раскрытие ADVANCE recognizer с переписыванием по hweight и нормализация ассоциативности списка в PUSH witness.",
+        "Новый точный head PR #535: ab916842f1405108cafb802d22c7a65d79d1d82a. Для него запущены Automated Proof Pipeline #52549349466, Structure Discovery #52549349330 и Lean build provenance #52549349377.",
+        "Проверен реальный Python DFS в research/lattice-lab/signed_sum_solver.py и аудит DFS_REFINEMENT_AUDIT.md. Подтверждено: explicit-stack DFS, mutable path, suffix capacity/GCD/modular residues, independent witness verifier. Универсальный Python-to-Lean control-flow refinement по-прежнему не доказан."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Current exact head",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/ab916842f1405108cafb802d22c7a65d79d1d82a"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52549349466"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52549349330"
+        },
+        {
+          "label": "Python DFS implementation",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/signed_sum_solver.py"
+        },
+        {
+          "label": "DFS refinement audit",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/DFS_REFINEMENT_AUDIT.md"
+        }
+      ],
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "Finite signed-sum regression job on current head completed successfully.",
+        "The exact-head Lean build/checker/axiom audit job and Velvet pilot were still running at log time.",
+        "The previous head 2377a8e... failed Lean build at lines 10788, 10980, and 11015/11016; it is not accepted.",
+        "PR #535 remains Draft and unmerged."
+      ],
+      "limitations": [
+        "No green exact-head Lean build, LeanChecker, axiom audit, placeholder scan, or provenance attestation confirmed yet for ab916842f1405108cafb802d22c7a65d79d1d82a.",
+        "No full DFS correctness or universal Python/Lean refinement claim.",
+        "No Python source changes made."
+      ],
+      "checkpoint": "T10.3 remains blocked pending exact-head CI. The current candidate is ab916842f1405108cafb802d22c7a65d79d1d82a; do not merge unless all required proof and provenance checks pass.",
+      "next_actions": [
+        "Wait for the current exact-head Lean build and Velvet jobs; inspect full failure logs if red.",
+        "If Lean fails, fix only the reported proof obligations and rerun all required checks on the new exact SHA.",
+        "After T10.3 is accepted, resume the unfinished DFS preservation/refinement chain; preserve the stated proof boundary."
+      ],
+      "source_commit": "ab916842f1405108cafb802d22c7a65d79d1d82a"
     }
   ]
 }
