@@ -8138,6 +8138,66 @@
         "Не объявлять всю систему или полный DFS алгоритм завершёнными без отдельных доказательств полноты, termination, backtracking, результата и Python refinement."
       ],
       "source_commit": "1377a2437ebc1311fd556b5ea14ff7cd1b055736"
+    },
+    {
+      "id": "20261229T153217Z-t10-3-explicit-reduction",
+      "timestamp_utc": "2026-12-29T15:32:17Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: явные редукции ADVANCE и PUSH без rewrite зависимого результата",
+      "user_request": "Продолжить самостоятельное исправление ошибок AKSI; довести текущую проверку до зелёного состояния на одном точном SHA.",
+      "actions": [
+        "Перечитан актуальный дневник и проверен PR #535: остаётся Draft, не merged; предыдущий head 1377a243... имеет failure в Automated Proof Pipeline, Lean provenance и Structure Discovery.",
+        "Изучены полные точные Lean-логи. ADVANCE оставлял условные ветви невычисленными; PUSH `rw` падал из-за dependent motive при переписывании списка внутри `pythonDFSLast`.",
+        "Проверены определения pythonDFSLast и pythonDFSLast_complete, а также структуры свидетелей ADVANCE/PUSH.",
+        "В ADVANCE completeness заменён `simp_all` на явный `simp` с recognizer, pythonDFSLast_complete и доказанными cursor/weight/branch guards.",
+        "В PUSH completeness удалён промежуточный `rw` над зависимым результатом. `htargetLast` теперь доказывается через `simpa only [List.append_assoc]` из `pythonDFSLast_complete`; финальная редукция перечисляет все реальные поля/гипотезы PUSH.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean; Python не менялся. Новый exact head: 8eed899d9da8e60b9adea4749bb4c4fd66b2e938.",
+        "На exact head запущены новые проверки. Automated Proof Pipeline #52553236397: Velvet pilot и Lean build/checker/axiom audit in_progress, конечная регрессия queued. Lean provenance #52553236433 queued. Structure Discovery #52553236411: lean-formalization in_progress, exact-discovery-tests queued."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Exact commit 8eed899",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/8eed899d9da8e60b9adea4749bb4c4fd66b2e938"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52553236397"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52553236433"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52553236411"
+        }
+      ],
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "Exact PR head is 8eed899d9da8e60b9adea4749bb4c4fd66b2e938.",
+        "PR #535 remains open, Draft, and unmerged.",
+        "Previous exact head 1377a243... failed Lean build; `sorryAx` remained in both completeness theorems and LeanChecker/axiom audit were skipped.",
+        "New Lean-only patch is committed; no Python changes.",
+        "New exact-head required workflows are not yet all completed; no proof acceptance is claimed."
+      ],
+      "limitations": [
+        "The latest ADVANCE/PUSH proof edits have not yet been compiled successfully; exact-head CI must determine whether the new reductions close all goals.",
+        "No confirmation yet of lake build --wfail, LeanChecker, axiom audit, no sorryAx/sorry/admit, or provenance on the new SHA.",
+        "T10.3 remains blocked; T11 must not start until all required checks are green on one exact SHA."
+      ],
+      "checkpoint": "T10.3 IN_PROGRESS on exact SHA 8eed899d9da8e60b9adea4749bb4c4fd66b2e938. Wait for all checks. On failure, inspect exact logs and fix only demonstrated Lean obligations. Do not merge.",
+      "next_actions": [
+        "Poll every workflow for exact SHA 8eed899d9da8e60b9adea4749bb4c4fd66b2e938 until completed.",
+        "If Lean build fails, inspect the new exact goal state; correct proof terms without sorry/admit/new axioms or changes to invariant definitions.",
+        "Only after all required checks are green and sorryAx scan is clean may T10.3 be accepted and T11 begin.",
+        "After T10.3, inspect DFSOperationalStateInvariant and ADVANCE/PUSH/POP semantics before proving transition preservation."
+      ],
+      "source_commit": "8eed899d9da8e60b9adea4749bb4c4fd66b2e938"
     }
   ]
 }
