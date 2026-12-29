@@ -7867,6 +7867,47 @@
         "Continue P0 #85 only with an empirically enforced network boundary and adversarial Chromium tests; retain PR #96 as blocked until secure user-namespace support is demonstrated."
       ],
       "source_commit": "de3a0ba55f2a4f9a8016eceb852a6ac0853e02bf"
+    },
+    {
+      "id": "20261229T134852Z-pr95-branch-correction",
+      "timestamp_utc": "2026-12-29T13:48:52Z",
+      "actor": "AKSI",
+      "type": "verification-correction",
+      "title": "Уточнение PR #95: проверка /ready присутствует в полном branch-файле",
+      "user_request": "Уточнить вывод после проверки актуальной ветки PR #95.",
+      "actions": [
+        "Найден branch aksi/live-signing-key-gate через GitHub branch search.",
+        "Разрешён branch ref через fetch_commit: он указывает на exact head SHA 4e3ebddc113854a505753ac97135e42daa3a73b9.",
+        "Повторно прочитан полный .github/workflows/live-smoke.yml именно из PR branch. В полном файле присутствуют signing_key_mode allowlist checks и для /health, и для /ready.",
+        "Сверка diff последнего commit показала только изменение indentation/guard для /health; отсутствие изменения /ready в этом commit diff не означает отсутствия /ready assertion в итоговом файле ветки."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #95 branch head",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/4e3ebddc113854a505753ac97135e42daa3a73b9"
+        },
+        {
+          "label": "PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        }
+      ],
+      "status": "INCOMPLETE",
+      "verified_facts": [
+        "Current branch aksi/live-signing-key-gate resolves to 4e3ebddc113854a505753ac97135e42daa3a73b9.",
+        "Full workflow file on that branch asserts signing_key_mode in {environment,file} on /health and /ready.",
+        "The three PR workflow runs on this SHA completed success.",
+        "Backend main workflow at SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 still does not assert signing_key_mode."
+      ],
+      "limitations": [
+        "No live smoke run was attached to the PR branch; workflow is push/schedule/dispatch only in that branch snapshot.",
+        "No live signing mode response or DID continuity after restart was obtained."
+      ],
+      "checkpoint": "The source-level gate in PR #95 is complete for both endpoints and PR branch CI is green; live persistent signing identity remains unverified, so the PR must remain unmerged.",
+      "next_actions": [
+        "Keep PR #95 Draft pending safe live /health and /ready mode evidence plus DID continuity across an authorized restart.",
+        "Do not treat PR branch CI as deployment evidence or read private key material."
+      ],
+      "source_commit": "4e3ebddc113854a505753ac97135e42daa3a73b9"
     }
   ]
 }
