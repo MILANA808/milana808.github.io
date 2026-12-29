@@ -8077,6 +8077,67 @@
         "После зелёного exact-head CI подтвердить отсутствие sorryAx и разрешённость аксиом, затем продолжить DFS invariant preservation."
       ],
       "source_commit": "f9a764a9bdc015d3db824aee3fdffc6d2a91734e"
+    },
+    {
+      "id": "20261229T152804Z-t10-3-proof-repair-3",
+      "timestamp_utc": "2026-12-29T15:28:04Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: устранение ошибок полноты ADVANCE/PUSH и повторный exact-head CI",
+      "user_request": "Самостоятельно продолжить разработку AKSI, исправлять подтверждённые ошибки и не останавливаться до полного зелёного CI; не объявлять систему завершённой без проверок.",
+      "actions": [
+        "Повторно проверен PR #535 и предыдущий exact head f9a764a9bdc015d3db824aee3fdffc6d2a91734e. Все обязательные workflows завершились: Lean build provenance — failure, Automated Proof Pipeline — failure, Structure Discovery — failure.",
+        "Получены полные Lean логи. Зафиксированы два конкретных отказа PUSH: `change` не учитывал ассоциативность `List.append`; completeness оставалась незакрытой на match по weights[parent.index]? и условиях child. В #print axioms обе completeness теоремы имели sorryAx; LeanChecker и axiom audit были пропущены после провала сборки.",
+        "Изучен полный точный фрагмент Lean-файла и определение pythonDFSLast_complete. Python source/tests не менялись.",
+        "В ADVANCE completeness заменено упрощение с искусственно выведенными guard-леммами на совместное `simp_all` по раскрытому recognizer и доказательству pythonDFSLast_complete, чтобы использовать реальные гипотезы ветки.",
+        "В PUSH completeness ассоциативность списка оформлена отдельной явной леммой `htargetList` из List.append_assoc; затем `pythonDFSLast_complete` применяется к нормализованному списку. Завершающее упрощение заменено на `simp_all` с исходными предпосылками.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean. Коммит 1377a2437ebc1311fd556b5ea14ff7cd1b055736 записан в ветку PR #535.",
+        "На новом exact SHA запущены проверки PR. На момент записи Lean build provenance, Automated Proof Pipeline и Structure Discovery всё ещё in_progress; конечная регрессия, Velvet pilot и часть общих workflow уже success, остальные workflow проверяются отдельно."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Новый exact commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/1377a2437ebc1311fd556b5ea14ff7cd1b055736"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52552268693"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52552268613"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52552268632"
+        }
+      ],
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "Текущий PR head — 1377a2437ebc1311fd556b5ea14ff7cd1b055736.",
+        "PR #535 остаётся Draft и не merged.",
+        "На предыдущем exact head f9a764a... Lean build, provenance и Structure Discovery завершились failure; точные ошибки описаны в этой записи.",
+        "Новый commit 1377a243... создан только в Lean-файле; Python source/tests не менялись.",
+        "Текущие exact-head runs не все завершены; никакой итоговый proof acceptance не заявляется."
+      ],
+      "limitations": [
+        "Новый `simp_all` и явное доказательство ассоциативности пока не подтверждены Lean compilation; возможны новые ошибки.",
+        "На новом SHA ещё не подтверждены `lake build --wfail`, LeanChecker, axiom audit, отсутствие `sorryAx`/`sorry`/`admit` и provenance attestation.",
+        "T10.3 остаётся незакрытой; T11 не начинать до полного acceptance T10.3.",
+        "Полнота DFS, общий invariant preservation и универсальная Python-to-Lean refinement не доказаны."
+      ],
+      "checkpoint": "T10.3 IN_PROGRESS на exact SHA 1377a2437ebc1311fd556b5ea14ff7cd1b055736. Дождаться всех required workflows. При любом красном статусе получить точные логи, исправить реальную причину и повторить CI на новом точном SHA. Не мёржить.",
+      "next_actions": [
+        "Проверить все runs для exact SHA 1377a2437ebc1311fd556b5ea14ff7cd1b055736, особенно Lean build, LeanChecker, axiom audit, provenance, Structure Discovery, Velvet и конечную регрессию.",
+        "Если Lean build падает — получить лог и исправить конкретные цели без `sorry`, `admit`, новых аксиом и изменения исходных инвариантов.",
+        "После полного зелёного exact-head acceptance закрыть T10.3, затем начать T11: изучить DFSOperationalStateInvariant и ADVANCE/PUSH/POP, доказать отдельные preservation lemmas и общий theorem.",
+        "Не объявлять всю систему или полный DFS алгоритм завершёнными без отдельных доказательств полноты, termination, backtracking, результата и Python refinement."
+      ],
+      "source_commit": "1377a2437ebc1311fd556b5ea14ff7cd1b055736"
     }
   ]
 }
