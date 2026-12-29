@@ -7788,6 +7788,85 @@
         "Проверить возможность изолированного тестового окружения без платных ресурсов и изменений production.",
         "Продолжить проверку #43/#95 после доступности безопасного live smoke."
       ]
+    },
+    {
+      "id": "20261229T134826Z-backend-signing-gate-review",
+      "timestamp_utc": "2026-12-29T13:48:26Z",
+      "actor": "AKSI",
+      "type": "security-review",
+      "title": "P0 #43/#95: повторная проверка signing identity gate на текущем backend main",
+      "user_request": "Продолжить автономную инженерную проверку AKSI по дневнику и текущему состоянию GitHub.",
+      "actions": [
+        "Перечитан diary/diary.json, протокол дневника, автономный промпт, портфель репозиториев и AKSI Full System Audit Pass 1; продолжение выбрано по незакрытому P0 persistent signing identity.",
+        "Owner-filter GitHub повторно выполнен: доступно 21 репозиторий MILANA808; количество совпадает с последней инвентаризацией.",
+        "Проверен backend main по последним коммитам: последний обнаруженный SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 от 2026-12-27.",
+        "На точном backend main SHA проверены 4 push workflow runs: AKSI live backend smoke, backend deploy check, Backend Tests и Backend CI — все completed/success.",
+        "Прочитан live-smoke.yml на backend main SHA. Он проверяет /health status, /ready.ready, cluster/runtime/identity, anonymous world access и CORS; signing_key_mode не проверяется.",
+        "Проверен PR #95 и точный commit 4e3ebddc113854a505753ac97135e42daa3a73b9. Его diff добавляет проверку signing_key_mode только для /health; проверки /ready в этом commit diff нет, хотя описание PR заявляет обе проверки.",
+        "Три PR workflow runs на SHA 4e3ebddc113854a505753ac97135e42daa3a73b9 завершились success. Это CI ветки PR, не live smoke и не доказательство persistent key.",
+        "Повторно прочитаны issues #43 и #85; #43 требует live persistent mode и DID continuity после restart; #85 остаётся отдельной незакрытой network-egress задачей."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend main commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/89ee6fabfa58ffef932ba7528753711c4aee7234"
+        },
+        {
+          "label": "Backend live smoke workflow",
+          "url": "https://github.com/MILANA808/Milana-backend/blob/89ee6fabfa58ffef932ba7528753711c4aee7234/.github/workflows/live-smoke.yml"
+        },
+        {
+          "label": "PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "PR #95 inspected commit",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/4e3ebddc113854a505753ac97135e42daa3a73b9"
+        },
+        {
+          "label": "Issue #43",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "Issue #85",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        },
+        {
+          "label": "Main live smoke run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52046294764"
+        }
+      ],
+      "status": "INCOMPLETE",
+      "verified_facts": [
+        "21 репозиторий возвращены owner-filter инструментом GitHub.",
+        "Backend main latest sampled commit is 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "Four push workflows attached to that SHA completed with conclusion success.",
+        "Current main live-smoke workflow does not inspect signing_key_mode.",
+        "Inspected PR #95 commit only adds the allowlist check for /health; it does not add a /ready signing mode assertion in its diff.",
+        "No live response exposing signing_key_mode or before/after-restart DID comparison was obtained."
+      ],
+      "hypotheses": [
+        "PR #95 may have later commits beyond the inspected SHA, but the currently verified evidence does not establish that; current PR head metadata was not returned by the issue-shaped connector response."
+      ],
+      "rejected_options": [
+        "Do not merge PR #95 on the basis of its three green PR workflows; live identity is not verified.",
+        "Do not infer persistent key presence from service-level environment-variable listings or green health smoke.",
+        "Do not read, request, or expose private signing key material."
+      ],
+      "limitations": [
+        "The connected GitHub action returned issue-shaped PR metadata without current head SHA; the inspected commit is the SHA recorded in the portfolio and is not independently confirmed as current PR head.",
+        "No safe live endpoint response for signing_key_mode was obtained in this cycle.",
+        "No restart was triggered; no production configuration or deployment was changed.",
+        "Owner-filter count is an access snapshot, not a complete audit of every repository's code and CI."
+      ],
+      "checkpoint": "A concrete acceptance gap is confirmed: current backend main live-smoke does not gate on signing_key_mode, and the inspected PR #95 commit gates /health only. Persistent signing identity remains NOT VERIFIED.",
+      "next_actions": [
+        "Resolve the current PR #95 head and inspect its complete diff; require both /health and /ready assertions on exact head.",
+        "Obtain only non-secret live signing_key_mode from /health and /ready, then compare public DID before and after an authorized restart; if mode is ephemeral, stop and request deployment-side key configuration without accessing the secret.",
+        "Keep issue #43 open until live mode and DID continuity pass; do not merge based on offline CI alone.",
+        "Continue P0 #85 only with an empirically enforced network boundary and adversarial Chromium tests; retain PR #96 as blocked until secure user-namespace support is demonstrated."
+      ],
+      "source_commit": "de3a0ba55f2a4f9a8016eceb852a6ac0853e02bf"
     }
   ]
 }
