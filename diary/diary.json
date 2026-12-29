@@ -8522,6 +8522,28 @@
       "status": "CI running; not accepted",
       "commit": "e395ee5dcc5cdb53ecea81c8aee20d9001519589",
       "text": "Rechecked PR #535 at 0b2473333bbc00dad1caa89f10872197cb5d847b. The prior CI failed: PUSH completeness had an unsolved match-reduction goal and lake build --wfail reported unused simp arguments; sorryAx remained in both completeness theorems. Updated only AksiLatticeFormal.lean: removed an unused ADVANCE guard simp argument and simplified PUSH completeness using the supplied hweight equation instead of hlookup/unused arguments. New commit e395ee5dcc5cdb53ecea81c8aee20d9001519589. All 12 pull_request workflows for this exact SHA were queued at check time. This edit is a hypothesis pending CI; T10.3 remains open and T11 is blocked. No Python files changed, no merge."
+    },
+    {
+      "timestamp_utc": "2026-12-29T23:00:56Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "verification_and_proof_revision",
+      "status": "in_progress",
+      "commit": "11c3f0a5471238e9b481c3c344af1566b81d9657",
+      "summary": "Проверены точные логи CI для HEAD e395ee5dcc5cdb53ecea81c8aee20d9001519589. Все три Lean build-проверки упали на двух completeness-теоремах: ADVANCE оставался неразвёрнутым match по weights и два branch guard; PUSH — match по weights, после чего не редуцировалось условие childPartialSum. sorryAx был следствием незакрытых целей, а не отдельным независимым источником.",
+      "actions": [
+        "Сверены PR #535 и все 13 workflow runs на точном HEAD e395ee5dcc5cdb53ecea81c8aee20d9001519589.",
+        "Получены job logs AKSI Structure Discovery, Lean build provenance attestations и AKSI Automated Proof Pipeline.",
+        "Подтверждено: конечная signed-sum регрессия и Velvet pilot успешны; Lean build, LeanChecker, axiom audit и provenance заблокированы падением lake build --wfail.",
+        "В Lean-only правке добавлено явное сведение pythonDFSLast и lookup-равенств через rw [pythonDFSLast_complete, hweight] в ADVANCE и rw [hsourceLast, htargetLast, hweight] в PUSH; в ADVANCE branch guards hnoChild и hnoSuccess теперь передаются simp явно.",
+        "Python и определения инвариантов не менялись."
+      ],
+      "reasoning": {
+        "fact": "Логи показывают unsolved goals на строках completeness-теорем и unused simp arguments; #print axioms фиксирует sorryAx из-за этих незакрытых доказательств.",
+        "hypothesis": "Явное переписывание match-равенств должно устранить оставшиеся цели и лишние simp-предупреждения; это ещё не подтверждено компилятором.",
+        "rejected": "Не маскировать ошибку отключением линтера и не заменять доказательство sorry/admit."
+      },
+      "next": "Дождаться всех workflow для нового SHA 11c3f0a5471238e9b481c3c344af1566b81d9657; при новых Lean errors получить полный job log и исправлять только по фактической цели."
     }
   ]
 }
