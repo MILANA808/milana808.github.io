@@ -8544,6 +8544,26 @@
         "rejected": "Не маскировать ошибку отключением линтера и не заменять доказательство sorry/admit."
       },
       "next": "Дождаться всех workflow для нового SHA 11c3f0a5471238e9b481c3c344af1566b81d9657; при новых Lean errors получить полный job log и исправлять только по фактической цели."
+    },
+    {
+      "timestamp_utc": "2026-12-29T23:12:24Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "status": "in_progress",
+      "commit": "17dea0e19269e1409f938937d62de28e81b1242c",
+      "summary": "На SHA 11c3f0a сборка снова упала. Точные ошибки показали, что rw [hweight] ищет weights[parent.index]? до редукции let/projection parent_1/frame_1 и не находит совпадение. ADVANCE и PUSH оба блокируются именно на этих rewrite-ошибках; downstream LeanChecker, axiom audit, placeholder scan и provenance пропущены. Signed-sum exhaustive regression, Velvet pilot и остальные 10 workflow успешны.",
+      "actions": [
+        "Получены и отфильтрованы полные логи Lean build из Automated Proof Pipeline, provenance и Structure Discovery.",
+        "Подтверждены ошибки AksiLatticeFormal.lean:10810:38 и 11005:44: rewrite не находит weights[frame.index]? / weights[parent.index]? из-за зависимого match с локальными frame_1/parent_1.",
+        "Заменены хрупкие rw-цепочки на simp с раскрытием recognizer, pythonDFSLast_complete или hsourceLast/htargetLast и исходного hweight, чтобы simp сам нормализовал проекции и match.",
+        "Создан новый Lean-коммит; Python и инварианты не изменялись."
+      ],
+      "reasoning": {
+        "fact": "На SHA 11c3f0a оба `lake build --wfail` падали на rewrite lookup; `sorryAx` в двух completeness theorem был следствием оставшихся целей.",
+        "hypothesis": "Раскрытие функции и simp нормализуют let-bound projections до совпадения hweight; требует CI подтверждения.",
+        "rejected": "Не менять allowlist, не отключать --wfail, не оставлять sorry/admit."
+      },
+      "next": "Проверить полный набор workflow на SHA 17dea0e19269e1409f938937d62de28e81b1242c и изучить точные логи, особенно Lean build."
     }
   ]
 }
