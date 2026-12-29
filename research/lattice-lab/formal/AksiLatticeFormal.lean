@@ -10827,8 +10827,7 @@ theorem pythonDFSRecognizeAdvance_complete
             exact hnoSuccess ⟨hterminal,
               ⟨frame.partialSum + frame.nextCoefficient * weight,
                 hsuccess, rfl⟩⟩
-          simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete,
-            hcursor, hweight, hnoChildGuard, hnoSuccessGuard]
+          simp_all [pythonDFSRecognizeAdvance, pythonDFSLast_complete]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11009,16 +11008,15 @@ theorem pythonDFSRecognizePush_complete
               pythonDFSLast (rest ++ [parent]) =
                 some ⟨rest, parent, by simp⟩ :=
             pythonDFSLast_complete rest parent
+          have htargetList :
+              rest ++ [updated, child] = (rest ++ [updated]) ++ [child] := by
+            exact (List.append_assoc rest [updated] [child]).symm
           have htargetLast :
               pythonDFSLast (rest ++ [updated, child]) =
-                some ⟨rest ++ [updated], child, by simp⟩ :=
-            by
-              change pythonDFSLast ((rest ++ [updated]) ++ [child]) =
-                some ⟨rest ++ [updated], child, by simp⟩
-              exact pythonDFSLast_complete (rest ++ [updated]) child
-          simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
-            updated, hcursor, hweight, hchildIndex, hchildSum,
-            hchildCursor, hchildCandidates, hchildNonterminal, hchildViable]
+                some ⟨rest ++ [updated], child, by simp⟩ := by
+            rw [htargetList]
+            exact pythonDFSLast_complete (rest ++ [updated]) child
+          simp_all [pythonDFSRecognizePush, hsourceLast, htargetLast, updated]
 
 /-! Negative checks for the new recognizers: missing source frames and
 invalid cursor bounds are rejected rather than mapped to a transition. -/
