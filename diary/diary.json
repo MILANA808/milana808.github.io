@@ -8476,6 +8476,43 @@
         "При любом failure изучить job logs и исправлять только подтверждённую причину.",
         "Требовать lake build --wfail, LeanChecker, axiom audit, отсутствие sorry/admit/sorryAx, regression, Velvet и provenance на одном SHA."
       ]
+    },
+    {
+      "id": "20261230-t10-3-push-match-repair",
+      "timestamp_utc": "2026-12-29T22:36:27Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: устранение незакрытых целей в PUSH completeness",
+      "status": "IN_PROGRESS",
+      "source_commit": "0b2473333bbc00dad1caa89f10872197cb5d847b",
+      "actions": [
+        "На SHA 6cf531d завершились все workflow: 10 success, Automated Proof Pipeline, Lean provenance и Structure Discovery failure. В трёх job logs одна и та же причина: Lean goals на строках 11017 и 11019; PUSH completeness не редуцировала вложенные вызовы pythonDFSLast при simp, обе completeness имели sorryAx вследствие незакрытых целей.",
+        "ADVANCE: CI сообщил unused simp argument hnoSuccessGuard, что нарушает --wfail; удалено лишнее локальное guard-доказательство из simp-вызова, сохранён hnoSuccess в witness.",
+        "PUSH: заменена автоматическая simp-редукция вложенных match на явное раскрытие pythonDFSRecognizePush и rw по hsourceLast/htargetLast; невозможная ветвь lookup none закрывается противоречием с hweight, ветвь some использует равенство выбранного веса.",
+        "Создан коммит 0b2473333bbc00dad1caa89f10872197cb5d847b. Результат CI ещё не получен."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Commit 0b247333",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/0b2473333bbc00dad1caa89f10872197cb5d847b"
+        },
+        {
+          "label": "Failed proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52627977517"
+        }
+      ],
+      "limitations": [
+        "Новая Lean правка является непроверенной гипотезой исправления; нельзя считать sorryAx устранённым до зелёной сборки и axiom audit.",
+        "T10.3 не принят, PR не объединять, T11 не начинать."
+      ],
+      "next_actions": [
+        "Проверить все обязательные workflow на точном SHA 0b2473333bbc00dad1caa89f10872197cb5d847b.",
+        "При новых ошибках получить job logs и продолжить от фактической Lean цели."
+      ]
     }
   ]
 }
