@@ -8513,6 +8513,15 @@
         "Проверить все обязательные workflow на точном SHA 0b2473333bbc00dad1caa89f10872197cb5d847b.",
         "При новых ошибках получить job logs и продолжить от фактической Lean цели."
       ]
+    },
+    {
+      "timestamp": "2026-12-29T22:56:33Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "verification-and-fix",
+      "status": "CI running; not accepted",
+      "commit": "e395ee5dcc5cdb53ecea81c8aee20d9001519589",
+      "text": "Rechecked PR #535 at 0b2473333bbc00dad1caa89f10872197cb5d847b. The prior CI failed: PUSH completeness had an unsolved match-reduction goal and lake build --wfail reported unused simp arguments; sorryAx remained in both completeness theorems. Updated only AksiLatticeFormal.lean: removed an unused ADVANCE guard simp argument and simplified PUSH completeness using the supplied hweight equation instead of hlookup/unused arguments. New commit e395ee5dcc5cdb53ecea81c8aee20d9001519589. All 12 pull_request workflows for this exact SHA were queued at check time. This edit is a hypothesis pending CI; T10.3 remains open and T11 is blocked. No Python files changed, no merge."
     }
   ]
 }
