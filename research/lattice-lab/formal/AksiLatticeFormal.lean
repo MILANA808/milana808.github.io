@@ -10815,20 +10815,8 @@ theorem pythonDFSRecognizeAdvance_complete
             intro hnonterminal
             by_contra hnonempty
             exact hnoChild ⟨hnonterminal, hnonempty⟩
-          have hnoSuccessGuard :
-              frame.index + 1 = weights.length →
-                frame.partialSum + frame.nextCoefficient * weight ∉
-                  pythonViableCandidatesExecutable
-                    r weights (frame.index + 1)
-                    (frame.partialSum + frame.nextCoefficient * weight)
-                    moduli frame.candidates := by
-            intro hterminal
-            by_contra hsuccess
-            exact hnoSuccess ⟨hterminal,
-              ⟨frame.partialSum + frame.nextCoefficient * weight,
-                hsuccess, rfl⟩⟩
           simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete, hweight,
-            hcursor, hnoChildGuard, hnoSuccessGuard]
+            hcursor, hnoChildGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11015,14 +11003,15 @@ theorem pythonDFSRecognizePush_complete
             simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
           cases hlookup : weights[parent.index]? with
           | none =>
-              simp [pythonDFSRecognizePush, hsourceLast, htargetLast, hlookup]
+              simp [hlookup] at hweight
           | some selected =>
               have hselected : selected = weight := by
                 have hEq : some selected = some weight := hlookup.symm.trans hweight
                 exact Option.some.inj hEq
               subst selected
-              simp [pythonDFSRecognizePush, hsourceLast, htargetLast, hlookup,
-                hcursor, hchildIndex, hchildSum, hchildCursor,
+              unfold pythonDFSRecognizePush
+              rw [hsourceLast, htargetLast]
+              simp [hlookup, hcursor, hchildIndex, hchildSum, hchildCursor,
                 hchildCandidates, hchildNonterminal, hchildViable, updated]
 
 /-! Negative checks for the new recognizers: missing source frames and
