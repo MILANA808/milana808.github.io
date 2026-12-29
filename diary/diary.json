@@ -8379,6 +8379,39 @@
       "next_actions": [
         "Проверить завершение CI на точном SHA; при failure изучить логи и исправить."
       ]
+    },
+    {
+      "id": "20261229T222416Z-t10-3-repair",
+      "timestamp_utc": "2026-12-29T22:24:16Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: ошибка зависимой подстановки",
+      "status": "IN_PROGRESS",
+      "source_commit": "47bbfa866391251a393da04a74a1eefb4e6b88a7",
+      "actions": [
+        "На d929d504 Lean build завершился failure: rewrite motive is not type correct на 10831 и 11018; completeness зависит от sorryAx вследствие незакрытых целей. Velvet и конечная регрессия success. LeanChecker и аудит не выполнены после ошибки.",
+        "В PR #535 заменены rewrite зависимого lookup на simp с гипотезами в двух completeness. Новый SHA 47bbfa86; результат ещё не подтверждён."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Исправление",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/47bbfa866391251a393da04a74a1eefb4e6b88a7"
+        },
+        {
+          "label": "Неудачный pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52626396051"
+        }
+      ],
+      "limitations": [
+        "T10.3 не принят; T11 и merge заблокированы."
+      ],
+      "next_actions": [
+        "Проверить CI нового точного SHA; при сбое изучить логи."
+      ]
     }
   ]
 }
