@@ -10806,8 +10806,29 @@ theorem pythonDFSRecognizeAdvance_complete
             noViableChild := hnoChild
             noTerminalSuccess := hnoSuccess
           }, ?_⟩
+          have hnoChildGuard :
+              frame.index + 1 < weights.length →
+                pythonViableCandidatesExecutable
+                  r weights (frame.index + 1)
+                  (frame.partialSum + frame.nextCoefficient * weight)
+                  moduli frame.candidates = [] := by
+            intro hnonterminal
+            by_contra hnonempty
+            exact hnoChild ⟨hnonterminal, hnonempty⟩
+          have hnoSuccessGuard :
+              frame.index + 1 = weights.length →
+                frame.partialSum + frame.nextCoefficient * weight ∉
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates := by
+            intro hterminal
+            by_contra hsuccess
+            exact hnoSuccess ⟨hterminal,
+              ⟨frame.partialSum + frame.nextCoefficient * weight,
+                hsuccess, rfl⟩⟩
           simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete,
-            hcursor, hweight, hnoChild, hnoSuccess]
+            hcursor, hweight, hnoChildGuard, hnoSuccessGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -10992,7 +11013,8 @@ theorem pythonDFSRecognizePush_complete
               pythonDFSLast (rest ++ [updated, child]) =
                 some ⟨rest ++ [updated], child, by simp⟩ :=
             by
-              rw [← List.append_assoc]
+              change pythonDFSLast ((rest ++ [updated]) ++ [child]) =
+                some ⟨rest ++ [updated], child, by simp⟩
               exact pythonDFSLast_complete (rest ++ [updated]) child
           simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
             updated, hcursor, hweight, hchildIndex, hchildSum,
