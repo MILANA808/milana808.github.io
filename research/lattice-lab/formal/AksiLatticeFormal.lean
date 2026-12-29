@@ -10806,8 +10806,9 @@ theorem pythonDFSRecognizeAdvance_complete
             noViableChild := hnoChild
             noTerminalSuccess := hnoSuccess
           }, ?_⟩
-          simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete, hweight,
-            hcursor]
+          unfold pythonDFSRecognizeAdvance
+          rw [pythonDFSLast_complete, hweight]
+          simp [hcursor, hnoChild, hnoSuccess]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11001,8 +11002,8 @@ theorem pythonDFSRecognizePush_complete
                 exact Option.some.inj hEq
               subst selected
               unfold pythonDFSRecognizePush
-              rw [hsourceLast, htargetLast]
-              simp [hweight, hcursor, hchildIndex, hchildSum, hchildCursor,
+              rw [hsourceLast, htargetLast, hweight]
+              simp [hcursor, hchildIndex, hchildSum, hchildCursor,
                 hchildCandidates]
 
 /-! Negative checks for the new recognizers: missing source frames and
