@@ -8442,6 +8442,40 @@
       "next_actions": [
         "Дождаться Lean build, LeanChecker, axiom audit, Velvet и provenance на том же SHA; исследовать любые ошибки."
       ]
+    },
+    {
+      "id": "20261230-t10-3-guard-lookup-repair",
+      "timestamp_utc": "2026-12-29T22:31:15Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: исправление guards ADVANCE и зависимого lookup PUSH",
+      "status": "IN_PROGRESS",
+      "source_commit": "6cf531dcd0b7a291bcd16babebbd3851850ba35e",
+      "actions": [
+        "Повторно проверены все workflow на SHA 47bbfa866391251a393da04a74a1eefb4e6b88a7. Automated Proof Pipeline, Lean build provenance и Structure Discovery завершились failure; конечная regression и Velvet pilot — success.",
+        "Изучены логи: PUSH completeness оставляла незакрытую цель при зависимом lookup weights[parent.index]?; вывод #print axioms показывал sorryAx для обеих completeness-теорем. В ADVANCE proof были выведены hnoChildGuard и hnoSuccessGuard, но финальный simp не использовал эти guards.",
+        "В PR #535 изменён только research/lattice-lab/formal/AksiLatticeFormal.lean: ADVANCE теперь использует выведенные guard-равенства; PUSH явно разбирает Option lookup, извлекает равенство выбранного веса и затем упрощает recognizer.",
+        "Создан коммит 6cf531dcd0b7a291bcd16babebbd3851850ba35e. На точном SHA обнаружены 13 новых workflow runs в состоянии queued; результатов проверки к моменту записи ещё нет."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Исправление 6cf531d",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/6cf531dcd0b7a291bcd16babebbd3851850ba35e"
+        }
+      ],
+      "limitations": [
+        "Новая правка пока не подтверждена Lean build; наличие sorryAx не считается устранённым до успешной сборки и чистого axiom audit.",
+        "T10.3 не принят. Merge и переход к T11 заблокированы."
+      ],
+      "next_actions": [
+        "Проверить все обязательные workflow на точном SHA 6cf531dcd0b7a291bcd16babebbd3851850ba35e.",
+        "При любом failure изучить job logs и исправлять только подтверждённую причину.",
+        "Требовать lake build --wfail, LeanChecker, axiom audit, отсутствие sorry/admit/sorryAx, regression, Velvet и provenance на одном SHA."
+      ]
     }
   ]
 }
