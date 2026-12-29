@@ -8256,6 +8256,35 @@
         "Do not start T11 until T10.3 is accepted."
       ],
       "source_commit": "45d365e4286014e26591dc5c02dde7f2bdf7f226"
+    },
+    {
+      "id": "20261229T160000Z-t10-3-guards",
+      "timestamp_utc": "2026-12-29T16:00:00Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: исправление редукции guards",
+      "status": "IN_PROGRESS",
+      "source_commit": "c73196724c135ac14b441e091237e62c87e9908b",
+      "actions": [
+        "Проверен SHA 45d365e: три Lean workflow failure; Velvet и конечная регрессия success. В логах ADVANCE completeness не редуцирован lookup; PUSH completeness ошибка типа при нормализации списка. LeanChecker и axiom audit пропущены после сбоя сборки.",
+        "На ветке PR #535 изменён только Lean: ADVANCE использует исходные отрицательные guards, PUSH напрямую раскрывает pythonDFSLast и явно использует hweight. Новый SHA c73196724c135ac14b441e091237e62c87e9908b. Правка ещё не проверена CI."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/c73196724c135ac14b441e091237e62c87e9908b"
+        }
+      ],
+      "limitations": [
+        "Новый SHA ещё не принят; T11 не начинать, PR не объединять."
+      ],
+      "next_actions": [
+        "Проверить CI нового SHA, при failure прочитать точные логи; требовать полный зелёный набор на одном SHA."
+      ]
     }
   ]
 }
