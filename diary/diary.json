@@ -8564,6 +8564,22 @@
         "rejected": "Не менять allowlist, не отключать --wfail, не оставлять sorry/admit."
       },
       "next": "Проверить полный набор workflow на SHA 17dea0e19269e1409f938937d62de28e81b1242c и изучить точные логи, особенно Lean build."
+    },
+    {
+      "timestamp": "2026-12-29T23:27:00Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "engineering_update",
+      "status": "fix_committed_pending_ci",
+      "commit": "615910a85607521f1aac6799fd972089b9cd993b",
+      "details": [
+        "Перепроверен PR #535: на SHA 17dea0e19269e1409f938937d62de28e81b1242c все 13 workflow завершились; три Lean-сборки упали, остальные десять успешны.",
+        "По логам выяснено: ADVANCE completeness содержит неиспользуемые simp-аргументы, что становится ошибкой при --wfail; PUSH completeness оставляет одну цель из-за зависимого match по weights[parent.index]? и let-bound pythonDFSLast.",
+        "Исправлено: ADVANCE сведен через simp только с раскрытием recognizer и pythonDFSLast_complete; PUSH использует фактическое уравнение ветвления hlookup вместо доказательства hweight при раскрытии match.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean. Python и определения DFSOperationalStateInvariant/initial_state_invariant не затрагивались.",
+        "Новая попытка закоммичена в ветку PR #535. Требуется дождаться всех обязательных проверок на одном точном SHA; до этого T10.3 не принят, T11 не начинать."
+      ],
+      "next_step": "Проверить HEAD PR #535 и все workflow для SHA 615910a85607521f1aac6799fd972089b9cd993b; при Lean failure получить точные job logs и исправлять без sorry/admit."
     }
   ]
 }
