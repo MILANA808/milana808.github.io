@@ -10827,8 +10827,11 @@ theorem pythonDFSRecognizeAdvance_complete
             exact hnoSuccess ⟨hterminal,
               ⟨frame.partialSum + frame.nextCoefficient * weight,
                 hsuccess, rfl⟩⟩
-          simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete,
-            hcursor, hweight, hnoChildGuard, hnoSuccessGuard]
+          unfold pythonDFSRecognizeAdvance
+          rw [pythonDFSLast_complete]
+          rw [hweight]
+          simp only [if_pos hcursor, if_pos hnoChildGuard,
+            if_pos hnoSuccessGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11013,7 +11016,7 @@ theorem pythonDFSRecognizePush_complete
               pythonDFSLast (rest ++ [updated, child]) =
                 some ⟨rest ++ [updated], child, by simp⟩ :=
             by
-              simpa only [List.append_assoc, List.cons_append, List.nil_append] using
+              simpa [List.append_assoc] using
                 pythonDFSLast_complete (rest ++ [updated]) child
           simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
             updated, hcursor, hweight, hchildIndex, hchildSum,
