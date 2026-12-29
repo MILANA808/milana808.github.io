@@ -11012,7 +11012,9 @@ theorem pythonDFSRecognizePush_complete
           have htargetLast :
               pythonDFSLast (rest ++ [updated, child]) =
                 some ⟨rest ++ [updated], child, by simp⟩ :=
-            pythonDFSLast_complete (rest ++ [updated]) child
+            by
+              simpa only [List.append_assoc, List.cons_append, List.nil_append] using
+                pythonDFSLast_complete (rest ++ [updated]) child
           simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
             updated, hcursor, hweight, hchildIndex, hchildSum,
             hchildCursor, hchildCandidates, hchildNonterminal, hchildViable]
