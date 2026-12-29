@@ -8024,6 +8024,59 @@
         "После принятия T10.3 продолжить DFS invariant preservation и refinement, сохраняя явную границу между формальной моделью и Python runtime."
       ],
       "source_commit": "00d0b24e9ddd08a018f5b0aacfbc78ab5366ef45"
+    },
+    {
+      "id": "20261229T152145Z-t10-3-guard-normalization",
+      "timestamp_utc": "2026-12-29T15:21:45Z",
+      "actor": "AKSI",
+      "type": "engineering-session",
+      "title": "T10.3: уточнение guards ADVANCE и формы списка PUSH",
+      "user_request": "Составить последовательный план AKSI, продолжить работу по полноценному рабочему промту и затем подготовить следующий промт.",
+      "actions": [
+        "Проверен точный head PR #535: 00d0b24e9ddd08a018f5b0aacfbc78ab5366ef45. PR остаётся открытым Draft, не merged.",
+        "Проверен exact-head CI. Конечная регрессия и Velvet pilot прошли; PR validation и большинство runtime/quality workflows прошли; Lean build и provenance завершились failure; Structure Discovery exact-discovery-tests success, lean-formalization ещё выполнялся на момент проверки.",
+        "Изучены логи Lean build: ADVANCE completeness не закрывала цель, поскольку отрицательные условия hnoChild/hnoSuccess не были преобразованы в импликационные guards recognizer; PUSH доказательство падало при попытке rewrite ассоциативности в форме списка.",
+        "Внесено локальное исправление: явные hnoChildGuard и hnoSuccessGuard выводятся из исходных отрицательных условий; PUSH last-frame goal приводится change к форме ((rest ++ [updated]) ++ [child]) и закрывается pythonDFSLast_complete.",
+        "Новый точный head PR #535: f9a764a9bdc015d3db824aee3fdffc6d2a91734e. PR остаётся Draft и не merged.",
+        "Непосредственно после обновления GitHub API ещё не показывал запусков CI для нового SHA; это зафиксировано как ожидание, а не как успех.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean; Python source/tests не менялись."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Exact commit f9a764a",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/f9a764a9bdc015d3db824aee3fdffc6d2a91734e"
+        },
+        {
+          "label": "Previous failed Lean build",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52550799807"
+        },
+        {
+          "label": "Previous automated proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52550799833"
+        }
+      ],
+      "status": "IN_PROGRESS",
+      "verified_facts": [
+        "Предыдущий head 00d0b24e... не прошёл Lean build: ADVANCE и PUSH completeness имели незакрытые цели; отчёт #print axioms показал sorryAx в обеих completeness теоремах.",
+        "Новый commit f9a764a... записан в ветку PR #535.",
+        "На момент записи для нового SHA ещё не отображались workflow runs."
+      ],
+      "limitations": [
+        "Исправление на f9a764a... не считается проверенным до exact-head lake build --wfail и полного набора проверок.",
+        "Нет доказательства полного DFS invariant preservation и universal Python-to-Lean refinement.",
+        "Нельзя считать прохождение отдельных runtime/quality jobs заменой Lean proof pipeline."
+      ],
+      "checkpoint": "T10.3 IN_PROGRESS; текущий кандидат f9a764a9bdc015d3db824aee3fdffc6d2a91734e. Следующий шаг — дождаться CI именно этого SHA и читать полный Lean лог при любой ошибке. Не merge.",
+      "next_actions": [
+        "Повторно получить PR head и workflow runs для f9a764a9bdc015d3db824aee3fdffc6d2a91734e.",
+        "Если Lean падает — анализировать точную цель и чинить только её, не вводя аксиомы или заглушки.",
+        "После зелёного exact-head CI подтвердить отсутствие sorryAx и разрешённость аксиом, затем продолжить DFS invariant preservation."
+      ],
+      "source_commit": "f9a764a9bdc015d3db824aee3fdffc6d2a91734e"
     }
   ]
 }
