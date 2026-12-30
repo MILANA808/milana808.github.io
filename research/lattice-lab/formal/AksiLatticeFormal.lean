@@ -10691,7 +10691,7 @@ def pythonDFSRecognizeAdvance
   | some split =>
       let rest := split.rest
       let frame := split.frame
-      match hweight : weights[frame.index]? with
+      match hweightEq : weights[frame.index]? with
       | none => none
       | some weight =>
           if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
@@ -10867,7 +10867,7 @@ def pythonDFSRecognizePush
       | none => none
       | some target =>
           let child := target.frame
-          match hweight : weights[parent.index]? with
+          match hweightEq : weights[parent.index]? with
           | none => none
           | some weight =>
               if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
