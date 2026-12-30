@@ -9151,6 +9151,64 @@
       ],
       "status": "blocked",
       "source_blob_sha": "61bc2efe1a8083acb884f70e6786c41dde18c66a"
+    },
+    {
+      "id": "20261230T193119Z-T103-EXPLICIT-GUARD-DISCHARGE",
+      "timestamp_utc": "2026-12-30T19:31:19Z",
+      "actor": "AKSI",
+      "type": "targeted-proof-repair",
+      "title": "T10.3: явное закрытие guard-целей completeness ADVANCE/PUSH",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "source_commit": "3d0a3c2ea21d29758d70fbe29569ac3521602dfd",
+      "actions": [
+        "Изучен полный Lean job log run 52805561813 для exact head f458c0e9edc14c5c6ddab35db43b5b550df4f859.",
+        "Логи локализовали оставшиеся цели completeness: ADVANCE — конъюнкция двух guard implications; PUSH — условие nonterminal и непустоты viable candidates. Соответствующие helper proofs уже присутствовали, но simp не использовал их (unused simp args).",
+        "В ADVANCE completeness заменён неэффективный simp с guard lemmas на упрощение recognizer, затем явное построение пары из hnoChildGuard и hnoSuccessGuard.",
+        "В PUSH completeness добавлено явное построение пары: nonterminal выводится из hchildNonterminal через hchildIndex; непустота кандидатов доказывается переписыванием hchildIndex, hchildSum и hchildCandidates, затем hchildViable.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean на feature branch. Новая запись дневника добавлена отдельно в main.",
+        "Новый коммит feature branch: 3d0a3c2ea21d29758d70fbe29569ac3521602dfd. PR #535 подтверждён open, Draft, unmerged на этом exact HEAD.",
+        "Немедленная проверка GitHub Actions по push и pull_request для нового SHA пока вернула пустые списки; CI ещё не подтверждён."
+      ],
+      "verified_facts": [
+        "На предыдущем exact SHA f458c0e9edc14c5c6ddab35db43b5b550df4f859 run 52805561813 Lean build failed at ADVANCE line 10790 and PUSH line 10986.",
+        "Лог ADVANCE показал целевую конъюнкцию guard implications; log отмечал hnoChildGuard и hnoSuccessGuard как unused simp args.",
+        "Лог PUSH показал целевую конъюнкцию parent.index+1 < weights.length и viableCandidates ≠ []; hchildNonterminal и hchildViable были unused simp args.",
+        "На новом PR head 3d0a3c2ea21d29758d70fbe29569ac3521602dfd PR остаётся Draft/open/unmerged.",
+        "На момент записи CI run для нового SHA не обнаружен."
+      ],
+      "hypotheses": [
+        "Явное построение guard goals напрямую из helper proofs должно устранить именно две оставшиеся цели, наблюдавшиеся в логе; это ещё не подтверждено компиляцией."
+      ],
+      "limitations": [
+        "Нет локального Lean/Lake в рабочей среде; компиляция не заявляется.",
+        "T10.3 не принята; LeanChecker, axiom audit, absence of sorryAx и полный exact-SHA gate для нового SHA ещё не подтверждены."
+      ],
+      "next_actions": [
+        "Дождаться CI на exact SHA 3d0a3c2ea21d29758d70fbe29569ac3521602dfd и изучить Lean log.",
+        "Если Lean build проходит, подтвердить LeanChecker, axiom audit, absence of sorry/admit/sorryAx, discovery, provenance, finite regression, Velvet и все required workflows на том же SHA.",
+        "Если новая цель отличается, исправлять только по фактическому Lean goal; не менять theorem statements, invariants или Python.",
+        "Не сливать PR #535."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Targeted proof repair commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/3d0a3c2ea21d29758d70fbe29569ac3521602dfd"
+        },
+        {
+          "label": "Previous failed Lean run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52805561813"
+        },
+        {
+          "label": "Public AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "pending_exact_sha_ci"
     }
   ]
 }
