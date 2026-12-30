@@ -7675,6 +7675,34 @@
       "next_actions": [
         "wait for scoped CI on latest PR head; only if positive candidate compiles, apply the same narrow refactor to ADVANCE then PUSH and run exact-head mandatory checks"
       ]
+    },
+    {
+      "id": "20261230T1727Z-T103-CANDIDATE-CI-RETRIGGER",
+      "timestamp_utc": "2026-12-30T17:27:00Z",
+      "task": "T10.3 — проверка изолированного explicit-equality candidate",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "candidate_isolated_pending_ci",
+      "source_commit": "69beff126f5df2c353b1e4a0aefcc2568095fc16",
+      "actions": [
+        "Повторно прочитан хвост diary/diary.json: последнее next_actions требует дождаться scoped CI на актуальном PR head и только при компиляции positive candidate переносить приём в ADVANCE/PUSH.",
+        "Проверен PR #535: open, Draft, unmerged; head branch aksi/t10-3-advance-push-recognizers-2026-12-28.",
+        "Проверены workflow runs для SHA 69beff126f5df2c353b1e4a0aefcc2568095fc16: GitHub не вернул ни одного pull_request run. Кандидат пока не подтверждён.",
+        "Проверен изолированный DependentLookupRepro.lean: positive candidate использует обычные value matches и отдельные decidable equality guards; negative control сохраняет исходный dependent match."
+      ],
+      "verified_facts": [
+        "На SHA 69beff126f5df2c353b1e4a0aefcc2568095fc16 нет обнаруженного workflow run; компиляция candidate неизвестна.",
+        "Изменений AksiLatticeFormal.lean, theorem statements, DFSOperationalStateInvariant, initial_state_invariant, Python DFS, axiom allowlist, keys и showcase не выполнялось.",
+        "PR #535 остаётся Draft и не слит."
+      ],
+      "limitations": [
+        "В среде отсутствуют lean и lake; локально подтвердить компиляцию нельзя.",
+        "Нельзя переносить candidate в ADVANCE/PUSH до успешного scoped CI."
+      ],
+      "next_actions": [
+        "Запустить/получить scoped CI для positive candidate на точном актуальном SHA; если candidate compile success, выполнить только одну адресную правку ADVANCE/PUSH и запустить полный обязательный exact-SHA gate; если candidate fails — зафиксировать T10.3 BLOCKED/FROZEN без изменения theorem statements."
+      ]
     }
   ]
 }
