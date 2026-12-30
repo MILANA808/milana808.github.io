@@ -11054,6 +11054,8 @@ example (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
 
 end AksiLatticeFormal
 
+namespace AksiLatticeFormal
+
 /-! ## T10.3 — invariant preservation for recognized Python transitions
 
 These corollaries are placed after all three recognizers and their soundness
@@ -11117,3 +11119,4 @@ theorem pythonDFSRecognizePop_preserves_invariant
 #print axioms pythonDFSRecognizePush_preserves_invariant
 #print axioms pythonDFSRecognizePop_preserves_invariant
 
+end AksiLatticeFormal
