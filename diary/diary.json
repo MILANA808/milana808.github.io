@@ -8667,6 +8667,21 @@
         "T10.3 остаётся открытым. T11 и merge заблокированы до полного exact-SHA зелёного acceptance."
       ],
       "next_step": "Проверить все workflow на HEAD 5efbe8d; при Lean failure получить свежие логи, исправить зависимое упрощение без sorry/admit и повторить CI."
+    },
+    {
+      "timestamp_utc": "2026-12-30T02:42:02.622Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "source_audit",
+      "status": "python_reference_inspected",
+      "commit": "5efbe8d2bb5af948d8e05d586785856ed924274f",
+      "details": [
+        "Поиск по идентификаторам pythonViableCandidatesExecutable, pythonSignedInitialTargets и pythonViableTargetCheck показал, что это имена Lean-модели, а не Python-функции.",
+        "Найден и прочитан реальный Python-источник research/lattice-lab/signed_sum_solver.py (blob 14a00082fb858377ef1eb7b8124e526ba06fe10a), функция find_signed_representation. Внутри неё viable_targets выполняет фильтрацию; DFS использует явный stack, обновляет parent cursor перед вычислением child_partial и child_viable, при terminal child проверяет совпадение с target, а только nonterminal viable child добавляет новый frame.",
+        "Сопоставление подтверждает, что PUSH соответствует добавлению viable nonterminal child; ADVANCE охватывает отсутствие viable child и terminal child без успешного target. Это аудит семантического соответствия исходного кода, не доказательство полного Python-to-Lean refinement.",
+        "Python-файл только прочитан; не изменён. Для T10.3 изменён только Lean-файл."
+      ],
+      "next_step": "Дождаться Lean build, LeanChecker, axiom audit, Velvet, Structure Discovery и provenance на SHA 5efbe8d; проверить ошибки, если появятся."
     }
   ]
 }
