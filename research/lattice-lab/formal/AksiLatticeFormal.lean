@@ -10691,7 +10691,7 @@ def pythonDFSRecognizeAdvance
   | some split =>
       let rest := split.rest
       let frame := split.frame
-      match weights[frame.index]? with
+      match hweightAt : weights[frame.index]? with
       | none => none
       | some weight =>
           if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
@@ -10724,7 +10724,7 @@ def pythonDFSRecognizeAdvance
                         | mk stack path =>
                             simp_all
                       cursorBound := hcursor
-                      weightAt := rfl
+                      weightAt := hweightAt
                       noViableChild := hnoChild
                       noTerminalSuccess := hnoSuccess
                     }
@@ -10819,7 +10819,7 @@ theorem pythonDFSRecognizeAdvance_complete
                   hlookup.symm.trans hweight
                 exact Option.some.inj heq
               subst selected
-              simp [pythonDFSRecognizeAdvance, hlast, hweight, hcursor,
+              simp [pythonDFSRecognizeAdvance, hlast, hlookup, hcursor,
                 hnoChild, hnoSuccess]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
@@ -10867,7 +10867,7 @@ def pythonDFSRecognizePush
       | none => none
       | some target =>
           let child := target.frame
-          match weights[parent.index]? with
+          match hweightAt : weights[parent.index]? with
           | none => none
           | some weight =>
               if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
@@ -10902,7 +10902,7 @@ def pythonDFSRecognizePush
                                     | mk stack path =>
                                         simp_all
                                   parentCursorBound := hcursor
-                                  weightAt := rfl
+                                  weightAt := hweightAt
                                   childIndex := hchildIndex
                                   childPartialSum := hchildSum
                                   childCursor := hchildCursor
