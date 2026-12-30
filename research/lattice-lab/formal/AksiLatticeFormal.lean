@@ -11120,3 +11120,154 @@ theorem pythonDFSRecognizePop_preserves_invariant
 #print axioms pythonDFSRecognizePop_preserves_invariant
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T11 — Python DFS operational invariant preservation
+
+The three branch lemmas below state preservation for the exact concrete
+Python state updates. They reuse the established Python-to-Lean one-step
+simulation and the unchanged abstract invariant-preservation theorem.
+The final theorem covers every constructor of PythonDFSStep.
+-/
+
+/-- T11 ADVANCE: the concrete cursor-only update preserves the operational
+invariant, assuming the source state already satisfies it. -/
+theorem python_dfs_advance_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (frame : DFSOperationalFrame) (weight : ℤ)
+    (hstack : s.stack = rest ++ [frame])
+    (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnotPush :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnotSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+          path := s.path }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++
+          [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+        path := s.path } :=
+    PythonDFSStep.advance s rest frame weight hstack hcursor hweight
+      hnotPush hnotSuccess
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 PUSH: the concrete parent-advance/child-append update preserves the
+operational invariant, including the coupled path append. -/
+theorem python_dfs_push_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame) (coefficient weight : ℤ)
+    (hstack : s.stack = rest ++ [parent])
+    (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+    (hcoefficient : coefficient = parent.nextCoefficient)
+    (hweight : weights[parent.index]? = some weight)
+    (hindex : child.index = parent.index + 1)
+    (hsum : child.partialSum = parent.partialSum + coefficient * weight)
+    (hchildCursor : child.nextCoefficient = -(r : ℤ))
+    (hcandidates : child.candidates =
+      pythonViableCandidatesExecutable
+        r weights child.index child.partialSum moduli parent.candidates)
+    (hnonterminal : child.index < weights.length)
+    (hviable : child.candidates ≠ [])
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++
+            [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+              child],
+          path := s.path ++ [coefficient] }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++
+          [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+            child],
+        path := s.path ++ [coefficient] } :=
+    PythonDFSStep.push s rest parent child coefficient weight hstack
+      hcursor hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 POP: popping an exhausted non-root child together with the matching
+path suffix preserves the operational invariant. -/
+theorem python_dfs_pop_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame)
+    (hstack : s.stack = rest ++ [parent, child])
+    (hcursorBeyond : (r : ℤ) < child.nextCoefficient)
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++ [parent], path := s.path.dropLast }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++ [parent], path := s.path.dropLast } :=
+    PythonDFSStep.pop s rest parent child hstack hcursorBeyond
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 unified one-step theorem: every admissible concrete Python DFS
+transition preserves the unchanged Lean operational invariant. The cases
+are exactly ADVANCE, PUSH, and non-root POP; terminal success and root
+exhaustion remain separate events, not PythonDFSStep constructors. -/
+theorem python_dfs_step_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (hstep : PythonDFSStep r weights moduli s s') :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  cases hstep with
+  | advance rest frame weight hstack hcursor hweight hnotPush hnotSuccess =>
+      exact python_dfs_advance_preserves_invariant
+        r weights scale moduli hmoduli s rest frame weight
+        hstack hcursor hweight hnotPush hnotSuccess hinv
+  | push rest parent child coefficient weight hstack hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      exact python_dfs_push_preserves_invariant
+        r weights scale moduli hmoduli s rest parent child
+        coefficient weight hstack hcursor hcoefficient hweight hindex
+        hsum hchildCursor hcandidates hnonterminal hviable hinv
+  | pop rest parent child hstack hcursorBeyond =>
+      exact python_dfs_pop_preserves_invariant
+        r weights scale moduli hmoduli s rest parent child
+        hstack hcursorBeyond hinv
+
+#print axioms python_dfs_advance_preserves_invariant
+#print axioms python_dfs_push_preserves_invariant
+#print axioms python_dfs_pop_preserves_invariant
+#print axioms python_dfs_step_preserves_invariant
+
+end AksiLatticeFormal
