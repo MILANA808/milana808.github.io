@@ -10696,43 +10696,43 @@ def pythonDFSRecognizeAdvance
       | some weight =>
           if hweightAt : weights[frame.index]? = some weight then
             if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
-            if hnoChild :
-                ¬ (frame.index + 1 < weights.length ∧
-                  pythonViableCandidatesExecutable
-                    r weights (frame.index + 1)
-                    (frame.partialSum + frame.nextCoefficient * weight)
-                    moduli frame.candidates ≠ []) then
-              if hnoSuccess :
-                  ¬ (frame.index + 1 = weights.length ∧
-                    ∃ target ∈ pythonViableCandidatesExecutable
+              if hnoChild :
+                  ¬ (frame.index + 1 < weights.length ∧
+                    pythonViableCandidatesExecutable
                       r weights (frame.index + 1)
                       (frame.partialSum + frame.nextCoefficient * weight)
-                      moduli frame.candidates,
-                      frame.partialSum + frame.nextCoefficient * weight = target) then
-                if htargetStack :
-                    s'.stack = rest ++
-                      [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] then
-                  if htargetPath : s'.path = s.path then
-                    some {
-                      rest := rest
-                      frame := frame
-                      weight := weight
-                      sourceStack := split.sourceStack
-                      targetStack := htargetStack
-                      targetPath := htargetPath
-                      targetState := by
-                        cases s' with
-                        | mk stack path =>
-                            simp_all
-                      cursorBound := hcursor
-                      weightAt := hweightAt
-                      noViableChild := hnoChild
-                      noTerminalSuccess := hnoSuccess
-                    }
+                      moduli frame.candidates ≠ []) then
+                if hnoSuccess :
+                    ¬ (frame.index + 1 = weights.length ∧
+                      ∃ target ∈ pythonViableCandidatesExecutable
+                        r weights (frame.index + 1)
+                        (frame.partialSum + frame.nextCoefficient * weight)
+                        moduli frame.candidates,
+                        frame.partialSum + frame.nextCoefficient * weight = target) then
+                  if htargetStack :
+                      s'.stack = rest ++
+                        [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] then
+                    if htargetPath : s'.path = s.path then
+                      some {
+                        rest := rest
+                        frame := frame
+                        weight := weight
+                        sourceStack := split.sourceStack
+                        targetStack := htargetStack
+                        targetPath := htargetPath
+                        targetState := by
+                          cases s' with
+                          | mk stack path =>
+                              simp_all
+                        cursorBound := hcursor
+                        weightAt := hweightAt
+                        noViableChild := hnoChild
+                        noTerminalSuccess := hnoSuccess
+                      }
+                    else none
                   else none
                 else none
               else none
-            else none
           else none
         else none
 
@@ -10884,45 +10884,46 @@ def pythonDFSRecognizePush
           | some weight =>
               if hweightAt : weights[parent.index]? = some weight then
                 if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
-                if htargetStack :
-                    s'.stack = rest ++
-                      [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
-                        child] then
-                  if htargetPath :
-                      s'.path = s.path ++ [parent.nextCoefficient] then
-                    if hchildIndex : child.index = parent.index + 1 then
-                      if hchildSum :
-                          child.partialSum =
-                            parent.partialSum + parent.nextCoefficient * weight then
-                        if hchildCursor : child.nextCoefficient = -(r : ℤ) then
-                          if hchildCandidates :
-                              child.candidates =
-                                pythonViableCandidatesExecutable
-                                  r weights child.index child.partialSum moduli
-                                  parent.candidates then
-                            if hchildNonterminal : child.index < weights.length then
-                              if hchildViable : child.candidates ≠ [] then
-                                some {
-                                  rest := rest
-                                  parent := parent
-                                  child := child
-                                  weight := weight
-                                  sourceStack := source.sourceStack
-                                  targetStack := htargetStack
-                                  targetPath := htargetPath
-                                  targetState := by
-                                    cases s' with
-                                    | mk stack path =>
-                                        simp_all
-                                  parentCursorBound := hcursor
-                                  weightAt := hweightAt
-                                  childIndex := hchildIndex
-                                  childPartialSum := hchildSum
-                                  childCursor := hchildCursor
-                                  childCandidates := hchildCandidates
-                                  childNonterminal := hchildNonterminal
-                                  childViable := hchildViable
-                                }
+                  if htargetStack :
+                      s'.stack = rest ++
+                        [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+                          child] then
+                    if htargetPath :
+                        s'.path = s.path ++ [parent.nextCoefficient] then
+                      if hchildIndex : child.index = parent.index + 1 then
+                        if hchildSum :
+                            child.partialSum =
+                              parent.partialSum + parent.nextCoefficient * weight then
+                          if hchildCursor : child.nextCoefficient = -(r : ℤ) then
+                            if hchildCandidates :
+                                child.candidates =
+                                  pythonViableCandidatesExecutable
+                                    r weights child.index child.partialSum moduli
+                                    parent.candidates then
+                              if hchildNonterminal : child.index < weights.length then
+                                if hchildViable : child.candidates ≠ [] then
+                                  some {
+                                    rest := rest
+                                    parent := parent
+                                    child := child
+                                    weight := weight
+                                    sourceStack := source.sourceStack
+                                    targetStack := htargetStack
+                                    targetPath := htargetPath
+                                    targetState := by
+                                      cases s' with
+                                      | mk stack path =>
+                                          simp_all
+                                    parentCursorBound := hcursor
+                                    weightAt := hweightAt
+                                    childIndex := hchildIndex
+                                    childPartialSum := hchildSum
+                                    childCursor := hchildCursor
+                                    childCandidates := hchildCandidates
+                                    childNonterminal := hchildNonterminal
+                                    childViable := hchildViable
+                                  }
+                                else none
                               else none
                             else none
                           else none
@@ -10931,7 +10932,6 @@ def pythonDFSRecognizePush
                     else none
                   else none
                 else none
-              else none
             else none
 
 /-- Soundness: every recognized PUSH is a PythonDFSStep.push transition. -/
