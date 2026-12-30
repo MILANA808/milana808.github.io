@@ -1,0 +1,58 @@
+name: AKSI dependent lookup reproducer
+
+on:
+  pull_request:
+    paths:
+      - "research/lattice-lab/formal/DependentLookupRepro.lean"
+      - ".github/workflows/aksi-dependent-lookup-repro.yml"
+      - "diary/diary.json"
+      - "research/lattice-lab/formal/lean-toolchain"
+  push:
+    branches:
+      - "aksi/t10-3-advance-push-recognizers-2026-12-28"
+    paths:
+      - "research/lattice-lab/formal/DependentLookupRepro.lean"
+      - ".github/workflows/aksi-dependent-lookup-repro.yml"
+      - "diary/diary.json"
+      - "research/lattice-lab/formal/lean-toolchain"
+
+permissions:
+  contents: read
+
+jobs:
+  dependent-lookup-reproducer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean toolchain without building the formal library
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: false
+          build: false
+          test: false
+          lint: false
+          leanchecker: false
+          axiom-audit: false
+      - name: Compare non-dependent control with dependent lookup
+        shell: bash
+        working-directory: research/lattice-lab/formal
+        run: |
+          set -uo pipefail
+          log="$(mktemp)"
+          if lean DependentLookupRepro.lean >"$log" 2>&1; then
+            cat "$log"
+            echo "::error::The dependent lookup example compiled; the blocker was not isolated."
+            exit 1
+          fi
+          cat "$log"
+          if ! grep -Fq "unsolved goals" "$log"; then
+            echo "::error::Lean failed, but not with the expected unsolved-goals class."
+            exit 1
+          fi
+          if ! grep -Fq "dependentLookupRecognizer" "$log"; then
+            echo "::error::The failure did not originate in the dependent recognizer example."
+            exit 1
+          fi
+          echo "EXPECTED_REPRODUCTION: dependent lookup completeness leaves unsolved goals."

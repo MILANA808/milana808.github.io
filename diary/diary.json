@@ -7590,6 +7590,61 @@
         "Do not relax AppArmor, seccomp, capabilities or no-new-privileges to force a green result.",
         "Continue network egress boundary design separately; Chromium sandbox success does not close SSRF issue #85."
       ]
+    },
+    {
+      "id": "20261230T161526Z-T103-DEPENDENT-LOOKUP-REPRO",
+      "timestamp_utc": "2026-12-30T16:15:26Z",
+      "task": "T10.3 Commit 2 — isolated dependent lookup reproducer",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "reproducer_landed",
+      "source_commit": "946ade0429baadb2182a65557cc6e3852c97254c",
+      "actions": [
+        "Re-read the diary tail and confirmed the previous next_actions requests an isolated minimal dependent lookup reproducer before any further repair.",
+        "Rechecked PR #535: head was 5d8395831cfb776093198f28d84154fd70179093 before this task; PR remains open, Draft, unmerged.",
+        "Added research/lattice-lab/formal/DependentLookupRepro.lean with a successful non-dependent lookup control and a dependent witness recognizer carrying the indexed Option equality.",
+        "Added .github/workflows/aksi-dependent-lookup-repro.yml. It installs the pinned Lean toolchain but skips lake build, test, lint, LeanChecker and axiom audit; it compiles only the reproducer and expects the dependent example to fail with the target unsolved-goals diagnostic.",
+        "Ran the scoped workflow on code commit 946ade0429baadb2182a65557cc6e3852c97254c; the job succeeded because the expected Lean failure was observed."
+      ],
+      "verified_facts": [
+        "Non-dependent lookup control compiled successfully: the only Lean error is at DependentLookupRepro.lean:64:76 in the dependent completeness example.",
+        "Exact Lean diagnostic: `DependentLookupRepro.lean:64:76: error: unsolved goals`.",
+        "The remaining goal contains the nested match on `reproLastFrame (rest ++ [frame])`, then `weights[frame_1.index]?`; the supplied hsource and hweight are reported unused by simp. This confirms the dependent-match/reduction class for the isolated model.",
+        "Scoped CI run 52789152072 completed success on code SHA 946ade0429baadb2182a65557cc6e3852c97254c. Success means expected reproduction, not a successful proof of the dependent theorem.",
+        "Only the reproducer file and its scoped workflow were changed in the code commit; AksiLatticeFormal.lean, theorem statements, invariants, Python DFS, axiom allowlist, keys and showcase were untouched.",
+        "PR #535 remains Draft and unmerged."
+      ],
+      "limitations": [
+        "The reproducer confirms the dependent lookup/match reduction failure class, not full equivalence of every surrounding condition in ADVANCE/PUSH completeness.",
+        "The scoped workflow does not build AksiLatticeFormal, run LeanChecker, run axiom audit, or establish T10.3 correctness.",
+        "No targeted fix was attempted in this task."
+      ],
+      "next_actions": [
+        "one targeted fix on #535 using reproducer lesson"
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Reproducer code commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/946ade0429baadb2182a65557cc6e3852c97254c"
+        },
+        {
+          "label": "Scoped CI — expected reproduction",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52789152072"
+        },
+        {
+          "label": "Reproducer file",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/946ade0429baadb2182a65557cc6e3852c97254c/research/lattice-lab/formal/DependentLookupRepro.lean"
+        },
+        {
+          "label": "Scoped workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/946ade0429baadb2182a65557cc6e3852c97254c/.github/workflows/aksi-dependent-lookup-repro.yml"
+        }
+      ]
     }
   ]
 }
