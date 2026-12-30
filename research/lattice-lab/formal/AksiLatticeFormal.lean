@@ -10215,78 +10215,6 @@ example (r : ℕ) (parent child : DFSOperationalFrame)
       { stack := [parent], path := [0] } = none := by
   simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
 
-/-! ## T10.3 — invariant preservation for recognized Python transitions
-
-The executable recognizers are connected to the existing Python-to-Lean
-refinement theorem and the already-proved operational invariant preservation
-theorem. These corollaries make the preservation result explicit for each
-recognized branch without changing either invariant or transition semantics.
--/
-
-/-- A recognized concrete ADVANCE preserves the Lean operational invariant. -/
-theorem pythonDFSRecognizeAdvance_preserves_invariant
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
-    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
-    {s s' : PythonDFSState}
-    (hinv : DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s))
-    (w : PythonDFSAdvanceWitness r weights moduli s s')
-    (hrecognized : pythonDFSRecognizeAdvance r weights moduli s s' = some w) :
-    DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s') := by
-  have hpython : PythonDFSStep r weights moduli s s' :=
-    pythonDFSRecognizeAdvance_sound r weights moduli s s' w hrecognized
-  have hlean : DFSStep r weights moduli
-      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
-    python_dfs_step_refines_lean r weights scale moduli hinv hpython
-  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
-
-/-- A recognized concrete PUSH preserves the Lean operational invariant. -/
-theorem pythonDFSRecognizePush_preserves_invariant
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
-    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
-    {s s' : PythonDFSState}
-    (hinv : DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s))
-    (w : PythonDFSPushWitness r weights moduli s s')
-    (hrecognized : pythonDFSRecognizePush r weights moduli s s' = some w) :
-    DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s') := by
-  have hpython : PythonDFSStep r weights moduli s s' :=
-    pythonDFSRecognizePush_sound r weights moduli s s' w hrecognized
-  have hlean : DFSStep r weights moduli
-      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
-    python_dfs_step_refines_lean r weights scale moduli hinv hpython
-  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
-
-/-- A recognized concrete POP preserves the Lean operational invariant. -/
-theorem pythonDFSRecognizePop_preserves_invariant
-    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
-    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
-    {s s' : PythonDFSState}
-    (hinv : DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s))
-    (w : PythonDFSPopWitness r s s')
-    (hrecognized : pythonDFSRecognizePop r weights moduli s s' = some w) :
-    DFSOperationalStateInvariant r weights scale moduli
-      (pythonDFSStateToLean s') := by
-  have hpython : PythonDFSStep r weights moduli s s' :=
-    pythonDFSRecognizePop_sound r weights moduli s s' w hrecognized
-  have hlean : DFSStep r weights moduli
-      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
-    python_dfs_step_refines_lean r weights scale moduli hinv hpython
-  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
-
-#print axioms pythonDFSRecognizeAdvance_preserves_invariant
-#print axioms pythonDFSRecognizePush_preserves_invariant
-#print axioms pythonDFSRecognizePop_preserves_invariant
-
-#print axioms pythonDFSLastTwo
-#print axioms pythonDFSRecognizePop
-#print axioms pythonDFSRecognizePop_sound
-#print axioms pythonDFSRecognizePop_complete
-
-
 /-! ## A5 — witness-pending frontier for DFS completeness
 
 A pending frame records a genuine bounded completion whose next coefficient
@@ -11125,3 +11053,67 @@ example (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
 #print axioms pythonDFSRecognizePush_complete
 
 end AksiLatticeFormal
+
+/-! ## T10.3 — invariant preservation for recognized Python transitions
+
+These corollaries are placed after all three recognizers and their soundness
+theorems, so every referenced declaration is in scope. -/
+
+/-- A recognized concrete ADVANCE preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizeAdvance_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSAdvanceWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizeAdvance r weights moduli s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizeAdvance_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+/-- A recognized concrete PUSH preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizePush_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSPushWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizePush r weights moduli s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizePush_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+/-- A recognized concrete POP preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizePop_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSPopWitness r s s')
+    (hrecognized : pythonDFSRecognizePop r s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizePop_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+#print axioms pythonDFSRecognizeAdvance_preserves_invariant
+#print axioms pythonDFSRecognizePush_preserves_invariant
+#print axioms pythonDFSRecognizePop_preserves_invariant
+
