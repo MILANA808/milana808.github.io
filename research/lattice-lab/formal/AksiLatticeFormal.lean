@@ -10691,10 +10691,11 @@ def pythonDFSRecognizeAdvance
   | some split =>
       let rest := split.rest
       let frame := split.frame
-      match hweightAt : weights[frame.index]? with
+      match weights[frame.index]? with
       | none => none
       | some weight =>
-          if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
+          if hweightAt : weights[frame.index]? = some weight then
+            if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
             if hnoChild :
                 ¬ (frame.index + 1 < weights.length ∧
                   pythonViableCandidatesExecutable
@@ -10733,6 +10734,7 @@ def pythonDFSRecognizeAdvance
               else none
             else none
           else none
+        else none
 
 /-- Soundness: every recognized ADVANCE is an actual constructor of
 PythonDFSStep for the exact caller-supplied target state. -/
@@ -10877,10 +10879,11 @@ def pythonDFSRecognizePush
       | none => none
       | some target =>
           let child := target.frame
-          match hweightAt : weights[parent.index]? with
+          match weights[parent.index]? with
           | none => none
           | some weight =>
-              if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
+              if hweightAt : weights[parent.index]? = some weight then
+                if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
                 if htargetStack :
                     s'.stack = rest ++
                       [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
@@ -10929,6 +10932,7 @@ def pythonDFSRecognizePush
                   else none
                 else none
               else none
+            else none
 
 /-- Soundness: every recognized PUSH is a PythonDFSStep.push transition. -/
 theorem pythonDFSRecognizePush_sound
