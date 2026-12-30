@@ -10733,7 +10733,7 @@ def pythonDFSRecognizeAdvance
                   else none
                 else none
               else none
-          else none
+            else none
         else none
 
 /-- Soundness: every recognized ADVANCE is an actual constructor of
@@ -10932,7 +10932,7 @@ def pythonDFSRecognizePush
                     else none
                   else none
                 else none
-            else none
+              else none
 
 /-- Soundness: every recognized PUSH is a PythonDFSStep.push transition. -/
 theorem pythonDFSRecognizePush_sound
