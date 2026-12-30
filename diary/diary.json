@@ -8698,6 +8698,21 @@
         "Новый commit 43dd1e5572de84e4d44fcf2c880f569880818d78."
       ],
       "next_step": "Проверить свежие exact-head workflow; при ошибке читать Lean goal и менять proof script на основании лога, не добавляя sorry/admit."
+    },
+    {
+      "timestamp_utc": "2026-12-30T02:48:45.684Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "proof_debugging",
+      "status": "recognizer_match_reduction_rework_committed_ci_running",
+      "commit": "16ceed9f70df189b67acbe9ca7010835a9194407",
+      "details": [
+        "На SHA 43dd1e5572de84e4d44fcf2c880f569880818d78 Automated Proof Pipeline, Structure Discovery и Lean build provenance завершились failure. Lean log подтвердил: ошибка Unknown identifier hweight в ADVANCE recognizer construction; в PUSH completeness осталась unsolved dependent match goal. sorryAx присутствовал в ADVANCE/PUSH recognizers и их soundness/completeness теоремах; LeanChecker и axiom audit не выполнились.",
+        "Исправление: убран именованный dependent match discriminator у lookup weights в ADVANCE и PUSH recognizers; lookup теперь разбирается обычным match, а поле weightAt в ветви получает rfl. В PUSH completeness simp-набор использует конкретное уравнение hlookup после разбора Option, а не затенённое имя hweight.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean. Python, initial_state_invariant и DFSOperationalStateInvariant не менялись. Commit 16ceed9f70df189b67acbe9ca7010835a9194407.",
+        "Это исправление ещё не доказано: новый CI только запущен. PR #535 остаётся открытым и Draft; merge запрещён до всех обязательных проверок на одном SHA."
+      ],
+      "next_step": "Получить свежие логи Lean build на SHA 16ceed9f; исправлять оставшиеся точные цели, пока lake build --wfail, LeanChecker и axiom audit не пройдут без sorryAx."
     }
   ]
 }
