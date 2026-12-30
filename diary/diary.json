@@ -8580,6 +8580,22 @@
         "Новая попытка закоммичена в ветку PR #535. Требуется дождаться всех обязательных проверок на одном точном SHA; до этого T10.3 не принят, T11 не начинать."
       ],
       "next_step": "Проверить HEAD PR #535 и все workflow для SHA 615910a85607521f1aac6799fd972089b9cd993b; при Lean failure получить точные job logs и исправлять без sorry/admit."
+    },
+    {
+      "timestamp": "2026-12-30T00:44:57Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "engineering_update",
+      "status": "fix_committed_pending_ci",
+      "commit": "d650f2af8e469238efd1b8f42b7dd4bfb0bdb2e2",
+      "details": [
+        "Проверены все 13 workflow на SHA 615910a85607521f1aac6799fd972089b9cd993b: 10 успешны, три Lean build workflow провалились.",
+        "Логи точно показали две незакрытые цели: ADVANCE completeness оставил зависимый match по weights[frame.index]?; PUSH completeness оставил вложенный match pythonDFSLast целевого стека и затем match по weights[parent.index]?.",
+        "В ADVANCE добавлено явное разбиение lookup на none/some и подстановка выбранного значения перед раскрытием recognizer; в PUSH порядок доказательства изменён: сначала раскрыть recognizer, затем переписать source-last, target-last и lookup равенствами, после чего упростить guards.",
+        "Первый неудачный патч не принят. Изменён только Lean-файл; Python и инвариантные определения не затронуты. Никаких sorry/admit не добавлено намеренно; компилятор должен подтвердить отсутствие sorryAx.",
+        "T10.3 остаётся открытым; T11 заблокирован до полного зелёного CI на одном SHA."
+      ],
+      "next_step": "Проверить все workflow PR #535 на SHA d650f2af8e469238efd1b8f42b7dd4bfb0bdb2e2 и исследовать свежие Lean логи."
     }
   ]
 }
