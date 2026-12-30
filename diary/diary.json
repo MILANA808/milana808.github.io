@@ -9046,6 +9046,51 @@
           "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52781288981"
         }
       ]
+    },
+    {
+      "id": "20261230T160508Z-PHASE0-AUDIT",
+      "timestamp_utc": "2026-12-30T16:05:08Z",
+      "title": "PHASE 0: audit; T10.3 frozen pending isolated reproducer",
+      "user_request": "Audit diary, PR535 CI logs and localStorage key sites; plan five commits, execute only first.",
+      "status": "blocked",
+      "source_commit": "5d8395831cfb776093198f28d84154fd70179093",
+      "actions": [
+        "Read diary protocol, last 20 entries, HONEST.md, PRODUCT-CANON.txt, START.md, system map and proof log tail; inspected PR535 and failed Lean job logs.",
+        "Inspected key-storage sites in shared provider, capsule, seal, PQ, trust, permit, mandate, integrity and lab. Existing shared provider uses IndexedDB non-extractable keys; legacy migration and all consumers still require browser verification. Lab has explicit PKCS8 export; not evidence of localStorage private-key persistence."
+      ],
+      "verified_facts": [
+        "PR535 is open Draft at 5d8395831cfb776093198f28d84154fd70179093. Proof pipeline 52781288981, structure discovery 52781288666 and provenance 52781288816 failed. Lean job 163370777019 reports unsolved goals at 10788 and 10982; checker and axiom audit not passed. Finite regression and Velvet passed, not proofs.",
+        "Source scan: aksi-crypto-provider.js:53-64 legacy cleanup, 80-82 temporary export/import; aksi-pq.js:208,254 public profile writes; integrity/index.html:193 legacy cleanup; permit/aksi-permit.js:68 legacy private key name; lab/index.html:279-296 PKCS8 export/import. Other consumers require full dataflow and browser audit; localStorage writes alone do not establish private content."
+      ],
+      "limitations": [
+        "No Lean runtime available locally; no new proof tested. Search is not an exhaustive security audit. Non-extractable keys do not prevent same-origin signing abuse.",
+        "No production or theorem changes in this step."
+      ],
+      "next_actions": [
+        "Commit 1: record audit and five-commit plan (this entry).",
+        "Commit 2: isolated minimal dependent lookup reproducer with CI, no theorem changes.",
+        "Commit 3: only if reproducer supports it, one targeted fix; otherwise record frozen and move to trust.",
+        "Commit 4: consolidate key lifecycle and legacy storage migration with regression tests (phase 1).",
+        "Commit 5: strict receipt verification and tamper tests (phase 1); product path remains subsequent work."
+      ],
+      "artifacts": [
+        {
+          "label": "PR 535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52781288981"
+        },
+        {
+          "label": "Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52781288666"
+        },
+        {
+          "label": "Provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52781288816"
+        }
+      ]
     }
   ]
 }
