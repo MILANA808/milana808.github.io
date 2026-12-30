@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "research/lattice-lab/formal/DependentLookupRepro.lean"
+      - "research/lattice-lab/formal/DependentLookupPositiveControl.lean"
       - "research/lattice-lab/formal/DependentLookupNegativeControl.lean"
       - ".github/workflows/aksi-dependent-lookup-repro.yml"
       - "diary/diary.json"
@@ -13,6 +14,8 @@ on:
       - "aksi/t10-3-advance-push-recognizers-2026-12-28"
     paths:
       - "research/lattice-lab/formal/DependentLookupRepro.lean"
+      - "research/lattice-lab/formal/DependentLookupPositiveControl.lean"
+      - "research/lattice-lab/formal/DependentLookupNegativeControl.lean"
       - ".github/workflows/aksi-dependent-lookup-repro.yml"
       - "diary/diary.json"
       - "research/lattice-lab/formal/lean-toolchain"
@@ -36,18 +39,29 @@ jobs:
           lint: false
           leanchecker: false
           axiom-audit: false
-      - name: Compare non-dependent control with dependent lookup
+      - name: Compile shared reproducer module
         shell: bash
         working-directory: research/lattice-lab/formal
         run: |
+          set -euo pipefail
+          lean -o DependentLookupRepro.olean DependentLookupRepro.lean
+          echo "REPRODUCER_MODULE_COMPILED"
+      - name: Require explicit-equality positive control to compile
+        shell: bash
+        working-directory: research/lattice-lab/formal
+        env:
+          LEAN_PATH: .
+        run: |
+          set -euo pipefail
+          lean DependentLookupPositiveControl.lean
+          echo "EXPLICIT_EQUALITY_POSITIVE_CONTROL_COMPILED"
+      - name: Require original dependent-match negative control to fail as expected
+        shell: bash
+        working-directory: research/lattice-lab/formal
+        env:
+          LEAN_PATH: .
+        run: |
           set -uo pipefail
-          positive_log="$(mktemp)"
-          if ! lean DependentLookupRepro.lean >"$positive_log" 2>&1; then
-            cat "$positive_log"
-            echo "::error::The explicit-equality candidate did not compile."
-            exit 1
-          fi
-          echo "POSITIVE_CONTROL_COMPILED"
           negative_log="$(mktemp)"
           if lean DependentLookupNegativeControl.lean >"$negative_log" 2>&1; then
             cat "$negative_log"
