@@ -7336,6 +7336,3499 @@ theorem dfs_live_state_has_next_event
             exact DFSStep.pop state frame parent tail (by simp [state]) hcursor
       · have hcursor : frame.nextCoefficient ≤ (r : ℤ) := by omega
         obtain ⟨weight, hweight⟩ : ∃ weight, weights[frame.index]? = some weight := by
+          cases hlookup : weights[frame.index]? with
+          | none =>
+              have hlen : weights.length ≤ frame.index :=
+                (List.getElem?_eq_none_iff).mp hlookup
+              omega
+          | some weight =>
+              exact ⟨weight, rfl⟩
+        let childIndex := frame.index + 1
+        let childPartial := frame.partialSum + frame.nextCoefficient * weight
+        let childCandidates :=
+          pythonViableCandidatesExecutable r weights childIndex childPartial
+            moduli frame.candidates
+        by_cases hempty : childCandidates = []
+        · left
+          refine ⟨operationalAdvance state, ?_⟩
+          apply DFSStep.advance state frame rest weight (by simp [state])
+            hcursor hweight
+          · intro hpush
+            rcases hpush with ⟨hnonterminal, hviable⟩
+            exact hviable hempty
+          · intro hsuccess
+            rcases hsuccess with ⟨hterminal, target, htarget, _heq⟩
+            have htarget' : target ∈ childCandidates := by
+              simpa [childCandidates, childIndex, childPartial] using htarget
+            rw [hempty] at htarget'
+            simp at htarget'
+        · by_cases hnonterminal : childIndex < weights.length
+          · let child : DFSOperationalFrame :=
+              ⟨childIndex, childPartial, childCandidates, -(r : ℤ)⟩
+            left
+            refine ⟨operationalPushChild state child frame.nextCoefficient, ?_⟩
+            exact DFSStep.push state frame child rest frame.nextCoefficient weight
+              (by simp [state]) hcursor rfl hweight rfl rfl rfl rfl
+              hnonterminal hempty
+          · have hterminal : childIndex = weights.length := by
+              dsimp [childIndex] at *
+              omega
+            obtain ⟨target, htarget⟩ : ∃ target, target ∈ childCandidates := by
+              cases hlist : childCandidates with
+              | nil => exact False.elim (hempty hlist)
+              | cons target tail =>
+                  exact ⟨target, by simp⟩
+            have htargetPartial : target = childPartial := by
+              exact python_viable_terminal_candidate_eq_partial
+                r weights childIndex childPartial target moduli frame.candidates
+                hterminal hmoduli (by
+                  simpa [childCandidates] using htarget)
+            right
+            left
+            refine DFSTerminalSuccess.found state frame rest weight frame.nextCoefficient
+              target (by simp [state]) hcursor hweight hterminal rfl
+              (by simpa [childCandidates, childIndex, childPartial] using htarget)
+              ?_
+            dsimp [childPartial] at htargetPartial
+            exact htargetPartial.symm
+
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+
+/-! ## A3 — pairwise exclusivity of live DFS event categories
+
+The existence theorem above is complemented by pairwise disjointness.
+The three categories are: an ordinary operational step (advance/push/pop),
+a terminal success, and root exhaustion. These lemmas establish that no
+single live state can satisfy two distinct categories at once. -/
+
+/-- An ordinary DFS step and terminal success cannot coexist at one state. -/
+theorem dfs_step_exclusive_terminal
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state) := by
+  rintro ⟨⟨next, hstep⟩, hterminal⟩
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases hterminal with
+      | found terminalFrame terminalRest terminalWeight coefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hcoefficient hviable hsuccess =>
+          have hframeEq : frame = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          have hweightEq : terminalWeight = weight :=
+            Option.some.inj (hterminalWeight.symm.trans hweight)
+          have hviable' :
+              target ∈ pythonViableCandidatesExecutable r weights
+                (frame.index + 1)
+                (frame.partialSum + frame.nextCoefficient * weight)
+                moduli frame.candidates := by
+            simpa [hcoefficient, hweightEq] using hviable
+          have hsuccess' :
+              frame.partialSum + frame.nextCoefficient * weight = target := by
+            simpa [hcoefficient, hweightEq] using hsuccess
+          exact hnotSuccess
+            ⟨hterminalIndex, target, hviable', hsuccess'⟩
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases hterminal with
+      | found terminalFrame terminalRest terminalWeight terminalCoefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hterminalCoefficient hterminalViable hsuccess =>
+          have hframeEq : parent = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          omega
+  | pop child parent rest hframes hcursor =>
+      cases hterminal with
+      | found terminalFrame terminalRest terminalWeight coefficient target
+          hterminalFrames hterminalCursor hterminalWeight hterminalIndex
+          hcoefficient hviable hsuccess =>
+          have hframeEq : child = terminalFrame :=
+            (List.cons.inj (hframes.symm.trans hterminalFrames)).1
+          subst terminalFrame
+          omega
+
+/-- An ordinary DFS step and root exhaustion cannot coexist at one state. -/
+theorem dfs_step_exclusive_root_exhaustion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rintro ⟨⟨next, hstep⟩, ⟨rootNext, hroot⟩⟩
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases hroot with
+      | exhausted root hrootFrames hrootCursor =>
+          have hframeEq : frame = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases hroot with
+      | exhausted root hrootFrames hrootCursor =>
+          have hframeEq : parent = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+  | pop child parent rest hframes hcursor =>
+      cases hroot with
+      | exhausted root hrootFrames hrootCursor =>
+          have hframesEq : child :: parent :: rest = [root] :=
+            hframes.symm.trans hrootFrames
+          have htailEq : parent :: rest = [] :=
+            (List.cons.inj hframesEq).2
+          cases htailEq
+
+/-- Terminal success and root exhaustion cannot coexist at one state. -/
+theorem dfs_terminal_exclusive_root_exhaustion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ (DFSTerminalSuccess r weights moduli state ∧
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rintro ⟨hterminal, ⟨next, hroot⟩⟩
+  cases hterminal with
+  | found frame rest weight coefficient target hframes hcursor
+      hweight hterminalIndex hcoefficient hviable hsuccess =>
+      cases hroot with
+      | exhausted root hrootFrames hrootCursor =>
+          have hframeEq : frame = root :=
+            (List.cons.inj (hframes.symm.trans hrootFrames)).1
+          subst root
+          omega
+
+/-- Pairwise disjointness of the three possible next-event categories. -/
+theorem dfs_live_event_categories_pairwise_disjoint
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    (¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state)) ∧
+    (¬ ((∃ next, DFSStep r weights moduli state next) ∧
+        (∃ next, DFSRootExhaustion r state next))) ∧
+    (¬ (DFSTerminalSuccess r weights moduli state ∧
+        (∃ next, DFSRootExhaustion r state next))) := by
+  exact ⟨dfs_step_exclusive_terminal r weights moduli,
+    dfs_step_exclusive_root_exhaustion r weights moduli,
+    dfs_terminal_exclusive_root_exhaustion r weights moduli⟩
+
+#print axioms dfs_live_state_has_next_event
+#print axioms dfs_live_event_categories_pairwise_disjoint
+
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 refinement — exact forward-step / pop partition
+
+The frame-count delta separates the three constructors of DFSStep:
+advance preserves the frame count, push increases it by one, and pop
+decreases it by one. -/
+
+/-- A forward operational event: exactly an advance or a push,
+classified by its non-decreasing frame count. -/
+def DFSAdvanceOrPushEvent
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState) : Prop :=
+  ∃ _hstep : DFSStep r weights moduli state next,
+    state.frames.length ≤ next.frames.length
+
+/-- A backtracking operational event: exactly a pop,
+classified by its strictly decreasing frame count. -/
+def DFSPopEvent
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState) : Prop :=
+  ∃ _hstep : DFSStep r weights moduli state next,
+    next.frames.length < state.frames.length
+
+/-- Every operational step is either non-decreasing (advance/push)
+or strictly decreasing (pop) in its frame count. -/
+theorem dfs_step_frame_delta
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (hstep : DFSStep r weights moduli state next) :
+    state.frames.length ≤ next.frames.length ∨
+      next.frames.length < state.frames.length := by
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      left
+      simp [operationalAdvance, advanceOperationalFrames_length]
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      left
+      simp [operationalPushChild, advanceOperationalFrames_length]
+  | pop child parent rest hframes hcursor =>
+      right
+      simp [operationalPop, hframes]
+
+/-- Every live state has one of the requested three next-event groups:
+advance/push, terminal success, or pop/root exhaustion. -/
+theorem dfs_live_state_has_exact_next_event
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    (∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∨
+      DFSTerminalSuccess r weights moduli state ∨
+      ((∃ next, DFSPopEvent r weights moduli state next) ∨
+        (∃ next, DFSRootExhaustion r state next)) := by
+  rcases dfs_live_state_has_next_event r weights scale moduli
+      hmoduli hinv hlive with hstep | hterminal | hroot
+  · rcases hstep with ⟨next, hstep⟩
+    rcases dfs_step_frame_delta r weights moduli hstep with hforward | hpop
+    · exact Or.inl ⟨next, hstep, hforward⟩
+    · exact Or.inr (Or.inr (Or.inl ⟨next, hstep, hpop⟩))
+  · exact Or.inr (Or.inl hterminal)
+  · exact Or.inr (Or.inr (Or.inr hroot))
+
+/-- A forward event and a pop event cannot both be enabled at one state.
+Advance/push require the active cursor to be at most r; pop requires it
+to equal r+1. Frame-count inequalities rule out the other constructors. -/
+theorem dfs_forward_pop_events_exclusive
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    ¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        (∃ next, DFSPopEvent r weights moduli state next)) := by
+  rintro ⟨⟨nextForward, hforward, hforwardLen⟩,
+    ⟨nextPop, hpop, hpopLen⟩⟩
+  cases hpop with
+  | advance popFrame popRest popWeight hpopFrames hpopCursor
+      hpopWeight hpopNotPush hpopNotSuccess =>
+      simp [operationalAdvance, advanceOperationalFrames_length] at hpopLen
+  | push popParent popChild popRest popCoefficient popWeight
+      hpopFrames hpopCursor hpopCoefficient hpopWeight hpopIndex
+      hpopSum hpopChildCursor hpopCandidates hpopNonterminal hpopViable =>
+      simp [operationalPushChild, advanceOperationalFrames_length] at hpopLen
+  | pop popChild popParent popRest hpopFrames hpopCursor =>
+      cases hforward with
+      | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+          have htop : frame = popChild := by
+            have heq : frame :: rest = popChild :: popParent :: popRest :=
+              hframes.symm.trans hpopFrames
+            exact (List.cons.inj heq).1
+          subst popChild
+          omega
+      | push parent child rest coefficient weight hframes hcursor
+          hcoefficient hweight hindex hsum hchildCursor hcandidates
+          hnonterminal hviable =>
+          have htop : parent = popChild := by
+            have heq : parent :: rest = popChild :: popParent :: popRest :=
+              hframes.symm.trans hpopFrames
+            exact (List.cons.inj heq).1
+          subst popChild
+          omega
+      | pop child parent rest hframes hcursor =>
+          simp [operationalPop, hframes] at hforwardLen
+
+/-- The three exact event groups are pairwise disjoint. -/
+theorem dfs_live_exact_event_groups_pairwise_disjoint
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state : DFSOperationalState} :
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        DFSTerminalSuccess r weights moduli state)) ∧
+    (¬ ((∃ next, DFSAdvanceOrPushEvent r weights moduli state next) ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next)))) ∧
+    (¬ (DFSTerminalSuccess r weights moduli state ∧
+        ((∃ next, DFSPopEvent r weights moduli state next) ∨
+          (∃ next, DFSRootExhaustion r state next)))) := by
+  constructor
+  · intro h
+    apply dfs_step_exclusive_terminal r weights moduli
+    rcases h with ⟨⟨next, hstep, _hlen⟩, hterminal⟩
+    exact ⟨⟨next, hstep⟩, hterminal⟩
+  constructor
+  · intro h
+    rcases h with ⟨⟨nextForward, hforward, hforwardLen⟩, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, hpopLen⟩ | hroot
+    · exact dfs_forward_pop_events_exclusive r weights moduli
+        ⟨⟨nextForward, hforward, hforwardLen⟩,
+          ⟨nextPop, hpop, hpopLen⟩⟩
+    · apply dfs_step_exclusive_root_exhaustion r weights moduli
+      exact ⟨⟨nextForward, hforward⟩, hroot⟩
+  · intro h
+    rcases h with ⟨hterminal, hbacktrack⟩
+    rcases hbacktrack with ⟨nextPop, hpop, _hpopLen⟩ | hroot
+    · apply dfs_step_exclusive_terminal r weights moduli
+      exact ⟨⟨nextPop, hpop⟩, hterminal⟩
+    · exact dfs_terminal_exclusive_root_exhaustion r weights moduli
+        ⟨hterminal, hroot⟩
+
+#print axioms dfs_live_state_has_exact_next_event
+#print axioms dfs_live_exact_event_groups_pairwise_disjoint
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — recursive work remaining in a DFS frame
+
+A frame at depth d has one unit of work for each coefficient still to be
+tested. Each such test reserves the complete work of a possible child.
+The final unit is the frame-pop operation. This recurrence is chosen so
+that pushing a child transfers already-counted work rather than increasing
+the global measure.
+-/
+
+/-- Remaining work in one frame with d weights left and cursor c. -/
+def dfsFrameWork (radius : ℕ) : ℕ → ℤ → ℕ
+  | 0, _ => 0
+  | d + 1, cursor =>
+      1 + Int.toNat ((radius : ℤ) + 1 - cursor) *
+        (1 + dfsFrameWork radius d (-(radius : ℤ)))
+
+/-- At the exhausted cursor, a nonterminal frame has exactly its one
+cleanup/pop unit left. -/
+theorem dfsFrameWork_exhausted (radius depth : ℕ) :
+    dfsFrameWork radius (depth + 1) ((radius : ℤ) + 1) = 1 := by
+  simp [dfsFrameWork]
+
+/-- Processing one coefficient consumes one unit. If it creates a child,
+the child's complete remaining work was already reserved in the parent's
+rank, so the parent remainder plus child rank is exactly one smaller. -/
+theorem dfsFrameWork_cursor_decomposition
+    (radius depth : ℕ) (cursor : ℤ)
+    (hdepth : 0 < depth)
+    (_hcursorLower : -(radius : ℤ) ≤ cursor)
+    (hcursorUpper : cursor ≤ (radius : ℤ)) :
+    dfsFrameWork radius depth cursor =
+      1 + dfsFrameWork radius depth (cursor + 1) +
+        dfsFrameWork radius (depth - 1) (-(radius : ℤ)) := by
+  cases depth with
+  | zero =>
+      omega
+  | succ depth =>
+      have hdepthEq : depth + 1 - 1 = depth := by omega
+      rw [hdepthEq]
+      simp only [dfsFrameWork]
+      have hcurrent : 0 ≤ (radius : ℤ) + 1 - cursor := by omega
+      have hnext : 0 ≤ (radius : ℤ) - cursor := by omega
+      have hnatCast :
+          (((radius : ℤ) + 1 - cursor).toNat : ℤ) =
+            (((radius : ℤ) - cursor).toNat : ℤ) + 1 := by
+        rw [Int.toNat_of_nonneg hcurrent, Int.toNat_of_nonneg hnext]
+        omega
+      have hnat :
+          ((radius : ℤ) + 1 - cursor).toNat =
+            ((radius : ℤ) - cursor).toNat + 1 := by
+        exact_mod_cast hnatCast
+      rw [hnat]
+      ring_nf
+
+#print axioms dfsFrameWork_exhausted
+#print axioms dfsFrameWork_cursor_decomposition
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — connect frame work to concrete DFS frames -/
+
+/-- Remaining work of a concrete operational frame. The remaining depth is
+the number of weights from the frame's current index to the end. -/
+def dfsFrameRank (radius : ℕ) (weights : List ℤ)
+    (frame : DFSOperationalFrame) : ℕ :=
+  dfsFrameWork radius (weights.length - frame.index) frame.nextCoefficient
+
+/-- Global remaining work is the sum of the active-first frame ranks. -/
+def dfsStateWork (radius : ℕ) (weights : List ℤ)
+    (state : DFSOperationalState) : ℕ :=
+  (state.frames.map (dfsFrameRank radius weights)).sum
+
+/-- The frame-rank recurrence applies whenever the frame index is in range
+and its cursor is still a coefficient that may be tested. -/
+theorem dfsFrameRank_cursor_decomposition
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame)
+    (hindex : frame.index < weights.length)
+    (hcursorLower : -(radius : ℤ) ≤ frame.nextCoefficient)
+    (hcursorUpper : frame.nextCoefficient ≤ (radius : ℤ)) :
+    dfsFrameRank radius weights frame =
+      1 + dfsFrameWork radius (weights.length - frame.index)
+          (frame.nextCoefficient + 1) +
+        dfsFrameWork radius (weights.length - (frame.index + 1))
+          (-(radius : ℤ)) := by
+  unfold dfsFrameRank
+  have hdepth : 0 < weights.length - frame.index := by omega
+  have hdepthSub :
+      weights.length - frame.index - 1 =
+        weights.length - (frame.index + 1) := by omega
+  calc
+    dfsFrameWork radius (weights.length - frame.index) frame.nextCoefficient =
+        1 + dfsFrameWork radius (weights.length - frame.index)
+            (frame.nextCoefficient + 1) +
+          dfsFrameWork radius ((weights.length - frame.index) - 1)
+            (-(radius : ℤ)) :=
+      dfsFrameWork_cursor_decomposition radius
+        (weights.length - frame.index) frame.nextCoefficient
+        hdepth hcursorLower hcursorUpper
+    _ = 1 + dfsFrameWork radius (weights.length - frame.index)
+            (frame.nextCoefficient + 1) +
+          dfsFrameWork radius (weights.length - (frame.index + 1))
+            (-(radius : ℤ)) := by rw [hdepthSub]
+
+/-- Advancing a concrete frame selects the next-cursor remainder from the
+same pre-reserved frame rank. -/
+theorem dfsFrameRank_after_advance
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame) :
+    dfsFrameRank radius weights
+        { frame with nextCoefficient := frame.nextCoefficient + 1 } =
+      dfsFrameWork radius (weights.length - frame.index)
+        (frame.nextCoefficient + 1) := by
+  rfl
+
+/-- A pushed child at the next index and initial cursor has exactly the
+child-work term already reserved by its parent frame. -/
+theorem dfsFrameRank_child_initial
+    (radius : ℕ) (weights : List ℤ)
+    (parent child : DFSOperationalFrame)
+    (hindex : child.index = parent.index + 1)
+    (hcursor : child.nextCoefficient = -(radius : ℤ)) :
+    dfsFrameRank radius weights child =
+      dfsFrameWork radius (weights.length - (parent.index + 1))
+        (-(radius : ℤ)) := by
+  unfold dfsFrameRank
+  rw [hindex, hcursor]
+
+/-- An in-range frame at the exhausted cursor has exactly one unit of
+remaining work: the pop/cleanup operation. -/
+theorem dfsFrameRank_exhausted
+    (radius : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame)
+    (hindex : frame.index < weights.length)
+    (hcursor : frame.nextCoefficient = (radius : ℤ) + 1) :
+    dfsFrameRank radius weights frame = 1 := by
+  unfold dfsFrameRank
+  have hdepthEq :
+      weights.length - frame.index =
+        (weights.length - frame.index - 1) + 1 := by omega
+  rw [hcursor, hdepthEq]
+  exact dfsFrameWork_exhausted radius
+    (weights.length - frame.index - 1)
+
+#print axioms dfsFrameRank_cursor_decomposition
+#print axioms dfsFrameRank_after_advance
+#print axioms dfsFrameRank_child_initial
+#print axioms dfsFrameRank_exhausted
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — strict decrease for concrete stack transitions -/
+
+/-- Advancing the active frame consumes one unit of the global reserved work.
+The child-work term remains reserved in the parent rank, whether or not a
+child is actually pushed. -/
+theorem dfsStateWork_advance_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (frame : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ)
+    (hindex : frame.index < weights.length)
+    (hcursorLower : -(radius : ℤ) ≤ frame.nextCoefficient)
+    (hcursorUpper : frame.nextCoefficient ≤ (radius : ℤ)) :
+    dfsStateWork radius weights
+        (operationalAdvance ⟨frame :: rest, path⟩) <
+      dfsStateWork radius weights ⟨frame :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalAdvance, advanceOperationalFrames,
+    List.map_cons, List.sum_cons]
+  rw [dfsFrameRank_cursor_decomposition
+    radius weights frame hindex hcursorLower hcursorUpper]
+  simp only [dfsFrameRank_after_advance]
+  omega
+
+/-- Pushing a child transfers exactly the child-work term already reserved
+by its parent. The global rank therefore drops by one, not merely by a
+lexicographic or frame-count argument. -/
+theorem dfsStateWork_push_child_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (parent child : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ) (coefficient : ℤ)
+    (hparentIndex : parent.index < weights.length)
+    (hparentCursorLower : -(radius : ℤ) ≤ parent.nextCoefficient)
+    (hparentCursorUpper : parent.nextCoefficient ≤ (radius : ℤ))
+    (hchildIndex : child.index = parent.index + 1)
+    (hchildCursor : child.nextCoefficient = -(radius : ℤ)) :
+    dfsStateWork radius weights
+        (operationalPushChild ⟨parent :: rest, path⟩ child coefficient) <
+      dfsStateWork radius weights ⟨parent :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalPushChild, advanceOperationalFrames,
+    List.map_cons, List.sum_cons]
+  rw [dfsFrameRank_child_initial radius weights parent child
+    hchildIndex hchildCursor]
+  rw [dfsFrameRank_cursor_decomposition
+    radius weights parent hparentIndex
+    hparentCursorLower hparentCursorUpper]
+  simp only [dfsFrameRank_after_advance]
+  omega
+
+/-- Popping an exhausted non-root child consumes its final unit of work. -/
+theorem dfsStateWork_pop_child_head_decreases
+    (radius : ℕ) (weights : List ℤ)
+    (child parent : DFSOperationalFrame) (rest : List DFSOperationalFrame)
+    (path : List ℤ)
+    (hchildIndex : child.index < weights.length)
+    (hchildCursor : child.nextCoefficient = (radius : ℤ) + 1) :
+    dfsStateWork radius weights
+        (operationalPop ⟨child :: parent :: rest, path⟩) <
+      dfsStateWork radius weights ⟨child :: parent :: rest, path⟩ := by
+  simp only [dfsStateWork, operationalPop, List.drop, List.map_cons,
+    List.sum_cons]
+  rw [dfsFrameRank_exhausted radius weights child
+    hchildIndex hchildCursor]
+  omega
+
+#print axioms dfsStateWork_advance_head_decreases
+#print axioms dfsStateWork_push_child_head_decreases
+#print axioms dfsStateWork_pop_child_head_decreases
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A3 termination measure — root exhaustion and transition-level decrease -/
+
+/-- Removing the exhausted root consumes its final unit of reserved work.
+The invariant supplies the in-range index and the cursor upper bound. -/
+theorem dfsStateWork_root_exhaustion_decreases
+    (radius : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (state next : DFSOperationalState)
+    (hinv : DFSOperationalStateInvariantWithIndexBound
+      radius weights scale moduli state)
+    (hevent : DFSRootExhaustion radius state next) :
+    dfsStateWork radius weights next <
+      dfsStateWork radius weights state := by
+  cases hevent with
+  | exhausted root hframes hcursor =>
+      have hindex : root.index < weights.length :=
+        hinv.2 root (by simp [hframes])
+      rcases hinv.1 with
+        ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+          _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+      have hcursorBound := hcursorBounds root (by simp [hframes])
+      have hcursorEq : root.nextCoefficient = (radius : ℤ) + 1 := by
+        omega
+      have hrank := dfsFrameRank_exhausted radius weights root
+        hindex hcursorEq
+      simp [dfsStateWork, operationalRootPop, hframes, hrank]
+
+/-- Every ordinary DFS transition strictly decreases the global remaining
+work measure, provided its source satisfies the operational invariant and
+the frame-index bound. -/
+theorem dfsStateWork_strictly_decreases_on_step
+    (radius : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (hinv : DFSOperationalStateInvariantWithIndexBound
+      radius weights scale moduli state)
+    (hstep : DFSStep radius weights moduli state next) :
+    dfsStateWork radius weights next <
+      dfsStateWork radius weights state := by
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      cases state with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hindex : frame.index < weights.length :=
+            hinv.2 frame (by simp)
+          rcases hinv.1 with
+            ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+              _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+          have hcursorLower := (hcursorBounds frame (by simp)).1
+          simpa [operationalAdvance] using
+            dfsStateWork_advance_head_decreases
+              radius weights frame rest path hindex hcursorLower hcursor
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      cases state with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hparentIndex : parent.index < weights.length :=
+            hinv.2 parent (by simp)
+          rcases hinv.1 with
+            ⟨_hweights, _hnodup, _hmatch, _hshape, hcursorBounds,
+              _hparent, _hprovenance, _hpruning, _hpath, _hbounded⟩
+          have hparentCursorLower :=
+            (hcursorBounds parent (by simp)).1
+          simpa [operationalPushChild] using
+            dfsStateWork_push_child_head_decreases
+              radius weights parent child rest path coefficient
+              hparentIndex hparentCursorLower hcursor
+              hindex hchildCursor
+  | pop child parent rest hframes hcursor =>
+      cases state with
+      | mk frames path =>
+          simp at hframes
+          subst frames
+          have hchildIndex : child.index < weights.length :=
+            hinv.2 child (by simp)
+          simpa [operationalPop] using
+            dfsStateWork_pop_child_head_decreases
+              radius weights child parent rest path
+              hchildIndex hcursor
+
+#print axioms dfsStateWork_root_exhaustion_decreases
+#print axioms dfsStateWork_strictly_decreases_on_step
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## A4 — well-founded operational progress -/
+
+/-- Progress is oriented from successor to predecessor for well-founded induction.
+Only invariant states are allowed as sources. -/
+def DFSProgress (r : ℕ) (weights : List ℤ) (scale : ℤ)
+    (moduli : List ℕ) (next state : DFSOperationalState) : Prop :=
+  DFSOperationalStateInvariantWithIndexBound r weights scale moduli state ∧
+    (DFSStep r weights moduli state next ∨ DFSRootExhaustion r state next)
+
+theorem dfs_progress_decreases
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {next state : DFSOperationalState}
+    (h : DFSProgress r weights scale moduli next state) :
+    dfsStateWork r weights next < dfsStateWork r weights state := by
+  rcases h with ⟨hi, hs | hr⟩
+  · exact dfsStateWork_strictly_decreases_on_step r weights scale moduli hi hs
+  · exact dfsStateWork_root_exhaustion_decreases r weights scale moduli
+      state next hi hr
+
+theorem dfs_progress_wellFounded
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    WellFounded (DFSProgress r weights scale moduli) := by
+  exact (measure (dfsStateWork r weights)).wf.mono
+    (fun _ _ h => dfs_progress_decreases r weights scale moduli h)
+
+/-- Prepending one ordinary step to a finite operational trace. -/
+theorem dfs_reachable_prepend
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {a b c : DFSOperationalState}
+    (hab : DFSStep r weights moduli a b)
+    (hbc : DFSReachable r weights moduli b c) :
+    DFSReachable r weights moduli a c := by
+  induction hbc with
+  | refl => exact DFSReachable.step (DFSReachable.refl) hab
+  | step h hs ih => exact DFSReachable.step ih hs
+
+theorem dfs_step_keeps_live
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {state next : DFSOperationalState}
+    (h : DFSStep r weights moduli state next) :
+    next.frames ≠ [] := by
+  cases h with
+  | advance frame rest weight hf hc hw hp ht =>
+      simp [operationalAdvance, hf, advanceOperationalFrames]
+  | push parent child rest coefficient weight hf hc hco hw hi hs hcc hca hn hv =>
+      simp [operationalPushChild]
+  | pop child parent rest hf hc =>
+      simp [operationalPop, hf]
+
+/-- From a live invariant state, a finite sequence of ordinary steps reaches
+success or a state at which root exhaustion is enabled. -/
+theorem dfs_execution_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (state : DFSOperationalState)
+    (hi : DFSOperationalStateInvariantWithIndexBound r weights scale moduli state)
+    (hlive : state.frames ≠ []) :
+    ∃ finalState, DFSReachable r weights moduli state finalState ∧
+      (DFSTerminalSuccess r weights moduli finalState ∨
+       ∃ emptyState, DFSRootExhaustion r finalState emptyState) := by
+  classical
+  induction state using (dfs_progress_wellFounded r weights scale moduli).induction with
+  | h state ih =>
+    rcases dfs_live_state_has_exact_next_event r weights scale moduli
+        hmoduli hi hlive with hf | ht | hp | hr
+    · rcases hf with ⟨next, hs, _⟩
+      have hnext : DFSOperationalStateInvariantWithIndexBound
+          r weights scale moduli next :=
+        ⟨dfs_step_preserves_invariant r weights scale moduli hmoduli hi.1 hs,
+         dfs_step_preserves_frame_index_bound r weights moduli hi.2 hs⟩
+      obtain ⟨t, hrt, ht⟩ := ih next ⟨hi, Or.inl hs⟩ hnext
+        (dfs_step_keeps_live r weights moduli hs)
+      exact ⟨t, dfs_reachable_prepend r weights moduli hs hrt, ht⟩
+    · exact ⟨state, DFSReachable.refl, Or.inl ht⟩
+    · rcases hp with ⟨next, hs, _⟩
+      have hnext : DFSOperationalStateInvariantWithIndexBound
+          r weights scale moduli next :=
+        ⟨dfs_step_preserves_invariant r weights scale moduli hmoduli hi.1 hs,
+         dfs_step_preserves_frame_index_bound r weights moduli hi.2 hs⟩
+      obtain ⟨t, hrt, ht⟩ := ih next ⟨hi, Or.inl hs⟩ hnext
+        (dfs_step_keeps_live r weights moduli hs)
+      exact ⟨t, dfs_reachable_prepend r weights moduli hs hrt, ht⟩
+    · exact ⟨state, DFSReachable.refl, Or.inr hr⟩
+
+#print axioms dfs_progress_decreases
+#print axioms dfs_progress_wellFounded
+#print axioms dfs_reachable_prepend
+#print axioms dfs_step_keeps_live
+#print axioms dfs_execution_terminates
+
+
+/-!
+## Explicit operational machine for Python's suffix-capacity loop
+
+This machine records the list, radius, remaining cursor, and concrete table.
+A transition uses bounded indexed reads for both the current weight and the
+right-neighbor cell, then performs one persistent-list update at the current
+index. This is an abstract operational model; it does not claim CPython
+interpreter or AST refinement.
+-/
+
+/-- One state of the right-to-left suffix-capacity loop. The field next is
+the number of unprocessed weights; the next index is next - 1. -/
+structure PythonSuffixCapacityMachine where
+  weights : List ℤ
+  radius : ℤ
+  next : ℕ
+  table : List ℤ
+  next_le_weights : next ≤ weights.length
+  table_length : table.length = weights.length + 1
+
+/-- Initial machine state: Python's zero-filled allocation, with every
+weight still unprocessed. -/
+def pythonSuffixCapacityMachineInitial
+    (radius : ℤ) (weights : List ℤ) :
+    PythonSuffixCapacityMachine :=
+  { weights := weights
+    radius := radius
+    next := weights.length
+    table := pythonSuffixCapacityInitialTable weights.length
+    next_le_weights := le_rfl
+    table_length := by simp [pythonSuffixCapacityInitialTable] }
+
+/-- The operational table is exactly the cursor-indexed mathematical
+suffix state. -/
+def PythonSuffixCapacityMachineMatches
+    (m : PythonSuffixCapacityMachine) : Prop :=
+  m.table = pythonSuffixCapacityLoopState m.radius m.weights m.next
+
+/-- The allocated machine starts in the specified all-zero loop state. -/
+theorem python_suffix_capacity_machine_initial_matches
+    (radius : ℤ) (weights : List ℤ) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineInitial radius weights) := by
+  exact (python_suffix_capacity_loop_state_initial radius weights).symm
+
+/-- Execute one explicit read-compute-write iteration. Both indexed reads
+are justified by local bounds before they are performed. -/
+def pythonSuffixCapacityMachineStep
+    (m : PythonSuffixCapacityMachine) (hnext : 0 < m.next) :
+    PythonSuffixCapacityMachine := by
+  let i := m.next - 1
+  have hbound := m.next_le_weights
+  have hi : i < m.weights.length := by
+    dsimp [i]
+    omega
+  have hright : i + 1 < m.table.length := by
+    rw [m.table_length]
+    dsimp [i]
+    omega
+  exact
+    { weights := m.weights
+      radius := m.radius
+      next := i
+      table :=
+        m.table.set i
+          (m.radius * |m.weights[i]| + m.table[i + 1])
+      next_le_weights := by
+        dsimp [i]
+        omega
+      table_length := by
+        simp [m.table_length] }
+
+/-- Transport a bounded read and its enclosing update together. The bounds
+are quantified independently so equality elimination occurs before the read. -/
+private theorem capacity_set_transport
+    (a b : List ℤ) (i k : ℕ) (v : ℤ)
+    (ha : k < a.length) (hb : k < b.length) (h : a = b) :
+    a.set i (v + a[k]'ha) = b.set i (v + b[k]'hb) := by
+  subst b
+  rfl
+
+/-- One machine transition preserves the cursor-indexed suffix-table
+specification. The right-neighbor read is in bounds by the table-length
+invariant; no default-valued read is used by the machine. -/
+theorem python_suffix_capacity_machine_step_matches
+    (m : PythonSuffixCapacityMachine)
+    (hnext : 0 < m.next)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineStep m hnext) := by
+  let i := m.next - 1
+  have hbound := m.next_le_weights
+  have hi : i < m.weights.length := by
+    dsimp [i]
+    omega
+  have hright : i + 1 < m.table.length := by
+    rw [m.table_length]
+    dsimp [i]
+    omega
+  have hnextEq : m.next = i + 1 := by
+    dsimp [i]
+    omega
+  have hrightSpec :
+      i + 1 <
+        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).length := by
+    rw [hmatch, hnextEq] at hright
+    exact hright
+  have hstep :=
+    python_suffix_capacity_loop_state_indexed_iteration_of_cursor
+      m.radius m.weights i hi
+  change
+    (m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1])) =
+      pythonSuffixCapacityLoopState m.radius m.weights i
+  change m.table = pythonSuffixCapacityLoopState m.radius m.weights m.next at hmatch
+  have heq : m.table = pythonSuffixCapacityLoopState m.radius m.weights (i + 1) :=
+    hmatch.trans (congrArg (pythonSuffixCapacityLoopState m.radius m.weights) hnextEq)
+  have hread :
+      (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec =
+        ((pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]?).getD 0 := by
+    simp [List.getElem?_eq_getElem hrightSpec]
+  calc
+    m.table.set i (m.radius * |m.weights[i]| + m.table[i + 1]) =
+        (pythonSuffixCapacityLoopState m.radius m.weights (i + 1)).set i
+          (m.radius * |m.weights[i]| +
+            (pythonSuffixCapacityLoopState m.radius m.weights (i + 1))[i + 1]'hrightSpec) :=
+      capacity_set_transport _ _ _ _ _ hright hrightSpec heq
+    _ = _ := by
+      rw [hread]
+      exact hstep
+
+/-- The machine's right-to-left cursor is strictly decreased by one
+successful transition. -/
+theorem python_suffix_capacity_machine_step_next
+    (m : PythonSuffixCapacityMachine) (hnext : 0 < m.next) :
+    (pythonSuffixCapacityMachineStep m hnext).next = m.next - 1 := by
+  rfl
+
+
+/-!
+## Complete finite execution of the explicit suffix-capacity machine
+
+The fuel-bounded runner repeatedly invokes the concrete read-compute-write
+transition. Its fuel is a proof-relevant upper bound on the remaining cursor;
+the cursor theorem proves that every recursive call consumes exactly one unit.
+-/
+
+/-- Execute at most `fuel` concrete machine transitions, stopping when the
+right-to-left cursor reaches zero. -/
+def pythonSuffixCapacityMachineRun
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine) :
+    PythonSuffixCapacityMachine :=
+  match fuel with
+  | 0 => m
+  | fuel + 1 =>
+      if hnext : 0 < m.next then
+        pythonSuffixCapacityMachineRun fuel
+          (pythonSuffixCapacityMachineStep m hnext)
+      else m
+
+/-- A run with enough fuel terminates at cursor zero. -/
+theorem python_suffix_capacity_machine_run_next_zero
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : m.next ≤ fuel) :
+    (pythonSuffixCapacityMachineRun fuel m).next = 0 := by
+  induction fuel generalizing m with
+  | zero =>
+      have hzero : m.next = 0 := by omega
+      simp [pythonSuffixCapacityMachineRun, hzero]
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        apply ih
+        rw [python_suffix_capacity_machine_step_next]
+        omega
+      · have hzero : m.next = 0 := by omega
+        simp [pythonSuffixCapacityMachineRun, hzero]
+
+/-- Every intermediate result of a sufficiently fueled concrete machine
+run remains equal to the cursor-indexed suffix-capacity specification. -/
+theorem python_suffix_capacity_machine_run_matches
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : m.next ≤ fuel)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineRun fuel m) := by
+  induction fuel generalizing m with
+  | zero =>
+      exact hmatch
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        apply ih
+        · rw [python_suffix_capacity_machine_step_next]
+          omega
+        · exact python_suffix_capacity_machine_step_matches m hnext hmatch
+      · simpa [pythonSuffixCapacityMachineRun, hnext] using hmatch
+
+/-- The runner does not change the machine's fixed radius or weights. -/
+theorem python_suffix_capacity_machine_run_parameters
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine) :
+    (pythonSuffixCapacityMachineRun fuel m).radius = m.radius ∧
+      (pythonSuffixCapacityMachineRun fuel m).weights = m.weights := by
+  induction fuel generalizing m with
+  | zero => simp [pythonSuffixCapacityMachineRun]
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext, ih,
+          pythonSuffixCapacityMachineStep]
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+
+/-- End-to-end correctness of the explicit right-to-left capacity machine:
+starting from its allocated zero table, a finite run reaches cursor zero
+and its concrete final table equals the recursive suffix-capacity table. -/
+theorem python_suffix_capacity_machine_complete
+    (radius : ℤ) (weights : List ℤ) :
+    let finalState :=
+      pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)
+    finalState.next = 0 ∧
+      finalState.table = pythonSuffixCapacityTable radius weights := by
+  dsimp
+  have hinitial :=
+    python_suffix_capacity_machine_initial_matches radius weights
+  have hfinal :=
+    python_suffix_capacity_machine_run_matches
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
+      le_rfl hinitial
+  have hzero :=
+    python_suffix_capacity_machine_run_next_zero
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
+      le_rfl
+  obtain ⟨hradius, hweights⟩ :=
+    python_suffix_capacity_machine_run_parameters
+      weights.length (pythonSuffixCapacityMachineInitial radius weights)
+  constructor
+  · exact hzero
+  · rw [hfinal, hradius, hweights, hzero]
+    exact python_suffix_capacity_loop_state_terminal radius weights
+
+#print axioms python_suffix_capacity_machine_run_next_zero
+#print axioms python_suffix_capacity_machine_run_matches
+#print axioms python_suffix_capacity_machine_complete
+
+
+
+/-!
+## Source-level loop bridge for Python `_suffix_capacity`
+
+The Python source uses `range(len(weights) - 1, -1, -1)`.  The index
+function below is its mathematical iteration-order denotation: iteration
+zero selects the final list cell, and each later iteration selects the
+immediately preceding cell.  The source-write function records the exact
+read/compute/replace expression from the Python loop.  This is a proof about
+the source-level list algorithm under mathematical integer/list semantics;
+it is not a theorem about CPython bytecode or interpreter execution.
+-/
+
+/-- Zero-based iteration number mapped to the corresponding descending
+Python range index. -/
+def pythonSuffixCapacitySourceRangeIndex (length iteration : ℕ) : ℕ :=
+  length - (iteration + 1)
+
+/-- The first element of `range(length - 1, -1, -1)` is `length - 1`. -/
+theorem python_suffix_capacity_source_range_first (length : ℕ) :
+    pythonSuffixCapacitySourceRangeIndex length 0 = length - 1 := by
+  simp [pythonSuffixCapacitySourceRangeIndex]
+
+/-- Every index selected by the descending range is in bounds. -/
+theorem python_suffix_capacity_source_range_index_bound
+    (length iteration : ℕ) (hiteration : iteration < length) :
+    pythonSuffixCapacitySourceRangeIndex length iteration < length := by
+  change length - (iteration + 1) < length
+  exact Nat.sub_lt (by omega) (by omega)
+
+/-- Consecutive iterations of the descending range select adjacent cells,
+moving strictly from right to left. -/
+theorem python_suffix_capacity_source_range_descends
+    (length iteration : ℕ) (hiteration : iteration + 1 < length) :
+    pythonSuffixCapacitySourceRangeIndex length (iteration + 1) + 1 =
+      pythonSuffixCapacitySourceRangeIndex length iteration := by
+  change length - ((iteration + 1) + 1) + 1 = length - (iteration + 1)
+  omega
+
+/-- The descending range visits every valid list index exactly once:
+the iteration number corresponding to index `i` is `length - (i + 1)`. -/
+theorem python_suffix_capacity_source_range_covers
+    (length index : ℕ) (hindex : index < length) :
+    ∃ iteration, iteration < length ∧
+      pythonSuffixCapacitySourceRangeIndex length iteration = index := by
+  refine ⟨length - (index + 1), ?_, ?_⟩
+  · omega
+  · simp [pythonSuffixCapacitySourceRangeIndex]
+    omega
+
+/-- One source-level iteration of Python's capacity loop.  It reads
+`weights[i]` and `table[i+1]`, computes
+`radius * abs(weights[i]) + table[i+1]`, and replaces `table[i]`.
+The out-of-range branch is inert, matching the finite range guard. -/
+def pythonSuffixCapacitySourceWrite
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (table : List ℤ) : List ℤ :=
+  if hiteration : iteration < weights.length then
+    let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+    table.set i
+      (radius * |weights[i]'(by
+        change weights.length - (iteration + 1) < weights.length
+        exact Nat.sub_lt (by omega) (by omega))| + ((table[i + 1]?).getD 0))
+  else
+    table
+
+/-- The indexed source-loop model performs exactly the source write at the
+index selected by the corresponding descending-range iteration. -/
+theorem python_suffix_capacity_source_indexed_step
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (hiteration : iteration < weights.length) :
+    pythonSuffixCapacityIndexedRun radius weights (iteration + 1) =
+      pythonSuffixCapacitySourceWrite radius weights iteration
+        (pythonSuffixCapacityIndexedRun radius weights iteration) := by
+  simp [pythonSuffixCapacityIndexedRun, pythonSuffixCapacitySourceWrite,
+    pythonSuffixCapacitySourceRangeIndex, hiteration]
+
+/-- The explicit machine runner preserves the cursor-indexed loop
+specification after any number of steps, including partial runs. -/
+theorem python_suffix_capacity_machine_run_matches_any
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hmatch : PythonSuffixCapacityMachineMatches m) :
+    PythonSuffixCapacityMachineMatches
+      (pythonSuffixCapacityMachineRun fuel m) := by
+  induction fuel generalizing m with
+  | zero =>
+      exact hmatch
+  | succ fuel ih =>
+      by_cases hnext : 0 < m.next
+      · simp [pythonSuffixCapacityMachineRun, hnext]
+        exact ih (pythonSuffixCapacityMachineStep m hnext)
+          (python_suffix_capacity_machine_step_matches m hnext hmatch)
+      · simpa [pythonSuffixCapacityMachineRun, hnext] using hmatch
+
+/-- As long as the initial cursor contains at least `fuel` cells, the
+machine runner consumes exactly `fuel` cells from that cursor. -/
+theorem python_suffix_capacity_machine_run_next_subtract
+    (fuel : ℕ) (m : PythonSuffixCapacityMachine)
+    (hfuel : fuel ≤ m.next) :
+    (pythonSuffixCapacityMachineRun fuel m).next = m.next - fuel := by
+  induction fuel generalizing m with
+  | zero =>
+      simp [pythonSuffixCapacityMachineRun]
+  | succ fuel ih =>
+      have hnext : 0 < m.next := by omega
+      have hremaining :
+          fuel ≤ (pythonSuffixCapacityMachineStep m hnext).next := by
+        rw [python_suffix_capacity_machine_step_next]
+        omega
+      simp [pythonSuffixCapacityMachineRun, hnext]
+      rw [ih (pythonSuffixCapacityMachineStep m hnext) hremaining]
+      rw [python_suffix_capacity_machine_step_next]
+      omega
+
+/-- Main source-to-machine refinement theorem for the capacity loop.
+After every valid prefix of the Python descending range, the concrete
+source-level list state equals the table of the independently defined
+read/compute/write machine after the same number of iterations. -/
+theorem python_suffix_capacity_source_loop_refines_lean
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    pythonSuffixCapacityIndexedRun radius weights iterations =
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).table := by
+  have hsource :=
+    python_suffix_capacity_indexed_run_eq_loop_state
+      radius weights iterations hiterations
+  have hmachine :=
+    python_suffix_capacity_machine_run_matches_any iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
+      (python_suffix_capacity_machine_initial_matches radius weights)
+  have hcursor :=
+    python_suffix_capacity_machine_run_next_subtract iterations
+      (pythonSuffixCapacityMachineInitial radius weights) (by
+        simpa [pythonSuffixCapacityMachineInitial] using hiterations)
+  have hcursor' :
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).next =
+          weights.length - iterations := by
+    simpa [pythonSuffixCapacityMachineInitial] using hcursor
+  unfold PythonSuffixCapacityMachineMatches at hmachine
+  rw [hcursor'] at hmachine
+  obtain ⟨hradius, hweights⟩ :=
+    python_suffix_capacity_machine_run_parameters iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
+  rw [hradius, hweights] at hmachine
+  rw [hsource]
+  exact hmachine.symm
+
+
+/-- Distinct iterations of the descending range cannot select the same
+list index. Together with coverage and the adjacent-step theorem, this
+establishes that the range enumerates every valid index exactly once. -/
+theorem python_suffix_capacity_source_range_injective
+    (length first second : ℕ)
+    (hfirst : first < length) (hsecond : second < length)
+    (heq : pythonSuffixCapacitySourceRangeIndex length first =
+      pythonSuffixCapacitySourceRangeIndex length second) :
+    first = second := by
+  change length - (first + 1) = length - (second + 1) at heq
+  omega
+
+/-- The source-loop table retains the Python allocation length at every
+valid iteration prefix. This is obtained through the source-to-machine
+refinement and the machine's structural length invariant. -/
+theorem python_suffix_capacity_source_table_length
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacityIndexedRun radius weights iterations).length =
+      weights.length + 1 := by
+  rw [python_suffix_capacity_source_loop_refines_lean
+    radius weights iterations hiterations]
+  have hmachineLength :=
+    (pythonSuffixCapacityMachineRun iterations
+      (pythonSuffixCapacityMachineInitial radius weights)).table_length
+  have hparameters :=
+    python_suffix_capacity_machine_run_parameters iterations
+      (pythonSuffixCapacityMachineInitial radius weights)
+  have hweights :
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).weights = weights :=
+    hparameters.2
+  rw [hweights] at hmachineLength
+  exact hmachineLength
+
+/-- The Python source loop's right-neighbor read is always in bounds:
+the descending index is valid and the allocated table has length n+1. -/
+theorem python_suffix_capacity_source_right_read_in_bounds
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (hiteration : iteration < weights.length) :
+    pythonSuffixCapacitySourceRangeIndex weights.length iteration + 1 <
+      (pythonSuffixCapacityIndexedRun radius weights iteration).length := by
+  rw [python_suffix_capacity_source_table_length radius weights iteration
+    (by omega)]
+  have hi :=
+    python_suffix_capacity_source_range_index_bound
+      weights.length iteration hiteration
+  omega
+
+/-- With the source table's length invariant, the defaulted optional read
+used in the total Lean encoding is exactly Python's direct `table[i+1]`
+read; the fallback value is unreachable. -/
+theorem python_suffix_capacity_source_write_uses_direct_right_read
+    (radius : ℤ) (weights : List ℤ) (iteration : ℕ)
+    (table : List ℤ)
+    (hiteration : iteration < weights.length)
+    (htable : table.length = weights.length + 1) :
+    pythonSuffixCapacitySourceWrite radius weights iteration table =
+      let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+      table.set i
+        (radius * |weights[i]'(by
+          change weights.length - (iteration + 1) < weights.length
+          exact Nat.sub_lt (by omega) (by omega))| +
+          table[i + 1]'(by
+            have hi :=
+              python_suffix_capacity_source_range_index_bound
+                weights.length iteration hiteration
+            rw [htable]
+            omega)) := by
+  unfold pythonSuffixCapacitySourceWrite
+  rw [dite_eq_left hiteration]
+  let i := pythonSuffixCapacitySourceRangeIndex weights.length iteration
+  have hright : i + 1 < table.length := by
+    rw [htable]
+    have hi :=
+      python_suffix_capacity_source_range_index_bound
+        weights.length iteration hiteration
+    omega
+  simp [i, List.getElem?_eq_getElem hright]
+
+
+/-- End-to-end source refinement at loop completion.  The source-level
+indexed execution and the explicit read/compute/write machine have the same
+final table; the machine cursor is zero and that table is the recursive
+suffix-capacity specification.  This packages the partial-run refinement
+and machine-completeness results into one terminal correctness statement. -/
+theorem python_suffix_capacity_source_loop_final_refinement
+    (radius : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacityIndexedRun radius weights weights.length =
+        (pythonSuffixCapacityMachineRun weights.length
+          (pythonSuffixCapacityMachineInitial radius weights)).table ∧
+      (pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)).next = 0 ∧
+      (pythonSuffixCapacityMachineRun weights.length
+        (pythonSuffixCapacityMachineInitial radius weights)).table =
+          pythonSuffixCapacityTable radius weights := by
+  constructor
+  · exact python_suffix_capacity_source_loop_refines_lean
+      radius weights weights.length le_rfl
+  · exact python_suffix_capacity_machine_complete radius weights
+
+
+/-- The empty-input boundary case agrees across the source-loop model,
+the concrete machine, and the mathematical table: the loop performs no
+writes and returns the single terminal zero cell. -/
+theorem python_suffix_capacity_source_empty_input
+    (radius : ℤ) :
+    pythonSuffixCapacityIndexedRun radius [] 0 = [0] ∧
+      (pythonSuffixCapacityMachineRun 0
+        (pythonSuffixCapacityMachineInitial radius [])).next = 0 ∧
+      (pythonSuffixCapacityMachineRun 0
+        (pythonSuffixCapacityMachineInitial radius [])).table = [0] ∧
+      pythonSuffixCapacityTable radius [] = [0] := by
+  simp [pythonSuffixCapacityIndexedRun, pythonSuffixCapacityInitialTable,
+    pythonSuffixCapacityMachineRun, pythonSuffixCapacityMachineInitial,
+    pythonSuffixCapacityTable]
+
+#print axioms python_suffix_capacity_source_empty_input
+
+#print axioms python_suffix_capacity_source_loop_final_refinement
+
+#print axioms python_suffix_capacity_source_range_covers
+#print axioms python_suffix_capacity_source_indexed_step
+#print axioms python_suffix_capacity_source_loop_refines_lean
+
+
+/-!
+## Explicit source-state semantics for Python `_suffix_capacity`
+
+The source-level model is now exposed as a state and a transition relation,
+separate from the operational Capacity Machine.  The iteration counter is
+the number of completed descending-range writes; the table is the mutable
+Python list represented persistently.  The transition relation preserves
+the source parameters, advances the iteration counter once, and performs
+the exact source read/compute/write operation.
+-/
+
+/-- Source-level state of Python's descending suffix-capacity loop. -/
+structure PythonSuffixCapacitySourceState where
+  radius : ℤ
+  weights : List ℤ
+  iterations : ℕ
+  table : List ℤ
+
+/-- One valid source-level loop transition. -/
+def PythonSuffixCapacitySourceStep
+    (before after : PythonSuffixCapacitySourceState) : Prop :=
+  before.iterations < before.weights.length ∧
+  after.radius = before.radius ∧
+  after.weights = before.weights ∧
+  after.iterations = before.iterations + 1 ∧
+  after.table =
+    pythonSuffixCapacitySourceWrite before.radius before.weights
+      before.iterations before.table
+
+/-- The source state after exactly `iterations` descending-range writes. -/
+def pythonSuffixCapacitySourceStateAt
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ) :
+    PythonSuffixCapacitySourceState :=
+  { radius := radius
+    weights := weights
+    iterations := iterations
+    table := pythonSuffixCapacityIndexedRun radius weights iterations }
+
+/-- Initial source state: zero completed iterations and Python's zero table. -/
+def pythonSuffixCapacitySourceInitialState
+    (radius : ℤ) (weights : List ℤ) : PythonSuffixCapacitySourceState :=
+  pythonSuffixCapacitySourceStateAt radius weights 0
+
+/-- The explicit source initial state is exactly `[0] * (n + 1)`. -/
+theorem python_suffix_capacity_source_initial_state
+    (radius : ℤ) (weights : List ℤ) :
+    pythonSuffixCapacitySourceInitialState radius weights =
+      { radius := radius
+        weights := weights
+        iterations := 0
+        table := pythonSuffixCapacityInitialTable weights.length } := by
+  rfl
+
+/-- Every valid source iteration is one transition in the explicit source
+state relation.  The table update is the source-level read/compute/write
+function, not the Capacity Machine transition. -/
+theorem python_suffix_capacity_source_state_at_step
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations < weights.length) :
+    PythonSuffixCapacitySourceStep
+      (pythonSuffixCapacitySourceStateAt radius weights iterations)
+      (pythonSuffixCapacitySourceStateAt radius weights (iterations + 1)) := by
+  refine ⟨hiterations, rfl, rfl, rfl, ?_⟩
+  exact python_suffix_capacity_source_indexed_step
+    radius weights iterations hiterations
+
+/-- The source transition relation is deterministic. -/
+theorem python_suffix_capacity_source_step_deterministic
+    {before after₁ after₂ : PythonSuffixCapacitySourceState}
+    (h₁ : PythonSuffixCapacitySourceStep before after₁)
+    (h₂ : PythonSuffixCapacitySourceStep before after₂) :
+    after₁ = after₂ := by
+  rcases h₁ with ⟨_, hr₁, hw₁, hi₁, ht₁⟩
+  rcases h₂ with ⟨_, hr₂, hw₂, hi₂, ht₂⟩
+  cases after₁
+  cases after₂
+  simp_all
+
+/-- Each nonterminal source transition decreases the number of unprocessed
+weights by exactly one.  This is the source loop's finite termination rank. -/
+theorem python_suffix_capacity_source_step_decreases_remaining
+    {before after : PythonSuffixCapacitySourceState}
+    (hstep : PythonSuffixCapacitySourceStep before after) :
+    after.weights.length - after.iterations <
+      before.weights.length - before.iterations := by
+  rcases hstep with ⟨hvalid, _, hweights, hiterations, _⟩
+  rw [hweights, hiterations]
+  omega
+
+/-- Every source-state prefix retains the original Python allocation length. -/
+theorem python_suffix_capacity_source_state_at_table_length
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacitySourceStateAt radius weights iterations).table.length =
+      weights.length + 1 := by
+  exact python_suffix_capacity_source_table_length
+    radius weights iterations hiterations
+
+/-- Every source-state prefix agrees with the independent operational
+Capacity Machine after the same number of iterations. -/
+theorem python_suffix_capacity_source_state_at_refines_machine
+    (radius : ℤ) (weights : List ℤ) (iterations : ℕ)
+    (hiterations : iterations ≤ weights.length) :
+    (pythonSuffixCapacitySourceStateAt radius weights iterations).table =
+      (pythonSuffixCapacityMachineRun iterations
+        (pythonSuffixCapacityMachineInitial radius weights)).table := by
+  exact python_suffix_capacity_source_loop_refines_lean
+    radius weights iterations hiterations
+
+/-- The source state at the end of the descending range has the complete
+mathematical suffix-capacity table. -/
+theorem python_suffix_capacity_source_state_at_terminal
+    (radius : ℤ) (weights : List ℤ) :
+    (pythonSuffixCapacitySourceStateAt radius weights weights.length).iterations =
+        weights.length ∧
+      (pythonSuffixCapacitySourceStateAt radius weights weights.length).table =
+        pythonSuffixCapacityTable radius weights := by
+  constructor
+  · rfl
+  · exact python_suffix_capacity_indexed_run_complete radius weights
+
+/-- No source transition is possible after the descending range is exhausted. -/
+theorem python_suffix_capacity_source_terminal_has_no_step
+    (radius : ℤ) (weights : List ℤ) :
+    ¬ ∃ after,
+      PythonSuffixCapacitySourceStep
+        (pythonSuffixCapacitySourceStateAt radius weights weights.length)
+        after := by
+  rintro ⟨after, hstep⟩
+  have hfalse : weights.length < weights.length := by
+    simpa [pythonSuffixCapacitySourceStateAt] using hstep.1
+  exact (Nat.lt_irrefl _) hfalse
+
+#print axioms python_suffix_capacity_source_state_at_step
+#print axioms python_suffix_capacity_source_step_deterministic
+#print axioms python_suffix_capacity_source_step_decreases_remaining
+#print axioms python_suffix_capacity_source_state_at_terminal
+
+
+/-!
+## Exact mathematical meaning of suffix capacity
+
+The interval bound above is not merely a loose upper estimate. For every
+nonnegative integer radius and every finite integer weight list, the bound
+is attained by choosing the extreme coefficient with the sign of each
+weight. Thus the suffix capacity is exactly the maximum possible absolute
+contribution over the full coefficient box.
+-/
+
+/-- Choose the extreme legal coefficient that makes each coordinate
+contribute positively to the absolute capacity. -/
+def capacityAttainingCoefficients
+    (r : ℕ) (weights : List ℤ) : List ℤ :=
+  weights.map (fun weight =>
+    if 0 ≤ weight then (r : ℤ) else -(r : ℤ))
+
+/-- The coefficient vector attaining capacity belongs to the complete
+finite coefficient box with every coefficient in [-r,r]. -/
+theorem capacity_attaining_coefficients_mem
+    (r : ℕ) (weights : List ℤ) :
+    capacityAttainingCoefficients r weights ∈
+      boundedCoefficientLists r weights := by
+  apply (bounded_coefficient_lists_iff_length_and_bounds
+    r weights (capacityAttainingCoefficients r weights)).2
+  constructor
+  · simp [capacityAttainingCoefficients]
+  · intro coefficient hmem
+    rcases List.mem_map.mp (by
+      simpa [capacityAttainingCoefficients] using hmem) with
+      ⟨weight, hweight, rfl⟩
+    by_cases hw : 0 ≤ weight
+    · simp [hw]
+    · simp [hw]
+
+/-- The chosen legal coefficients realize the full sum of absolute
+coordinate contributions, exactly equal to suffix capacity. -/
+theorem list_weighted_sum_capacity_attaining_coefficients
+    (r : ℕ) (weights : List ℤ) :
+    listWeightedSum weights (capacityAttainingCoefficients r weights) =
+      listSuffixCapacity (r : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [listWeightedSum, listSuffixCapacity]
+  | cons weight weights ih =>
+      change
+        (if 0 ≤ weight then (r : ℤ) else -(r : ℤ)) * weight +
+            listWeightedSum weights (capacityAttainingCoefficients r weights) =
+          (r : ℤ) * |weight| + listSuffixCapacity (r : ℤ) weights
+      rw [ih]
+      by_cases hw : 0 ≤ weight
+      · simp [hw, abs_of_nonneg hw]
+      · have hw' : weight ≤ 0 := le_of_not_ge hw
+        simp [hw, abs_of_nonpos hw']
+
+
+/-- Capacity is nonnegative for every nonnegative radius. -/
+theorem list_suffix_capacity_nonneg
+    (r : ℕ) (weights : List ℤ) :
+    0 ≤ listSuffixCapacity (r : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp only [listSuffixCapacity]
+      exact add_nonneg
+        (mul_nonneg (Int.natCast_nonneg r) (abs_nonneg weight)) ih
+
+/-- Exact maximum theorem: every legal bounded coefficient vector has
+absolute contribution at most capacity, and an explicit legal vector
+attains that bound. This establishes that listSuffixCapacity is the
+maximum, not merely an upper bound. -/
+theorem list_suffix_capacity_is_exact_maximum
+    (r : ℕ) (weights : List ℤ) :
+    (∀ coefficients ∈ boundedCoefficientLists r weights,
+      |listWeightedSum weights coefficients| ≤
+        listSuffixCapacity (r : ℤ) weights) ∧
+    (∃ coefficients ∈ boundedCoefficientLists r weights,
+      |listWeightedSum weights coefficients| =
+        listSuffixCapacity (r : ℤ) weights) := by
+  constructor
+  · intro coefficients hcoeff
+    exact abs_le.mpr
+      (bounded_coefficient_list_suffix_capacity r weights coefficients hcoeff)
+  · refine ⟨capacityAttainingCoefficients r weights,
+      capacity_attaining_coefficients_mem r weights, ?_⟩
+    rw [list_weighted_sum_capacity_attaining_coefficients]
+    exact abs_of_nonneg (list_suffix_capacity_nonneg r weights)
+
+
+/-!
+## Transition relation and ranking function for the operational machine
+
+The executable runner above is fuel-recursive. This relation exposes the
+underlying one-step machine semantics directly, making its determinism,
+strict ranking decrease, and terminal state explicit.
+-/
+
+/-- A successful operational transition of the Capacity Machine. -/
+def PythonSuffixCapacityMachineTransition
+    (before after : PythonSuffixCapacityMachine) : Prop :=
+  ∃ hnext : 0 < before.next,
+    after = pythonSuffixCapacityMachineStep before hnext
+
+/-- The operational machine transition is deterministic. -/
+theorem python_suffix_capacity_machine_transition_deterministic
+    {before after₁ after₂ : PythonSuffixCapacityMachine}
+    (h₁ : PythonSuffixCapacityMachineTransition before after₁)
+    (h₂ : PythonSuffixCapacityMachineTransition before after₂) :
+    after₁ = after₂ := by
+  rcases h₁ with ⟨hnext₁, rfl⟩
+  rcases h₂ with ⟨hnext₂, rfl⟩
+  have hproof : hnext₁ = hnext₂ := Subsingleton.elim _ _
+  subst hnext₂
+  rfl
+
+/-- Every nonterminal machine transition strictly decreases the natural
+cursor rank. -/
+theorem python_suffix_capacity_machine_transition_decreases
+    {before after : PythonSuffixCapacityMachine}
+    (hstep : PythonSuffixCapacityMachineTransition before after) :
+    after.next < before.next := by
+  rcases hstep with ⟨hnext, rfl⟩
+  rw [python_suffix_capacity_machine_step_next]
+  omega
+
+/-- A machine state with cursor zero has no outgoing transition. -/
+theorem python_suffix_capacity_machine_terminal_has_no_step
+    (m : PythonSuffixCapacityMachine) (hzero : m.next = 0) :
+    ¬ ∃ after, PythonSuffixCapacityMachineTransition m after := by
+  rintro ⟨after, ⟨hnext, _⟩⟩
+  omega
+
+#print axioms list_suffix_capacity_is_exact_maximum
+#print axioms python_suffix_capacity_machine_transition_deterministic
+#print axioms python_suffix_capacity_machine_transition_decreases
+
+
+/-!
+## Mathematical consequences of exact suffix capacity
+-/
+
+/-- Capacity is monotone in the nonnegative radius. -/
+theorem list_suffix_capacity_mono_radius
+    (r₁ r₂ : ℕ) (weights : List ℤ) (hr : r₁ ≤ r₂) :
+    listSuffixCapacity (r₁ : ℤ) weights ≤
+      listSuffixCapacity (r₂ : ℤ) weights := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp only [listSuffixCapacity]
+      have hr' : (r₁ : ℤ) ≤ (r₂ : ℤ) := by
+        exact_mod_cast hr
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right hr' (abs_nonneg weight)) ih
+
+/-- Adding a new head weight cannot decrease suffix capacity when the
+radius is nonnegative. -/
+theorem list_suffix_capacity_cons_ge_tail
+    (r : ℕ) (weight : ℤ) (weights : List ℤ) :
+    listSuffixCapacity (r : ℤ) weights ≤
+      listSuffixCapacity (r : ℤ) (weight :: weights) := by
+  have hterm : 0 ≤ (r : ℤ) * |weight| :=
+    mul_nonneg (Int.natCast_nonneg r) (abs_nonneg weight)
+  simp [listSuffixCapacity]
+  omega
+
+/-- Adding a nonzero head weight strictly increases suffix capacity when
+the radius is positive. -/
+theorem list_suffix_capacity_cons_gt_tail
+    (r : ℕ) (weight : ℤ) (weights : List ℤ)
+    (hr : 0 < r) (hweight : weight ≠ 0) :
+    listSuffixCapacity (r : ℤ) weights <
+      listSuffixCapacity (r : ℤ) (weight :: weights) := by
+  have hr' : (0 : ℤ) < (r : ℤ) := by
+    exact_mod_cast hr
+  have hw' : (0 : ℤ) < |weight| := abs_pos.mpr hweight
+  have hterm : 0 < (r : ℤ) * |weight| := mul_pos hr' hw'
+  simp [listSuffixCapacity]
+  omega
+
+/-- A zero radius annihilates every suffix capacity. -/
+theorem list_suffix_capacity_zero_radius
+    (weights : List ℤ) :
+    listSuffixCapacity 0 weights = 0 := by
+  induction weights with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight weights ih =>
+      simp [listSuffixCapacity, ih]
+
+/-- A zero head weight contributes nothing and leaves the tail capacity
+unchanged. -/
+theorem list_suffix_capacity_zero_head
+    (r : ℤ) (weights : List ℤ) :
+    listSuffixCapacity r (0 :: weights) = listSuffixCapacity r weights := by
+  simp [listSuffixCapacity]
+
+/-- Capacity is additive under list concatenation. This is the scalar
+composition law for the maximum absolute contribution of two adjacent
+segments. -/
+theorem list_suffix_capacity_append
+    (r : ℤ) (left right : List ℤ) :
+    listSuffixCapacity r (left ++ right) =
+      listSuffixCapacity r left + listSuffixCapacity r right := by
+  induction left with
+  | nil =>
+      simp [listSuffixCapacity]
+  | cons weight left ih =>
+      change
+        r * |weight| + listSuffixCapacity r (left ++ right) =
+          (r * |weight| + listSuffixCapacity r left) +
+            listSuffixCapacity r right
+      rw [ih]
+      ring
+
+/-- The machine progress relation orients each operational transition
+toward its successor, for well-founded induction. -/
+def PythonSuffixCapacityMachineProgress
+    (next state : PythonSuffixCapacityMachine) : Prop :=
+  PythonSuffixCapacityMachineTransition state next
+
+/-- The Capacity Machine has no infinite transition chain: its natural
+cursor is a strictly decreasing well-founded rank. -/
+theorem python_suffix_capacity_machine_progress_wellFounded :
+    WellFounded PythonSuffixCapacityMachineProgress := by
+  exact (measure (fun state : PythonSuffixCapacityMachine => state.next)).wf.mono
+    (fun next state h =>
+      python_suffix_capacity_machine_transition_decreases h)
+
+#print axioms list_suffix_capacity_mono_radius
+#print axioms list_suffix_capacity_cons_gt_tail
+#print axioms list_suffix_capacity_append
+#print axioms python_suffix_capacity_machine_progress_wellFounded
+
+
+
+
+/-!
+## DFS coefficient-cursor history
+
+The main operational invariant bounds each cursor, but a bound alone does
+not prove that the DFS has visited every earlier coefficient. This separate
+history invariant records that each live frame cursor is exactly the initial
+negative-radius cursor plus a natural number of completed attempts. Since
+advance and push increment the parent cursor by one, and pop only removes a
+child, the invariant proves that no coefficient is skipped.
+-/
+
+/-- A frame cursor is the initial coefficient cursor plus a count of
+completed attempts, bounded by the size of the coefficient alphabet. -/
+def DFSFrameCursorHistory (r : ℕ) (frame : DFSOperationalFrame) : Prop :=
+  ∃ attempts : ℕ,
+    frame.nextCoefficient = -(r : ℤ) + (attempts : ℤ) ∧
+    attempts ≤ 2 * r + 1
+
+/-- Every active frame carries a valid no-skipped-coefficient history. -/
+def DFSFramesCursorHistory
+    (r : ℕ) (frames : List DFSOperationalFrame) : Prop :=
+  ∀ frame ∈ frames, DFSFrameCursorHistory r frame
+
+/-- The initial root cursor has completed zero coefficient attempts. -/
+theorem dfs_initial_state_cursor_history
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ []) :
+    DFSFramesCursorHistory r
+      (dfsOperationalInitialState r weights scale moduli).frames := by
+  intro frame hframe
+  simp [dfsOperationalInitialState, hinitial] at hframe
+  subst frame
+  exact ⟨0, by simp, by omega⟩
+
+/-- Every ordinary DFS transition preserves the cursor-history invariant.
+A forward advance or push consumes exactly one coefficient attempt; a pop
+removes the exhausted child and leaves the parent's history unchanged. -/
+theorem dfs_step_preserves_cursor_history
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {s s' : DFSOperationalState}
+    (hhistory : DFSFramesCursorHistory r s.frames)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSFramesCursorHistory r s'.frames := by
+  classical
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      intro f hf
+      have hf' : f ∈ advanceOperationalFrames (frame :: rest) := by
+        simpa [operationalAdvance, hframes] using hf
+      simp [advanceOperationalFrames] at hf'
+      rcases hf' with hactive | hrest
+      · subst f
+        rcases hhistory frame (by simp [hframes]) with
+          ⟨attempts, hcursorEq, hattempts⟩
+        refine ⟨attempts + 1, ?_, ?_⟩
+        · rw [hcursorEq]
+          push_cast
+          omega
+        · omega
+      · exact hhistory f (by simp [hframes, hrest])
+
+  | push parent child rest coefficient weight hframes hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      intro f hf
+      have hf' : f ∈ child :: advanceOperationalFrames (parent :: rest) := by
+        simpa [operationalPushChild, hframes] using hf
+      simp only [List.mem_cons] at hf'
+      rcases hf' with hchild | hparentRest
+      · subst f
+        refine ⟨0, ?_, by omega⟩
+        rw [hchildCursor]
+        simp
+      · simp [advanceOperationalFrames] at hparentRest
+        rcases hparentRest with hparent | hrest
+        · subst f
+          rcases hhistory parent (by simp [hframes]) with
+            ⟨attempts, hcursorEq, hattempts⟩
+          refine ⟨attempts + 1, ?_, ?_⟩
+          · rw [hcursorEq]
+            push_cast
+            omega
+          · omega
+        · exact hhistory f (by simp [hframes, hrest])
+
+  | pop child parent rest hframes hcursor =>
+      intro f hf
+      have hf' : f ∈ (child :: parent :: rest).drop 1 := by
+        simpa [operationalPop, hframes] using hf
+      have hf'' : f ∈ parent :: rest := by
+        simpa using hf'
+      exact hhistory f (by simp [hframes, hf''])
+
+/-- Cursor history is preserved along every finite operational DFS trace. -/
+theorem dfs_reachable_preserves_cursor_history
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {start state : DFSOperationalState}
+    (hstart : DFSFramesCursorHistory r start.frames)
+    (hreachable : DFSReachable r weights moduli start state) :
+    DFSFramesCursorHistory r state.frames := by
+  induction hreachable with
+  | refl => exact hstart
+  | step hreach hstep ih =>
+      exact dfs_step_preserves_cursor_history r weights moduli ih hstep
+
+/-- Every state reachable from the concrete Python-shaped initial state
+has a cursor history for every active frame. -/
+theorem dfs_reachable_from_initial_cursor_history
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state) :
+    DFSFramesCursorHistory r state.frames :=
+  dfs_reachable_preserves_cursor_history r weights moduli
+    (dfs_initial_state_cursor_history r weights scale moduli hinitial)
+    hreachable
+
+/-- The cursor-history invariant implies the operational cursor bounds. -/
+theorem dfs_cursor_history_implies_cursor_bounds
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1 := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  omega
+
+#print axioms dfs_step_preserves_cursor_history
+#print axioms dfs_reachable_preserves_cursor_history
+#print axioms dfs_reachable_from_initial_cursor_history
+
+
+/-!
+## DFS cursor coverage — every earlier coefficient is accounted for
+
+The cursor-history invariant is stronger than a simple range bound. It
+records the exact number of completed coefficient attempts from the initial
+cursor -r. Consequently, every integer coefficient strictly below the
+current cursor and at least -r has a natural-number position in the attempted prefix.
+At exhaustion, the attempt count is exactly the size of the coefficient
+alphabet, so the complete interval [-r, r] has been traversed.
+-/
+
+/-- A frame's exhausted cursor records exactly all coefficient attempts. -/
+theorem dfs_frame_cursor_history_exhausted_attempt_count
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame)
+    (hexhausted : frame.nextCoefficient = (r : ℤ) + 1) :
+    ∃ attempts : ℕ,
+      attempts = 2 * r + 1 ∧
+      frame.nextCoefficient = -(r : ℤ) + (attempts : ℤ) := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  refine ⟨attempts, ?_, hcursor⟩
+  omega
+
+/-- Every coefficient in the already-passed part of a frame's cursor range
+has an exact natural-number position in the attempted prefix. -/
+theorem dfs_frame_cursor_history_covers_prior_coefficients
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃ attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  rcases hhistory with ⟨attempts, hcursor, hattempts⟩
+  intro coefficient hlow hbefore
+  have hoffset_nonneg : 0 ≤ coefficient + (r : ℤ) := by omega
+  have hoffset_lt : coefficient + (r : ℤ) < (attempts : ℤ) := by
+    rw [hcursor] at hbefore
+    omega
+  let attempt := (coefficient + (r : ℤ)).toNat
+  have hattempt_cast : (attempt : ℤ) = coefficient + (r : ℤ) := by
+    dsimp [attempt]
+    exact Int.toNat_of_nonneg hoffset_nonneg
+  have hltInt : (attempt : ℤ) < (attempts : ℤ) := by
+    rw [hattempt_cast]
+    exact hoffset_lt
+  have hltNat : attempt < attempts := by
+    exact_mod_cast hltInt
+  refine ⟨attempt, ?_, ?_⟩
+  · omega
+  · omega
+
+/-- The prior-coefficient coverage theorem applies to every active frame
+after any finite trace from the Python-shaped initial state. -/
+theorem dfs_reachable_from_initial_cursor_covers_prior_coefficients
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (frame : DFSOperationalFrame) (hframe : frame ∈ state.frames) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃ attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  have hhistory :=
+    dfs_reachable_from_initial_cursor_history
+      r weights scale moduli hinitial hreachable
+  exact dfs_frame_cursor_history_covers_prior_coefficients
+    r frame (hhistory frame hframe)
+
+#print axioms dfs_frame_cursor_history_exhausted_attempt_count
+#print axioms dfs_frame_cursor_history_covers_prior_coefficients
+
+/-- The position assigned to a prior coefficient by cursor history is
+unique: the affine map k ↦ -r + k is injective over natural numbers. -/
+theorem dfs_frame_cursor_history_prior_coefficient_position_unique
+    (r : ℕ) (frame : DFSOperationalFrame)
+    (hhistory : DFSFrameCursorHistory r frame) :
+    ∀ coefficient : ℤ,
+      -(r : ℤ) ≤ coefficient →
+      coefficient < frame.nextCoefficient →
+      ∃! attempt : ℕ,
+        attempt < 2 * r + 1 ∧
+        coefficient = -(r : ℤ) + (attempt : ℤ) := by
+  intro coefficient hlow hbefore
+  obtain ⟨attempt, hlt, heq⟩ :=
+    dfs_frame_cursor_history_covers_prior_coefficients
+      r frame hhistory coefficient hlow hbefore
+  refine ⟨attempt, ⟨hlt, heq⟩, ?_⟩
+  intro other hother
+  rcases hother with ⟨_hotherLt, hotherEq⟩
+  have hcast : (attempt : ℤ) = (other : ℤ) := by omega
+  exact_mod_cast hcast.symm
+
+#print axioms dfs_frame_cursor_history_prior_coefficient_position_unique
+#print axioms dfs_reachable_from_initial_cursor_covers_prior_coefficients
+
+
+/-! ## T7.7 — result-bearing terminal outcome bridge -/
+
+/-- A concrete mathematical value corresponding to a successful solver
+return. The target is stored explicitly rather than inferred from a
+terminal-event proposition. -/
+structure DFSReturnedWitness
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  coefficients : List ℤ
+  target : ℤ
+  length_eq : coefficients.length = weights.length
+  bounded : ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ)
+  weighted_sum_eq : listWeightedSum weights coefficients = target
+  target_signed : target = scale ∨ target = -scale
+
+/-- Result-bearing terminal outcomes are distinct from a live search,
+root exhaustion, invalid input, and execution failure. This is an outcome
+type; it does not yet claim a transition-level refinement of Python. -/
+inductive DFSResultState (r : ℕ) (weights : List ℤ) (scale : ℤ) where
+  | running (state : DFSOperationalState)
+  | success (result : DFSReturnedWitness r weights scale)
+  | rootExhausted
+  | invalidInput
+  | executionError
+
+/-- Every reachable Lean terminal-success event can be materialized as
+an explicit result-bearing success value. This closes the event-to-value
+gap inside the Lean model, but not the Python-to-Lean simulation gap. -/
+noncomputable def dfs_reachable_terminal_produces_result
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hevent : DFSTerminalSuccess r weights moduli state) :
+    DFSReturnedWitness r weights scale := by
+  have hexists :=
+    dfs_reachable_terminal_end_to_end r weights scale moduli
+      hweights hnodup hmoduli hinitial hreachable hevent
+  let coefficients := Classical.choose hexists
+  have hspec := Classical.choose_spec hexists
+  have hlength : coefficients.length = weights.length := hspec.1
+  have hbounded :
+      ∀ c ∈ coefficients, -(r : ℤ) ≤ c ∧ c ≤ (r : ℤ) := hspec.2.1
+  have hsigned :
+      listWeightedSum weights coefficients = scale ∨
+        listWeightedSum weights coefficients = -scale := hspec.2.2
+  let target := listWeightedSum weights coefficients
+  have htarget : target = scale ∨ target = -scale := by
+    simpa [target] using hsigned
+  exact
+    { coefficients := coefficients
+      target := target
+      length_eq := hlength
+      bounded := hbounded
+      weighted_sum_eq := rfl
+      target_signed := htarget }
+
+#print axioms dfs_reachable_terminal_produces_result
+
+
+/-! ## T7.8 — explicit result-state transition system
+
+The operational DFS relation previously described live-state steps and
+terminal events separately. This layer makes the solver's observable
+outcomes explicit: a live search can continue, return a verified witness,
+or terminate by exhausting the root. Invalid inputs are outside this
+typed transition system and are handled by the Python boundary validator.
+-/
+
+/-- One transition in the result-bearing DFS machine. -/
+inductive DFSResultStep
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale → DFSResultState r weights scale → Prop where
+  | continue
+      {before after : DFSOperationalState}
+      (hstep : DFSStep r weights moduli before after) :
+      DFSResultStep r weights scale moduli
+        (.running before) (.running after)
+  | returnSuccess
+      {state : DFSOperationalState}
+      (hweights : weights ≠ [])
+      (hnodup : moduli.Nodup)
+      (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+      (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+      (hreachable : DFSReachable r weights moduli
+        (dfsOperationalInitialState r weights scale moduli) state)
+      (hevent : DFSTerminalSuccess r weights moduli state) :
+      DFSResultStep r weights scale moduli
+        (.running state)
+        (.success (dfs_reachable_terminal_produces_result
+          r weights scale moduli hweights hnodup hmoduli hinitial
+          hreachable hevent))
+  | rootExhausted
+      {state next : DFSOperationalState}
+      (hevent : DFSRootExhaustion r state next) :
+      DFSResultStep r weights scale moduli
+        (.running state) (.rootExhausted)
+
+/-- Every reachable live state of a valid nonempty-input execution has
+exactly one kind of next result-machine event: continue operationally,
+return a concrete successful witness, or finish with root exhaustion.
+The event categories are disjoint by the previously proved partition. -/
+theorem dfs_reachable_live_state_has_result_step
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ [])
+    {state : DFSOperationalState}
+    (hreachable : DFSReachable r weights moduli
+      (dfsOperationalInitialState r weights scale moduli) state)
+    (hlive : state.frames ≠ []) :
+    ∃ next, DFSResultStep r weights scale moduli
+      (.running state) next := by
+  have hinv :=
+    dfs_reachable_from_initial_invariant_with_index_bound
+      r weights scale moduli hweights hnodup hmoduli hinitial hreachable
+  rcases dfs_live_state_has_exact_next_event
+      r weights scale moduli hmoduli hinv hlive with
+    hforward | hterminal | hbacktrack
+  · rcases hforward with ⟨next, hstep, _hframes⟩
+    exact ⟨.running next, DFSResultStep.continue hstep⟩
+  · exact ⟨
+      .success (dfs_reachable_terminal_produces_result
+        r weights scale moduli hweights hnodup hmoduli hinitial
+        hreachable hterminal),
+      DFSResultStep.returnSuccess hweights hnodup hmoduli hinitial
+        hreachable hterminal⟩
+  · rcases hbacktrack with hpop | hroot
+    · rcases hpop with ⟨next, hstep, _hframes⟩
+      exact ⟨.running next, DFSResultStep.continue hstep⟩
+    · rcases hroot with ⟨next, hevent⟩
+      exact ⟨.rootExhausted, DFSResultStep.rootExhausted hevent⟩
+
+#print axioms DFSResultStep
+#print axioms dfs_reachable_live_state_has_result_step
+
+
+/-! ## T7.9 — finite execution in the result-bearing machine -/
+
+/-- Finite reachability for the result-bearing machine, including its
+observable terminal outcomes. -/
+inductive DFSResultReachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale → DFSResultState r weights scale → Prop where
+  | refl (state : DFSResultState r weights scale) :
+      DFSResultReachable r weights scale moduli state state
+  | step {state middle final : DFSResultState r weights scale}
+      (hreach : DFSResultReachable r weights scale moduli state middle)
+      (hstep : DFSResultStep r weights scale moduli middle final) :
+      DFSResultReachable r weights scale moduli state final
+
+/-- Every finite operational DFS trace lifts step-for-step to the
+result-bearing machine while both executions are still running. -/
+theorem dfs_reachable_lifts_to_result_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {start final : DFSOperationalState}
+    (hreach : DFSReachable r weights moduli start final) :
+    DFSResultReachable r weights scale moduli
+      (.running start) (.running final) := by
+  induction hreach with
+  | refl =>
+      exact DFSResultReachable.refl _
+  | step hprior hstep ih =>
+      exact DFSResultReachable.step ih (DFSResultStep.continue hstep)
+
+/-- For every validated nonempty input whose initial signed-target list
+contains a viable target, the result-bearing machine terminates after
+finitely many transitions in either a certified success or root exhaustion.
+The proof uses the existing well-founded DFS work measure and appends the
+corresponding observable terminal transition. -/
+theorem dfs_nonempty_result_execution_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial : pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) ≠ []) :
+    ∃ final, DFSResultReachable r weights scale moduli
+      (.running (dfsOperationalInitialState r weights scale moduli)) final ∧
+      ((∃ witness : DFSReturnedWitness r weights scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  let initial := dfsOperationalInitialState r weights scale moduli
+  have hreachableInitial : DFSReachable r weights moduli initial initial :=
+    DFSReachable.refl
+  have hinvariant :=
+    dfs_reachable_from_initial_invariant_with_index_bound
+      r weights scale moduli hweights hnodup hmoduli hinitial
+      hreachableInitial
+  have hlive : initial.frames ≠ [] := by
+    simp [initial, dfsOperationalInitialState, hinitial]
+  obtain ⟨terminal, htrace, hterminal⟩ :=
+    dfs_execution_terminates r weights scale moduli hmoduli
+      initial hinvariant hlive
+  have hresultTrace :=
+    dfs_reachable_lifts_to_result_reachable
+      r weights scale moduli htrace
+  rcases hterminal with hsuccess | ⟨emptyState, hexhausted⟩
+  · let witness := dfs_reachable_terminal_produces_result
+      r weights scale moduli hweights hnodup hmoduli hinitial
+      htrace hsuccess
+    refine ⟨.success witness, ?_, Or.inl ⟨witness, rfl⟩⟩
+    exact DFSResultReachable.step hresultTrace
+      (DFSResultStep.returnSuccess hweights hnodup hmoduli hinitial
+        htrace hsuccess)
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    exact DFSResultReachable.step hresultTrace
+      (DFSResultStep.rootExhausted hexhausted)
+
+/-- If no signed target is viable at the root, Python's nonempty-input
+search returns no witness without entering the DFS loop. The result-state
+wrapper therefore starts directly in root exhaustion. -/
+def dfsNonemptyInitialResultState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    DFSResultState r weights scale :=
+  if pythonViableCandidatesExecutable r weights 0 0 moduli
+      (pythonSignedInitialTargets scale) = [] then
+    .rootExhausted
+  else
+    .running (dfsOperationalInitialState r weights scale moduli)
+
+/-- The initial result-state wrapper always chooses either the immediate
+no-solution outcome or the live operational root. -/
+theorem dfs_nonempty_initial_result_state_cases
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    dfsNonemptyInitialResultState r weights scale moduli = .rootExhausted ∨
+      ∃ state, dfsNonemptyInitialResultState r weights scale moduli =
+        .running state := by
+  unfold dfsNonemptyInitialResultState
+  split
+  · exact Or.inl rfl
+  · exact Or.inr ⟨_, rfl⟩
+
+/-- Total finite termination from the result-state wrapper for every
+validated nonempty input: the empty-root case is immediate; otherwise the
+well-founded operational DFS reaches a certified success or exhaustion. -/
+theorem dfs_nonempty_initial_result_terminates
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    ∃ final, DFSResultReachable r weights scale moduli
+      (dfsNonemptyInitialResultState r weights scale moduli) final ∧
+      ((∃ witness : DFSReturnedWitness r weights scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  by_cases hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) = []
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    simpa [dfsNonemptyInitialResultState, hinitial] using
+      (DFSResultReachable.refl .rootExhausted)
+  · have hnonempty := dfs_nonempty_result_execution_terminates
+      r weights scale moduli hweights hnodup hmoduli hinitial
+    rcases hnonempty with ⟨final, hreach, hresult⟩
+    refine ⟨final, ?_, hresult⟩
+    simpa [dfsNonemptyInitialResultState, hinitial] using hreach
+
+#print axioms DFSResultReachable
+#print axioms dfs_reachable_lifts_to_result_reachable
+#print axioms dfs_nonempty_result_execution_terminates
+#print axioms dfs_nonempty_initial_result_terminates
+
+
+
+/-! ## T7.10 — exact empty-weight result semantics
+
+The concrete Python solver has a dedicated `if not ws` branch. Its
+candidate filter is still the exact signed-target viability filter, but it
+does not enter the operational DFS stack: it returns `(0, ())` only when
+the signed target list contains zero, and otherwise returns `None`.
+The lemmas below formalize that boundary behavior in the existing Lean
+viability and result-state models.
+-/
+
+/-- On an empty weight suffix, a signed target is viable exactly when it is
+zero: capacity and suffix GCD both collapse to zero, and every modular
+residue table contains only residue zero. -/
+theorem python_viable_target_empty_weights_iff
+    (r : ℕ) (target : ℤ) (moduli : List ℕ) :
+    pythonViableTarget r [] 0 0 target moduli ↔ target = 0 := by
+  constructor
+  · intro h
+    rcases h with ⟨_, _, hgcd, _⟩
+    simpa [listWeightGcd, pythonGcdDivisibilityCheck] using hgcd
+  · intro htarget
+    subst target
+    refine ⟨by simp [listSuffixCapacity], by simp [listSuffixCapacity],
+      by simp [listWeightGcd, pythonGcdDivisibilityCheck], ?_⟩
+    intro p hp hpPos
+    simp [pythonSuffixResidues, boundedCoefficientLists, listWeightedSum]
+
+/-- The executable Python-order candidate filter on empty weights returns
+exactly `[0]` for scale zero and the empty list for every nonzero scale. -/
+theorem python_viable_candidates_empty_weights_exact
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    pythonViableCandidatesExecutable r [] 0 0 moduli
+      (pythonSignedInitialTargets scale) =
+        (if scale = 0 then [0] else []) := by
+  rw [python_viable_candidates_executable_eq_spec
+    r [] 0 0 moduli (pythonSignedInitialTargets scale) hmoduli]
+  calc
+    pythonViableCandidates r [] 0 0 moduli
+        (pythonSignedInitialTargets scale) =
+      (pythonSignedInitialTargets scale).filter
+        (fun target => decide (target = 0)) := by
+          unfold pythonViableCandidates
+          apply list_filter_eq_of_pointwise_eq
+          intro target htarget
+          simp [python_viable_target_empty_weights_iff]
+    _ = (if scale = 0 then [0] else []) := by
+      by_cases hscale : scale = 0
+      · simp [pythonSignedInitialTargets, hscale]
+      · have hneg : -scale ≠ 0 := by
+          intro hzero
+          apply hscale
+          exact neg_eq_zero.mp hzero
+        simp [pythonSignedInitialTargets, hscale, hneg]
+
+/-- The unique empty-weight successful witness. Its coefficient vector is
+empty, its weighted sum is zero, and its signed target is zero. -/
+def dfsEmptyWeightsWitness (r : ℕ) : DFSReturnedWitness r [] 0 :=
+  { coefficients := []
+    target := 0
+    length_eq := by simp
+    bounded := by simp
+    weighted_sum_eq := by rfl
+    target_signed := Or.inl rfl }
+
+/-- Result state for Python's explicit empty-input branch. It returns the
+empty witness at scale zero and root exhaustion for every nonzero scale;
+there is no live DFS frame in either case. -/
+def dfsEmptyInitialResultState (r : ℕ) (scale : ℤ) :
+    DFSResultState r [] scale :=
+  if hscale : scale = 0 then
+    .success (hscale.symm ▸ dfsEmptyWeightsWitness r)
+  else
+    .rootExhausted
+
+/-- The empty-input result-state terminates immediately in a certified
+success or root exhaustion. -/
+theorem dfs_empty_weights_result_terminates
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ) :
+    ∃ final, DFSResultReachable r [] scale moduli
+      (dfsEmptyInitialResultState r scale) final ∧
+      ((∃ witness : DFSReturnedWitness r [] scale,
+          final = .success witness) ∨ final = .rootExhausted) := by
+  by_cases hscale : scale = 0
+  · refine ⟨.success (hscale.symm ▸ dfsEmptyWeightsWitness r), ?_,
+      Or.inl ⟨_, rfl⟩⟩
+    simpa [dfsEmptyInitialResultState, hscale] using
+      (DFSResultReachable.refl
+        (.success (hscale.symm ▸ dfsEmptyWeightsWitness r)))
+  · refine ⟨.rootExhausted, ?_, Or.inr rfl⟩
+    simpa [dfsEmptyInitialResultState, hscale] using
+      (DFSResultReachable.refl (.rootExhausted))
+
+/-- The result-state wrapper's root-exhaustion outcome agrees exactly with
+the empty-input executable viability filter returning no signed target. -/
+theorem dfs_empty_weights_exhaustion_matches_python_filter
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p) :
+    (dfsEmptyInitialResultState r scale = .rootExhausted) ↔
+      pythonViableCandidatesExecutable r [] 0 0 moduli
+        (pythonSignedInitialTargets scale) = [] := by
+  rw [python_viable_candidates_empty_weights_exact r scale moduli hmoduli]
+  by_cases hscale : scale = 0 <;>
+    simp [dfsEmptyInitialResultState, hscale]
+
+#print axioms python_viable_target_empty_weights_iff
+#print axioms python_viable_candidates_empty_weights_exact
+#print axioms dfs_empty_weights_result_terminates
+#print axioms dfs_empty_weights_exhaustion_matches_python_filter
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T7.11 — concrete Python bottom-first DFS state and Lean refinement
+
+The executable Python stores frames in append order (root at index zero,
+active frame at stack[-1]). Lean stores the same frames in reverse order.
+The transition constructors below are stated over the Python order and
+perform the same list updates as the while-loop. Terminal success is an
+event, not a fake state transition: Python breaks and returns immediately.
+Root exhaustion is a separate event because Python pops the root without
+calling path.pop().
+-/
+
+/-- Concrete Python-side mutable DFS state. The stack is bottom-first. -/
+structure PythonDFSState where
+  stack : List DFSOperationalFrame
+  path : List ℤ
+  deriving DecidableEq, Repr
+
+/-- Translate Python's bottom-first stack to Lean's active-first state. -/
+def pythonDFSStateToLean (s : PythonDFSState) : DFSOperationalState :=
+  { frames := pythonStackToLeanStack s.stack, path := s.path }
+
+/-- Exact state correspondence: reverse(stack) is the Lean frame list,
+and the mutable path is unchanged. -/
+def PythonDFSStateMatchesLean
+    (python : PythonDFSState) (lean : DFSOperationalState) : Prop :=
+  pythonDFSStateToLean python = lean
+
+/-- Concrete nonempty-input Python initialization. The empty-weight special
+branch is intentionally handled by T7.10 and never creates this root frame. -/
+def pythonDFSInitialState
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) :
+    PythonDFSState :=
+  if weights = [] then
+    { stack := [], path := [] }
+  else
+    let candidates := pythonViableCandidatesExecutable
+      r weights 0 0 moduli (pythonSignedInitialTargets scale)
+    if candidates = [] then
+      { stack := [], path := [] }
+    else
+      { stack :=
+          [{ index := 0, partialSum := 0, candidates := candidates,
+             nextCoefficient := -(r : ℤ) }],
+        path := [] }
+
+/-- The empty-weight special branch never constructs a DFS frame. -/
+theorem python_empty_weights_initial_stack_is_empty
+    (r : ℕ) (scale : ℤ) (moduli : List ℕ) :
+    (pythonDFSInitialState r [] scale moduli).stack = [] := by
+  simp [pythonDFSInitialState]
+
+/-- On the nonempty-input branch, Python's initial state and the
+established Lean initial state agree after reversing the Python stack. -/
+theorem python_initial_state_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ []) :
+    PythonDFSStateMatchesLean
+      (pythonDFSInitialState r weights scale moduli)
+      (dfsOperationalInitialState r weights scale moduli) := by
+  unfold PythonDFSStateMatchesLean pythonDFSStateToLean
+    pythonDFSInitialState dfsOperationalInitialState
+    pythonStackToLeanStack
+  simp [hweights]
+  by_cases h :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) = []
+  · simp [h]
+  · simp [h]
+
+/-- Derive the Python-side initial invariant from the existing Lean
+initialization theorem. This avoids asking a trace producer to supply the
+invariant as an untrusted certificate field: the hypotheses are exactly the
+validated nonempty-input initialization conditions. -/
+theorem python_initial_state_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ []) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean (pythonDFSInitialState r weights scale moduli)) := by
+  have hmatch := python_initial_state_refines_lean
+    r weights scale moduli hweights
+  change pythonDFSStateToLean
+      (pythonDFSInitialState r weights scale moduli) =
+    dfsOperationalInitialState r weights scale moduli at hmatch
+  rw [hmatch]
+  exact initial_state_invariant r weights scale moduli
+    hweights hnodup hmoduli hinitial
+
+/-- Cursor bounds transported from the Lean operational invariant.
+This is a state predicate, not an extra guard in the Python transition. -/
+def PythonDFSStateCursorBound (r : ℕ) (s : PythonDFSState) : Prop :=
+  ∀ frame ∈ s.stack,
+    -(r : ℤ) ≤ frame.nextCoefficient ∧
+      frame.nextCoefficient ≤ (r : ℤ) + 1
+
+theorem python_dfs_cursor_bound_of_lean_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (s : PythonDFSState)
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    PythonDFSStateCursorBound r s := by
+  intro frame hframe
+  rcases hinv with
+    ⟨_hweights, _hnodup, _hmatch, _hshape, hcursor, _hparent,
+      _hprovenance, _hpruning, _hpath, _hbounded⟩
+  have hlean : frame ∈ (pythonDFSStateToLean s).frames := by
+    simp [pythonDFSStateToLean, pythonStackToLeanStack, List.mem_reverse]
+    exact hframe
+  exact hcursor frame hlean
+
+/-- Python's nonterminal loop transitions in its native bottom-first
+stack order. The cursor in each guard is the old cursor. In particular,
+push records the parent's increment before appending the child. Pop has
+exactly Python's guard next_coefficient > radius; its upper cursor bound
+is supplied separately by the reachable-state invariant. -/
+inductive PythonDFSStep
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → PythonDFSState → Prop where
+  | advance
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (frame : DFSOperationalFrame)
+      (weight : ℤ)
+      (hstack : s.stack = rest ++ [frame])
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hnotPush :
+        ¬ (frame.index + 1 < weights.length ∧
+          pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates ≠ []))
+      (hnotSuccess :
+        ¬ (frame.index + 1 = weights.length ∧
+          ∃ target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates,
+            frame.partialSum + frame.nextCoefficient * weight = target)) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+          path := s.path }
+
+  | push
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (parent child : DFSOperationalFrame)
+      (coefficient weight : ℤ)
+      (hstack : s.stack = rest ++ [parent])
+      (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+      (hcoefficient : coefficient = parent.nextCoefficient)
+      (hweight : weights[parent.index]? = some weight)
+      (hindex : child.index = parent.index + 1)
+      (hsum : child.partialSum = parent.partialSum + coefficient * weight)
+      (hchildCursor : child.nextCoefficient = -(r : ℤ))
+      (hcandidates : child.candidates =
+        pythonViableCandidatesExecutable
+          r weights child.index child.partialSum moduli parent.candidates)
+      (hnonterminal : child.index < weights.length)
+      (hviable : child.candidates ≠ []) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++
+            [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+              child],
+          path := s.path ++ [coefficient] }
+
+  | pop
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (parent child : DFSOperationalFrame)
+      (hstack : s.stack = rest ++ [parent, child])
+      (hcursorBeyond : (r : ℤ) < child.nextCoefficient) :
+      PythonDFSStep r weights moduli s
+        { stack := rest ++ [parent], path := s.path.dropLast }
+
+/-- Python's terminal-success branch is an event with no successor state:
+the loop breaks and returns (target, path ++ [coefficient]). -/
+inductive PythonDFSTerminalSuccess
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → Prop where
+  | found
+      (s : PythonDFSState)
+      (rest : List DFSOperationalFrame)
+      (frame : DFSOperationalFrame)
+      (weight coefficient target : ℤ)
+      (hstack : s.stack = rest ++ [frame])
+      (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+      (hweight : weights[frame.index]? = some weight)
+      (hterminal : frame.index + 1 = weights.length)
+      (hcoefficient : coefficient = frame.nextCoefficient)
+      (hviable :
+        target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + coefficient * weight)
+          moduli frame.candidates)
+      (hsuccess : frame.partialSum + coefficient * weight = target) :
+      PythonDFSTerminalSuccess r weights moduli s
+
+/-- Python root exhaustion performs stack.pop() but skips path.pop(),
+because no parent frame remains. -/
+inductive PythonDFSRootExhaustion (r : ℕ) :
+    PythonDFSState → PythonDFSState → Prop where
+  | exhausted
+      (s : PythonDFSState)
+      (root : DFSOperationalFrame)
+      (hstack : s.stack = [root])
+      (hcursorBeyond : (r : ℤ) < root.nextCoefficient) :
+      PythonDFSRootExhaustion r s { stack := [], path := s.path }
+
+/-- Every concrete Python nonterminal transition maps to the corresponding
+existing Lean transition. This theorem uses the actual bottom-first update
+forms rather than defining Python transitions as Lean transitions. -/
+theorem python_dfs_step_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    {python python' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean python))
+    (hstep : PythonDFSStep r weights moduli python python') :
+    DFSStep r weights moduli
+      (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
+  cases hstep with
+  | advance rest frame weight hstack hcursor hweight hnotPush hnotSuccess =>
+      have hframes :
+          (pythonDFSStateToLean python).frames = frame :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalAdvance, advanceOperationalFrames, hstack] using
+        (DFSStep.advance (pythonDFSStateToLean python) frame rest.reverse
+          weight hframes hcursor hweight hnotPush hnotSuccess)
+  | push rest parent child coefficient weight hstack hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      have hframes :
+          (pythonDFSStateToLean python).frames = parent :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalPushChild, operationalAdvance, advanceOperationalFrames,
+        hstack] using
+        (DFSStep.push (pythonDFSStateToLean python) parent child rest.reverse
+          coefficient weight hframes hcursor hcoefficient hweight hindex hsum
+          hchildCursor hcandidates hnonterminal hviable)
+  | pop rest parent child hstack hcursorBeyond =>
+      have hframes :
+          (pythonDFSStateToLean python).frames =
+            child :: parent :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      have hcursorBound :
+          child.nextCoefficient ≤ (r : ℤ) + 1 := by
+        have hbound := python_dfs_cursor_bound_of_lean_invariant
+          r weights scale moduli python hinv
+        exact (hbound child (by simp [hstack])).2
+      have hcursor : child.nextCoefficient = (r : ℤ) + 1 := by
+        omega
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalPop, hstack] using
+        (DFSStep.pop (pythonDFSStateToLean python) child parent rest.reverse
+          hframes hcursor)
+
+/-- Finite Python execution traces, with their own concrete transition
+relation rather than an alias for the Lean trace relation. -/
+inductive PythonDFSReachable
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (start : PythonDFSState) : PythonDFSState → Prop where
+  | refl : PythonDFSReachable r weights moduli start start
+  | step {s s' : PythonDFSState}
+      (h : PythonDFSReachable r weights moduli start s)
+      (hs : PythonDFSStep r weights moduli s s') :
+      PythonDFSReachable r weights moduli start s'
+
+theorem python_dfs_reachable_preserves_lean_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {start state : PythonDFSState}
+    (hstart : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start))
+    (htrace : PythonDFSReachable r weights moduli start state) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean state) := by
+  induction htrace with
+  | refl => exact hstart
+  | step htrace hstep ih =>
+      have hleanStep := python_dfs_step_refines_lean
+        r weights scale moduli ih hstep
+      exact dfs_step_preserves_invariant r weights scale moduli
+        hmoduli ih hleanStep
+
+/-- Every finite concrete Python trace lifts step-for-step to the existing
+Lean operational reachability relation. -/
+theorem python_dfs_reachable_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {start state : PythonDFSState}
+    (hstart : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start))
+    (htrace : PythonDFSReachable r weights moduli start state) :
+    DFSReachable r weights moduli
+      (pythonDFSStateToLean start) (pythonDFSStateToLean state) := by
+  induction htrace with
+  | refl => exact DFSReachable.refl
+  | step htrace hstep ih =>
+      have hinv := python_dfs_reachable_preserves_lean_invariant
+        r weights scale moduli hmoduli hstart htrace
+      exact DFSReachable.step ih
+        (python_dfs_step_refines_lean r weights scale moduli hinv hstep)
+
+/-- Python terminal success maps to the Lean terminal event without
+inventing an ordinary state transition. -/
+theorem python_terminal_success_refines_lean
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {python : PythonDFSState}
+    (hevent : PythonDFSTerminalSuccess r weights moduli python) :
+    DFSTerminalSuccess r weights moduli
+      (pythonDFSStateToLean python) := by
+  cases hevent with
+  | found rest frame weight coefficient target hstack hcursor
+      hweight hterminal hcoefficient hviable hsuccess =>
+      have hframes :
+          (pythonDFSStateToLean python).frames = frame :: rest.reverse := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      exact DFSTerminalSuccess.found (pythonDFSStateToLean python)
+        frame rest.reverse weight coefficient target hframes hcursor
+        hweight hterminal hcoefficient hviable hsuccess
+
+/-- Python root exhaustion maps to the Lean root-exhaustion event. -/
+theorem python_root_exhaustion_refines_lean
+    (r : ℕ) {python python' : PythonDFSState}
+    (hevent : PythonDFSRootExhaustion r python python') :
+    DFSRootExhaustion r
+      (pythonDFSStateToLean python) (pythonDFSStateToLean python') := by
+  cases hevent with
+  | exhausted root hstack hcursorBeyond =>
+      have hframes :
+          (pythonDFSStateToLean python).frames = [root] := by
+        simp [pythonDFSStateToLean, pythonStackToLeanStack, hstack]
+      simpa [pythonDFSStateToLean, pythonStackToLeanStack,
+        operationalRootPop, hstack] using
+        (DFSRootExhaustion.exhausted (pythonDFSStateToLean python)
+          root hframes hcursorBeyond)
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-!
+## T9: proof-carrying finite Python DFS traces
+
+A list trace is accepted only when every adjacent pair carries an actual
+proof of PythonDFSStep. This is intentionally a proof object, not a Bool
+computed by an external checker. JSON and Python validation do not inhabit
+this proposition.
+-/
+
+/-- A finite, nonempty list of Python DFS states whose adjacent states are
+connected by the existing concrete Python transition relation. The
+induction grows the trace at its right edge so reachability composes in the
+same direction as the existing inductive relation. -/
+inductive PythonDFSListTrace
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ) :
+    PythonDFSState → PythonDFSState → List PythonDFSState → Prop where
+  | singleton (state : PythonDFSState) :
+      PythonDFSListTrace r weights moduli state state [state]
+  | snoc {start previous finish : PythonDFSState}
+      {statesPrefix : List PythonDFSState}
+      (hprefix : PythonDFSListTrace r weights moduli start previous statesPrefix)
+      (hstep : PythonDFSStep r weights moduli previous finish) :
+      PythonDFSListTrace r weights moduli start finish (statesPrefix ++ [finish])
+
+/-- Every proof-carrying list trace constructs the already-existing
+inductive reachability proof. No transition is inferred from JSON or trusted
+from Python: each transition is an explicit Lean proof input. -/
+theorem python_dfs_list_trace_to_reachable
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    {start finish : PythonDFSState} {states : List PythonDFSState}
+    (htrace : PythonDFSListTrace r weights moduli start finish states) :
+    PythonDFSReachable r weights moduli start finish := by
+  induction htrace with
+  | singleton =>
+      exact PythonDFSReachable.refl
+  | snoc hprefix hstep ih =>
+      exact PythonDFSReachable.step ih hstep
+
+/-- A T9 certificate combines a nonempty proof-carrying trace, the invariant
+needed by the existing Python-to-Lean refinement theorem, and an explicit
+terminal event. It describes one finite execution only. -/
+structure PythonDFSTraceCertificate
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ) where
+  start : PythonDFSState
+  finish : PythonDFSState
+  states : List PythonDFSState
+  trace : PythonDFSListTrace r weights moduli start finish states
+  startIsInitial :
+    start = pythonDFSInitialState r weights scale moduli
+  startInvariant :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean start)
+  terminal :
+    PythonDFSTerminalSuccess r weights moduli finish ∨
+      ∃ exhausted, PythonDFSRootExhaustion r finish exhausted
+
+/-- Extract concrete Python-state reachability from a T9 certificate. -/
+theorem python_dfs_trace_certificate_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    PythonDFSReachable r weights moduli certificate.start certificate.finish :=
+  python_dfs_list_trace_to_reachable r weights moduli certificate.trace
+
+/-- Lift the certificate's finite Python trace to the existing Lean
+operational reachability relation. The only side condition is the same
+modulus validity hypothesis already required by the established refinement
+theorem. -/
+theorem python_dfs_trace_certificate_lean_reachable
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    DFSReachable r weights moduli
+      (pythonDFSStateToLean certificate.start)
+      (pythonDFSStateToLean certificate.finish) :=
+  python_dfs_reachable_refines_lean r weights scale moduli hmoduli
+    certificate.startInvariant
+    (python_dfs_trace_certificate_reachable r weights scale moduli certificate)
+
+/-- The certificate's terminal event also maps to the existing Lean
+terminal-success or root-exhaustion event. -/
+theorem python_dfs_trace_certificate_terminal_refines_lean
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (certificate : PythonDFSTraceCertificate r weights scale moduli) :
+    DFSTerminalSuccess r weights moduli
+        (pythonDFSStateToLean certificate.finish) ∨
+      ∃ exhausted,
+        DFSRootExhaustion r
+          (pythonDFSStateToLean certificate.finish)
+          (pythonDFSStateToLean exhausted) := by
+  rcases certificate.terminal with hsuccess | ⟨exhausted, hexhausted⟩
+  · exact Or.inl (python_terminal_success_refines_lean r weights moduli hsuccess)
+  · exact Or.inr
+      ⟨exhausted,
+        python_root_exhaustion_refines_lean r hexhausted⟩
+
+#print axioms python_dfs_list_trace_to_reachable
+#print axioms python_dfs_trace_certificate_reachable
+#print axioms python_dfs_trace_certificate_lean_reachable
+#print axioms python_dfs_trace_certificate_terminal_refines_lean
+
+
+/-- Constructive witness extracted from a concrete non-root pop transition.
+The witness records the exact source decomposition, target state, and
+exhaustion guard. -/
+structure PythonDFSPopWitness
+    (r : ℕ) (s s' : PythonDFSState) where
+  rest : List DFSOperationalFrame
+  parent : DFSOperationalFrame
+  child : DFSOperationalFrame
+  sourceStack : s.stack = rest ++ [parent, child]
+  targetStack : s'.stack = rest ++ [parent]
+  targetPath : s'.path = s.path.dropLast
+  targetState : s' = { stack := rest ++ [parent], path := s.path.dropLast }
+  childExhausted : (r : ℤ) < child.nextCoefficient
+
+/-- A proof-carrying decomposition of the final two list elements. -/
+structure PythonDFSLastTwoWitness (xs : List DFSOperationalFrame) where
+  rest : List DFSOperationalFrame
+  parent : DFSOperationalFrame
+  child : DFSOperationalFrame
+  sourceStack : xs = rest ++ [parent, child]
+
+/-- Extract the final two frames. The match itself is non-dependent; the
+reconstruction equality is checked explicitly with the structural decidable
+equality on frames. This avoids an equation-binder reduction dependency; CI
+separately audits this executable declaration for classical axioms. -/
+def pythonDFSLastTwo (xs : List DFSOperationalFrame) :
+    Option (PythonDFSLastTwoWitness xs) :=
+  match xs.reverse with
+  | child :: parent :: reversedRest =>
+      if h : xs = reversedRest.reverse ++ [parent, child] then
+        some ⟨reversedRest.reverse, parent, child, h⟩
+      else none
+  | _ => none
+
+/-- Every stack with an explicit final-two decomposition is recognized. -/
+theorem pythonDFSLastTwo_complete
+    (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame) :
+    pythonDFSLastTwo (rest ++ [parent, child]) =
+      some ⟨rest, parent, child, by simp⟩ := by
+  simp [pythonDFSLastTwo, List.reverse_append, List.reverse_reverse]
+
+/-- Recognize a pop by extracting the last two frames from the concrete
+bottom-first stack. Every comparison is executable. -/
+def pythonDFSRecognizePop
+    (r : ℕ) (s s' : PythonDFSState) :
+    Option (PythonDFSPopWitness r s s') :=
+  match pythonDFSLastTwo s.stack with
+  | none => none
+  | some split =>
+      let rest := split.rest
+      let parent := split.parent
+      let child := split.child
+      if hcursor : (r : ℤ) < child.nextCoefficient then
+        if hstack : s'.stack = rest ++ [parent] then
+          if hpath : s'.path = s.path.dropLast then
+            some {
+              rest := rest
+              parent := parent
+              child := child
+              sourceStack := split.sourceStack
+              targetStack := hstack
+              targetPath := hpath
+              targetState := by
+                cases s' with
+                | mk stack path =>
+                    simp_all
+              childExhausted := hcursor
+            }
+          else none
+        else none
+      else none
+
+/-- Soundness is conditional on the recognizer actually returning this
+witness for the exact caller-supplied target state. -/
+theorem pythonDFSRecognizePop_sound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (w : PythonDFSPopWitness r s s')
+    (hrecognized : pythonDFSRecognizePop r s s' = some w) :
+    PythonDFSStep r weights moduli s s' := by
+  cases hresult : pythonDFSRecognizePop r s s' with
+  | none =>
+      simp [hresult] at hrecognized
+  | some found =>
+      have hfound : found = w := by
+        simpa [hresult] using hrecognized
+      subst w
+      rw [found.targetState]
+      exact PythonDFSStep.pop s found.rest found.parent found.child
+        found.sourceStack found.childExhausted
+
+/-- Completeness for an arbitrary caller-supplied target state satisfying
+the exact pop equations. The target is not restricted to a constructed
+record literal. -/
+theorem pythonDFSRecognizePop_complete
+    (r : ℕ) (s s' : PythonDFSState)
+    (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame)
+    (hstack : s.stack = rest ++ [parent, child])
+    (htargetStack : s'.stack = rest ++ [parent])
+    (htargetPath : s'.path = s.path.dropLast)
+    (hcursor : (r : ℤ) < child.nextCoefficient) :
+    ∃ w : PythonDFSPopWitness r s s',
+      pythonDFSRecognizePop r s s' = some w := by
+  -- Destruct both state records first, then substitute their concrete fields.
+  -- This reduces the recognizer's reverse-stack match by computation; it
+  -- avoids rewriting the scrutinee of a dependent equation match.
+  cases s with
+  | mk sourceStack sourcePath =>
+      cases s' with
+      | mk targetStack targetPath =>
+          change sourceStack = rest ++ [parent, child] at hstack
+          change targetStack = rest ++ [parent] at htargetStack
+          change targetPath = sourcePath.dropLast at htargetPath
+          subst sourceStack
+          subst targetStack
+          subst targetPath
+          refine ⟨{
+            rest := rest
+            parent := parent
+            child := child
+            sourceStack := rfl
+            targetStack := rfl
+            targetPath := rfl
+            targetState := rfl
+            childExhausted := hcursor
+          }, ?_⟩
+          simp [pythonDFSRecognizePop, pythonDFSLastTwo_complete, hcursor]
+
+/-- These compile-time examples define the recognizer's rejection boundary.
+Negative recognizer checks: stacks without two frames are rejected. -/
+example (r : ℕ) (s' : PythonDFSState) :
+    pythonDFSRecognizePop r { stack := [], path := [] } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo]
+
+example (r : ℕ) (frame : DFSOperationalFrame) (s' : PythonDFSState) :
+    pythonDFSRecognizePop r { stack := [frame], path := [] } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo]
+
+/-- A child whose cursor has not passed the radius cannot be popped. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (path : List ℤ) (s' : PythonDFSState)
+    (hcursor : child.nextCoefficient ≤ (r : ℤ)) :
+    pythonDFSRecognizePop r { stack := [parent, child], path := path } s' = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+/-- A mismatching target stack is rejected even when the child is exhausted. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (hcursor : (r : ℤ) < child.nextCoefficient) :
+    pythonDFSRecognizePop r
+      { stack := [parent, child], path := [] }
+      { stack := [], path := [] } = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+/-- A mismatching target path is rejected even when the target stack matches. -/
+example (r : ℕ) (parent child : DFSOperationalFrame)
+    (hcursor : (r : ℤ) < child.nextCoefficient) :
+    pythonDFSRecognizePop r
+      { stack := [parent, child], path := [] }
+      { stack := [parent], path := [0] } = none := by
+  simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
+
+#print axioms pythonDFSLastTwo
+#print axioms pythonDFSRecognizePop
+#print axioms pythonDFSRecognizePop_sound
+#print axioms pythonDFSRecognizePop_complete
+
+
+/-! ## A5 — witness-pending frontier for DFS completeness
+
+A pending frame records a genuine bounded completion whose next coefficient
+has not yet been passed by that frame's cursor. The state-level predicate
+allows the witness to be pending in any frame, not only the active child:
+while a child is explored, its parent may still hold a later sibling choice.
+This is the frontier invariant needed to rule out root exhaustion.
+-/
+
+/-- A frame has a not-yet-passed coefficient choice with a genuine bounded
+completion of the remaining suffix to one of its retained targets. -/
+def DFSFrameHasPendingCompletion
+    (r : ℕ) (weights : List ℤ) (frame : DFSOperationalFrame) : Prop :=
+  ∃ (weight coefficient : ℤ) (tail : List ℤ) (target : ℤ),
+    weights[frame.index]? = some weight ∧
+    -(r : ℤ) ≤ coefficient ∧
+    coefficient ≤ (r : ℤ) ∧
+    frame.nextCoefficient ≤ coefficient ∧
+    target ∈ frame.candidates ∧
+    tail ∈ boundedCoefficientLists r (weights.drop (frame.index + 1)) ∧
+    frame.partialSum + coefficient * weight +
+      listWeightedSum (weights.drop (frame.index + 1)) tail = target
+
+/-- Some frame in the live DFS stack still owns an unvisited coefficient
+choice with a genuine completion. -/
+def DFSStateHasPendingCompletion
+    (r : ℕ) (weights : List ℤ) (state : DFSOperationalState) : Prop :=
+  ∃ frame, frame ∈ state.frames ∧
+    DFSFrameHasPendingCompletion r weights frame
+
+/-- Invert one constructor of the bounded coefficient-list family.
+The head is a valid coefficient and the tail belongs to the remaining suffix. -/
+private theorem boundedCoefficientLists_cons_inv
+    (r : ℕ) (weight : ℤ) (weights coefficients : List ℤ)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r (weight :: weights)) :
+    ∃ coefficient tail,
+      coefficients = coefficient :: tail ∧
+      -(r : ℤ) ≤ coefficient ∧
+      coefficient ≤ (r : ℤ) ∧
+      tail ∈ boundedCoefficientLists r weights := by
+  have hcoeff' :
+      coefficients ∈
+        ((Finset.univ : Finset (Fin (2 * r + 1))).product
+          (boundedCoefficientLists r weights)).image
+          (fun pair => (((pair.1.val : ℤ) - (r : ℤ)) :: pair.2)) := by
+    simpa only [boundedCoefficientLists] using hcoeff
+  rcases Finset.mem_image.mp hcoeff' with ⟨⟨head, tail⟩, hpair, hEq⟩
+  have htail : tail ∈ boundedCoefficientLists r weights :=
+    (Finset.mem_product.mp hpair).2
+  have hheadLt : head.val < 2 * r + 1 := head.isLt
+  have hheadLower : -(r : ℤ) ≤ (head.val : ℤ) - (r : ℤ) := by
+    omega
+  have hheadUpper : (head.val : ℤ) - (r : ℤ) ≤ (r : ℤ) := by
+    omega
+  subst coefficients
+  exact ⟨(head.val : ℤ) - (r : ℤ), tail, rfl,
+    hheadLower, hheadUpper, htail⟩
+
+/-- Popping an exhausted child cannot destroy a pending completion.
+The pending witness cannot belong to the child: its coefficient is at most
+the radius, while the exhausted child's cursor is radius plus one. Any
+pending witness in the parent or an older ancestor remains in the stack. -/
+theorem dfs_pop_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ)
+    {state : DFSOperationalState}
+    (child parent : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (hframes : state.frames = child :: parent :: rest)
+    (hcursor : child.nextCoefficient = (r : ℤ) + 1)
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights (operationalPop state) := by
+  rcases hpending with ⟨frame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hframeEq | hancestorMem
+  · subst frame
+    rcases hframePending with
+      ⟨weight, coefficient, tail, target, _hweight,
+        _hcoefficientLower, hcoefficientUpper, hcursorPending,
+        _htarget, _htail, _hcompletion⟩
+    omega
+  · refine ⟨frame, ?_, hframePending⟩
+    simpa [operationalPop, hframes] using hancestorMem
+
+/-- Advancing the active frame preserves a genuine pending completion.
+If the witness coefficient is later than the current cursor, it remains
+unvisited. If it is the current coefficient, the executable no-false-negative
+filter forces either a viable child or terminal success, contradicting the
+guards of an advance event. -/
+theorem dfs_advance_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (frame : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (weight : ℤ)
+    (hframes : state.frames = frame :: rest)
+    (_hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnotPush :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnotSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights (operationalAdvance state) := by
+  rcases hpending with ⟨pendingFrame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hactive | hancestor
+  · subst pendingFrame
+    rcases hframePending with
+      ⟨pendingWeight, coefficient, tail, target, hpendingWeight,
+        hcoefficientLower, hcoefficientUpper, hcursorPending,
+        htarget, htail, hcompletion⟩
+    have hindex : frame.index < weights.length := by
+      by_contra hnot
+      have hnone : weights[frame.index]? = none :=
+        (List.getElem?_eq_none_iff).2 (by omega)
+      rw [hweight] at hnone
+      contradiction
+    have hpendingWeightEq : pendingWeight = weight :=
+      Option.some.inj (hpendingWeight.symm.trans hweight)
+    by_cases hlater : frame.nextCoefficient < coefficient
+    · refine ⟨{ frame with nextCoefficient := frame.nextCoefficient + 1 },
+        ?_, ?_⟩
+      · simp [operationalAdvance, advanceOperationalFrames, hframes]
+      · refine ⟨pendingWeight, coefficient, tail, target,
+          hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
+          htarget, htail, hcompletion⟩
+        change frame.nextCoefficient + 1 ≤ coefficient
+        omega
+    · have hselected : frame.nextCoefficient = coefficient :=
+        le_antisymm hcursorPending (le_of_not_gt hlater)
+      have hselectedCompletion :
+          frame.partialSum + frame.nextCoefficient * weight +
+            listWeightedSum (weights.drop (frame.index + 1)) tail =
+              target := by
+        simpa [hselected, hpendingWeightEq] using hcompletion
+      have hviable :
+          target ∈ pythonViableCandidatesExecutable
+            r weights (frame.index + 1)
+            (frame.partialSum + frame.nextCoefficient * weight)
+            moduli frame.candidates :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          target moduli frame.candidates tail hmoduli htarget htail
+          hselectedCompletion
+      by_cases hnonterminal : frame.index + 1 < weights.length
+      · exfalso
+        apply hnotPush
+        refine ⟨hnonterminal, ?_⟩
+        intro hempty
+        rw [hempty] at hviable
+        simp at hviable
+      · have hterminal : frame.index + 1 = weights.length := by omega
+        have hdrop : weights.drop (frame.index + 1) = [] := by
+          simp [hterminal]
+        have htailEmpty : tail = [] := by
+          have htail' : tail ∈ boundedCoefficientLists r [] := by
+            simpa [hdrop] using htail
+          simpa [boundedCoefficientLists] using htail'
+        subst tail
+        have hsuccess :
+            frame.partialSum + frame.nextCoefficient * weight = target := by
+          simpa [hdrop, listWeightedSum] using hselectedCompletion
+        exfalso
+        exact hnotSuccess ⟨hterminal, target, hviable, hsuccess⟩
+  · refine ⟨pendingFrame, ?_, hframePending⟩
+    simpa [operationalAdvance, advanceOperationalFrames, hframes] using
+      (Or.inr hancestor :
+        pendingFrame =
+          { frame with nextCoefficient := frame.nextCoefficient + 1 } ∨
+        pendingFrame ∈ rest)
+
+/-- A PUSH transition preserves a genuine pending completion.
+A witness for a later sibling remains in the advanced parent. A witness for
+the selected coefficient is transferred to the child: its remaining bounded
+coefficient list is split at the child's first weight, and the executable
+viability filter retains the target by the no-false-negative theorem. -/
+theorem dfs_push_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {state : DFSOperationalState}
+    (parent child : DFSOperationalFrame)
+    (rest : List DFSOperationalFrame)
+    (coefficient weight : ℤ)
+    (hframes : state.frames = parent :: rest)
+    (hcoefficient : coefficient = parent.nextCoefficient)
+    (hweight : weights[parent.index]? = some weight)
+    (hindex : child.index = parent.index + 1)
+    (hsum : child.partialSum =
+      parent.partialSum + coefficient * weight)
+    (hchildCursor : child.nextCoefficient = -(r : ℤ))
+    (hcandidates : child.candidates =
+      pythonViableCandidatesExecutable
+        r weights child.index child.partialSum moduli parent.candidates)
+    (hnonterminal : child.index < weights.length)
+    (hpending : DFSStateHasPendingCompletion r weights state) :
+    DFSStateHasPendingCompletion r weights
+      (operationalPushChild state child coefficient) := by
+  rcases hpending with ⟨pendingFrame, hframeMem, hframePending⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_cons] at hframeMem
+  rcases hframeMem with hactive | hancestor
+  · subst pendingFrame
+    rcases hframePending with
+      ⟨pendingWeight, pendingCoefficient, tail, target, hpendingWeight,
+        hcoefficientLower, hcoefficientUpper, hcursorPending,
+        htarget, htail, hcompletion⟩
+    by_cases hlater : parent.nextCoefficient < pendingCoefficient
+    · refine ⟨{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+        ?_, ?_⟩
+      · simp [operationalPushChild, advanceOperationalFrames, hframes]
+      · refine ⟨pendingWeight, pendingCoefficient, tail, target,
+          hpendingWeight, hcoefficientLower, hcoefficientUpper, ?_,
+          htarget, htail, hcompletion⟩
+        change parent.nextCoefficient + 1 ≤ pendingCoefficient
+        omega
+    · have hselected : pendingCoefficient = coefficient := by
+        omega
+      have hpendingWeightEq : pendingWeight = weight :=
+        Option.some.inj (hpendingWeight.symm.trans hweight)
+      have hselectedCompletion :
+          parent.partialSum + coefficient * weight +
+            listWeightedSum (weights.drop child.index) tail = target := by
+        simpa [hselected, hpendingWeightEq, hindex] using hcompletion
+      have htailAtChild :
+          tail ∈ boundedCoefficientLists r (weights.drop child.index) := by
+        rw [hindex]
+        exact htail
+      have hdrop :
+          weights.drop child.index =
+            weights[child.index]'hnonterminal ::
+              weights.drop (child.index + 1) :=
+        list_drop_cursor_eq_cons_drop_succ weights child.index hnonterminal
+      rw [hdrop] at htailAtChild
+      rcases boundedCoefficientLists_cons_inv r
+          (weights[child.index]'hnonterminal)
+          (weights.drop (child.index + 1)) tail htailAtChild with
+        ⟨nextCoefficient, tail', htailEq, hnextLower, hnextUpper, htail'⟩
+      have hnextWeight :
+          weights[child.index]? = some (weights[child.index]'hnonterminal) := by
+        simp
+      -- The child starts at child.index, so its viability filter needs
+      -- the coefficient for that first child weight as well as the remaining tail.
+      have hchildCoefficients :
+          nextCoefficient :: tail' ∈
+            boundedCoefficientLists r (weights.drop child.index) := by
+        rw [hdrop, ← htailEq]
+        exact htailAtChild
+      have hchildTailSum :
+          listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+            listWeightedSum (weights.drop child.index) tail := by
+        rw [htailEq]
+      have hchildCompletion :
+          child.partialSum +
+              listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+                target := by
+        calc
+          child.partialSum +
+              listWeightedSum (weights.drop child.index) (nextCoefficient :: tail') =
+              parent.partialSum + coefficient * weight +
+                listWeightedSum (weights.drop child.index) tail := by
+                  rw [hsum, hchildTailSum]
+          _ = target := hselectedCompletion
+      have htargetViable :
+          target ∈ pythonViableCandidatesExecutable
+            r weights child.index child.partialSum moduli parent.candidates :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r weights child.index child.partialSum target moduli parent.candidates
+          (nextCoefficient :: tail') hmoduli htarget hchildCoefficients hchildCompletion
+      have htargetChild : target ∈ child.candidates := by
+        rw [hcandidates]
+        exact htargetViable
+      refine ⟨child, ?_, ?_⟩
+      · simp [operationalPushChild, advanceOperationalFrames, hframes]
+      · refine ⟨weights[child.index]'hnonterminal, nextCoefficient,
+          tail', target, hnextWeight, hnextLower, hnextUpper, ?_,
+          htargetChild, htail', (by
+            rw [hdrop, listWeightedSum] at hchildCompletion
+            simpa [add_assoc] using hchildCompletion)⟩
+        rw [hchildCursor]
+        exact hnextLower
+  · refine ⟨pendingFrame, ?_, hframePending⟩
+    simp [operationalPushChild, advanceOperationalFrames, hframes, hancestor]
+
+/-- A root-only state with a pending completion cannot be exhausted:
+the pending coefficient is bounded above by r and is not below the
+root cursor, contradicting the root-exhaustion cursor guard. -/
+theorem dfs_root_exhaustion_impossible_of_pending_completion
+    (r : ℕ) (weights : List ℤ)
+    {state next : DFSOperationalState}
+    (hpending : DFSStateHasPendingCompletion r weights state)
+    (hevent : DFSRootExhaustion r state next) : False := by
+  rcases hevent with ⟨root, hframes, hrootCursor⟩
+  rcases hpending with
+    ⟨frame, hframeMem, weight, coefficient, tail, target,
+      _hweight, _hcoefficientLower, hcoefficientUpper,
+      hcursorPending, _htarget, _htail, _hcompletion⟩
+  rw [hframes] at hframeMem
+  simp only [List.mem_singleton] at hframeMem
+  subst frame
+  omega
+
+/-- Any concrete bounded signed-sum witness creates a pending completion
+in the actual initialized root frame. The root candidate is retained by
+the executable viability filter using the existing no-false-negative
+theorem; no new pruning assumption is introduced. -/
+theorem dfs_initial_state_has_pending_completion
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    (target : ℤ) (coefficients : List ℤ)
+    (htarget : target ∈ pythonSignedInitialTargets scale)
+    (hcoeff : coefficients ∈ boundedCoefficientLists r weights)
+    (hcompletion : listWeightedSum weights coefficients = target) :
+    DFSStateHasPendingCompletion r weights
+      (dfsOperationalInitialState r weights scale moduli) := by
+  cases weights with
+  | nil =>
+      simp at hweights
+  | cons weight rest =>
+      obtain ⟨coefficient, tail, hsplit, hcoefficientLower,
+        hcoefficientUpper, htail⟩ :=
+        bounded_coefficient_lists_cons_decomposition
+          r weight rest coefficients hcoeff
+      subst coefficients
+      have htargetCandidate :
+          target ∈ pythonViableCandidatesExecutable
+            r (weight :: rest) 0 0 moduli
+              (pythonSignedInitialTargets scale) :=
+        python_viable_candidates_executable_preserve_bounded_completion
+          r (weight :: rest) 0 0 target moduli
+          (pythonSignedInitialTargets scale) (coefficient :: tail)
+          hmoduli htarget
+          (by simpa using
+            (bounded_coefficient_lists_cons_intro r weight rest
+              coefficient tail hcoefficientLower hcoefficientUpper htail))
+          (by simpa [listWeightedSum] using hcompletion)
+      let root : DFSOperationalFrame :=
+        { index := 0
+          partialSum := 0
+          candidates := pythonViableCandidatesExecutable
+            r (weight :: rest) 0 0 moduli (pythonSignedInitialTargets scale)
+          nextCoefficient := -(r : ℤ) }
+      refine ⟨root, ?_, weight, coefficient, tail, target, ?_, 
+        hcoefficientLower, hcoefficientUpper, ?_, htargetCandidate, ?_, ?_⟩
+      · simp [root, dfsOperationalInitialState, hinitial]
+      · simp [root]
+      · simp [root]
+        omega
+      · simpa [root] using htail
+      · simpa [root, listWeightedSum] using hcompletion
+
+
+/-- Candidate composition of the three pending-completion preservation lemmas.
+This concerns the operational relation only, not a proof of Python refinement. -/
+theorem dfs_step_preserves_pending_completion
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : DFSOperationalState}
+    (hpending : DFSStateHasPendingCompletion r weights s)
+    (hstep : DFSStep r weights moduli s s') :
+    DFSStateHasPendingCompletion r weights s' := by
+  cases hstep with
+  | advance frame rest weight hframes hcursor hweight hnotPush hnotSuccess =>
+      exact dfs_advance_preserves_pending_completion
+        r weights moduli hmoduli frame rest weight hframes hcursor hweight
+        hnotPush hnotSuccess hpending
+  | push parent child rest coefficient weight hframes hcursor hcoefficient
+      hweight hindex hsum hchildCursor hcandidates hnonterminal hviable =>
+      exact dfs_push_preserves_pending_completion
+        r weights moduli hmoduli parent child rest coefficient weight
+        hframes hcoefficient hweight hindex hsum hchildCursor hcandidates
+        hnonterminal hpending
+  | pop child parent rest hframes hcursor =>
+      exact dfs_pop_preserves_pending_completion
+        r weights child parent rest hframes hcursor hpending
+
+
+
+/-! ## T10.3 — constructive ADVANCE and PUSH transition recognition
+
+The recognizers below inspect concrete bottom-first Python source and target
+states. They do not define Python transitions by reusing the Lean relation:
+they extract the final source frame(s), check the exact target update, and
+return constructor-specific witnesses.
+-/
+
+/-- Executable decomposition of the final frame of a bottom-first stack. -/
+structure PythonDFSLastWitness (xs : List DFSOperationalFrame) where
+  rest : List DFSOperationalFrame
+  frame : DFSOperationalFrame
+  sourceStack : xs = rest ++ [frame]
+
+/-- Extract the final frame using reverse/list pattern matching and a
+decidable reconstruction equality. -/
+def pythonDFSLast (xs : List DFSOperationalFrame) :
+    Option (PythonDFSLastWitness xs) :=
+  match xs.reverse with
+  | frame :: reversedRest =>
+      if h : xs = reversedRest.reverse ++ [frame] then
+        some ⟨reversedRest.reverse, frame, h⟩
+      else none
+  | [] => none
+
+/-- Completeness of the final-frame extractor. -/
+theorem pythonDFSLast_complete
+    (rest : List DFSOperationalFrame) (frame : DFSOperationalFrame) :
+    pythonDFSLast (rest ++ [frame]) =
+      some ⟨rest, frame, by simp⟩ := by
+  simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
+
+/-- A concrete ADVANCE witness contains every guard of the Python branch
+and the exact bottom-first target update. -/
+structure PythonDFSAdvanceWitness
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) where
+  rest : List DFSOperationalFrame
+  frame : DFSOperationalFrame
+  weight : ℤ
+  sourceStack : s.stack = rest ++ [frame]
+  targetStack : s'.stack =
+    rest ++ [{ frame with nextCoefficient := frame.nextCoefficient + 1 }]
+  targetPath : s'.path = s.path
+  targetState : s' =
+    { stack := rest ++
+        [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+      path := s.path }
+  cursorBound : frame.nextCoefficient ≤ (r : ℤ)
+  weightAt : weights[frame.index]? = some weight
+  noViableChild :
+    ¬ (frame.index + 1 < weights.length ∧
+      pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + frame.nextCoefficient * weight)
+        moduli frame.candidates ≠ [])
+  noTerminalSuccess :
+    ¬ (frame.index + 1 = weights.length ∧
+      ∃ target ∈ pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + frame.nextCoefficient * weight)
+        moduli frame.candidates,
+        frame.partialSum + frame.nextCoefficient * weight = target)
+
+/-- Recognize the concrete Python ADVANCE branch. A successful result
+contains the exact source decomposition, arithmetic lookup, branch guards,
+and target state. -/
+def pythonDFSRecognizeAdvance
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) :
+    Option (PythonDFSAdvanceWitness r weights moduli s s') :=
+  match pythonDFSLast s.stack with
+  | none => none
+  | some split =>
+      let rest := split.rest
+      let frame := split.frame
+      match hweightAt : weights[frame.index]? with
+      | none => none
+      | some weight =>
+          if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
+            if hnoChild :
+                ¬ (frame.index + 1 < weights.length ∧
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates ≠ []) then
+              if hnoSuccess :
+                  ¬ (frame.index + 1 = weights.length ∧
+                    ∃ target ∈ pythonViableCandidatesExecutable
+                      r weights (frame.index + 1)
+                      (frame.partialSum + frame.nextCoefficient * weight)
+                      moduli frame.candidates,
+                      frame.partialSum + frame.nextCoefficient * weight = target) then
+                if htargetStack :
+                    s'.stack = rest ++
+                      [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] then
+                  if htargetPath : s'.path = s.path then
+                    some {
+                      rest := rest
+                      frame := frame
+                      weight := weight
+                      sourceStack := split.sourceStack
+                      targetStack := htargetStack
+                      targetPath := htargetPath
+                      targetState := by
+                        cases s' with
+                        | mk stack path =>
+                            simp_all
+                      cursorBound := hcursor
+                      weightAt := hweightAt
+                      noViableChild := hnoChild
+                      noTerminalSuccess := hnoSuccess
+                    }
+                  else none
+                else none
+              else none
+            else none
+          else none
+
+/-- Soundness: every recognized ADVANCE is an actual constructor of
+PythonDFSStep for the exact caller-supplied target state. -/
+theorem pythonDFSRecognizeAdvance_sound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (w : PythonDFSAdvanceWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizeAdvance r weights moduli s s' = some w) :
+    PythonDFSStep r weights moduli s s' := by
+  cases hresult : pythonDFSRecognizeAdvance r weights moduli s s' with
+  | none =>
+      simp [hresult] at hrecognized
+  | some found =>
+      have hfound : found = w := by
+        simpa [hresult] using hrecognized
+      subst w
+      rw [found.targetState]
+      exact PythonDFSStep.advance s found.rest found.frame found.weight
+        found.sourceStack found.cursorBound found.weightAt
+        found.noViableChild found.noTerminalSuccess
+
+/-- Completeness for every concrete ADVANCE update satisfying the exact
+Python branch guards. -/
+theorem pythonDFSRecognizeAdvance_complete
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (rest : List DFSOperationalFrame)
+    (frame : DFSOperationalFrame) (weight : ℤ)
+    (hsourceStack : s.stack = rest ++ [frame])
+    (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnoChild :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnoSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (htargetStack : s'.stack = rest ++
+      [{ frame with nextCoefficient := frame.nextCoefficient + 1 }])
+    (htargetPath : s'.path = s.path) :
+    ∃ w : PythonDFSAdvanceWitness r weights moduli s s',
+      pythonDFSRecognizeAdvance r weights moduli s s' = some w := by
+  cases s with
+  | mk sourceStack sourcePath =>
+      cases s' with
+      | mk targetStack targetPath =>
+          change sourceStack = rest ++ [frame] at hsourceStack
+          change targetStack = rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] at htargetStack
+          change targetPath = sourcePath at htargetPath
+          subst sourceStack
+          subst targetStack
+          subst targetPath
+          refine ⟨{
+            rest := rest
+            frame := frame
+            weight := weight
+            sourceStack := rfl
+            targetStack := rfl
+            targetPath := rfl
+            targetState := rfl
+            cursorBound := hcursor
+            weightAt := hweight
+            noViableChild := hnoChild
+            noTerminalSuccess := hnoSuccess
+          }, ?_⟩
+          have hlast :
+              pythonDFSLast (rest ++ [frame]) =
+                some ⟨rest, frame, by simp⟩ :=
+            pythonDFSLast_complete rest frame
+          have hnoChildGuard :
+              frame.index + 1 < weights.length →
+                pythonViableCandidatesExecutable
+                  r weights (frame.index + 1)
+                  (frame.partialSum + frame.nextCoefficient * weight)
+                  moduli frame.candidates = [] := by
+            intro hindex
+            by_contra hnonempty
+            exact hnoChild ⟨hindex, hnonempty⟩
+          have hnoSuccessGuard :
+              frame.index + 1 = weights.length →
+                frame.partialSum + frame.nextCoefficient * weight ∉
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates := by
+            intro hindex hmember
+            apply hnoSuccess
+            exact ⟨hindex, ⟨_, hmember, rfl⟩⟩
           simp [pythonDFSRecognizeAdvance, hlast, hweight,
             hcursor, hnoChildGuard, hnoSuccessGuard]
 
