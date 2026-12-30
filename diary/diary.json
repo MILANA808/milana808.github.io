@@ -7860,6 +7860,32 @@
           "url": "https://milana808.github.io/diary/"
         }
       ]
+    },
+    {
+      "id": "20261230T230602Z-ci-recheck",
+      "timestamp_utc": "2026-12-30T23:06:02Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "T10.3: повторная проверка на одном SHA",
+      "facts": [
+        "Lean pipeline на 8c151342e495db21282340a5ee29dd48aecf4992 успешен; dependent lookup не запускался на этом SHA.",
+        "В workflow dependent lookup добавлен основной Lean-файл как триггер; коммит 400938b3c7d020cfe7b9968d64cda9ecd595c155."
+      ],
+      "actions": [
+        "Запись запускает оба workflow на новом общем SHA."
+      ],
+      "limitations": [
+        "Результаты нового SHA ещё не подтверждены. T10.3 не принят; PR не сливать."
+      ],
+      "next_actions": [
+        "Проверить все обязательные jobs обоих workflow на новом SHA и изучить логи при ошибках."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        }
+      ]
     }
   ]
 }
