@@ -10810,8 +10810,28 @@ theorem pythonDFSRecognizeAdvance_complete
               pythonDFSLast (rest ++ [frame]) =
                 some ⟨rest, frame, by simp⟩ :=
             pythonDFSLast_complete rest frame
-          simp [pythonDFSRecognizeAdvance, hlast, hcursor,
-            hnoChild, hnoSuccess, hweight]
+          have hnoChildGuard :
+              frame.index + 1 < weights.length →
+                pythonViableCandidatesExecutable
+                  r weights (frame.index + 1)
+                  (frame.partialSum + frame.nextCoefficient * weight)
+                  moduli frame.candidates = [] := by
+            intro hindex
+            by_contra hnonempty
+            exact hnoChild ⟨hindex, hnonempty⟩
+          have hnoSuccessGuard :
+              frame.index + 1 = weights.length →
+                frame.partialSum + frame.nextCoefficient * weight ∉
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates := by
+            intro hindex hmember
+            apply hnoSuccess
+            exact ⟨hindex, ⟨_, hmember, rfl⟩⟩
+          simp only [pythonDFSRecognizeAdvance, hlast]
+          rw [hweight]
+          simp [hcursor, hnoChildGuard, hnoSuccessGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -10997,9 +11017,10 @@ theorem pythonDFSRecognizePush_complete
                 some ⟨rest ++ [updated], child, by simp⟩ := by
             simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
           dsimp only [updated] at htargetLast
-          simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
-            hcursor, hchildIndex, hchildSum, hchildCursor,
-            hchildCandidates, hweight]
+          simp only [pythonDFSRecognizePush, hsourceLast, htargetLast]
+          rw [hweight]
+          simp [hcursor, hchildIndex, hchildSum, hchildCursor,
+            hchildCandidates, hchildNonterminal, hchildViable]
 
 /-! Negative checks for the new recognizers: missing source frames and
 invalid cursor bounds are rejected rather than mapped to a transition. -/
