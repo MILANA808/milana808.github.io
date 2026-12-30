@@ -10734,7 +10734,7 @@ def pythonDFSRecognizeAdvance
                 else none
               else none
             else none
-        else none
+          else none
 
 /-- Soundness: every recognized ADVANCE is an actual constructor of
 PythonDFSStep for the exact caller-supplied target state. -/
