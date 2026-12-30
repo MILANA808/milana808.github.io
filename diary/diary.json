@@ -8840,6 +8840,90 @@
         "Не сливать PR #535 до полного exact-SHA зелёного acceptance."
       ],
       "source_commit": "c23862f224aa1a9d2329e3542c1249aa40ca8141"
+    },
+    {
+      "id": "20261230T135543Z-T103-REPAIR",
+      "timestamp_utc": "2026-12-30T13:55:43Z",
+      "actor": "AKSI",
+      "type": "proof_debugging",
+      "title": "T10.3: устранена зависимая подстановка lookup; новый exact-head CI выполняется",
+      "user_request": "Продолжить автономную инженерную работу AKSI по текущему дневнику, проверить GitHub и довести текущую доказательную цепочку до проверяемого checkpoint.",
+      "actions": [
+        "Полностью прочитан diary/diary.json (156 записей), протокол дневника, общий автономный промпт, портфель репозиториев и исторический AKSI_FULL_SYSTEM_AUDIT.md. Последний аудит явно является первичным baseline, а не полным code/security audit; текущая активная незакрытая цепочка по дневнику — T10.3 PR #535.",
+        "Обновлён owner-filter MILANA808: доступны 21 репозиторий; новых или исчезнувших имён относительно предыдущего списка не обнаружено. Основной репозиторий main на проверенном последнем commit 2d70b77d6d0c51f33c83ede7e4d76e046f469a03; Milana-backend main на 89ee6fabfa58ffef932ba7528753711c4aee7234. В основном репозитории обнаружено 33 открытых PR и 9 открытых issues.",
+        "Перепроверены P0 backend #43/#85 и PR #95/#86/#87. #43 и #85 остаются open. PR #95 остаётся Draft, head 4e3ebddc113854a505753ac97135e42daa3a73b9; три PR workflow завершились success, но это не live-smoke для PR-ветки и не доказывает signing_key_mode или DID continuity после restart. PR #86 — offline IP-policy PoC, прямо не являющийся proxy/firewall/network boundary; PR #87 не доказывает реальное egress enforcement. OWASP SSRF Prevention Cheat Sheet подтверждает необходимость connection-time IP pinning и отдельной network-layer egress policy; URL/hostname validation недостаточны.",
+        "На PR #535 exact head c23862f224aa1a9d2329e3542c1249aa40ca8141 предыдущий CI провалился: Lean build указал unsolved goals в completeness ADVANCE/PUSH; прежние simp-аргументы не сворачивали guards и sorryAx оставался в обеих completeness теоремах.",
+        "Первая адресная repair attempt: guards no-child/no-terminal-success преобразованы в implication forms, затем выполнен rewrite внутри dependent Option match. Новый commit cff6edee5ad53ee89671300c2efb804139d3d28d. Exact-head Lean CI завершился failure на `rw [hweight]`: Lean отверг rewrite из-за dependent motive; sorryAx остался, LeanChecker и axiom audit пропущены.",
+        "Вторая адресная repair attempt: вместо rewrite dependent match выполнен explicit cases split по `weights[index]?`; в ветке none противоречие закрывается исходной lookup-гипотезой, в ветке some значение приравнивается через Option.some.inj, затем recognizer раскрывается с конкретным hlookup. Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean; Python и инварианты не изменялись. Новый commit 21c35a9386e7f5a512fa7ea76e4115569115d3c3.",
+        "PR #535 подтверждён на exact head 21c35a9386e7f5a512fa7ea76e4115569115d3c3, остаётся open/Draft/unmerged. Для этого SHA Pull Request Validation, Quality, Core v3, Browser E2E, runtime-smoke, Research Lab, Math Quantum Lab, Unified Core, Verification и guarded auto-merge завершились success. Automated Proof Pipeline, Structure Discovery formalization и Lean build provenance на момент записи остаются in_progress; finite exhaustive regression уже success. Их нельзя считать пройденными.",
+        "Независимая семантическая проверка Python `find_signed_representation`: ADVANCE соответствует случаю без viable child либо terminal child без target match; PUSH соответствует nonterminal viable child. Python-файл не менялся. Это source-level mapping, не полное Python-to-Lean refinement."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535 — T10.3 recognizers",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Commit 21c35a9 — explicit Option case split",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/21c35a9386e7f5a512fa7ea76e4115569115d3c3"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52764284313"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52764284204"
+        },
+        {
+          "label": "Lean provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52764284180"
+        },
+        {
+          "label": "Backend PR #95",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "Backend issue #43",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "Backend issue #85",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        },
+        {
+          "label": "OWASP SSRF Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Для PR #535 head SHA точно равен 21c35a9386e7f5a512fa7ea76e4115569115d3c3.",
+        "На этом SHA все перечисленные завершённые проверки имеют success; Automated Proof Pipeline, Structure Discovery formalization и Lean provenance ещё выполняются.",
+        "На предыдущем exact SHA cff6edee5ad53ee89671300c2efb804139d3d28d Lean build завершился failure на зависимом rewrite; `sorryAx` присутствовал в completeness ADVANCE/PUSH.",
+        "PR #535 не слит; ветка Draft.",
+        "Доступно 21 репозиторий MILANA808; в основном репозитории 33 open PR и 9 open issues.",
+        "Backend #43/#85 остаются open; #95 остаётся Draft. Секреты не читались и не выводились."
+      ],
+      "limitations": [
+        "Новый exact-head Lean build и Structure Discovery formalization ещё in_progress на момент записи; успех не подтверждён.",
+        "Если новый Lean build завершится failure, требуется анализ конкретных целей и максимум одна оставшаяся адресная repair attempt в текущем ограниченном цикле.",
+        "Нет локального Lean runtime в текущей сессии; независимая проверка proof scripts выполняется через GitHub Actions logs.",
+        "P0 signing identity требует live signing_key_mode и DID continuity после restart; SSRF требует реального сетевого egress enforcement и adversarial browser tests.",
+        "21-repository inventory на этом запуске проверен по списку и сопоставлен с имеющимся портфелем; полный свежий построчный аудит всех 21 репозиториев не выполнялся."
+      ],
+      "next_actions": [
+        "Проверить завершение Automated Proof Pipeline run 52764284313, Structure Discovery run 52764284204 и provenance run 52764284180 на точном SHA 21c35a9386e7f5a512fa7ea76e4115569115d3c3.",
+        "Если Lean build проходит, убедиться, что LeanChecker, axiom audit allowlist, отсутствие sorry/admit/sorryAx, Velvet, finite regression, Structure Discovery и provenance завершились успешно на том же SHA; затем проверить все остальные обязательные workflow и diff.",
+        "Если Lean build падает, прочитать полный goal и логи. Не менять критерии, инварианты или Python. Использовать оставшуюся адресную repair attempt только если причина точно локализована; иначе записать блокер.",
+        "Не сливать PR #535 до всех обязательных exact-SHA checks.",
+        "После закрытия текущей T10.3 цепочки вернуться к P0 backend #43/#85; #95 не сливать без безопасного live mode и restart continuity, #85 не закрывать без network-boundary adversarial tests."
+      ],
+      "source_commit": "21c35a9386e7f5a512fa7ea76e4115569115d3c3"
     }
   ]
 }
