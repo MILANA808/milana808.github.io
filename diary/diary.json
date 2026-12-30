@@ -8682,6 +8682,22 @@
         "Python-файл только прочитан; не изменён. Для T10.3 изменён только Lean-файл."
       ],
       "next_step": "Дождаться Lean build, LeanChecker, axiom audit, Velvet, Structure Discovery и provenance на SHA 5efbe8d; проверить ошибки, если появятся."
+    },
+    {
+      "timestamp_utc": "2026-12-30T02:45:30.388Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "proof_debugging",
+      "status": "binder_name_collision_fix_committed_pending_ci",
+      "commit": "43dd1e5572de84e4d44fcf2c880f569880818d78",
+      "details": [
+        "На SHA 5efbe8d2 CI завершился неуспешно в Lean build и Structure Discovery; LeanChecker и axiom audit были пропущены вследствие lake build failure. Velvet и finite exhaustive regression успешны.",
+        "Лог показал, что зависимый match в pythonDFSRecognizePush не сворачивался; `simp` сообщал, что внешний аргумент hweight не используется, а полнота ADVANCE и PUSH продолжали зависеть от sorryAx.",
+        "Диагноз: в определениях recognizer дискриминант lookup был назван `hweight`, совпадая с именем внешней гипотезы полноты. Внутренний binder затенял внешнее равенство при раскрытии определений и создавал неоднозначность simp-набора.",
+        "Переименованы только внутренние discriminant binders в `hweightEq` в ADVANCE и PUSH recognizers. В теоремах полноты имя `hweight` теперь однозначно указывает на переданную lookup-гипотезу. Другие определения и Python не менялись. Это проверяемая гипотеза до следующего Lean CI.",
+        "Новый commit 43dd1e5572de84e4d44fcf2c880f569880818d78."
+      ],
+      "next_step": "Проверить свежие exact-head workflow; при ошибке читать Lean goal и менять proof script на основании лога, не добавляя sorry/admit."
     }
   ]
 }
