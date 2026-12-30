@@ -8652,6 +8652,21 @@
         "На новом SHA 3bf84d2 CI запущен; конечная регрессия выполняется, Lean и Velvet ожидают запуска. Python и определения инвариантов не изменены. T10.3 не принят, T11 заблокирован."
       ],
       "next_step": "Дождаться Lean, LeanChecker, axiom audit, Structure Discovery и остальных обязательных workflow на SHA 3bf84d2; изучить ошибки и повторить при необходимости."
+    },
+    {
+      "timestamp_utc": "2026-12-30T02:41:11.332Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "engineering_update",
+      "status": "fix_committed_pending_exact_sha_ci",
+      "commit": "5efbe8d2bb5af948d8e05d586785856ed924274f",
+      "details": [
+        "На SHA 3bf84d2 повторная проверка CI подтвердила прежнюю ошибку: в ADVANCE и PUSH completeness зависимый match не сворачивался; оба theorem completeness имели sorryAx. Velvet и finite exhaustive regression успешны.",
+        "Изучен исходный Lean-код recognizers. В обоих доказательствах внешний факт hweight уже фиксирует lookup, однако simp пытался использовать локальное уравнение hlookup, которое не устраняло зависимый match с внутренним discriminator. Исправление заменяет hlookup на точное hweight в simp-наборах обоих completeness proof; никаких новых аксиом или sorry/admit не добавлено.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean. Python и определения DFSOperationalStateInvariant/initial_state_invariant не изменялись. Новый commit 5efbe8d отправлен в ветку PR #535; корректность исправления пока гипотеза до проверки Lean.",
+        "T10.3 остаётся открытым. T11 и merge заблокированы до полного exact-SHA зелёного acceptance."
+      ],
+      "next_step": "Проверить все workflow на HEAD 5efbe8d; при Lean failure получить свежие логи, исправить зависимое упрощение без sorry/admit и повторить CI."
     }
   ]
 }
