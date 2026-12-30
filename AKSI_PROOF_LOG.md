@@ -450,3 +450,16 @@ Repository draft cleanup:
 - [Provenance workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/51953682096) success. Workflow tested PR merge commit `f0a2b59a82cf9453109d2654694b0aed66d60c8d`, whose parents include the source SHA; Lean source blob identical in source and merge trees. [Lean artifact attestation](https://github.com/MILANA808/milana808.github.io/attestations/87104017), [Rekor](https://search.sigstore.dev?logIndex=4593921864). Independent signature verification not performed.
 - `dfs_push_preserves_pending_completion` preserves existence of a pending completion for the specified PUSH update under its explicit hypotheses. It is not a proof of full DFS correctness or Python refinement.
 - [Scratch #498](https://github.com/MILANA808/milana808.github.io/pull/498) failed on associativity mismatch; not the accepted candidate. #496 remains Draft and unmerged.
+
+
+## A5 — composed pending-completion preservation across DFS steps (2026-12-26; post-merge exact-head verification)
+
+- Integration PR #502: https://github.com/MILANA808/milana808.github.io/pull/502 — MERGED at `ff7569566345d8cebec12b2143840e4a64c8b520`.
+- The merged Lean source blob is `812579947d55917e984de907f9bb7e6fbda909d0`; it is byte-identical on the subsequently inspected main branch.
+- Main-commit Automated Proof Pipeline run #688: https://github.com/MILANA808/milana808.github.io/actions/runs/51993495605 — SUCCESS. The Lean job explicitly checked out source HEAD `ff7569566345d8cebec12b2143840e4a64c8b520`.
+- Exact verification: Lean 4.34.1 / Mathlib v4.34.1; `lake build --wfail` — SUCCESS (8,926 jobs); LeanChecker — SUCCESS; global axiom audit — SUCCESS (1,424 declarations under `AksiLatticeFormal`, all within `[propext, Classical.choice, Quot.sound]`); placeholder scan — SUCCESS (no `sorry`, `admit`, or `sorryAx`); signed-sum finite regression — SUCCESS; Velvet mutable DFS invariant pilot — SUCCESS.
+- Main-commit Lean build provenance run #239: https://github.com/MILANA808/milana808.github.io/actions/runs/51993495619 — SUCCESS; the job explicitly checked out the same source HEAD and completed artifact generation and provenance attestation.
+- The merged source defines `dfs_step_preserves_pending_completion`, composing the separately checked ADVANCE, PUSH, and POP preservation lemmas by cases on the three `DFSStep` constructors.
+- Supporting boundary facts: `dfs_initial_state_has_pending_completion` derives a pending witness from a supplied bounded signed-sum witness; `dfs_root_exhaustion_impossible_of_pending_completion` excludes root exhaustion while such a witness remains.
+- **Accepted scope:** a bounded-completion witness is preserved by each ordinary transition of the Lean abstract DFS relation under the stated premises. The composition is not a proof that the concrete CPython interpreter loop universally refines to `DFSStep`; it does not by itself establish the full Python return-value semantics, lexicographically first witness, or universal end-to-end solver correctness.
+- Python source was not modified. The Lean source blob on current main was re-fetched and confirmed identical to the merged source blob. This entry corrects the earlier stale note that treated PR #496 as the latest unmerged PUSH result; PR #502 is the merged composition candidate.
