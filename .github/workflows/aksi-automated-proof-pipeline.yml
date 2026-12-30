@@ -4,7 +4,9 @@ on:
   push:
     branches:
       - main
+      - aksi/t10-3-advance-push-recognizers-2026-12-28
     paths:
+      - "diary/diary.json"
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/velvet-pilot/**"
