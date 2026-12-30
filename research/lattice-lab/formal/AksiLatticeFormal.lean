@@ -10814,8 +10814,9 @@ theorem pythonDFSRecognizeAdvance_complete
                 have hEq : some selected = some weight := hlookup.symm.trans hweight
                 exact Option.some.inj hEq
               subst selected
-              simp [pythonDFSRecognizeAdvance, pythonDFSLast_complete,
-                hlookup, hcursor, hnoChild, hnoSuccess]
+              unfold pythonDFSRecognizeAdvance
+              rw [pythonDFSLast_complete]
+              simp [hlookup, hcursor, hnoChild, hnoSuccess]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
