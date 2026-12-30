@@ -7800,6 +7800,66 @@
           "url": "https://milana808.github.io/diary/"
         }
       ]
+    },
+    {
+      "id": "20261230T-T103-COROLLARY-SCOPE-FIX",
+      "timestamp_utc": "2026-12-30T19:52:06Z",
+      "task": "T10.3 — исправление порядка объявлений invariant-preservation corollaries",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "scope_order_fixed_pending_full_exact_sha_ci",
+      "source_commit": "4ce023de81d5ae3c66fc556610196954840294ba",
+      "actions": [
+        "Проверил полный лог Lean job 163527282183 для SHA b1ed5b1ea36a6824dc8d409a46ff28ef87763f72. lake build --wfail завершился ошибкой: ADVANCE/PUSH witness и recognizer declarations использованы до их объявлений; POP recognizer вызван с лишними weights/moduli аргументами.",
+        "Зафиксировал, что sorryAx в #print axioms был следствием неизвестных идентификаторов и не может считаться допустимым.",
+        "Перенёс три invariant-preservation corollaries из ранней части файла в конец, после всех ADVANCE/PUSH/POP recognizer и soundness declarations.",
+        "Исправил вызов POP soundness в соответствии с фактической сигнатурой: pythonDFSRecognizePop_sound r weights moduli s s' w hrecognized.",
+        "Создан commit 4ce023de81d5ae3c66fc556610196954840294ba; PR #535 остаётся Draft и unmerged.",
+        "Подтвердил создание нового exact-head CI: workflow run 52827614845, три jobs queued на SHA 4ce023de81d5ae3c66fc556610196954840294ba."
+      ],
+      "verified_facts": [
+        "На SHA b1ed5b1ea36a6824dc8d409a46ff28ef87763f72 Lean build упал из-за scope/order errors: PythonDFSAdvanceWitness, PythonDFSPushWitness, pythonDFSRecognizeAdvance, pythonDFSRecognizePush и soundness theorems не были объявлены в месте использования; POP call argument mismatch.",
+        "Python exhaustive regression и dependent-lookup reproducer на SHA b1ed5b1ea36a6824dc8d409a46ff28ef87763f72 прошли, но это не компенсирует провал Lean build.",
+        "На SHA 4ce023de81d5ae3c66fc556610196954840294ba GitHub создал три check runs: Signed-sum coverage finite exhaustive regression, Lean build/checker/axiom audit, Velvet mutable DFS invariant pilot; все были queued на момент фиксации.",
+        "PR #535 remains open, draft=true, merged=false."
+      ],
+      "hypotheses": [
+        "Перенос corollaries после recognizer declarations и согласование POP аргументов должны устранить конкретные ошибки компиляции; подтверждение возможно только после CI."
+      ],
+      "limitations": [
+        "Новая версия ещё не прошла lake build --wfail, LeanChecker, axiom audit, placeholder scan, regression и Velvet на одном exact SHA.",
+        "T10.3 не принят; PR #535 не сливать.",
+        "Ветка PR сильно расходится с текущим main; синхронизацию не выполнять до прохождения исправленного CI и отдельного анализа риска."
+      ],
+      "next_actions": [
+        "Проверить все jobs workflow run 52827614845 до завершения и получить логи каждого завершившегося job.",
+        "Убедиться, что три новых corollaries компилируются и их #print axioms не содержат sorryAx и ограничены allowlist.",
+        "Если ошибки остаются — исправить только подтверждённую первопричину, затем повторить полный CI на новом exact SHA.",
+        "После полностью зелёного CI оценить divergence с main и безопасный способ синхронизации; синхронизация создаст новый SHA и потребует повторного полного CI."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Failed Lean job on SHA b1ed5b1",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52827098942"
+        },
+        {
+          "label": "Corrected full CI run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52827614845"
+        },
+        {
+          "label": "Correction commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/4ce023de81d5ae3c66fc556610196954840294ba"
+        },
+        {
+          "label": "Public AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ]
     }
   ]
 }
