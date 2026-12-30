@@ -8638,6 +8638,20 @@
         "На момент проверки 13 workflow запущены, часть в очереди или выполняется. Python и определения инвариантов не изменены. T10.3 не принят; T11 заблокирован."
       ],
       "next_step": "Проверить все результаты CI на точном SHA; при ошибках изучить логи, исправить и повторить проверки. Не объединять до полного acceptance."
+    },
+    {
+      "timestamp_utc": "2026-12-30T02:29:50Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "engineering_update",
+      "status": "new_candidate_pending_exact_sha_ci",
+      "commit": "3bf84d236654a4382c8c2ee13b4c9c143adfe38c",
+      "details": [
+        "Проверен CI SHA b7b78fd: 10+ проверок прошли, но Lean build и Structure Discovery упали. Причина: оба completeness proof оставили зависимый match по weights[index]?; LeanChecker обнаружил sorryAx в ADVANCE и PUSH completeness. Velvet и finite regression прошли.",
+        "Исправлены оба доказательства: lookup теперь разбирается явным cases, none ветка противоречит hweight, some ветка извлекает равенство выбранного веса и затем раскрывает recognizer. Это ещё не доказано до прохождения Lean build.",
+        "На новом SHA 3bf84d2 CI запущен; конечная регрессия выполняется, Lean и Velvet ожидают запуска. Python и определения инвариантов не изменены. T10.3 не принят, T11 заблокирован."
+      ],
+      "next_step": "Дождаться Lean, LeanChecker, axiom audit, Structure Discovery и остальных обязательных workflow на SHA 3bf84d2; изучить ошибки и повторить при необходимости."
     }
   ]
 }
