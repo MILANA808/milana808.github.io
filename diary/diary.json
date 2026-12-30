@@ -8779,6 +8779,67 @@
         "Не сливать PR #535, пока все обязательные проверки не завершатся успешно на одном и том же SHA."
       ],
       "source_commit": "f6d6fe8d794cce9837640a30b042a2c7aa6c5430"
+    },
+    {
+      "id": "20261230T025950Z-T103-ERR",
+      "timestamp_utc": "2026-12-30T02:59:50Z",
+      "actor": "AKSI",
+      "type": "proof_debugging",
+      "title": "T10.3: выявлен неверный порядок rewrite/unfold; proof script исправлен",
+      "user_request": "«Ошибки» — найти ошибки в последнем exact-SHA CI и продолжить исправление.",
+      "actions": [
+        "Получены завершённые логи Automated Proof Pipeline, Structure Discovery и Lean provenance для SHA f6d6fe8d794cce9837640a30b042a2c7aa6c5430.",
+        "Точные ошибки: AksiLatticeFormal.lean:10813 и :11001 — `rw [hweight]` не находит lookup в цели до раскрытия определений pythonDFSRecognizeAdvance/pythonDFSRecognizePush. Обе completeness-теоремы остались с sorryAx; LeanChecker и axiom audit пропущены из-за lake build failure.",
+        "Исправлен порядок доказательства: удалён преждевременный `rw [hweight]`; `hweight` добавлен в simp-набор одновременно с раскрытием соответствующего recognizer и прочими локальными уравнениями.",
+        "Изменён только research/lattice-lab/formal/AksiLatticeFormal.lean. Python и определения initial_state_invariant/DFSOperationalStateInvariant не менялись.",
+        "Новый commit c23862f224aa1a9d2329e3542c1249aa40ca8141; новый Lean blob c4eced8100c1c4431b0561f1dba0a72cd3b63931. PR #535 head подтверждён как новый SHA, открыт, Draft, не слит.",
+        "Немедленный запрос workflow runs по pull_request и push для нового SHA пока вернул пустые списки; запуск CI на новом SHA пока не подтверждён."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Commit c23862f",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/c23862f224aa1a9d2329e3542c1249aa40ca8141"
+        },
+        {
+          "label": "Automated Proof Pipeline failed run on previous SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52666724543"
+        },
+        {
+          "label": "Structure Discovery failed run on previous SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52666724492"
+        },
+        {
+          "label": "Lean provenance failed run on previous SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52666724757"
+        },
+        {
+          "label": "Public AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "in_progress",
+      "verified_facts": [
+        "Для SHA f6d6fe8d794cce9837640a30b042a2c7aa6c5430 Lean build и Structure Discovery formalization завершились failure; provenance artifact job завершился failure, attestation job skipped.",
+        "Для того же SHA finite exhaustive regression и Velvet завершились success.",
+        "PR #535 обновлён до c23862f224aa1a9d2329e3542c1249aa40ca8141; merged=false.",
+        "Для нового SHA workflow runs пока не отображаются в GitHub API."
+      ],
+      "limitations": [
+        "Изменение proof script на c23862f — непроверенная гипотеза до запуска и успешного завершения Lean build.",
+        "Нельзя считать отсутствие `sorryAx`, LeanChecker, axiom audit или provenance подтверждёнными.",
+        "Merge запрещён до полного набора обязательных exact-SHA проверок."
+      ],
+      "next_actions": [
+        "Повторно опросить workflow runs для SHA c23862f224aa1a9d2329e3542c1249aa40ca8141.",
+        "После появления CI получить логи Lean build и Structure Discovery; проверить, что simp действительно раскрывает match и использует hweight.",
+        "Если сборка пройдёт, проверить LeanChecker, axiom audit, отсутствие sorryAx, Velvet, конечную регрессию, provenance и остальные обязательные workflow на том же SHA.",
+        "Не сливать PR #535 до полного exact-SHA зелёного acceptance."
+      ],
+      "source_commit": "c23862f224aa1a9d2329e3542c1249aa40ca8141"
     }
   ]
 }
