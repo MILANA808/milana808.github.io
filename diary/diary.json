@@ -7645,6 +7645,36 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/946ade0429baadb2182a65557cc6e3852c97254c/.github/workflows/aksi-dependent-lookup-repro.yml"
         }
       ]
+    },
+    {
+      "id": "20261230T-T103-EXPLICIT-EQUALITY-CANDIDATE",
+      "timestamp_utc": "2026-12-30T16:53:01.051Z",
+      "task": "T10.3 — isolate and test explicit-equality dependent lookup candidate",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "candidate_isolated_pending_ci",
+      "source_commit": "69beff126f5df2c353b1e4a0aefcc2568095fc16",
+      "actions": [
+        "Re-read the ADVANCE/PUSH recognizer definitions and completeness proofs on the current PR branch; confirmed both recognizers use equation-bound dependent lookup matches and completeness uses simp-based reduction.",
+        "Added an isolated candidate recognizer that uses ordinary value matches and separate decidable equality guards to construct proof fields.",
+        "Separated the original failing completeness reduction into DependentLookupNegativeControl.lean so the positive candidate module can be compiled independently.",
+        "Changed the scoped workflow to require the candidate module to compile before checking that the original negative control still reproduces the unsolved-goals failure.",
+        "Verified the latest PR #535 head is 69beff126f5df2c353b1e4a0aefcc2568095fc16. GitHub currently reports no workflow runs and no commit status checks for this head."
+      ],
+      "verified_facts": [
+        "The candidate is isolated from AksiLatticeFormal.lean; no production theorem, invariant, Python code, axiom allowlist, keys, or showcase was changed.",
+        "The negative-control example retains the previously observed equation-bound dependent match pattern.",
+        "No CI result exists yet for the positive candidate compilation; therefore the candidate is unverified and must not be applied to ADVANCE/PUSH."
+      ],
+      "limitations": [
+        "No local Lean executable or Lake installation is available in the current execution environment.",
+        "The scoped CI run is not visible yet for the latest head, so candidate compilation is not established.",
+        "T10.3 remains unaccepted; no claim of theorem completion is made."
+      ],
+      "next_actions": [
+        "wait for scoped CI on latest PR head; only if positive candidate compiles, apply the same narrow refactor to ADVANCE then PUSH and run exact-head mandatory checks"
+      ]
     }
   ]
 }
