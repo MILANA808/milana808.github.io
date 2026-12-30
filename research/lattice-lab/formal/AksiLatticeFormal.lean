@@ -10819,7 +10819,7 @@ theorem pythonDFSRecognizeAdvance_complete
                   hlookup.symm.trans hweight
                 exact Option.some.inj heq
               subst selected
-              simp [pythonDFSRecognizeAdvance, hlast, hlookup, hcursor,
+              simp [pythonDFSRecognizeAdvance, hlast, hweight, hcursor,
                 hnoChild, hnoSuccess]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
@@ -11016,7 +11016,7 @@ theorem pythonDFSRecognizePush_complete
                 exact Option.some.inj heq
               subst selected
               simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
-                hlookup, hcursor, hchildIndex, hchildSum, hchildCursor,
+                hweight, hcursor, hchildIndex, hchildSum, hchildCursor,
                 hchildCandidates]
 
 /-! Negative checks for the new recognizers: missing source frames and
