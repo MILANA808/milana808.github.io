@@ -10691,7 +10691,7 @@ def pythonDFSRecognizeAdvance
   | some split =>
       let rest := split.rest
       let frame := split.frame
-      match hweightEq : weights[frame.index]? with
+      match weights[frame.index]? with
       | none => none
       | some weight =>
           if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
@@ -10724,7 +10724,7 @@ def pythonDFSRecognizeAdvance
                         | mk stack path =>
                             simp_all
                       cursorBound := hcursor
-                      weightAt := hweight
+                      weightAt := rfl
                       noViableChild := hnoChild
                       noTerminalSuccess := hnoSuccess
                     }
@@ -10867,7 +10867,7 @@ def pythonDFSRecognizePush
       | none => none
       | some target =>
           let child := target.frame
-          match hweightEq : weights[parent.index]? with
+          match weights[parent.index]? with
           | none => none
           | some weight =>
               if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
@@ -10902,7 +10902,7 @@ def pythonDFSRecognizePush
                                     | mk stack path =>
                                         simp_all
                                   parentCursorBound := hcursor
-                                  weightAt := hweight
+                                  weightAt := rfl
                                   childIndex := hchildIndex
                                   childPartialSum := hchildSum
                                   childCursor := hchildCursor
@@ -11015,8 +11015,8 @@ theorem pythonDFSRecognizePush_complete
                   hlookup.symm.trans hweight
                 exact Option.some.inj heq
               subst selected
-              simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
-                hweight, hcursor, hchildIndex, hchildSum, hchildCursor,
+              simp [pythonDFSRecognizePush, hsourceLast, htargetLast, hlookup,
+                hcursor, hchildIndex, hchildSum, hchildCursor,
                 hchildCandidates]
 
 /-! Negative checks for the new recognizers: missing source frames and
