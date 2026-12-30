@@ -10829,9 +10829,15 @@ theorem pythonDFSRecognizeAdvance_complete
             intro hindex hmember
             apply hnoSuccess
             exact ⟨hindex, ⟨_, hmember, rfl⟩⟩
-          simp only [pythonDFSRecognizeAdvance, hlast]
-          rw [hweight]
-          simp [hcursor, hnoChildGuard, hnoSuccessGuard]
+          cases hlookup : weights[frame.index]? with
+          | none =>
+              simp [hlookup] at hweight
+          | some actualWeight =>
+              have hactualWeight : actualWeight = weight :=
+                Option.some.inj (hlookup.symm.trans hweight)
+              subst actualWeight
+              simp [pythonDFSRecognizeAdvance, hlast, hlookup,
+                hcursor, hnoChildGuard, hnoSuccessGuard]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11017,10 +11023,16 @@ theorem pythonDFSRecognizePush_complete
                 some ⟨rest ++ [updated], child, by simp⟩ := by
             simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
           dsimp only [updated] at htargetLast
-          simp only [pythonDFSRecognizePush, hsourceLast, htargetLast]
-          rw [hweight]
-          simp [hcursor, hchildIndex, hchildSum, hchildCursor,
-            hchildCandidates, hchildNonterminal, hchildViable]
+          cases hlookup : weights[parent.index]? with
+          | none =>
+              simp [hlookup] at hweight
+          | some actualWeight =>
+              have hactualWeight : actualWeight = weight :=
+                Option.some.inj (hlookup.symm.trans hweight)
+              subst actualWeight
+              simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
+                hlookup, hcursor, hchildIndex, hchildSum, hchildCursor,
+                hchildCandidates, hchildNonterminal, hchildViable]
 
 /-! Negative checks for the new recognizers: missing source frames and
 invalid cursor bounds are rejected rather than mapped to a transition. -/
