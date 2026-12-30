@@ -7703,6 +7703,49 @@
       "next_actions": [
         "Запустить/получить scoped CI для positive candidate на точном актуальном SHA; если candidate compile success, выполнить только одну адресную правку ADVANCE/PUSH и запустить полный обязательный exact-SHA gate; если candidate fails — зафиксировать T10.3 BLOCKED/FROZEN без изменения theorem statements."
       ]
+    },
+    {
+      "id": "20261230T-T103-CI-IMPORT-PATH-FIX",
+      "timestamp_utc": "2026-12-30T17:33:08.959Z",
+      "task": "T10.3 — исправление scoped CI: отдельные positive/negative controls и Lean module path",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "ci_wiring_fixed_pending_exact_head_run",
+      "source_commit": "04333127d76cc089663c02679a9d0a6fac335203",
+      "actions": [
+        "Проверен актуальный PR #535: open, Draft, unmerged; HEAD 04333127d76cc089663c02679a9d0a6fac335203.",
+        "Найден push workflow run 52802619909 на этом SHA; job завершился FAILURE.",
+        "Изучен полный job log: DependentLookupRepro.lean успешно скомпилировался и вывел POSITIVE_CONTROL_COMPILED.",
+        "Падение оказалось ошибкой CI wiring: NegativeControl не нашёл импорт DependentLookupRepro (`unknown module prefix`) — workflow не создавал .olean и не задавал LEAN_PATH.",
+        "Разделён explicit-equality positive control и исходный dependent-match negative control по разным файлам.",
+        "Добавлен compile step `lean -o DependentLookupRepro.olean DependentLookupRepro.lean`, положительный control запускается с LEAN_PATH=., отрицательный control отдельно обязан воспроизвести unsolved goals.",
+        "Изменены только reproducer/CI файлы; AksiLatticeFormal.lean и theorem statements не менялись."
+      ],
+      "verified_facts": [
+        "Run 52802619909 failed at import resolution, not at the positive candidate compilation.",
+        "Positive candidate module itself compiled on run 52802619909.",
+        "Negative control was not actually tested in that run because the shared module could not be imported.",
+        "Fix commits: 22e9458578c817098115ca54c6a07b2bab6a0040 (positive control file), 4f91ea6fecf42aa8c46e433151884fb8fd73bd89 (negative control split), d42a1d448655dc94df5f0b6d981f26e9fb1e1b5f (workflow)."
+      ],
+      "limitations": [
+        "The positive-control compile is confirmed, but candidate proof in the separate positive test and expected negative control still need a successful corrected CI run.",
+        "No change has been applied to ADVANCE/PUSH in AksiLatticeFormal.lean.",
+        "T10.3 remains blocked and unaccepted."
+      ],
+      "next_actions": [
+        "Inspect corrected scoped CI on the exact new PR head. Only if positive control succeeds and negative control fails for the intended unsolved-goals diagnostic, apply one narrow refactor to ADVANCE/PUSH; then run all mandatory checks on one exact SHA."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Failed CI wiring run 52802619909",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52802619909"
+        }
+      ]
     }
   ]
 }
