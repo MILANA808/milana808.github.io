@@ -8596,6 +8596,21 @@
         "T10.3 остаётся открытым; T11 заблокирован до полного зелёного CI на одном SHA."
       ],
       "next_step": "Проверить все workflow PR #535 на SHA d650f2af8e469238efd1b8f42b7dd4bfb0bdb2e2 и исследовать свежие Lean логи."
+    },
+    {
+      "timestamp": "2026-12-30T01:59:58Z",
+      "project": "AKSI",
+      "stage": "T10.3",
+      "type": "engineering_update",
+      "status": "fix_committed_pending_ci",
+      "commit": "5929937ef9234df4cd60bc02caaf0001b0cd98d1",
+      "details": [
+        "На SHA d650f2af8e469238efd1b8f42b7dd4bfb0bdb2e2 завершились 13 workflow: 10 success, 3 failure. Pipeline: Velvet и finite regression success, Lean build failure; checker и audit пропущены.",
+        "Лог Lean: ADVANCE completeness — незакрытый зависимый match и unused simp args; PUSH completeness — rewrite не находит lookup под let. sorryAx в отчёте зависит от незакрытых целей, не является принятой аксиомой.",
+        "Новый кандидат 5929937ef9234df4cd60bc02caaf0001b0cd98d1: упрощение после раскрытия recognizers с исходным hweight; для PUSH раскрыт локальный updated в htargetLast. Это гипотеза исправления, сборкой ещё не подтверждена.",
+        "Изменён только Lean; Python и определения инвариантов не тронуты. T10.3 не принят, T11 заблокирован."
+      ],
+      "next_step": "Проверить CI нового SHA, при ошибках изучить логи; merge только после полного exact-SHA acceptance."
     }
   ]
 }
