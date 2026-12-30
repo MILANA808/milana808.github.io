@@ -7746,6 +7746,60 @@
           "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52802619909"
         }
       ]
+    },
+    {
+      "id": "20261230T-T103-INVARIANT-COROLLARIES",
+      "timestamp_utc": "2026-12-30T19:48:58Z",
+      "task": "T10.3 — expose operational invariant preservation for concrete Python DFS ADVANCE/PUSH/POP recognizers",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 535,
+      "branch": "aksi/t10-3-advance-push-recognizers-2026-12-28",
+      "status": "invariant_corollaries_added_pending_exact_sha_ci",
+      "source_commit": "59aaa67693b75c5039a9dd5242f89d951cbff3bc",
+      "actions": [
+        "Re-read the full diary and the four required operating/audit documents; refreshed PR #535, main SHA, branch SHA, workflow runs, and check-runs.",
+        "Verified full proof pipeline run 52824011395 on exact PR head 3d0a3c2ea21d29758d70fbe29569ac3521602dfd: Lean build with --wfail, LeanChecker, axiom audit of 1519 declarations, placeholder scan, Python finite regression, and Velvet pilot all succeeded.",
+        "Confirmed pythonDFSRecognizeAdvance_complete and pythonDFSRecognizePush_complete compile and their printed axiom dependencies are within [propext, Classical.choice, Quot.sound].",
+        "Inspected the existing bridge python_dfs_step_refines_lean and generic dfs_step_preserves_invariant. Added three explicit corollaries connecting successful ADVANCE, PUSH, and POP recognizer witnesses to preservation of DFSOperationalStateInvariant.",
+        "Committed only research/lattice-lab/formal/AksiLatticeFormal.lean in commit 59aaa67693b75c5039a9dd5242f89d951cbff3bc. PR #535 remains Draft and unmerged."
+      ],
+      "verified_facts": [
+        "The exact SHA 3d0a3c2ea21d29758d70fbe29569ac3521602dfd passed all four jobs of AKSI Automated Proof Pipeline run 52824011395.",
+        "The Lean job log reports Build completed successfully (8926 jobs), LeanChecker step success, axiom-audit audited 1519 declarations with all axioms within the allowlist [propext, Classical.choice, Quot.sound], and No sorry/admit/sorryAx placeholders found.",
+        "The same run reports pythonDFSRecognizeAdvance_complete and pythonDFSRecognizePush_complete depend only on [propext, Classical.choice, Quot.sound].",
+        "The new commit 59aaa67693b75c5039a9dd5242f89d951cbff3bc adds only three corollary theorems; no invariant definitions, existing theorem statements, Python semantics, or axiom allowlist were changed.",
+        "No CI run for new SHA 59aaa67693b75c5039a9dd5242f89d951cbff3bc was visible at the time of this diary entry; local Lean/Lake is unavailable, so the new corollaries are not yet compile-verified."
+      ],
+      "hypotheses": [
+        "The three corollaries should close by composing recognizer soundness, python_dfs_step_refines_lean, and dfs_step_preserves_invariant; CI must confirm this."
+      ],
+      "limitations": [
+        "The green full proof pipeline belongs to prior SHA 3d0a3c2ea21d29758d70fbe29569ac3521602dfd, not the new commit.",
+        "T10.3 is not accepted until all required checks pass on the exact new PR head and the new corollaries are audited."
+      ],
+      "next_actions": [
+        "Wait for CI on exact SHA 59aaa67693b75c5039a9dd5242f89d951cbff3bc; inspect all job logs.",
+        "If compilation fails, fix only the exact theorem goal and rerun full checks on the resulting exact SHA.",
+        "If all checks pass, independently inspect PR diff, required checks, and base divergence before considering T10.3 complete; do not merge PR #535."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #535",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Previous fully green exact-SHA proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52824011395"
+        },
+        {
+          "label": "Invariant-corollary commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/59aaa67693b75c5039a9dd5242f89d951cbff3bc"
+        },
+        {
+          "label": "Public AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ]
     }
   ]
 }
