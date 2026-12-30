@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "research/lattice-lab/formal/DependentLookupRepro.lean"
+      - "research/lattice-lab/formal/DependentLookupNegativeControl.lean"
       - ".github/workflows/aksi-dependent-lookup-repro.yml"
       - "diary/diary.json"
       - "research/lattice-lab/formal/lean-toolchain"
@@ -40,19 +41,26 @@ jobs:
         working-directory: research/lattice-lab/formal
         run: |
           set -uo pipefail
-          log="$(mktemp)"
-          if lean DependentLookupRepro.lean >"$log" 2>&1; then
-            cat "$log"
-            echo "::error::The dependent lookup example compiled; the blocker was not isolated."
+          positive_log="$(mktemp)"
+          if ! lean DependentLookupRepro.lean >"$positive_log" 2>&1; then
+            cat "$positive_log"
+            echo "::error::The explicit-equality candidate did not compile."
             exit 1
           fi
-          cat "$log"
-          if ! grep -Fq "unsolved goals" "$log"; then
-            echo "::error::Lean failed, but not with the expected unsolved-goals class."
+          echo "POSITIVE_CONTROL_COMPILED"
+          negative_log="$(mktemp)"
+          if lean DependentLookupNegativeControl.lean >"$negative_log" 2>&1; then
+            cat "$negative_log"
+            echo "::error::The original dependent lookup unexpectedly compiled; negative control lost."
             exit 1
           fi
-          if ! grep -Fq "dependentLookupRecognizer" "$log"; then
-            echo "::error::The failure did not originate in the dependent recognizer example."
+          cat "$negative_log"
+          if ! grep -Fq "unsolved goals" "$negative_log"; then
+            echo "::error::Negative control failed, but not with the expected unsolved-goals class."
             exit 1
           fi
-          echo "EXPECTED_REPRODUCTION: dependent lookup completeness leaves unsolved goals."
+          if ! grep -Fq "dependentLookupRecognizer" "$negative_log"; then
+            echo "::error::Failure did not originate in the dependent lookup negative control."
+            exit 1
+          fi
+          echo "EXPECTED_NEGATIVE_CONTROL_REPRODUCED"
