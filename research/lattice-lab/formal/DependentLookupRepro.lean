@@ -38,8 +38,7 @@ structure DependentLookupWitness (weights : List Int) (stack : List ReproFrame) 
   sourceFrame : reproLastFrame stack = some frame
   weightAt : weights[frame.index]? = some weight
 
-/-- T10.3-shaped recognizer: the Option lookup is matched with an equation
-    and its proof is retained in a result indexed by the original stack. -/
+/-- Original T10.3-shaped recognizer: equation-bound dependent matches. -/
 def dependentLookupRecognizer (weights : List Int) (stack : List ReproFrame) :
     Option (DependentLookupWitness weights stack) :=
   match hsource : reproLastFrame stack with
@@ -55,8 +54,29 @@ def dependentLookupRecognizer (weights : List Int) (stack : List ReproFrame) :
             weightAt := hweightAt
           }
 
-/-- This intentionally mirrors the completeness proof's simp-based reduction.
-    CI treats an unsolved goal here as successful reproduction of the blocker. -/
+/-- Candidate repair: ordinary matches produce the values; explicit decidable
+    equality guards produce the proof fields without equation-bound matches. -/
+def dependentLookupRecognizerFixed (weights : List Int) (stack : List ReproFrame) :
+    Option (DependentLookupWitness weights stack) :=
+  match reproLastFrame stack with
+  | none => none
+  | some frame =>
+      if hsource : reproLastFrame stack = some frame then
+        match weights[frame.index]? with
+        | none => none
+        | some weight =>
+            if hweightAt : weights[frame.index]? = some weight then
+              some {
+                frame := frame
+                weight := weight
+                sourceFrame := hsource
+                weightAt := hweightAt
+              }
+            else none
+      else none
+
+/-- The original completeness reduction is intentionally retained as a
+    negative control. The scoped CI expects this one example to remain failing. -/
 example (weights : List Int) (rest : List ReproFrame)
     (frame : ReproFrame) (weight : Int)
     (hweight : weights[frame.index]? = some weight) :
@@ -71,3 +91,19 @@ example (weights : List Int) (rest : List ReproFrame)
     weightAt := hweight
   }, ?_⟩
   simp [dependentLookupRecognizer, hsource, hweight]
+
+/-- The explicit-equality candidate must prove the same completeness goal. -/
+example (weights : List Int) (rest : List ReproFrame)
+    (frame : ReproFrame) (weight : Int)
+    (hweight : weights[frame.index]? = some weight) :
+    ∃ witness : DependentLookupWitness weights (rest ++ [frame]),
+      dependentLookupRecognizerFixed weights (rest ++ [frame]) = some witness := by
+  have hsource : reproLastFrame (rest ++ [frame]) = some frame :=
+    reproLastFrame_append rest frame
+  refine ⟨{
+    frame := frame
+    weight := weight
+    sourceFrame := hsource
+    weightAt := hweight
+  }, ?_⟩
+  simp [dependentLookupRecognizerFixed, hsource, hweight]
