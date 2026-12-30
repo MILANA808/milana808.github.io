@@ -11265,6 +11265,28 @@ theorem python_dfs_step_preserves_invariant
         r weights scale moduli hmoduli s rest parent child
         hstack hcursorBeyond hinv
 
+/-- T12: invariance is preserved over every finite sequence (including
+the empty sequence) of admissible concrete Python DFS transitions.
+This is the reflexive-transitive closure of the one-step relation; it
+does not claim terminal-event coverage or full CPython equivalence. -/
+theorem python_dfs_reachable_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (hreach :
+      Relation.ReflTransGen (PythonDFSStep r weights moduli) s s') :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  induction hreach with
+  | refl => exact hinv
+  | tail hreach hstep ih =>
+      exact python_dfs_step_preserves_invariant
+        r weights scale moduli hmoduli ih hstep
+
+#print axioms python_dfs_reachable_preserves_invariant
+
 #print axioms python_dfs_advance_preserves_invariant
 #print axioms python_dfs_push_preserves_invariant
 #print axioms python_dfs_pop_preserves_invariant
