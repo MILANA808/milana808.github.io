@@ -10810,17 +10810,9 @@ theorem pythonDFSRecognizeAdvance_complete
               pythonDFSLast (rest ++ [frame]) =
                 some ⟨rest, frame, by simp⟩ :=
             pythonDFSLast_complete rest frame
-          cases hlookup : weights[frame.index]? with
-          | none =>
-              simp [hlookup] at hweight
-          | some selected =>
-              have hselected : selected = weight := by
-                have heq : some selected = some weight :=
-                  hlookup.symm.trans hweight
-                exact Option.some.inj heq
-              subst selected
-              simp [pythonDFSRecognizeAdvance, hlast, hlookup, hcursor,
-                hnoChild, hnoSuccess]
+          rw [hweight]
+          simp [pythonDFSRecognizeAdvance, hlast, hcursor,
+            hnoChild, hnoSuccess]
 
 /-- A concrete PUSH witness records the old parent cursor, selected
 coefficient, child frame, ordered candidate filter, and exact target lists. -/
@@ -11006,18 +10998,10 @@ theorem pythonDFSRecognizePush_complete
                 some ⟨rest ++ [updated], child, by simp⟩ := by
             simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
           dsimp only [updated] at htargetLast
-          cases hlookup : weights[parent.index]? with
-          | none =>
-              simp [hlookup] at hweight
-          | some selected =>
-              have hselected : selected = weight := by
-                have heq : some selected = some weight :=
-                  hlookup.symm.trans hweight
-                exact Option.some.inj heq
-              subst selected
-              simp [pythonDFSRecognizePush, hsourceLast, htargetLast, hlookup,
-                hcursor, hchildIndex, hchildSum, hchildCursor,
-                hchildCandidates]
+          rw [hweight]
+          simp [pythonDFSRecognizePush, hsourceLast, htargetLast,
+            hcursor, hchildIndex, hchildSum, hchildCursor,
+            hchildCandidates]
 
 /-! Negative checks for the new recognizers: missing source frames and
 invalid cursor bounds are rejected rather than mapped to a transition. -/
