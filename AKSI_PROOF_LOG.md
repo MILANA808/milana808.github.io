@@ -450,3 +450,60 @@ Repository draft cleanup:
 - [Provenance workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/51953682096) success. Workflow tested PR merge commit `f0a2b59a82cf9453109d2654694b0aed66d60c8d`, whose parents include the source SHA; Lean source blob identical in source and merge trees. [Lean artifact attestation](https://github.com/MILANA808/milana808.github.io/attestations/87104017), [Rekor](https://search.sigstore.dev?logIndex=4593921864). Independent signature verification not performed.
 - `dfs_push_preserves_pending_completion` preserves existence of a pending completion for the specified PUSH update under its explicit hypotheses. It is not a proof of full DFS correctness or Python refinement.
 - [Scratch #498](https://github.com/MILANA808/milana808.github.io/pull/498) failed on associativity mismatch; not the accepted candidate. #496 remains Draft and unmerged.
+
+
+## T10.3 — constructive ADVANCE/PUSH recognizers and T11 one-step preservation (2026-12-31; exact-head verified)
+
+- PR: [#535](https://github.com/MILANA808/milana808.github.io/pull/535), Draft/open/unmerged.
+- Tested source HEAD: `cd11d8385ad0d906cd787cea1e96a12fb088c82d`.
+- Lean source blob at tested HEAD: `75b768ac8292ddfa7c31c157080fd19cbbf66e1c`.
+- Automated Proof Pipeline: [run #52866600326](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600326) — SUCCESS; Lean job [#163661342996](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600326/job/163661342996).
+- Lean provenance workflow: [run #52866600267](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600267) — SUCCESS.
+- Structure Discovery: [run #52866600297](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600297) — SUCCESS.
+- Research Lab: [run #52866600290](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600290) — SUCCESS.
+- Dependent-lookup reproducer: [run #52866600328](https://github.com/MILANA808/milana808.github.io/actions/runs/52866600328) — SUCCESS; this confirms the scoped positive/negative reproducer contract, not a separate theorem.
+- GitHub reported 27 check-runs on the exact tested HEAD: 26 SUCCESS and one expected owner-issue registration job SKIPPED; all 16 associated workflow runs completed SUCCESS. Every check-run's head SHA matched `cd11d8385ad0d906cd787cea1e96a12fb088c82d`.
+
+### Verified declarations and checks
+
+- T10.3 adds executable concrete-state recognizers `pythonDFSRecognizeAdvance` and `pythonDFSRecognizePush`, with soundness and completeness theorems. The recognizers inspect the source/target Python DFS states, final-frame decomposition, lookup, guards, and exact target update; they do not define the Python transition relation by circularly calling the Lean relation.
+- T11 adds `python_dfs_advance_preserves_invariant`, `python_dfs_push_preserves_invariant`, `python_dfs_pop_preserves_invariant`, and the unified `python_dfs_step_preserves_invariant` for the three constructors ADVANCE/PUSH/non-root POP.
+- Lean log confirms `Build completed successfully (8926 jobs)`; LeanChecker completed successfully; axiom audit checked 1,527 declarations under `AksiLatticeFormal`, all within `[propext, Classical.choice, Quot.sound]`; placeholder scan reported no `sorry`, `admit`, or `sorryAx`.
+- `#print axioms` for the new ADVANCE/PUSH recognizer completeness theorems and all four T11 preservation theorems reports only the approved allowlist.
+- Signed-sum finite exhaustive regression and Velvet mutable DFS invariant pilot — SUCCESS.
+
+### Exact scope and limitations
+
+- T10.3 establishes soundness/completeness of the recognizers for the explicitly stated concrete state-update contracts. It does not by itself establish universal equivalence between every CPython execution and `PythonDFSStep`.
+- T11 proves one-step preservation for the formal `PythonDFSStep` constructors ADVANCE, PUSH, and non-root POP, assuming the source state already satisfies `DFSOperationalStateInvariant`.
+- Terminal success and root exhaustion are separate events, not constructors of `PythonDFSStep`; they are not covered by the unified T11 theorem.
+- PR #535 remains Draft and unmerged. Exact-head checks establish the listed proof boundary only; no merge or full-runtime-refinement claim is made.
+
+
+## T12 — initialized finite Python DFS trace invariant corollaries (2026-12-31; exact-head verified)
+
+- PR: [#536](https://github.com/MILANA808/milana808.github.io/pull/536), Draft/open/unmerged; base branch is PR #535 branch `aksi/t10-3-advance-push-recognizers-2026-12-28`.
+- Tested source HEAD after the T12 diary update: `b45c79c5d3c6a792882c1fe77b49dbde2c393859`.
+- Lean source blob: `d0fdc011cca92ed84b5eea1d7056083310da8a05`; the preceding T12 theorem-code commit is `b8de39ccb7a21b7f9e1521bb95221e15593e16e8`. The final `b45c79c` commit changed only `diary/diary.json`; the Lean blob is unchanged from the theorem-code commit.
+- Automated Proof Pipeline: [run #52867617820](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617820) — SUCCESS; Lean job [#163664740118](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617820/job/163664740118).
+- Lean provenance: [run #52867617844](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617844) — SUCCESS.
+- Structure Discovery: [run #52867617857](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617857) — SUCCESS.
+- Research Lab: [run #52867617833](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617833) — SUCCESS.
+- Dependent-lookup reproducer: [run #52867617822](https://github.com/MILANA808/milana808.github.io/actions/runs/52867617822) — SUCCESS.
+- GitHub reported 13 check-runs on the exact tested HEAD: 12 SUCCESS and one expected owner-issue registration job SKIPPED; all seven associated workflow runs completed SUCCESS. Every check-run's head SHA matched `b45c79c5d3c6a792882c1fe77b49dbde2c393859`.
+
+### Verified declarations and checks
+
+- T12 adds `python_dfs_initial_trace_preserves_invariant`: for a finite `PythonDFSReachable` trace beginning at the concrete validated initializer, derive the initial invariant from `python_initial_state_invariant` and transport it with the existing `python_dfs_reachable_preserves_lean_invariant`.
+- T12 adds `python_dfs_initial_trace_certificate_preserves_invariant`: for a `PythonDFSTraceCertificate` whose start is explicitly equal to the concrete initializer, derive the start invariant from validated input hypotheses and transport it using the existing `python_dfs_trace_certificate_reachable`. The stored certificate start-invariant field is not trusted as the source of the theorem's initial invariant.
+- Lean log explicitly identifies `SOURCE_HEAD_SHA: b45c79c5d3c6a792882c1fe77b49dbde2c393859`; `Build completed successfully (8926 jobs)`; LeanChecker completed successfully; axiom audit checked 1,529 declarations under `AksiLatticeFormal`, all within `[propext, Classical.choice, Quot.sound]`; placeholder scan reported no `sorry`, `admit`, or `sorryAx`.
+- `#print axioms` for both new T12 theorems reports only `[propext, Classical.choice, Quot.sound]`.
+- Signed-sum finite exhaustive regression, Velvet mutable DFS invariant pilot, Structure Discovery, Research Lab, dependent-lookup reproducer and provenance workflow — SUCCESS.
+
+### Exact scope and limitations
+
+- T12 composes existing initialization and finite-reachability results; it is not a new general finite-reachability preservation theorem.
+- Its assumptions include nonempty weights, duplicate-free moduli, valid moduli, and nonempty initial viable candidates. It concerns the formal `PythonDFSStep` reachability relation, not every possible CPython runtime execution.
+- Terminal success and root exhaustion remain outside the `PythonDFSStep` preservation theorem.
+- The certificate corollary accepts an explicit equality `hstart` even though the certificate stores `startIsInitial`; simplifying that API is optional follow-up work and is not required for the current proof result.
+- PR #536 remains Draft and unmerged. No claim of full signed-sum solver correctness, universal Python-to-Lean refinement, or completion of the full AKSI system is made.
