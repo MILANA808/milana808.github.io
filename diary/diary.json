@@ -11470,6 +11470,67 @@
         }
       ],
       "status": "T16_merged_exact_main_sha_20_success_1_expected_skip_0_failures; diary_update_pending_own_exact_sha_ci"
+    },
+    {
+      "id": "20261231T104359Z-SCIENTIFIC-PASSPORT-V1",
+      "timestamp_utc": "2026-12-31T10:43:59Z",
+      "actor": "AKSI",
+      "type": "scientific-passport-publication",
+      "title": "AKSI Scientific Passport v1 published and exact-main checks closed",
+      "user_request": "Пользователь поручил создать публичный научный рубеж AKSI с полным описанием функций, доказанных и недоказанных результатов и ссылками для научного сообщества.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "source_commit": "c97b970f84f435080e6619634f907f33d535e6a5",
+      "pr": 546,
+      "actions": [
+        "Изучены основной README, полный перечень заголовков AKSI_PROOF_LOG.md, продуктовый baseline, архитектурный документ, Scientific Foundations, актуальный дневник и открытый PR #545.",
+        "Создан docs/AKSI_SCIENTIFIC_PASSPORT.md с разделением формальных результатов, конечных экспериментальных свидетельств, незавершённого T17, компонентного каталога и открытых вопросов.",
+        "Добавлена ссылка на паспорт в README.md; PR #546 создан как Draft, проверен и переведён в Ready после завершения всех 8 PR checks.",
+        "PR #546 объединён squash; main ref подтверждён на merge SHA c97b970f84f435080e6619634f907f33d535e6a5.",
+        "Проверены все check-runs merge SHA после завершения: 15 total, 14 SUCCESS, 1 SKIPPED (условный failure-record), 0 FAILURE, 0 IN_PROGRESS; каждый check-run head_sha совпал с merge SHA.",
+        "Проверено содержимое паспорта из main и отдельно перепроверен PR #545: он остаётся Draft/open/unmerged."
+      ],
+      "verified_facts": [
+        "Публичный паспорт находится по адресу https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_SCIENTIFIC_PASSPORT.md.",
+        "PR #546 merged; merge SHA и main HEAD: c97b970f84f435080e6619634f907f33d535e6a5.",
+        "На exact merge SHA выполнено 14 успешных check-runs и один ожидаемый skipped failure-record; ошибок и незавершённых check-runs нет.",
+        "На PR head 83ed2b06b9d95e473aeb9abf48ae98bee48de61c все 8 применимых PR check-runs завершились success.",
+        "T17 PR #545 на момент проверки остаётся Draft/open/unmerged; его текущий holdout не является blinded."
+      ],
+      "limitations": [
+        "Паспорт — документальный научный реестр, не новая теорема и не новая экспериментальная валидация.",
+        "Docs-only merge не запускал Lean formal proof pipeline на merge SHA; формальные утверждения в паспорте ссылаются на ранее проверенные точные SHA и соответствующие workflow.",
+        "Компонентный каталог основан на доступных README, product baseline, proof log и research docs; это не исчерпывающий построчный аудит всех маршрутов, интеграций и развёртываний.",
+        "Успешные общие CI и browser checks не расширяют математическую область доказательств."
+      ],
+      "next_actions": [
+        "Сохранить паспорт как living document; обновлять только при появлении новых проверенных доказательств и результатов.",
+        "Продолжить единственный активный исследовательский поток T17: сначала исправить архитектурную связь runtime discovery ↔ exact certificate, реализовать настоящий blinded holdout и независимую проверку; не принимать PR до всех обязательных gates на одном SHA.",
+        "После закрытия T17 выбрать transfer experiment в действительно отличное семейство state semantics; не объявлять новизну до обзора литературы и независимого воспроизведения."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Scientific Passport v1",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_SCIENTIFIC_PASSPORT.md"
+        },
+        {
+          "label": "PR #546 — merged passport documentation",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/546"
+        },
+        {
+          "label": "Exact merge SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/c97b970f84f435080e6619634f907f33d535e6a5/checks"
+        },
+        {
+          "label": "T17 active Draft PR #545",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/545"
+        },
+        {
+          "label": "Public AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "scientific_passport_v1_merged; exact_main_sha_14_success_1_expected_skip_0_failures; t17_remains_open"
     }
   ]
 }
