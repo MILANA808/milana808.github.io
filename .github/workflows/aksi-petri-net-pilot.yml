@@ -46,7 +46,7 @@ jobs:
               "Claim boundary: both solvers implement exact RREF; timings are environment-specific and do not show algorithmic superiority."
           ]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-              out.write("\\n".join(summary) + "\\n")
+              out.write("\n".join(summary) + "\n")
           PY
       - uses: actions/upload-artifact@v6
         with:
