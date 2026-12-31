@@ -133,6 +133,15 @@ test('independent random-like rows do not force a nontrivial relation', () => {
   assert.deepEqual(report.candidates, []);
 });
 
+test('discovery sandbox forbids the holdout generator, cases, and seed', () => {
+  const launcherPath = path.resolve(__dirname, '../t13_3_run_isolated_discovery.py');
+  const launcher = fs.readFileSync(launcherPath, 'utf8');
+  assert.match(launcher, /t13_3_generate_holdout_cases\.py/);
+  assert.match(launcher, /holdout-cases\.json/);
+  assert.match(launcher, /holdout-seed\.txt/);
+  assert.match(launcher, /visible_files/);
+});
+
 test('sealed workflow generates a fresh holdout only after isolated discovery', () => {
   const workflowPath = path.resolve(__dirname, '../../../.github/workflows/aksi-t13-3-sealed-blind.yml');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
