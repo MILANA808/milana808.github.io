@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - "research/lattice-lab/t13_3_*.py"
+      - "research/lattice-lab/t13_3_generate_holdout_cases.py"
+      - "research/lattice-lab/tests/test_t13_3_holdout_generator.py"
       - "research/lattice-lab/t13_3_*.js"
       - "research/lattice-lab/t13_3_*.cjs"
       - "research/structure-discovery/discovery.js"
@@ -18,16 +20,21 @@ permissions:
   actions: read
 jobs:
   training:
+    env:
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test fresh holdout generator against signed-sum solver
+        run: python research/lattice-lab/tests/test_t13_3_holdout_generator.py
       - name: Build source-verified training traces
         run: |
           python research/lattice-lab/t13_3_build_features.py \
             --cases research/lattice-lab/t13_3_training_cases.json \
+            --revision "$SOURCE_HEAD_SHA" \
             --output /tmp/aksi-t13-3-training.json
       - uses: actions/upload-artifact@v4
         with:
@@ -59,11 +66,10 @@ jobs:
           retention-days: 30
 
   independent-evaluator:
-    if: github.event_name == 'workflow_dispatch'
     needs: discovery
-    runs-on: ubuntu-latest
     env:
-      AKSI_T13_HOLDOUT_CASES_JSON: ${{ secrets.AKSI_T13_HOLDOUT_CASES_JSON }}
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -76,14 +82,16 @@ jobs:
         with:
           name: aksi-t13-3-discovery-report
           path: /tmp/aksi-t13-3-discovery
-      - name: Generate hidden HOLDOUT inside evaluator job only
+      - name: Generate fresh holdout after discovery, inside evaluator job only
         run: |
-          if [ -z "$AKSI_T13_HOLDOUT_CASES_JSON" ]; then
-            echo "::error::Set repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON to a JSON array of fresh holdout cases. No sealed experiment was run."
-            exit 1
-          fi
+          python research/lattice-lab/t13_3_generate_holdout_cases.py \
+            --cases-output /tmp/aksi-t13-3-holdout-cases.json \
+            --seed-output /tmp/aksi-t13-3-holdout-seed.txt \
+            --metadata-output /tmp/aksi-t13-3-holdout-metadata.json \
+            --count 32 \
+            --revision "$SOURCE_HEAD_SHA"
           python research/lattice-lab/t13_3_build_features.py \
-            --cases-env AKSI_T13_HOLDOUT_CASES_JSON \
+            --cases /tmp/aksi-t13-3-holdout-cases.json \
             --output /tmp/aksi-t13-3-holdout.json
       - name: Evaluate candidates with independent exact arithmetic
         run: |
@@ -102,9 +110,14 @@ jobs:
               'evaluation_sha256': report['evaluation_sha256'],
               'scope': 'finite-holdout-only'
           }, sort_keys=True))
+          metadata = json.load(open('/tmp/aksi-t13-3-holdout-metadata.json', encoding='utf-8'))
+          print(json.dumps({'holdout_case_count': metadata['case_count'], 'holdout_seed_sha256': metadata['seed_sha256']}))
           with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
-              out.write('## AKSI T13.3 independent evaluator\\n\\n')
-              out.write('Finite holdout only; this is not a universal proof.\\n\\n')
+              out.write('## AKSI T13.3 sealed independent evaluator\\n\\n')
+              out.write('Finite runtime-generated holdout only; this is not a universal proof.\\n\\n')
+              out.write(f"- Fresh cases: {metadata['case_count']}\\n")
+              out.write(f"- Seed SHA-256: {metadata['seed_sha256']}\\n")
+              out.write(f"- Holdout source: generated after discovery in evaluator job\\n\\n")
               for item in report['outcomes']:
                   out.write(f"- Candidate {item['candidate_index']}: {item['passing_rows']}/{item['checked_rows']} passed; accepted={item['accepted_on_finite_holdout']}\\n")
           PY
@@ -112,4 +125,12 @@ jobs:
         with:
           name: aksi-t13-3-evaluation
           path: /tmp/aksi-t13-3-evaluation.json
+          retention-days: 90
+      - name: Release reproduction seed after evaluation
+        uses: actions/upload-artifact@v4
+        with:
+          name: aksi-t13-3-holdout-reproduction-seed
+          path: |
+            /tmp/aksi-t13-3-holdout-seed.txt
+            /tmp/aksi-t13-3-holdout-metadata.json
           retention-days: 90
