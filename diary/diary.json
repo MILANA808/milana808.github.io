@@ -11342,6 +11342,69 @@
         }
       ],
       "status": "diary_commit_ci_15_success_2_skipped_0_failures; formal_pipeline_not_triggered_by_diary_path_filter; T16_inventory_complete_design_not_yet_implemented"
+    },
+    {
+      "id": "20261231T063243Z-T16-MAIN-CI-ACCEPTED",
+      "timestamp_utc": "2026-12-31T06:32:43Z",
+      "actor": "AKSI",
+      "type": "exact-main-ci-acceptance-and-research-checkpoint",
+      "title": "T16 rank/nullspace certificate merged; all exact-main checks green",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить работу без дополнительных напоминаний, строго по плану и с проверяемыми результатами.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 544,
+      "source_commit": "40beb9c5eeace0d463113221aabbcb707a9c97e1",
+      "merge_commit": "86361e6bdfed4aef19573567dc08ed13ea9fc374",
+      "actions": [
+        "Повторно прочитан полный diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; проверены последние T15/T16 checkpoints и незавершённые действия.",
+        "Проверен PR #544: merged=true; PR HEAD 40beb9c5eeace0d463113221aabbcb707a9c97e1; merge commit 86361e6bdfed4aef19573567dc08ed13ea9fc374.",
+        "На точном merge SHA получены все 21 check-runs: 20 SUCCESS, 1 SKIPPED (условный failure-record), 0 FAILURE, 0 IN_PROGRESS; все check-run head_sha совпадают с merge SHA.",
+        "Подтверждён Lean job: lake build --wfail, LeanChecker, axiom audit, T14/T15 проверки, генерация и компиляция T16 Lean rank/nullspace certificate, axiom reports и no-sorry/admit/sorryAx gate — все шаги success.",
+        "Подтверждён Velvet mutable DFS invariant pilot — success; Signed-sum exhaustive regression — success; deploy — success.",
+        "Проверен workflow: diary/diary.json не входит в paths фильтр AKSI Automated Proof Pipeline. Поэтому будущий diary-only commit не запускает Lean pipeline; T16 proof acceptance относится к merge SHA 86361e6..., а не автоматически к diary commit.",
+        "Сверена доказательная граница T16: Python генерирует точный integer inverse witness для pivot minor 15x15; Lean проверяет scaled left-inverse identity, кандидат в ядре и uniqueness up to scalar для конкретной 15x16 training matrix T15."
+      ],
+      "verified_facts": [
+        "PR #544 merged; source HEAD 40beb9c5eeace0d463113221aabbcb707a9c97e1; merge commit 86361e6bdfed4aef19573567dc08ed13ea9fc374.",
+        "Exact merge SHA: 21 check-runs = 20 success + 1 skipped (failure-record), 0 failures, 0 in progress; all run head_sha values match.",
+        "Lean build/checker/axiom audit and Velvet pilot completed successfully on the merge SHA.",
+        "T16 certificate proves a one-dimensional nullspace for the concrete T15 15x16 training matrix in that CI run."
+      ],
+      "limitations": [
+        "T16 is specific to the concrete 15x16 training matrix generated for the fixed finite four-bit parity protocol; it is not a generic invariant-discovery theorem.",
+        "Python is the witness producer; Lean checks the supplied finite exact identities. This does not prove generic discovery completeness or generalization beyond the fixed protocol.",
+        "The conditional failure-record check was skipped because no failure record needed creation; it is not counted as a successful execution.",
+        "The diary-only commit will not trigger AKSI Automated Proof Pipeline because diary/diary.json is excluded from its push paths filter. Do not claim Lean checks ran on the diary commit."
+      ],
+      "next_actions": [
+        "Verify this diary append commit and its applicable main checks; because diary-only paths do not trigger the Lean pipeline, distinguish the diary commit checks from the T16 proof checks on merge SHA 86361e6....",
+        "Continue from the diary's T16 next-action inventory: assess a genuinely different third state-semantics family with independent holdout and negative controls, without broad novelty claims.",
+        "Keep Issue #131 open until the owner explicitly migrates the real legacy vault or accepts the residual risk; do not claim remote migration.",
+        "Before any new implementation, inspect the complete diary and repository state, confirm no duplicate implementation/PR, and keep one active workstream."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #544 — T16 rank/nullspace certificate",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/544"
+        },
+        {
+          "label": "T16 merge commit and exact checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/86361e6bdfed4aef19573567dc08ed13ea9fc374/checks"
+        },
+        {
+          "label": "T16 merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/86361e6bdfed4aef19573567dc08ed13ea9fc374"
+        },
+        {
+          "label": "Lean proof pipeline run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52915704555"
+        },
+        {
+          "label": "Velvet pilot run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52915704555"
+        }
+      ],
+      "status": "T16_merged_exact_main_sha_20_success_1_expected_skip_0_failures; LeanChecker_axiom_audit_Velvet_and_deploy_success; diary_append_pending_CI"
     }
   ]
 }
