@@ -15,7 +15,7 @@ The certificate is a finite algebraic object. It does not encode a probability s
 - States are exactly the integers `0, ..., n-1`; this is the sole state ordering.
 - `n` is at least 2.
 - The transition matrix is dense and row-major with exactly `n` rows and exactly `n` entries per row. Dense encoding avoids ambiguous sparse-zero, duplicate-edge, and ordering semantics in v1.
-- Every rational is a pair `[numerator, denominator]` of canonical base-10 integer **strings**. The numerator grammar is `0` or an optional `-` followed by a nonzero digit and then digits; the denominator is a positive nonzero digit followed by digits. Numerator and denominator are coprime; zero is encoded only as `[\"0\",\"1\"]`. No plus sign, leading zero, negative zero, decimal, exponent, JSON number, whitespace, or negative denominator is accepted. String encoding avoids silent precision loss in JavaScript JSON number parsing; implementations must parse the decimal strings into arbitrary-precision integers.
+- Every rational is a pair `[numerator, denominator]` of canonical base-10 integer **strings**. The numerator grammar is `0` or an optional `-` followed by a nonzero digit and then digits; the denominator is a positive nonzero digit followed by digits. Numerator and denominator are coprime; zero is encoded only as `["0","1"]`. No plus sign, leading zero, negative zero, decimal, exponent, JSON number, whitespace, or negative denominator is accepted. String encoding avoids silent precision loss in JavaScript JSON number parsing; implementations must parse the decimal strings into arbitrary-precision integers.
 - Every entry is nonnegative, and every row sums exactly to one.
 - Boundary indices are strictly increasing, unique, in range, and contain at least two states. For v1, every boundary state is absorbing: its matrix row is exactly the corresponding unit row.
 - Boundary values are exact rationals using the same canonical encoding. At least two boundary values must differ; this makes the required observable nonconstant.
@@ -30,23 +30,23 @@ The certificate is a finite algebraic object. It does not encode a probability s
   "schema_version": 1,
   "state_count": 5,
   "transition": [
-    [[\"1\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"]],
-    [[\"1\",\"3\"],[\"0\",\"1\"],[\"1\",\"3\"],[\"1\",\"3\"],[\"0\",\"1\"]],
-    [[\"0\",\"1\"],[\"1\",\"2\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"1\",\"2\"]],
-    [[\"0\",\"1\"],[\"1\",\"4\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"3\",\"4\"]],
-    [[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"1\",\"1\"]]
+    [["1","1"],["0","1"],["0","1"],["0","1"],["0","1"]],
+    [["1","3"],["0","1"],["1","3"],["1","3"],["0","1"]],
+    [["0","1"],["1","2"],["0","1"],["0","1"],["1","2"]],
+    [["0","1"],["1","4"],["0","1"],["0","1"],["3","4"]],
+    [["0","1"],["0","1"],["0","1"],["0","1"],["1","1"]]
   ],
   "boundary": [
     {"state":0,"value":["0","1"]},
     {"state":4,"value":["1","1"]}
   ],
-  "observable": [[\"0\",\"1\"],[\"5\",\"9\"],[\"7\",\"9\"],[\"8\",\"9\"],[\"1\",\"1\"]],
+  "observable": [["0","1"],["5","9"],["7","9"],["8","9"],["1","1"]],
   "uniqueness": {
     "claimed": true,
     "inverse_of_i_minus_q": [
-      [[\"4\",\"3\"],[\"4\",\"9\"],[\"4\",\"9\"]],
-      [[\"2\",\"3\"],[\"11\",\"9\"],[\"2\",\"9\"]],
-      [[\"1\",\"3\"],[\"1\",\"9\"],[\"10\",\"9\"]]
+      [["4","3"],["4","9"],["4","9"]],
+      [["2","3"],["11","9"],["2","9"]],
+      [["1","3"],["1","9"],["10","9"]]
     ]
   }
 }
