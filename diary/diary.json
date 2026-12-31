@@ -10461,10 +10461,10 @@
         "No measured runtime/baseline comparison or implementation-to-Lean refinement is claimed."
       ],
       "next_actions": [
-        "Correct T14 README, proof log, and diary to include this third run and reconcile earlier stale run counts.",
-        "Add a fair fixed-budget benchmark against an explicit exact nullspace baseline and trivial candidates; report runtime and correctness separately.",
-        "Add more independent seeds and then transfer to a genuinely different state-semantics family.",
-        "Keep PR #540 Draft and unmerged until the remaining gates are satisfied."
+        "Design a fair fixed-budget benchmark that compares the AKSI discovery engine with an explicit exact baseline on identical generated matrices; separate correctness, runtime, and search-budget measurements.",
+        "Add independent fresh seeds and report recovery/false-positive rates with confidence intervals only when the sample size supports them.",
+        "Transfer to a genuinely different state-semantics family and formalize the mapping.",
+        "Keep PR #540 Draft and unmerged until benchmark, transfer, and implementation-to-Lean refinement gates are satisfied."
       ],
       "artifacts": [
         {
@@ -10480,7 +10480,7 @@
           "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
         }
       ],
-      "status": "three_fresh_seed_runs_passed; benchmark_and_unrelated_domain_transfer_pending"
+      "status": "three_fresh_seed_runs_passed_and_documented; benchmark_and_unrelated_domain_transfer_pending"
     }
   ]
 }
