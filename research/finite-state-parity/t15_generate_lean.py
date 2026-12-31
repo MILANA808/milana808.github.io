@@ -187,6 +187,8 @@ theorem polynomial_sequence_preserves (state : State) (moves : List Move) :
     ((sequence_preserves state moves) h)
   rw [before_zero, after_zero]
 
+#print axioms training_rows_shape
+#print axioms training_rows_annihilated
 #print axioms recovered_coefficients_width
 #print axioms polynomial_zero_iff_invariant
 #print axioms step_preserves
