@@ -538,3 +538,98 @@ The clean integration includes the final `AksiLatticeFormal.lean` proof source, 
 - They do not, by themselves, justify pruning a branch; any pruning rule still needs a separate proof that excluded states cannot reach a goal.
 
 Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Their proof code is in main; their stale diary history was not merged.
+
+
+## T14 — Petri-net weighted conservation (2026-12-31; exact-head verified)
+
+- Draft PR: [#540](https://github.com/MILANA808/milana808.github.io/pull/540).
+- Exact tested source HEAD: `8a26b4071ba7b22a0e08b300161896299bb4f02d`.
+- Formal module: `research/lattice-lab/formal/PetriNetInvariant.lean`.
+- Added `AksiPetriNet.one_step_conservation`: if a transition delta has zero weighted total, applying it preserves the weighted marking total.
+- Added `AksiPetriNet.sequence_conservation`: the same quantity is preserved after any finite list of transition deltas, provided each delta satisfies the zero-weighted-total premise.
+- Both theorems are generic in finite place count, integer weight vector, initial marking, and transition-delta list. The theorem-specific axiom check passed within `[propext, Classical.choice, Quot.sound]`.
+- Exact-head [Automated Proof Pipeline](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091733) passed, including `lake build --wfail`, LeanChecker, full axiom audit, theorem-specific axiom report, POP constructive-axiom check, real Python DFS trace compilation, and placeholder scan.
+- Exact-head [T14 pilot tests](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091745) passed. The candidate recovered from Network A is `[1,2,3,5]` (rank 3, nullity 1), validates on all three Network B transitions, and rejects a mutated transition with residual `3` and an unweighted candidate with residual `1`.
+- Exact source SHA check-runs: 19/19 SUCCESS; every check-run head SHA matched the tested source SHA. [Commit](https://github.com/MILANA808/milana808.github.io/commit/8a26b4071ba7b22a0e08b300161896299bb4f02d).
+
+**Claim boundary:** this is a deterministic public-fixture pilot, not a sealed blind experiment. Petri-net P-invariants are established prior art. The Lean theorem is conditional on each transition delta having zero weighted total; it does not establish that an arbitrary real network satisfies that premise. No novelty, external replication, or runtime refinement is claimed.
+
+**Next:** add a post-discovery CSPRNG holdout isolated from the discovery runtime, independent exact evaluation, and a separately generated transfer network. Keep PR #540 Draft until those gates pass on one exact SHA.
+
+
+## T14 — post-discovery sealed holdout and generated-network transfer (2026-12-31)
+
+- Exact source HEAD: `499149bf3fd66ae00cfb636a8bb661cd2b790a58`.
+- Workflow: [AKSI T14 Petri-net Sealed Holdout, run 52883571903](https://github.com/MILANA808/milana808.github.io/actions/runs/52883571903).
+- Training artifact contained five opaque coordinates, ten transition-delta rows, and a commitment hash; it did not serialize the generating weight vector. The invariant is mathematically derivable from the training matrix, so no cryptographic secrecy claim is made about the invariant itself.
+- The discovery process ran in a network-disabled Node 22 container. Its exact visible file set was the discovery CLI, the existing `research/structure-discovery/discovery.js`, runner, and training JSON. Generator, evaluator, workflow, tests, seed and holdout paths were absent. Source was read-only; output was a separate writable mount; UID 65534; all capabilities dropped; no-new-privileges; 512 MB; one CPU; 64 PIDs.
+- Discovery returned primitive candidate `[14,23,21,9,22]`; independent Python Fraction-RREF derived the same unique nullspace vector (rank 4, nullity 1) and verified the SHA-256 commitment.
+- After discovery, the evaluator generated a fresh 256-bit CSPRNG seed and two new transition sets. Network A passed 32/32; Network B passed 32/32 after coordinate permutation `[1,4,2,0,3]`. No holdout transition overlapped the training set up to sign. Both canonical firing sequences were enabled and preserved the weighted total.
+- Negative controls: a changed transition was rejected with residual `14`; the all-ones candidate was rejected. Raw holdout rows were not uploaded; reproduction seed and metadata were released only after evaluation.
+- Holdout seed SHA-256: `d91900f27966679b620487cb3c03ecc90a9abec4ff8aaf62302bad2e7f529408`.
+- Evaluation SHA-256: `1f6348ef7055e4c5736565b0ce4f66291b92a4646ed36bf236d59de9625a74ff`.
+- Exact source SHA check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched `499149bf3fd66ae00cfb636a8bb661cd2b790a58`.
+
+**Failure and repair:** the first isolated-discovery attempt on predecessor SHA `d6d1da9fce2916dd6718c5eb1a6e9a4092c0216b` failed because the container-created candidate file had mode `0600`, preventing the host evaluator from reading it. The CLI output mode was corrected to `0644`; the isolated discovery and evaluator then passed on the exact source SHA above.
+
+**Claim boundary:** this is one finite post-discovery holdout in the Petri-net P-invariant family. Network B is a generated coordinate-permuted transfer within the same mathematical family, not an unrelated-domain transfer. P-invariants are established prior art. No novelty, external replication, universal theorem, or runtime-to-Lean refinement is claimed.
+
+**Next:** measure direct matrix-nullspace and trivial baselines over repeated fresh seeds; then transfer to a genuinely different state-semantics family. Keep PR #540 Draft until those gates are complete.
+
+
+## T14 — second fresh-seed sealed run (2026-12-31)
+
+- Workflow: [run 52884111593](https://github.com/MILANA808/milana808.github.io/actions/runs/52884111593).
+- Exact source HEAD: `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`.
+- New training network: five opaque coordinates, ten transitions, rank 4, nullity 1. Discovered candidate `[11,22,12,14,15]`; independent Fraction-RREF recovered the same vector and verified the commitment.
+- New post-discovery holdout: Network A 32/32 passed; Network B 32/32 passed after coordinate permutation `[3,4,1,0,2]`. Both canonical firing sequences enabled and conserved the weighted total; no overlap with training transitions up to sign.
+- Negative controls: mutation rejected with residual `11`; all-ones candidate rejected.
+- Holdout seed SHA-256: `4eb3e70655c614d277c0fe56d54af13eab5ef08902c4645a96565b39bac94adf`.
+- Evaluation SHA-256: `cfaf3914a8770ce9741eac25120e090e360d361f09d54ac739a3da07e5fb3f39`.
+- Exact source SHA check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
+
+This is a second finite run of the same Petri-net invariant task, not an external replication or sufficient sample for a robust statistical reliability claim.
+
+
+## T14 — third fresh-seed sealed run (2026-12-31)
+
+- Workflow: [run 52884720731](https://github.com/MILANA808/milana808.github.io/actions/runs/52884720731).
+- Exact source HEAD: `3bc7a437f9b6cf72f491196c44e44ab232a2b31a`.
+- Candidate: `[12,8,13,21,3]`; the independent evaluator accepted it against its independently reconstructed nullspace.
+- Network A: 32/32 fresh transitions passed. Network B: 32/32 passed after coordinate permutation `[3,4,1,0,2]`.
+- Negative controls: mutated transition rejected; unweighted candidate rejected.
+- Holdout seed SHA-256: `5155e042e490f013f799b49a235d8120594c2d558fc4cb283f93d5d1f9082c55`.
+- Evaluation SHA-256: `365889aa268ba6f76c4cca4d479ebafc2de5725cda9f2ef0e0ee92862312db38`.
+- Exact source SHA check-runs: 26 total, 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
+- Across three distinct fresh seeds, 192/192 finite post-discovery transitions passed. This remains a small finite pilot within one Petri-net invariant family, not an unrelated-domain transfer or robust statistical reliability estimate.
+
+
+## T14 — fourth fresh-seed holdout and fixed-budget solver parity benchmark (2026-12-31)
+
+- Exact source SHA: `f21f4dcd65cd697d5e225391f0a87ab2050cd99a`.
+- [T14 sealed workflow run 52893454023](https://github.com/MILANA808/milana808.github.io/actions/runs/52893454023) passed training preparation, isolated discovery, and independent evaluation.
+- The independent evaluator accepted candidate `[16,14,19,12,17]`. Network A passed 32/32 fresh transitions; Network B passed 32/32 after coordinate permutation `[1,3,4,2,0]`. Both canonical firing sequences were enabled; no training/holdout overlap was found up to sign.
+- Mutation control was rejected with residual `16`; the unweighted candidate was rejected.
+- Holdout seed SHA-256: `abdb7dc1e9996bca6f970fd7aff17efa81002c2df7f34a7234f7340e0d1a8397`.
+- Evaluation SHA-256: `3ac5c10f4f38689a4aa1078ee4c7d1fb0419513c7c97ae17641ef9afb6b6925a`.
+- Four distinct fresh seeds now cover 256/256 finite holdout transitions across the same Petri-net P-invariant family. This is not an unrelated-domain transfer or a statistically adequate reliability estimate.
+
+### Fixed-budget exact-solver parity
+
+- Added `research/petri-net-discovery/t14_baseline_benchmark.py` and registered it in the T14 pilot workflow.
+- The benchmark used 25 deterministic matrices at widths 5, 8, 12, 16 and 20, 560 total input rows, three exact solves per implementation per instance, and identical matrices/feature order for the JS BigInt solver and independent Python Fraction-RREF oracle.
+- CI run [52893453862](https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862) passed 25/25 exact candidate matches; zero mismatches and zero all-ones false acceptances.
+- JS BigInt RREF mean: 7.866638 ms; Python Fraction-RREF mean: 7.77233 ms on that runner. These are environment-specific measurements and not a general speed ranking.
+- Benchmark report SHA-256: `d9a0488bc5e7cc2fd6d22607053f0f62565e03acc164290663f671faa8c9a319`.
+
+### Exact-SHA formal verification
+
+- The current source SHA `f21f4dcd65cd697d5e225391f0a87ab2050cd99a` had 26 check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched.
+- `lake build --wfail` completed successfully (8,926 jobs); LeanChecker passed; full axiom audit covered 1,528 `AksiLatticeFormal` declarations within `[propext, Classical.choice, Quot.sound]`.
+- The six PetriNet declarations, including `petri_sequence_preserves_weighted_total`, passed theorem-specific axiom inspection; reported axioms were within the allowlist.
+- Placeholder scan passed for `AksiLatticeFormal.lean` and `PetriNetInvariant.lean`; no `sorry`, `admit`, or `sorryAx` was found.
+- The one skipped job, `register_from_owner_issue`, is guarded by an `issues.opened` event from the repository owner with a matching request title; it is not applicable to this pull-request event.
+
+**Claim boundary:** P-invariants and nullspace/RREF are established prior art. The JS engine and Python oracle both implement exact RREF, so this benchmark establishes cross-implementation parity, not algorithmic superiority. Four finite generated runs remain within one Petri-net family. No unrelated-domain transfer, external replication, or end-to-end discovery-runtime-to-Lean certificate refinement is established.
+
+**Next:** transfer the candidate pipeline to a genuinely different state-semantics family; then bind emitted certificates to concrete Lean transition premises. Keep PR #540 Draft and unmerged until those gates are independently verified.

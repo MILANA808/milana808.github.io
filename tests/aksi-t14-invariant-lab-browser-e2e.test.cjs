@@ -1,0 +1,23 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {chromium}=require("playwright");
+(async()=>{const browser=await chromium.launch({headless:true});try{
+ const context=await browser.newContext(),page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:4173/")?r.continue():r.abort());
+ await page.goto("http://127.0.0.1:4173/t14-invariant-lab.html",{waitUntil:"networkidle"});
+ await page.getByRole("status").filter({hasText:"Общая спецификация загружена"}).waitFor();
+ const response=await page.request.get("http://127.0.0.1:4173/research/petri-net-discovery/t14_state_rewrite_spec.json"),manifest=await response.json();
+ assert.equal(response.status(),200);assert.equal(await page.locator("[data-move]").count(),manifest.moves.length);
+ assert.deepEqual(await page.locator("[data-move]").evaluateAll(ns=>ns.map(n=>n.dataset.move)),manifest.moves.map(m=>m.name));
+ assert.equal(await page.locator("#energy").textContent(),"Инвариант = 13");
+ await page.getByRole("button",{name:"flip-x"}).click();assert.equal(await page.locator("#state").textContent(),"Состояние: (-2, 3)");
+ await page.getByRole("button",{name:"swap"}).click();assert.equal(await page.locator("#state").textContent(),"Состояние: (3, -2)");
+ assert.equal(await page.locator("#energy").textContent(),"Инвариант = 13");
+ await page.getByRole("button",{name:"Контрольная мутация: x + 1"}).click();
+ assert.equal(await page.locator("#state").textContent(),"Состояние: (4, -2)");assert.equal(await page.locator("#energy").textContent(),"Инвариант = 20");
+ assert.match(await page.locator("#log").textContent(),/ΔI = 7/);assert.match(await page.locator("#manifest").textContent(),/SHA-256 [0-9a-f]{64}/);assert.deepEqual(errors,[]);
+ const bad=await context.newPage();await bad.route("**/research/petri-net-discovery/t14_state_rewrite_spec.json",r=>r.fulfill({status:200,contentType:"application/json",body:'{"schema":"aksi.t14-state-rewrite-spec.v1","schema":"tampered","state_arity":2}'}));
+ await bad.goto("http://127.0.0.1:4173/t14-invariant-lab.html",{waitUntil:"networkidle"});
+ await bad.getByRole("status").filter({hasText:"Дублирующийся JSON-ключ"}).waitFor();assert.equal(await bad.locator("[data-move]").count(),0);assert.equal(await bad.locator("#reset").isDisabled(),true);
+ console.log("T14 browser lab shared-manifest, BigInt transitions, mutation and duplicate-key fail-closed checks passed");
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,24 @@
+{
+  "schema": "aksi.t14-state-rewrite-spec.v1",
+  "semantic_family": "integer-pair reversible rewrite system",
+  "state_arity": 2,
+  "feature_names": ["x", "y", "x^2", "x*y", "y^2"],
+  "reference_invariant_coefficients": ["0", "0", "1", "0", "1"],
+  "moves": [
+    {
+      "name": "flip-x",
+      "lean_constructor": "flipX",
+      "outputs": [{"source": 0, "sign": -1}, {"source": 1, "sign": 1}]
+    },
+    {
+      "name": "flip-y",
+      "lean_constructor": "flipY",
+      "outputs": [{"source": 0, "sign": 1}, {"source": 1, "sign": -1}]
+    },
+    {
+      "name": "swap",
+      "lean_constructor": "swap",
+      "outputs": [{"source": 1, "sign": 1}, {"source": 0, "sign": 1}]
+    }
+  ]
+}

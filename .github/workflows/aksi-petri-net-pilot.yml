@@ -1,0 +1,57 @@
+name: AKSI T14 Petri-net semantic conservation pilot
+
+on:
+  pull_request:
+    paths:
+      - "research/petri-net-discovery/**"
+      - "research/structure-discovery/discovery.js"
+      - ".github/workflows/aksi-petri-net-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  petri-net-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run exact-arithmetic discovery, transfer and mutation tests
+        run: node --test research/petri-net-discovery/*.test.cjs
+      - name: Validate hash-bound state-rewrite certificate code generation
+        run: python -m unittest discover -s research/petri-net-discovery/tests -p 'test_t14_state_rewrite_lean_codegen.py' -v
+      - name: Compare JavaScript BigInt solver with independent Python Fraction oracle
+        run: |
+          python research/petri-net-discovery/t14_baseline_benchmark.py --output /tmp/t14-baseline-benchmark.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path("/tmp/t14-baseline-benchmark.json").read_text())
+          if report["mismatches"] or report["trivial_all_ones_false_acceptances"]:
+              raise SystemExit("T14 baseline parity or negative-control check failed")
+          summary = [
+              "## T14 fixed-budget exact-solver parity benchmark",
+              "",
+              f"- Instances: {report['instance_count']}; widths: {report['widths']}; input rows: {report['total_input_rows']}.",
+              f"- Exact candidate matches: {report['exact_candidate_matches']}/{report['instance_count']}.",
+              f"- All-ones false acceptances: {len(report['trivial_all_ones_false_acceptances'])}.",
+              f"- JS BigInt RREF mean: {report['javascript_bigint_rref_mean_ms']} ms.",
+              f"- Python Fraction RREF mean: {report['python_fraction_rref_mean_ms']} ms.",
+              f"- Report SHA-256: {report['report_sha256']}.",
+              "",
+              "Claim boundary: both solvers implement exact RREF; timings are environment-specific and do not show algorithmic superiority."
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(summary) + "\n")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-baseline-benchmark
+          path: /tmp/t14-baseline-benchmark.json
+          retention-days: 90
