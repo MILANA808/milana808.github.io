@@ -538,3 +538,20 @@ The clean integration includes the final `AksiLatticeFormal.lean` proof source, 
 - They do not, by themselves, justify pruning a branch; any pruning rule still needs a separate proof that excluded states cannot reach a goal.
 
 Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Their proof code is in main; their stale diary history was not merged.
+
+
+## T14 — Petri-net weighted conservation (2026-12-31; exact-head verified)
+
+- Draft PR: [#540](https://github.com/MILANA808/milana808.github.io/pull/540).
+- Exact tested source HEAD: `8a26b4071ba7b22a0e08b300161896299bb4f02d`.
+- Formal module: `research/lattice-lab/formal/PetriNetInvariant.lean`.
+- Added `AksiPetriNet.one_step_conservation`: if a transition delta has zero weighted total, applying it preserves the weighted marking total.
+- Added `AksiPetriNet.sequence_conservation`: the same quantity is preserved after any finite list of transition deltas, provided each delta satisfies the zero-weighted-total premise.
+- Both theorems are generic in finite place count, integer weight vector, initial marking, and transition-delta list. The theorem-specific axiom check passed within `[propext, Classical.choice, Quot.sound]`.
+- Exact-head [Automated Proof Pipeline](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091733) passed, including `lake build --wfail`, LeanChecker, full axiom audit, theorem-specific axiom report, POP constructive-axiom check, real Python DFS trace compilation, and placeholder scan.
+- Exact-head [T14 pilot tests](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091745) passed. The candidate recovered from Network A is `[1,2,3,5]` (rank 3, nullity 1), validates on all three Network B transitions, and rejects a mutated transition with residual `3` and an unweighted candidate with residual `1`.
+- Exact source SHA check-runs: 19/19 SUCCESS; every check-run head SHA matched the tested source SHA. [Commit](https://github.com/MILANA808/milana808.github.io/commit/8a26b4071ba7b22a0e08b300161896299bb4f02d).
+
+**Claim boundary:** this is a deterministic public-fixture pilot, not a sealed blind experiment. Petri-net P-invariants are established prior art. The Lean theorem is conditional on each transition delta having zero weighted total; it does not establish that an arbitrary real network satisfies that premise. No novelty, external replication, or runtime refinement is claimed.
+
+**Next:** add a post-discovery CSPRNG holdout isolated from the discovery runtime, independent exact evaluation, and a separately generated transfer network. Keep PR #540 Draft until those gates pass on one exact SHA.
