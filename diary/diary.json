@@ -11666,6 +11666,60 @@
         }
       ],
       "status": "t17_randomized_post_discovery_holdout_and_runtime_candidate_lean_certificate_pipeline_implemented; feasibility_and_replay_passed; formal_exact_sha_gate_pending"
+    },
+    {
+      "id": "20261231T120552Z-T17-FORMAL-ERROR-AND-REPAIR",
+      "timestamp_utc": "2026-12-31T12:05:52Z",
+      "actor": "AKSI",
+      "type": "verification-failure-root-cause-and-repair",
+      "title": "T17 formal run caught four incomplete swap proofs; list-sum normalization repaired",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t17-list-permutation",
+      "pr": 545,
+      "source_commit": "16aca782f945e5892c8a8a16604f412d94e74b31",
+      "correction_of": "20261231T120336Z-T17-RUNTIME-LEAN-BLIND-HOLDOUT",
+      "actions": [
+        "Correction: the preceding checkpoint's phrase 'formal workflow pending' was stale by the time that diary commit was written; the first formal job had already completed with failure, but its full log had not yet been retrieved.",
+        "Inspected the full failed job log for run 52960791494 / job 163972860587. lake build --wfail completed successfully (8,926 jobs), LeanChecker succeeded, and axiom audit covered 1,528 declarations within the allowlist.",
+        "Runtime artifact generation succeeded; strict generator succeeded; tampered-candidate, tampered-matrix and duplicate-key rejection tests all succeeded.",
+        "The dedicated T17 Lean source check failed in four candidate swap theorems because ring was applied while List.sum expressions remained opaque. The log reported unsolved list-sum equalities and sorryAx on those failed theorem declarations.",
+        "Patched all four swap proofs by explicitly reducing List.sum with simp only [List.sum_cons, List.sum_nil] before invoking ring.",
+        "Committed the repair as PR head 16aca782f945e5892c8a8a16604f412d94e74b31; a fresh exact-head CI cycle started."
+      ],
+      "verified_facts": [
+        "First formal run 52960791494 failed only in the final dedicated T17 theorem/certificate step; the preceding lake build, LeanChecker and root axiom audit succeeded.",
+        "Exact failure locations in T17ListSwap.lean were lines 59, 65, 69 and 75; all were caused by unnormalized List.sum goals after rewriting.",
+        "The failed theorem outputs depended on sorryAx because the `ring` tactic did not close the goals; this was not accepted.",
+        "The repair commit is 16aca782f945e5892c8a8a16604f412d94e74b31.",
+        "The first run's feasibility workflow had already passed 8,192 randomized transitions and deterministic replay on source SHA 8008e8e8872ad2df29caa1fd549d174e75983dd5.",
+        "Main diary commit bf096047cfb07d75d5114eca42e2c83bfb6eeada has 17 check-runs: 15 SUCCESS, 2 SKIPPED, 0 FAILURE, 0 IN_PROGRESS."
+      ],
+      "limitations": [
+        "The repair has not yet been accepted: the new exact-head formal workflow on 16aca782f945e5892c8a8a16604f412d94e74b31 is still running at the time of this record.",
+        "Do not transfer any result from the failed 8008e8e SHA to the repaired 16aca782 SHA.",
+        "No merge has been performed."
+      ],
+      "next_actions": [
+        "Inspect the new exact-head formal job logs after completion; verify all T17 theorems, generated runtime certificate, axiom allowlist and placeholder scan.",
+        "Require every check-run on exact PR HEAD 16aca782f945e5892c8a8a16604f412d94e74b31 to be completed with success; if any failure remains, inspect the root cause and repair.",
+        "After PR exact-head gates close, append a final T17 status entry and decide whether the bounded pilot is eligible for merge; preserve all limitations.",
+        "Verify the new main diary commit's own check-runs; diary-only commits do not trigger the Lean proof pipeline."
+      ],
+      "artifacts": [
+        {
+          "label": "Failed formal workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52960791494"
+        },
+        {
+          "label": "Repair commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/16aca782f945e5892c8a8a16604f412d94e74b31"
+        },
+        {
+          "label": "Repair exact-SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/16aca782f945e5892c8a8a16604f412d94e74b31/checks"
+        }
+      ],
+      "status": "first_formal_run_failure_root_cause_recorded_and_four_swap_proofs_repaired; new_exact_sha_CI_pending; no_merge"
     }
   ]
 }
