@@ -41,9 +41,10 @@ function run() {
   if (validateCandidate([1,1,1,0,0,0],[mutation]).valid ||
       validateCandidate([0,0,0,1,1,1],[mutation]).valid) throw Error('mutation accepted');
   return {schema:'aksi.t17-list-feasibility.v1',rank, nullity:found.nullity,
-    trainingRows:training.length,holdoutRows:holdout.length,
+    trainingRows:training.length,trainingMatrix:training,featureNames:names,
+    holdoutRows:holdout.length,
     candidates:found.candidates.map(c=>c.coefficients),negativeControls:'passed',
-    scope:'deterministic feasibility; holdout not blinded; no Lean certificate'};
+    scope:'deterministic feasibility; randomized post-discovery evaluation is a separate workflow step'};
 }
 if (require.main === module) console.log(JSON.stringify(run(),null,2));
 module.exports = {run};
