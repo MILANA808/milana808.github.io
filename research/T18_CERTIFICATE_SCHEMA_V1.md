@@ -138,3 +138,92 @@ The initial implementation should deliberately target small, auditable certifica
 ## 9. Decision
 
 This document is a reviewable schema proposal, not an accepted/frozen interface. No runtime or Lean implementation should begin until the open decisions are closed, the independent evaluator boundary is reviewed, and the holdout protocol is operationally credible. T18 remains a validation of established finite Markov-chain mathematics, not a novelty claim.
+
+
+## 6.2 Proposed single-pass parser contract (review draft; not implementation)
+
+The v1 parser should be one bounded recursive-descent parser over the raw input, not a duplicate-key pre-scan followed by `Lean.Json.parse`. It must construct the small typed certificate representation directly. The parser must not call `Lean.Json.parse` on untrusted certificate bytes at any point.
+
+### Input boundary and proposed limits
+
+The following values are a concrete review proposal derived from the v1 dimensions and field grammar. They remain provisional until benchmarked on the pinned Lean 4.34.1 toolchain and independently reviewed:
+
+| Resource | Proposed maximum | Enforcement point |
+|---|---:|---|
+| Raw input | 262,144 bytes (256 KiB) | Before UTF-8 decoding |
+| State count | 8 | Before matrix allocation |
+| Matrix entries | 64 | Before matrix allocation |
+| Nesting depth | 8 containers | Before entering a container |
+| Total JSON values/tokens | 4,096 | Before consuming each value/token |
+| Decoded object-key UTF-8 bytes | 64 | While decoding a key |
+| Decoded JSON string UTF-8 bytes | 256 | While decoding a string |
+| Rational numerator/denominator digits | 256 ASCII digits | Before bigint construction |
+| JSON integer token length | 2 digits for v1 schema integers | Before numeric conversion |
+| Inverse witness dimensions | at most 6 × 6 | Before witness allocation |
+
+The byte limit is checked on the original byte array before any decoded string or syntax tree is allocated. Reject a UTF-8 BOM (EF BB BF) explicitly. Decode UTF-8 with the pinned `String.fromUTF8?` API; failure rejects the input. The parser then traverses that bounded decoded input. No Unicode normalization is performed: JSON strings compare by their decoded Unicode scalar sequence, as required for escaped-equivalent key detection.
+
+The JSON grammar accepted by this parser is intentionally narrower than general JSON:
+- Whitespace is exactly JSON whitespace: space, tab, LF, and CR.
+- Values are objects, arrays, strings, `true`, `false`, `null`, or integer number tokens.
+- Number tokens use the JSON integer grammar only. Reject decimal points, exponent markers, leading zeroes (except the token `0`), and negative zero. Schema fields that require integers additionally enforce their field-specific range.
+- Rational components are JSON strings and use the canonical integer-string grammar in §2. They are never parsed as JSON numeric values.
+- Reject trailing non-whitespace after the single top-level object.
+- Reject invalid escapes, unescaped control characters, malformed surrogate pairs, unterminated strings, missing separators, and trailing commas.
+
+### Parser state machine
+
+Maintain a cursor into the bounded decoded input and monotone counters for consumed values/tokens and current container depth. Every increment checks its limit before continuing. The parser has mutually recursive routines for value, object, array, and string; recursion is permitted only while the depth counter is below 8. A failed parse returns a structured error and no partial certificate.
+
+For each object:
+1. Require an opening brace and increment/check depth.
+2. Create a fresh bounded set of decoded keys for this object.
+3. Decode each key with the same JSON string decoder used for values; enforce the 64-byte key cap while decoding.
+4. Before parsing the associated value, compare the decoded key against every key already seen in this object. Reject immediately on equality. This catches ordinary duplicates and escaped-equivalent duplicates such as `"a"` and `"\\u0061"`.
+5. Reject a key not in the exact allowlist for that object's schema position. This avoids retaining arbitrary untrusted key/value trees.
+6. Parse the value using the field-specific expected type and bounds; require comma or closing brace exactly.
+7. Decrement depth on successful close.
+
+For each array:
+1. Require an opening bracket and increment/check depth.
+2. Parse only the expected element type and expected/maximum element count for the schema position.
+3. Reject an element before allocation if it would exceed the expected count or global token budget.
+4. Require comma or closing bracket exactly; reject trailing commas.
+5. Decrement depth on successful close.
+
+For each string:
+- Decode escapes directly, including the JSON escape table and valid UTF-16 surrogate pairs; reject lone high/low surrogates.
+- Enforce decoded UTF-8 byte length incrementally, before appending beyond the cap.
+- For rational strings, accept only ASCII bytes matching the canonical integer grammar and check digit count before constructing arbitrary-precision integers.
+- For schema keys, compare decoded values, not their raw source slices.
+
+For each number:
+- Parse the JSON integer grammar lexically before conversion.
+- Enforce the two-digit schema-integer token cap before numeric conversion, then validate the field range (for example, schema version exactly 1 and state count 3 through 8).
+- Reject `-0`, decimal points, and exponent notation lexically. No JSON number is ever used to represent a rational.
+
+The typed parser must reject unknown fields at every object depth, require every mandatory field exactly once, and enforce the exact shape for `uniqueness`: either `{"claimed":false}` with no other field, or `{"claimed":true,"inverse_of_i_minus_q":[...]}` with the exact bounded matrix shape. It must reject duplicate keys before interpreting any field value. The resulting typed structure contains only the schema fields; it must not preserve arbitrary JSON values.
+
+### Required parser tests before implementation acceptance
+
+The test corpus must assert both rejection and the intended error class. At minimum:
+- duplicate root keys, duplicate nested keys, and escaped-equivalent duplicate keys;
+- same duplicate at first, middle, and last positions in objects;
+- unknown key at each object level;
+- malformed escape, lone high surrogate, lone low surrogate, valid surrogate pair, raw control character, and unterminated string;
+- leading-zero integer, negative zero, decimal, exponent, plus sign, and overlong schema integer;
+- raw byte length at 262,143 / 262,144 / 262,145 bytes;
+- depth at 7 / 8 / 9 containers;
+- token count at 4,095 / 4,096 / 4,097;
+- key length at 63 / 64 / 65 decoded UTF-8 bytes;
+- ordinary string length at 255 / 256 / 257 decoded UTF-8 bytes;
+- rational digit count at 255 / 256 / 257 before bigint construction;
+- BOM, invalid leading byte, isolated continuation byte, truncated multi-byte sequence, overlong UTF-8, and encoded surrogate;
+- missing separator, trailing comma, extra top-level value, and trailing garbage;
+- valid certificate at each supported dimension, with and without the inverse witness.
+
+The parser benchmark must record peak memory and elapsed time for the largest accepted certificate and all just-over-limit cases on the pinned Lean 4.34.1 toolchain. If the implementation cannot demonstrate that rejection happens before the corresponding large allocation, reduce the limit or change the implementation. These limits must not be described as validated until those measurements and tests are checked into the repository.
+
+### Review decision
+
+This section narrows the design to one auditable parser contract. It does not establish that a parser exists, that these limits are optimal, or that the contract has independent approval. Keep the schema status as proposed until an independent reviewer signs off and the pinned-toolchain benchmark/test evidence is available.
