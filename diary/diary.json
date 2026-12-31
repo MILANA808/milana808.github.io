@@ -11160,6 +11160,66 @@
         }
       ],
       "status": "c9c1da_exact_sha_30_checks_29_success_1_expected_skip_0_failures; browser_lab_shared_manifest_and_playwright_passed; diary_commit_revalidation_pending"
+    },
+    {
+      "id": "20261231T052441Z-T15-MERGED-AND-CORTEX-541",
+      "timestamp_utc": "2026-12-31T05:24:41Z",
+      "actor": "AKSI",
+      "type": "exact-main-ci-acceptance-and-security-follow-up",
+      "title": "T15 merged and exact main CI green; Cortex #541 merged with explicit user-data migration boundary",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 542,
+      "source_commit": "5e549fc04b8f072123a94ded264734d03e63d450",
+      "actions": [
+        "Перечитан опубликованный diary/diary.json и сверены его последние записи с актуальным состоянием main, PR и issues. Выявлено, что опубликованный дневник отставал от текущих T15 и Cortex изменений; добавлена текущая запись.",
+        "Проверен main ref: он указывает на merge commit T15 5e549fc04b8f072123a94ded264734d03e63d450.",
+        "Проверены все 21 check-run на точном main SHA: 20 SUCCESS, 1 SKIPPED, 0 FAILURE, 0 IN_PROGRESS; все относятся к этому SHA.",
+        "Подтверждены успешные Lean build/checker/axiom audit, Velvet mutable DFS invariant pilot, Bot Browser E2E, Research Lab и deployment.",
+        "Перепроверен PR #542: merged=true; merge commit совпадает с main SHA. Зафиксирована граница T15: finite Boolean parity benchmark, oracle-assisted evaluator/codegen; не универсальное открытие произвольных инвариантов.",
+        "Перепроверен Issue #131 и история комментариев. PR #541 уже слит merge commit 71792928700d25650efca2aebd34a35537ec12ef после 9/9 exact-head checks.",
+        "В Issue #131 добавлен комментарий с актуальным статусом PR #541 и остаточным риском: реальные пользовательские localStorage данные не читались и не мигрировались; старые plaintext поля остаются до явной миграции владельцем.",
+        "Issue #131 оставлен открытым: синтетические browser regression tests не заменяют явную миграцию реального пользовательского vault."
+      ],
+      "verified_facts": [
+        "main SHA: 5e549fc04b8f072123a94ded264734d03e63d450.",
+        "Exact main SHA check-runs: 21 total, 20 SUCCESS, 1 SKIPPED, 0 FAILURE, 0 IN_PROGRESS.",
+        "PR #542 merged; merge commit 5e549fc04b8f072123a94ded264734d03e63d450.",
+        "T15 automated proof pipeline, Lean build --wfail, LeanChecker, axiom audit, Velvet pilot, browser E2E and Research Lab completed successfully on the exact main SHA.",
+        "PR #541 merged at 71792928700d25650efca2aebd34a35537ec12ef after 9/9 exact-head checks.",
+        "Issue #131 remains open because actual user browser localStorage has not been inspected or migrated; application fail-closed patch does not scrub old plaintext data at rest."
+      ],
+      "limitations": [
+        "T15 is a finite Boolean parity experiment, not a new mathematical result or a generic oracle-free arbitrary-discovery-to-Lean pipeline.",
+        "T15 evaluator and Lean code generator compare the discovered vector with a fixed parity oracle; this oracle-assisted boundary must accompany public claims.",
+        "No actual user Cortex vault has been accessed or migrated. User-side explicit migration remains necessary for existing legacy plaintext metadata.",
+        "Same-origin XSS and compromised browser sessions remain outside the browser-side encryption protection boundary."
+      ],
+      "next_actions": [
+        "Continue from the merged T15 baseline; design a follow-up that removes the fixed expected-coefficient oracle from evaluator/codegen, or explicitly formalizes a generic certificate schema before claiming arbitrary discovery-to-Lean transfer.",
+        "Use a genuinely different third state-semantics family with independently sealed holdout and negative controls; keep mathematical novelty claims out unless independently established.",
+        "Keep Issue #131 open until the owner explicitly migrates their real legacy vault or explicitly accepts the at-rest residual risk; do not claim the vault was migrated remotely.",
+        "Verify the diary append commit and every required main CI gate on its exact SHA before treating the diary update as published and validated."
+      ],
+      "artifacts": [
+        {
+          "label": "T15 merge commit and checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/5e549fc04b8f072123a94ded264734d03e63d450/checks"
+        },
+        {
+          "label": "PR #542",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/542"
+        },
+        {
+          "label": "Cortex PR #541",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/541"
+        },
+        {
+          "label": "Issue #131",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "T15_exact_main_sha_20_success_1_expected_skip_0_failures; PR541_merged; issue131_open_for_real_user_localstorage_migration"
     }
   ]
 }
