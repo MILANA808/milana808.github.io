@@ -109,8 +109,11 @@ def dotProduct (left right : List Int) : Int :=
 def trainingRowsAnnihilated : Bool :=
   trainingDeltaRows.all (fun row => dotProduct row recoveredCoefficients == 0)
 
+def trainingRowsHaveWidth : Bool :=
+  trainingDeltaRows.all (fun row => row.length == 16)
+
 theorem training_rows_shape :
-    trainingDeltaRows.length = 15 ∧ ∀ row ∈ trainingDeltaRows, row.length = 16 := by
+    trainingDeltaRows.length = 15 ∧ trainingRowsHaveWidth = true := by
   decide
 
 theorem training_rows_annihilated : trainingRowsAnnihilated = true := by
