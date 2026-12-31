@@ -140,3 +140,29 @@ Implementation acceptance later requires all relevant checks on one exact SHA: `
 **Not yet accepted:** a concrete graph fixture, a unique solution witness, any code, Lean theorem, experiment result, or scientific novelty claim.
 
 **Next safe action:** construct and independently solve two or more small candidate kernels by hand/exact arithmetic; verify that the nonconstant Dirichlet solution is unique; then freeze the first training/holdout protocol before implementation.
+
+
+## 10. Preliminary exact fixtures (public design examples, not holdout)
+
+Two small instances were checked with exact rational arithmetic to ensure the proposed target is non-vacuous and has a unique nonconstant solution under the stated boundary values. These examples are public and must **not** be reused as sealed holdout data.
+
+### Fixture A — four states
+
+State order is (0,1,2,3). States 0 and 3 are absorbing with values 0 and 1. The nonzero transition probabilities are:
+- (P(0,0)=1), (P(3,3)=1);
+- (P(1,0)=1/3), (P(1,2)=2/3);
+- (P(2,1)=1/4), (P(2,3)=3/4).
+
+The candidate is (h=(0,3/5,9/10,1)). All four rows sum to one and exact multiplication gives (Ph=h). On transient states, (I-Q) has determinant (5/6\ne0), so the two interior values are uniquely determined by the boundary values.
+
+### Fixture B — five states
+
+State order is (0,1,2,3,4). States 0 and 4 are absorbing with values 0 and 1. The nonzero transition probabilities are:
+- (P(0,0)=1), (P(4,4)=1);
+- (P(1,0)=1/2), (P(1,2)=1/2);
+- (P(2,1)=1/3), (P(2,3)=2/3);
+- (P(3,2)=1/4), (P(3,4)=3/4).
+
+The candidate is (h=(0,3/8,3/4,15/16,1)). All five rows sum to one and exact multiplication gives (Ph=h). The transient matrix (I-Q) has determinant (2/3\ne0), so the interior solution is unique.
+
+These checks validate only the arithmetic of the two displayed finite fixtures. They do not constitute a Lean proof, a sealed holdout, an independent external replication, a general solver-completeness result, or a hitting-probability theorem. The two examples are development fixtures and must be excluded from future blind evaluation.
