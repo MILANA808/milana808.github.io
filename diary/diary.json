@@ -12059,6 +12059,45 @@
         }
       ],
       "status": "prior_t18_head_ci_closed_12_success_1_conditional_skip; browser_e2e_and_lean_reproducer_success; notation_typo_corrected; new_head_ci_pending"
+    },
+    {
+      "id": "20261231T124746Z-T18-EXPECTATION-NOTATION-CLARITY",
+      "timestamp_utc": "2026-12-31T12:47:46Z",
+      "actor": "AKSI",
+      "type": "documentation-notation-correction",
+      "title": "T18 expectation identity notation simplified to plain E notation",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "384764dd34f16d302f5620fe40e7f4ecaa530ed3",
+      "actions": [
+        "Reviewed the prior notation correction and found that the TeX escape sequence itself had been doubled in the Markdown source.",
+        "Replaced that expression with unambiguous plain notation E[h(X_{t+1}) | X_t] = h(X_t), avoiding escape ambiguity.",
+        "No mathematical claim, Lean code, runtime code, or fixture was changed."
+      ],
+      "verified_facts": [
+        "The source line now states the conditional-expectation identity as E[h(X_{t+1}) | X_t] = h(X_t).",
+        "The documentation change commit is 384764dd34f16d302f5620fe40e7f4ecaa530ed3."
+      ],
+      "limitations": [
+        "The previous exact-SHA CI result does not apply to this new commit or the diary commit that follows.",
+        "The exact-head CI checks for the updated branch must complete before the documentation gate can be called closed."
+      ],
+      "next_actions": [
+        "Audit all checks on the resulting exact branch HEAD.",
+        "Keep PR #549 Draft and unmerged pending completed checks and independent design review."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Expectation notation correction",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/384764dd34f16d302f5620fe40e7f4ecaa530ed3"
+        }
+      ],
+      "status": "expectation_notation_simplified; latest_sha_ci_pending"
     }
   ]
 }
