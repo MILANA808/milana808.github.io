@@ -171,7 +171,8 @@ Every transition is enabled at its point of firing, and every transition
 has equal weighted input and output totals. -/
 theorem petri_sequence_preserves_weighted_total
     {n : ℕ}
-    (weights marking : Fin n → ℤ)
+    (weights : Fin n → ℤ)
+    (marking : Fin n → ℕ)
     (transitions : List (PetriTransition n))
     (henabled : EnabledSequence marking transitions)
     (hbalanced : ∀ transition, transition ∈ transitions →
@@ -211,5 +212,6 @@ theorem petri_sequence_preserves_weighted_total
 #print axioms balanced_transition_delta_zero
 #print axioms firing_eq_add_delta
 #print axioms petri_firing_preserves_weighted_total
+#print axioms petri_sequence_preserves_weighted_total
 
 end AksiPetriNet
