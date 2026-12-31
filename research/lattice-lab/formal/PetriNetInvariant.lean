@@ -38,18 +38,21 @@ theorem sequence_conservation
     (hdelta : ∀ delta, delta ∈ deltas → weightedTotal weights delta = 0) :
     weightedTotal weights (applyDeltas marking deltas) =
       weightedTotal weights marking := by
+  revert hdelta
   induction deltas generalizing marking with
   | nil =>
+      intro _
       rfl
   | cons delta rest ih =>
-      simp only [applyDeltas]
+      intro hdelta
       have hhead : weightedTotal weights delta = 0 := hdelta delta (by simp)
       have hrest : ∀ d, d ∈ rest → weightedTotal weights d = 0 := by
         intro d hd
         exact hdelta d (by simp [hd])
       calc
-        weightedTotal weights (applyDeltas (fun i => marking i + delta i) rest)
-            = weightedTotal weights (fun i => marking i + delta i) := ih _ hrest
+        weightedTotal weights (applyDeltas marking (delta :: rest))
+            = weightedTotal weights (applyDeltas (fun i => marking i + delta i) rest) := rfl
+        _ = weightedTotal weights (fun i => marking i + delta i) := ih _ hrest
         _ = weightedTotal weights marking :=
           one_step_conservation weights marking delta hhead
 
