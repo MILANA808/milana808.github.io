@@ -555,3 +555,23 @@ Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Th
 **Claim boundary:** this is a deterministic public-fixture pilot, not a sealed blind experiment. Petri-net P-invariants are established prior art. The Lean theorem is conditional on each transition delta having zero weighted total; it does not establish that an arbitrary real network satisfies that premise. No novelty, external replication, or runtime refinement is claimed.
 
 **Next:** add a post-discovery CSPRNG holdout isolated from the discovery runtime, independent exact evaluation, and a separately generated transfer network. Keep PR #540 Draft until those gates pass on one exact SHA.
+
+
+## T14 — post-discovery sealed holdout and generated-network transfer (2026-12-31)
+
+- Exact source HEAD: `499149bf3fd66ae00cfb636a8bb661cd2b790a58`.
+- Workflow: [AKSI T14 Petri-net Sealed Holdout, run 52883571903](https://github.com/MILANA808/milana808.github.io/actions/runs/52883571903).
+- Training artifact contained five opaque coordinates, ten transition-delta rows, and a commitment hash; it did not serialize the generating weight vector. The invariant is mathematically derivable from the training matrix, so no cryptographic secrecy claim is made about the invariant itself.
+- The discovery process ran in a network-disabled Node 22 container. Its exact visible file set was the discovery CLI, the existing `research/structure-discovery/discovery.js`, runner, and training JSON. Generator, evaluator, workflow, tests, seed and holdout paths were absent. Source was read-only; output was a separate writable mount; UID 65534; all capabilities dropped; no-new-privileges; 512 MB; one CPU; 64 PIDs.
+- Discovery returned primitive candidate `[14,23,21,9,22]`; independent Python Fraction-RREF derived the same unique nullspace vector (rank 4, nullity 1) and verified the SHA-256 commitment.
+- After discovery, the evaluator generated a fresh 256-bit CSPRNG seed and two new transition sets. Network A passed 32/32; Network B passed 32/32 after coordinate permutation `[1,4,2,0,3]`. No holdout transition overlapped the training set up to sign. Both canonical firing sequences were enabled and preserved the weighted total.
+- Negative controls: a changed transition was rejected with residual `14`; the all-ones candidate was rejected. Raw holdout rows were not uploaded; reproduction seed and metadata were released only after evaluation.
+- Holdout seed SHA-256: `d91900f27966679b620487cb3c03ecc90a9abec4ff8aaf62302bad2e7f529408`.
+- Evaluation SHA-256: `1f6348ef7055e4c5736565b0ce4f66291b92a4646ed36bf236d59de9625a74ff`.
+- Exact source SHA check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched `499149bf3fd66ae00cfb636a8bb661cd2b790a58`.
+
+**Failure and repair:** the first isolated-discovery attempt on predecessor SHA `d6d1da9fce2916dd6718c5eb1a6e9a4092c0216b` failed because the container-created candidate file had mode `0600`, preventing the host evaluator from reading it. The CLI output mode was corrected to `0644`; the isolated discovery and evaluator then passed on the exact source SHA above.
+
+**Claim boundary:** this is one finite post-discovery holdout in the Petri-net P-invariant family. Network B is a generated coordinate-permuted transfer within the same mathematical family, not an unrelated-domain transfer. P-invariants are established prior art. No novelty, external replication, universal theorem, or runtime-to-Lean refinement is claimed.
+
+**Next:** measure direct matrix-nullspace and trivial baselines over repeated fresh seeds; then transfer to a genuinely different state-semantics family. Keep PR #540 Draft until those gates are complete.
