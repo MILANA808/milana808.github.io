@@ -22,8 +22,7 @@ theorem kernel_coordinates (a b c d e f : Int)
 
 theorem kernel_converse (a d : Int) :
     rows.all (fun row => dot row [a,a,a,d,d,d] == 0) = true := by
-  simp [rows, dot]
-  omega
+  simp [rows, dot] <;> omega
 
 theorem basis_independent (a d : Int)
     (h : [a,a,a,d,d,d] = [0,0,0,0,0,0]) : a = 0 ∧ d = 0 := by
