@@ -11011,6 +11011,86 @@
         }
       ],
       "status": "6eee2ad_exact_sha_26_checks_25_success_1_expected_skip_0_failures; shared_spec_js_lean_codegen_and_7_plus_7_tests_passed; diary_commit_revalidation_pending"
+    },
+    {
+      "id": "20261231T043034Z-T14-RUNTIME-EXAMPLES-LEAN-EXACT-HEAD",
+      "timestamp_utc": "2026-12-31T04:30:34Z",
+      "actor": "AKSI",
+      "type": "runtime-to-lean-finite-correspondence-and-exact-head-verification",
+      "title": "T14: 48 JS runtime transitions now checked by generated Lean theorem; exact HEAD efbb82 green",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "efbb82acef46b0b4b936b29a480e123a405003b2",
+      "workflow_run_ids": [
+        52901317721,
+        52901317681,
+        52901317899,
+        52901317686
+      ],
+      "actions": [
+        "После предыдущего Lean compile failure в runtime_transition_examples_match заменён неудачный by decide на simp [applyMove]. Причина была в невозможности синтезировать Decidable для большой конъюнкции; исправление проверено на новом exact SHA.",
+        "JS transfer runner включает 48 concrete runtime_examples (move, before, after) в certificate; Python Lean generator проверяет их соответствие manifest move relation и генерирует theorem runtime_transition_examples_match.",
+        "В generated Lean theorem проверяет все 48 JS-produced holdout transitions против Lean applyMove, созданного из того же manifest.",
+        "На exact SHA efbb82acef46b0b4b936b29a480e123a405003b2 theorem runtime_transition_examples_match compiled; все пять generated state-rewrite theorem axiom reports содержат только [propext].",
+        "Полный exact-head CI завершён: 29 SUCCESS, один ожидаемый SKIPPED, ноль failures; все check-run head_sha совпадают.",
+        "Добавлена интерактивная страница t14-invariant-lab.html с BigInt состояниями, операциями и журналом точных изменений энергии; границы формальной проверки указаны прямо на странице.",
+        "Browser E2E прошёл, включая legacy Cortex migration, shared memory и prompt-context tests.",
+        "Обновлено описание PR #540 с exact SHA, runtime theorem, benchmark, sealed Petri result, UI и оставшимися ограничениями. PR остаётся Draft и unmerged."
+      ],
+      "verified_facts": [
+        "Exact SHA efbb82acef46b0b4b936b29a480e123a405003b2: 30 check-runs, 29 SUCCESS, 1 expected SKIPPED, 0 failures; no pending checks; PR #540 head matches.",
+        "Automated Proof Pipeline run 52901317721 passed; lake build --wfail completed 8,926 jobs; LeanChecker passed; full axiom audit covered 1,528 declarations; all six PetriNet theorem-specific audits passed; POP audit, Python DFS trace compilation and placeholder scan passed.",
+        "All five AksiStateRewriteTransfer theorem axiom reports contain only [propext], including runtime_transition_examples_match.",
+        "Generated state-rewrite certificate SHA-256 4126304a8075be07a417522d44f25cc4dc41ecc514c261ba919f1b302ed7b62d; manifest SHA-256 bf1e8b31aa1d1f7fb6d78226b61ba6a2015fe125ecb481676ed6c898eb7b73cb; 48 runtime examples.",
+        "Node tests 29/29 and Python codegen tests 8/8 passed.",
+        "Petri sealed candidate [19,21,2,9,4]; Network A/B 32/32; mutation residual 19 rejected; unweighted candidate rejected; evaluation SHA-256 c0063d8bc41d13dd81ff89ee0b115b0a9d313c778bc68f141fec2519361bec9d; seed SHA-256 4767fda21071487e122934bc1d592daea25b986a993264fdcb9bbb58c97df710.",
+        "Benchmark: 25/25 exact matches over 560 rows; zero mismatches and all-ones false acceptances; JS mean 6.351669 ms, Python mean 5.883037 ms; report SHA-256 dd3c87adbe1d0006604140c4af6ec3c919886360e97963983334b47db489e240.",
+        "Browser E2E run 52901317686 passed, including browser-level legacy Cortex migration and shared-memory/prompt-context flows.",
+        "PR #540 remains Draft and unmerged; PR body updated to exact SHA efbb82."
+      ],
+      "limitations": [
+        "runtime_transition_examples_match proves only the 48 recorded JS runtime examples, not the entire JavaScript interpreter for all possible inputs.",
+        "The browser lab is a demonstrator and currently has a separate display-layer move map; it should consume the shared manifest directly.",
+        "Integer-pair holdout is public deterministic, not sealed; x²+y² is standard mathematics.",
+        "Petri Network B remains a coordinate permutation within the same family; no novelty or algorithmic superiority claim.",
+        "Issue #131 derived-data exposure audit (stateFlat/previewHash) remains open; passing legacy migration E2E does not close it."
+      ],
+      "next_actions": [
+        "Revalidate the new diary commit exact SHA; do not transfer the efbb82 CI result to the new HEAD.",
+        "Make the browser lab consume the shared t14_state_rewrite_spec.json directly and remove duplicated display-layer move semantics.",
+        "Create an isolated post-discovery integer-pair holdout with hidden seed/evaluator and independent evaluation.",
+        "Transfer to a third genuinely different state-semantics family.",
+        "Refine Petri-net certificates against concrete enabled firing premises in Lean and increase fresh-seed trials.",
+        "Return to Cortex issue #131 after the current T14 chain is closed."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit efbb82",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/efbb82acef46b0b4b936b29a480e123a405003b2"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52901317721"
+        },
+        {
+          "label": "T14 sealed Petri holdout",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52901317681"
+        },
+        {
+          "label": "T14 exact-solver benchmark",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52901317899"
+        },
+        {
+          "label": "Browser E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52901317686"
+        }
+      ],
+      "status": "efbb82_exact_sha_30_checks_29_success_1_expected_skip_0_failures; 48_runtime_examples_checked_by_lean; ui_lab_added; diary_commit_revalidation_pending"
     }
   ]
 }
