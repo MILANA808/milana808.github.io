@@ -29,9 +29,9 @@ a{color:var(--muted)}
 <div class="note">Classical <b>quantum-inspired</b> browser stack. Не QPU. Не научный «first in world».</div>
 <div class="card"><h2>Статус</h2><pre id="st">…</pre></div>
 <div class="card"><h2>1. Cortex fidelity vault</h2>
-<div class="row"><input id="pw" type="password" value="aksi"><input id="doc" style="flex:1" placeholder="текст"><button class="p" id="btnIn">ingest</button></div>
+<div class="row"><input id="pw" type="password" autocomplete="current-password" placeholder="Пароль Cortex (введите вручную)"><input id="doc" style="flex:1" placeholder="текст"><button class="p" id="btnIn">ingest</button></div>
 <div class="row"><input id="vq" style="flex:1" placeholder="поиск"><button id="btnVq">search</button></div>
-<pre id="vOut">—</pre></div>
+<pre id="vOut">Для чтения старого хранилища введите его прежний пароль. Для новых записей нужен пароль от 12 символов.</pre></div>
 <div class="card"><h2>2. Think</h2>
 <div class="row"><input id="tq" style="flex:1" value="что в памяти"><button class="p" id="btnThink">think</button></div>
 <pre id="tOut">—</pre></div>
@@ -60,8 +60,18 @@ a{color:var(--muted)}
   function paint(){el("st").textContent=j(O.status());} paint();
   if(window.AKSI_CAPSULE)AKSI_CAPSULE.remember("Organism online");
   if(window.AKSI_HRR)AKSI_HRR.get().add("hrr trace");
-  el("btnIn").onclick=async function(){el("vOut").textContent=j(await O.vaultIngest(el("doc").value||"secret",el("pw").value||"aksi"));paint();};
-  el("btnVq").onclick=async function(){el("vOut").textContent=j(await O.vaultSearch(el("vq").value||"secret",el("pw").value||"aksi"));};
+  el("btnIn").onclick=async function(){
+    var password=el("pw").value;
+    if(!password || password.length<12){el("vOut").textContent="Для новой записи нужен введённый пароль не короче 12 символов.";return;}
+    try{el("vOut").textContent=j(await O.vaultIngest(el("doc").value,password));paint();}
+    catch(e){el("vOut").textContent=j({ok:false,error:String(e.message||e)});}
+  };
+  el("btnVq").onclick=async function(){
+    var password=el("pw").value;
+    if(!password){el("vOut").textContent="Введите прежний пароль вручную для доступа к старому хранилищу.";return;}
+    try{el("vOut").textContent=j(await O.vaultSearch(el("vq").value,password));}
+    catch(e){el("vOut").textContent=j({ok:false,error:String(e.message||e)});}
+  };
   el("btnThink").onclick=async function(){el("tOut").textContent=j(await O.think(el("tq").value,{password:el("pw").value}));};
   el("btnZenoOn").onclick=function(){el("xOut").textContent=j(O.zenoConfigure(3000));};
   el("btnZenoOff").onclick=function(){el("xOut").textContent=j(O.zenoConfigure(0));};
