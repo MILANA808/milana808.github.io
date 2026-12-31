@@ -47,3 +47,12 @@ test('Organism clears the session password when legacy vault decryption fails', 
   assert.equal(kernel.password, null);
   assert.equal(kernel.cleared, true);
 });
+
+test('both published Cortex kernel entrypoints use the same encrypted-metadata implementation', () => {
+  const lower = fs.readFileSync('aksi-cortex-kernel.js', 'utf8');
+  const upper = fs.readFileSync('AKSICortexKernel.js', 'utf8');
+  assert.equal(upper, lower);
+  assert.match(lower, /metaIvB64/);
+  assert.match(lower, /metaCtB64/);
+  assert.doesNotMatch(lower, /stateFlat: stateToFlat\(state\), previewHash: previewHash, chars: piece\.length/);
+});
