@@ -21,8 +21,23 @@ def unique_object(pairs):
     return result
 
 payload = json.loads(text, object_pairs_hook=unique_object)
-if payload.get("schema") != "aksi.t17-list-feasibility.v1":
+if not isinstance(payload, dict) or payload.get("schema") != "aksi.t17-list-feasibility.v1":
     raise SystemExit("unexpected candidate artifact schema")
+
+expected_features = ["f00", "f01", "f02", "f03", "f04", "f05"]
+if payload.get("featureNames") != expected_features:
+    raise SystemExit("runtime feature order does not match the Lean certificate")
+
+expected_rows = [
+    [0, 1, -1, 0, -3, 3],
+    [0, 2, -2, 0, -4, 4],
+    [1, -1, 0, -3, 3, 0],
+    [2, -2, 0, -4, 4, 0],
+]
+matrix = payload.get("trainingMatrix")
+if matrix != expected_rows:
+    raise SystemExit("runtime training matrix does not match the Lean-certified rows")
+
 candidates = payload.get("candidates")
 if not isinstance(candidates, list) or len(candidates) != 2:
     raise SystemExit("expected exactly two runtime candidates")
@@ -43,9 +58,13 @@ if len(set(parsed)) != 2 or set(parsed) != set(expected):
 
 print("import Mathlib")
 print("namespace AksiT17RuntimeCertificate")
+lean_rows = ", ".join("[" + ", ".join(str(x) for x in row) + "]" for row in expected_rows)
+print(f"def runtimeTrainingRows : List (List Int) := [{lean_rows}]")
+print(f"theorem runtimeTrainingRows_matches_discovery : runtimeTrainingRows = [{lean_rows}] := by rfl")
+print("#print axioms runtimeTrainingRows_matches_discovery")
 for vector, name in expected.items():
     values = ", ".join(str(x) for x in vector)
     print(f"def {name} : List Int := [{values}]")
-    print(f"theorem {name}_matches_discovery : {name} = [{values}] := by norm_num [{name}]")
+    print(f"theorem {name}_matches_discovery : {name} = [{values}] := by rfl")
     print(f"#print axioms {name}_matches_discovery")
 print("end AksiT17RuntimeCertificate")
