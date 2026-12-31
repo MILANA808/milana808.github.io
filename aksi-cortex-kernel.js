@@ -241,7 +241,7 @@
     var body = String(text == null ? "" : text).trim();
     if (!body) throw new Error("AKSICortexKernel.ingestDocument: empty text");
     if (!password || String(password).length < 12) throw new Error("AKSICortexKernel.ingestDocument: password must be at least 12 characters");
-    this._password = String(password);
+    this.setSessionPassword(String(password));
     var pieces = [], i, piece, pack, state, digest, previewHash, entry, last = null;
     if (body.length <= MAX_CHUNK) pieces.push(body);
     else for (i = 0; i < body.length; i += MAX_CHUNK) pieces.push(body.slice(i, i + MAX_CHUNK));
