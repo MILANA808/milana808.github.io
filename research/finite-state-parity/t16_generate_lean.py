@@ -141,7 +141,7 @@ theorem nullspace_unique_up_to_candidate (v : Fin 16 → Int)
   have hmul : inverseScale * (v i.succ - candidateCoeff i.succ * v 0) = 0 := hid.symm
   have hdiff : v i.succ - candidateCoeff i.succ * v 0 = 0 :=
     (mul_eq_zero.mp hmul).resolve_left inverse_scale_ne_zero
-  exact sub_eq_zero.mp hdiff
+  simpa [mul_comm] using sub_eq_zero.mp hdiff
 
 theorem nullspace_vectors_are_scalar_multiples (v : Fin 16 → Int)
     (h : ∀ i : Fin 15, rowDot i v = 0) :
