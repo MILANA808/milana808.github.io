@@ -61,14 +61,14 @@ Evidence: [Automated proof pipeline](https://github.com/MILANA808/milana808.gith
 2. Add a post-discovery CSPRNG-generated holdout whose generator, seed, and cases are absent from the discovery runtime.
 3. Use an independent evaluator to check every holdout transition and publish hashes/provenance after evaluation.
 4. **COMPLETED** on the exact SHA above: generic one-step and finite-sequence conservation theorems compile; the theorem-specific axiom check, full Lean build/checker/axiom audit, and placeholder scan pass.
-5. Transfer the recovered candidate to a second network with a different transition structure and record both successful and mutated counterexamples.
+5. Transfer the recovered candidate to a separately generated second network with a different transition structure and record successful and mutated counterexamples. The visible Network B fixture is only a deterministic regression, not the independent transfer benchmark.
 6. Compare against a constant/trivial baseline and a direct matrix-nullspace baseline; report candidate recovery, false-positive rejection, time, and exact search budget.
 7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any research contribution would have to be a measured, reproducible improvement in the end-to-end discovery/proof/transfer workflow.
 
 ## Explicit non-claims
 
 - No sealed holdout has been run in this pilot.
-- No Lean theorem is claimed by this PR.
+- The generic conditional Lean preservation theorems are included; they do not establish that an arbitrary network satisfies the zero-weighted-delta premise.
 - No arbitrary semantic feature extraction is claimed: place token counts are the declared domain coordinates.
 - No universal Petri-net analysis or completeness of the candidate search is claimed.
 - No new mathematical result or novelty is claimed.
