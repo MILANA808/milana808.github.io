@@ -10246,6 +10246,76 @@
         }
       ],
       "status": "t10_3_t11_t12_integrated_main_exact_sha_checks_green"
+    },
+    {
+      "id": "20261231T-T14-PETRI-NET-LEAN-PILOT",
+      "timestamp_utc": "2026-12-31T01:58:08.441Z",
+      "actor": "AKSI",
+      "type": "formal-proof-and-research-pilot",
+      "title": "T14 Petri-net weighted conservation pilot and generic Lean sequence theorem verified",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "8a26b4071ba7b22a0e08b300161896299bb4f02d",
+      "actions": [
+        "Started T14 on a semantic state-transition domain distinct from signed-sum DFS traces; reused the existing exact-rational/BigInt nullspace engine.",
+        "Added deterministic public-fixture Network A training transitions with opaque place-coordinate names; discovery receives only transition-delta rows and opaque names.",
+        "Added a separate Network B transition set, canonical no-self-loop Petri transition semantics with explicit input-token enabling checks, and a concrete firing-sequence regression.",
+        "Added mutation and false-candidate controls; the exact residual checker rejects a mutated transition and the unweighted token-count candidate.",
+        "Added generic Lean theorems AksiPetriNet.one_step_conservation and AksiPetriNet.sequence_conservation for arbitrary finite place count, integer weights, initial marking, and transition-delta lists.",
+        "Extended the automated proof workflow to compile the Lean module, inspect theorem-specific axioms against the repository allowlist, and scan the module for sorry/admit/sorryAx.",
+        "Ran T14, Structure Discovery, automated Lean proof, Velvet, Python regression, Lean provenance, browser, static and repository checks on exact source SHA 8a26b4071ba7b22a0e08b300161896299bb4f02d."
+      ],
+      "verified_facts": [
+        "Network A training matrix has rank 3 and nullity 1; the exact candidate is [1,2,3,5] up to canonical sign.",
+        "The recovered candidate validates on all three Network B transition deltas.",
+        "The canonical Petri firing sequence checks input-place enabling before each transition and preserves the weighted marking total.",
+        "A mutated transition is rejected at index 3 with exact residual 3; the unweighted all-ones candidate is rejected with residual 1.",
+        "Lean compiled one_step_conservation and sequence_conservation; theorem-specific axiom audit passed under [propext, Classical.choice, Quot.sound].",
+        "Exact source SHA 8a26b4071ba7b22a0e08b300161896299bb4f02d completed 19/19 check-runs successfully; every check-run head_sha matched that exact SHA."
+      ],
+      "limitations": [
+        "This is a deterministic public-fixture pilot, not a sealed blind experiment; fixtures and expected coefficient vector are visible.",
+        "Petri-net P-invariants are established prior art; no novelty claim is made.",
+        "Place-token coordinates are declared by the experiment; arbitrary semantic feature extraction is not demonstrated.",
+        "Lean proves conditional preservation from the zero-weighted-delta premise; it does not prove arbitrary real networks or runtimes satisfy that premise.",
+        "Network B is a separately specified fixture, not an independently authored or independently generated external benchmark.",
+        "No external replication or implementation-to-formal-model refinement is established."
+      ],
+      "next_actions": [
+        "Implement a post-discovery CSPRNG holdout generator whose seed, generator, and cases are absent from the discovery runtime.",
+        "Run an independent exact evaluator on every generated holdout transition and retain failures, minimized counterexamples, and hashes.",
+        "Transfer the recovered candidate to a separately generated network with a different transition structure and negative mutation controls.",
+        "Compare constant/trivial and direct matrix-nullspace baselines; report candidate recovery, false-positive rejection, compute budget, and runtime.",
+        "Keep PR #540 Draft until sealed holdout, independent evaluation, and generated-network transfer pass on one exact SHA."
+      ],
+      "artifacts": [
+        {
+          "label": "T14 Draft PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/8a26b4071ba7b22a0e08b300161896299bb4f02d"
+        },
+        {
+          "label": "Automated Lean proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52882091733"
+        },
+        {
+          "label": "T14 discovery/transfer/mutation tests",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52882091745"
+        },
+        {
+          "label": "Structure discovery and Lean compilation",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52882091742"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52882091726"
+        }
+      ],
+      "status": "t14_finite_semantic_pilot_and_generic_lean_sequence_theorem_verified_exact_sha_sealed_holdout_pending"
     }
   ]
 }
