@@ -19,6 +19,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: research/lattice-lab/formal
@@ -31,45 +37,42 @@ jobs:
           axiom-audit: true
           axiom-audit-root: AksiLatticeFormal
           axiom-audit-allow: propext,Classical.choice,Quot.sound
-      - name: Check T17 list-swap theorems and axioms
+      - name: Generate candidate artifact from the runtime discovery engine
+        run: node research/list-permutation/t17_feasibility.cjs > /tmp/t17-candidates.json
+      - name: Generate strict Lean certificate from exact runtime output
+        run: python3 research/list-permutation/t17_emit_lean.py /tmp/t17-candidates.json > /tmp/T17RuntimeCertificate.lean
+      - name: Check T17 theorems and generated runtime certificate
         working-directory: research/lattice-lab/formal
         shell: bash
         run: |
           set -euo pipefail
           lake env lean -DwarningAsError=true ../../list-permutation/T17ListSwap.lean | tee /tmp/t17-axioms.log
           lake env lean -DwarningAsError=true ../../list-permutation/T17Rank.lean | tee -a /tmp/t17-axioms.log
+          lake env lean -DwarningAsError=true /tmp/T17RuntimeCertificate.lean | tee -a /tmp/t17-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
           text = Path('/tmp/t17-axioms.log').read_text()
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          for name in ('adjacent_sum', 'adjacent_squareSum', 'path_sum', 'path_squareSum'):
-              full = 'AksiT17.' + name
-              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \[([^]]*)\]", text)
+          names = (
+              'AksiT17.adjacent_sum',
+              'AksiT17.adjacent_squareSum',
+              'AksiT17.path_sum',
+              'AksiT17.path_squareSum',
+              'AksiT17Rank.kernel_coordinates',
+              'AksiT17Rank.kernel_converse',
+              'AksiT17Rank.basis_independent',
+              'AksiT17RuntimeCertificate.runtimeCandidateSum_matches_discovery',
+              'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_matches_discovery',
+          )
+          for full in names:
+              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \\[([^]]*)\\]", text)
               if match:
                   axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
                   if not axioms <= allowed:
                       raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
               elif f"'{full}' does not depend on any axioms" not in text:
                   raise SystemExit(f'missing axiom audit: {full}')
-          PY
-      - name: Audit finite kernel certificate axioms
-        working-directory: research/lattice-lab/formal
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          text = Path('/tmp/t17-axioms.log').read_text()
-          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          for name in ('kernel_coordinates', 'kernel_converse', 'basis_independent'):
-              full = 'AksiT17Rank.' + name
-              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \[([^]]*)\]", text)
-              if match:
-                  axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
-                  if not axioms <= allowed:
-                      raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
-              elif f"'{full}' does not depend on any axioms" not in text:
-                  raise SystemExit(f'missing axiom audit: {full}')
+          if re.search(r'\b(sorry|admit|sorryAx)\b', text):
+              raise SystemExit('placeholder token found in axiom output')
           PY
