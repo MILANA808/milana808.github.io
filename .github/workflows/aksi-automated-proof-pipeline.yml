@@ -9,6 +9,7 @@ on:
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/velvet-pilot/**"
       - "research/petri-net-discovery/**"
+      - "research/finite-state-parity/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
       - ".github/workflows/aksi-attestations.yml"
       - ".github/workflows/aksi-structure-discovery.yml"
@@ -18,6 +19,7 @@ on:
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/velvet-pilot/**"
       - "research/petri-net-discovery/**"
+      - "research/finite-state-parity/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
       - ".github/workflows/aksi-attestations.yml"
       - ".github/workflows/aksi-structure-discovery.yml"
@@ -48,6 +50,7 @@ jobs:
         run: |
           set -o pipefail
           python -m unittest discover -s research/lattice-lab/tests -p 'test_*.py' -v 2>&1 | tee python-tests.log
+          python -m unittest discover -s research/finite-state-parity/tests -p 'test_*.py' -v 2>&1 | tee -a python-tests.log
       - name: Preserve Python test log
         if: always()
         uses: actions/upload-artifact@v6
@@ -181,6 +184,96 @@ jobs:
             research/lattice-lab/formal/StateRewriteCertificateGenerated.lean
           retention-days: 90
 
+      - name: Prepare T15 finite-state parity training split
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/finite-state-parity/t15_finite_state_protocol.py prepare \
+            --revision "$SOURCE_HEAD_SHA" \
+            --training /tmp/t15-training.json \
+            --seed /tmp/t15-split-seed.txt
+
+      - name: Discover T15 invariant in network-disabled allowlisted container
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/finite-state-parity/t15_run_isolated_discovery.py \
+            --training /tmp/t15-training.json \
+            --candidate /tmp/t15-candidate.json \
+            --manifest /tmp/t15-isolation-manifest.json
+
+      - name: Independently evaluate T15 holdout and generate Lean certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/finite-state-parity/t15_finite_state_protocol.py evaluate \
+            --training /tmp/t15-training.json \
+            --candidate /tmp/t15-candidate.json \
+            --seed /tmp/t15-split-seed.txt \
+            --evaluation /tmp/t15-evaluation.json
+          python3 research/finite-state-parity/t15_generate_lean.py \
+            --training /tmp/t15-training.json \
+            --candidate /tmp/t15-candidate.json \
+            --output research/lattice-lab/formal/AksiT15ParityCertificateGenerated.lean
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/t15-evaluation.json").read_text(encoding="utf-8"))
+          if not report.get("accepted_on_finite_holdout"):
+              raise SystemExit("T15 independent finite-state evaluator rejected the candidate")
+          print(json.dumps({
+              "training_transitions": report["holdout"]["training_transition_count"],
+              "holdout_transitions": report["holdout"]["holdout_transition_count"],
+              "zero_residuals": report["holdout"]["holdout_zero_residuals"],
+              "mutated_control_rejected": report["negative_controls"]["mutated_parity_control_rejected"],
+              "all_ones_rejected": report["negative_controls"]["all_ones_candidate_rejected"],
+              "evaluation_sha256": report["evaluation_sha256"]
+          }, sort_keys=True))
+          PY
+
+      - name: Compile T15 Lean parity certificate and audit axioms
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true AksiT15ParityCertificateGenerated.lean | tee t15-parity-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("t15-parity-axioms.log").read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          names = (
+              "AksiT15ParityProtocol.recovered_coefficients_match",
+              "AksiT15ParityProtocol.polynomial_zero_iff_invariant",
+              "AksiT15ParityProtocol.step_preserves",
+              "AksiT15ParityProtocol.sequence_preserves",
+              "AksiT15ParityProtocol.polynomial_step_preserves",
+              "AksiT15ParityProtocol.polynomial_sequence_preserves",
+          )
+          for name in names:
+              pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
+              match = re.search(pattern, text)
+              if match:
+                  axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f"{name} has unapproved axioms: {sorted(axioms)}")
+              elif f"'{name}' does not depend on any axioms" not in text:
+                  raise SystemExit(f"Missing axiom report for {name}")
+          PY
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t15-finite-state-parity-certificate
+          path: |
+            /tmp/t15-training.json
+            /tmp/t15-candidate.json
+            /tmp/t15-isolation-manifest.json
+            /tmp/t15-evaluation.json
+            research/lattice-lab/formal/AksiT15ParityCertificateGenerated.lean
+          retention-days: 90
+
       - name: Reject classical axioms in executable POP recognizer
         shell: bash
         run: |
@@ -208,7 +301,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean research/lattice-lab/formal/StateRewriteCertificateGenerated.lean; do
+          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean research/lattice-lab/formal/StateRewriteCertificateGenerated.lean research/lattice-lab/formal/AksiT15ParityCertificateGenerated.lean; do
             if grep -nE '(^|[^[:alnum:]_])(sorry|admit|sorryAx)([^[:alnum:]_]|$)' "$source_file"; then
               echo "Unfinished proof placeholder detected in $source_file."
               exit 1
