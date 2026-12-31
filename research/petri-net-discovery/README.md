@@ -38,7 +38,7 @@ node --test research/petri-net-discovery/*.test.cjs
 
 ## Evidence boundary
 
-The test is deterministic and its fixtures are visible in the repository. It is therefore a **cross-domain finite regression pilot**, not a sealed or independently authored blind benchmark. The target coefficients can be inferred from the test fixture by a reader; no secrecy is claimed.
+The test interprets each transition delta `Δ` as the canonical no-self-loop Petri transition with input marking `preᵢ = max(-Δᵢ, 0)` and output marking `postᵢ = max(Δᵢ, 0)`; it explicitly checks `marking ≥ pre` before every firing. The test is deterministic and its fixtures are visible in the repository. It is therefore a **cross-domain finite regression pilot**, not a sealed or independently authored blind benchmark. The target coefficients can be inferred from the test fixture by a reader; no secrecy is claimed.
 
 The test establishes only that the existing candidate generator recovers the expected nullspace vector on these rows, that the candidate passes the listed second-network transitions, and that the supplied mutation is rejected. It does not prove all Petri-net executions preserve the quantity, and it does not prove that the Python/JavaScript implementation is equivalent to a formal Petri-net semantics.
 
