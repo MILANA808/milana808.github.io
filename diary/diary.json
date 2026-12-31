@@ -11599,6 +11599,73 @@
         }
       ],
       "status": "scientific_passport_v1_1_merged_exact_main_14_success_1_expected_skip_0_failures_deploy_success; historical_product_inventory_boundaries_explicit"
+    },
+    {
+      "id": "20261231T120336Z-T17-RUNTIME-LEAN-BLIND-HOLDOUT",
+      "timestamp_utc": "2026-12-31T12:03:36Z",
+      "actor": "AKSI",
+      "type": "research-implementation-and-pending-exact-sha-verification",
+      "title": "T17: randomized post-discovery evaluator and runtime-to-Lean certificate pipeline added",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t17-list-permutation",
+      "pr": 545,
+      "source_commit": "8008e8e8872ad2df29caa1fd549d174e75983dd5",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить текущую исследовательскую задачу без переключения на новые направления.",
+      "actions": [
+        "Перечитан diary/diary.json (200 записей), docs/AKSI_AI_DIARY_PROTOCOL.md и сверены текущие main, PR #545, открытые PR/issues и точные check-runs.",
+        "Сохранён исходный T17 feasibility pipeline; добавлен отдельный t17_evaluator.cjs, который не импортирует discovery engine и независимо вычисляет значение кандидата на исходном трёхэлементном состоянии и после adjacent swap.",
+        "После фиксации candidate artifact evaluator генерирует свежий 32-байтовый seed, проверяет оба кандидата на 8192 случайных переходах (2048 испытаний на каждую позицию для каждого кандидата), проверяет negative controls и mutation control; seed и SHA-256 commitment публикуются только после проверки.",
+        "Добавлен replay режим evaluator с явным seed и CI-проверка детерминированного повторного результата.",
+        "t17_feasibility.cjs теперь экспортирует точную trainingMatrix и featureNames вместе с кандидатами.",
+        "Добавлен строгий Python generator t17_emit_lean.py: UTF-8 без BOM, duplicate JSON keys запрещены, схема/feature order/training matrix/candidate coefficient vectors проверяются перед генерацией Lean.",
+        "Расширен T17Rank.lean: Lean характеризует integer kernel четырёх training rows и проверяет обе канонические коэффициентные оси.",
+        "Расширен T17ListSwap.lean: доказана связь коэффициентных векторов с feature semantics и сохранение candidate value при обоих соседних swap для трёхэлементного списка.",
+        "Обновлены T17 feasibility/formal workflows: randomized evaluator, deterministic replay, strict/tamper/duplicate-key tests, generated Lean candidate certificate, theorem-specific axiom inspection.",
+        "На exact PR SHA 8008e8e8872ad2df29caa1fd549d174e75983dd5 feasibility workflow завершился SUCCESS: 8192 randomized transitions, negative controls passed, seed commitment acd56f45eadc884ca1e5e13c8cd84ec361ae1340faaee0ef92bcd21cb0b65404, seed b6060d36d7b8a4b37fc2b3df4579f698513f92f36303b90fbbf249a296b4db3e; deterministic replay test passed.",
+        "На момент записи PR #545 остаётся open Draft; exact-head checks: 11 SUCCESS и formal check IN_PROGRESS; merge не выполнялся."
+      ],
+      "verified_facts": [
+        "PR head SHA: 8008e8e8872ad2df29caa1fd549d174e75983dd5.",
+        "Feasibility check completed successfully on that exact SHA; output reported 8192 randomized transitions, two candidates, and passed negative controls.",
+        "The holdout seed was disclosed after evaluation; SHA-256 commitment matches the published seed.",
+        "Deterministic replay with a fixed seed produced byte-identical outputs in CI.",
+        "The formal workflow had not completed at diary-entry time; Lean compilation of the extended theorems and generated runtime certificate remained pending.",
+        "The PR check-run set at diary-entry time contained 11 SUCCESS and 1 IN_PROGRESS; no merge was performed."
+      ],
+      "limitations": [
+        "The randomized evaluator is a separate process with independent direct evaluation logic, but its source is part of the same PR; this is not a trusted third-party or external replication audit.",
+        "The holdout tests only the fixed three-element list and two adjacent swap positions; they do not establish arbitrary list lengths or arbitrary permutation systems.",
+        "The T17 discovery feature map is fixed to the three positions and their squares; no general polynomial or arbitrary-domain discovery claim follows.",
+        "The formal bridge is scoped to the emitted two candidates, four exact training rows, and Lean-defined three-element adjacent-swap semantics; it is not a generic runtime-to-Lean compiler/refinement theorem.",
+        "No mathematical novelty is claimed: sum and sum of squares are classical permutation invariants.",
+        "The current CI result is incomplete until every required check on the same exact PR SHA finishes successfully."
+      ],
+      "next_actions": [
+        "Wait for the formal workflow on exact SHA 8008e8e8872ad2df29caa1fd549d174e75983dd5; inspect the complete logs, especially Lean proofs and generated certificate.",
+        "If any Lean compile, axiom audit, placeholder scan, or workflow check fails, diagnose the root cause, patch it, and rerun all mandatory checks on the new exact SHA.",
+        "Confirm every check-run head_sha is identical to the final PR HEAD and all required checks are completed and successful; do not merge before then.",
+        "After the exact PR gate closes, decide whether the bounded T17 pilot is ready to merge with its explicit scope limitations; then append a final diary closure record and verify the new main SHA checks.",
+        "Keep the next research priority on genuinely different state-semantics transfer only after T17 is either accepted or explicitly left open with a recorded blocker."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #545",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/545"
+        },
+        {
+          "label": "Exact PR SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/8008e8e8872ad2df29caa1fd549d174e75983dd5/checks"
+        },
+        {
+          "label": "Randomized evaluator run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52960791677"
+        },
+        {
+          "label": "Formal verification run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52960791494"
+        }
+      ],
+      "status": "t17_randomized_post_discovery_holdout_and_runtime_candidate_lean_certificate_pipeline_implemented; feasibility_and_replay_passed; formal_exact_sha_gate_pending"
     }
   ]
 }
