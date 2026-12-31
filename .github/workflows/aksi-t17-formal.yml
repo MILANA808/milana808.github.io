@@ -64,6 +64,7 @@ jobs:
               'AksiT17Rank.sum_coefficients_in_kernel',
               'AksiT17Rank.square_sum_coefficients_in_kernel',
               'AksiT17Rank.basis_independent',
+              'AksiT17RuntimeCertificate.runtimeTrainingRows_matches_discovery',
               'AksiT17RuntimeCertificate.runtimeCandidateSum_matches_discovery',
               'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_matches_discovery',
           )
