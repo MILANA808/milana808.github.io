@@ -1,0 +1,23 @@
+name: AKSI T14 Petri-net semantic conservation pilot
+
+on:
+  pull_request:
+    paths:
+      - "research/petri-net-discovery/**"
+      - "research/structure-discovery/discovery.js"
+      - ".github/workflows/aksi-petri-net-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  petri-net-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Run exact-arithmetic discovery, transfer and mutation tests
+        run: node --test research/petri-net-discovery/*.test.cjs
