@@ -124,7 +124,7 @@ jobs:
           from pathlib import Path
           text = Path("petri-net-axioms.log").read_text(encoding="utf-8")
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name in ("AksiPetriNet.one_step_conservation", "AksiPetriNet.sequence_conservation"):
+          for name in ("AksiPetriNet.one_step_conservation", "AksiPetriNet.sequence_conservation", "AksiPetriNet.balanced_transition_delta_zero", "AksiPetriNet.firing_eq_add_delta", "AksiPetriNet.petri_firing_preserves_weighted_total", "AksiPetriNet.petri_sequence_preserves_weighted_total"):
               pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
               match = re.search(pattern, text)
               if match:
