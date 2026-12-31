@@ -1,0 +1,125 @@
+name: AKSI T17 list-swap formal check
+on:
+  pull_request:
+    paths:
+      - 'research/list-permutation/**'
+      - '.github/workflows/aksi-t17-formal.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/list-permutation/**'
+      - '.github/workflows/aksi-t17-formal.yml'
+permissions:
+  contents: read
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
+          build-args: '--wfail'
+          test: false
+          lint: false
+          leanchecker: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Generate candidate artifact from the runtime discovery engine
+        run: node research/list-permutation/t17_feasibility.cjs > /tmp/t17-candidates.json
+      - name: Generate strict Lean certificate from exact runtime output
+        run: python3 research/list-permutation/t17_emit_lean.py /tmp/t17-candidates.json > /tmp/T17RuntimeCertificate.lean
+      - name: Reject tampered runtime candidate artifacts
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          source = json.loads(Path('/tmp/t17-candidates.json').read_text())
+          cases = []
+          wrong_candidate = json.loads(json.dumps(source))
+          wrong_candidate['candidates'][0][0] = '999'
+          cases.append(wrong_candidate)
+          wrong_matrix = json.loads(json.dumps(source))
+          wrong_matrix['trainingMatrix'][0][0] = 99
+          cases.append(wrong_matrix)
+          for index, case in enumerate(cases):
+              path = Path(f'/tmp/t17-tampered-{index}.json')
+              path.write_text(json.dumps(case), encoding='utf-8')
+              result = subprocess.run(
+                  [sys.executable, 'research/list-permutation/t17_emit_lean.py', str(path)],
+                  capture_output=True, text=True
+              )
+              if result.returncode == 0:
+                  raise SystemExit(f'tampered artifact {index} was accepted')
+          duplicate = '{"schema":"wrong","schema":"aksi.t17-list-feasibility.v1"}'
+          path = Path('/tmp/t17-duplicate-key.json')
+          path.write_text(duplicate, encoding='utf-8')
+          result = subprocess.run(
+              [sys.executable, 'research/list-permutation/t17_emit_lean.py', str(path)],
+              capture_output=True, text=True
+          )
+          if result.returncode == 0:
+              raise SystemExit('duplicate-key artifact was accepted')
+          print('candidate mutation, matrix mutation, and duplicate-key controls rejected')
+          PY
+      - name: Check T17 theorems and generated runtime certificate
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true ../../list-permutation/T17ListSwap.lean | tee /tmp/t17-axioms.log
+          lake env lean -DwarningAsError=true ../../list-permutation/T17Rank.lean | tee -a /tmp/t17-axioms.log
+          lake env lean -DwarningAsError=true /tmp/T17RuntimeCertificate.lean | tee -a /tmp/t17-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path('/tmp/t17-axioms.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          names = (
+              'AksiT17.adjacent_sum',
+              'AksiT17.adjacent_squareSum',
+              'AksiT17.path_sum',
+              'AksiT17.path_squareSum',
+              'AksiT17.sum_candidate_value',
+              'AksiT17.square_candidate_value',
+              'AksiT17.sum_candidate_swap_left',
+              'AksiT17.sum_candidate_swap_right',
+              'AksiT17.square_candidate_swap_left',
+              'AksiT17.square_candidate_swap_right',
+              'AksiT17Rank.kernel_rows_imply_coordinates',
+              'AksiT17Rank.kernel_converse',
+              'AksiT17Rank.sum_coefficients_in_kernel',
+              'AksiT17Rank.square_sum_coefficients_in_kernel',
+              'AksiT17Rank.basis_independent',
+              'AksiT17RuntimeCertificate.runtimeTrainingRows_matches_discovery',
+              'AksiT17RuntimeCertificate.runtimeCandidateSum_matches_discovery',
+              'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_matches_discovery',
+              'AksiT17RuntimeCertificate.runtimeCandidateSum_annihilates_training',
+              'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_annihilates_training',
+          )
+          for full in names:
+              prefix = f"'{full}' depends on axioms: ["
+              if prefix in text:
+                  raw_axioms = text.split(prefix, 1)[1].split(']', 1)[0]
+                  axioms = {x.strip() for x in raw_axioms.split(',') if x.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
+              elif f"'{full}' does not depend on any axioms" not in text:
+                  raise SystemExit(f'missing axiom audit: {full}')
+          if re.search(r'\b(sorry|admit|sorryAx)\b', text):
+              raise SystemExit('placeholder token found in axiom output')
+          PY
