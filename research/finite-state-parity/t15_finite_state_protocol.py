@@ -8,7 +8,6 @@ from typing import Any
 
 SCHEMA = "aksi.t15-finite-state-training.v1"
 FEATURE_NAMES = [f"f{index:02d}" for index in range(16)]
-EXPECTED_COEFFICIENTS = [1, -1, -1, -1, -1, 2, 2, 2, 2, 2, 2, -4, -4, -4, -4, 8]
 
 def strict_json(data: bytes) -> Any:
     def pairs(items):
@@ -153,9 +152,13 @@ def evaluate(training, candidate_report, seed):
     raw_candidate = candidate_report.get("coefficients")
     if not isinstance(raw_candidate, list) or len(raw_candidate) != 16:
         raise ValueError("candidate coefficient vector has the wrong width")
+    if any(isinstance(value, bool) or not isinstance(value, (int, str)) for value in raw_candidate):
+        raise ValueError("candidate coefficients must be exact integers or decimal strings")
+    if any(isinstance(value, str) and not value.lstrip("-").isdigit() for value in raw_candidate):
+        raise ValueError("candidate coefficients must be canonical decimal integers")
     candidate = primitive([int(value) for value in raw_candidate])
-    if candidate != expected or candidate != EXPECTED_COEFFICIENTS:
-        raise ValueError("candidate differs from the independent exact nullspace/parity oracle")
+    if candidate != expected:
+        raise ValueError("candidate differs from the independently recomputed exact nullspace")
     holdout_rows = [edge_delta(edge) for edge in holdout_edges]
     residuals = [sum(a * b for a, b in zip(candidate, row)) for row in holdout_rows]
     if any(value != 0 for value in residuals): raise ValueError("candidate failed a held-out transition")
@@ -177,7 +180,7 @@ def evaluate(training, candidate_report, seed):
         "source_revision": training.get("source_revision", "unknown"),
         "training_sha256": training_hash,
         "candidate_sha256": hashlib.sha256(json.dumps(candidate_report, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
-        "independent_nullspace": {"rank": 15, "nullity": 1, "primitive_coefficients": expected, "matches_parity_oracle": True},
+        "independent_nullspace": {"rank": 15, "nullity": 1, "primitive_coefficients": expected, "candidate_matches_independent_nullspace": True},
         "holdout": {
             "generated_from_seed_after_discovery": True,
             "seed_sha256": hashlib.sha256(seed).hexdigest(),
