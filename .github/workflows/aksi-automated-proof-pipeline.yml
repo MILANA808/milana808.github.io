@@ -8,6 +8,7 @@ on:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/velvet-pilot/**"
+      - "research/petri-net-discovery/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
       - ".github/workflows/aksi-attestations.yml"
       - ".github/workflows/aksi-structure-discovery.yml"
@@ -16,6 +17,7 @@ on:
       - "research/lattice-lab/**/*.py"
       - "research/lattice-lab/formal/**"
       - "research/lattice-lab/velvet-pilot/**"
+      - "research/petri-net-discovery/**"
       - ".github/workflows/aksi-automated-proof-pipeline.yml"
       - ".github/workflows/aksi-attestations.yml"
       - ".github/workflows/aksi-structure-discovery.yml"
@@ -135,6 +137,48 @@ jobs:
                   raise SystemExit(f"Missing axiom report for {name}")
           PY
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Discover cross-family state-rewrite invariant and compile its Lean certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          node research/petri-net-discovery/t14_state_rewrite_transfer.cjs --output /tmp/t14-state-rewrite-certificate.json > /tmp/t14-state-rewrite-discovery.log
+          python3 research/petri-net-discovery/t14_generate_state_rewrite_lean.py \
+            --certificate /tmp/t14-state-rewrite-certificate.json \
+            --output research/lattice-lab/formal/StateRewriteCertificateGenerated.lean
+          cd research/lattice-lab/formal
+          lake env lean -DwarningAsError=true StateRewriteCertificateGenerated.lean | tee state-rewrite-certificate-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("state-rewrite-certificate-axioms.log").read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          names = (
+              "AksiStateRewriteTransfer.discovered_certificate_eq_energy",
+              "AksiStateRewriteTransfer.step_preserves_energy",
+              "AksiStateRewriteTransfer.sequence_preserves_energy",
+              "AksiStateRewriteTransfer.discovered_certificate_preserves_sequence",
+          )
+          for name in names:
+              pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
+              match = re.search(pattern, text)
+              if match:
+                  axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f"{name} has unapproved axioms: {sorted(axioms)}")
+              elif f"'{name}' does not depend on any axioms" not in text:
+                  raise SystemExit(f"Missing axiom report for {name}")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-state-rewrite-lean-certificate
+          path: |
+            /tmp/t14-state-rewrite-certificate.json
+            research/lattice-lab/formal/StateRewriteCertificateGenerated.lean
+          retention-days: 90
+
       - name: Reject classical axioms in executable POP recognizer
         shell: bash
         run: |
@@ -162,7 +206,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean; do
+          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean research/lattice-lab/formal/StateRewriteCertificateGenerated.lean; do
             if grep -nE '(^|[^[:alnum:]_])(sorry|admit|sorryAx)([^[:alnum:]_]|$)' "$source_file"; then
               echo "Unfinished proof placeholder detected in $source_file."
               exit 1
