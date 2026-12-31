@@ -1,0 +1,27 @@
+name: AKSI T17 feasibility
+on:
+  pull_request:
+    paths:
+      - 'research/list-permutation/**'
+      - 'research/structure-discovery/discovery.js'
+      - '.github/workflows/aksi-t17-feasibility.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/list-permutation/**'
+      - 'research/structure-discovery/discovery.js'
+      - '.github/workflows/aksi-t17-feasibility.yml'
+permissions:
+  contents: read
+jobs:
+  feasibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Run bounded feasibility experiment
+        run: node research/list-permutation/t17_feasibility.cjs
