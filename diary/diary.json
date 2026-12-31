@@ -12770,7 +12770,8 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/7738f742e1fe6f416c8379f45332026ec89bc8e4/research/T18_CERTIFICATE_SCHEMA_V1.md"
         }
       ],
-      "status": "design_cross_audit_recorded; exact_head_11_success_1_unrelated_workflow_pending; no_independent_review; no_T18_implementation_or_proof; PR_remains_draft"
+      "status": "design_cross_audit_recorded; exact_head_11_success_1_unrelated_workflow_pending; no_independent_review; no_T18_implementation_or_proof; PR_remains_draft",
+      "source_commit": "7738f742e1fe6f416c8379f45332026ec89bc8e4"
     }
   ]
 }
