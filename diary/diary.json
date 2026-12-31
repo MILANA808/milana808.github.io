@@ -12394,6 +12394,59 @@
         }
       ],
       "status": "design_schema_trust_boundary_aligned; documentation_only; no_implementation_or_proof"
+    },
+    {
+      "id": "20261231T-T18-FINAL-DOC-AND-FIXTURE-AUDIT",
+      "timestamp_utc": "2026-12-31T13:57:00Z",
+      "actor": "AKSI",
+      "type": "exact-documentation-and-fixture-audit",
+      "title": "T18 docs cross-checked; public certificate fixture recomputed; exact-head CI unavailable",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "ca5694288115df0009e29e9ede9652d22b4e34ff",
+      "actions": [
+        "Re-fetched PR #549, the certificate schema, parent design and diary at exact source SHA ca5694288115df0009e29e9ede9652d22b4e34ff.",
+        "Confirmed the schema and parent design agree on the single-pass parser, parser resource accounting, n≥3, recomputation of residuals, two-sided inverse witness, and separation of provenance metadata.",
+        "Parsed the public JSON certificate example and independently recomputed its rational transition row sums, harmonicity Ph=h, and both inverse products using BigInt rational arithmetic in this session.",
+        "Inspected the repository AKSI Pull Request Validation workflow: it is active and declares pull_request on branches main, push on main, and workflow_dispatch.",
+        "Queried the exact source SHA for pull_request and push workflow runs; both returned zero. Queried PR review submissions and inline threads; both returned zero."
+      ],
+      "verified_facts": [
+        "At source SHA ca5694288115df0009e29e9ede9652d22b4e34ff, schema blob was 1e6ea32057dc5b53130abc156428cbd0850805f4, design blob was 7a5bf450025073c176645b0d68e8b762e1ce503d, and diary contained 215 entries.",
+        "The public example certificate passes exact rational row-sum, Ph=h, (I-Q)W=I, and W(I-Q)=I checks in the session's independent BigInt calculation.",
+        "The AKSI Pull Request Validation workflow metadata reports state active and its workflow file declares pull_request for base branch main.",
+        "No workflow runs were returned for source SHA ca5694288115df0009e29e9ede9652d22b4e34ff for pull_request or push; no independent review submission or inline review thread was present."
+      ],
+      "limitations": [
+        "The exact fixture recomputation is an independent arithmetic spot-check, not a Lean theorem, committed test suite, or proof of the general theorem.",
+        "The workflow was not manually dispatched in this session; no dispatch action was available. Zero runs is neither pass nor failure.",
+        "No parser/evaluator implementation, pinned-toolchain benchmark, sealed holdout, external review, or T18 Lean theorem exists."
+      ],
+      "next_actions": [
+        "Re-fetch the final diary-updated exact PR head and confirm its SHA and zero-or-completed check status.",
+        "Use an authorized GitHub Actions workflow_dispatch or push path to run repository validation when available; do not claim CI completion without the resulting run IDs and exact head_sha values.",
+        "Keep PR #549 Draft and unmerged until independent review, implementation, benchmarks, sealed holdout, Lean proof and exact-SHA gates are complete."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Schema at audited source SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/ca5694288115df0009e29e9ede9652d22b4e34ff/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        },
+        {
+          "label": "Design at audited source SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/ca5694288115df0009e29e9ede9652d22b4e34ff/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "Checks at audited source SHA",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/ca5694288115df0009e29e9ede9652d22b4e34ff/checks"
+        }
+      ],
+      "status": "docs_consistency_checked; public_fixture_exactly_recomputed_in_session; workflow_active_but_no_runs_for_source_sha; no_review_or_implementation; PR_draft_unmerged"
     }
   ]
 }
