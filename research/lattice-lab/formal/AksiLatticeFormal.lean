@@ -11271,3 +11271,66 @@ theorem python_dfs_step_preserves_invariant
 #print axioms python_dfs_step_preserves_invariant
 
 end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T12 — derive finite-trace invariant preservation from validated initialization
+
+The earlier generic finite-trace theorem accepts the initial invariant as a
+proof argument. This corollary derives that invariant from the concrete
+Python initializer and validated input hypotheses, so callers do not need
+to supply an independent invariant certificate.
+-/
+
+/-- Every finite concrete Python DFS trace starting at the validated
+nonempty-input initializer preserves the operational invariant. -/
+theorem python_dfs_initial_trace_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    {finish : PythonDFSState}
+    (htrace : PythonDFSReachable r weights moduli
+      (pythonDFSInitialState r weights scale moduli) finish) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean finish) := by
+  have hstart := python_initial_state_invariant
+    r weights scale moduli hweights hnodup hmoduli hinitial
+  exact python_dfs_reachable_preserves_lean_invariant
+    r weights scale moduli hmoduli hstart htrace
+
+/-- A proof-carrying finite-trace certificate beginning at the concrete
+initializer has its finish-state invariant derived from input validity.
+The certificate's stored startInvariant field is deliberately not used. -/
+theorem python_dfs_initial_trace_certificate_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    (certificate : PythonDFSTraceCertificate r weights scale moduli)
+    (hstart : certificate.start =
+      pythonDFSInitialState r weights scale moduli) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean certificate.finish) := by
+  have hinitialInvariant := python_initial_state_invariant
+    r weights scale moduli hweights hnodup hmoduli hinitial
+  have hcertificateStart :
+      DFSOperationalStateInvariant r weights scale moduli
+        (pythonDFSStateToLean certificate.start) := by
+    simpa [hstart] using hinitialInvariant
+  exact python_dfs_reachable_preserves_lean_invariant
+    r weights scale moduli hmoduli hcertificateStart
+    (python_dfs_trace_certificate_reachable
+      r weights scale moduli certificate)
+
+#print axioms python_dfs_initial_trace_preserves_invariant
+#print axioms python_dfs_initial_trace_certificate_preserves_invariant
+
+end AksiLatticeFormal
