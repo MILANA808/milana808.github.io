@@ -30,6 +30,9 @@ class T15LeanCodegenTests(unittest.TestCase):
         self.assertNotIn("recovered_coefficients_match", lean)
         self.assertNotIn("EXPECTED_COEFFICIENTS", lean)
         self.assertIn("theorem recovered_coefficients_width", lean)
+        self.assertIn("theorem training_rows_shape", lean)
+        self.assertIn("theorem training_rows_annihilated", lean)
+        self.assertIn("trainingArtifactSha256", lean)
 
     def test_rejects_candidate_from_another_training_artifact(self):
         bad = dict(self.candidate)

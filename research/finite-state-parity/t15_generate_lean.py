@@ -54,6 +54,7 @@ def generate(training_bytes: bytes, candidate_bytes: bytes) -> str:
         raise ValueError("candidate differs from the independently recomputed exact nullspace")
 
     vector = ", ".join(str(value) for value in coefficients)
+    training_rows = ",\n  ".join("[" + ", ".join(str(value) for value in row) + "]" for row in rows)
     return f'''import Mathlib
 
 namespace AksiT15ParityProtocol
@@ -93,6 +94,23 @@ def runSequence (state : State) : List Move → State
 
 /-- The candidate is emitted by discovery and bound to the exact training SHA. -/
 def recoveredCoefficients : List Int := [{vector}]
+
+def trainingArtifactSha256 : String := "{training_hash}"
+
+def trainingDeltaRows : List (List Int) := [\n  {training_rows}\n  ]
+
+def dotProduct (left right : List Int) : Int :=
+  (List.zipWith (fun a b => a * b) left right).sum
+
+def trainingRowsAnnihilated : Bool :=
+  trainingDeltaRows.all (fun row => dotProduct row recoveredCoefficients == 0)
+
+theorem training_rows_shape :
+    trainingDeltaRows.length = 15 ∧ ∀ row ∈ trainingDeltaRows, row.length = 16 := by
+  decide
+
+theorem training_rows_annihilated : trainingRowsAnnihilated = true := by
+  decide
 
 theorem recovered_coefficients_width :
     recoveredCoefficients.length = 16 := by
@@ -189,7 +207,7 @@ def main() -> None:
         "training_sha256": hashlib.sha256(training_bytes).hexdigest(),
         "recovered_coefficients": parse_coefficients(candidate),
         "lean_declarations": [
-            "recovered_coefficients_width", "polynomial_zero_iff_invariant",
+            "training_rows_shape", "training_rows_annihilated", "recovered_coefficients_width", "polynomial_zero_iff_invariant",
             "step_preserves", "sequence_preserves",
             "polynomial_step_preserves", "polynomial_sequence_preserves"
         ],
