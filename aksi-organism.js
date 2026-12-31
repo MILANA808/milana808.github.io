@@ -81,14 +81,34 @@
     return { ok: true, score: res.score, passes: res.score >= 0.22, note: "score only" };
   }
   async function vaultIngest(text, password) {
-    var K = G.AKSI_CORTEX_KERNEL; if (!K) return { ok: false, error: "cortex missing" };
-    K.setSessionPassword(password);
-    return { ok: true, result: await K.ingestDocument(text, password), size: K.size };
+    var K = G.AKSI_CORTEX_KERNEL;
+    if (!K) return { ok: false, error: "cortex missing" };
+    if (!password || String(password).length < 12)
+      return { ok: false, error: "an explicit password of at least 12 characters is required for new entries" };
+    K.setSessionPassword(String(password));
+    try {
+      return { ok: true, result: await K.ingestDocument(text, String(password)), size: K.size };
+    } catch (e) {
+      K.clearSession();
+      throw e;
+    }
   }
   async function vaultSearch(query, password) {
-    var K = G.AKSI_CORTEX_KERNEL; if (!K) return { ok: false, error: "cortex missing" };
-    if (password) K.setSessionPassword(password);
-    return { ok: true, hit: await K.resonantQuery(query), ranked: K.rank(query, 5), note: "fidelity search" };
+    var K = G.AKSI_CORTEX_KERNEL;
+    if (!K) return { ok: false, error: "cortex missing" };
+    if (!password) {
+      K.clearSession();
+      return { ok: false, error: "an explicit legacy password is required to search the vault" };
+    }
+    K.setSessionPassword(String(password));
+    try {
+      var hit = await K.resonantQuery(query);
+      var ranked = await K.rank(query, 5);
+      return { ok: true, hit: hit, ranked: ranked, note: "fidelity search" };
+    } catch (e) {
+      K.clearSession();
+      throw e;
+    }
   }
   async function think(query, opts) {
     opts = opts || {}; var q = String(query || "").trim(); if (!q) return { ok: false, error: "empty" };
