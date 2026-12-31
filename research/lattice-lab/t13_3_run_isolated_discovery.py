@@ -4,7 +4,8 @@
 The host launcher may read the checkout. The discovery process receives only
 the existing exact-rational engine, its training adapter, the CLI, a tiny
 isolation runner, and the training artifact. No solver, trace extractor,
-evaluator, workflow, proof notes, or repository directory is mounted.
+evaluator, holdout generator, holdout cases, seed, workflow, proof notes, or
+repository directory is mounted.
 """
 from __future__ import annotations
 
@@ -28,6 +29,9 @@ FILES = {
 FORBIDDEN = [
     "/opt/aksi/research/lattice-lab/t13_3_independent_evaluator.js",
     "/opt/aksi/research/lattice-lab/t13_3_evaluate_cli.cjs",
+    "/opt/aksi/research/lattice-lab/t13_3_generate_holdout_cases.py",
+    "/opt/aksi/holdout-cases.json",
+    "/opt/aksi/holdout-seed.txt",
     "/opt/aksi/research/lattice-lab/signed_sum_solver.py",
     "/opt/aksi/research/lattice-lab/python_execution_trace.py",
     "/opt/aksi/research/lattice-lab/verify_python_execution_trace.py",
