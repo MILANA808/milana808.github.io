@@ -12304,6 +12304,50 @@
         }
       ],
       "status": "single_pass_bounded_parser_contract_added_as_proposal; limits_provisional; no_implementation_or_independent_review; PR_draft_unmerged"
+    },
+    {
+      "id": "20261231T-T18-PARSER-CONTRACT-CONSISTENCY",
+      "timestamp_utc": "2026-12-31T13:54:44Z",
+      "actor": "AKSI",
+      "type": "specification-consistency-review",
+      "title": "T18 parser contract reconciled; bounded work budget defined precisely",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "a8a53980b07cfcedada23e2ee81b02de46087129",
+      "actions": [
+        "Re-read the current T18 certificate schema and checked the exact PR head, workflow runs, review submissions and inline review threads.",
+        "Found an internal design conflict: §6.1 allowed a bounded pre-parser followed by Lean.Json.parse, while §6.2 selected a dedicated single-pass parser and prohibited Lean.Json.parse on untrusted input.",
+        "Reconciled the text by explicitly selecting the single-pass typed parser for v1 and withdrawing the pre-parser-plus-Json.parse fallback.",
+        "Replaced the ambiguous 'values/tokens' limit with an exact 4,096 parser-work-unit definition: one unit per JSON value and one per object-key token; punctuation and whitespace do not count.",
+        "Defined root container depth as 1, accepted maximum depth as 8, and rejection of the ninth container; updated the blocking implementation gate to point to §6.2."
+      ],
+      "verified_facts": [
+        "Schema update commit a8a53980b07cfcedada23e2ee81b02de46087129 contains the parser-contract consistency correction.",
+        "The parser remains design-only; no Lean parser, evaluator, benchmark, or adversarial parser test has been implemented.",
+        "At the pre-change audit, PR #549 was Draft and unmerged; no workflow runs were returned for the exact prior SHA and no independent review submissions or threads were present."
+      ],
+      "limitations": [
+        "The proposed byte, depth, work-unit, string and rational-digit limits remain provisional and unbenchmarked.",
+        "No CI result for the new schema commit is asserted by this diary entry.",
+        "No independent reviewer, sealed holdout, Lean theorem, or runtime implementation is evidenced."
+      ],
+      "next_actions": [
+        "Append this record and verify the resulting exact PR head, schema and diary blobs.",
+        "Check whether repository workflows can be triggered for the exact new head; if no run is scheduled, report that honestly rather than treating zero runs as success.",
+        "Keep PR #549 Draft and unmerged pending independent review and implementation evidence."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "T18 certificate schema",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        }
+      ],
+      "status": "parser_contract_conflict_reconciled; parser_work_budget_defined; no_implementation_or_benchmark; exact_head_checks_pending"
     }
   ]
 }
