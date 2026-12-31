@@ -12495,6 +12495,56 @@
         }
       ],
       "status": "workflow_active; exact_sha_has_zero_runs; dispatch_write_action_unavailable; ci_not_started; pr_draft_unmerged"
+    },
+    {
+      "id": "20261231T-T18-PARSER-BOUNDARY-AND-MATH-RECHECK",
+      "timestamp_utc": "2026-12-31T14:12:49Z",
+      "actor": "AKSI",
+      "type": "specification-boundary-fix-and-arithmetic-recheck",
+      "title": "T18 parser byte/work limits reconciled; all public fixtures recomputed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "83126aa3a34fbd52c4eee1f05f58dcc1947c06ed",
+      "actions": [
+        "Found that a 256-digit negative rational numerator may occupy 257 decoded UTF-8 bytes including its minus sign, while the generic JSON string cap was 256 bytes; raised the proposed decoded-string cap to 257 bytes and updated boundary tests.",
+        "Found that a 4,096 work-unit parser cap cannot be reached by a structurally valid v1 certificate because the schema itself is tightly bounded.",
+        "Defined the maximum-shape v1 certificate budget as 371 work units: root object and keys 8, three scalar root values 3, 8×8 transition subtree 201, two-boundary subtree 15, observable subtree 25, and six-interior uniqueness subtree 119.",
+        "Changed the 4,095/4,096/4,097 test into an isolated counter-primitive boundary test and added a maximum-shape schema fixture assertion ≤371.",
+        "Independently recomputed public fixtures A, B and C with exact BigInt rational arithmetic: every row sums to one, Ph=h, and det(I-Q) equals respectively 5/6, 2/3 and 3/4.",
+        "Tested an arbitrary signed rational initial weight vector against fixture C; exact total mass and harmonic expectation were preserved."
+      ],
+      "verified_facts": [
+        "Schema correction commit: 83126aa3a34fbd52c4eee1f05f58dcc1947c06ed.",
+        "Exact arithmetic checks for public fixtures A/B/C passed in this session; the signed-weight propagation identity also passed for the chosen rational vector.",
+        "The 371 work-unit bound is a static structural count derived from schema v1's maximum n=8, minimum two boundary states, six interior states, and a claimed inverse witness."
+      ],
+      "limitations": [
+        "The arithmetic recomputation is session-local and is not a checked-in Lean theorem or test suite.",
+        "The 371 bound is a static schema accounting calculation; parser runtime and allocation behavior remain unbenchmarked.",
+        "The 257-byte string cap and 4,096 work-unit cap remain proposals pending independent review and pinned Lean 4.34.1 tests.",
+        "No parser/evaluator implementation, sealed holdout, Lean theorem, or external review has been completed."
+      ],
+      "next_actions": [
+        "Verify the final PR head, schema blob, diary blob, review state, and exact-SHA Actions status.",
+        "Obtain a genuine independent design review and a permitted Actions dispatch path before treating CI as started.",
+        "Keep PR #549 Draft and unmerged."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "T18 schema",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        },
+        {
+          "label": "T18 design",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        }
+      ],
+      "status": "parser_spec_edge_cases_corrected; public_fixture_arithmetic_recomputed; implementation_and_CI_not_started"
     }
   ]
 }
