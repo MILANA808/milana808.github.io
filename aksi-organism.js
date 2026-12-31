@@ -101,7 +101,12 @@
       return { ok: false, error: "an explicit legacy password is required to search the vault" };
     }
     K.setSessionPassword(String(password));
-    return { ok: true, hit: await K.resonantQuery(query), ranked: K.rank(query, 5), note: "fidelity search" };
+    try {
+      return { ok: true, hit: await K.resonantQuery(query), ranked: K.rank(query, 5), note: "fidelity search" };
+    } catch (e) {
+      K.clearSession();
+      throw e;
+    }
   }
   async function think(query, opts) {
     opts = opts || {}; var q = String(query || "").trim(); if (!q) return { ok: false, error: "empty" };
