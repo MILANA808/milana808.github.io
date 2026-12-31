@@ -19,13 +19,13 @@ The feature extractor emits 16 exact integer features: the parity-control bit fo
 3. Discovery runs in a network-disabled, read-only Node container with only the discovery CLI, the existing exact discovery.js, a runner, and training.json mounted.
 4. After discovery, the evaluator receives the separate seed, regenerates the split, and evaluates the remaining 17 edges using independent Python Fraction RREF.
 5. Negative controls mutate the parity-control update and test the all-ones candidate.
-6. A Lean certificate is generated from the recovered coefficient vector and proves the polynomial relation for all Boolean states plus one-step and finite-sequence preservation for all protocol moves.
+6. A Lean certificate interprets the discovered coefficient vector generically through the frozen feature semantics and proves the polynomial relation for all Boolean states plus one-step and finite-sequence preservation for all protocol moves. The generator does not compare against a preloaded expected coefficient vector.
 
-The seed is not cryptographically hidden from repository administrators or the CI host. The isolation claim applies only to the discovery process's visible files and network boundary.
+The Lean semantic feature map remains protocol-specific and is part of the trusted specification; this is not a generic parser for arbitrary feature languages. The seed is not cryptographically hidden from repository administrators or the CI host. The isolation claim applies only to the discovery process's visible files and network boundary.
 
 ## Mathematical claim boundary
 
-The recovered polynomial expresses the familiar XOR/parity function over four Boolean variables. The experiment checks whether AKSI can recover its polynomial representation from a finite transition sample and whether that representation matches a separately formalized finite-state transition system. Boolean parity is established mathematics. No novelty, general solver completeness, external replication, or arbitrary-runtime refinement is claimed.
+The recovered polynomial expresses the familiar XOR/parity function over four Boolean variables. The evaluator accepts only the exact nullspace independently recomputed from the training rows; it does not compare against a hard-coded coefficient oracle. The Lean generator independently recomputes that nullspace, binds the candidate to the exact training SHA, and emits a polynomial by zipping the recovered coefficients with the frozen semantic feature list. The Lean proof then checks that this candidate polynomial's zero set is exactly the protocol invariant. The experiment checks whether AKSI can recover its polynomial representation from a finite transition sample and whether that representation matches a separately formalized finite-state transition system. Boolean parity is established mathematics. No novelty, general solver completeness, external replication, or arbitrary-runtime refinement is claimed.
 
 ## Required evidence
 
