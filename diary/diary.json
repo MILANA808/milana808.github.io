@@ -12348,6 +12348,52 @@
         }
       ],
       "status": "parser_contract_conflict_reconciled; parser_work_budget_defined; no_implementation_or_benchmark; exact_head_checks_pending"
+    },
+    {
+      "id": "20261231T-T18-DESIGN-SCHEMA-ALIGNMENT",
+      "timestamp_utc": "2026-12-31T13:56:10Z",
+      "actor": "AKSI",
+      "type": "design-schema-trust-boundary-alignment",
+      "title": "T18 design aligned with v1 certificate trust boundary",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "35fdc1c353d0b56a0c18ad8d446b62c58df4b68c",
+      "actions": [
+        "Cross-checked the parent T18 design against the current certificate schema after reconciling the parser contract.",
+        "Aligned the finite-state lower bound with the v1 schema: n≥3, reflecting at least two boundary states plus at least one interior state.",
+        "Removed the implication that solver-supplied harmonic residuals or row-sum assertions are certificate evidence; the independent evaluator and Lean checker recompute them from the transition matrix and observable.",
+        "Aligned uniqueness with schema v1: only the two-sided exact inverse witness is accepted; determinant-only evidence is not a v1 substitute.",
+        "Moved solver/run provenance metadata out of the mathematical certificate and into the separately versioned experiment manifest, matching the schema trust boundary."
+      ],
+      "verified_facts": [
+        "Design document update commit: 35fdc1c353d0b56a0c18ad8d446b62c58df4b68c.",
+        "The design document now agrees with schema v1 on state-count lower bound, recomputed residuals, uniqueness witness type, and provenance separation."
+      ],
+      "limitations": [
+        "This is a documentation consistency correction, not implementation, benchmark, independent review, or Lean proof.",
+        "The exact resulting PR head and checks must be audited after the diary update."
+      ],
+      "next_actions": [
+        "Verify both documents and the diary at the resulting exact PR head.",
+        "Check exact-SHA workflow status; zero runs must remain classified as no evidence, not success.",
+        "Keep PR #549 Draft until independent review and the remaining implementation gates are satisfied."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "T18 design document",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "T18 certificate schema",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        }
+      ],
+      "status": "design_schema_trust_boundary_aligned; documentation_only; no_implementation_or_proof"
     }
   ]
 }
