@@ -265,6 +265,49 @@ jobs:
                   raise SystemExit(f"Missing axiom report for {name}")
           PY
 
+      - name: Generate and compile T16 Lean rank/nullspace certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/finite-state-parity/t16_generate_lean.py \
+            --training /tmp/t15-training.json \
+            --candidate /tmp/t15-candidate.json \
+            --output research/lattice-lab/formal/AksiT16RankNullspaceCertificateGenerated.lean \
+            --witness-output /tmp/t16-rank-nullspace-witness.json
+          cd research/lattice-lab/formal
+          lake env lean -DwarningAsError=true AksiT16RankNullspaceCertificateGenerated.lean | tee t16-rank-nullspace-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("t16-rank-nullspace-axioms.log").read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          names = (
+              "AksiT16RankNullspace.inverse_scale_ne_zero",
+              "AksiT16RankNullspace.pivot_minor_left_inverse",
+              "AksiT16RankNullspace.candidate_first_coordinate_eq_one",
+              "AksiT16RankNullspace.candidate_annihilates_training_rows",
+              "AksiT16RankNullspace.row_combination_identity",
+              "AksiT16RankNullspace.nullspace_unique_up_to_candidate",
+              "AksiT16RankNullspace.nullspace_vectors_are_scalar_multiples",
+          )
+          for name in names:
+              pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
+              match = re.search(pattern, text)
+              if match:
+                  axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f"{name} has unapproved axioms: {sorted(axioms)}")
+              elif f"'{name}' does not depend on any axioms" not in text:
+                  raise SystemExit(f"Missing axiom report for {name}")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t16-rank-nullspace-certificate
+          path: |
+            /tmp/t16-rank-nullspace-witness.json
+            research/lattice-lab/formal/AksiT16RankNullspaceCertificateGenerated.lean
+          retention-days: 90
+
       - uses: actions/upload-artifact@v6
         with:
           name: aksi-t15-finite-state-parity-certificate
@@ -303,7 +346,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean research/lattice-lab/formal/StateRewriteCertificateGenerated.lean research/lattice-lab/formal/AksiT15ParityCertificateGenerated.lean; do
+          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean research/lattice-lab/formal/StateRewriteCertificateGenerated.lean research/lattice-lab/formal/AksiT15ParityCertificateGenerated.lean research/lattice-lab/formal/AksiT16RankNullspaceCertificateGenerated.lean; do
             if grep -nE '(^|[^[:alnum:]_])(sorry|admit|sorryAx)([^[:alnum:]_]|$)' "$source_file"; then
               echo "Unfinished proof placeholder detected in $source_file."
               exit 1
