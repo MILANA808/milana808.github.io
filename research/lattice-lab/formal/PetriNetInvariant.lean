@@ -181,13 +181,10 @@ theorem petri_sequence_preserves_weighted_total
     weightedTotal weights
       (fun i => (fireSequence marking transitions i : ℤ)) =
       weightedTotal weights (fun i => (marking i : ℤ)) := by
-  revert marking
-  induction transitions with
+  induction transitions generalizing marking with
   | nil =>
-      intro marking _ _
       rfl
   | cons transition rest ih =>
-      intro marking henabled hbalanced
       have hhead : weightedOutputTotal weights transition =
           weightedInputTotal weights transition :=
         hbalanced transition (by simp)
@@ -202,7 +199,7 @@ theorem petri_sequence_preserves_weighted_total
             = weightedTotal weights
                 (fun i => (fireSequence (transition.fire marking) rest i : ℤ)) := rfl
         _ = weightedTotal weights (fun i => (transition.fire marking i : ℤ)) :=
-              ih (transition.fire marking) henabled.2 hrest
+              ih hrest (transition.fire marking) henabled.2
         _ = weightedTotal weights (fun i => (marking i : ℤ)) :=
               petri_firing_preserves_weighted_total
                 weights transition marking henabled.1 hhead
