@@ -150,14 +150,10 @@
       }
       return metadata;
     }
-    if (Array.isArray(entry.stateFlat) && entry.stateFlat.length === DIM * 2) {
-      return {
-        stateFlat: entry.stateFlat,
-        previewHash: typeof entry.previewHash === "string" ? entry.previewHash : null,
-        chars: Number.isInteger(entry.chars) && entry.chars >= 0 ? entry.chars : 0
-      };
+    if (Array.isArray(entry.stateFlat) || typeof entry.previewHash === "string" || Number.isInteger(entry.chars)) {
+      throw new Error("AKSICortexKernel: legacy plaintext metadata detected; run explicit 'кортекс миграция' before searching; stored data is unchanged");
     }
-    throw new Error("AKSICortexKernel: vault metadata is missing");
+    throw new Error("AKSICortexKernel: encrypted vault metadata is missing");
   }
   function loadVault() {
     try {

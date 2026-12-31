@@ -47,6 +47,17 @@ async function startMigration(page, oldPassword, newPassword) {
     const entry = await makeLegacyVaultEntry(SOURCE, OLD_PASSWORD);
     const success = await seedLegacyPage(browser, entry);
     try {
+      const legacySearch = await success.page.evaluate(async ({ query, password }) => {
+        try {
+          await window.AKSI_STACK.vaultSearch(query, password);
+          return { blocked: false };
+        } catch (error) {
+          return { blocked: true, message: String(error.message || error) };
+        }
+      }, { query: SOURCE, password: OLD_PASSWORD });
+      assert.equal(legacySearch.blocked, true);
+      assert.match(legacySearch.message, /legacy plaintext metadata detected.*explicit 'кортекс миграция'/);
+      assert.equal(await success.page.evaluate(key => localStorage.getItem(key), STORAGE_KEY), JSON.stringify([entry]));
       await startMigration(success.page, OLD_PASSWORD, NEW_PASSWORD);
       await success.page.locator(".msg.bot").filter({ hasText: "Миграция завершена." }).last().waitFor();
       const stored = await success.page.evaluate(key => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
