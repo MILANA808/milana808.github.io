@@ -100,7 +100,7 @@ theorem balanced_transition_delta_zero
       weightedOutputTotal weights transition =
         weightedInputTotal weights transition) :
     weightedTotal weights transition.delta = 0 := by
-  unfold weightedTotal PetriTransition.delta at hbalanced ⊢
+  unfold weightedTotal PetriTransition.delta
   unfold weightedOutputTotal weightedInputTotal at hbalanced
   calc
     (∑ i, weights i * ((transition.post i : ℤ) - (transition.pre i : ℤ)))
