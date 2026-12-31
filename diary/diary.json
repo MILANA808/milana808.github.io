@@ -10049,6 +10049,62 @@
         }
       ],
       "status": "organism_default_password_bypass_fixed_ci_green_pending_final_head_verification_and_review"
+    },
+    {
+      "id": "20261231T010221Z-ORGANISM-FAILED-SEARCH-CLEAR",
+      "timestamp_utc": "2026-12-31T01:02:21Z",
+      "actor": "AKSI",
+      "type": "security-hardening-and-verification",
+      "title": "Organism Cortex: очищение сессии после неудачной расшифровки",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "security/organism-explicit-cortex-password",
+      "source_commit": "cfc0884ad1f45694ebadca407c7c7ddc9d8bae80",
+      "user_request": "Пользователь поручил AKSI продолжить автономную работу и закрывать подтверждённые ошибки без смешивания независимых веток.",
+      "actions": [
+        "В существующей security-ветке PR #537 обнаружено, что vaultSearch сохранял введённый session password, если resonantQuery завершался ошибкой расшифровки.",
+        "Добавлен try/catch вокруг поиска и ранжирования: при любой ошибке Cortex session очищается, исходная ошибка повторно выбрасывается.",
+        "Добавлен runtime regression test через Node vm с поддельным Cortex kernel: неверный legacy password вызывает ошибку decrypt и гарантированно очищает session password.",
+        "Изменены только aksi-organism.js и tests/aksi-cortex-password.test.cjs; Python, Lean, пользовательские записи vault и PR #535/#536 не менялись.",
+        "На exact code SHA cfc0884ad1f45694ebadca407c7c7ddc9d8bae80 проверены 14 check-runs: 13 success и один штатный skipped; оба Cortex Password Guard check-runs завершились success, включая node --test regression suite.",
+        "PR #537 остаётся Draft/open/unmerged; guarded auto-merge завершился success без запроса merge."
+      ],
+      "verified_facts": [
+        "Exact code SHA cfc0884ad1f45694ebadca407c7c7ddc9d8bae80 имеет 13 успешных и 1 skipped check-run; все check-runs относятся к одному SHA.",
+        "Runtime regression test на ошибке decryption успешно выполнен в Cortex Password Guard.",
+        "Изменение не переписывает и не удаляет существующие vault records.",
+        "PR #537 остаётся Draft и не слит."
+      ],
+      "limitations": [
+        "Следующая запись diary изменит HEAD ветки; полный CI должен быть повторно подтверждён на resulting diary commit SHA.",
+        "Реальная browser-level миграция пользовательского legacy vault со старым паролем отдельно не проверялась.",
+        "Issue #131 остаётся отдельным открытым риском plaintext stateFlat/previewHash; эта узкая правка его не решает.",
+        "PR #537 не опубликован в main; merge не выполнялся."
+      ],
+      "next_actions": [
+        "Дождаться всех обязательных exact-SHA check-runs после diary commit; исправить любые ошибки до полного зелёного статуса.",
+        "Провести отдельный browser-level smoke на пустой пароль, правильный legacy пароль, неправильный legacy пароль и запрет новых записей с паролем короче 12 символов.",
+        "Отдельно спроектировать совместимую защиту производных metadata stateFlat/previewHash без потери старых пользовательских записей.",
+        "Не сливать PR #537 без отдельного решения пользователя; PR #535/#536 не изменять."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #537 — Organism Cortex password fix",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/537"
+        },
+        {
+          "label": "Exact code SHA before diary checkpoint",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/cfc0884ad1f45694ebadca407c7c7ddc9d8bae80"
+        },
+        {
+          "label": "Cortex Password Guard",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52875194469"
+        },
+        {
+          "label": "Runtime/browser E2E",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52875198226"
+        }
+      ],
+      "status": "code_fix_and_exact_code_sha_ci_green_diary_commit_recheck_pending"
     }
   ]
 }
