@@ -56,24 +56,28 @@ theorem sum_candidate_swap_left (a b c : Int) :
     t17CandidateValue [1,1,1,0,0,0] [a,b,c] =
       t17CandidateValue [1,1,1,0,0,0] [b,a,c] := by
   rw [sum_candidate_value, sum_candidate_value]
+  simp only [List.sum_cons, List.sum_nil]
   ring
 
 theorem sum_candidate_swap_right (a b c : Int) :
     t17CandidateValue [1,1,1,0,0,0] [a,b,c] =
       t17CandidateValue [1,1,1,0,0,0] [a,c,b] := by
   rw [sum_candidate_value, sum_candidate_value]
+  simp only [List.sum_cons, List.sum_nil]
   ring
 
 theorem square_candidate_swap_left (a b c : Int) :
     t17CandidateValue [0,0,0,1,1,1] [a,b,c] =
       t17CandidateValue [0,0,0,1,1,1] [b,a,c] := by
   rw [square_candidate_value, square_candidate_value]
+  simp only [List.sum_cons, List.sum_nil]
   ring
 
 theorem square_candidate_swap_right (a b c : Int) :
     t17CandidateValue [0,0,0,1,1,1] [a,b,c] =
       t17CandidateValue [0,0,0,1,1,1] [a,c,b] := by
   rw [square_candidate_value, square_candidate_value]
+  simp only [List.sum_cons, List.sum_nil]
   ring
 
 #print axioms sum_candidate_value
