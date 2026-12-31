@@ -18,6 +18,9 @@ function run() {
       if (result.rank > rank) { training.push(row); used.add(key); rank = result.rank; }
     }
   if (rank !== 4) throw Error('unexpected rank ' + rank);
+  const certifiedRows = [[0,1,-1,0,-3,3],[0,2,-2,0,-4,4],
+    [1,-1,0,-3,3,0],[2,-2,0,-4,4,0]];
+  if (JSON.stringify(training) !== JSON.stringify(certifiedRows)) throw Error('certificate row mismatch');
   const found = discoverLinearInvariants(training,names);
   if (found.nullity !== 2 || found.candidates.length !== 2) throw Error('unexpected nullity');
   const holdout = [];
