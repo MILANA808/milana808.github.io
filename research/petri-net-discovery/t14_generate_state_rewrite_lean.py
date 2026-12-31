@@ -44,7 +44,7 @@ theorem discovered_certificate_eq_energy (state : State) :
 
 theorem step_preserves_energy (move : Move) (state : State) :
     energy (applyMove move state) = energy state := by
-  cases move <;> cases state <;> simp [applyMove, energy] <;> ring
+  cases move <;> cases state <;> simp [applyMove, energy]; ring
 
 theorem sequence_preserves_energy (state : State) (moves : List Move) :
     energy (applySequence state moves) = energy state := by
