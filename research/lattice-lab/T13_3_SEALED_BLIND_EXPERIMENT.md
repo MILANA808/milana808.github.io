@@ -32,15 +32,15 @@ The builder does not pass solver inputs or case IDs into the numeric feature mat
 
 ## Sealed workflow isolation
 
-.github/workflows/aksi-t13-3-sealed-blind.yml is manually dispatched and has three separate jobs:
+.github/workflows/aksi-t13-3-sealed-blind.yml has three separate jobs:
 
 1. training: builds and uploads only the public TRAIN feature group.
 2. discovery: downloads TRAIN only and uploads the candidate report.
-3. independent-evaluator: receives the candidate report and the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON; it builds HOLDOUT inside this job and evaluates candidates. Raw holdout traces/features are not uploaded. Only the finite evaluation report is uploaded.
+3. independent-evaluator: starts only after discovery succeeds. It generates a fresh 256-bit seed with the operating-system CSPRNG, derives 32 new valid solver cases, builds HOLDOUT inside the evaluator job, and evaluates the candidate report. The seed and manifest are uploaded only after evaluation; raw holdout cases, traces, and feature rows are not uploaded.
 
-The secret must be a JSON array of fresh cases, each with a unique nonempty id, integer weights array, nonnegative integer radius, integer scale, and integer moduli array (empty array disables modular pruning).
+The holdout generator excludes exact input signatures already present in both public training and public validation sets. Each generated case is constructed with a hidden bounded coefficient witness, but the witness itself is not passed to the solver. The evaluator receives only source-verified solver traces and uses its separate exact-BigInt implementation.
 
-The secret is deliberately not configured by this code change. The connected GitHub integration is read-only for repository secrets; no secret value can be created or inspected here. If the secret is absent, the evaluator job fails with an explicit message and no sealed experiment is claimed.
+No owner-managed Actions secret is required. The discovery container receives neither the generated cases nor the random seed. The seed is released after evaluation as a reproduction artifact so that the completed finite experiment can be independently replayed.
 
 ## Controls
 
@@ -60,12 +60,11 @@ The Research Lab workflow also builds source-verified feature groups from the re
 
 ## Run procedure
 
-1. Configure repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON with fresh, non-training cases.
-2. Dispatch AKSI T13.3 Sealed Blind Discovery from the default branch.
-3. Confirm training and discovery jobs completed before evaluator starts.
-4. Save the evaluation artifact and workflow run URL.
-5. Report candidate counts, accepted/rejected outcomes, counterexamples, trace hashes, and exact commit SHA.
-6. If no candidate survives, report that outcome and inspect whether the feature space, sample size, or data distribution explains it. Do not tune against the sealed holdout and reuse it as a new test set.
+1. Open a pull request or dispatch AKSI T13.3 Sealed Blind Discovery from the default branch.
+2. Confirm training and discovery jobs completed before the independent evaluator starts.
+3. Save the evaluation report, reproduction-seed artifact, manifest, and workflow run URL.
+4. Report candidate counts, accepted/rejected outcomes, counterexamples, trace hashes, seed commitment, and exact commit SHA.
+5. If no candidate survives, report that outcome and inspect whether the feature space, sample size, or data distribution explains it. Do not tune against the sealed holdout and reuse it as a new test set.
 
 ## Current status at implementation time
 
@@ -112,3 +111,19 @@ PR #464 is merged into main at commit afef3f3e4e82ffd40db48290a4894bb0b3f480e6. 
 The public experiments demonstrate candidate generation, falsification, and exact finite checking, but the surviving relations are simple implementation-level identities. No new mathematical invariant, universal theorem, or independent novelty claim is made.
 
 The evaluator is a separate implementation and workflow job from discovery, but it is still maintained in the same repository; this is not a third-party independent replication. The sealed workflow has **not** been dispatched. It requires the repository owner to configure AKSI_T13_HOLDOUT_CASES_JSON and manually run the workflow from main.
+
+
+## 2026-12-31 — ephemeral sealed holdout implementation
+
+The original workflow required a repository secret, which could not be configured through the available GitHub connection. That design is superseded by runtime generation in the independent-evaluator job.
+
+- A fresh 256-bit seed is created with `secrets.token_bytes(32)` only after discovery has completed.
+- The generator produces 32 signed-sum cases with varied widths, signed weights, radii, scales, and modulus sets.
+- Exact input signatures are excluded if they appear in either the frozen public TRAIN set or the public validation set.
+- Every generated scale is constructed from a hidden bounded coefficient witness. The witness is not emitted into the cases or feature rows.
+- The evaluator job builds and verifies the traces using the pinned Python solver and independent trace verifier, then evaluates the already-frozen discovery report.
+- Raw holdout cases, traces, and feature rows are not uploaded. The seed and non-sensitive manifest are released only after evaluation, allowing exact post-run reproduction.
+- The discovery container's allowlist does not include the holdout generator, seed, or holdout case file. This protects the discovery runtime from direct access, not repository administrators, GitHub workflow authors, or a compromised runner.
+- A passing result remains finite empirical validation only; it is not a universal theorem or a novelty claim.
+
+The first run of this revised workflow is pending. Until its evaluator job and artifacts are complete on one exact commit, the sealed experiment remains NOT RUN.
