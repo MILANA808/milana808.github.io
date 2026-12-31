@@ -27,3 +27,8 @@ jobs:
         run: node research/list-permutation/t17_feasibility.cjs > /tmp/t17-candidates.json
       - name: Independently evaluate candidates on fresh randomized holdout
         run: node research/list-permutation/t17_evaluator.cjs /tmp/t17-candidates.json
+      - name: Verify deterministic replay with a disclosed seed
+        run: |
+          node research/list-permutation/t17_evaluator.cjs /tmp/t17-candidates.json 0000000000000000000000000000000000000000000000000000000000000017 > /tmp/t17-replay-a.json
+          node research/list-permutation/t17_evaluator.cjs /tmp/t17-candidates.json 0000000000000000000000000000000000000000000000000000000000000017 > /tmp/t17-replay-b.json
+          cmp /tmp/t17-replay-a.json /tmp/t17-replay-b.json
