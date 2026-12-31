@@ -575,3 +575,17 @@ Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Th
 **Claim boundary:** this is one finite post-discovery holdout in the Petri-net P-invariant family. Network B is a generated coordinate-permuted transfer within the same mathematical family, not an unrelated-domain transfer. P-invariants are established prior art. No novelty, external replication, universal theorem, or runtime-to-Lean refinement is claimed.
 
 **Next:** measure direct matrix-nullspace and trivial baselines over repeated fresh seeds; then transfer to a genuinely different state-semantics family. Keep PR #540 Draft until those gates are complete.
+
+
+## T14 — second fresh-seed sealed run (2026-12-31)
+
+- Workflow: [run 52884111593](https://github.com/MILANA808/milana808.github.io/actions/runs/52884111593).
+- Exact source HEAD: `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`.
+- New training network: five opaque coordinates, ten transitions, rank 4, nullity 1. Discovered candidate `[11,22,12,14,15]`; independent Fraction-RREF recovered the same vector and verified the commitment.
+- New post-discovery holdout: Network A 32/32 passed; Network B 32/32 passed after coordinate permutation `[3,4,1,0,2]`. Both canonical firing sequences enabled and conserved the weighted total; no overlap with training transitions up to sign.
+- Negative controls: mutation rejected with residual `11`; all-ones candidate rejected.
+- Holdout seed SHA-256: `4eb3e70655c614d277c0fe56d54af13eab5ef08902c4645a96565b39bac94adf`.
+- Evaluation SHA-256: `cfaf3914a8770ce9741eac25120e090e360d361f09d54ac739a3da07e5fb3f39`.
+- Exact source SHA check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
+
+This is a second finite run of the same Petri-net invariant task, not an external replication or sufficient sample for a robust statistical reliability claim.
