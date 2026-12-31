@@ -24,9 +24,24 @@ def canonical_json(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def strict_json(raw: bytes) -> Any:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"invalid JSON constant: {value}")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject_constant)
+
+
 def read_spec(path: Path) -> tuple[dict[str, Any], str]:
     raw = path.read_bytes()
-    spec = json.loads(raw.decode("utf-8"))
+    spec = strict_json(raw)
     if not isinstance(spec, dict) or spec.get("schema") != "aksi.t14-state-rewrite-spec.v1":
         raise ValueError("unexpected state-rewrite spec schema")
     if spec.get("state_arity") != 2:
@@ -94,7 +109,7 @@ def render_moves(moves: list[dict[str, Any]]) -> tuple[str, str]:
 
 
 def generate_lean(certificate_path: Path, spec_path: Path) -> tuple[str, dict[str, Any]]:
-    certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
+    certificate = strict_json(certificate_path.read_bytes())
     spec, spec_sha256 = read_spec(spec_path)
     if not isinstance(certificate, dict) or certificate.get("schema") != "aksi.t14-state-rewrite-certificate.v1":
         raise ValueError("unexpected state-rewrite certificate schema")

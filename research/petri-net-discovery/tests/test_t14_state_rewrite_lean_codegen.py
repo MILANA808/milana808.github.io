@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from t14_generate_state_rewrite_lean import generate_lean
+from t14_generate_state_rewrite_lean import generate_lean, strict_json
 
 
 SPEC = {
@@ -69,6 +69,18 @@ class StateRewriteLeanCodegenTests(unittest.TestCase):
 
     def write_certificate(self, certificate):
         self.certificate_path.write_text(json.dumps(certificate, indent=2), encoding="utf-8")
+
+    def test_duplicate_json_keys_rejected_in_spec_and_certificate(self):
+        for raw in (b'{"x":1,"x":2}', b'{"x":1,"\\u0078":2}', b'{"a":[{"x":1,"x":2}]}'):
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                strict_json(raw)
+        self.spec_path.write_bytes(b'{"schema":1,"schema":2}')
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            generate_lean(self.certificate_path, self.spec_path)
+        self.spec_path.write_bytes(self.spec_bytes)
+        self.certificate_path.write_bytes(b'{"schema":1,"schema":2}')
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            generate_lean(self.certificate_path, self.spec_path)
 
     def test_valid_certificate_generates_lean_from_shared_move_spec(self):
         lean, metadata = generate_lean(self.certificate_path, self.spec_path)

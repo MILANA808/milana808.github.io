@@ -8,7 +8,8 @@ const { discoverLinearInvariants } = require('../structure-discovery/discovery.j
 
 const specPath = path.join(__dirname, 't14_state_rewrite_spec.json');
 const specBytes = fs.readFileSync(specPath);
-const spec = JSON.parse(specBytes.toString('utf8'));
+const { parseStrictJson } = require('./t14_strict_json.cjs');
+const spec = parseStrictJson(specBytes);
 
 function validateSpec(value) {
   if (!value || value.schema !== 'aksi.t14-state-rewrite-spec.v1') throw new Error('unexpected state-rewrite spec schema');
@@ -45,11 +46,11 @@ validateSpec(spec);
 const specSha256 = crypto.createHash('sha256').update(specBytes).digest('hex');
 
 const featureFunctions = {
-  x: ([x]) => x,
-  y: ([, y]) => y,
-  'x^2': ([x]) => x * x,
-  'x*y': ([x, y]) => x * y,
-  'y^2': ([, y]) => y * y,
+  x: ([x]) => BigInt(x),
+  y: ([, y]) => BigInt(y),
+  'x^2': ([x]) => BigInt(x) ** 2n,
+  'x*y': ([x, y]) => BigInt(x) * BigInt(y),
+  'y^2': ([, y]) => BigInt(y) ** 2n,
 };
 const moves = spec.moves.map(move => ({
   name: move.name,
@@ -157,4 +158,4 @@ if (require.main === module) {
   process.stdout.write(JSON.stringify(report) + '\n');
 }
 
-module.exports = { runTransferPilot, applySpecMove, spec };
+module.exports = { runTransferPilot, applySpecMove, spec, validateSpec, features };
