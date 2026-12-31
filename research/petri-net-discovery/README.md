@@ -55,20 +55,37 @@ Evidence: [Automated proof pipeline](https://github.com/MILANA808/milana808.gith
 
 **Scope:** the theorem proves preservation conditional on the zero-weighted-delta premise. It does not prove that arbitrary observed networks satisfy that premise, that a real implementation refines this model, or that the candidate is universally valid beyond the transitions checked.
 
+## Post-discovery sealed holdout — run 52883571903
+
+The evaluator ran only after the isolated discovery job completed. The training artifact did not include the weight vector; it contained opaque coordinate names, ten transition deltas, and a SHA-256 commitment. The vector is mathematically recoverable from the training matrix, so no claim is made that it was cryptographically hidden from a solver.
+
+- Discovery container visible-file set: exactly the CLI, existing `discovery.js`, runner, and `training.json`. The evaluator, generator, workflow, tests, seed, and holdout files were absent.
+- Container restrictions: network disabled, read-only source/root filesystem, separate writable output mount, UID 65534, all capabilities dropped, no-new-privileges, 512 MB memory, one CPU, 64 process limit.
+- Discovered candidate: `[14, 23, 21, 9, 22]`; independent Python Fraction-RREF found the same unique primitive nullspace vector and verified the training commitment.
+- Network A: 32/32 fresh post-discovery transitions passed with zero residual.
+- Network B: 32/32 fresh transitions passed after coordinate permutation `[1, 4, 2, 0, 3]`.
+- Both networks had no training-transition overlap (up to sign); both canonical Petri firing sequences were enabled and preserved the weighted total.
+- Mutation control rejected a changed transition with residual `14`; the unweighted all-ones candidate was rejected.
+- Holdout seed SHA-256: `d91900f27966679b620487cb3c03ecc90a9abec4ff8aaf62302bad2e7f529408`.
+- Evaluation SHA-256: `1f6348ef7055e4c5736565b0ce4f66291b92a4646ed36bf236d59de9625a74ff`.
+- The raw holdout rows were not uploaded. The reproduction seed and metadata were released only after evaluation.
+
+Evidence: [sealed workflow run](https://github.com/MILANA808/milana808.github.io/actions/runs/52883571903), [exact source commit](https://github.com/MILANA808/milana808.github.io/commit/499149bf3fd66ae00cfb636a8bb661cd2b790a58).
+
 ## Acceptance gates before calling this a discovery result
 
-1. **COMPLETED** on source SHA `8a26b4071ba7b22a0e08b300161896299bb4f02d`: Node regression, `lake build --wfail`, LeanChecker, full axiom audit, theorem-specific axiom check, placeholder scan, Velvet, and repository checks passed 19/19.
-2. Add a post-discovery CSPRNG-generated holdout whose generator, seed, and cases are absent from the discovery runtime.
-3. Use an independent evaluator to check every holdout transition and publish hashes/provenance after evaluation.
-4. **COMPLETED** on the exact SHA above: generic one-step and finite-sequence conservation theorems compile; the theorem-specific axiom check, full Lean build/checker/axiom audit, and placeholder scan pass.
-5. Transfer the recovered candidate to a separately generated second network with a different transition structure and record successful and mutated counterexamples. The visible Network B fixture is only a deterministic regression, not the independent transfer benchmark.
-6. Compare against a constant/trivial baseline and a direct matrix-nullspace baseline; report candidate recovery, false-positive rejection, time, and exact search budget.
-7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any research contribution would have to be a measured, reproducible improvement in the end-to-end discovery/proof/transfer workflow.
+1. **COMPLETED**: exact-head Node, Lean build with `--wfail`, LeanChecker, full axiom audit, theorem-specific axiom check, placeholder scan, Velvet, and repository checks passed on source SHA `499149bf3fd66ae00cfb636a8bb661cd2b790a58` (25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs match).
+2. **COMPLETED for one finite run**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
+3. **COMPLETED for one finite run**: an independent Fraction-RREF evaluator derived the expected candidate, verified the commitment, checked 64 fresh transitions and recorded hashes/provenance.
+4. **COMPLETED**: generic one-step and finite-sequence conservation theorems compile in Lean; theorem-specific axiom check, full Lean build/checker/axiom audit and placeholder scan pass.
+5. **COMPLETED for a same-family transfer**: a separately generated Network B with a coordinate permutation passed 32/32 fresh transitions and mutation controls. This is not transfer to an unrelated domain.
+6. **PENDING**: compare direct matrix-nullspace and constant/trivial baselines with measured runtime, fixed search budget, and recovery/false-positive rates over repeated fresh seeds.
+7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any contribution must be a measured improvement in the end-to-end discovery/proof/transfer workflow.
 
 ## Explicit non-claims
 
-- No sealed holdout has been run in this pilot.
+- One post-discovery finite holdout has been run; it is not an external replication or a universal result.
 - The generic conditional Lean preservation theorems are included; they do not establish that an arbitrary network satisfies the zero-weighted-delta premise.
 - No arbitrary semantic feature extraction is claimed: place token counts are the declared domain coordinates.
-- No universal Petri-net analysis or completeness of the candidate search is claimed.
-- No new mathematical result or novelty is claimed.
+- No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed.
+- No new mathematical result or novelty is claimed; the benchmark exercises established P-invariant theory.
