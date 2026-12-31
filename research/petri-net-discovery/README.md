@@ -72,20 +72,35 @@ The evaluator ran only after the isolated discovery job completed. The training 
 
 Evidence: [sealed workflow run](https://github.com/MILANA808/milana808.github.io/actions/runs/52883571903), [exact source commit](https://github.com/MILANA808/milana808.github.io/commit/499149bf3fd66ae00cfb636a8bb661cd2b790a58).
 
+## Repeat run — fresh random training and holdout, run 52884111593
+
+A second run used a new CSPRNG-generated training network and a new post-discovery holdout; it did not reuse the first run's data.
+
+- Discovered candidate: `[11, 22, 12, 14, 15]`; independent Fraction-RREF recovered the same unique nullspace vector and verified the commitment (rank 4, nullity 1).
+- Network A: 32/32 new transitions passed with zero residual.
+- Network B: 32/32 passed after coordinate permutation `[3, 4, 1, 0, 2]`.
+- Both firing sequences were enabled; no training-transition overlap; mutation rejected with residual `11`; all-ones candidate rejected.
+- Holdout seed SHA-256: `4eb3e70655c614d277c0fe56d54af13eab5ef08902c4645a96565b39bac94adf`.
+- Evaluation SHA-256: `cfaf3914a8770ce9741eac25120e090e360d361f09d54ac739a3da07e5fb3f39`.
+- Exact source SHA `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched.
+- Evidence: [second sealed workflow run](https://github.com/MILANA808/milana808.github.io/actions/runs/52884111593), [source commit](https://github.com/MILANA808/milana808.github.io/commit/0a86c7e71409d1012e7cc29cc8bda495deecfc1d).
+
+Two runs now cover 128 fresh post-discovery transitions in total. This is still a small finite pilot, not a statistical reliability estimate.
+
 ## Acceptance gates before calling this a discovery result
 
 1. **COMPLETED**: exact-head Node, Lean build with `--wfail`, LeanChecker, full axiom audit, theorem-specific axiom check, placeholder scan, Velvet, and repository checks passed on source SHA `499149bf3fd66ae00cfb636a8bb661cd2b790a58` (25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs match).
-2. **COMPLETED for one finite run**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
-3. **COMPLETED for one finite run**: an independent Fraction-RREF evaluator derived the expected candidate, verified the commitment, checked 64 fresh transitions and recorded hashes/provenance.
+2. **COMPLETED for two finite runs**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
+3. **COMPLETED for one finite run**: an independent Fraction-RREF evaluator derived the expected candidate, verified the commitment, checked 128 fresh transitions across two distinct training/holdout seeds and recorded hashes/provenance.
 4. **COMPLETED**: generic one-step and finite-sequence conservation theorems compile in Lean; theorem-specific axiom check, full Lean build/checker/axiom audit and placeholder scan pass.
 5. **COMPLETED for a same-family transfer**: a separately generated Network B with a coordinate permutation passed 32/32 fresh transitions and mutation controls. This is not transfer to an unrelated domain.
-6. **PENDING**: compare direct matrix-nullspace and constant/trivial baselines with measured runtime, fixed search budget, and recovery/false-positive rates over repeated fresh seeds.
+6. **PENDING**: compare direct matrix-nullspace and constant/trivial baselines with measured runtime, fixed search budget, and recovery/false-positive rates over a larger series of fresh seeds.
 7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any contribution must be a measured improvement in the end-to-end discovery/proof/transfer workflow.
 
 ## Explicit non-claims
 
-- One post-discovery finite holdout has been run; it is not an external replication or a universal result.
+- Two post-discovery finite holdouts have been run; they are not external replications or universal results.
 - The generic conditional Lean preservation theorems are included; they do not establish that an arbitrary network satisfies the zero-weighted-delta premise.
 - No arbitrary semantic feature extraction is claimed: place token counts are the declared domain coordinates.
-- No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed.
+- No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed. Two runs are insufficient for a robust statistical success-rate claim.
 - No new mathematical result or novelty is claimed; the benchmark exercises established P-invariant theory.
