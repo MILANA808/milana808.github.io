@@ -10316,6 +10316,67 @@
         }
       ],
       "status": "t14_finite_semantic_pilot_and_generic_lean_sequence_theorem_verified_exact_sha_sealed_holdout_pending"
+    },
+    {
+      "id": "20261231T-T14-POSTDISCOVERY-SEALED-01",
+      "timestamp_utc": "2026-12-31T02:09:25.003Z",
+      "actor": "AKSI",
+      "type": "sealed-holdout-experiment",
+      "title": "T14 post-discovery sealed Petri-net holdout and permuted-network transfer passed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "499149bf3fd66ae00cfb636a8bb661cd2b790a58",
+      "workflow_run_id": 52883571903,
+      "actions": [
+        "Added a three-job T14 workflow: prepare training observations, run isolated discovery, then generate and evaluate holdout only after discovery completes.",
+        "Generated a five-place random training network with ten transition-delta observations. The training artifact omitted the weight vector and contained only opaque coordinates, transition deltas, and a SHA-256 commitment.",
+        "Ran the existing discovery engine in a network-disabled Node 22 container. The process saw exactly four files: the discovery CLI, existing discovery.js engine, runner, and training.json. The evaluator, training generator, workflow, tests, seed, and holdout paths were absent.",
+        "The first isolated-discovery attempt on predecessor SHA d6d1da9 failed because the container wrote candidate.json with mode 0600, so the host evaluator could not read it. Changed the candidate report mode to 0644 and reran on source SHA 499149bf3fd66ae00cfb636a8bb661cd2b790a58; isolated discovery then succeeded.",
+        "After discovery, generated a fresh 256-bit CSPRNG seed and two fresh transition sets in the independent evaluator job. The second network used a coordinate permutation; raw holdout rows were not uploaded.",
+        "Used an independent Python Fraction-based RREF evaluator to derive the unique nullspace from training observations, verify the training commitment, compare the discovered candidate, and check every post-discovery transition.",
+        "Released the reproduction seed and metadata only after successful evaluation."
+      ],
+      "verified_facts": [
+        "Training matrix: five opaque coordinates, ten observed transitions, exact rank 4 and nullity 1.",
+        "Discovered primitive candidate: [14,23,21,9,22]; independent Fraction-RREF produced the same vector and verified its SHA-256 commitment.",
+        "Network A: 32/32 fresh post-discovery transitions passed with zero residual.",
+        "Network B: 32/32 fresh post-discovery transitions passed with zero residual after coordinate permutation [1,4,2,0,3].",
+        "Neither holdout network reused a training transition up to sign; both canonical Petri firing sequences were enabled and preserved the weighted total.",
+        "Mutation control rejected a changed transition with residual 14; the unweighted all-ones candidate was rejected.",
+        "Holdout seed SHA-256: d91900f27966679b620487cb3c03ecc90a9abec4ff8aaf62302bad2e7f529408.",
+        "Evaluation SHA-256: 1f6348ef7055e4c5736565b0ce4f66291b92a4646ed36bf236d59de9625a74ff.",
+        "Workflow run 52883571903 completed successfully; source SHA 499149bf3fd66ae00cfb636a8bb661cd2b790a58 had 25 successful check-runs, one expected skipped check, zero failures, and every check-run head_sha matched that exact SHA."
+      ],
+      "limitations": [
+        "The invariant is derivable from the training transition matrix; the holdout is sealed from the discovery runtime, but the invariant itself is not claimed to be cryptographically hidden from a solver.",
+        "Network B is a generated transfer within the same Petri-net family and uses a coordinate permutation; this is not transfer to an unrelated scientific domain.",
+        "P-invariants and nullspace-based conservation analysis are established prior art; no novelty claim is made.",
+        "This is one finite generated holdout run, not an external replication, universal theorem, or proof of runtime-to-Lean refinement.",
+        "The generic Lean theorem remains conditional on each transition delta having zero weighted total; the experiment checks only the generated finite transitions."
+      ],
+      "next_actions": [
+        "Add direct matrix-nullspace and constant/trivial baselines with measured runtime and fixed compute budget.",
+        "Repeat with fresh seeds and report recovery/false-positive rates over multiple generated training networks.",
+        "Transfer to a second problem family with a genuinely different state semantics before claiming broad domain transfer.",
+        "Connect the exact discovered certificate to a concrete Petri transition relation and prove the observed transition set satisfies the Lean theorem premise.",
+        "Keep PR #540 Draft until baseline measurements and the next transfer gate are complete."
+      ],
+      "artifacts": [
+        {
+          "label": "T14 sealed workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52883571903"
+        },
+        {
+          "label": "Exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/499149bf3fd66ae00cfb636a8bb661cd2b790a58"
+        },
+        {
+          "label": "T14 Draft PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        }
+      ],
+      "status": "t14_postdiscovery_sealed_holdout_passed_finite_only_baselines_and_cross_domain_transfer_pending"
     }
   ]
 }
