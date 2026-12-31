@@ -10846,6 +10846,87 @@
         }
       ],
       "status": "92485275_exact_sha_26_checks_25_success_1_expected_skip_0_failures; petri_and_integer_pair_transfer_pilots_compiled_and_verified_within_explicit_scope; diary_docs_commit_revalidation_pending"
+    },
+    {
+      "id": "20261231T-T14-5226906-EXACT-HEAD-REVALIDATION",
+      "timestamp_utc": "2026-12-31T03:56:22Z",
+      "actor": "AKSI",
+      "type": "exact-head-ci-revalidation",
+      "title": "T14 exact HEAD 5226906c: full mandatory CI passed after transfer documentation update",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "5226906ca2ea5bcfe14aae796b114592e4923038",
+      "workflow_run_ids": [
+        52897032756,
+        52897032768,
+        52897032859,
+        52897032876,
+        52897032758
+      ],
+      "actions": [
+        "Повторно проверен PR #540 и точный branch HEAD 5226906ca2ea5bcfe14aae796b114592e4923038 после коммита README и дневника.",
+        "Получены все 26 check-runs exact SHA: 25 SUCCESS, один ожидаемый SKIPPED (register_from_owner_issue), ноль failures; все check-run head_sha совпадают с SHA 5226906c; незавершённых проверок нет.",
+        "Основной Automated Proof Pipeline прошёл: lake build --wfail, LeanChecker, полный axiom audit, theorem-specific PetriNet audit, generated state-rewrite certificate compile and axiom gate, POP constructive axiom rejection, Python DFS trace compilation, placeholder scan.",
+        "Проверены логи предыдущего exact SHA 92485275: generated state-rewrite certificate hash 2882573d5d5103a27abea8b57f6e788b96061c197331e485c8e916984fa89a64; все четыре generated theorem axiom reports были [propext]. На 5226906c те же исходники и workflow повторно прошли соответствующий pipeline.",
+        "Проверены отдельные exact-SHA workflow: Structure Discovery, Petri-net pilot and benchmark, sealed Petri holdout, Lean build provenance, Velvet pilot; все завершились успешно.",
+        "T14 sealed run 52897032876 завершил prepare-training, isolated-discovery и independent-evaluator; candidate accepted, Network A/B passed, mutation/unweighted controls rejected. Evaluation SHA-256 2cbafa731cf2fc7c2d3f7a5761016e984dc50c62003bc59311d29a21886758d6; seed SHA-256 eb4bf328600caeb700704c5cb33bb6742d2a9611a10a65a127eab00b23f7d677.",
+        "Petri-net pilot and parity benchmark run 52897032859 passed 6/6 tests and 25/25 exact solver matrices; 560 rows, zero mismatches, zero all-ones false acceptances. Report SHA-256 6664f6e330dd35f5b7902ca65d1c399d1a72157ff57ff930b7bb491a0f5f9d47.",
+        "Добавлена эта запись о revalidation. Её коммит создаёт новый HEAD; проверки на 5226906c не переносятся на новый SHA."
+      ],
+      "verified_facts": [
+        "Exact SHA 5226906ca2ea5bcfe14aae796b114592e4923038: 26 completed check-runs, 25 SUCCESS, 1 expected SKIPPED, 0 failures; all head_sha values match; no active checks.",
+        "PR #540 remains open, Draft, and unmerged.",
+        "Automated Proof Pipeline main jobs all succeeded: Lean build/checker/axiom audit, Velvet mutable DFS invariant pilot, signed-sum coverage finite exhaustive regression, and verification report.",
+        "The 5226906c exact-SHA CI cycle completed the generated state-rewrite Lean proof gate and all other mandatory workflow jobs without failure.",
+        "Sealed Petri evaluation SHA-256 2cbafa731cf2fc7c2d3f7a5761016e984dc50c62003bc59311d29a21886758d6; seed SHA-256 eb4bf328600caeb700704c5cb33bb6742d2a9611a10a65a127eab00b23f7d677.",
+        "Benchmark 25/25 matrices, 560 input rows, zero mismatches, zero all-ones false acceptances; report SHA-256 6664f6e330dd35f5b7902ca65d1c399d1a72157ff57ff930b7bb491a0f5f9d47.",
+        "The diary now has 190 entries before this append; the new record is entry 191."
+      ],
+      "limitations": [
+        "The integer-pair state-rewrite transfer remains a finite public deterministic pilot; the 48 transitions are not sealed and are not an external replication.",
+        "The runtime JS move definitions and Lean move definitions remain duplicated; end-to-end runtime-to-Lean refinement is still open.",
+        "The energy invariant x^2+y^2 under sign flips and swap is established elementary mathematics; no novelty claim is made.",
+        "The PetriNet theorem is conditional on enabled transitions and balanced weighted deltas; no universal network claim is made.",
+        "The new diary commit changes PR HEAD, so the exact-SHA CI cycle must be repeated on the resulting commit."
+      ],
+      "next_actions": [
+        "Re-fetch PR #540 and validate every mandatory check against the new diary commit SHA; require all completed and all head_sha values identical.",
+        "If any failure occurs, inspect full logs, fix root cause, and rerun all mandatory gates on the new SHA.",
+        "Keep PR #540 Draft and do not merge without explicit user approval.",
+        "Next technical priority: close the JS-to-Lean semantic refinement gap and add adversarial/tampered-certificate codegen tests before expanding the transfer claim."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit 5226906c",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/5226906ca2ea5bcfe14aae796b114592e4923038"
+        },
+        {
+          "label": "Automated proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52897032756"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52897032768"
+        },
+        {
+          "label": "T14 Petri pilot and parity benchmark",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52897032859"
+        },
+        {
+          "label": "T14 sealed holdout",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52897032876"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52897032758"
+        }
+      ],
+      "status": "5226906c_exact_sha_26_checks_25_success_1_expected_skip_0_failures; transfer_pipeline_and_all_mandatory_jobs_passed; new_diary_commit_revalidation_pending"
     }
   ]
 }
