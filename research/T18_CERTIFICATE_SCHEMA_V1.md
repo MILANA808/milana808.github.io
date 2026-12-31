@@ -15,7 +15,7 @@ The certificate is a finite algebraic object. It does not encode a probability s
 - States are exactly the integers `0, ..., n-1`; this is the sole state ordering.
 - `n` is at least 2.
 - The transition matrix is dense and row-major with exactly `n` rows and exactly `n` entries per row. Dense encoding avoids ambiguous sparse-zero, duplicate-edge, and ordering semantics in v1.
-- Every matrix entry is an exact rational pair `[numerator, denominator]` of JSON integers. Denominator is strictly positive; numerator/denominator are coprime; zero is encoded only as `[0,1]`. No decimal, exponent, stringified integer, float, or negative denominator is accepted.
+- Every rational is a pair `[numerator, denominator]` of canonical base-10 integer **strings**. The numerator grammar is `0` or an optional `-` followed by a nonzero digit and then digits; the denominator is a positive nonzero digit followed by digits. Numerator and denominator are coprime; zero is encoded only as `[\"0\",\"1\"]`. No plus sign, leading zero, negative zero, decimal, exponent, JSON number, whitespace, or negative denominator is accepted. String encoding avoids silent precision loss in JavaScript JSON number parsing; implementations must parse the decimal strings into arbitrary-precision integers.
 - Every entry is nonnegative, and every row sums exactly to one.
 - Boundary indices are strictly increasing, unique, in range, and contain at least two states. For v1, every boundary state is absorbing: its matrix row is exactly the corresponding unit row.
 - Boundary values are exact rationals using the same canonical encoding. At least two boundary values must differ; this makes the required observable nonconstant.
@@ -30,23 +30,23 @@ The certificate is a finite algebraic object. It does not encode a probability s
   "schema_version": 1,
   "state_count": 5,
   "transition": [
-    [[1,1],[0,1],[0,1],[0,1],[0,1]],
-    [[1,3],[0,1],[1,3],[1,3],[0,1]],
-    [[0,1],[1,2],[0,1],[0,1],[1,2]],
-    [[0,1],[1,4],[0,1],[0,1],[3,4]],
-    [[0,1],[0,1],[0,1],[0,1],[1,1]]
+    [[\"1\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"]],
+    [[\"1\",\"3\"],[\"0\",\"1\"],[\"1\",\"3\"],[\"1\",\"3\"],[\"0\",\"1\"]],
+    [[\"0\",\"1\"],[\"1\",\"2\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"1\",\"2\"]],
+    [[\"0\",\"1\"],[\"1\",\"4\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"3\",\"4\"]],
+    [[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"1\",\"1\"]]
   ],
   "boundary": [
     {"state":0,"value":[0,1]},
     {"state":4,"value":[1,1]}
   ],
-  "observable": [[0,1],[5,9],[7,9],[8,9],[1,1]],
+  "observable": [[\"0\",\"1\"],[\"5\",\"9\"],[\"7\",\"9\"],[\"8\",\"9\"],[\"1\",\"1\"]],
   "uniqueness": {
     "claimed": true,
     "inverse_of_i_minus_q": [
-      [[4,3],[4,9],[4,9]],
-      [[2,3],[11,9],[2,9]],
-      [[1,3],[1,9],[10,9]]
+      [[\"4\",\"3\"],[\"4\",\"9\"],[\"4\",\"9\"]],
+      [[\"2\",\"3\"],[\"11\",\"9\"],[\"2\",\"9\"]],
+      [[\"1\",\"3\"],[\"1\",\"9\"],[\"10\",\"9\"]]
     ]
   }
 }
@@ -88,7 +88,7 @@ The universal distribution/expectation theorem is proved over arbitrary `μ` in 
 - UTF-8 only; reject BOM and malformed UTF-8.
 - Reject duplicate object keys before ordinary object materialization.
 - Reject unknown keys at every object level.
-- Reject JSON numeric values outside the integer grammar for `state_count`, `state`, `schema_version`, and rational numerators/denominators. In particular, reject floats and exponent notation.
+- Require `state_count`, `state`, and `schema_version` to be bounded JSON integers in the ordinary integer grammar; reject floats and exponent notation. Rational numerator/denominator components must be strings matching the canonical grammar above, never JSON numbers.
 - Reject negative zero, noncanonical rational pairs, zero/negative denominators, oversized dimensions, ragged matrices, duplicate or unsorted boundary indices, and out-of-range indices.
 - Apply an explicit implementation limit for `n` and total matrix entries before allocation; the limit must be declared in the evaluator and Lean parser documentation and tested at both sides of the boundary.
 - Do not put a self-hash inside the certificate. If content hashes are needed for experiment provenance, define a separate canonical byte representation and hash it externally; the certificate checker must not treat a hash as a mathematical proof.
@@ -105,7 +105,7 @@ Each mutation must be rejected for the intended semantic reason:
 - a boundary row made non-absorbing;
 - one inverse entry changed so one of the two products fails;
 - matrix row/column order permuted without updating the rest;
-- duplicate JSON key, unknown field, BOM, malformed UTF-8, zero denominator, unreduced fraction, negative denominator, float, ragged row, duplicate boundary index, and out-of-range index.
+- duplicate JSON key, unknown field, BOM, malformed UTF-8, zero denominator, unreduced fraction, negative denominator, noncanonical integer strings, JSON-number rational components, float, ragged row, duplicate boundary index, and out-of-range index.
 
 A generic parse rejection is not sufficient for semantic mutations; tests must assert the intended failure class.
 
@@ -114,7 +114,7 @@ A generic parse rejection is not sufficient for semantic mutations; tests must a
 1. The exact maximum `n` and parser resource limits must be selected from the target Lean/runtime environment and documented.
 2. The JSON parser's duplicate-key detection and integer grammar must be demonstrated, not assumed.
 3. The independent evaluator must be a separately implemented code path and must not import the discovery solver.
-4. The Lean representation and parser boundary must be inspected to ensure arbitrary-precision integers and rational normalization are exact and no float conversion occurs.
+4. The Lean representation and parser boundary must be inspected to ensure rational strings are parsed into arbitrary-precision integers and normalized exactly, with no JSON-number precision loss or float conversion.
 5. A reviewer independent of the schema author must review this contract before it is declared frozen.
 6. A sealed holdout protocol remains separate: commit the discovery artifact first; only then generate and commit a seed commitment; keep holdout data and seed inaccessible to discovery; reveal them only after the evaluator result is fixed. Public fixtures A/B/C are permanently excluded.
 
