@@ -9988,6 +9988,67 @@
         }
       ],
       "status": "cortex_organism_default_password_bypass_confirmed_readonly_audit_complete"
+    },
+    {
+      "id": "20261231T005710Z-ORGANISM-CORTEX-PASSWORD-FIX",
+      "timestamp_utc": "2026-12-31T00:57:10.371Z",
+      "actor": "AKSI",
+      "type": "security-fix-and-verification",
+      "title": "Organism Cortex: удалён встроенный пароль, добавлены проверки и CI",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "security/organism-explicit-cortex-password",
+      "source_commit": "f30e8d873e2d121fb96a0963186a7780b68f2426",
+      "user_request": "Пользователь потребовал исправить обнаруженный обход миграционной защиты Cortex в AKSI Organism.",
+      "actions": [
+        "Создана отдельная security-ветка от main; PR #537 открыт как Draft для review. PR #535/#536 не изменялись и не сливались.",
+        "В organism.html удалён заранее заполненный пароль aksi и оба fallback-подстановщика; поиск legacy vault теперь требует явного ввода прежнего пароля, а новая запись — пароль не короче 12 символов.",
+        "В aksi-organism.js добавлена проверка явного пароля для vaultIngest/vaultSearch; пустой пароль при поиске сбрасывает Cortex session, чтобы не использовать ранее сохранённый session password.",
+        "В tests/aksi-cortex-password.test.cjs добавлены регрессионные проверки страницы и API Organism.",
+        "В .github/workflows/aksi-cortex-password.yml расширены push и pull_request path filters для organism.html, aksi-organism.js и aksi-cortex-kernel.js; добавлена syntax-check aksi-organism.js.",
+        "Открыт PR #537; проверен результат guarded auto-merge workflow: merge в main явно запрещён для PR с base=main, шаг запроса auto-merge skipped.",
+        "Проверены все найденные workflow runs на PR HEAD f30e8d873e2d121fb96a0963186a7780b68f2426: Cortex Password Guard, Bot Browser E2E, runtime-smoke, quality, verification, static PR validation, Math Quantum Lab, Core v3, Unified Core и guarded auto-merge завершились SUCCESS."
+      ],
+      "verified_facts": [
+        "На проверенном SHA f30e8d873e2d121fb96a0963186a7780b68f2426 все 10 найденных PR workflow runs завершились SUCCESS; включая Cortex Password Guard run 52874440980 и Bot Browser E2E run 52874441215.",
+        "Cortex Password Guard job успешно выполнил node --check aksi-bot.js, node --check aksi-organism.js и node --test tests/aksi-cortex-password.test.cjs.",
+        "PR #537 открыт, Draft, не слит; PR head на момент проверки f30e8d873e2d121fb96a0963186a7780b68f2426.",
+        "Workflow guarded auto-merge завершился SUCCESS, но запрос слияния был skipped: автоматическое слияние в main запрещено.",
+        "Изменение не удаляет и не переписывает пользовательские vault records; legacy-доступ требует ручного ввода прежнего пароля."
+      ],
+      "limitations": [
+        "CI проверил статические регрессии, syntax и связанные workflow; реальная браузерная проверка чтения существующего пользовательского legacy vault со старым паролем отдельно не проводилась.",
+        "Issue #131 остаётся открытым: plaintext stateFlat и previewHash в Cortex storage не исправлялись этим узким PR и требуют отдельного изменения с миграционным планом.",
+        "PR #537 остаётся Draft и не опубликован в main; live Pages deployment не подтверждён."
+      ],
+      "next_actions": [
+        "После diary commit повторно дождаться всех обязательных проверок на новом точном HEAD PR #537; исправлять ошибки до полного зелёного статуса.",
+        "Провести отдельную browser-level проверку: пустой пароль не открывает legacy vault; правильный старый пароль открывает; неправильный пароль не раскрывает данные; новая запись требует минимум 12 символов.",
+        "Отдельно спроектировать безопасное устранение plaintext stateFlat/previewHash с совместимостью и сохранением старых данных.",
+        "Не сливать PR #537 без отдельного решения пользователя; PR #535/#536 не трогать."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #537 — Organism Cortex password fix",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/537"
+        },
+        {
+          "label": "Final code/workflow SHA before diary checkpoint",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/f30e8d873e2d121fb96a0963186a7780b68f2426"
+        },
+        {
+          "label": "Cortex Password Guard run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52874440980"
+        },
+        {
+          "label": "Bot Browser E2E run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52874441215"
+        },
+        {
+          "label": "Issue #131",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "organism_default_password_bypass_fixed_ci_green_pending_final_head_verification_and_review"
     }
   ]
 }
