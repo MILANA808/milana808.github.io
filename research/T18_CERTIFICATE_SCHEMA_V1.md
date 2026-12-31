@@ -37,8 +37,8 @@ The certificate is a finite algebraic object. It does not encode a probability s
     [[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"0\",\"1\"],[\"1\",\"1\"]]
   ],
   "boundary": [
-    {"state":0,"value":[0,1]},
-    {"state":4,"value":[1,1]}
+    {"state":0,"value":["0","1"]},
+    {"state":4,"value":["1","1"]}
   ],
   "observable": [[\"0\",\"1\"],[\"5\",\"9\"],[\"7\",\"9\"],[\"8\",\"9\"],[\"1\",\"1\"]],
   "uniqueness": {
