@@ -42,30 +42,25 @@ The test interprets each transition delta `Δ` as the canonical no-self-loop Pet
 
 The test establishes only that the existing candidate generator recovers the expected nullspace vector on these rows, that the candidate passes the listed second-network transitions, and that the supplied mutation is rejected. It does not prove all Petri-net executions preserve the quantity, and it does not prove that the Python/JavaScript implementation is equivalent to a formal Petri-net semantics.
 
-## Formal target for the next gate
+## Formal result — verified on exact source SHA 8a26b4071ba7b22a0e08b300161896299bb4f02d
 
-For a fixed weight vector (w), define
+The module `research/lattice-lab/formal/PetriNetInvariant.lean` contains:
 
-[
-  W_w(m)=sum_i w_i m_i.
-]
+- `AksiPetriNet.one_step_conservation`: a generic one-step weighted-total preservation theorem.
+- `AksiPetriNet.sequence_conservation`: preservation across an arbitrary finite list of integer transition deltas, assuming each delta has zero weighted total.
 
-The formal theorem target is:
+The proof is parameterized by arbitrary finite place count, integer weights, initial marking, and transition-delta list. It was compiled with the pinned Lean toolchain; the theorem-specific axiom report passed the repository allowlist. The exact source SHA passed all 19 check-runs, including `lake build --wfail`, LeanChecker, full axiom audit, theorem-specific axiom check, placeholder scan, Velvet and Python regression.
 
-[
-  left(sum_i w_iDelta_i=0ight)
-  Longrightarrow
-  W_w(m+Delta)=W_w(m).
-]
+Evidence: [Automated proof pipeline](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091733), [T14 pilot tests](https://github.com/MILANA808/milana808.github.io/actions/runs/52882091745), [exact source commit](https://github.com/MILANA808/milana808.github.io/commit/8a26b4071ba7b22a0e08b300161896299bb4f02d).
 
-The proof should be generic in the number of places, weights, marking, and transition delta. A second theorem should lift one-step preservation to a finite sequence of enabled firings. The discovered candidate must be serialized as an exact integer certificate and checked independently before it is admitted as a Lean theorem parameter.
+**Scope:** the theorem proves preservation conditional on the zero-weighted-delta premise. It does not prove that arbitrary observed networks satisfy that premise, that a real implementation refines this model, or that the candidate is universally valid beyond the transitions checked.
 
 ## Acceptance gates before calling this a discovery result
 
-1. Run the regression test above on the exact PR head.
+1. **COMPLETED** on source SHA `8a26b4071ba7b22a0e08b300161896299bb4f02d`: Node regression, `lake build --wfail`, LeanChecker, full axiom audit, theorem-specific axiom check, placeholder scan, Velvet, and repository checks passed 19/19.
 2. Add a post-discovery CSPRNG-generated holdout whose generator, seed, and cases are absent from the discovery runtime.
 3. Use an independent evaluator to check every holdout transition and publish hashes/provenance after evaluation.
-4. Prove the generic one-step and finite-sequence conservation theorems in Lean; run `lake build --wfail`, LeanChecker, the full axiom audit under the repository allowlist, and the placeholder scan on the same exact SHA.
+4. **COMPLETED** on the exact SHA above: generic one-step and finite-sequence conservation theorems compile; the theorem-specific axiom check, full Lean build/checker/axiom audit, and placeholder scan pass.
 5. Transfer the recovered candidate to a second network with a different transition structure and record both successful and mutated counterexamples.
 6. Compare against a constant/trivial baseline and a direct matrix-nullspace baseline; report candidate recovery, false-positive rejection, time, and exact search budget.
 7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any research contribution would have to be a measured, reproducible improvement in the end-to-end discovery/proof/transfer workflow.
