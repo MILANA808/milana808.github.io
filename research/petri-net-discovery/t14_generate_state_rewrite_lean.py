@@ -233,7 +233,7 @@ theorem discovered_certificate_eq_energy (state : State) :
 
 theorem runtime_transition_examples_match :
     {runtime_examples_proposition} := by
-  decide
+  simp [applyMove]
 
 theorem step_preserves_energy (move : Move) (state : State) :
     energy (applyMove move state) = energy state := by
