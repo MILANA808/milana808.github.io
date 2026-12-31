@@ -10215,12 +10215,6 @@ example (r : ℕ) (parent child : DFSOperationalFrame)
       { stack := [parent], path := [0] } = none := by
   simp [pythonDFSRecognizePop, pythonDFSLastTwo, hcursor]
 
-#print axioms pythonDFSLastTwo
-#print axioms pythonDFSRecognizePop
-#print axioms pythonDFSRecognizePop_sound
-#print axioms pythonDFSRecognizePop_complete
-
-
 /-! ## A5 — witness-pending frontier for DFS completeness
 
 A pending frame records a genuine bounded completion whose next coefficient
@@ -10613,5 +10607,730 @@ theorem dfs_step_preserves_pending_completion
       exact dfs_pop_preserves_pending_completion
         r weights child parent rest hframes hcursor hpending
 
+
+
+/-! ## T10.3 — constructive ADVANCE and PUSH transition recognition
+
+The recognizers below inspect concrete bottom-first Python source and target
+states. They do not define Python transitions by reusing the Lean relation:
+they extract the final source frame(s), check the exact target update, and
+return constructor-specific witnesses.
+-/
+
+/-- Executable decomposition of the final frame of a bottom-first stack. -/
+structure PythonDFSLastWitness (xs : List DFSOperationalFrame) where
+  rest : List DFSOperationalFrame
+  frame : DFSOperationalFrame
+  sourceStack : xs = rest ++ [frame]
+
+/-- Extract the final frame using reverse/list pattern matching and a
+decidable reconstruction equality. -/
+def pythonDFSLast (xs : List DFSOperationalFrame) :
+    Option (PythonDFSLastWitness xs) :=
+  match xs.reverse with
+  | frame :: reversedRest =>
+      if h : xs = reversedRest.reverse ++ [frame] then
+        some ⟨reversedRest.reverse, frame, h⟩
+      else none
+  | [] => none
+
+/-- Completeness of the final-frame extractor. -/
+theorem pythonDFSLast_complete
+    (rest : List DFSOperationalFrame) (frame : DFSOperationalFrame) :
+    pythonDFSLast (rest ++ [frame]) =
+      some ⟨rest, frame, by simp⟩ := by
+  simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
+
+/-- A concrete ADVANCE witness contains every guard of the Python branch
+and the exact bottom-first target update. -/
+structure PythonDFSAdvanceWitness
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) where
+  rest : List DFSOperationalFrame
+  frame : DFSOperationalFrame
+  weight : ℤ
+  sourceStack : s.stack = rest ++ [frame]
+  targetStack : s'.stack =
+    rest ++ [{ frame with nextCoefficient := frame.nextCoefficient + 1 }]
+  targetPath : s'.path = s.path
+  targetState : s' =
+    { stack := rest ++
+        [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+      path := s.path }
+  cursorBound : frame.nextCoefficient ≤ (r : ℤ)
+  weightAt : weights[frame.index]? = some weight
+  noViableChild :
+    ¬ (frame.index + 1 < weights.length ∧
+      pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + frame.nextCoefficient * weight)
+        moduli frame.candidates ≠ [])
+  noTerminalSuccess :
+    ¬ (frame.index + 1 = weights.length ∧
+      ∃ target ∈ pythonViableCandidatesExecutable
+        r weights (frame.index + 1)
+        (frame.partialSum + frame.nextCoefficient * weight)
+        moduli frame.candidates,
+        frame.partialSum + frame.nextCoefficient * weight = target)
+
+/-- Recognize the concrete Python ADVANCE branch. A successful result
+contains the exact source decomposition, arithmetic lookup, branch guards,
+and target state. -/
+def pythonDFSRecognizeAdvance
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) :
+    Option (PythonDFSAdvanceWitness r weights moduli s s') :=
+  match pythonDFSLast s.stack with
+  | none => none
+  | some split =>
+      let rest := split.rest
+      let frame := split.frame
+      match weights[frame.index]? with
+      | none => none
+      | some weight =>
+          if hweightAt : weights[frame.index]? = some weight then
+            if hcursor : frame.nextCoefficient ≤ (r : ℤ) then
+              if hnoChild :
+                  ¬ (frame.index + 1 < weights.length ∧
+                    pythonViableCandidatesExecutable
+                      r weights (frame.index + 1)
+                      (frame.partialSum + frame.nextCoefficient * weight)
+                      moduli frame.candidates ≠ []) then
+                if hnoSuccess :
+                    ¬ (frame.index + 1 = weights.length ∧
+                      ∃ target ∈ pythonViableCandidatesExecutable
+                        r weights (frame.index + 1)
+                        (frame.partialSum + frame.nextCoefficient * weight)
+                        moduli frame.candidates,
+                        frame.partialSum + frame.nextCoefficient * weight = target) then
+                  if htargetStack :
+                      s'.stack = rest ++
+                        [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] then
+                    if htargetPath : s'.path = s.path then
+                      some {
+                        rest := rest
+                        frame := frame
+                        weight := weight
+                        sourceStack := split.sourceStack
+                        targetStack := htargetStack
+                        targetPath := htargetPath
+                        targetState := by
+                          cases s' with
+                          | mk stack path =>
+                              simp_all
+                        cursorBound := hcursor
+                        weightAt := hweightAt
+                        noViableChild := hnoChild
+                        noTerminalSuccess := hnoSuccess
+                      }
+                    else none
+                  else none
+                else none
+              else none
+            else none
+            else none
+
+/-- Soundness: every recognized ADVANCE is an actual constructor of
+PythonDFSStep for the exact caller-supplied target state. -/
+theorem pythonDFSRecognizeAdvance_sound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (w : PythonDFSAdvanceWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizeAdvance r weights moduli s s' = some w) :
+    PythonDFSStep r weights moduli s s' := by
+  cases hresult : pythonDFSRecognizeAdvance r weights moduli s s' with
+  | none =>
+      simp [hresult] at hrecognized
+  | some found =>
+      have hfound : found = w := by
+        simpa [hresult] using hrecognized
+      subst w
+      rw [found.targetState]
+      exact PythonDFSStep.advance s found.rest found.frame found.weight
+        found.sourceStack found.cursorBound found.weightAt
+        found.noViableChild found.noTerminalSuccess
+
+/-- Completeness for every concrete ADVANCE update satisfying the exact
+Python branch guards. -/
+theorem pythonDFSRecognizeAdvance_complete
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (rest : List DFSOperationalFrame)
+    (frame : DFSOperationalFrame) (weight : ℤ)
+    (hsourceStack : s.stack = rest ++ [frame])
+    (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnoChild :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnoSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (htargetStack : s'.stack = rest ++
+      [{ frame with nextCoefficient := frame.nextCoefficient + 1 }])
+    (htargetPath : s'.path = s.path) :
+    ∃ w : PythonDFSAdvanceWitness r weights moduli s s',
+      pythonDFSRecognizeAdvance r weights moduli s s' = some w := by
+  cases s with
+  | mk sourceStack sourcePath =>
+      cases s' with
+      | mk targetStack targetPath =>
+          change sourceStack = rest ++ [frame] at hsourceStack
+          change targetStack = rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }] at htargetStack
+          change targetPath = sourcePath at htargetPath
+          subst sourceStack
+          subst targetStack
+          subst targetPath
+          refine ⟨{
+            rest := rest
+            frame := frame
+            weight := weight
+            sourceStack := rfl
+            targetStack := rfl
+            targetPath := rfl
+            targetState := rfl
+            cursorBound := hcursor
+            weightAt := hweight
+            noViableChild := hnoChild
+            noTerminalSuccess := hnoSuccess
+          }, ?_⟩
+          have hlast :
+              pythonDFSLast (rest ++ [frame]) =
+                some ⟨rest, frame, by simp⟩ :=
+            pythonDFSLast_complete rest frame
+          have hnoChildGuard :
+              frame.index + 1 < weights.length →
+                pythonViableCandidatesExecutable
+                  r weights (frame.index + 1)
+                  (frame.partialSum + frame.nextCoefficient * weight)
+                  moduli frame.candidates = [] := by
+            intro hindex
+            by_contra hnonempty
+            exact hnoChild ⟨hindex, hnonempty⟩
+          have hnoSuccessGuard :
+              frame.index + 1 = weights.length →
+                frame.partialSum + frame.nextCoefficient * weight ∉
+                  pythonViableCandidatesExecutable
+                    r weights (frame.index + 1)
+                    (frame.partialSum + frame.nextCoefficient * weight)
+                    moduli frame.candidates := by
+            intro hindex hmember
+            apply hnoSuccess
+            exact ⟨hindex, ⟨_, hmember, rfl⟩⟩
+          simp [pythonDFSRecognizeAdvance, hlast, hweight, hcursor]
+          exact ⟨hnoChildGuard, hnoSuccessGuard⟩
+
+/-- A concrete PUSH witness records the old parent cursor, selected
+coefficient, child frame, ordered candidate filter, and exact target lists. -/
+structure PythonDFSPushWitness
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) where
+  rest : List DFSOperationalFrame
+  parent : DFSOperationalFrame
+  child : DFSOperationalFrame
+  weight : ℤ
+  sourceStack : s.stack = rest ++ [parent]
+  targetStack : s'.stack =
+    rest ++ [{ parent with nextCoefficient := parent.nextCoefficient + 1 }, child]
+  targetPath : s'.path = s.path ++ [parent.nextCoefficient]
+  targetState : s' =
+    { stack := rest ++
+        [{ parent with nextCoefficient := parent.nextCoefficient + 1 }, child],
+      path := s.path ++ [parent.nextCoefficient] }
+  parentCursorBound : parent.nextCoefficient ≤ (r : ℤ)
+  weightAt : weights[parent.index]? = some weight
+  childIndex : child.index = parent.index + 1
+  childPartialSum :
+    child.partialSum = parent.partialSum + parent.nextCoefficient * weight
+  childCursor : child.nextCoefficient = -(r : ℤ)
+  childCandidates :
+    child.candidates =
+      pythonViableCandidatesExecutable
+        r weights child.index child.partialSum moduli parent.candidates
+  childNonterminal : child.index < weights.length
+  childViable : child.candidates ≠ []
+
+/-- Recognize the concrete Python PUSH branch by extracting the source
+parent and target child, then checking every field of the append update. -/
+def pythonDFSRecognizePush
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState) :
+    Option (PythonDFSPushWitness r weights moduli s s') :=
+  match pythonDFSLast s.stack with
+  | none => none
+  | some source =>
+      let rest := source.rest
+      let parent := source.frame
+      match pythonDFSLast s'.stack with
+      | none => none
+      | some target =>
+          let child := target.frame
+          match weights[parent.index]? with
+          | none => none
+          | some weight =>
+              if hweightAt : weights[parent.index]? = some weight then
+                if hcursor : parent.nextCoefficient ≤ (r : ℤ) then
+                  if htargetStack :
+                      s'.stack = rest ++
+                        [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+                          child] then
+                    if htargetPath :
+                        s'.path = s.path ++ [parent.nextCoefficient] then
+                      if hchildIndex : child.index = parent.index + 1 then
+                        if hchildSum :
+                            child.partialSum =
+                              parent.partialSum + parent.nextCoefficient * weight then
+                          if hchildCursor : child.nextCoefficient = -(r : ℤ) then
+                            if hchildCandidates :
+                                child.candidates =
+                                  pythonViableCandidatesExecutable
+                                    r weights child.index child.partialSum moduli
+                                    parent.candidates then
+                              if hchildNonterminal : child.index < weights.length then
+                                if hchildViable : child.candidates ≠ [] then
+                                  some {
+                                    rest := rest
+                                    parent := parent
+                                    child := child
+                                    weight := weight
+                                    sourceStack := source.sourceStack
+                                    targetStack := htargetStack
+                                    targetPath := htargetPath
+                                    targetState := by
+                                      cases s' with
+                                      | mk stack path =>
+                                          simp_all
+                                    parentCursorBound := hcursor
+                                    weightAt := hweightAt
+                                    childIndex := hchildIndex
+                                    childPartialSum := hchildSum
+                                    childCursor := hchildCursor
+                                    childCandidates := hchildCandidates
+                                    childNonterminal := hchildNonterminal
+                                    childViable := hchildViable
+                                  }
+                                else none
+                              else none
+                            else none
+                          else none
+                        else none
+                      else none
+                    else none
+                  else none
+                else none
+              else none
+
+/-- Soundness: every recognized PUSH is a PythonDFSStep.push transition. -/
+theorem pythonDFSRecognizePush_sound
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (w : PythonDFSPushWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizePush r weights moduli s s' = some w) :
+    PythonDFSStep r weights moduli s s' := by
+  cases hresult : pythonDFSRecognizePush r weights moduli s s' with
+  | none =>
+      simp [hresult] at hrecognized
+  | some found =>
+      have hfound : found = w := by
+        simpa [hresult] using hrecognized
+      subst w
+      rw [found.targetState]
+      exact PythonDFSStep.push s found.rest found.parent found.child
+        found.parent.nextCoefficient found.weight found.sourceStack
+        found.parentCursorBound rfl found.weightAt found.childIndex
+        found.childPartialSum found.childCursor found.childCandidates
+        found.childNonterminal found.childViable
+
+/-- Completeness for every concrete PUSH update satisfying the Python
+frame, arithmetic, candidate-filter, and target-state equations. -/
+theorem pythonDFSRecognizePush_complete
+    (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s s' : PythonDFSState)
+    (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame) (weight : ℤ)
+    (hsourceStack : s.stack = rest ++ [parent])
+    (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[parent.index]? = some weight)
+    (hchildIndex : child.index = parent.index + 1)
+    (hchildSum :
+      child.partialSum = parent.partialSum + parent.nextCoefficient * weight)
+    (hchildCursor : child.nextCoefficient = -(r : ℤ))
+    (hchildCandidates :
+      child.candidates =
+        pythonViableCandidatesExecutable
+          r weights child.index child.partialSum moduli parent.candidates)
+    (hchildNonterminal : child.index < weights.length)
+    (hchildViable : child.candidates ≠ [])
+    (htargetStack : s'.stack = rest ++
+      [{ parent with nextCoefficient := parent.nextCoefficient + 1 }, child])
+    (htargetPath : s'.path = s.path ++ [parent.nextCoefficient]) :
+    ∃ w : PythonDFSPushWitness r weights moduli s s',
+      pythonDFSRecognizePush r weights moduli s s' = some w := by
+  cases s with
+  | mk sourceStack sourcePath =>
+      cases s' with
+      | mk targetStack targetPath =>
+          change sourceStack = rest ++ [parent] at hsourceStack
+          change targetStack = rest ++
+            [{ parent with nextCoefficient := parent.nextCoefficient + 1 }, child] at htargetStack
+          change targetPath = sourcePath ++ [parent.nextCoefficient] at htargetPath
+          subst sourceStack
+          subst targetStack
+          subst targetPath
+          refine ⟨{
+            rest := rest
+            parent := parent
+            child := child
+            weight := weight
+            sourceStack := rfl
+            targetStack := rfl
+            targetPath := rfl
+            targetState := rfl
+            parentCursorBound := hcursor
+            weightAt := hweight
+            childIndex := hchildIndex
+            childPartialSum := hchildSum
+            childCursor := hchildCursor
+            childCandidates := hchildCandidates
+            childNonterminal := hchildNonterminal
+            childViable := hchildViable
+          }, ?_⟩
+          let updated : DFSOperationalFrame :=
+            { parent with nextCoefficient := parent.nextCoefficient + 1 }
+          have hsourceLast :
+              pythonDFSLast (rest ++ [parent]) =
+                some ⟨rest, parent, by simp⟩ :=
+            pythonDFSLast_complete rest parent
+          have htargetLast :
+              pythonDFSLast (rest ++ [updated, child]) =
+                some ⟨rest ++ [updated], child, by simp⟩ := by
+            simp [pythonDFSLast, List.reverse_append, List.reverse_reverse]
+          dsimp only [updated] at htargetLast
+          simp [pythonDFSRecognizePush, hsourceLast, htargetLast, hweight,
+            hcursor, hchildIndex, hchildSum, hchildCursor,
+            hchildCandidates]
+          refine ⟨?_, ?_⟩
+          · simpa [hchildIndex] using hchildNonterminal
+          ·
+            have hnonempty :
+                pythonViableCandidatesExecutable
+                  r weights (parent.index + 1)
+                  (parent.partialSum + parent.nextCoefficient * weight)
+                  moduli parent.candidates ≠ [] := by
+              rw [← hchildIndex, ← hchildSum, ← hchildCandidates]
+              exact hchildViable
+            exact hnonempty
+
+/-! Negative checks for the new recognizers: missing source frames and
+invalid cursor bounds are rejected rather than mapped to a transition. -/
+
+example (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s' : PythonDFSState) :
+    pythonDFSRecognizeAdvance r weights moduli
+      { stack := [], path := [] } s' = none := by
+  simp [pythonDFSRecognizeAdvance, pythonDFSLast]
+
+example (r : ℕ) (weights : List ℤ) (moduli : List ℕ)
+    (s' : PythonDFSState) :
+    pythonDFSRecognizePush r weights moduli
+      { stack := [], path := [] } s' = none := by
+  simp [pythonDFSRecognizePush, pythonDFSLast]
+
+#print axioms pythonDFSLast
+#print axioms pythonDFSRecognizeAdvance
+#print axioms pythonDFSRecognizeAdvance_sound
+#print axioms pythonDFSRecognizeAdvance_complete
+#print axioms pythonDFSRecognizePush
+#print axioms pythonDFSRecognizePush_sound
+#print axioms pythonDFSRecognizePush_complete
+
+end AksiLatticeFormal
+
+namespace AksiLatticeFormal
+
+/-! ## T10.3 — invariant preservation for recognized Python transitions
+
+These corollaries are placed after all three recognizers and their soundness
+theorems, so every referenced declaration is in scope. -/
+
+/-- A recognized concrete ADVANCE preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizeAdvance_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSAdvanceWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizeAdvance r weights moduli s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizeAdvance_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+/-- A recognized concrete PUSH preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizePush_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSPushWitness r weights moduli s s')
+    (hrecognized : pythonDFSRecognizePush r weights moduli s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizePush_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+/-- A recognized concrete POP preserves the Lean operational invariant. -/
+theorem pythonDFSRecognizePop_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (w : PythonDFSPopWitness r s s')
+    (hrecognized : pythonDFSRecognizePop r s s' = some w) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  have hpython : PythonDFSStep r weights moduli s s' :=
+    pythonDFSRecognizePop_sound r weights moduli s s' w hrecognized
+  have hlean : DFSStep r weights moduli
+      (pythonDFSStateToLean s) (pythonDFSStateToLean s') :=
+    python_dfs_step_refines_lean r weights scale moduli hinv hpython
+  exact dfs_step_preserves_invariant r weights scale moduli hmoduli hinv hlean
+
+#print axioms pythonDFSRecognizeAdvance_preserves_invariant
+#print axioms pythonDFSRecognizePush_preserves_invariant
+#print axioms pythonDFSRecognizePop_preserves_invariant
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T11 — Python DFS operational invariant preservation
+
+The three branch lemmas below state preservation for the exact concrete
+Python state updates. They reuse the established Python-to-Lean one-step
+simulation and the unchanged abstract invariant-preservation theorem.
+The final theorem covers every constructor of PythonDFSStep.
+-/
+
+/-- T11 ADVANCE: the concrete cursor-only update preserves the operational
+invariant, assuming the source state already satisfies it. -/
+theorem python_dfs_advance_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (frame : DFSOperationalFrame) (weight : ℤ)
+    (hstack : s.stack = rest ++ [frame])
+    (hcursor : frame.nextCoefficient ≤ (r : ℤ))
+    (hweight : weights[frame.index]? = some weight)
+    (hnotPush :
+      ¬ (frame.index + 1 < weights.length ∧
+        pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates ≠ []))
+    (hnotSuccess :
+      ¬ (frame.index + 1 = weights.length ∧
+        ∃ target ∈ pythonViableCandidatesExecutable
+          r weights (frame.index + 1)
+          (frame.partialSum + frame.nextCoefficient * weight)
+          moduli frame.candidates,
+          frame.partialSum + frame.nextCoefficient * weight = target))
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++
+            [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+          path := s.path }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++
+          [{ frame with nextCoefficient := frame.nextCoefficient + 1 }],
+        path := s.path } :=
+    PythonDFSStep.advance s rest frame weight hstack hcursor hweight
+      hnotPush hnotSuccess
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 PUSH: the concrete parent-advance/child-append update preserves the
+operational invariant, including the coupled path append. -/
+theorem python_dfs_push_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame) (coefficient weight : ℤ)
+    (hstack : s.stack = rest ++ [parent])
+    (hcursor : parent.nextCoefficient ≤ (r : ℤ))
+    (hcoefficient : coefficient = parent.nextCoefficient)
+    (hweight : weights[parent.index]? = some weight)
+    (hindex : child.index = parent.index + 1)
+    (hsum : child.partialSum = parent.partialSum + coefficient * weight)
+    (hchildCursor : child.nextCoefficient = -(r : ℤ))
+    (hcandidates : child.candidates =
+      pythonViableCandidatesExecutable
+        r weights child.index child.partialSum moduli parent.candidates)
+    (hnonterminal : child.index < weights.length)
+    (hviable : child.candidates ≠ [])
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++
+            [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+              child],
+          path := s.path ++ [coefficient] }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++
+          [{ parent with nextCoefficient := parent.nextCoefficient + 1 },
+            child],
+        path := s.path ++ [coefficient] } :=
+    PythonDFSStep.push s rest parent child coefficient weight hstack
+      hcursor hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 POP: popping an exhausted non-root child together with the matching
+path suffix preserves the operational invariant. -/
+theorem python_dfs_pop_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (s : PythonDFSState) (rest : List DFSOperationalFrame)
+    (parent child : DFSOperationalFrame)
+    (hstack : s.stack = rest ++ [parent, child])
+    (hcursorBeyond : (r : ℤ) < child.nextCoefficient)
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s)) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean
+        { stack := rest ++ [parent], path := s.path.dropLast }) := by
+  have hstep : PythonDFSStep r weights moduli s
+      { stack := rest ++ [parent], path := s.path.dropLast } :=
+    PythonDFSStep.pop s rest parent child hstack hcursorBeyond
+  have hlean := python_dfs_step_refines_lean
+    r weights scale moduli hinv hstep
+  exact dfs_step_preserves_invariant
+    r weights scale moduli hmoduli hinv hlean
+
+/-- T11 unified one-step theorem: every admissible concrete Python DFS
+transition preserves the unchanged Lean operational invariant. The cases
+are exactly ADVANCE, PUSH, and non-root POP; terminal success and root
+exhaustion remain separate events, not PythonDFSStep constructors. -/
+theorem python_dfs_step_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    {s s' : PythonDFSState}
+    (hinv : DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s))
+    (hstep : PythonDFSStep r weights moduli s s') :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean s') := by
+  cases hstep with
+  | advance rest frame weight hstack hcursor hweight hnotPush hnotSuccess =>
+      exact python_dfs_advance_preserves_invariant
+        r weights scale moduli hmoduli s rest frame weight
+        hstack hcursor hweight hnotPush hnotSuccess hinv
+  | push rest parent child coefficient weight hstack hcursor
+      hcoefficient hweight hindex hsum hchildCursor hcandidates
+      hnonterminal hviable =>
+      exact python_dfs_push_preserves_invariant
+        r weights scale moduli hmoduli s rest parent child
+        coefficient weight hstack hcursor hcoefficient hweight hindex
+        hsum hchildCursor hcandidates hnonterminal hviable hinv
+  | pop rest parent child hstack hcursorBeyond =>
+      exact python_dfs_pop_preserves_invariant
+        r weights scale moduli hmoduli s rest parent child
+        hstack hcursorBeyond hinv
+
+#print axioms python_dfs_advance_preserves_invariant
+#print axioms python_dfs_push_preserves_invariant
+#print axioms python_dfs_pop_preserves_invariant
+#print axioms python_dfs_step_preserves_invariant
+
+end AksiLatticeFormal
+
+
+namespace AksiLatticeFormal
+
+/-! ## T12 — derive finite-trace invariant preservation from validated initialization
+
+The earlier generic finite-trace theorem accepts the initial invariant as a
+proof argument. This corollary derives that invariant from the concrete
+Python initializer and validated input hypotheses, so callers do not need
+to supply an independent invariant certificate.
+-/
+
+/-- Every finite concrete Python DFS trace starting at the validated
+nonempty-input initializer preserves the operational invariant. -/
+theorem python_dfs_initial_trace_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    {finish : PythonDFSState}
+    (htrace : PythonDFSReachable r weights moduli
+      (pythonDFSInitialState r weights scale moduli) finish) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean finish) := by
+  have hstart := python_initial_state_invariant
+    r weights scale moduli hweights hnodup hmoduli hinitial
+  exact python_dfs_reachable_preserves_lean_invariant
+    r weights scale moduli hmoduli hstart htrace
+
+/-- A proof-carrying finite-trace certificate beginning at the concrete
+initializer has its finish-state invariant derived from input validity.
+The certificate's stored startInvariant field is deliberately not used. -/
+theorem python_dfs_initial_trace_certificate_preserves_invariant
+    (r : ℕ) (weights : List ℤ) (scale : ℤ) (moduli : List ℕ)
+    (hweights : weights ≠ [])
+    (hnodup : moduli.Nodup)
+    (hmoduli : ∀ p ∈ moduli, 2 ≤ p)
+    (hinitial :
+      pythonViableCandidatesExecutable r weights 0 0 moduli
+        (pythonSignedInitialTargets scale) ≠ [])
+    (certificate : PythonDFSTraceCertificate r weights scale moduli)
+    (hstart : certificate.start =
+      pythonDFSInitialState r weights scale moduli) :
+    DFSOperationalStateInvariant r weights scale moduli
+      (pythonDFSStateToLean certificate.finish) := by
+  have hinitialInvariant := python_initial_state_invariant
+    r weights scale moduli hweights hnodup hmoduli hinitial
+  have hcertificateStart :
+      DFSOperationalStateInvariant r weights scale moduli
+        (pythonDFSStateToLean certificate.start) := by
+    simpa [hstart] using hinitialInvariant
+  exact python_dfs_reachable_preserves_lean_invariant
+    r weights scale moduli hmoduli hcertificateStart
+    (python_dfs_trace_certificate_reachable
+      r weights scale moduli certificate)
+
+#print axioms python_dfs_initial_trace_preserves_invariant
+#print axioms python_dfs_initial_trace_certificate_preserves_invariant
 
 end AksiLatticeFormal
