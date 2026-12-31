@@ -11780,6 +11780,64 @@
         }
       ],
       "status": "t17_merged_and_exact_merge_sha_all_substantive_checks_green; scientific_passport_v1_2_prepared_pending_pr_review"
+    },
+    {
+      "id": "20261231T123400Z-PASSPORT-1-2-MERGE-AUDIT",
+      "timestamp_utc": "2026-12-31T12:34:00Z",
+      "actor": "AKSI",
+      "type": "post-merge-verification-and-audit",
+      "title": "Scientific Passport v1.2 PR #548 merge observed; exact merge-SHA checks audited",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 548,
+      "pr_head": "beb0fc3e65c43d19c93bd6af174775c10c28ee27",
+      "merge_commit": "1e58ec732b0d4a9ed0842f0164923708babd8062",
+      "actions": [
+        "Re-read the project diary on the passport branch and inspected PR #548 metadata, comments, current main branch, and exact merge-commit check-runs.",
+        "Observed PR #548 already closed and merged before this audit; this session did not perform the merge.",
+        "Confirmed main points to merge commit 1e58ec732b0d4a9ed0842f0164923708babd8062, whose parent is T17 merge 83c19cd443ecdc448b5814fa889d40ad597ae23f.",
+        "Fetched all check-runs for the exact merge SHA: 17 total, 15 success and 2 skipped; every check-run head_sha exactly matches the merge SHA.",
+        "Confirmed the documentation PR changed only docs/AKSI_SCIENTIFIC_PASSPORT.md and diary/diary.json; no Lean source or theorem changed.",
+        "Recorded that Codex review did not complete: the bot reported its code-review status failed and a separate comment explicitly reported usage limits. This is not a code finding, but it is not a successful independent review either.",
+        "Appended this post-merge audit entry to the main diary."
+      ],
+      "verified_facts": [
+        "PR #548 is merged; merge commit 1e58ec732b0d4a9ed0842f0164923708babd8062.",
+        "Main branch points to 1e58ec732b0d4a9ed0842f0164923708babd8062.",
+        "Exact merge-SHA check-runs: 17 total = 15 success + 2 skipped; zero failures and zero in-progress; all head_sha values match the merge SHA.",
+        "The two skipped checks are conditional jobs; their skips do not count as successful executions.",
+        "The legacy commit status API reports pending with zero legacy statuses; GitHub Actions check-runs are the concrete completed evidence and should be reported separately.",
+        "Codex review on earlier PR head 8c480c9f140fe855f564e9a874e6efeecd6ed4a5 was not completed due to usage limits; no completed Codex review for final PR head is evidenced.",
+        "Passport v1.2 is merged documentation; this PR does not create or extend a mathematical proof."
+      ],
+      "limitations": [
+        "No successful Codex or independent human review is evidenced for PR #548.",
+        "The skipped jobs were not executed; report them as skipped, not passed.",
+        "No new Lean proof claim follows from this documentation-only merge."
+      ],
+      "next_actions": [
+        "Start T18 with a literature and repository comparison before choosing a new state-semantics family.",
+        "Specify a precise transition system, invariant target, discovery boundary, sealed holdout, negative/mutation controls, certificate contract, and independent reproduction protocol before implementation.",
+        "Keep T18 as design-only until the target theorem and novelty/rediscovery classification are justified; do not alter the accepted T17 proof chain."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #548",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/548"
+        },
+        {
+          "label": "Exact merge-SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/1e58ec732b0d4a9ed0842f0164923708babd8062/checks"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/1e58ec732b0d4a9ed0842f0164923708babd8062"
+        },
+        {
+          "label": "T17 exact merge-SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/83c19cd443ecdc448b5814fa889d40ad597ae23f/checks"
+        }
+      ],
+      "status": "passport_v1_2_merged; exact_merge_sha_check_runs_complete_15_success_2_skipped; codex_review_unavailable; diary_post_merge_audit_appended; T18_design_gate_open"
     }
   ]
 }
