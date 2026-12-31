@@ -11091,6 +11091,75 @@
         }
       ],
       "status": "efbb82_exact_sha_30_checks_29_success_1_expected_skip_0_failures; 48_runtime_examples_checked_by_lean; ui_lab_added; diary_commit_revalidation_pending"
+    },
+    {
+      "id": "20261231T043958Z-T14-BROWSER-MANIFEST",
+      "timestamp_utc": "2026-12-31T04:39:58Z",
+      "actor": "AKSI",
+      "type": "implementation-and-exact-sha-verification",
+      "title": "T14 browser lab now consumes the shared state-rewrite manifest",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "c9c1da769c1c13d13b9cc7c10497330631bc14f8",
+      "actions": [
+        "Перепроверен exact SHA efbb82: все 30 check-runs завершились, 29 SUCCESS и один ожидаемый SKIPPED; PR #540 оставался Draft.",
+        "В t14-invariant-lab.html удалена независимая карта преобразований. Страница загружает research/petri-net-discovery/t14_state_rewrite_spec.json, валидирует схему, базис, коэффициенты и signed-coordinate moves, затем строит кнопки непосредственно из manifest.",
+        "Расчёт инварианта и применение преобразований используют данные общего manifest; арифметика остаётся BigInt. Страница вычисляет и показывает SHA-256 загруженных байтов.",
+        "Добавлен строгий browser-side JSON duplicate-key gate: при повторяющемся decoded ключе лаборатория останавливается и не включает controls.",
+        "Добавлен Playwright E2E тест: проверяет соответствие кнопок manifest, flip-x, swap, сохранение значения 13, контрольную мутацию до 20 с delta 7, manifest SHA-256 и fail-closed поведение на duplicate key.",
+        "Добавлен шаг нового browser E2E теста в .github/workflows/aksi-bot-browser-e2e.yml.",
+        "На exact source SHA c9c1da769c1c13d13b9cc7c10497330631bc14f8 все 30 check-runs завершились: 29 SUCCESS, один ожидаемый SKIPPED, 0 failures; все check-run head_sha совпадают.",
+        "На том же SHA прошли Playwright browser E2E, T14 discovery и sealed Petri holdout, lake build --wfail, LeanChecker, axiom audits, Velvet, Structure Discovery, dependent-lookup reproducer и Lean build provenance attestation."
+      ],
+      "verified_facts": [
+        "Playwright step 'Test T14 invariant lab against shared manifest' завершился SUCCESS в run 52902452774.",
+        "Полный Bot Browser E2E run 52902452774 завершился SUCCESS; все его шаги, включая новый T14 тест, успешны.",
+        "T14 Petri-net semantic conservation pilot run 52902452853 завершился SUCCESS.",
+        "T14 sealed holdout run 52902452889: prepare-training, isolated-discovery и independent-evaluator завершились SUCCESS.",
+        "Automated Proof Pipeline run 52902452806 завершился SUCCESS: lake build --wfail, theorem-specific Petri audits, generated state-rewrite Lean certificate, POP audit, Python DFS trace compilation и placeholder scan прошли.",
+        "Structure Discovery run 52902453268, Lean provenance run 52902452800 и dependent lookup reproducer run 52902452766 завершились SUCCESS.",
+        "Exact SHA c9c1da769c1c13d13b9cc7c10497330631bc14f8 имеет 30 check-runs: 29 SUCCESS, 1 expected SKIPPED, 0 failures; 22 workflow runs завершились success.",
+        "PR #540 остаётся open, Draft и unmerged."
+      ],
+      "limitations": [
+        "Browser test проверяет конкретные конечные сценарии и fail-closed duplicate-key case; это не универсальное доказательство корректности всего JavaScript runtime.",
+        "Теорема runtime_transition_examples_match по-прежнему относится к 48 зафиксированным runtime-примерам, а не ко всем возможным входам интерпретатора.",
+        "Integer-pair holdout остаётся публичным детерминированным, не независимым sealed holdout; x²+y² — стандартная математика.",
+        "Третья действительно отличная семантическая семья ещё не исследована; Petri Network B остаётся перестановкой координат внутри того же семейства.",
+        "Нужна дальнейшая формализация конкретных enabled firing premises для Petri-net certificates и дополнительные fresh-seed trials.",
+        "Issue #131 по утечке производных stateFlat/previewHash остаётся отдельной незакрытой задачей."
+      ],
+      "next_actions": [
+        "После diary commit заново проверить все обязательные CI gates на новом exact HEAD; не переносить результаты c9c1da на diary commit.",
+        "Создать изолированный post-discovery holdout для integer-pair family с seed/evaluator недоступными discovery и независимой оценкой.",
+        "Перенести discovery на третью семантически отличную state-transition family.",
+        "Уточнить Lean-сертификаты Petri-net через concrete enabled firing premises и провести больше независимых fresh-seed trials.",
+        "После завершения текущей T14 цепочки вернуться к Issue #131 и провести отдельный аудит производных Cortex metadata."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Shared-manifest browser integration commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/c9c1da769c1c13d13b9cc7c10497330631bc14f8"
+        },
+        {
+          "label": "Browser E2E run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52902452774"
+        },
+        {
+          "label": "T14 sealed holdout run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52902452889"
+        },
+        {
+          "label": "Automated Proof Pipeline run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52902452806"
+        }
+      ],
+      "status": "c9c1da_exact_sha_30_checks_29_success_1_expected_skip_0_failures; browser_lab_shared_manifest_and_playwright_passed; diary_commit_revalidation_pending"
     }
   ]
 }
