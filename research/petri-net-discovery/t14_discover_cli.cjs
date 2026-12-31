@@ -38,4 +38,4 @@ const report = {
   source_revision: training.source_revision,
   scope: 'candidate-from-training-observations-only'
 };
-fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
+fs.writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\n', { mode: 0o644 });
