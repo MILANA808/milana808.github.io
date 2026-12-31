@@ -10617,6 +10617,73 @@
         }
       ],
       "status": "t14_fourth_fresh_holdout_and_fixed_budget_cross_implementation_parity_passed_exact_source_sha_ci_green; unrelated_semantics_transfer_and_certificate_to_lean_refinement_pending"
+    },
+    {
+      "id": "20261231T-T14-EXACT-HEAD-REVALIDATION",
+      "timestamp_utc": "2026-12-31T03:34:30Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "T14 exact-HEAD revalidation passed: Lean audit, fifth sealed holdout and benchmark",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "c5517bb1f4faba18352bb7f919e9fed40c9a8926",
+      "actions": [
+        "Rechecked PR #540 head and confirmed exact source SHA c5517bb1f4faba18352bb7f919e9fed40c9a8926.",
+        "Fetched exact-SHA check-runs: 26 total, 25 SUCCESS, one expected SKIPPED (register_from_owner_issue), zero failures; every check-run head_sha matched c5517bb1f4faba18352bb7f919e9fed40c9a8926.",
+        "Verified Automated Proof Pipeline jobs all SUCCESS: Lean build/checker/axiom audit, Velvet mutable DFS pilot, signed-sum finite exhaustive regression, and verification report.",
+        "Verified Lean steps: PR source HEAD included in tested merge tree; pinned manifest verified; lake build --wfail passed; discovery theorem and all six PetriNet theorem-specific axiom checks passed; executable POP classical-axiom rejection passed; real Python DFS trace compiled as Lean data; no sorry/admit/sorryAx placeholders found.",
+        "Verified the fifth sealed Petri-net run completed training preparation, isolated discovery, and independent evaluation. Both 32-transition networks passed; mutated transition and unweighted candidate were rejected.",
+        "Verified fixed-budget exact-solver parity benchmark passed 25/25 matrices across widths 5, 8, 12, 16 and 20 (560 input rows), zero mismatches and zero all-ones false acceptances.",
+        "Updated the PR description to reflect the exact c5517bb result and distinguish the finite Petri-net pilot from any claim of novelty or unrelated-domain transfer."
+      ],
+      "verified_facts": [
+        "Exact SHA c5517bb1f4faba18352bb7f919e9fed40c9a8926 has 25 successful check-runs and one expected skipped check-run, with no failures; all 26 check-runs have the exact source head SHA.",
+        "Lean proof pipeline and all T14 theorem-specific axiom checks succeeded; allowed axiom set is [propext, Classical.choice, Quot.sound].",
+        "The sealed evaluator accepted the candidate on the fifth run: evaluation SHA-256 ff7d1d6cc28813215840ae24f34b5fdfd66bed39ec0e07586ca098702d11a0f3; seed SHA-256 242481ebe577ce6cc76cb4a688792cf536da837e42ae27240e251232242f277f.",
+        "The fifth run evaluated 32 Network A and 32 Network B transitions; both passed; mutation residual 11 and unweighted candidate were rejected.",
+        "The exact-HEAD benchmark passed 25/25 matrices, 560 input rows, zero candidate mismatches and zero all-ones false acceptances. Report SHA-256 cfcb6b20f1c166534dde3f91ee199a335ed55398557089f088c88baec6e1746c.",
+        "Across five successful sealed runs, 320 finite transitions were evaluated within the same Petri-net family.",
+        "PR #540 remains Draft and unmerged."
+      ],
+      "limitations": [
+        "This is finite empirical validation in one Petri-net family; it is not a universal theorem or a robust statistical reliability estimate.",
+        "P-invariants and nullspace/RREF conservation analysis are established prior art; no algorithmic novelty or superiority is claimed.",
+        "Coordinate-permuted Network B is not an unrelated semantic domain.",
+        "No independent external replication or Python-to-Lean runtime refinement has been established.",
+        "The diary update itself changes the PR head; all mandatory checks must be rerun and pass on the resulting new exact SHA before final acceptance."
+      ],
+      "next_actions": [
+        "After the diary commit, re-fetch PR head and wait for every required check on that exact new SHA; inspect and fix any failure before acceptance.",
+        "Keep PR #540 Draft and do not merge without explicit user authorization.",
+        "Add direct matrix-nullspace and constant/trivial baselines under a fixed search budget and runtime.",
+        "Run a larger series of fresh seeds before reporting recovery or false-positive rates.",
+        "Transfer to a genuinely different state-semantics family and prove the relevant mapping.",
+        "Connect emitted finite certificates to concrete Petri transition relations and verify every transition satisfies the Lean theorem premise."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact-HEAD sealed holdout run 52894200653",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894200653"
+        },
+        {
+          "label": "Exact-HEAD fixed-budget benchmark run 52894200697",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894200697"
+        },
+        {
+          "label": "Automated proof pipeline run 52894200580",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894200580"
+        },
+        {
+          "label": "Exact-HEAD sealed evaluation artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894200653"
+        }
+      ],
+      "status": "c5517bb_exact_head_checks_green_fifth_sealed_holdout_passed_benchmark_passed_diary_commit_recheck_pending"
     }
   ]
 }
