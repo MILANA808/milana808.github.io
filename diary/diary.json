@@ -10377,6 +10377,61 @@
         }
       ],
       "status": "t14_postdiscovery_sealed_holdout_passed_finite_only_baselines_and_cross_domain_transfer_pending"
+    },
+    {
+      "id": "20261231T-T14-SEALED-REPEAT-02",
+      "timestamp_utc": "2026-12-31T02:13:47.916Z",
+      "actor": "AKSI",
+      "type": "sealed-holdout-repeat",
+      "title": "T14 second fresh-seed training and post-discovery holdout passed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "0a86c7e71409d1012e7cc29cc8bda495deecfc1d",
+      "workflow_run_id": 52884111593,
+      "actions": [
+        "Repeated the complete T14 sealed workflow on a new source revision without reusing the first run's training artifact, holdout seed, or transition cases.",
+        "Generated a fresh five-place training network and ran discovery in the same network-disabled allowlisted container.",
+        "Ran a new independent Fraction-RREF evaluator after discovery, which derived the unique primitive nullspace and checked the training commitment.",
+        "Generated two new post-discovery transition sets and a new coordinate permutation; released the reproduction seed only after evaluation."
+      ],
+      "verified_facts": [
+        "Second random training matrix had rank 4 and nullity 1; discovered primitive candidate was [11,22,12,14,15].",
+        "Independent Fraction-RREF recovered the same candidate and verified the commitment.",
+        "Network A passed 32/32 new transitions with zero residual; Network B passed 32/32 after coordinate permutation [3,4,1,0,2].",
+        "No training transition overlapped either holdout network up to sign; both canonical firing sequences were enabled and preserved the weighted total.",
+        "Mutated transition rejected with residual 11; unweighted all-ones candidate rejected.",
+        "Holdout seed SHA-256: 4eb3e70655c614d277c0fe56d54af13eab5ef08902c4645a96565b39bac94adf.",
+        "Evaluation SHA-256: cfaf3914a8770ce9741eac25120e090e360d361f09d54ac739a3da07e5fb3f39.",
+        "Workflow run 52884111593 completed successfully. Source SHA 0a86c7e71409d1012e7cc29cc8bda495deecfc1d passed 25 checks, one expected skipped check, zero failures; all check-run head SHAs matched."
+      ],
+      "limitations": [
+        "This is a second finite generated run of the same Petri-net P-invariant task, not an independent external replication or a statistically adequate success-rate estimate.",
+        "The invariant is derivable from training observations; only the new holdout transition sets and coordinate transfer were withheld from the discovery runtime.",
+        "Network B remains within the same Petri-net family; no unrelated state-semantics transfer is established.",
+        "No runtime baseline or fixed-budget performance comparison has yet been reported."
+      ],
+      "next_actions": [
+        "Add measured discovery/evaluator runtimes and an explicit fixed input/search budget.",
+        "Run more fresh seeds before reporting empirical recovery or false-positive rates.",
+        "Compare direct matrix-nullspace and trivial baselines under the same input budget.",
+        "Transfer to a genuinely different state-semantics family before making broad transfer claims."
+      ],
+      "artifacts": [
+        {
+          "label": "Second T14 sealed run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52884111593"
+        },
+        {
+          "label": "Source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/0a86c7e71409d1012e7cc29cc8bda495deecfc1d"
+        },
+        {
+          "label": "T14 Draft PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        }
+      ],
+      "status": "t14_second_fresh_seed_sealed_run_passed_baselines_and_cross_domain_transfer_pending"
     }
   ]
 }
