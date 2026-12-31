@@ -602,3 +602,34 @@ This is a second finite run of the same Petri-net invariant task, not an externa
 - Evaluation SHA-256: `365889aa268ba6f76c4cca4d479ebafc2de5725cda9f2ef0e0ee92862312db38`.
 - Exact source SHA check-runs: 26 total, 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
 - Across three distinct fresh seeds, 192/192 finite post-discovery transitions passed. This remains a small finite pilot within one Petri-net invariant family, not an unrelated-domain transfer or robust statistical reliability estimate.
+
+
+## T14 — fourth fresh-seed holdout and fixed-budget solver parity benchmark (2026-12-31)
+
+- Exact source SHA: `f21f4dcd65cd697d5e225391f0a87ab2050cd99a`.
+- [T14 sealed workflow run 52893454023](https://github.com/MILANA808/milana808.github.io/actions/runs/52893454023) passed training preparation, isolated discovery, and independent evaluation.
+- The independent evaluator accepted candidate `[16,14,19,12,17]`. Network A passed 32/32 fresh transitions; Network B passed 32/32 after coordinate permutation `[1,3,4,2,0]`. Both canonical firing sequences were enabled; no training/holdout overlap was found up to sign.
+- Mutation control was rejected with residual `16`; the unweighted candidate was rejected.
+- Holdout seed SHA-256: `abdb7dc1e9996bca6f970fd7aff17efa81002c2df7f34a7234f7340e0d1a8397`.
+- Evaluation SHA-256: `3ac5c10f4f38689a4aa1078ee4c7d1fb0419513c7c97ae17641ef9afb6b6925a`.
+- Four distinct fresh seeds now cover 256/256 finite holdout transitions across the same Petri-net P-invariant family. This is not an unrelated-domain transfer or a statistically adequate reliability estimate.
+
+### Fixed-budget exact-solver parity
+
+- Added `research/petri-net-discovery/t14_baseline_benchmark.py` and registered it in the T14 pilot workflow.
+- The benchmark used 25 deterministic matrices at widths 5, 8, 12, 16 and 20, 560 total input rows, three exact solves per implementation per instance, and identical matrices/feature order for the JS BigInt solver and independent Python Fraction-RREF oracle.
+- CI run [52893453862](https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862) passed 25/25 exact candidate matches; zero mismatches and zero all-ones false acceptances.
+- JS BigInt RREF mean: 7.866638 ms; Python Fraction-RREF mean: 7.77233 ms on that runner. These are environment-specific measurements and not a general speed ranking.
+- Benchmark report SHA-256: `d9a0488bc5e7cc2fd6d22607053f0f62565e03acc164290663f671faa8c9a319`.
+
+### Exact-SHA formal verification
+
+- The current source SHA `f21f4dcd65cd697d5e225391f0a87ab2050cd99a` had 26 check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched.
+- `lake build --wfail` completed successfully (8,926 jobs); LeanChecker passed; full axiom audit covered 1,528 `AksiLatticeFormal` declarations within `[propext, Classical.choice, Quot.sound]`.
+- The six PetriNet declarations, including `petri_sequence_preserves_weighted_total`, passed theorem-specific axiom inspection; reported axioms were within the allowlist.
+- Placeholder scan passed for `AksiLatticeFormal.lean` and `PetriNetInvariant.lean`; no `sorry`, `admit`, or `sorryAx` was found.
+- The one skipped job, `register_from_owner_issue`, is guarded by an `issues.opened` event from the repository owner with a matching request title; it is not applicable to this pull-request event.
+
+**Claim boundary:** P-invariants and nullspace/RREF are established prior art. The JS engine and Python oracle both implement exact RREF, so this benchmark establishes cross-implementation parity, not algorithmic superiority. Four finite generated runs remain within one Petri-net family. No unrelated-domain transfer, external replication, or end-to-end discovery-runtime-to-Lean certificate refinement is established.
+
+**Next:** transfer the candidate pipeline to a genuinely different state-semantics family; then bind emitted certificates to concrete Lean transition premises. Keep PR #540 Draft and unmerged until those gates are independently verified.
