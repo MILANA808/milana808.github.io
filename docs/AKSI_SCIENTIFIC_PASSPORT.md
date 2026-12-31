@@ -1,7 +1,7 @@
 # AKSI Scientific Passport
 
-**Version:** 1.1  
-**Snapshot date:** 2026-12-31  
+**Version:** 1.2  
+**Snapshot date:** 2026-12-31 (T17 exact-mainline update)  
 **Status:** public scientific + technical atlas; living document  
 **Canonical repository:** https://github.com/MILANA808/milana808.github.io  
 **Public product:** https://milana808.github.io/  
@@ -90,18 +90,22 @@ Four fresh-seed experiments generated training networks, ran discovery in an iso
 
 Evidence: [T14 workflow run](https://github.com/MILANA808/milana808.github.io/actions/runs/52893454023), [benchmark workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862), [proof log](../AKSI_PROOF_LOG.md).
 
-### 3.5 Adjacent-list permutation — T17 (in progress; not accepted)
+### 3.5 Adjacent-list permutation — T17 (merged; bounded result)
 
-[PR #545](https://github.com/MILANA808/milana808.github.io/pull/545) is a Draft pull request and is not merged.
+**Formal result:** the Lean development proves that the sum and sum of squares of an integer list are preserved by either adjacent swap on a three-element list, and therefore along finite paths composed of those swaps. A finite theorem characterizes the integer kernel coordinates for the four rows in the fixed training matrix. The generated runtime certificate checks that the exact training rows and two discovered candidate coefficient vectors emitted by the runtime match the Lean-side certificate, and checks that both candidates annihilate the training matrix.
 
-The current Lean module proves that the sum and sum of squares of an integer list are preserved by one adjacent swap and by any finite path composed of adjacent swaps. A separate finite theorem characterizes the kernel coordinates for four displayed rows.
+**Runtime experiment:** the discovery workflow emits the training matrix, feature names, and candidate vectors. A separate post-discovery evaluator checks both candidates over 8,192 randomized adjacent-swap transitions (2,048 trials per swap position per candidate), together with negative and mutation controls. The evaluator discloses the random seed after evaluation and supports deterministic replay. The strict certificate generator rejects malformed encodings, duplicate JSON keys, altered candidate vectors, and altered training rows.
 
-The JavaScript feasibility script explores a bounded three-element input domain, discovers candidate linear invariants, and checks them on a disjoint-by-key finite set plus negative controls.
+**Verified exact mainline evidence:** PR [#545](https://github.com/MILANA808/milana808.github.io/pull/545) was merged as [`83c19cd443ecdc448b5814fa889d40ad597ae23f`](https://github.com/MILANA808/milana808.github.io/commit/83c19cd443ecdc448b5814fa889d40ad597ae23f). All 18 check-runs on that exact merge SHA completed: 17 success and one conditional `failure-record` skip; no failures or pending checks. The formal workflow completed `lake build --wfail` successfully (8,926 jobs), LeanChecker successfully, and the repository axiom audit of 1,528 declarations within `[propext, Classical.choice, Quot.sound]`. T17-specific theorem and generated-certificate checks also completed with warnings treated as errors; theorem dependencies were within the same allowlist, and no placeholder token was found. The randomized evaluator and tamper controls passed on that same merge SHA.
 
-**Not established:** a genuinely blinded holdout, a discovery process isolated from all control/holdout information, or a formal Lean bridge proving that the emitted discovery certificate is exactly the same training matrix and candidate produced by the runtime. The finite coordinate theorem is not a generic theorem about the discovery algorithm. The PR description itself says the holdout is not blinded and no acceptance is claimed.
+**Scope limits:**
+- This is a finite, fixed-protocol pilot for lists of length three, two adjacent-swap positions, and the fixed feature map (positions and their squares). It is not a general permutation-discovery engine.
+- The evaluator is a separate implementation/process, but it is maintained in the same repository/PR; this is not an external trusted-third-party audit or independent replication.
+- The Lean certificate binds the emitted finite candidate and training matrix to the fixed Lean model. It is not a generic proof that arbitrary runtime code refines arbitrary Lean semantics.
+- Randomized checks are finite experimental evidence, not a proof over all seeds or all possible inputs. The universal statements are the explicitly stated Lean theorems within their model and assumptions.
+- Sum and sum of squares are classical permutation invariants. No mathematical novelty or discovery of a new law is claimed.
 
-Evidence: [PR #545](https://github.com/MILANA808/milana808.github.io/pull/545), [T17 Lean swap theorem](https://github.com/MILANA808/milana808.github.io/blob/aksi/t17-list-permutation/research/list-permutation/T17ListSwap.lean), [T17 rank module](https://github.com/MILANA808/milana808.github.io/blob/aksi/t17-list-permutation/research/list-permutation/T17Rank.lean).
-
+Evidence: [PR #545](https://github.com/MILANA808/milana808.github.io/pull/545), [exact merge-SHA checks](https://github.com/MILANA808/milana808.github.io/commit/83c19cd443ecdc448b5814fa889d40ad597ae23f/checks), [formal workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/52961931065), [randomized evaluator workflow](https://github.com/MILANA808/milana808.github.io/actions/runs/52961930914), [T17 Lean swap theorem](../research/list-permutation/T17ListSwap.lean), [T17 rank module](../research/list-permutation/T17Rank.lean), [T17 proof log](../AKSI_PROOF_LOG.md).
 ## 4. Implemented product and research surfaces
 
 The following is a **component inventory**, not a claim that every feature is fully integrated, production-ready, or exhaustively audited.
@@ -311,7 +315,7 @@ The project's current Lean proof policy uses `lake build --wfail`, LeanChecker, 
 - [Product baseline and feature inventory](./AKSI-PRODUCT-BASELINE-2026-11-15.md)
 - [Scientific foundations and research map](../research/AKSI_SCIENTIFIC_FOUNDATIONS.md)
 - [Repository unification architecture](./AKSI_REPOSITORY_UNIFICATION.md)
-- [Current T17 work — Draft PR #545](https://github.com/MILANA808/milana808.github.io/pull/545)
+- [T17 bounded permutation result — merged PR #545](https://github.com/MILANA808/milana808.github.io/pull/545)
 
 ## 8. Suggested independent review
 
