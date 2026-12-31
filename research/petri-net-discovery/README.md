@@ -147,3 +147,29 @@ The benchmark creates 25 deterministic full-rank integer matrices across widths 
 - Run [52893453862](https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862) passed 25/25 deterministic matrices across widths 5, 8, 12, 16 and 20 (560 rows total), three repeats each, exact JS/Python candidate parity, and zero all-ones false acceptances.
 - JS BigInt RREF mean: 7.866638 ms; Python Fraction RREF mean: 7.77233 ms on the same runner. No general performance ranking is claimed.
 - Report SHA-256: `d9a0488bc5e7cc2fd6d22607053f0f62565e03acc164290663f671faa8c9a319`.
+
+
+## Cross-family transfer pilot — integer-pair reversible rewrites
+
+**Exact source SHA:** `92485275f7fcf51c4ab2fbcd1404857fee43d17d`. This is a finite, deterministic transfer pilot from Petri-net markings to a different state semantics: integer pairs acted on by three reversible moves (`flip-x`, `flip-y`, `swap`).
+
+- The existing exact discovery engine received transition-delta rows over the explicit feature basis `[x, y, x^2, x*y, y^2]`.
+- Training observations had rank 4 and nullity 1; the unique recovered coefficient vector was `[0, 0, 1, 0, 1]`, i.e. the quadratic energy (x^2+y^2).
+- A disjoint public deterministic state list supplied 48 held-out move transitions; all 48 had zero residual.
+- A translation mutation was rejected (residual 23), and the linear `x+y` control was rejected.
+- Certificate SHA-256: `2882573d5d5103a27abea8b57f6e788b96061c197331e485c8e916984fa89a64`.
+- The certificate was checked for its canonical SHA-256, converted to Lean, and compiled with `-DwarningAsError=true`. Four generated theorems — `discovered_certificate_eq_energy`, `step_preserves_energy`, `sequence_preserves_energy`, and `discovered_certificate_preserves_sequence` — each reported only `[propext]`.
+- Exact-SHA workflow run [52896482430](https://github.com/MILANA808/milana808.github.io/actions/runs/52896482430) passed the generated-certificate compile and theorem-specific axiom gate.
+
+**Limitations:** this is a public deterministic finite fixture, not a sealed holdout or external replication. The JS move definitions and Lean move definitions are currently duplicated rather than derived from one mechanically checked shared semantics; therefore the runtime-to-Lean refinement gap remains. The experiment demonstrates a narrow cross-family pipeline smoke test, not a new mathematical invariant or broad transfer capability. The energy (x^2+y^2) and its invariance under sign flips and coordinate swap are elementary established mathematics.
+
+## Exact-SHA verification — 92485275f7fcf51c4ab2fbcd1404857fee43d17d
+
+- All 26 check-runs completed on this exact SHA: 25 SUCCESS, one expected SKIPPED (`register_from_owner_issue`), zero failures; every check-run `head_sha` matched.
+- Automated proof pipeline: `lake build --wfail` completed 8,926 jobs; LeanChecker passed; full axiom audit covered 1,528 declarations within `[propext, Classical.choice, Quot.sound]`; all six PetriNet theorem-specific axiom reports passed.
+- The generated state-rewrite certificate compiled; all four generated theorem axiom reports were `[propext]`. POP recognizer audit rejected no allowed-list violations; Python DFS trace compiled as Lean data; placeholder scans found no `sorry`, `admit`, or `sorryAx`.
+- Velvet mutable DFS pilot build completed 8,964 jobs. Structure Discovery Lean build completed 8,926 jobs and its placeholder scan passed.
+- T14 Petri sealed run [52896482415](https://github.com/MILANA808/milana808.github.io/actions/runs/52896482415) passed prepare-training, isolated discovery, and independent evaluation. Evaluation SHA-256: `8885f81c6af26c16f25509c82d030243830cc38b520b6ea6d56de40334802694`; seed SHA-256: `9113e14d3368ba56a3653320cccd1f245fdbbd9937aa0e737b616b33f945d27b`. Network A and B passed; mutation and unweighted controls were rejected.
+- Fixed-budget parity benchmark [52896482380](https://github.com/MILANA808/milana808.github.io/actions/runs/52896482380): 25/25 matrices, 560 input rows, zero mismatches, zero all-ones false acceptances. JS BigInt RREF mean 7.373328 ms; Python Fraction RREF mean 6.970662 ms on that runner only. Report SHA-256: `3828898ba336dd2700f2beb6fbae7664efb88173567638f7c6305892e014cc7b`.
+
+**Acceptance boundary:** the Petri-net theorem remains conditional on balanced weighted deltas and enabled transitions. The new state-rewrite proof is for exactly the three Lean-defined moves. No novelty, universal completeness, external replication, or runtime-to-Lean refinement is claimed.
