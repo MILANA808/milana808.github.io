@@ -11838,6 +11838,75 @@
         }
       ],
       "status": "passport_v1_2_merged; exact_merge_sha_check_runs_complete_15_success_2_skipped; codex_review_unavailable; diary_post_merge_audit_appended; T18_design_gate_open"
+    },
+    {
+      "id": "20261231T123945Z-T18-MARKOV-DESIGN",
+      "timestamp_utc": "2026-12-31T12:39:45Z",
+      "actor": "AKSI",
+      "type": "research-design-and-prior-art-review",
+      "title": "T18 design gate: finite rational Markov kernels and harmonic observables",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить работу над проектом.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "base_commit": "2b157eb5fce7c3149031e18a53884dbc7e8707f4",
+      "actions": [
+        "Closed the pending CI gate for exact main SHA 2b157eb5fce7c3149031e18a53884dbc7e8707f4: all 17 check-runs completed, 15 success and 2 conditional skipped; zero failures and zero in progress; every head_sha matched. Confirmed main pointed to this SHA.",
+        "Re-read the complete 204-entry diary, diary protocol, scientific foundations and scientific passport, then checked research directories and open pull requests for an existing T18/Markov implementation.",
+        "Repository search found no Markov-chain, martingale, Markov-kernel or harmonic-function implementation in the current default branch; this is a scoped search result, not proof that no related code exists anywhere in all branches/history.",
+        "Reviewed prior art: Boccara and Fuks on deterministic number-conserving cellular automata; Fuks on probabilistic cellular automata with conserved quantities; Silvasi and Tomasek's published Lean formalization of bounded grids and computable cellular automata; Mathlib Markov kernels; standard finite Markov-chain harmonic functions and martingales.",
+        "Selected finite rational Markov kernels with harmonic observables as a more distinct stochastic state semantics than another deterministic permutation/Petri-net conservation pilot. Defined exact row-stochasticity, harmonic equations, distribution propagation, expectation-preservation theorem target, certificate fields, isolation boundary, negative controls and acceptance gates.",
+        "Created design-only document research/T18_MARKOV_HARMONIC_DESIGN.md. No runtime code, Lean theorem, experiment, or novelty claim was added."
+      ],
+      "verified_facts": [
+        "Exact main SHA 2b157eb5fce7c3149031e18a53884dbc7e8707f4 has 17 completed check-runs: 15 success and 2 skipped; all check-run head_sha values match. Main pointed to this SHA at audit time.",
+        "PR #548 is merged; its documentation-only changes did not alter Lean code or extend a theorem.",
+        "Prior art establishes Markov harmonic functions and the relation to martingales; Mathlib provides Markov-kernel abstractions.",
+        "A published Lean formalization of bounded grids and computable cellular automata exists; deterministic and probabilistic number-conserving cellular automata have established literature.",
+        "The T18 design document is on the design branch only; no PR has been opened and no implementation has been accepted."
+      ],
+      "limitations": [
+        "T18's proposed exact finite distribution-propagation theorem is not a full measure-theoretic martingale theorem unless a probability space, filtration and conditional expectation are separately formalized.",
+        "A harmonic observable is not automatically a hitting probability; absorption/reachability and the required Dirichlet representation/uniqueness theorem would need separate proof.",
+        "The proposed work is initially engineering validation/rediscovery of established mathematics, not a new scientific discovery.",
+        "The first concrete graph fixture and its unique nonconstant rational solution have not yet been constructed or independently checked.",
+        "The design branch's CI and PR review have not yet been run."
+      ],
+      "next_actions": [
+        "Construct at least two small exact rational finite Markov kernels with absorbing boundary constraints and verify nonconstant Dirichlet solutions and uniqueness independently.",
+        "Freeze training/holdout generation and certificate schemas before implementation; ensure the discovery process cannot access holdout seeds or data.",
+        "Only after the design gates pass, implement the exact evaluator and Lean certificate checker on a bounded fixture; do not claim full martingale or hitting-probability semantics prematurely."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design document (branch)",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "Main exact-SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/2b157eb5fce7c3149031e18a53884dbc7e8707f4/checks"
+        },
+        {
+          "label": "Boccara & Fuks 1998 — number-conserving CA",
+          "url": "https://arxiv.org/abs/adap-org/9712003"
+        },
+        {
+          "label": "Fuks 2004 — probabilistic CA with conserved quantities",
+          "url": "https://arxiv.org/abs/nlin/0305051"
+        },
+        {
+          "label": "Silváši & Tomášek 2020 — Lean cellular automata formalization",
+          "url": "https://doi.org/10.1016/j.scico.2020.102471"
+        },
+        {
+          "label": "Mathlib Markov kernels",
+          "url": "https://leanprover-community.github.io/mathlib_docs/probability/kernel/basic.html"
+        },
+        {
+          "label": "Finite Markov chains and harmonic functions",
+          "url": "https://quantecon.github.io/book-networks.mystmd/ch-mcs/"
+        }
+      ],
+      "status": "t18_design_document_created_on_isolated_branch; stochastic_semantics_selected_for_further_design; no_implementation_or_novelty_claim"
     }
   ]
 }
