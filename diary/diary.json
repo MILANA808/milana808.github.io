@@ -11287,6 +11287,61 @@
         }
       ],
       "status": "T15_PR543_merged_exact_main_sha_20_success_1_expected_skip_0_failures; browser_e2e_green; T16_rank_nullspace_certificate_next"
+    },
+    {
+      "id": "20261231T055014Z-T15-DIARY-CI-CLOSED-T16-INVENTORY",
+      "timestamp_utc": "2026-12-31T05:50:14Z",
+      "actor": "AKSI",
+      "type": "exact-sha-ci-audit-and-next-stage-inventory",
+      "title": "Diary commit CI completed; T16 rank/nullspace implementation inventory",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "source_commit": "d949d1b722d262c109e1d50bc4793671cbfacd30",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить работу над проектом.",
+      "actions": [
+        "Перечитан весь diary/diary.json (195 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md на exact main SHA.",
+        "Подтверждён main ref d949d1b722d262c109e1d50bc4793671cbfacd30.",
+        "Повторно запрошены check-runs exact SHA: 17 total, 15 SUCCESS, 2 SKIPPED, 0 FAILURE, 0 IN_PROGRESS; все check-run head_sha совпадают с d949d1b722d262c109e1d50bc4793671cbfacd30.",
+        "Проверены push workflows: 12 завершились success, включая runtime-smoke, Core v3, Unified Core smoke, Quality, Autopilot, Math Quantum Lab checks, verification и Bot Browser E2E.",
+        "Проверены шаги Bot Browser E2E: offline bot/Math AI, T14 invariant lab, legacy Cortex migration regression, homepage route, backend bridge, shared memory и prompt context — success.",
+        "Проверены шаги Math Quantum Lab smoke и Autopilot audit-and-test — success.",
+        "Установлено, что diary-only commit не запускает AKSI Automated Proof Pipeline из-за paths filter; поэтому Lean build/LeanChecker/axiom audit не выполнялись на этом SHA. Ранее успешные формальные проверки T15 относятся к parent merge SHA 56cd7825a070868f803348cace07802a16c8f4cc и не перенесены на d949d1b.",
+        "Проверены открытые PR и поиск репозитория: отдельной T16 реализации/PR/ветки не обнаружено; T15 генератор создаёт только shape, annihilation, polynomial equivalence и preservation, но не доказывает rank 15 или nullspace uniqueness в Lean.",
+        "Изучены T15 training/evaluator/generator и workflow. Зафиксирован кандидат T16: compact rational inverse witness для 15x15 pivot minor (первые 15 columns; free coordinate 16), проверяемый Lean exact matrix identities, затем теорема uniqueness of kernel up to scalar; нужны negative/tampering tests."
+      ],
+      "verified_facts": [
+        "Exact SHA d949d1b722d262c109e1d50bc4793671cbfacd30: 17 check-runs = 15 success + 2 skipped; 0 failures and 0 in progress.",
+        "Main ref points to d949d1b722d262c109e1d50bc4793671cbfacd30.",
+        "The workflow path filter excludes diary/diary.json, so the formal proof pipeline did not run for this diary-only commit.",
+        "T15 Lean certificate currently proves training row shape, candidate annihilation, coefficient width, polynomial/invariant equivalence, and preservation; it does not formalize rank/nullity or uniqueness."
+      ],
+      "limitations": [
+        "Do not claim all formal checks passed on d949d1b; the Lean proof pipeline was not triggered for a diary-only change.",
+        "T16 inverse-witness design is a proposed proof architecture, not yet implemented or Lean-compiled.",
+        "No T16 PR or code change has been created; implementation must be tested on exact PR SHA before acceptance."
+      ],
+      "next_actions": [
+        "Implement a compact exact rational inverse witness for the fixed T15 15x16 training matrix; have Lean check the witness independently.",
+        "Prove that any vector annihilated by the training matrix is a scalar multiple of the recovered nonzero candidate, establishing nullity one for the fixed protocol.",
+        "Add adversarial witness mutation tests and axiom/no-sorry audits.",
+        "Run the full formal proof pipeline on the exact T16 PR SHA; inspect failures and repair before merge.",
+        "Keep all claims bounded to the fixed finite Boolean parity protocol."
+      ],
+      "artifacts": [
+        {
+          "label": "Exact main SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/d949d1b722d262c109e1d50bc4793671cbfacd30/checks"
+        },
+        {
+          "label": "T15 generator",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/d949d1b722d262c109e1d50bc4793671cbfacd30/research/finite-state-parity/t15_generate_lean.py"
+        },
+        {
+          "label": "Automated Proof Pipeline workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/d949d1b722d262c109e1d50bc4793671cbfacd30/.github/workflows/aksi-automated-proof-pipeline.yml"
+        }
+      ],
+      "status": "diary_commit_ci_15_success_2_skipped_0_failures; formal_pipeline_not_triggered_by_diary_path_filter; T16_inventory_complete_design_not_yet_implemented"
     }
   ]
 }
