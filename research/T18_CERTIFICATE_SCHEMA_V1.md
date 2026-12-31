@@ -101,9 +101,7 @@ The pinned `Json.Parser.objectCore` inserts each parsed key with `kvs.insert k v
 
 The same parser source has no application-level nesting-depth limit in its recursive array/object parser. Its JSON number exponent path can shift a `JsonNumber` by a caller-supplied exponent; the certificate must not let untrusted exponent notation trigger large intermediate allocations before schema validation. The raw byte cap alone is not a substitute for token, exponent, and nesting limits.
 
-**Implementation rule:** direct `Lean.Json.parse` on untrusted certificate bytes is prohibited for v1 unless a bounded pre-parser has already rejected duplicate keys, disallowed numeric forms, excessive nesting, oversized tokens, BOM, and invalid UTF-8 before tree materialization. The safer alternative is a dedicated bounded parser that produces the certificate structure directly. Duplicate-key comparison must use decoded JSON key strings, so escaped-equivalent names (for example, `"a"` and `"\\u0061"`) are duplicates too.
-
-A pre-parser followed by `Json.parse` is acceptable only if tests establish that both passes accept exactly the same JSON grammar and the pre-parser enforces every resource/security limit before the second pass. Do not claim this is implemented until the pinned-toolchain tests prove it.
+**Implementation rule (selected v1 design):** the certificate parser must be a dedicated bounded parser that constructs the typed certificate directly from bounded input. It must not call `Lean.Json.parse` on untrusted certificate bytes. A pre-parser followed by `Json.parse` was considered but is not selected for v1 because it creates a second grammar implementation whose acceptance equivalence would itself need proof and testing. Duplicate-key comparison must use decoded JSON key strings, so escaped-equivalent names (for example, `"a"` and `"\\u0061"`) are duplicates too. This is a design constraint, not an implemented parser.
 
 ## 7. Negative and mutation tests
 
@@ -124,7 +122,7 @@ A generic parse rejection is not sufficient for semantic mutations; tests must a
 ## 8. Open decisions before freezing
 
 1. **Provisional v1 resource profile (proposal, not yet runtime-validated):** `3 ≤ n ≤ 8`; at least one interior state; at least two boundary states; at most 256 KiB of raw certificate bytes; at most 256 ASCII digits per rational numerator or denominator; and at most `6 × 6` entries in the optional inverse witness. Reject the byte limit before parsing/materializing JSON, and reject dimensions/string lengths before allocating matrices or big integers. These conservative caps cover the public fixtures while bounding dense matrix work. They are not yet accepted implementation limits: benchmark and test them on the pinned Lean toolchain and target runtime, including just-below/at/just-above boundary cases, then either freeze them or document measured replacements.
-2. **Blocking parser gate:** implement and test the bounded raw-input parser/pre-parser described in §6.1 against pinned Lean 4.34.1. Demonstrate duplicate-key rejection (including escaped-equivalent keys), rejection of numeric decimals/exponents and overlong integer tokens before allocation, BOM/invalid UTF-8 rejection, and a hard nesting-depth limit. Do not rely on Lean 4.34.1 `Json.parse` alone: its `objectCore` overwrites duplicate keys and its recursive parser has no v1 depth cap.
+2. **Blocking parser gate:** implement and test the single-pass bounded typed parser specified in §6.2 against pinned Lean 4.34.1. Demonstrate duplicate-key rejection (including escaped-equivalent keys), rejection of numeric decimals/exponents and overlong integer tokens before allocation, BOM/invalid UTF-8 rejection, and a hard nesting-depth limit. Do not rely on Lean 4.34.1 `Json.parse`: its `objectCore` overwrites duplicate keys and its recursive parser has no v1 depth cap.
 3. The independent evaluator must be a separately implemented code path and must not import the discovery solver.
 4. The Lean representation and parser boundary must be inspected to ensure rational strings are parsed into arbitrary-precision integers and normalized exactly, with no JSON-number precision loss or float conversion.
 5. A reviewer independent of the schema author must review this contract before it is declared frozen.
@@ -154,7 +152,7 @@ The following values are a concrete review proposal derived from the v1 dimensio
 | State count | 8 | Before matrix allocation |
 | Matrix entries | 64 | Before matrix allocation |
 | Nesting depth | 8 containers | Before entering a container |
-| Total JSON values/tokens | 4,096 | Before consuming each value/token |
+| Parser work units | 4,096 | Before each value or object-key token |
 | Decoded object-key UTF-8 bytes | 64 | While decoding a key |
 | Decoded JSON string UTF-8 bytes | 256 | While decoding a string |
 | Rational numerator/denominator digits | 256 ASCII digits | Before bigint construction |
@@ -173,7 +171,7 @@ The JSON grammar accepted by this parser is intentionally narrower than general 
 
 ### Parser state machine
 
-Maintain a cursor into the bounded decoded input and monotone counters for consumed values/tokens and current container depth. Every increment checks its limit before continuing. The parser has mutually recursive routines for value, object, array, and string; recursion is permitted only while the depth counter is below 8. A failed parse returns a structured error and no partial certificate.
+Maintain a cursor into the bounded decoded input, a monotone parser-work counter, and current container depth. The 4,096 work-unit budget is defined exactly as follows: increment once immediately before parsing each JSON value (an object, array, string, boolean, null, or number), and once immediately before decoding each object key. Thus container values count once, each array element counts as its own value, and object keys count separately. Whitespace, commas, colons, and closing delimiters do not consume work units. Check the counter before processing the corresponding value/key; reject the 4,097th unit. Independently enforce the raw-byte, string/key, dimensions, and depth limits. The root object has depth 1; entering a ninth nested container is rejected, while depth 8 is accepted. The parser has mutually recursive routines for value, object, array, and string. A failed parse returns a structured error and no partial certificate.
 
 For each object:
 1. Require an opening brace and increment/check depth.
