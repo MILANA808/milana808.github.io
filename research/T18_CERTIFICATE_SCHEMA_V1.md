@@ -225,3 +225,11 @@ The parser benchmark must record peak memory and elapsed time for the largest ac
 ### Review decision
 
 This section narrows the design to one auditable parser contract. It does not establish that a parser exists, that these limits are optimal, or that the contract has independent approval. Keep the schema status as proposed until an independent reviewer signs off and the pinned-toolchain benchmark/test evidence is available.
+
+## 10. Proposed resolution: field order and holdout isolation
+
+For v1, require object members in the following decoded-key order (not arbitrary JSON order): root: schema, schema_version, state_count, transition, boundary, observable, uniqueness; each boundary object: state, value; uniqueness: claimed, followed by inverse_of_i_minus_q only when claimed is true. Reject out-of-order members with a distinct schema-order error. Compare decoded keys for duplicates before order checks. This is a proposed wire-format restriction, not a property of general JSON. It makes dimensions available before reading dependent arrays. Test every adjacent swap, including nested objects, and escaped-equivalent duplicates. Whitespace and valid string escapes remain permitted; this is not a canonical byte encoding.
+
+The sealed experiment evaluates a fixed discovery algorithm/artifact on new instances, not a fixed vector against arbitrary new kernels. Commit the artifact and its hash before generating holdout instances. A separate custodian must generate and retain the seed and data outside the discovery process, publish a commitment before evaluation, run the fixed artifact with access only to each instance (not the seed or reference answer), and fix output hashes before independent evaluation and reveal. Record the exact artifact, input, output, evaluator versions and commitment/reveal in the experiment manifest. If no separate custodian or isolation is available, label the run non-blind; a public seed or same-process separation is not a sealed holdout. This is a proposed protocol, not evidence that a holdout has run.
+
+These resolutions require independent review; they do not freeze v1 or authorize implementation or acceptance.
