@@ -10105,6 +10105,79 @@
         }
       ],
       "status": "code_fix_and_exact_code_sha_ci_green_diary_commit_recheck_pending"
+    },
+    {
+      "id": "20261231T013356Z-T13-3-SEALED-HOLDOUT-EXACT-HEAD",
+      "timestamp_utc": "2026-12-31T01:33:56Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "T13.3 sealed holdout completed on exact source HEAD; false candidate rejected",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "research/t13-3-ephemeral-sealed-holdout-2026-12-31",
+      "pr": 538,
+      "source_commit": "7fc40a30151a224532f7edf55b729f6bad078e99",
+      "main_merge_commit": "29a6c88d2dc0aef7ff6087cc270230a5acfc454d",
+      "actions": [
+        "Replaced the owner-managed Actions secret dependency with a 256-bit OS-CSPRNG seed generated inside the independent-evaluator job only after the discovery job completed.",
+        "Generated 32 fresh signed-sum cases after discovery and excluded exact input signatures found in both frozen public training and public validation sets.",
+        "Verified the discovery container's exact allowlist: five visible files; eleven forbidden paths absent, including the holdout generator, holdout cases, seed, evaluator, solver, trace extractor and workflow.",
+        "Ran training, isolated discovery, and independent exact-BigInt evaluation successfully on exact source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99.",
+        "Evaluated 1,056 holdout loop-state rows: polynomial candidates 0–3 each passed all rows; candidate 4 was rejected with 602 counterexamples; transition-linear candidate 0 passed all 1,024 transition rows.",
+        "Downloaded and inspected evaluation, discovery/isolation and seed artifacts. Verified the released seed hashes to the manifest's SHA-256.",
+        "Updated PR #538 description with exact evidence and claim boundary; merged PR #538 into main as 29a6c88d2dc0aef7ff6087cc270230a5acfc454d.",
+        "Verified post-merge main commit 29a6c88d2dc0aef7ff6087cc270230a5acfc454d: 19 check-runs, 18 SUCCESS and one expected SKIPPED; Lean build/checker/axiom audit, Velvet, Research Lab, browser E2E and deployment succeeded."
+      ],
+      "verified_facts": [
+        "The exact T13.3 source revision tested by training/discovery/evaluator is 7fc40a30151a224532f7edf55b729f6bad078e99.",
+        "The holdout contains 32 cases and 1,056 observations; transition evaluation contains 1,024 adjacent-state rows.",
+        "The exact independent evaluation SHA-256 is 7e96d03fabcd42820014c19c71a816523425e19899b724c3d9fe3077bcf82ff3.",
+        "Polynomial candidate 4 is falsified on 602 rows, first residual -42; it was not accepted.",
+        "The four surviving polynomial forms are algebraically dependent and reduce to two representation identities: f4=f2+1 and 2*f5=f2*(f2+1).",
+        "The transition relation delta(f2)-delta(f4)=0 is the difference form of the root-frame offset identity.",
+        "The holdout generator, cases, seed and evaluator were not visible inside the discovery container.",
+        "The seed was released only after evaluation; its SHA-256 matches the manifest.",
+        "PR #538 is merged; main merge commit 29a6c88d2dc0aef7ff6087cc270230a5acfc454d has 18 successful and one expected skipped check-run."
+      ],
+      "limitations": [
+        "This is finite empirical validation on one generated holdout, not a universal theorem.",
+        "The surviving relations describe the DFS trace representation; they are not a novel algorithmic invariant or scientific discovery.",
+        "The discovery and evaluator run within the same public repository workflow. Isolation protects the discovery runtime from direct holdout access, not repository administrators, workflow authors or a compromised host runner.",
+        "No independent external replication or Python-to-Lean runtime refinement was established.",
+        "The first pre-correction run used the synthetic PR merge SHA and was superseded; only the exact-source-head run above is used as final evidence."
+      ],
+      "next_actions": [
+        "Do not reuse the completed holdout or tune against it.",
+        "Choose a new blind problem whose semantic features are not mechanically determined by path length, stack-frame count or frame indices.",
+        "Require counterexample challenge, a Lean theorem, and transfer to an independent task before claiming mathematical discovery.",
+        "Finish the clean mainline integration of T10.3/T11/T12 from PR #535/#536 without importing stale diary history."
+      ],
+      "artifacts": [
+        {
+          "label": "T13.3 exact source PR #538",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/538"
+        },
+        {
+          "label": "T13.3 sealed workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459"
+        },
+        {
+          "label": "Evaluation artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293188803"
+        },
+        {
+          "label": "Discovery and isolation manifest",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293931915"
+        },
+        {
+          "label": "Post-evaluation reproduction seed",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18294221074"
+        },
+        {
+          "label": "Main merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/29a6c88d2dc0aef7ff6087cc270230a5acfc454d"
+        }
+      ],
+      "status": "t13_3_sealed_finite_holdout_executed_exact_source_sha_main_merge_checks_green"
     }
   ]
 }

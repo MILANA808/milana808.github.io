@@ -126,4 +126,20 @@ The original workflow required a repository secret, which could not be configure
 - The discovery container's allowlist does not include the holdout generator, seed, or holdout case file. This protects the discovery runtime from direct access, not repository administrators, GitHub workflow authors, or a compromised runner.
 - A passing result remains finite empirical validation only; it is not a universal theorem or a novelty claim.
 
-The first run of this revised workflow is pending. Until its evaluator job and artifacts are complete on one exact commit, the sealed experiment remains NOT RUN.
+## Final sealed run — exact source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99
+
+Workflow [#52878400459](https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459) completed training, isolated discovery, and independent evaluation successfully on the exact source HEAD.
+
+- 32 fresh cases were generated from a 256-bit OS-CSPRNG seed after discovery completed.
+- The holdout contained 1,056 observed loop-state rows; transition evaluation covered 1,024 adjacent-state rows.
+- Polynomial candidates 0–3 each passed 1,056/1,056 rows. They reduce to two dependent representation identities: `f4 = f2 + 1` and `2*f5 = f2*(f2+1)`.
+- Polynomial candidate 4 was rejected: 602/1,056 failures; first counterexample residual `-42`.
+- Transition candidate 0 passed 1,024/1,024 rows; it is the difference form `delta(f2) - delta(f4) = 0` of the same root-frame offset identity.
+- Evaluation SHA-256: `7e96d03fabcd42820014c19c71a816523425e19899b724c3d9fe3077bcf82ff3`.
+- Reproduction seed SHA-256: `4e06983610115420eebc3fdf55998d6bcef9104f1fc6a4be50e4d3c9fcf30c89`; the seed artifact was released only after evaluation.
+- The isolation manifest records five visible files and eleven absent paths, including the holdout generator, cases, seed, evaluator, and trace tooling.
+- Raw holdout cases, traces, and feature rows were not uploaded. Evaluation, discovery/isolation, and post-evaluation seed artifacts are linked in `T13_3_EXPERIMENT_RESULTS.json`.
+
+**Interpretation:** this is a successful finite blind-validation and false-candidate-rejection result. The surviving equations are representation-level identities, not a new algorithmic invariant or mathematical discovery. No universal theorem or Python-to-Lean runtime refinement is claimed.
+
+The first pre-correction run recorded the PR merge SHA rather than the PR source HEAD. It was superseded and is not used as final evidence. PR #538 is merged as `29a6c88d2dc0aef7ff6087cc270230a5acfc454d`; post-merge checks on that exact main commit completed with 18 successes and one expected skipped check.

@@ -1,18 +1,121 @@
 {
   "schema": "aksi.t13.3-experiment-results.v1",
-  "status": "public_validation_structural_identities_only_sealed_run_pending",
+  "status": "sealed_finite_holdout_passed_structural_identities_only_false_candidate_rejected",
   "sealed_experiment": {
-    "executed": false,
+    "executed": true,
     "workflow": ".github/workflows/aksi-t13-3-sealed-blind.yml",
+    "workflow_run_id": 52878400459,
+    "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459",
+    "source_revision": "7fc40a30151a224532f7edf55b729f6bad078e99",
     "holdout_generator": "research/lattice-lab/t13_3_generate_holdout_cases.py",
     "seed_source": "256-bit OS CSPRNG seed generated inside independent-evaluator job after discovery",
     "case_count": 32,
+    "training_observation_count": 181,
+    "holdout_observation_count": 1056,
+    "transition_observation_count": 1024,
+    "arithmetic": "independent exact BigInt integer and polynomial evaluation",
+    "training_matrix_sha256": "5eceb43b9b42eb8ed7cb7d5d262ad99a332dc793cacc31b3b8f9eba99ae05958",
+    "evaluation_sha256": "7e96d03fabcd42820014c19c71a816523425e19899b724c3d9fe3077bcf82ff3",
+    "seed_sha256": "4e06983610115420eebc3fdf55998d6bcef9104f1fc6a4be50e4d3c9fcf30c89",
     "raw_holdout_uploaded": false,
     "reproduction_seed_released_after_evaluation": true,
-    "blocker": "Revised workflow implementation is committed to the research branch; exact-commit training/discovery/evaluator run and artifacts are still pending.",
-    "claim": "No sealed holdout result exists until the evaluator job completes successfully."
+    "artifacts": {
+      "training": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293108418",
+      "discovery_and_isolation_manifest": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293931915",
+      "evaluation": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293188803",
+      "reproduction_seed_and_manifest": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18294221074"
+    },
+    "isolation": {
+      "visible_files": 5,
+      "forbidden_paths_absent": 11,
+      "holdout_generator_absent": true,
+      "holdout_cases_absent": true,
+      "seed_absent": true,
+      "evaluator_absent": true,
+      "network": "none",
+      "root_filesystem": "read-only",
+      "source_mount": "read-only"
+    },
+    "outcomes": [
+      {
+        "candidate_type": "polynomial",
+        "candidate_index": 0,
+        "checked_rows": 1056,
+        "passing_rows": 1056,
+        "failing_rows": 0,
+        "accepted_on_finite_holdout": true
+      },
+      {
+        "candidate_type": "polynomial",
+        "candidate_index": 1,
+        "checked_rows": 1056,
+        "passing_rows": 1056,
+        "failing_rows": 0,
+        "accepted_on_finite_holdout": true
+      },
+      {
+        "candidate_type": "polynomial",
+        "candidate_index": 2,
+        "checked_rows": 1056,
+        "passing_rows": 1056,
+        "failing_rows": 0,
+        "accepted_on_finite_holdout": true
+      },
+      {
+        "candidate_type": "polynomial",
+        "candidate_index": 3,
+        "checked_rows": 1056,
+        "passing_rows": 1056,
+        "failing_rows": 0,
+        "accepted_on_finite_holdout": true
+      },
+      {
+        "candidate_type": "polynomial",
+        "candidate_index": 4,
+        "checked_rows": 1056,
+        "passing_rows": 454,
+        "failing_rows": 602,
+        "accepted_on_finite_holdout": false,
+        "first_counterexample": {
+          "trace_sha256": "04043747994c12aa42396cefcf01ce3679f5b5470b4c9b7402f2c59db60da5d2",
+          "event_seq": 9,
+          "residual": "-42"
+        }
+      },
+      {
+        "candidate_type": "transition-linear",
+        "candidate_index": 0,
+        "checked_rows": 1024,
+        "passing_rows": 1024,
+        "failing_rows": 0,
+        "accepted_on_finite_holdout": true
+      }
+    ],
+    "interpretation": {
+      "accepted_polynomial_forms_are_independent": false,
+      "independent_representation_relations": [
+        "f4 = f2 + 1 (path-entry count differs from stack-frame count by the root frame)",
+        "2*f5 = f2*(f2+1) (triangular sum of stack frame indices)"
+      ],
+      "transition_relation": "delta(f2) - delta(f4) = 0; a difference form of the same root-frame offset identity",
+      "rejected_candidate": "Polynomial candidate 4 was a finite-sample false positive and was rejected by 602 counterexamples.",
+      "scientific_claim": "Finite validation of representation-level identities and rejection of one false candidate; no novel mathematical invariant established."
+    },
+    "superseded_initial_run": {
+      "source_revision": "e323cd92cdb70731c8a3df2003fb8c7b291b5656",
+      "reason": "The first workflow revision recorded the PR merge SHA instead of the PR source HEAD. It was superseded by the exact-source-head run above and is not used as final evidence."
+    },
+    "main_merge": {
+      "pr": 538,
+      "merge_commit": "29a6c88d2dc0aef7ff6087cc270230a5acfc454d",
+      "exact_sha_check_runs": 19,
+      "success": 18,
+      "skipped": 1,
+      "conclusion": "all active checks succeeded; failure-record skipped by design"
+    },
+    "claim": "A finite, internally isolated holdout passed on the exact PR source HEAD. This is not a universal theorem, an independent external replication, Python-to-Lean refinement, or a novelty claim."
   },
-  "reason": "The original owner-managed Actions secret dependency has been removed. The revised workflow generates fresh holdout cases inside the independent-evaluator job only after discovery; the first exact-commit run has not yet completed.",
+  "reason": "A post-discovery ephemeral sealed holdout was generated inside the independent-evaluator job and successfully evaluated on exact source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99. Four polynomial forms and one transition form passed; one spurious polynomial candidate was rejected. The accepted relations are representation-level, not a novel mathematical invariant.",
   "implementation": {
     "discovery_engine": "research/structure-discovery/discovery.js",
     "training_adapter": "research/lattice-lab/t13_3_training_discovery.js",
@@ -25,7 +128,7 @@
     "exact_rational_training_discovery_implemented": true,
     "independent_bigint_holdout_evaluator_implemented": true,
     "real_python_dfs_training_pilot_ci_wired": true,
-    "sealed_holdout_executed": false,
+    "sealed_holdout_executed": true,
     "new_mathematical_invariant_discovered": false,
     "universal_theorem_proved": false,
     "novelty_established": false,
@@ -35,14 +138,17 @@
     "polynomial_candidates_generated": true,
     "public_validation_found_structural_identities": true,
     "public_validation_found_novel_invariant": false,
-    "transition_relation_discovered_and_publicly_validated": true
+    "transition_relation_discovered_and_publicly_validated": true,
+    "sealed_holdout_found_novel_invariant": false,
+    "sealed_holdout_confirmed_representation_identities": true,
+    "sealed_holdout_rejected_false_candidate": true,
+    "python_to_lean_refinement_proved": false,
+    "independent_external_replication": false
   },
   "pending": [
-    "Run the revised training, isolated discovery, and independent evaluator jobs on one exact commit.",
-    "Preserve the evaluation report, post-evaluation reproduction seed, manifest, and workflow URL.",
-    "Keep public validation cases separate from the ephemeral holdout.",
-    "Do not tune against the holdout and reuse it as a future test set.",
-    "A finite holdout pass is empirical validation only; any mathematical claim still requires Lean proof and independent review."
+    "Do not reuse this holdout or tune the discovery engine against it.",
+    "Design a new blind task with semantic state features not mechanically determined by path length, stack-frame count, or frame indices.",
+    "Require independent counterexample search, Lean proof, and a separate transfer task before claiming a mathematical discovery."
   ],
   "training_only_pilot": {
     "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860425071",
