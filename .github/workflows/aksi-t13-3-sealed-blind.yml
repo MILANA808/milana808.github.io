@@ -4,6 +4,7 @@ on:
     paths:
       - "research/lattice-lab/t13_3_*.py"
       - "research/lattice-lab/t13_3_generate_holdout_cases.py"
+      - "research/lattice-lab/tests/test_t13_3_holdout_generator.py"
       - "research/lattice-lab/t13_3_*.js"
       - "research/lattice-lab/t13_3_*.cjs"
       - "research/structure-discovery/discovery.js"
@@ -25,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test fresh holdout generator against signed-sum solver
+        run: python research/lattice-lab/tests/test_t13_3_holdout_generator.py
       - name: Build source-verified training traces
         run: |
           python research/lattice-lab/t13_3_build_features.py \
