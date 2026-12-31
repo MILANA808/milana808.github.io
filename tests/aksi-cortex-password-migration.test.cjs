@@ -66,6 +66,11 @@ test('Cortex legacy migration is explicit, atomic, and encrypts old derived meta
   const { kernel } = loadKernel(values);
   const before = values.get(storageKey);
 
+  kernel.setSessionPassword(oldPassword);
+  await assert.rejects(kernel.resonantQuery(source), /legacy plaintext metadata detected.*explicit 'кортекс миграция'/);
+  await assert.rejects(kernel.rank(source, 5), /legacy plaintext metadata detected.*explicit 'кортекс миграция'/);
+  assert.equal(values.get(storageKey), before, 'blocked legacy search must leave the vault byte-for-byte unchanged');
+
   await assert.rejects(kernel.migrateLegacyVault(oldPassword, newPassword, false), /confirmation required/);
   await assert.rejects(kernel.migrateLegacyVault('wrong-old-password', newPassword, true));
   assert.equal(values.get(storageKey), before, 'failed migration must not change stored data');

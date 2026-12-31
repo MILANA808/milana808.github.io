@@ -110,7 +110,16 @@
         if (score >= CORTEX_MIN_SCORE || lex > 0)
           return { text: hit.text, source: "cortex", offline: true, score: score, cortexId: hit.id, lex: lex };
       }
-    } catch (e) {}
+    } catch (e) {
+      if (e && /legacy plaintext metadata detected/.test(String(e.message || e))) {
+        setCortexPw("");
+        return {
+          text: "В Cortex найдены старые незашифрованные метаданные. Поиск остановлен без изменения хранилища. Запустите «кортекс миграция», чтобы после подтверждения перенести записи на новый пароль.",
+          source: "cortex",
+          offline: true
+        };
+      }
+    }
     return null;
   }
   function applyAdia(out, q) {
