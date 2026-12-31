@@ -589,3 +589,16 @@ Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Th
 - Exact source SHA check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
 
 This is a second finite run of the same Petri-net invariant task, not an external replication or sufficient sample for a robust statistical reliability claim.
+
+
+## T14 — third fresh-seed sealed run (2026-12-31)
+
+- Workflow: [run 52884720731](https://github.com/MILANA808/milana808.github.io/actions/runs/52884720731).
+- Exact source HEAD: `3bc7a437f9b6cf72f491196c44e44ab232a2b31a`.
+- Candidate: `[12,8,13,21,3]`; the independent evaluator accepted it against its independently reconstructed nullspace.
+- Network A: 32/32 fresh transitions passed. Network B: 32/32 passed after coordinate permutation `[3,4,1,0,2]`.
+- Negative controls: mutated transition rejected; unweighted candidate rejected.
+- Holdout seed SHA-256: `5155e042e490f013f799b49a235d8120594c2d558fc4cb283f93d5d1f9082c55`.
+- Evaluation SHA-256: `365889aa268ba6f76c4cca4d479ebafc2de5725cda9f2ef0e0ee92862312db38`.
+- Exact source SHA check-runs: 26 total, 25 SUCCESS, one expected SKIPPED, zero failures; all check-run head SHAs matched.
+- Across three distinct fresh seeds, 192/192 finite post-discovery transitions passed. This remains a small finite pilot within one Petri-net invariant family, not an unrelated-domain transfer or robust statistical reliability estimate.
