@@ -106,9 +106,9 @@ Three runs now cover 192 fresh post-discovery transitions. The three seeds and h
 
 1. **COMPLETED on three source SHAs**: `499149bf3fd66ae00cfb636a8bb661cd2b790a58`, `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`, and `3bc7a437f9b6cf72f491196c44e44ab232a2b31a` each passed 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched its exact source SHA.
 2. **COMPLETED for three finite runs**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
-3. **COMPLETED for two finite runs**: an independent Fraction-RREF evaluator derived the expected candidate, verified each commitment, checked 192 fresh transitions across three distinct training/holdout seeds and recorded hashes/provenance.
+3. **COMPLETED for three finite runs**: an independent Fraction-RREF evaluator derived the expected candidate, verified each commitment, checked 192 fresh transitions across three distinct training/holdout seeds and recorded hashes/provenance.
 4. **COMPLETED**: generic one-step and finite-sequence conservation theorems compile in Lean; theorem-specific axiom check, full Lean build/checker/axiom audit and placeholder scan pass.
-5. **COMPLETED for three same-family transfers**: each separately generated Network B, with its own coordinate permutation, passed 32/32 fresh transitions and mutation controls (64/64 combined). This is not transfer to an unrelated domain.
+5. **COMPLETED for three same-family transfers**: each separately generated Network B, with its own coordinate permutation, passed 32/32 fresh transitions and mutation controls (96/96 combined). This is not transfer to an unrelated domain.
 6. **PENDING**: compare direct matrix-nullspace and constant/trivial baselines with measured runtime, fixed search budget, and recovery/false-positive rates over a larger series of fresh seeds.
 7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any contribution must be a measured improvement in the end-to-end discovery/proof/transfer workflow.
 
