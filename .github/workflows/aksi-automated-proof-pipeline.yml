@@ -163,7 +163,7 @@ jobs:
         run: |
           set -euo pipefail
           for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean; do
-            if grep -nE '\\b(sorry|admit|sorryAx)\\b' "$source_file"; then
+            if grep -nE '(^|[^[:alnum:]_])(sorry|admit|sorryAx)([^[:alnum:]_]|$)' "$source_file"; then
               echo "Unfinished proof placeholder detected in $source_file."
               exit 1
             fi
