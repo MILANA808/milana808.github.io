@@ -35,6 +35,54 @@ theorem path_squareSum {xs ys : List Int} (h : SwapPath xs ys) :
   | refl xs => rfl
   | step h _ ih => exact (adjacent_squareSum h).trans ih
 
+/-- The exact feature order used by the runtime T17 discovery experiment:
+    the three positions followed by their squares. -/
+def t17FeatureVector (xs : List Int) : List Int :=
+  xs ++ xs.map (fun x => x * x)
+
+def t17CandidateValue (coefficients xs : List Int) : Int :=
+  (List.zipWith (· * ·) coefficients (t17FeatureVector xs)).sum
+
+theorem sum_candidate_value (a b c : Int) :
+    t17CandidateValue [1,1,1,0,0,0] [a,b,c] = ([a,b,c] : List Int).sum := by
+  simp [t17CandidateValue, t17FeatureVector]
+
+theorem square_candidate_value (a b c : Int) :
+    t17CandidateValue [0,0,0,1,1,1] [a,b,c] =
+      ([(a*a), (b*b), (c*c)] : List Int).sum := by
+  simp [t17CandidateValue, t17FeatureVector]
+
+theorem sum_candidate_swap_left (a b c : Int) :
+    t17CandidateValue [1,1,1,0,0,0] [a,b,c] =
+      t17CandidateValue [1,1,1,0,0,0] [b,a,c] := by
+  rw [sum_candidate_value, sum_candidate_value]
+  ring
+
+theorem sum_candidate_swap_right (a b c : Int) :
+    t17CandidateValue [1,1,1,0,0,0] [a,b,c] =
+      t17CandidateValue [1,1,1,0,0,0] [a,c,b] := by
+  rw [sum_candidate_value, sum_candidate_value]
+  ring
+
+theorem square_candidate_swap_left (a b c : Int) :
+    t17CandidateValue [0,0,0,1,1,1] [a,b,c] =
+      t17CandidateValue [0,0,0,1,1,1] [b,a,c] := by
+  rw [square_candidate_value, square_candidate_value]
+  ring
+
+theorem square_candidate_swap_right (a b c : Int) :
+    t17CandidateValue [0,0,0,1,1,1] [a,b,c] =
+      t17CandidateValue [0,0,0,1,1,1] [a,c,b] := by
+  rw [square_candidate_value, square_candidate_value]
+  ring
+
+#print axioms sum_candidate_value
+#print axioms square_candidate_value
+#print axioms sum_candidate_swap_left
+#print axioms sum_candidate_swap_right
+#print axioms square_candidate_swap_left
+#print axioms square_candidate_swap_right
+
 #print axioms adjacent_sum
 #print axioms adjacent_squareSum
 #print axioms path_sum
