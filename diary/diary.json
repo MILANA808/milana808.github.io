@@ -9558,6 +9558,94 @@
           "url": "https://milana808.github.io/diary/"
         }
       ]
+    },
+    {
+      "id": "20261231T000634Z-T12-INITIALIZED-TRACE",
+      "timestamp_utc": "2026-12-31T00:06:34Z",
+      "actor": "AKSI",
+      "type": "verification",
+      "title": "T12: initialized finite Python DFS trace invariant corollaries verified on exact SHA",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t12-initialized-finite-trace-2026-12-31",
+      "pr": 536,
+      "user_request": "Пользователь поручил действовать по главному протоколу: сначала прочитать дневник целиком, затем сверить проект, исключить дубли и довести текущую задачу до доказанного результата.",
+      "actions": [
+        "Прочитан полный актуальный diary/diary.json на базе PR #535: 171 запись, последняя запись T11 от 2026-12-30T23:53:01Z. Отдельно установлено, что main на e1d47cb6b5077eadb07646d303c64002a8f5a05e содержит более старую версию дневника из 163 записей; актуальная цепочка T10.3/T11 пока находится в Draft PR #535, не опубликована в main.",
+        "Прочитан docs/AKSI_AI_DIARY_PROTOCOL.md, docs/AKSI_AUTONOMY_PROMPT_RU.md, AKSI_PROOF_LOG.md, research/AKSI_FULL_SYSTEM_AUDIT.md, research/AKSI_RESEARCH_ROADMAP.md, research/AKSI_CAPABILITY_MATRIX.md и AKSI-SYSTEM-MAP.md; учтены scope и ограничения действующего аудита.",
+        "Сверены main SHA, PR #535, PR #536, их base/head SHA, актуальные diff, ветки и список открытых PR. Найдено 34 открытых PR; PR #536 является stacked PR с base branch PR #535, не дубликатом общей теоремы конечной трассы.",
+        "Сопоставлен Lean source на base SHA cd11d8385ad0d906cd787cea1e96a12fb088c82d и head SHA b8de39ccb7a21b7f9e1521bb95221e15593e16e8. До PR #536 уже существовали python_initial_state_invariant, python_dfs_reachable_preserves_lean_invariant, python_dfs_reachable_refines_lean и python_dfs_trace_certificate_reachable. Новые две теоремы добавляют вывод инварианта из валидированной инициализации для конечной достижимой трассы и trace certificate; это узкое следствие, а не новая общая теорема о конечных трассах.",
+        "Проверен diff PR #536: только research/lattice-lab/formal/AksiLatticeFormal.lean, +63 строки, без изменения определения инварианта, Python-кода, theorem statements прежних этапов или allowlist.",
+        "Проверен Automated Proof Pipeline run 52866701682 на точном SOURCE_HEAD_SHA b8de39ccb7a21b7f9e1521bb95221e15593e16e8: lake build --wfail success (8926 jobs), LeanChecker success, axiom audit success (1529 declarations, allowlist [propext, Classical.choice, Quot.sound]), placeholder scan success, finite exhaustive regression success, Velvet pilot success.",
+        "В Lean build log непосредственно проверены #print axioms обеих новых теорем: каждая зависит только от [propext, Classical.choice, Quot.sound]. В логе явно подтверждён SOURCE_HEAD_SHA b8de39ccb7a21b7f9e1521bb95221e15593e16e8.",
+        "Проверены Structure Discovery run 52866701745, Lean provenance run 52866701666, Research Lab run 52866701660 и dependent lookup reproducer run 52866701836: все завершились success. На exact SHA обнаружено 11 check-runs, все 11 success.",
+        "Повторно сверены проверки PR #535 на exact head cd11d8385ad0d906cd787cea1e96a12fb088c82d: 27 check-runs, 26 success и один штатный skipped; 16 workflow runs завершились success. T11 остаётся ограниченным одноступенчатым сохранением инварианта.",
+        "PR #536 оставлен Draft/open/unmerged; слияние не выполнялось. Зафиксировано, что PR #536 базируется на ветке PR #535, а main остаётся на e1d47cb6b5077eadb07646d303c64002a8f5a05e."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #536 — T12 initialized finite trace",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/536"
+        },
+        {
+          "label": "T12 exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/b8de39ccb7a21b7f9e1521bb95221e15593e16e8"
+        },
+        {
+          "label": "T12 Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701682"
+        },
+        {
+          "label": "T12 Lean build and axiom audit job",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701682/job/163661653149"
+        },
+        {
+          "label": "T12 Lean provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701666"
+        },
+        {
+          "label": "T12 Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701745"
+        },
+        {
+          "label": "T12 Research Lab",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701660"
+        },
+        {
+          "label": "T12 dependent lookup reproducer",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52866701836"
+        },
+        {
+          "label": "PR #535 — T11 / T10.3 branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/535"
+        },
+        {
+          "label": "Public diary page (main may lag open PR branch)",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "t12_proof_verified_exact_sha_diary_update_pending_ci",
+      "verified_facts": [
+        "The two T12 corollaries compile on exact SHA b8de39ccb7a21b7f9e1521bb95221e15593e16e8.",
+        "Both new theorem axiom dependency sets are exactly [propext, Classical.choice, Quot.sound].",
+        "The full required T12 proof pipeline, LeanChecker, axiom audit, placeholder scan, finite regression, Velvet, Structure Discovery and provenance checks succeeded on the same exact SHA.",
+        "T12 composes existing initialization invariant and finite reachability preservation results; it does not prove full CPython runtime refinement, full solver correctness/completeness, or terminal-event coverage.",
+        "PR #536 is open Draft and unmerged, based on PR #535 branch; no merge action was taken."
+      ],
+      "limitations": [
+        "The new theorem proves preservation for the formal PythonDFSStep reachability relation under explicit nonempty-input, valid-moduli and viable-initialization hypotheses; it is not universal equivalence to every CPython execution.",
+        "The terminal-success and root-exhaustion events remain outside the PythonDFSStep preservation theorem.",
+        "The certificate corollary currently takes an explicit hstart equality although the certificate also stores startIsInitial; this is a small API redundancy, not a proof failure.",
+        "The main branch diary has 163 entries while the current PR #535 lineage has 171; latest T11/T12 history is not yet published on main because PR #535 remains unmerged.",
+        "AKSI_PROOF_LOG.md and the broader full-system audit documents lag the latest T10.3/T11 work; the canonical diary currently carries the newer task status.",
+        "The repository-wide audit is not complete: 34 open PRs remain, and the historical full-system audit explicitly describes itself as Pass 1 rather than a full line-by-line/security audit."
+      ],
+      "next_actions": [
+        "After appending this diary record, inspect the new diary commit SHA and rerun all required exact-SHA checks on that new head; do not carry forward the previous SHA's green status.",
+        "Keep PR #536 Draft and PR #535 unmerged unless the user explicitly authorizes merge.",
+        "If continuing the proof chain, decide whether to simplify the certificate corollary to consume certificate.startIsInitial directly, then run the full exact-SHA gate again.",
+        "Synchronize AKSI_PROOF_LOG.md with the verified T10.3/T11/T12 proof checkpoints in a separate minimal documentation change after the current proof checkpoint is fully recorded.",
+        "Continue the broader portfolio/security audit only after the current T12 checkpoint is closed; do not confuse this formal DFS result with completion of the full AKSI system."
+      ]
     }
   ]
 }
