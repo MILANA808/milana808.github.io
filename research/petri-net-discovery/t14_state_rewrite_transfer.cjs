@@ -1,26 +1,71 @@
 'use strict';
 
-// Cross-family transfer pilot: integer-pair reversible rewrites with quadratic energy.
+// The same declarative move manifest feeds the JS interpreter and Lean code generator.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const path = require('node:path');
 const { discoverLinearInvariants } = require('../structure-discovery/discovery.js');
 
-const featureNames = ['x', 'y', 'x^2', 'x*y', 'y^2'];
-const moves = [
-  { name: 'flip-x', apply: ([x, y]) => [-x, y] },
-  { name: 'flip-y', apply: ([x, y]) => [x, -y] },
-  { name: 'swap', apply: ([x, y]) => [y, x] },
-];
-const trainingStates = [
-  [1, 2], [2, 3], [3, 5], [4, 7], [5, 8], [7, 11], [9, 13], [2, 9],
-];
-const holdoutStates = [
-  [11, 23], [13, 29], [17, 31], [19, 37], [23, 41], [29, 43], [31, 47], [37, 53],
-  [41, 59], [43, 61], [47, 67], [53, 71], [59, 73], [61, 79], [67, 83], [71, 89],
-];
+const specPath = path.join(__dirname, 't14_state_rewrite_spec.json');
+const specBytes = fs.readFileSync(specPath);
+const spec = JSON.parse(specBytes.toString('utf8'));
 
-function features([x, y]) {
-  return [x, y, x * x, x * y, y * y].map(BigInt);
+function validateSpec(value) {
+  if (!value || value.schema !== 'aksi.t14-state-rewrite-spec.v1') throw new Error('unexpected state-rewrite spec schema');
+  if (value.state_arity !== 2) throw new Error('state-rewrite spec must describe pairs');
+  if (!Array.isArray(value.feature_names) ||
+      JSON.stringify(value.feature_names) !== JSON.stringify(['x', 'y', 'x^2', 'x*y', 'y^2'])) {
+    throw new Error('unsupported state-rewrite feature basis');
+  }
+  if (!Array.isArray(value.reference_invariant_coefficients) ||
+      value.reference_invariant_coefficients.length !== value.feature_names.length ||
+      value.reference_invariant_coefficients.some(x => typeof x !== 'string' || !/^(?:0|-[1-9][0-9]*|[1-9][0-9]*)$/.test(x))) {
+    throw new Error('invalid reference invariant coefficients');
+  }
+  if (!Array.isArray(value.moves) || value.moves.length < 1) throw new Error('state-rewrite spec has no moves');
+  const names = new Set();
+  const constructors = new Set();
+  for (const move of value.moves) {
+    if (!move || typeof move.name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(move.name)) throw new Error('invalid move name');
+    if (names.has(move.name)) throw new Error('duplicate move name');
+    names.add(move.name);
+    if (typeof move.lean_constructor !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(move.lean_constructor)) throw new Error('invalid Lean move constructor');
+    if (constructors.has(move.lean_constructor)) throw new Error('duplicate Lean move constructor');
+    constructors.add(move.lean_constructor);
+    if (!Array.isArray(move.outputs) || move.outputs.length !== 2) throw new Error('each move must output two coordinates');
+    const sources = move.outputs.map(x => x?.source);
+    if (sources.some(x => !Number.isInteger(x) || x < 0 || x >= 2) ||
+        sources[0] === sources[1] ||
+        move.outputs.some(x => x.sign !== 1 && x.sign !== -1)) {
+      throw new Error('moves must be signed coordinate permutations');
+    }
+  }
+}
+validateSpec(spec);
+const specSha256 = crypto.createHash('sha256').update(specBytes).digest('hex');
+
+const featureFunctions = {
+  x: ([x]) => x,
+  y: ([, y]) => y,
+  'x^2': ([x]) => x * x,
+  'x*y': ([x, y]) => x * y,
+  'y^2': ([, y]) => y * y,
+};
+const moves = spec.moves.map(move => ({
+  name: move.name,
+  leanConstructor: move.lean_constructor,
+  apply: state => move.outputs.map(output => output.sign * state[output.source]),
+}));
+function applySpecMove(name, state) {
+  const move = moves.find(candidate => candidate.name === name);
+  if (!move) throw new Error('unknown state-rewrite move: ' + name);
+  if (!Array.isArray(state) || state.length !== 2 || state.some(x => !Number.isSafeInteger(x))) {
+    throw new Error('state must be a pair of safe integers');
+  }
+  return move.apply(state);
+}
+function features(state) {
+  return spec.feature_names.map(name => BigInt(featureFunctions[name](state)));
 }
 function transitionDelta(before, after) {
   const left = features(before);
@@ -32,17 +77,33 @@ function residual(candidate, row) {
 }
 function stateKey(state) { return state.join(','); }
 
+const trainingStates = [
+  [1, 2], [2, 3], [3, 5], [4, 7], [5, 8], [7, 11], [9, 13], [2, 9],
+];
+const holdoutStates = [
+  [11, 23], [13, 29], [17, 31], [19, 37], [23, 41], [29, 43], [31, 47], [37, 53],
+  [41, 59], [43, 61], [47, 67], [53, 71], [59, 73], [61, 79], [67, 83], [71, 89],
+];
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
 function runTransferPilot() {
   const trainingRows = trainingStates.flatMap(state => moves.map(move => transitionDelta(state, move.apply(state))));
-  const discovery = discoverLinearInvariants(trainingRows, featureNames);
+  const discovery = discoverLinearInvariants(trainingRows, spec.feature_names);
   if (discovery.nullity !== 1 || discovery.candidates.length !== 1) {
-    throw new Error(`expected a unique quadratic invariant; rank=${discovery.rank}, nullity=${discovery.nullity}`);
+    throw new Error('expected a unique quadratic invariant; rank=' + discovery.rank + ', nullity=' + discovery.nullity);
   }
   const coefficients = discovery.candidates[0].coefficients;
   const candidate = coefficients.map(BigInt);
-  const expected = ['0', '0', '1', '0', '1'];
+  const expected = spec.reference_invariant_coefficients;
   if (JSON.stringify(coefficients) !== JSON.stringify(expected)) {
-    throw new Error(`unexpected transfer certificate: ${JSON.stringify(coefficients)}`);
+    throw new Error('discovered certificate does not match the declared reference invariant');
   }
 
   const trainingKeys = new Set(trainingStates.map(stateKey));
@@ -63,8 +124,9 @@ function runTransferPilot() {
 
   const certificate = {
     schema: 'aksi.t14-state-rewrite-certificate.v1',
-    semantic_family: 'integer-pair reversible rewrite system',
-    feature_names: featureNames,
+    semantic_family: spec.semantic_family,
+    spec_sha256: specSha256,
+    feature_names: [...spec.feature_names],
     coefficients,
     training_state_count: trainingStates.length,
     training_transition_count: trainingRows.length,
@@ -78,10 +140,9 @@ function runTransferPilot() {
     mutation_rejected: true,
     mutation_residual: String(mutationResidual),
     linear_control_rejected: linearControlRejected,
-    claim_scope: 'finite cross-family transfer pilot; public deterministic states; no novelty or sealed-holdout claim',
+    claim_scope: 'finite public deterministic transfer pilot; no novelty or sealed-holdout claim',
   };
-  const canonical = JSON.stringify(certificate, Object.keys(certificate).sort());
-  certificate.certificate_sha256 = crypto.createHash('sha256').update(canonical).digest('hex');
+  certificate.certificate_sha256 = crypto.createHash('sha256').update(canonicalJson(certificate)).digest('hex');
   return certificate;
 }
 
@@ -96,4 +157,4 @@ if (require.main === module) {
   process.stdout.write(JSON.stringify(report) + '\n');
 }
 
-module.exports = { runTransferPilot };
+module.exports = { runTransferPilot, applySpecMove, spec };

@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from t14_generate_state_rewrite_lean import generate_lean
+
+
+SPEC = {
+    "schema": "aksi.t14-state-rewrite-spec.v1",
+    "semantic_family": "integer-pair reversible rewrite system",
+    "state_arity": 2,
+    "feature_names": ["x", "y", "x^2", "x*y", "y^2"],
+    "reference_invariant_coefficients": ["0", "0", "1", "0", "1"],
+    "moves": [
+        {"name": "flip-x", "lean_constructor": "flipX",
+         "outputs": [{"source": 0, "sign": -1}, {"source": 1, "sign": 1}]},
+        {"name": "flip-y", "lean_constructor": "flipY",
+         "outputs": [{"source": 0, "sign": 1}, {"source": 1, "sign": -1}]},
+        {"name": "swap", "lean_constructor": "swap",
+         "outputs": [{"source": 1, "sign": 1}, {"source": 0, "sign": 1}]},
+    ],
+}
+
+
+def canonical_json(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def make_certificate(spec_bytes, **updates):
+    spec = json.loads(spec_bytes.decode("utf-8"))
+    certificate = {
+        "schema": "aksi.t14-state-rewrite-certificate.v1",
+        "semantic_family": spec["semantic_family"],
+        "spec_sha256": hashlib.sha256(spec_bytes).hexdigest(),
+        "feature_names": spec["feature_names"],
+        "coefficients": spec["reference_invariant_coefficients"],
+        "training_rank": 4,
+        "training_nullity": 1,
+        "holdout_transition_count": 48,
+        "holdout_passed": True,
+        "holdout_zero_residuals": 48,
+        "holdout_overlap_absent": True,
+        "mutation_rejected": True,
+        "linear_control_rejected": True,
+    }
+    certificate.update(updates)
+    certificate["certificate_sha256"] = hashlib.sha256(canonical_json(certificate)).hexdigest()
+    return certificate
+
+
+class StateRewriteLeanCodegenTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.spec_path = self.root / "spec.json"
+        self.certificate_path = self.root / "certificate.json"
+        self.spec_bytes = json.dumps(SPEC, indent=2).encode("utf-8") + b"\n"
+        self.spec_path.write_bytes(self.spec_bytes)
+        self.write_certificate(make_certificate(self.spec_bytes))
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_certificate(self, certificate):
+        self.certificate_path.write_text(json.dumps(certificate, indent=2), encoding="utf-8")
+
+    def test_valid_certificate_generates_lean_from_shared_move_spec(self):
+        lean, metadata = generate_lean(self.certificate_path, self.spec_path)
+        self.assertIn("| .flipX, (x, y) => ((-x), y)", lean)
+        self.assertIn("| .flipY, (x, y) => (x, (-y))", lean)
+        self.assertIn("| .swap, (x, y) => (y, x)", lean)
+        self.assertIn("discoveredCertificate state", lean)
+        self.assertEqual(metadata["spec_sha256"], hashlib.sha256(self.spec_bytes).hexdigest())
+
+    def test_rejects_certificate_payload_tampering(self):
+        certificate = json.loads(self.certificate_path.read_text(encoding="utf-8"))
+        certificate["coefficients"][2] = "2"
+        self.write_certificate(certificate)
+        with self.assertRaisesRegex(ValueError, "certificate SHA-256"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+    def test_rejects_rehashed_candidate_that_disagrees_with_reference(self):
+        certificate = make_certificate(self.spec_bytes, coefficients=["0", "0", "2", "0", "1"])
+        self.write_certificate(certificate)
+        with self.assertRaisesRegex(ValueError, "do not match the spec"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+    def test_rejects_spec_tampering_after_certificate_creation(self):
+        changed = json.loads(self.spec_path.read_text(encoding="utf-8"))
+        changed["moves"][0]["outputs"][0]["sign"] = 1
+        self.spec_path.write_text(json.dumps(changed, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+    def test_rejects_rehashed_certificate_with_wrong_feature_order(self):
+        certificate = make_certificate(self.spec_bytes, feature_names=["y", "x", "x^2", "x*y", "y^2"])
+        self.write_certificate(certificate)
+        with self.assertRaisesRegex(ValueError, "feature names"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+    def test_rejects_invalid_move_source_in_spec(self):
+        changed = json.loads(self.spec_path.read_text(encoding="utf-8"))
+        changed["moves"][0]["outputs"][0]["source"] = 2
+        changed_bytes = json.dumps(changed, indent=2).encode("utf-8") + b"\n"
+        self.spec_path.write_bytes(changed_bytes)
+        self.write_certificate(make_certificate(changed_bytes))
+        with self.assertRaisesRegex(ValueError, "signed coordinate indices"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+    def test_rejects_failed_holdout_gate(self):
+        certificate = make_certificate(self.spec_bytes, holdout_zero_residuals=47)
+        self.write_certificate(certificate)
+        with self.assertRaisesRegex(ValueError, "zero residual"):
+            generate_lean(self.certificate_path, self.spec_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -147,6 +147,7 @@ jobs:
           node research/petri-net-discovery/t14_state_rewrite_transfer.cjs --output /tmp/t14-state-rewrite-certificate.json > /tmp/t14-state-rewrite-discovery.log
           python3 research/petri-net-discovery/t14_generate_state_rewrite_lean.py \
             --certificate /tmp/t14-state-rewrite-certificate.json \
+            --spec research/petri-net-discovery/t14_state_rewrite_spec.json \
             --output research/lattice-lab/formal/StateRewriteCertificateGenerated.lean
           cd research/lattice-lab/formal
           lake env lean -DwarningAsError=true StateRewriteCertificateGenerated.lean | tee state-rewrite-certificate-axioms.log

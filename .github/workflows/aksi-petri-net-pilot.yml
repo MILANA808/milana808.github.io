@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Run exact-arithmetic discovery, transfer and mutation tests
         run: node --test research/petri-net-discovery/*.test.cjs
+      - name: Validate hash-bound state-rewrite certificate code generation
+        run: python -m unittest discover -s research/petri-net-discovery/tests -p 'test_t14_state_rewrite_lean_codegen.py' -v
       - name: Compare JavaScript BigInt solver with independent Python Fraction oracle
         run: |
           python research/petri-net-discovery/t14_baseline_benchmark.py --output /tmp/t14-baseline-benchmark.json

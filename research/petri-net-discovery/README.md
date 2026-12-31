@@ -173,3 +173,12 @@ The benchmark creates 25 deterministic full-rank integer matrices across widths 
 - Fixed-budget parity benchmark [52896482380](https://github.com/MILANA808/milana808.github.io/actions/runs/52896482380): 25/25 matrices, 560 input rows, zero mismatches, zero all-ones false acceptances. JS BigInt RREF mean 7.373328 ms; Python Fraction RREF mean 6.970662 ms on that runner only. Report SHA-256: `3828898ba336dd2700f2beb6fbae7664efb88173567638f7c6305892e014cc7b`.
 
 **Acceptance boundary:** the Petri-net theorem remains conditional on balanced weighted deltas and enabled transitions. The new state-rewrite proof is for exactly the three Lean-defined moves. No novelty, universal completeness, external replication, or runtime-to-Lean refinement is claimed.
+
+
+## Shared state-rewrite semantics and certificate hardening
+
+The integer-pair pilot now uses `t14_state_rewrite_spec.json` as its single declarative move source. The JavaScript transition interpreter reads this manifest, includes its raw SHA-256 in the discovery certificate, and the Python Lean generator requires the same manifest hash before emitting Lean constructors and transition equations. This removes the separately hand-maintained JS and Lean move lists.
+
+The generator also checks the certificate digest, manifest digest, semantic family, exact feature ordering, bounded canonical integer coefficients, unique training nullspace, full zero-residual holdout count, and negative-control flags before emitting Lean. Adversarial unit tests cover payload tampering, a rehashed wrong candidate, post-certificate spec changes, feature-order changes, invalid move indices, and failed holdout gates.
+
+**Remaining boundary:** the shared manifest reduces semantic drift but does not by itself constitute a formal proof of the JavaScript interpreter's parser/runtime behavior. That requires a separate refinement proof or an independently verified interpreter. No broader scientific transfer claim follows from this engineering hardening.
