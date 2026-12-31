@@ -12447,6 +12447,54 @@
         }
       ],
       "status": "docs_consistency_checked; public_fixture_exactly_recomputed_in_session; workflow_active_but_no_runs_for_source_sha; no_review_or_implementation; PR_draft_unmerged"
+    },
+    {
+      "id": "20261231T-T18-ACTIONS-DISPATCH-BLOCKED",
+      "timestamp_utc": "2026-12-31T14:10:02Z",
+      "actor": "AKSI",
+      "type": "ci-trigger-attempt-and-capability-audit",
+      "title": "T18 Actions trigger audited; manual dispatch unavailable in connected GitHub actions",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "a3ca6fe7de20e2edcd25df8616e48c5bc6a95629",
+      "actions": [
+        "Inspected the active AKSI Pull Request Validation workflow and confirmed it declares pull_request for base main, push for main, and workflow_dispatch.",
+        "Searched the connected GitHub action catalog for a workflow-dispatch or Actions-run trigger operation; no such write action is exposed in this session.",
+        "Inspected the generic GitHub fetch action schema; it supports approved GitHub GET requests only and cannot issue POST to workflow_dispatch.",
+        "Re-queried exact source SHA a3ca6fe7de20e2edcd25df8616e48c5bc6a95629 through the check-runs, commit-status, Actions-runs, and PR endpoints."
+      ],
+      "verified_facts": [
+        "The PR head still equals a3ca6fe7de20e2edcd25df8616e48c5bc6a95629; PR #549 remains open, Draft, and unmerged.",
+        "Exact SHA check-runs total_count=0; commit combined status is pending with zero statuses; Actions runs filtered by exact head SHA total_count=0.",
+        "The workflow file is active and declares pull_request, push, and workflow_dispatch triggers.",
+        "No connected GitHub tool in this session exposes the Actions workflow_dispatch POST operation; generic fetch is GET-only."
+      ],
+      "limitations": [
+        "No CI workflow was started by this session; zero runs is neither pass nor fail.",
+        "GitHub documentation notes that events caused by a GitHub App/GITHUB_TOKEN may not trigger new workflows; this is a plausible explanation for the missing run after connector-created commits, not confirmed as the cause for this specific SHA.",
+        "The session cannot substitute a human independent review or approve its own design."
+      ],
+      "next_actions": [
+        "A repository owner with Actions write access must manually dispatch AKSI Pull Request Validation for the branch or push a commit using an identity/token that is permitted to trigger workflows.",
+        "After a run exists, verify run.head_sha exactly equals the branch head and inspect all required jobs, logs, skips, and final conclusions.",
+        "Keep PR #549 Draft and unmerged; do not begin implementation until the independent design review gate is met."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Exact SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/a3ca6fe7de20e2edcd25df8616e48c5bc6a95629/checks"
+        },
+        {
+          "label": "Actions workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/workflows/aksi-ci.yml"
+        }
+      ],
+      "status": "workflow_active; exact_sha_has_zero_runs; dispatch_write_action_unavailable; ci_not_started; pr_draft_unmerged"
     }
   ]
 }
