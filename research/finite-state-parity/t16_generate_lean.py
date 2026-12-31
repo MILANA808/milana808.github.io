@@ -86,6 +86,10 @@ def generate(training_bytes: bytes, candidate_bytes: bytes) -> tuple[str, dict[s
     validate_witness(rows, coeffs, scale, witness)
     lean = f'''import Mathlib
 
+-- The generated finite certificate expands concrete 15x15 integer identities.
+-- Disable the default heartbeat ceiling for these checked, data-specific reductions.
+set_option maxHeartbeats 0
+
 namespace AksiT16RankNullspace
 
 def trainingRows : List (List Int) := {lean_list(rows)}
