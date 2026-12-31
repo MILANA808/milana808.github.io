@@ -37,6 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean -DwarningAsError=true ../../list-permutation/T17ListSwap.lean | tee /tmp/t17-axioms.log
+          lake env lean -DwarningAsError=true ../../list-permutation/T17Rank.lean | tee -a /tmp/t17-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -44,6 +45,26 @@ jobs:
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           for name in ('adjacent_sum', 'adjacent_squareSum', 'path_sum', 'path_squareSum'):
               full = 'AksiT17.' + name
+              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \[([^]]*)\]", text)
+              if match:
+                  axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
+              elif f"'{full}' does not depend on any axioms" not in text:
+                  raise SystemExit(f'missing axiom audit: {full}')
+          PY
+      - name: Audit finite kernel certificate axioms
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path('/tmp/t17-axioms.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in ('kernel_coordinates', 'kernel_converse', 'basis_independent'):
+              full = 'AksiT17Rank.' + name
               match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \[([^]]*)\]", text)
               if match:
                   axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
