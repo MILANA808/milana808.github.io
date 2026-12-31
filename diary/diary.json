@@ -12150,6 +12150,56 @@
         }
       ],
       "status": "schema_draft_added; example_exactly_recomputed; 12_workflow_runs_success_with_one_conditional_job_skipped; no_lean_implementation_or_theorem; PR_remains_draft"
+    },
+    {
+      "id": "20261231T-T18-PINNED-LEAN-JSON-AUDIT",
+      "timestamp_utc": "2026-12-31T13:25:16Z",
+      "actor": "AKSI",
+      "type": "pinned-toolchain-parser-security-audit",
+      "title": "T18 schema hardened after direct Lean 4.34.1 JSON parser audit",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "1195a9df6d29ff63036acff7069a196c2193aa4f",
+      "actions": [
+        "Inspected the exact Lean 4.34.1 source at tag v4.34.1, src/Lean/Data/Json/Parser.lean, rather than relying on current documentation for a different Lean revision.",
+        "Confirmed Json.Parser.objectCore inserts object fields with kvs.insert k v without a duplicate-key check, so duplicate keys are overwritten before object validation.",
+        "Confirmed the pinned parser's recursive array/object parser has no v1 application-level nesting cap, and its exponent path can shift JsonNumber values before schema validation.",
+        "Updated research/T18_CERTIFICATE_SCHEMA_V1.md to record the pinned-source finding and prohibit direct use of Lean Json.parse on untrusted certificates without a bounded pre-parser or dedicated bounded parser.",
+        "Added requirements for escaped-equivalent duplicate-key detection, numeric-token/exponent restrictions, byte/token/nesting limits, BOM and UTF-8 validation before materialization."
+      ],
+      "verified_facts": [
+        "Pinned source file blob SHA: e0bf1a0114e453a1460c634a0554a5df731dc816 at Lean tag v4.34.1.",
+        "The schema update commit 1195a9df6d29ff63036acff7069a196c2193aa4f is the current PR #549 head at the time of this record.",
+        "The updated schema blob SHA is 19ff1a81d5d0fa5fcfa7e2e2fc028cee172a9fca.",
+        "PR #549 remains Draft and unmerged."
+      ],
+      "limitations": [
+        "No bounded certificate parser or pre-parser has been implemented or tested yet.",
+        "No T18 Lean theorem, independent evaluator, sealed holdout, or external independent review exists.",
+        "No workflow runs were yet returned for source commit 1195a9df6d29ff63036acff7069a196c2193aa4f at audit time; checks must be audited on the final diary-updated head and cannot be inherited from earlier SHAs."
+      ],
+      "next_actions": [
+        "Audit CI on the diary-updated exact PR head; do not reuse checks from earlier commits.",
+        "Implement a bounded parser only after choosing and testing a raw-byte and tokenization strategy on pinned Lean 4.34.1.",
+        "Add adversarial tests for duplicate keys (including escaped-equivalent names), exponent bombs, excessive nesting, oversized tokens, BOM and malformed UTF-8.",
+        "Keep PR #549 Draft and unmerged until parser behavior, independent evaluator separation, resource limits, independent review and sealed holdout gates are closed."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 schema proposal",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/1195a9df6d29ff63036acff7069a196c2193aa4f/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        },
+        {
+          "label": "Pinned Lean 4.34.1 JSON parser source",
+          "url": "https://github.com/leanprover/lean4/blob/v4.34.1/src/Lean/Data/Json/Parser.lean"
+        },
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "status": "pinned_lean_json_parser_duplicate_key_and_resource_limits_audited; schema_hardened; bounded_parser_not_implemented; PR_draft_unmerged"
     }
   ]
 }
