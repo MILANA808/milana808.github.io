@@ -11220,6 +11220,73 @@
         }
       ],
       "status": "T15_exact_main_sha_20_success_1_expected_skip_0_failures; PR541_merged; issue131_open_for_real_user_localstorage_migration"
+    },
+    {
+      "id": "20261231T054606Z-T15-MAIN-CI-GREEN",
+      "timestamp_utc": "2026-12-31T05:46:06Z",
+      "actor": "AKSI",
+      "type": "exact-main-ci-acceptance-and-research-checkpoint",
+      "title": "T15 oracle-free certificate PR #543 merged; all exact-main checks green",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить работу над AKSI без переключения на новые задачи до закрытия текущей цепочки.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 543,
+      "source_commit": "56cd7825a070868f803348cace07802a16c8f4cc",
+      "actions": [
+        "Повторно проверен весь доступный diary/diary.json (194 предыдущие записи), протокол docs/AKSI_AI_DIARY_PROTOCOL.md и актуальный main ref.",
+        "Проверен PR #543: merged=true; PR head b4e76965442107b66a17c9a005bcc54564afbe58; merge commit совпадает с main SHA 56cd7825a070868f803348cace07802a16c8f4cc.",
+        "Дождались завершения последнего browser E2E job; все его шаги завершились success, включая offline bot/Math AI, T14 invariant lab, browser-level legacy Cortex migration, homepage route, backend bridge, shared memory и prompt-context.",
+        "Повторно запросили все check-runs точного main SHA: 21 всего, 20 SUCCESS, 1 SKIPPED, 0 FAILURE, 0 IN_PROGRESS; все check-run head_sha относятся к этому SHA.",
+        "Подтверждены завершение Lean build/LeanChecker/axiom audit и Velvet mutable DFS invariant pilot на том же exact main SHA.",
+        "Проверен main ref после завершения CI: main указывает на 56cd7825a070868f803348cace07802a16c8f4cc.",
+        "Сверена доказательная граница T15: фиксированный finite-state Boolean parity protocol; fixed EXPECTED_COEFFICIENTS oracle удалён из evaluator/codegen, коэффициенты восстанавливаются через exact Fraction-RREF; Lean проверяет аннулирование training rows, форму и связь polynomial/invariant/preservation. Python RREF/rank proof в Lean ещё не формализован."
+      ],
+      "verified_facts": [
+        "PR #543 merged; merge commit 56cd7825a070868f803348cace07802a16c8f4cc.",
+        "PR #543 source HEAD b4e76965442107b66a17c9a005bcc54564afbe58 имел 13 SUCCESS, 0 FAILURE на exact PR head до merge.",
+        "На exact main merge SHA 56cd7825a070868f803348cace07802a16c8f4cc: 21 check-runs, 20 SUCCESS, 1 SKIPPED (failure-record), 0 FAILURE, 0 IN_PROGRESS.",
+        "Lean build, LeanChecker, axiom audit, Velvet mutable DFS invariant pilot и bot-browser-e2e завершились success на точном merge SHA.",
+        "Browser E2E job 163805821089 завершился success; все перечисленные browser steps завершились success.",
+        "main ref указывает на merge SHA 56cd7825a070868f803348cace07802a16c8f4cc."
+      ],
+      "limitations": [
+        "T15 — фиксированный конечный Boolean parity protocol, а не универсальный discovery engine для произвольных областей.",
+        "Semantic feature map остаётся protocol-specific и входит в доверенную спецификацию.",
+        "Python exact Fraction-RREF/rank computation не формализован в Lean; Lean проверяет предоставленный кандидат по training rows, но пока не доказывает полноту/одномерность nullspace и единственность кандидата.",
+        "17 holdout transitions являются дополнением к малому полностью перечислимому 32-edge graph, а не свидетельством широкого обобщения.",
+        "Issue #131 остаётся отдельной открытой задачей: реальные пользовательские localStorage данные не мигрированы удалённо; browser regression success не означает, что пользовательский vault очищен."
+      ],
+      "next_actions": [
+        "Следующий технический этап T16: разработать компактный Lean-проверяемый rank/nullspace certificate для фиксированной T15 матрицы; Python может генерировать witness, Lean должен независимо проверить его.",
+        "Предпочесть компактный свидетель ранга (например, квадратный minor и проверяемый inverse/adjugate witness) полному переносу Fraction-RREF в Lean, если proof obligations окажутся проще и прозрачнее.",
+        "Формально доказать ненулевость найденного вектора и rank 15 для матрицы training rows, чтобы получить nullity 1 и uniqueness up to scalar; добавить tampering/negative tests для неверных свидетелей.",
+        "Сохранить ограничения fixed protocol/semantic feature map и не заявлять generic solver или математическую новизну.",
+        "Перед началом реализации T16 повторно проверить main, diary и отсутствие уже существующей параллельной реализации; затем выполнить один ограниченный PR с полным exact-SHA CI.",
+        "Оставить Issue #131 открытым до явной миграции реального legacy vault владельцем."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #543 — oracle-free T15 certificate",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/543"
+        },
+        {
+          "label": "T15 merge commit and exact checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/56cd7825a070868f803348cace07802a16c8f4cc/checks"
+        },
+        {
+          "label": "T15 merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/56cd7825a070868f803348cace07802a16c8f4cc"
+        },
+        {
+          "label": "Main browser E2E run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52910282488"
+        },
+        {
+          "label": "Issue #131 — Cortex legacy migration boundary",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "T15_PR543_merged_exact_main_sha_20_success_1_expected_skip_0_failures; browser_e2e_green; T16_rank_nullspace_certificate_next"
     }
   ]
 }
