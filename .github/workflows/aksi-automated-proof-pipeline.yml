@@ -113,6 +113,28 @@ jobs:
               raise SystemExit("Missing axiom audit output")
           PY
 
+      - name: Check T14 generic Petri-net conservation theorems and axioms
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true PetriNetInvariant.lean | tee petri-net-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("petri-net-axioms.log").read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("AksiPetriNet.one_step_conservation", "AksiPetriNet.sequence_conservation"):
+              pattern = rf"'{re.escape(name)}' depends on axioms: \\[([^]]*)\\]"
+              match = re.search(pattern, text)
+              if match:
+                  axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f"{name} has unapproved axioms: {sorted(axioms)}")
+              elif f"'{name}' does not depend on any axioms" not in text:
+                  raise SystemExit(f"Missing axiom report for {name}")
+          PY
+
       - name: Reject classical axioms in executable POP recognizer
         shell: bash
         run: |
@@ -140,12 +162,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_file="research/lattice-lab/formal/AksiLatticeFormal.lean"
-          if grep -nE '\b(sorry|admit|sorryAx)\b' "$source_file"; then
-            echo "Unfinished proof placeholder detected."
-            exit 1
-          fi
-          echo "No sorry/admit/sorryAx placeholders found."
+          for source_file in research/lattice-lab/formal/AksiLatticeFormal.lean research/lattice-lab/formal/PetriNetInvariant.lean; do
+            if grep -nE '\\b(sorry|admit|sorryAx)\\b' "$source_file"; then
+              echo "Unfinished proof placeholder detected in $source_file."
+              exit 1
+            fi
+          done
+          echo "No sorry/admit/sorryAx placeholders found in the checked Lean sources."
 
 
   velvet-dfs-pilot:
