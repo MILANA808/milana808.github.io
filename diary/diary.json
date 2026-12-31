@@ -9915,6 +9915,79 @@
         }
       ],
       "status": "t12_accepted_exact_sha_test_inventory_and_security_review_complete"
+    },
+    {
+      "id": "20261231T004919-CORTEX-ORGANISM-REGRESSION",
+      "timestamp_utc": "2026-12-31T00:49:19.521Z",
+      "actor": "AKSI",
+      "type": "security-follow-up-audit",
+      "title": "Follow-up: Organism page bypasses Cortex legacy-password migration guard; orphan tests triaged",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "source_commit": "745bd9cf6cd68b4dc961e8ecede6681edfe38592",
+      "user_request": "Пользователь поручил продолжить автономную работу без создания новых веток и без слияния Draft PR #535/#536.",
+      "actions": [
+        "Повторно сверены main, diary, открытые PR и существующие ветки. PR #535/#536 остаются Draft/open/unmerged. Новые ветки и PR не создавались.",
+        "Проведён дополнительный аудит Cortex entrypoints. В organism.html (blob 51ccca75176b4df9eee8afb67b851db7d478aec9) обнаружены input value='aksi' и fallback 'aksi' при vaultIngest/vaultSearch. Страница вызывает AKSI_STACK напрямую через aksi-organism.js.",
+        "Уточнено поведение ядра: актуальный lower-case aksi-cortex-kernel.js отклоняет новые ingest пароли короче 12 символов, поэтому запись с 'aksi' не проходит. Однако vaultSearch передаёт 'aksi' в setSessionPassword и может расшифровать старые vault entries, созданные до удаления default password. Следовательно, миграционный сценарий Bot не является единственным путём доступа к legacy vault.",
+        "Cortex Password Guard workflow следит только за aksi-bot.js, tests/aksi-cortex-password.test.cjs и самим workflow; organism.html, aksi-organism.js и aksi-cortex-kernel.js не включены в path filters и не проверяются этим тестом. Существующий bot-cortex-migration-page.test.cjs проверяет только наличие kernel и Bot migration command, не запрещая default password в Organism.",
+        "Проверены существующие fix/bot-page-cortex-migration* ветки. Они не содержат исправления organism.html; branch v4 имеет устаревший тестовый снимок (bot.js?v=9 против актуального main bot.js?v=10). Подходящей актуальной существующей ветки для безопасного продолжения не найдено; main и PR #535/#536 не менялись.",
+        "Повторно классифицированы четыре тестовых файла без автоматического запуска: adia3-contract.test.js ожидает версию 3.0.0, тогда как aksi-algorithm.js сейчас 4.0.1 (устаревший контракт); ed25519-strict-profile-policy.test.cjs ожидает статус proposed/not implemented, тогда как текущий docs/AKSI-ED25519-STRICT-PROFILE-V1.md утверждает, что verifier implemented (устаревшее утверждение); aksi-answer-quality.test.js тестирует действующий API AQ-1.0, но не зарегистрирован; aksi-core-v3.test.js является browser-console smoke test, а отдельный run-core-v3-node.cjs используется workflow aksi-core-v3.yml.",
+        "Дополнительно замечено, что старый дублирующий файл AKSICortexKernel.js использует тот же storage key и не содержит минимальной длины пароля для ingest; ссылок на него в текущих HTML entrypoints не найдено. Его эксплуатационный статус требует отдельной проверки перед удалением.",
+        "Никакие исходники, workflow, тесты, issues или Draft PR не изменялись. В дневник добавлена одна запись в конце аудита."
+      ],
+      "verified_facts": [
+        "В organism.html на main зашит default input value='aksi' и оба обработчика vaultIngest/vaultSearch подставляют 'aksi' при пустом поле.",
+        "Новый ingest в lower-case kernel требует пароль не короче 12 символов и отвергает 'aksi'.",
+        "Legacy vault search принимает session password 'aksi' и пытается расшифровать старые записи этим паролем.",
+        "Cortex Password Guard не включает organism.html, aksi-organism.js и aksi-cortex-kernel.js в paths и не запускает page-level regression test.",
+        "Два orphan теста устарели по несовпадающим версиям/статусам; один актуален, но не зарегистрирован; один является ручным browser smoke с отдельным Node runner для CI.",
+        "Ветка fix/bot-page-cortex-migration-v4 устарела относительно main и не исправляет Organism default password."
+      ],
+      "limitations": [
+        "Live published organism.html не удалось независимо открыть через доступный web reader; вывод основан на актуальном main source, а не на подтверждении фактической текущей Pages deployment.",
+        "Не выполнялась реальная браузерная миграция пользовательского vault и не проверялись реальные пользовательские данные.",
+        "Не проводились изменения кода из-за запрета создавать новые ветки и отсутствия подходящей актуальной существующей ветки; не обходил review-процесс прямой записью в main.",
+        "Не доказано, что старый AKSICortexKernel.js загружается какой-либо действующей страницей; он не должен считаться активным runtime path без дополнительного evidence."
+      ],
+      "next_actions": [
+        "После отдельного разрешения на использование существующей ветки либо создание одной security-ветки исправить Organism: убрать value='aksi' и fallback, требовать явный пароль для чтения/записи legacy vault, показывать понятную ошибку, добавить page-level regression tests.",
+        "Расширить Cortex Password Guard path filters и тесты на organism.html, aksi-organism.js, aksi-cortex-kernel.js.",
+        "Проверить и закрыть legacy vault migration risk через явный миграционный путь; не удалять старые данные автоматически.",
+        "Обновить/удалить adia3-contract.test.js и ed25519-strict-profile-policy.test.cjs после проверки их исторического назначения; добавить aksi-answer-quality.test.js в автоматический suite; оставить browser-only core-v3 test явно ручным или заменить единственным runner.",
+        "Продолжить #124/#126 только после фиксации точных серверных и browser-level критериев."
+      ],
+      "artifacts": [
+        {
+          "label": "Main snapshot before this diary entry",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/745bd9cf6cd68b4dc961e8ecede6681edfe38592"
+        },
+        {
+          "label": "Organism page source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/organism.html"
+        },
+        {
+          "label": "Cortex kernel",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-cortex-kernel.js"
+        },
+        {
+          "label": "Organism adapter",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/aksi-organism.js"
+        },
+        {
+          "label": "Cortex Password Guard",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/.github/workflows/aksi-cortex-password.yml"
+        },
+        {
+          "label": "Cortex page regression test",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/tests/bot-cortex-migration-page.test.cjs"
+        },
+        {
+          "label": "Issue #131",
+          "url": "https://github.com/MILANA808/milana808.github.io/issues/131"
+        }
+      ],
+      "status": "cortex_organism_default_password_bypass_confirmed_readonly_audit_complete"
     }
   ]
 }
