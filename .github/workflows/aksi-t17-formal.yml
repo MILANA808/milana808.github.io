@@ -68,9 +68,10 @@ jobs:
               'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_matches_discovery',
           )
           for full in names:
-              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \\[([^]]*)\\]", text)
-              if match:
-                  axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
+              prefix = f"'{full}' depends on axioms: ["
+              if prefix in text:
+                  raw_axioms = text.split(prefix, 1)[1].split(']', 1)[0]
+                  axioms = {x.strip() for x in raw_axioms.split(',') if x.strip()}
                   if not axioms <= allowed:
                       raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
               elif f"'{full}' does not depend on any axioms" not in text:
