@@ -31,6 +31,15 @@ function dot(left, right) {
   return left.reduce((sum, value, index) => sum + BigInt(value) * BigInt(right[index]), 0n);
 }
 
+function requiredTokens(delta) {
+  return delta.map(value => Math.max(0, -value));
+}
+
+function isEnabled(marking, delta) {
+  const required = requiredTokens(delta);
+  return marking.every((tokens, index) => tokens >= required[index]);
+}
+
 function apply(marking, delta) {
   return marking.map((tokens, index) => tokens + delta[index]);
 }
@@ -71,8 +80,9 @@ test('the transferred candidate preserves a concrete enabled firing sequence', (
   const initialTotal = dot(weights, marking);
 
   for (const delta of NETWORK_B_HOLDOUT) {
+    assert.equal(isEnabled(marking, delta), true, 'input-place token requirements must be met');
     const next = apply(marking, delta);
-    assert.ok(next.every(tokens => tokens >= 0), 'each transition must remain enabled');
+    assert.ok(next.every(tokens => tokens >= 0), 'firing must leave a nonnegative marking');
     assert.equal(dot(weights, next), initialTotal);
     marking = next;
   }
