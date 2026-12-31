@@ -125,7 +125,7 @@ jobs:
           text = Path("petri-net-axioms.log").read_text(encoding="utf-8")
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for name in ("AksiPetriNet.one_step_conservation", "AksiPetriNet.sequence_conservation"):
-              pattern = rf"'{re.escape(name)}' depends on axioms: \\[([^]]*)\\]"
+              pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
               match = re.search(pattern, text)
               if match:
                   axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
