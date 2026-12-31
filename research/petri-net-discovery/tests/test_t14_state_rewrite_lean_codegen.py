@@ -130,8 +130,9 @@ class StateRewriteLeanCodegenTests(unittest.TestCase):
         changed = json.loads(self.spec_path.read_text(encoding="utf-8"))
         changed["moves"][0]["outputs"][0]["source"] = 2
         changed_bytes = json.dumps(changed, indent=2).encode("utf-8") + b"\n"
+        certificate = make_certificate(self.spec_bytes)
         self.spec_path.write_bytes(changed_bytes)
-        self.write_certificate(make_certificate(changed_bytes))
+        self.write_certificate(certificate)
         with self.assertRaisesRegex(ValueError, "signed coordinate indices"):
             generate_lean(self.certificate_path, self.spec_path)
 
