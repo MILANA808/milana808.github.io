@@ -1,0 +1,54 @@
+name: AKSI T17 list-swap formal check
+on:
+  pull_request:
+    paths:
+      - 'research/list-permutation/**'
+      - '.github/workflows/aksi-t17-formal.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/list-permutation/**'
+      - '.github/workflows/aksi-t17-formal.yml'
+permissions:
+  contents: read
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/lattice-lab/formal
+          use-mathlib-cache: true
+          build: true
+          build-args: '--wfail'
+          test: false
+          lint: false
+          leanchecker: true
+          axiom-audit: true
+          axiom-audit-root: AksiLatticeFormal
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Check T17 list-swap theorems and axioms
+        working-directory: research/lattice-lab/formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true ../../list-permutation/T17ListSwap.lean | tee /tmp/t17-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path('/tmp/t17-axioms.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in ('adjacent_sum', 'adjacent_squareSum', 'path_sum', 'path_squareSum'):
+              full = 'AksiT17.' + name
+              match = re.search(r"'" + re.escape(full) + r"' depends on axioms: \[([^]]*)\]", text)
+              if match:
+                  axioms = {x.strip() for x in match.group(1).split(',') if x.strip()}
+                  if not axioms <= allowed:
+                      raise SystemExit(f'{full}: unexpected axioms {axioms - allowed}')
+              elif f"'{full}' does not depend on any axioms" not in text:
+                  raise SystemExit(f'missing axiom audit: {full}')
+          PY
