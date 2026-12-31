@@ -10481,6 +10481,67 @@
         }
       ],
       "status": "three_fresh_seed_runs_passed_and_documented; benchmark_and_unrelated_domain_transfer_pending"
+    },
+    {
+      "id": "20261231T031353-T14-LEAN-SEMANTIC-PROOF",
+      "timestamp_utc": "2026-12-31T03:13:53Z",
+      "actor": "AKSI",
+      "type": "formal-proof-and-sealed-pilot-verification",
+      "title": "T14: Lean-сохранение взвешенной суммы для разрешённой Petri firing sequence доказано; exact-SHA CI зелёный",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "0f3400ed55c5a771fcf8ff83a710585a720c3531",
+      "workflow_run_id": 52891569932,
+      "sealed_workflow_run_id": 52891569777,
+      "actions": [
+        "Повторно проверен PR #540: HEAD совпадает с source SHA 0f3400ed55c5a771fcf8ff83a710585a720c3531; PR остаётся Draft, открыт и не слит.",
+        "Получены и прочитаны полные логи Lean build/checker/axiom audit и T14 sealed workflow; проверены шаги jobs, а не только агрегированные статусы.",
+        "Подтверждено: lake build --wfail завершился успешно (8,926 jobs), LeanChecker успешен, axiom audit проверил 1,528 деклараций AksiLatticeFormal в allowlist [propext, Classical.choice, Quot.sound].",
+        "Отдельная компиляция PetriNetInvariant.lean и theorem-specific axiom audit прошли для шести PetriNet деклараций; petri_sequence_preserves_weighted_total использует только allowlisted axioms.",
+        "Placeholder scan прошёл для AksiLatticeFormal.lean и PetriNetInvariant.lean: sorry/admit/sorryAx не обнаружены.",
+        "T14 sealed workflow run 52891569777 прошёл все три job: prepare-training, isolated-discovery, independent-evaluator. Свежий finite holdout принят; Network A и B прошли по 32 перехода каждая; mutation и unweighted controls отклонены.",
+        "Обновлено описание PR #540: устранена устаревшая ссылка на предыдущий HEAD и записаны фактические результаты проверки нового SHA."
+      ],
+      "verified_facts": [
+        "Exact source SHA 0f3400ed55c5a771fcf8ff83a710585a720c3531: 26 check-runs, 25 SUCCESS, 1 expected SKIPPED, 0 failures; PR HEAD совпадает.",
+        "Lean proof states: EnabledSequence задаёт разрешённость каждого перехода непосредственно перед firing; баланс входного/выходного weighted total каждого перехода влечёт сохранение weightedTotal для конечной последовательности.",
+        "petri_sequence_preserves_weighted_total выводит axioms [propext, Classical.choice, Quot.sound].",
+        "T14 sealed run 52891569777: accepted_on_finite_holdout=true; evaluation SHA-256 a477aa577ab54a73f4066d1e8f7a12c824c15cd40d918addf0b8d241ff0ffbba; seed SHA-256 c24bbc3605d156e814a926243cb3a63be994559d91945547fdffdf5119f32b34.",
+        "register_from_owner_issue skipped due to its dedicated owner-issue event gate; it is not a failed proof check."
+      ],
+      "limitations": [
+        "P-invariants and nullspace-based conservation are established prior art; no novelty claim is made.",
+        "The sealed test is finite and same Petri-net semantic family; 32+32 transitions in one current run do not establish statistical reliability.",
+        "No direct baseline/runtime comparison, broad-seed false-positive estimate, unrelated state-semantics transfer, or end-to-end discovery-runtime-to-Lean refinement has been established.",
+        "The generic Lean theorem proves conservation from enabledness and balanced weighted input/output assumptions; it does not prove that the Python/JS discovery engine always emits a certificate satisfying those assumptions."
+      ],
+      "next_actions": [
+        "Keep PR #540 Draft and unmerged.",
+        "Run a fair fixed-budget comparison against direct exact matrix-nullspace/RREF and trivial baselines on identical generated instances.",
+        "Expand independent fresh-seed trials and report recovery and false-positive rates only with a justified sample size.",
+        "Transfer the discovery/certificate pipeline to a genuinely different state-semantics family.",
+        "Connect emitted finite certificates to the actual Petri transition relation and prove/check every transition satisfies the Lean theorem premises."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/0f3400ed55c5a771fcf8ff83a710585a720c3531"
+        },
+        {
+          "label": "Automated proof pipeline run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52891569932"
+        },
+        {
+          "label": "T14 sealed holdout run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52891569777"
+        }
+      ],
+      "status": "t14_generic_lean_sequence_conservation_proved_exact_source_sha_ci_green_finite_sealed_holdout_passed; benchmark_unrelated_domain_transfer_and_runtime_refinement_pending"
     }
   ]
 }
