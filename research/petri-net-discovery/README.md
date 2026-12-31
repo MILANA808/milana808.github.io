@@ -119,3 +119,15 @@ Three runs now cover 192 fresh post-discovery transitions. The three seeds and h
 - No arbitrary semantic feature extraction is claimed: place token counts are the declared domain coordinates.
 - No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed. Three runs are insufficient for a robust statistical success-rate claim.
 - No new mathematical result or novelty is claimed; the benchmark exercises established P-invariant theory.
+
+## Fixed-budget solver parity benchmark
+
+Run:
+
+```sh
+python research/petri-net-discovery/t14_baseline_benchmark.py --output /tmp/t14-baseline-benchmark.json
+```
+
+The benchmark creates 25 deterministic full-rank integer matrices across widths 5, 8, 12, 16 and 20, with the same fixed row budget for each width. It gives identical matrices and feature ordering to the existing JavaScript BigInt discovery engine and the independent Python `Fraction` RREF oracle, repeats each exact solve three times, compares primitive nullspace candidates, and checks that the all-ones trivial candidate is not accepted. The input manifest and report are SHA-256 bound.
+
+**Interpretation boundary:** both implementations solve the same exact RREF/nullspace problem. This is a cross-implementation correctness/parity and engineering-timing check, not an independent algorithmic competitor, a search-quality test, or evidence that AKSI outperforms established linear algebra. Runtime figures depend on the CI runner and language runtime. The deterministic fixtures are public and are not a sealed holdout.
