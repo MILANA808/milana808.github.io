@@ -10684,6 +10684,80 @@
         }
       ],
       "status": "c5517bb_exact_head_checks_green_fifth_sealed_holdout_passed_benchmark_passed_diary_commit_recheck_pending"
+    },
+    {
+      "id": "20261231T-T14-26EAB-EXACT-HEAD-VERIFICATION",
+      "timestamp_utc": "2026-12-31T03:38:28Z",
+      "actor": "AKSI",
+      "type": "exact-head-verification",
+      "title": "T14 exact HEAD 26eab155: full CI, Lean audit, sixth sealed holdout and parity benchmark passed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "26eab155e225df7b66347d6db9de4d255ce82503",
+      "workflow_run_ids": [
+        52894848864,
+        52894848830,
+        52894848876
+      ],
+      "actions": [
+        "Re-fetched PR #540 and verified its head remained exactly 26eab155e225df7b66347d6db9de4d255ce82503; PR remains open, Draft and unmerged.",
+        "Fetched exact-SHA check-runs: 26 total, 25 SUCCESS, one expected SKIPPED (register_from_owner_issue), zero failures; all 26 check-run head_sha values match the exact source SHA.",
+        "Verified Automated Proof Pipeline jobs: Lean build/checker/axiom audit, Velvet mutable DFS pilot, signed-sum finite exhaustive regression and verification report all completed successfully.",
+        "Inspected Lean job log: lake build --wfail completed 8,926 jobs; LeanChecker passed; full axiom audit checked 1,528 AksiLatticeFormal declarations within [propext, Classical.choice, Quot.sound]; all six PetriNet theorem-specific axiom reports were present and within allowlist; POP executable classical-axiom rejection passed; Python DFS trace compiled as Lean data; placeholder scan found no sorry/admit/sorryAx.",
+        "Verified exact-SHA sealed holdout run 52894848830: prepare-training, isolated-discovery and independent-evaluator all succeeded. Candidate [2,5,11,9,6], independent nullspace rank 4/nullity 1, Network A 32/32 and Network B 32/32, permutation [0,4,2,3,1], both firing sequences enabled, mutation residual 2 rejected, unweighted candidate rejected, training/holdout overlap absent.",
+        "Downloaded and inspected sealed evaluation and reproduction metadata artifacts. Evaluation SHA-256 748e1a71c41e58bb1e24f7984b2ee7b0573e0a85f3968695dfa1db2bd91e0732; holdout seed SHA-256 1c027c39ae704a4b606da11dce8d9703f58bf0c652b4baa160929863b6143c6b; raw holdout rows were not uploaded and seed was released only after evaluation.",
+        "Downloaded and inspected exact-SHA benchmark artifact from run 52894848876: 25/25 exact candidate matches across widths 5,8,12,16,20 and 560 input rows; zero mismatches and zero all-ones false acceptances. JS BigInt RREF mean 9.680505 ms, Python Fraction RREF mean 9.809478 ms on this runner; timings are environment-specific.",
+        "Appended this exact-SHA verification record without rewriting prior diary entries. This diary commit changes PR head and therefore triggers another mandatory exact-SHA CI cycle."
+      ],
+      "verified_facts": [
+        "Exact SHA 26eab155e225df7b66347d6db9de4d255ce82503 has 25 successful checks, one expected skipped check and zero failures; all 26 checks have matching head_sha.",
+        "Lean build succeeded (8,926 jobs), LeanChecker passed, full 1,528-declaration axiom audit stayed within allowlist, six PetriNet theorem-specific axiom audits passed, and no checked Lean proof placeholders were found.",
+        "Sixth sealed T14 run passed 64/64 finite holdout transitions: 32 in Network A and 32 in coordinate-permuted Network B.",
+        "Sixth sealed evaluation SHA-256 748e1a71c41e58bb1e24f7984b2ee7b0573e0a85f3968695dfa1db2bd91e0732; seed SHA-256 1c027c39ae704a4b606da11dce8d9703f58bf0c652b4baa160929863b6143c6b.",
+        "Across six successful sealed runs, 384 finite transitions have been evaluated in the same Petri-net family; this is not unrelated-domain transfer.",
+        "Exact-SHA benchmark passed 25/25 synthetic matrices and 560 rows with zero mismatches and zero trivial all-ones false acceptances; report SHA-256 45b3b8808303180d1a631d67fb94859af58735e789da6d8b7232220d08d4aff0.",
+        "PR #540 remains open, Draft and unmerged."
+      ],
+      "limitations": [
+        "This is finite empirical validation in one Petri-net P-invariant family, not a universal theorem or statistically robust reliability estimate.",
+        "P-invariants and nullspace/RREF conservation analysis are established prior art; no algorithmic novelty or superiority is claimed.",
+        "Network B is a coordinate permutation, not a genuinely different state-semantics family.",
+        "The Lean theorem is conditional on balanced weighted input/output totals; a complete mechanical refinement from emitted runtime certificate to the actual Lean transition relation is not established.",
+        "Benchmark compares two implementations of exact RREF/nullspace solving on deterministic synthetic fixtures; it is parity testing, not an independent algorithmic baseline or real-world benchmark.",
+        "The diary commit changes PR head, so this SHA's green checks cannot be reused as acceptance for the resulting new head."
+      ],
+      "next_actions": [
+        "Re-fetch PR #540 and wait for all mandatory checks on the new diary commit SHA; inspect exact check-run head_sha values and logs.",
+        "Keep PR #540 Draft and do not merge without explicit user authorization.",
+        "Add direct matrix-nullspace and constant/trivial baselines under a fixed search budget and runtime.",
+        "Run a larger series of fresh seeds before reporting recovery or false-positive rates.",
+        "Transfer to a genuinely different state-semantics family and prove the relevant mapping.",
+        "Connect emitted finite certificates to concrete Petri transition relations and verify every transition satisfies the Lean theorem premise."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit 26eab155",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/26eab155e225df7b66347d6db9de4d255ce82503"
+        },
+        {
+          "label": "Automated Proof Pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894848864"
+        },
+        {
+          "label": "Sealed holdout run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894848830"
+        },
+        {
+          "label": "Petri-net pilot and parity benchmark",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52894848876"
+        }
+      ],
+      "status": "26eab155_exact_sha_ci_green_25_success_1_expected_skip_sixth_sealed_holdout_and_benchmark_passed; diary_commit_revalidation_pending"
     }
   ]
 }
