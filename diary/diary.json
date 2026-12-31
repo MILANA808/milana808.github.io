@@ -10178,6 +10178,74 @@
         }
       ],
       "status": "t13_3_sealed_finite_holdout_executed_exact_source_sha_main_merge_checks_green"
+    },
+    {
+      "id": "20261231T014358Z-DFS-T10-3-T11-T12-MAINLINE",
+      "timestamp_utc": "2026-12-31T01:43:58Z",
+      "actor": "AKSI",
+      "type": "formal-proof-integration",
+      "title": "T10.3, T11 and T12 DFS proof chain integrated into main",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/formal-dfs-mainline-integration-2026-12-31",
+      "pr": 539,
+      "source_commit": "c77c0bb01f1e7a2c22ffef624660e73821bb62fb",
+      "main_merge_commit": "5d028b301ecedbeed9c77c19361c0c3257c72bb6",
+      "actions": [
+        "Created a clean branch from current main and imported the final Lean formalization source from PR #536, proof log, dependent-lookup reproducer, explicit-equality positive control, original negative control, and dedicated workflow.",
+        "Deliberately excluded stale diary/diary.json snapshots from PR #535/#536 branches to preserve current main history.",
+        "Ran all exact-head checks on PR #539 source SHA c77c0bb01f1e7a2c22ffef624660e73821bb62fb: 19/19 SUCCESS.",
+        "Merged PR #539 to main as 5d028b301ecedbeed9c77c19361c0c3257c72bb6.",
+        "Verified exact main merge commit: 22 check-runs, 21 SUCCESS and one expected SKIPPED (failure-record).",
+        "Confirmed lake build --wfail completed with 8,926 jobs, LeanChecker passed, axiom audit covered 1,528 declarations within the allowlist, and no sorry/admit/sorryAx placeholders were present.",
+        "Confirmed executable POP recognizer and last-two extractor do not depend on Classical.choice, Classical.decEq, or Classical.propDecidable.",
+        "Confirmed real Python DFS trace compiled as Lean data, dependent-lookup positive/negative controls behaved as expected, Velvet pilot passed, and finite regression passed.",
+        "Closed old stacked Draft PR #535 and #536 as superseded with links to clean integration PR #539."
+      ],
+      "verified_facts": [
+        "T10.3/T11/T12 formal proof code is now part of main at merge commit 5d028b301ecedbeed9c77c19361c0c3257c72bb6.",
+        "Exact PR source SHA c77c0bb01f1e7a2c22ffef624660e73821bb62fb passed all 19 check-runs.",
+        "Exact main merge SHA 5d028b301ecedbeed9c77c19361c0c3257c72bb6 passed 21 check-runs; one failure-record check was skipped by design.",
+        "Lean build completed 8,926 jobs; LeanChecker succeeded; axiom audit covered 1,528 declarations within [propext, Classical.choice, Quot.sound].",
+        "No sorry/admit/sorryAx placeholders were found.",
+        "Dependent lookup positive and negative controls, finite regression, Velvet pilot, provenance attestation, and browser E2E passed.",
+        "PR #535 and #536 are closed as superseded; PR #539 is merged."
+      ],
+      "limitations": [
+        "T10.3 recognizer completeness applies to the stated concrete ADVANCE/PUSH update contracts.",
+        "T11 invariant preservation is within the formal PythonDFSStep relation and covers ADVANCE, PUSH and non-root POP.",
+        "T12 concerns finite traces from validated initialization.",
+        "No universal CPython runtime equivalence or complete Python-to-Lean refinement proof is established.",
+        "No terminal-success/root-exhaustion coverage or safe-pruning theorem is claimed.",
+        "No new mathematical discovery is claimed from these proof-engineering milestones."
+      ],
+      "next_actions": [
+        "Keep the T10.3/T11/T12 formalization stable; do not broaden invariant definitions without a separately scoped proof task.",
+        "For any proposed pruning rule, prove excluded states cannot reach a goal before using it.",
+        "Prioritize a new blind task with semantic state features, independent counterexample challenge, Lean proof, and transfer to an independent task."
+      ],
+      "artifacts": [
+        {
+          "label": "Clean formal integration PR #539",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/539"
+        },
+        {
+          "label": "Main merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/5d028b301ecedbeed9c77c19361c0c3257c72bb6"
+        },
+        {
+          "label": "Automated proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52880293983"
+        },
+        {
+          "label": "Lean build provenance",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52880293996"
+        },
+        {
+          "label": "Dependent lookup reproducer",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52879850875"
+        }
+      ],
+      "status": "t10_3_t11_t12_integrated_main_exact_sha_checks_green"
     }
   ]
 }

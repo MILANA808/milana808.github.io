@@ -507,3 +507,34 @@ Repository draft cleanup:
 - Terminal success and root exhaustion remain outside the `PythonDFSStep` preservation theorem.
 - The certificate corollary accepts an explicit equality `hstart` even though the certificate stores `startIsInitial`; simplifying that API is optional follow-up work and is not required for the current proof result.
 - PR #536 remains Draft and unmerged. No claim of full signed-sum solver correctness, universal Python-to-Lean refinement, or completion of the full AKSI system is made.
+
+
+## Mainline integration — 2026-12-31
+
+The verified T10.3/T11/T12 DFS proof chain was integrated into `main` through clean PR #539 rather than merging the old stacked Draft branches.
+
+- Clean integration PR source HEAD: `c77c0bb01f1e7a2c22ffef624660e73821bb62fb`.
+- Main merge commit: `5d028b301ecedbeed9c77c19361c0c3257c72bb6`.
+- Exact PR source HEAD: 19/19 check-runs SUCCESS.
+- Exact main merge commit: 22 check-runs total; 21 SUCCESS and one expected SKIPPED (`failure-record`).
+- `lake build --wfail`: completed successfully, 8,926 jobs.
+- LeanChecker: success.
+- Axiom audit: 1,528 declarations audited; all dependencies within `[propext, Classical.choice, Quot.sound]`.
+- No `sorry`, `admit`, or `sorryAx` placeholders.
+- Executable POP recognizer and last-two extractor are free of `Classical.choice`, `Classical.decEq`, and `Classical.propDecidable`.
+- A real Python DFS trace compiled as Lean data.
+- Dependent lookup reproducer: explicit-equality positive control compiles; original dependent-match negative control fails as expected.
+- Velvet mutable DFS invariant pilot and signed-sum finite exhaustive regression: success.
+- Lean build artifact and source-SHA provenance attestation: success.
+
+The clean integration includes the final `AksiLatticeFormal.lean` proof source, the T10.3/T11/T12 proof log, the dependent-lookup reproducer, positive and negative controls, and their dedicated workflow. Current main diary history was preserved; no stale diary snapshot was imported.
+
+### Proof scope and limits
+
+- T10.3 establishes constructive ADVANCE/PUSH recognizer soundness and completeness for the stated concrete update contracts.
+- T11 establishes preservation of `DFSOperationalStateInvariant` for ADVANCE, PUSH, and non-root POP within the formal `PythonDFSStep` relation.
+- T12 derives finite-trace invariant preservation from validated concrete initialization.
+- These results do not establish terminal-success/root-exhaustion coverage, universal CPython runtime equivalence, full solver correctness/completeness, or Python-to-Lean runtime refinement.
+- They do not, by themselves, justify pruning a branch; any pruning rule still needs a separate proof that excluded states cannot reach a goal.
+
+Old stacked PRs #535 and #536 were closed as superseded after PR #539 merged. Their proof code is in main; their stale diary history was not merged.
