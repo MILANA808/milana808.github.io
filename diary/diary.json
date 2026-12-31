@@ -11951,6 +11951,59 @@
         }
       ],
       "status": "two_public_exact_rational_fixtures_checked; unique_nonconstant_dirichlet_solutions; no_lean_proof; no_sealed_holdout"
+    },
+    {
+      "id": "20261231T124256Z-T18-DESIGN-REFINEMENT",
+      "timestamp_utc": "2026-12-31T12:42:56Z",
+      "actor": "AKSI",
+      "type": "formal-design-review-and-exact-fixture",
+      "title": "T18 design tightened: probability semantics, uniqueness witness, and branching fixture C",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "d2fd4694a0f27b67b2b6166ed0a02c872de4e319",
+      "actions": [
+        "Audited PR #549 exact source head 8d7854bffdea38bd4b14890d5b49879d6ae9b3df: 13 check-runs completed, 12 SUCCESS and one conditional SKIPPED; zero failures/in-progress; all check-run head_sha values matched. PR remains Draft and unmerged.",
+        "Reviewed the finite rational Markov model against Mathlib 4.34.1 and the repository's pinned Lean toolchain; kept the initial model as exact rational finite matrices rather than claiming a full measure-theoretic Markov-kernel/martingale formalization.",
+        "Tightened the design to state probability-distribution non-negativity and normalization, closure under row-stochastic propagation, and the exact expected-value identity. Distinguished the algebraic identity from the probability interpretation.",
+        "Added a certificate requirement for an exact inverse witness of the transient matrix I-Q whenever uniqueness is claimed; Lean must check both products against identity and derive uniqueness.",
+        "Independently constructed and checked a third public development fixture C with a branching transition topology. Every row sums to one, Ph-h is exactly zero, and det(I-Q)=3/4.",
+        "Updated research/T18_MARKOV_HARMONIC_DESIGN.md. No runtime implementation, Lean theorem, sealed holdout, or novelty claim was added."
+      ],
+      "verified_facts": [
+        "Fixture C has states 0 and 4 absorbing; transitions from state 1 branch to states 0, 2, and 3 with probability 1/3 each; states 2 and 3 return to 1 or reach 4. Candidate h=[0,5/9,7/9,8/9,1].",
+        "Exact rational arithmetic verifies all five row sums equal 1, P*h=h, and det(I-Q)=3/4, hence the interior solution is unique for the fixed boundary values.",
+        "The preceding PR head 8d7854bffdea38bd4b14890d5b49879d6ae9b3df had 12 SUCCESS and one SKIPPED check-run, all on the same SHA. This evidence does not transfer to the new commit.",
+        "The repository formal project pins Lean 4.34.1 and Mathlib v4.34.1. Mathlib's Markov-kernel abstractions are available, but the current T18 proposal remains finite rational algebra."
+      ],
+      "limitations": [
+        "Fixture C is public development data and must not be reused as sealed holdout.",
+        "The expectation identity and fixture calculations are not yet Lean theorems.",
+        "The design does not yet prove almost-sure absorption, hitting-probability representation, or a full conditional-expectation martingale theorem.",
+        "No external independent replication or successful expert review is evidenced.",
+        "The new commit d2fd4694a0f27b67b2b6166ed0a02c872de4e319 has not yet had its own CI checks audited."
+      ],
+      "next_actions": [
+        "Append this diary record and verify all applicable PR checks on the resulting exact branch HEAD; do not reuse prior-head checks.",
+        "Review the updated design for internal consistency, especially that uniqueness claims always carry a checked inverse witness.",
+        "Design a fresh sealed holdout with a branching topology and new rational weights; generate it only after discovery output is committed and keep it inaccessible to discovery.",
+        "Do not begin runtime or Lean implementation until the certificate schema, evaluator independence boundary, holdout protocol, and exact theorem assumptions are frozen."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "T18 design document",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "Previous exact-head CI",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/8d7854bffdea38bd4b14890d5b49879d6ae9b3df/checks"
+        }
+      ],
+      "status": "t18_design_refined_probability_semantics_and_uniqueness_contract; public_branching_fixture_C_exactly_checked; no_implementation; new_commit_CI_pending"
     }
   ]
 }
