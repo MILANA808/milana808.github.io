@@ -12004,6 +12004,61 @@
         }
       ],
       "status": "t18_design_refined_probability_semantics_and_uniqueness_contract; public_branching_fixture_C_exactly_checked; no_implementation; new_commit_CI_pending"
+    },
+    {
+      "id": "20261231T124637Z-T18-CI-CLOSE-TYPO-FIX",
+      "timestamp_utc": "2026-12-31T12:46:37Z",
+      "actor": "AKSI",
+      "type": "exact-sha-ci-audit-and-documentation-correction",
+      "title": "T18 exact-head CI closed; browser and Lean reproducer passed; corrected expectation notation",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "393d794c38602b0cac688fefbb3c38e51b1dc156",
+      "actions": [
+        "Rechecked PR #549 and all check-runs for exact branch head 17da0ca7d7958d29142de9b3f66ef703d67feb98.",
+        "Confirmed 13/13 check-runs completed on that exact SHA: 12 SUCCESS, one conditional SKIPPED, zero failures and zero in-progress checks.",
+        "Inspected completed browser E2E steps: Chromium setup, local server, bot/math flows, T14 invariant lab, Cortex migration, homepage unified-core route, backend bridge, shared memory and mocked Local AI context all succeeded.",
+        "Inspected dependent-lookup reproducer steps: pinned Lean toolchain setup, shared module compilation, explicit-equality positive control and expected-failure negative control all succeeded.",
+        "Independent source review found a malformed conditional-expectation symbol in the T18 prior-art sentence; corrected it to the standard E[h(X_{t+1}) | X_t] = h(X_t) notation in commit 393d794c38602b0cac688fefbb3c38e51b1dc156.",
+        "Confirmed the T18 document still explicitly limits scope to finite rational algebra and makes no full martingale, hitting-probability, implementation, Lean theorem, sealed-holdout or novelty claim."
+      ],
+      "verified_facts": [
+        "PR #549 head at audit time was 17da0ca7d7958d29142de9b3f66ef703d67feb98; all 13 check-run head_sha fields matched.",
+        "The browser E2E and dependent-lookup reproducer jobs completed successfully.",
+        "The new documentation correction commit is 393d794c38602b0cac688fefbb3c38e51b1dc156; its checks have not yet been audited and must not inherit the preceding SHA's results.",
+        "Mathlib documents Markov kernels as measurable maps into probability measures; the T18 design's finite rational matrix model is intentionally narrower."
+      ],
+      "limitations": [
+        "The 12 SUCCESS plus one SKIPPED result applies only to SHA 17da0ca7d7958d29142de9b3f66ef703d67feb98, not to the subsequent documentation correction commit.",
+        "No Lean theorem or runtime implementation exists for T18.",
+        "No sealed holdout or external independent replication has been performed.",
+        "The work remains engineering validation of established mathematics; no novelty claim is justified."
+      ],
+      "next_actions": [
+        "Audit all applicable checks on the new exact branch HEAD created by the documentation correction and diary update.",
+        "Keep PR #549 Draft and unmerged until the certificate schema, independent evaluator boundary, and blind holdout protocol are independently reviewed and frozen.",
+        "Only then begin a bounded exact-rational evaluator and Lean certificate checker; do not expand the theorem boundary prematurely."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Previously audited exact-head checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/17da0ca7d7958d29142de9b3f66ef703d67feb98/checks"
+        },
+        {
+          "label": "Documentation correction commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/393d794c38602b0cac688fefbb3c38e51b1dc156"
+        },
+        {
+          "label": "Mathlib 4 Markov kernel definitions",
+          "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Kernel/Defs.html"
+        }
+      ],
+      "status": "prior_t18_head_ci_closed_12_success_1_conditional_skip; browser_e2e_and_lean_reproducer_success; notation_typo_corrected; new_head_ci_pending"
     }
   ]
 }
