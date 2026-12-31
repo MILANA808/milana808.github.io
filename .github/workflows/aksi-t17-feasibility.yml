@@ -23,5 +23,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Run bounded feasibility experiment
-        run: node research/list-permutation/t17_feasibility.cjs
+      - name: Run bounded discovery and freeze candidate artifact
+        run: node research/list-permutation/t17_feasibility.cjs > /tmp/t17-candidates.json
+      - name: Independently evaluate candidates on fresh randomized holdout
+        run: node research/list-permutation/t17_evaluator.cjs /tmp/t17-candidates.json
