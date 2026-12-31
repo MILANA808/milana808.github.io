@@ -1,0 +1,130 @@
+name: AKSI T14 Petri-net Sealed Holdout
+
+on:
+  pull_request:
+    paths:
+      - "research/petri-net-discovery/**"
+      - "research/structure-discovery/discovery.js"
+      - ".github/workflows/aksi-t14-petri-net-sealed.yml"
+  workflow_dispatch:
+    inputs:
+      experiment_label:
+        description: "Non-secret label for this sealed run"
+        required: true
+        default: "t14-first-sealed-run"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare-training:
+    env:
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test independent evaluator and training generator
+        run: python research/petri-net-discovery/tests/test_t14_sealed_pipeline.py
+      - name: Generate random training network and hide its weight vector
+        run: |
+          python research/petri-net-discovery/t14_prepare_training.py \
+            --revision "$SOURCE_HEAD_SHA" \
+            --output /tmp/t14-training.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-petri-training
+          path: /tmp/t14-training.json
+          retention-days: 1
+
+  isolated-discovery:
+    needs: prepare-training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: aksi-t14-petri-training
+          path: /tmp/t14-training
+      - name: Run discovery in a network-disabled allowlisted container
+        run: |
+          python research/petri-net-discovery/t14_run_isolated_discovery.py \
+            --training /tmp/t14-training/t14-training.json \
+            --candidate /tmp/t14-candidate.json \
+            --manifest /tmp/t14-isolation-manifest.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-petri-discovery
+          path: |
+            /tmp/t14-candidate.json
+            /tmp/t14-isolation-manifest.json
+          retention-days: 30
+
+  independent-evaluator:
+    needs:
+      - prepare-training
+      - isolated-discovery
+    env:
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v6
+        with:
+          name: aksi-t14-petri-training
+          path: /tmp/t14-training
+      - uses: actions/download-artifact@v6
+        with:
+          name: aksi-t14-petri-discovery
+          path: /tmp/t14-discovery
+      - name: Generate fresh holdout only after discovery and evaluate independently
+        run: |
+          python research/petri-net-discovery/t14_independent_evaluator.py \
+            --training /tmp/t14-training/t14-training.json \
+            --candidate /tmp/t14-discovery/t14-candidate.json \
+            --evaluation /tmp/t14-evaluation.json \
+            --seed-output /tmp/t14-reproduction-seed.txt \
+            --metadata-output /tmp/t14-holdout-metadata.json \
+            --count 32
+          python - <<'PY'
+          import json, os
+          report = json.load(open('/tmp/t14-evaluation.json', encoding='utf-8'))
+          metadata = json.load(open('/tmp/t14-holdout-metadata.json', encoding='utf-8'))
+          summary = [
+              "## AKSI T14 post-discovery sealed evaluator",
+              "",
+              "Finite generated holdout only; not a universal theorem or novelty claim.",
+              "",
+              f"- Holdout generated after discovery: {metadata['generated_after_discovery']}",
+              f"- Network A transitions: {metadata['network_a_transition_count']}",
+              f"- Network B transitions: {metadata['network_b_transition_count']}",
+              f"- Network A passed: {report['holdout']['network_a_passed']}",
+              f"- Network B passed: {report['holdout']['network_b_passed']}",
+              f"- Candidate matches independent nullspace: {report['candidate_matches_independent_nullspace']}",
+              f"- Mutated transition rejected: {report['negative_controls']['mutated_transition_rejected']}",
+              f"- Unweighted candidate rejected: {report['negative_controls']['unweighted_candidate_rejected']}",
+              f"- Evaluation SHA-256: {report['evaluation_sha256']}",
+              f"- Holdout seed SHA-256: {metadata['seed_sha256']}",
+          ]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+              out.write("\n".join(summary) + "\n")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-petri-evaluation
+          path: /tmp/t14-evaluation.json
+          retention-days: 90
+      - name: Release reproduction seed only after evaluation
+        uses: actions/upload-artifact@v6
+        with:
+          name: aksi-t14-petri-reproduction-seed
+          path: |
+            /tmp/t14-reproduction-seed.txt
+            /tmp/t14-holdout-metadata.json
+          retention-days: 90
