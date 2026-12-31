@@ -253,7 +253,7 @@ jobs:
               "AksiT15ParityProtocol.polynomial_sequence_preserves",
           )
           for name in names:
-              pattern = rf"'{re.escape(name)}' depends on axioms: \\[([^]]*)\\]"
+              pattern = rf"'{re.escape(name)}' depends on axioms: \[([^]]*)\]"
               match = re.search(pattern, text)
               if match:
                   axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
