@@ -102,7 +102,9 @@
     }
     K.setSessionPassword(String(password));
     try {
-      return { ok: true, hit: await K.resonantQuery(query), ranked: K.rank(query, 5), note: "fidelity search" };
+      var hit = await K.resonantQuery(query);
+      var ranked = await K.rank(query, 5);
+      return { ok: true, hit: hit, ranked: ranked, note: "fidelity search" };
     } catch (e) {
       K.clearSession();
       throw e;
