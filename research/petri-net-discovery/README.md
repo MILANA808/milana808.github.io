@@ -1,6 +1,6 @@
 # AKSI T14 — semantic conservation pilot on Petri nets
 
-**Status:** three-run finite post-discovery sealed-holdout pilot; not an external replication, not a universal theorem, and not a novelty claim.
+**Status:** four-run finite post-discovery sealed-holdout pilot plus fixed-budget exact-solver parity benchmark; not an external replication, not a universal theorem, and not a novelty claim.
 
 ## Why this target
 
@@ -100,24 +100,25 @@ The third workflow run used a new CSPRNG-generated training network and fresh po
 - Exact source SHA checks: 26 total, 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched.
 - Evidence: [third sealed workflow run](https://github.com/MILANA808/milana808.github.io/actions/runs/52884720731), [exact source commit](https://github.com/MILANA808/milana808.github.io/commit/3bc7a437f9b6cf72f491196c44e44ab232a2b31a).
 
-Three runs now cover 192 fresh post-discovery transitions. The three seeds and holdouts are finite generated samples from one Petri-net invariant family; this does not establish a robust success-rate estimate or unrelated-domain transfer.
+Four runs now cover 256 fresh post-discovery transitions. The four seeds and holdouts are finite generated samples from one Petri-net invariant family; this does not establish a robust success-rate estimate or unrelated-domain transfer.
 
 ## Acceptance gates before calling this a discovery result
 
-1. **COMPLETED on three source SHAs**: `499149bf3fd66ae00cfb636a8bb661cd2b790a58`, `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`, and `3bc7a437f9b6cf72f491196c44e44ab232a2b31a` each passed 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched its exact source SHA.
-2. **COMPLETED for three finite runs**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
-3. **COMPLETED for three finite runs**: an independent Fraction-RREF evaluator derived the expected candidate, verified each commitment, checked 192 fresh transitions across three distinct training/holdout seeds and recorded hashes/provenance.
-4. **COMPLETED**: generic one-step and finite-sequence conservation theorems compile in Lean; theorem-specific axiom check, full Lean build/checker/axiom audit and placeholder scan pass.
-5. **COMPLETED for three same-family transfers**: each separately generated Network B, with its own coordinate permutation, passed 32/32 fresh transitions and mutation controls (96/96 combined). This is not transfer to an unrelated domain.
-6. **PENDING**: compare direct matrix-nullspace and constant/trivial baselines with measured runtime, fixed search budget, and recovery/false-positive rates over a larger series of fresh seeds.
-7. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any contribution must be a measured improvement in the end-to-end discovery/proof/transfer workflow.
+1. **COMPLETED on four source SHAs**: `499149bf3fd66ae00cfb636a8bb661cd2b790a58`, `0a86c7e71409d1012e7cc29cc8bda495deecfc1d`, `3bc7a437f9b6cf72f491196c44e44ab232a2b31a`, and `f21f4dcd65cd697d5e225391f0a87ab2050cd99a` each passed 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head SHA matched its exact source SHA.
+2. **COMPLETED for four finite runs**: a CSPRNG holdout was generated after discovery; generator/evaluator/seed/holdout were absent from the discovery container; raw holdout rows were not uploaded.
+3. **COMPLETED for four finite runs**: an independent Fraction-RREF evaluator derived the expected candidate, verified each commitment, and checked 256 fresh transitions across four distinct training/holdout seeds with recorded hashes/provenance.
+4. **COMPLETED**: generic one-step and finite-sequence conservation theorems compile in Lean; theorem-specific axiom check, full Lean build/checker/axiom audit and placeholder scan pass on exact source SHA `f21f4dcd65cd697d5e225391f0a87ab2050cd99a`.
+5. **COMPLETED for four same-family transfers**: each separately generated Network B, with its own coordinate permutation, passed 32/32 fresh transitions and mutation controls (128/128 Network B transitions combined). This is not transfer to an unrelated domain.
+6. **COMPLETED — parity only**: fixed-budget benchmark compared the existing JavaScript BigInt RREF engine and independent Python Fraction-RREF oracle on 25 identical matrices (560 rows total), with 25/25 exact matches and zero all-ones false acceptances. Both are exact RREF implementations; this is not an algorithmic superiority comparison.
+7. **PENDING**: broaden fresh-seed trials with a justified sample size and transfer the certificate pipeline to a genuinely different state-semantics family; connect emitted certificates to actual Lean transition premises.
+8. Do not claim novelty: P-invariants and nullspace-based Petri-net conservation analysis are established prior art. Any contribution must be a measured improvement in the end-to-end discovery/proof/transfer workflow.
 
 ## Explicit non-claims
 
-- Three post-discovery finite holdouts have been run; they are not external replications or universal results.
+- Four post-discovery finite holdouts have been run; they are not external replications or universal results.
 - The generic conditional Lean preservation theorems are included; they do not establish that an arbitrary network satisfies the zero-weighted-delta premise.
 - No arbitrary semantic feature extraction is claimed: place token counts are the declared domain coordinates.
-- No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed. Three runs are insufficient for a robust statistical success-rate claim.
+- No universal Petri-net analysis, completeness of the candidate search, or transfer to an unrelated domain is claimed. Four runs are insufficient for a robust statistical success-rate claim.
 - No new mathematical result or novelty is claimed; the benchmark exercises established P-invariant theory.
 
 ## Fixed-budget solver parity benchmark
@@ -131,3 +132,18 @@ python research/petri-net-discovery/t14_baseline_benchmark.py --output /tmp/t14-
 The benchmark creates 25 deterministic full-rank integer matrices across widths 5, 8, 12, 16 and 20, with the same fixed row budget for each width. It gives identical matrices and feature ordering to the existing JavaScript BigInt discovery engine and the independent Python `Fraction` RREF oracle, repeats each exact solve three times, compares primitive nullspace candidates, and checks that the all-ones trivial candidate is not accepted. The input manifest and report are SHA-256 bound.
 
 **Interpretation boundary:** both implementations solve the same exact RREF/nullspace problem. This is a cross-implementation correctness/parity and engineering-timing check, not an independent algorithmic competitor, a search-quality test, or evidence that AKSI outperforms established linear algebra. Runtime figures depend on the CI runner and language runtime. The deterministic fixtures are public and are not a sealed holdout.
+
+
+## Fourth sealed run and exact-source verification
+
+- Exact source SHA: `f21f4dcd65cd697d5e225391f0a87ab2050cd99a`; full CI: 25 SUCCESS, one expected SKIPPED, zero failures. All 26 check-run head SHAs matched this exact SHA.
+- Sealed run [52893454023](https://github.com/MILANA808/milana808.github.io/actions/runs/52893454023): candidate `[16,14,19,12,17]`; Network A 32/32 and Network B 32/32 passed; Network B permutation `[1,3,4,2,0]); both firing sequences enabled; mutation residual `16` rejected; unweighted candidate rejected.
+- Seed SHA-256: `abdb7dc1e9996bca6f970fd7aff17efa81002c2df7f34a7234f7340e0d1a8397`; evaluation SHA-256: `3ac5c10f4f38689a4aa1078ee4c7d1fb0419513c7c97ae17641ef9afb6b6925a`.
+- Exact proof run [52893454071](https://github.com/MILANA808/milana808.github.io/actions/runs/52893454071): `lake build --wfail` completed 8,926 jobs; LeanChecker passed; full axiom audit covered 1,528 declarations within the allowlist; all six PetriNet theorem axiom checks passed; no `sorry`, `admit`, or `sorryAx` found.
+- The expected skipped job is `register_from_owner_issue`, gated on an `issues.opened` event from the owner with a matching request title; it is not applicable to pull requests.
+
+## Fixed-budget benchmark result
+
+- Run [52893453862](https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862) passed 25/25 deterministic matrices across widths 5, 8, 12, 16 and 20 (560 rows total), three repeats each, exact JS/Python candidate parity, and zero all-ones false acceptances.
+- JS BigInt RREF mean: 7.866638 ms; Python Fraction RREF mean: 7.77233 ms on the same runner. No general performance ranking is claimed.
+- Report SHA-256: `d9a0488bc5e7cc2fd6d22607053f0f62565e03acc164290663f671faa8c9a319`.
