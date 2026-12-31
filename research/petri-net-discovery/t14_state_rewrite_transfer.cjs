@@ -36,13 +36,13 @@ function runTransferPilot() {
   const trainingRows = trainingStates.flatMap(state => moves.map(move => transitionDelta(state, move.apply(state))));
   const discovery = discoverLinearInvariants(trainingRows, featureNames);
   if (discovery.nullity !== 1 || discovery.candidates.length !== 1) {
-    throw new Error(\`expected a unique quadratic invariant; rank=\${discovery.rank}, nullity=\${discovery.nullity}\`);
+    throw new Error(`expected a unique quadratic invariant; rank=${discovery.rank}, nullity=${discovery.nullity}`);
   }
   const coefficients = discovery.candidates[0].coefficients;
   const candidate = coefficients.map(BigInt);
   const expected = ['0', '0', '1', '0', '1'];
   if (JSON.stringify(coefficients) !== JSON.stringify(expected)) {
-    throw new Error(\`unexpected transfer certificate: \${JSON.stringify(coefficients)}\`);
+    throw new Error(`unexpected transfer certificate: ${JSON.stringify(coefficients)}`);
   }
 
   const trainingKeys = new Set(trainingStates.map(stateKey));
