@@ -114,7 +114,7 @@ theorem pivot_minor_left_inverse (i j : Fin 15) :
       (if i = j then inverseScale else 0) := by
   fin_cases i <;> fin_cases j <;>
     norm_num [inverseWitness, inverseWitnessRows, trainingRow, trainingRows,
-      inverseScale, Fin.sum_univ_succ] <;> ring
+      inverseScale, Fin.sum_univ_succ] <;> try ring
 
 theorem candidate_first_coordinate_eq_one : candidateCoeff 0 = 1 := by
   norm_num [candidateCoeff, candidateCoefficients]
@@ -124,7 +124,7 @@ theorem candidate_annihilates_training_rows :
   intro i
   fin_cases i <;>
     norm_num [rowDot, trainingRow, trainingRows, candidateCoeff,
-      candidateCoefficients, Fin.sum_univ_succ] <;> ring
+      candidateCoefficients, Fin.sum_univ_succ] <;> try ring
 
 theorem row_combination_identity (i : Fin 15) (v : Fin 16 → Int) :
     (∑ k : Fin 15, inverseWitness i k * rowDot k v) =
@@ -132,7 +132,7 @@ theorem row_combination_identity (i : Fin 15) (v : Fin 16 → Int) :
   fin_cases i <;>
     norm_num [rowDot, trainingRow, trainingRows, inverseWitness,
       inverseWitnessRows, candidateCoeff, candidateCoefficients,
-      inverseScale, Fin.sum_univ_succ] <;> ring
+      inverseScale, Fin.sum_univ_succ] <;> try ring
 
 theorem nullspace_unique_up_to_candidate (v : Fin 16 → Int)
     (h : ∀ i : Fin 15, rowDot i v = 0) :
