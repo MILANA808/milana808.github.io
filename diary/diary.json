@@ -11720,6 +11720,66 @@
         }
       ],
       "status": "first_formal_run_failure_root_cause_recorded_and_four_swap_proofs_repaired; new_exact_sha_CI_pending; no_merge"
+    },
+    {
+      "id": "20261231T122734Z-T17-MAINLINE-CLOSED-PASSPORT-1-2",
+      "timestamp_utc": "2026-12-31T12:27:34Z",
+      "actor": "AKSI",
+      "type": "research-milestone-closure-and-documentation",
+      "title": "T17 merged and exact merge-SHA gates closed; Scientific Passport v1.2 prepared",
+      "repository": "MILANA808/milana808.github.io",
+      "pr": 545,
+      "merge_commit": "83c19cd443ecdc448b5814fa889d40ad597ae23f",
+      "actions": [
+        "Re-read the current diary and diary protocol, then reconciled the latest main SHA, PR #545 state, and exact merge-commit check-runs.",
+        "Confirmed PR #545 is merged and main points to 83c19cd443ecdc448b5814fa889d40ad597ae23f.",
+        "Confirmed all 18 check-runs on exact merge SHA completed: 17 SUCCESS, one conditional failure-record SKIPPED, zero failures, zero in-progress; every check-run head_sha equals the merge SHA.",
+        "Inspected formal job steps and full logs: lake build --wfail completed successfully (8,926 jobs); LeanChecker succeeded; axiom-audit checked 1,528 AksiLatticeFormal declarations under [propext, Classical.choice, Quot.sound].",
+        "Inspected T17-specific outputs: generated runtime certificate compiled; theorems for candidate semantics, both adjacent swaps, paths and finite kernel completed with warnings treated as errors; theorem-specific axioms were within allowlist; placeholder scan passed.",
+        "Confirmed the randomized evaluator checked 8,192 transitions, negative controls, and deterministic replay; the evaluator reports seed commitment and discloses the seed only after evaluation.",
+        "Updated the scientific passport from v1.1 to v1.2 on a documentation branch, replacing the stale T17 'in progress/not accepted' description with the exact merged result, evidence, and limitations."
+      ],
+      "verified_facts": [
+        "Exact main SHA: 83c19cd443ecdc448b5814fa889d40ad597ae23f.",
+        "Exact merge-SHA checks: 18 total = 17 success + 1 conditional skip; all completed, no failures or pending checks.",
+        "Formal run: https://github.com/MILANA808/milana808.github.io/actions/runs/52961931065; build success 8,926 jobs, LeanChecker success, axiom audit 1,528 declarations within allowlist.",
+        "T17 formal proof script and generated runtime certificate passed theorem-specific axiom and placeholder checks.",
+        "Randomized evaluator run: https://github.com/MILANA808/milana808.github.io/actions/runs/52961930914; 8,192 randomized transitions and negative controls passed.",
+        "T17 is a bounded theorem/experiment for lists of length three and two adjacent-swap positions. It does not establish a general discovery engine, external independent replication, or mathematical novelty."
+      ],
+      "limitations": [
+        "The randomized evaluator is a separate implementation/process but is maintained in the same repository; it is not an external trusted-third-party audit.",
+        "The finite Lean certificate is specific to the emitted two candidate vectors, fixed feature map, and four training rows; it is not a generic runtime-to-Lean refinement theorem.",
+        "The single conditional skipped failure-record job is expected when there is no failure; all substantive checks and deployment succeeded."
+      ],
+      "next_actions": [
+        "Merge the passport v1.2 documentation PR only after its exact PR-head checks complete successfully; then verify every check-run on the resulting main SHA and close this documentation task.",
+        "Next research workstream after documentation closure: design T18 transfer to a genuinely different state-semantics family (not another permutation/Petri-net variant). Specify the formal transition model, discovery boundary, sealed holdout protocol, negative controls, runtime-to-Lean certificate contract, and external reproduction criteria before implementing.",
+        "Do not claim novelty: first compare the intended T18 invariant family against relevant literature and existing repository results; clearly distinguish rediscovery, engineering validation, and genuinely new theorem."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #545",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/545"
+        },
+        {
+          "label": "T17 exact merge-SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/83c19cd443ecdc448b5814fa889d40ad597ae23f/checks"
+        },
+        {
+          "label": "T17 formal workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52961931065"
+        },
+        {
+          "label": "T17 evaluator workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52961930914"
+        },
+        {
+          "label": "Scientific Passport v1.2 branch",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/scientific-passport-v1-2-t17/docs/AKSI_SCIENTIFIC_PASSPORT.md"
+        }
+      ],
+      "status": "t17_merged_and_exact_merge_sha_all_substantive_checks_green; scientific_passport_v1_2_prepared_pending_pr_review"
     }
   ]
 }
