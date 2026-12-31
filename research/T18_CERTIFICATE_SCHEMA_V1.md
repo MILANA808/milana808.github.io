@@ -111,12 +111,17 @@ A generic parse rejection is not sufficient for semantic mutations; tests must a
 
 ## 8. Open decisions before freezing
 
-1. The exact maximum `n` and parser resource limits must be selected from the target Lean/runtime environment and documented.
+1. **Provisional v1 resource profile (proposal, not yet runtime-validated):** `3 ≤ n ≤ 8`; at least one interior state; at least two boundary states; at most 256 KiB of raw certificate bytes; at most 256 ASCII digits per rational numerator or denominator; and at most `6 × 6` entries in the optional inverse witness. Reject the byte limit before parsing/materializing JSON, and reject dimensions/string lengths before allocating matrices or big integers. These conservative caps cover the public fixtures while bounding dense matrix work. They are not yet accepted implementation limits: benchmark and test them on the pinned Lean toolchain and target runtime, including just-below/at/just-above boundary cases, then either freeze them or document measured replacements.
 2. The JSON parser's duplicate-key detection and integer grammar must be demonstrated, not assumed.
 3. The independent evaluator must be a separately implemented code path and must not import the discovery solver.
 4. The Lean representation and parser boundary must be inspected to ensure rational strings are parsed into arbitrary-precision integers and normalized exactly, with no JSON-number precision loss or float conversion.
 5. A reviewer independent of the schema author must review this contract before it is declared frozen.
 6. A sealed holdout protocol remains separate: commit the discovery artifact first; only then generate and commit a seed commitment; keep holdout data and seed inaccessible to discovery; reveal them only after the evaluator result is fixed. Public fixtures A/B/C are permanently excluded.
+
+
+## 8.1 Provisional bounded-input profile
+
+The initial implementation should deliberately target small, auditable certificates rather than unbounded matrices. The proposed limits above are a security/resource envelope for v1, not a mathematical restriction on finite Markov chains. A later schema version may raise them only with reproducible resource measurements and matching parser/evaluator/Lean tests. The evaluator must enforce the raw-byte limit before UTF-8 decoding; the parser must enforce token/string and nesting limits before allocating large structures; and rational parsing must reject overlong decimal strings before constructing arbitrary-precision integers. A JSON library that silently discards duplicate keys is insufficient: duplicate-key rejection must happen while reading the raw object structure, before conversion into a map-like JSON object.
 
 ## 9. Decision
 
