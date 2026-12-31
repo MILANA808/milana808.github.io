@@ -11531,6 +11531,74 @@
         }
       ],
       "status": "scientific_passport_v1_merged; exact_main_sha_14_success_1_expected_skip_0_failures; t17_remains_open"
+    },
+    {
+      "id": "20261231T105409Z-SCIENTIFIC-PASSPORT-V1-1-ATLAS",
+      "timestamp_utc": "2026-12-31T10:54:09Z",
+      "actor": "AKSI",
+      "type": "scientific-passport-technical-atlas-publication",
+      "title": "AKSI Scientific Passport v1.1 expanded into a technical atlas and merged",
+      "user_request": "Пользователь повторно поручил подготовить полный научный рубеж AKSI: что доказано, что не доказано, все значимые функции, описание и ссылки для научного сообщества. Первая версия паспорта была обзорной; v1.1 расширена по историческому product baseline.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "source_commit": "12d4c57e57cc56e8e7f3746520b5409b7a29a279",
+      "pr": 547,
+      "actions": [
+        "Повторно изучен текущий паспорт v1.0, продуктовый baseline 2026-11-15, scientific foundations, repository unification map, README и актуальный дневник.",
+        "Проверены исходные разделы baseline с картой homepage controls, route families, data/storage, answer/knowledge modules, computation engines, AKSI Q, test families, partial/missing capabilities and non-claims.",
+        "Создана v1.1 technical atlas: каталог homepage control groups; route families; answer/knowledge/evidence modules; mathematics/simulation/research areas; AKSI Q components and missing compiler facilities; storage, backend, security, agent protocol, receipts; test coverage families; explicit capability status key.",
+        "Сохранена историческая дата product baseline; явно указано, что перечисление маршрутов/файлов не является live route-by-route audit и что наличие кода не означает интеграцию/production readiness.",
+        "PR #547 создан как Draft, содержимое перечитано из точного head SHA, переведён в Ready после проверки структуры и ограничений.",
+        "Все 8 PR check-runs на head SHA 923a7f948a7c20e25b6a3d392c0bb854589cec49 завершились SUCCESS; все head_sha совпали.",
+        "PR #547 merged squash; main ref подтверждён на 12d4c57e57cc56e8e7f3746520b5409b7a29a279.",
+        "На exact merge SHA получено 15 check-runs: 14 SUCCESS, 1 SKIPPED (условный failure-record), 0 FAILURE, 0 IN_PROGRESS; каждый head_sha совпал с merge SHA.",
+        "Deploy на exact merge SHA завершился SUCCESS; паспорт перечитан из main."
+      ],
+      "verified_facts": [
+        "Публичный паспорт v1.1: https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_SCIENTIFIC_PASSPORT.md.",
+        "PR #547 merged; merge commit и main SHA: 12d4c57e57cc56e8e7f3746520b5409b7a29a279.",
+        "PR head SHA 923a7f948a7c20e25b6a3d392c0bb854589cec49: 8/8 SUCCESS.",
+        "Merge SHA: 15 check-runs, 14 SUCCESS, 1 SKIPPED, 0 FAILURE, 0 IN_PROGRESS; deploy SUCCESS.",
+        "Паспорт описывает доказанные теоремы и их предпосылки отдельно от конечных экспериментов и исходного кода функций; T17 остаётся незавершённым."
+      ],
+      "limitations": [
+        "v1.1 расширяет документ на основе зафиксированного product baseline 2026-11-15; это не полный актуальный построчный аудит всех файлов, всех маршрутов, всех backend endpoints или внешних интеграций.",
+        "В baseline 212 HTML-файлов — исторический подсчёт на ветке/коммите, а не актуальное количество и не количество готовых функций.",
+        "Документный PR не менял математический код; Lean formal build/LeanChecker/axiom audit не запускались заново на документационном SHA. Формальные результаты ссылаются на собственные доказательные SHA и workflow.",
+        "Зелёные PR checks подтверждают применимые документные/product checks, а не каждую функцию из каталога и не научную истинность всех описанных модулей."
+      ],
+      "next_actions": [
+        "Считать v1.1 текущей публичной обзорной точкой; улучшать инвентарь только после фактического аудита конкретных маршрутов/модулей, не выдавая исторические списки за актуальные.",
+        "Продолжить T17 #545 как единственный открытый исследовательский поток; закрыть настоящую изоляцию discovery, blinded holdout и формальную связь runtime candidate с Lean certificate.",
+        "Следующий научный рубеж после T17 — transfer на действительно отличную семантику состояний, с заранее запечатанным holdout, негативными контролями, независимым воспроизведением и обзором литературы."
+      ],
+      "artifacts": [
+        {
+          "label": "AKSI Scientific Passport v1.1",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI_SCIENTIFIC_PASSPORT.md"
+        },
+        {
+          "label": "PR #547 — merged",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/547"
+        },
+        {
+          "label": "Exact merge SHA checks and deployment",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/12d4c57e57cc56e8e7f3746520b5409b7a29a279/checks"
+        },
+        {
+          "label": "Product baseline (historical detailed inventory)",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/docs/AKSI-PRODUCT-BASELINE-2026-11-15.md"
+        },
+        {
+          "label": "Research diary",
+          "url": "https://milana808.github.io/diary/"
+        },
+        {
+          "label": "Open T17 PR #545",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/545"
+        }
+      ],
+      "status": "scientific_passport_v1_1_merged_exact_main_14_success_1_expected_skip_0_failures_deploy_success; historical_product_inventory_boundaries_explicit"
     }
   ]
 }
