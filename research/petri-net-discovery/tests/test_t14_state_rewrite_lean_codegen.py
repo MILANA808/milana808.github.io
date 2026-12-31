@@ -48,6 +48,13 @@ def make_certificate(spec_bytes, **updates):
         "holdout_overlap_absent": True,
         "mutation_rejected": True,
         "linear_control_rejected": True,
+        "runtime_examples": [
+            {"move": move["name"], "before": state,
+             "after": [output["sign"] * state[output["source"]] for output in move["outputs"]]}
+            for state in [[11, 23], [13, 29], [17, 31], [19, 37], [23, 41], [29, 43], [31, 47], [37, 53],
+                          [41, 59], [43, 61], [47, 67], [53, 71], [59, 73], [61, 79], [67, 83], [71, 89]]
+            for move in spec["moves"]
+        ],
     }
     certificate.update(updates)
     certificate["certificate_sha256"] = hashlib.sha256(canonical_json(certificate)).hexdigest()
@@ -88,6 +95,9 @@ class StateRewriteLeanCodegenTests(unittest.TestCase):
         self.assertIn("| .flipY, (x, y) => (x, (-y))", lean)
         self.assertIn("| .swap, (x, y) => (y, x)", lean)
         self.assertIn("discoveredCertificate state", lean)
+        self.assertIn("theorem runtime_transition_examples_match", lean)
+        self.assertIn("#print axioms runtime_transition_examples_match", lean)
+        self.assertEqual(metadata["runtime_example_count"], 48)
         self.assertEqual(metadata["spec_sha256"], hashlib.sha256(self.spec_bytes).hexdigest())
 
     def test_rejects_certificate_payload_tampering(self):
@@ -134,3 +144,13 @@ class StateRewriteLeanCodegenTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_rejects_rehashed_certificate_with_tampered_runtime_transition(self):
+        certificate = make_certificate(self.spec_bytes)
+        certificate["runtime_examples"][0]["after"][0] += 1
+        certificate["certificate_sha256"] = hashlib.sha256(
+            canonical_json({k: v for k, v in certificate.items() if k != "certificate_sha256"})
+        ).hexdigest()
+        self.write_certificate(certificate)
+        with self.assertRaisesRegex(ValueError, "runtime example disagrees"):
+            generate_lean(self.certificate_path, self.spec_path)

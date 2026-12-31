@@ -110,7 +110,12 @@ function runTransferPilot() {
   const trainingKeys = new Set(trainingStates.map(stateKey));
   const holdoutOverlap = holdoutStates.filter(state => trainingKeys.has(stateKey(state)));
   if (holdoutOverlap.length !== 0) throw new Error('holdout state overlaps training states');
-  const holdoutRows = holdoutStates.flatMap(state => moves.map(move => transitionDelta(state, move.apply(state))));
+  const runtimeExamples = holdoutStates.flatMap(state => moves.map(move => ({
+    move: move.name,
+    before: [...state],
+    after: move.apply(state),
+  })));
+  const holdoutRows = runtimeExamples.map(example => transitionDelta(example.before, example.after));
   const holdoutResiduals = holdoutRows.map(row => residual(candidate, row));
   const holdoutPassed = holdoutResiduals.every(value => value === 0n);
   if (!holdoutPassed) throw new Error('quadratic certificate failed on a held-out rewrite transition');
@@ -138,6 +143,7 @@ function runTransferPilot() {
     holdout_passed: holdoutPassed,
     holdout_zero_residuals: holdoutResiduals.filter(value => value === 0n).length,
     holdout_overlap_absent: holdoutOverlap.length === 0,
+    runtime_examples: runtimeExamples,
     mutation_rejected: true,
     mutation_residual: String(mutationResidual),
     linear_control_rejected: linearControlRejected,

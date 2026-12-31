@@ -17,6 +17,7 @@ test('exact discovery transfers to quadratic invariant in integer rewrite semant
   assert.equal(report.training_nullity, 1);
   assert.deepEqual(report.coefficients, spec.reference_invariant_coefficients);
   assert.equal(report.holdout_transition_count, 48);
+  assert.equal(report.runtime_examples.length, 48);
   assert.equal(report.holdout_zero_residuals, 48);
   assert.equal(report.holdout_passed, true);
   assert.equal(report.holdout_overlap_absent, true);

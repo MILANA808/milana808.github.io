@@ -16,6 +16,13 @@ FEATURE_EXPRESSIONS = {
     "x*y": "(state.1 * state.2)",
     "y^2": "state.2 ^ 2",
 }
+FEATURE_EVALUATORS = {
+    "x": lambda x, y: x,
+    "y": lambda x, y: y,
+    "x^2": lambda x, y: x * x,
+    "x*y": lambda x, y: x * y,
+    "y^2": lambda x, y: y * y,
+}
 INTEGER = re.compile(r"(?:0|-[1-9][0-9]*|[1-9][0-9]*)")
 HEX_SHA256 = re.compile(r"[0-9a-f]{64}")
 
@@ -108,6 +115,23 @@ def render_moves(moves: list[dict[str, Any]]) -> tuple[str, str]:
     return constructors, "\n".join(equations)
 
 
+def lean_int(value: int) -> str:
+    return f"({value} : Int)" if value >= 0 else f"(-{abs(value)} : Int)"
+
+
+def lean_pair(state: list[int]) -> str:
+    return f"({lean_int(state[0])}, {lean_int(state[1])})"
+
+
+def render_runtime_examples(examples: list[dict[str, Any]], moves: list[dict[str, Any]]) -> str:
+    constructors = {move["name"]: move["lean_constructor"] for move in moves}
+    predicates = [
+        f"(applyMove .{constructors[example['move']]} {lean_pair(example['before'])} = {lean_pair(example['after'])})"
+        for example in examples
+    ]
+    return " ∧\n    ".join(predicates)
+
+
 def generate_lean(certificate_path: Path, spec_path: Path) -> tuple[str, dict[str, Any]]:
     certificate = strict_json(certificate_path.read_bytes())
     spec, spec_sha256 = read_spec(spec_path)
@@ -142,10 +166,43 @@ def generate_lean(certificate_path: Path, spec_path: Path) -> tuple[str, dict[st
     for flag in ("holdout_overlap_absent", "mutation_rejected", "linear_control_rejected"):
         if certificate.get(flag) is not True:
             raise ValueError(f"certificate negative/overlap gate failed: {flag}")
+    runtime_examples = certificate.get("runtime_examples")
+    if not isinstance(runtime_examples, list) or len(runtime_examples) != holdout_count:
+        raise ValueError("runtime example count does not match holdout transition count")
+    move_by_name = {move["name"]: move for move in spec["moves"]}
+    seen_examples: set[tuple[str, tuple[int, int]]] = set()
+    move_counts = {name: 0 for name in move_by_name}
+    candidate_values = [int(value) for value in coefficients]
+    for example in runtime_examples:
+        if not isinstance(example, dict) or example.get("move") not in move_by_name:
+            raise ValueError("runtime example references an unknown manifest move")
+        before, after = example.get("before"), example.get("after")
+        if not isinstance(before, list) or not isinstance(after, list) or len(before) != 2 or len(after) != 2:
+            raise ValueError("runtime example states must be integer pairs")
+        if any(type(value) is not int for value in before + after):
+            raise ValueError("runtime example coordinates must be integers")
+        move = move_by_name[example["move"]]
+        expected_after = [output["sign"] * before[output["source"]] for output in move["outputs"]]
+        if after != expected_after:
+            raise ValueError("runtime example disagrees with the manifest move relation")
+        key = (example["move"], tuple(before))
+        if key in seen_examples:
+            raise ValueError("duplicate runtime transition example")
+        seen_examples.add(key)
+        move_counts[example["move"]] += 1
+        before_features = [FEATURE_EVALUATORS[name](*before) for name in spec["feature_names"]]
+        after_features = [FEATURE_EVALUATORS[name](*after) for name in spec["feature_names"]]
+        delta = [right - left for left, right in zip(before_features, after_features, strict=True)]
+        if sum(weight * value for weight, value in zip(candidate_values, delta, strict=True)) != 0:
+            raise ValueError("runtime example has a nonzero discovered-certificate residual")
+    expected_per_move = holdout_count // len(move_by_name)
+    if holdout_count % len(move_by_name) or any(count != expected_per_move for count in move_counts.values()):
+        raise ValueError("runtime examples do not cover each manifest move evenly")
 
     constructors, move_equations = render_moves(spec["moves"])
     discovered = render_polynomial(coefficients, spec["feature_names"])
     reference_energy = render_polynomial(reference, spec["feature_names"])
+    runtime_examples_proposition = render_runtime_examples(runtime_examples, spec["moves"])
     lean = f"""import Mathlib
 
 namespace AksiStateRewriteTransfer
@@ -174,6 +231,10 @@ theorem discovered_certificate_eq_energy (state : State) :
   cases state with
   | mk x y => simp [discoveredCertificate, energy]
 
+theorem runtime_transition_examples_match :
+    {runtime_examples_proposition} := by
+  decide
+
 theorem step_preserves_energy (move : Move) (state : State) :
     energy (applyMove move state) = energy state := by
   cases move <;> cases state <;> simp [applyMove, energy]; ring
@@ -197,6 +258,7 @@ theorem discovered_certificate_preserves_sequence (state : State) (moves : List 
     _ = discoveredCertificate state := (discovered_certificate_eq_energy state).symm
 
 #print axioms discovered_certificate_eq_energy
+#print axioms runtime_transition_examples_match
 #print axioms step_preserves_energy
 #print axioms sequence_preserves_energy
 #print axioms discovered_certificate_preserves_sequence
@@ -208,6 +270,7 @@ end AksiStateRewriteTransfer
         "certificate_sha256": recorded_hash,
         "spec_sha256": spec_sha256,
         "coefficients": coefficients,
+        "runtime_example_count": len(runtime_examples),
     }
     return lean, metadata
 
