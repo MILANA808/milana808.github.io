@@ -4,11 +4,15 @@
   "sealed_experiment": {
     "executed": false,
     "workflow": ".github/workflows/aksi-t13-3-sealed-blind.yml",
-    "required_repository_secret": "AKSI_T13_HOLDOUT_CASES_JSON",
-    "blocker": "The repository secret must be supplied by the owner; the connected GitHub integration cannot create or inspect repository secrets.",
-    "claim": "No sealed holdout result exists."
+    "holdout_generator": "research/lattice-lab/t13_3_generate_holdout_cases.py",
+    "seed_source": "256-bit OS CSPRNG seed generated inside independent-evaluator job after discovery",
+    "case_count": 32,
+    "raw_holdout_uploaded": false,
+    "reproduction_seed_released_after_evaluation": true,
+    "blocker": "Revised workflow implementation is committed to the research branch; exact-commit training/discovery/evaluator run and artifacts are still pending.",
+    "claim": "No sealed holdout result exists until the evaluator job completes successfully."
   },
-  "reason": "The evaluator workflow requires the repository Actions secret AKSI_T13_HOLDOUT_CASES_JSON. The connected GitHub integration cannot create or inspect repository secrets, and no manual workflow run has yet produced a holdout evaluation.",
+  "reason": "The original owner-managed Actions secret dependency has been removed. The revised workflow generates fresh holdout cases inside the independent-evaluator job only after discovery; the first exact-commit run has not yet completed.",
   "implementation": {
     "discovery_engine": "research/structure-discovery/discovery.js",
     "training_adapter": "research/lattice-lab/t13_3_training_discovery.js",
@@ -34,11 +38,11 @@
     "transition_relation_discovered_and_publicly_validated": true
   },
   "pending": [
-    "Complete all required checks on the final PR head and merge only after they pass.",
-    "Keep the public validation cases separate from any future secret holdout.",
-    "Configure AKSI_T13_HOLDOUT_CASES_JSON with fresh independent cases.",
-    "Dispatch the sealed workflow from main and preserve the evaluator artifact and exact SHA.",
-    "Explore richer semantic features or a different mathematical problem; do not relabel stack-depth and triangular-index identities as new knowledge."
+    "Run the revised training, isolated discovery, and independent evaluator jobs on one exact commit.",
+    "Preserve the evaluation report, post-evaluation reproduction seed, manifest, and workflow URL.",
+    "Keep public validation cases separate from the ephemeral holdout.",
+    "Do not tune against the holdout and reuse it as a future test set.",
+    "A finite holdout pass is empirical validation only; any mathematical claim still requires Lean proof and independent review."
   ],
   "training_only_pilot": {
     "workflow_run": "https://github.com/MILANA808/milana808.github.io/actions/runs/51860425071",
