@@ -1,8 +1,8 @@
 # AKSI Scientific Passport
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Snapshot date:** 2026-12-31  
-**Status:** public research inventory; living document  
+**Status:** public scientific + technical atlas; living document  
 **Canonical repository:** https://github.com/MILANA808/milana808.github.io  
 **Public product:** https://milana808.github.io/  
 **Research diary:** https://milana808.github.io/diary/  
@@ -134,6 +134,137 @@ The following is a **component inventory**, not a claim that every feature is fu
 - Permission/permit, cryptographic and receipt-related components. Their presence does not imply a complete end-to-end security guarantee.
 
 For a broader dated inventory, see [AKSI Product Baseline](./AKSI-PRODUCT-BASELINE-2026-11-15.md), [Scientific Foundations](../research/AKSI_SCIENTIFIC_FOUNDATIONS.md), and [repository architecture](./AKSI_REPOSITORY_UNIFICATION.md). Those documents also record partial and missing capabilities.
+
+
+### 4.1 Main workspace — visible control inventory
+
+The dated product baseline records these homepage control groups and DOM anchors. This is a source inventory, not proof that every control was browser-tested on the current release.
+
+| Area | Controls / functions recorded | Evidence boundary |
+|---|---|---|
+| Home and system state | Home/hero, system state, core status | UI surface; status semantics require live checks |
+| Universe visualisation | Universe field/canvas, world core/status | Visualisation surface; not a validated physical model |
+| Progress | XP, mission count, memory count, online count, rank, progress label/bar | Product counters; do not interpret as scientific performance metrics |
+| Chat | Chat log, input/form, status, microphone control | Main interaction surface; voice/provider availability is environment-dependent |
+| Local model | Model status, selector, load/unload, progress and status | Optional WebLLM path; compatible browser/WebGPU, memory and model download required |
+| Evidence and proof | Evidence panel, prove-answer action, verify/download passport, proof output | Evidence/receipt UI; does not establish that every answer is formally proved |
+| Memory | Remember-turns, clear-memory, key/value form, memory list | Explicit local memory controls; origin/device-local storage |
+| External connections | Web-source toggle, backend toggle | Opt-in external retrieval/backend path; not proof of provider availability |
+| Health and events | Refresh health, health list, voice health, export log, event log | Operational diagnostics and logs, not a guarantee of service health |
+| Missions and modules | Mission list and module surfaces | Product organization; each module has its own maturity |
+| Diagnostics | Run diagnostics, answer self-test, diagnostic output | Self-tests cover only their encoded assertions |
+| Preferences | Sound toggle | Local UX preference |
+
+### 4.2 Route and portal map
+
+The product baseline enumerated these route families in the homepage link graph. They are grouped here so reviewers can navigate the project; route presence is not an end-to-end acceptance claim.
+
+| Route family | Routes recorded in the baseline |
+|---|---|
+| Work and assistant | `/workspace/`, `/personal-intelligence/`, `/chat/`, `/aksi-agent/`, `/aksi-one/`, `/infinity/` |
+| Research and intelligence | `/research/`, `/core/`, `/training-lab/`, `/neural-lab/`, `/aixi-lab/`, `/world-lab/`, `/reality-engine/`, `/counterfactual-lab/` |
+| Language and runtime | `/aksi-q-studio/`, `/runtime/`, `/whole/`, `/kernel/`, `/context-compiler/` |
+| Knowledge and evidence | `/search/`, `/evidence/`, `/evidence-lifecycle/`, `/proof/`, `/verify/`, `/receipt/`, `/trace/`, `/seal/`, `/trust/` |
+| Mathematics and simulation | `/aksi-lab/`, `/math-ai.html`, `/quantum/`, `/quantum-lab/`, `/quantum-mind/`, `/field/` |
+| Other experiments and product areas | `/local-ai/`, `/llm/`, `/superpose/`, `/globe/`, `/matrix/`, `/aksi-exchange/`, `/quant/`, `/enterprise/`, `/offer/`, `/lifecore/` |
+
+The baseline counted 212 HTML files at its inspected 2026-11-15 snapshot. That count includes demos, legacy routes and experiments; it is not a current route count and not a count of production-ready features. No claim is made that every listed portal is integrated with the main chat or backend.
+
+### 4.3 Knowledge, answer and evidence functions
+
+| Component / surface | Function represented in source | Current evidence classification |
+|---|---|---|
+| `aksi-answer-router.js` | Routes weather, symbolic requests, semantic graph answers, local knowledge and other handlers; source-oriented answer path and no-source wording | Implemented routing code; answer quality and abstention need benchmarked evaluation |
+| `aksi-native-language-core.js` | Constrained language composition over local semantic structures | Bounded native generator, not a trained general-purpose LLM |
+| `aksi-semantic-reasoning.js` | Explicit concept lookup, aliases, definitions and typed relations | Curated graph reasoning; limited to encoded knowledge |
+| `aksi-symbolic-inference.js` | Facts/rules inference and proof traces | Rule-engine behavior for explicitly supplied facts and rules |
+| `aksi-knowledge-base.js` | Local knowledge records and query routing | Local corpus lookup; coverage depends on stored records |
+| `aksi-rag.js` | Local document retrieval and context assembly | Cosine-style retrieval; hash-based lexical fallback is not a neural embedding |
+| `aksi-web-evidence.js` | Wikipedia/Crossref retrieval, source URLs and cache | Source discovery only; retrieved content is marked unverified until separately checked |
+| `aksi-weather.js` | Weather provider adapter | External, availability/network-dependent integration |
+| Dialogue/cognitive orchestration | `aksi-dialogue-intelligence.js`, `aksi-cognitive-core.js`, `aksi-unified-adaptive-core.js` | Components exist; not established as one end-to-end validated reasoning engine |
+| Evidence Passport and receipts | Evidence records, proof/receipt/trace data and download/verification surfaces | Provenance/integrity recording; does not prove truth or entailment |
+
+### 4.4 Computation, mathematics and simulation
+
+| Component / area | Function represented | Boundary |
+|---|---|---|
+| `aksi-calculator.js`, `aksi-math.js`, `aksi-math-practice.js` | Deterministic arithmetic and math utilities/practice | Not a complete computer algebra system |
+| Structure Discovery | Exact integer/rational linear algebra and bounded invariant-candidate search | Specific algorithmic classes; not arbitrary theorem discovery |
+| Lean 4 proof modules | Machine-checked statements about explicitly defined relations and finite certificates | Only the theorem statements, assumptions and exact commits that passed the proof gates are proved |
+| Lattice Lab | Discrete lattice and integer-structure experiments | Research surface; each result requires its own proof/benchmark |
+| Petri-net research | Transition systems, weighted conservation and invariant experiments | Generic conservation theorem is conditional on each transition's weighted sum being zero; discovery pilot is finite evidence |
+| Finite-state parity research | Fixed Boolean protocol, exact candidate/witness generation and finite rank/nullspace certificates | T15/T16 are tied to the fixed protocol/matrix; no generic discovery completeness theorem |
+| T17 list permutation | Adjacent-swap conservation of sum and sum of squares; finite rank/kernel fixture | PR #545 remains unaccepted; blinded holdout and runtime-to-Lean certificate bridge are missing |
+| Geometry/topology | `aksi-geometric-knowledge-core.js`, `aksi-dna-topology-engine.js` | Exploratory structural engines; no broad scientific validation claimed |
+| Bayesian-style routing | `aksi-wave-bayesian-engine.js` hashed/Fourier-style intent features, softmax-like normalization and thresholds | Routing score only; not calibrated probability of correctness |
+| Counterfactual/reality | `aksi-counterfactual.js`, `reality-engine/`, `counterfactual-lab/` | Scenario/decision-analysis experiments; not validated causal inference about the real world |
+| Virtual World Lab | Deterministic toy energy-balance model, parameters, repeatable seed, local history, JSON export and hypothesis checks | Illustrative toy model; no calibrated city telemetry, grid constraints or validated forecast |
+| Quantum simulator | JavaScript/Python classical state-vector simulation for bounded systems; Python implementation caps at 10 qubits in the baseline | Classical emulation only; no quantum hardware or quantum advantage |
+
+### 4.5 AKSI Q language and runtime
+
+The repository's language work includes separate components and profiles:
+
+- `aksi_lexer.py`: bounded lexer with source spans, line/column locations, comments, escapes, newline tokens and token limits.
+- `aksi_parser.py`: legacy Pratt expression parser used by the Python reference interpreter.
+- `aksi_frontend.py`: recursive-descent declaration parser plus Pratt expressions and source-spanned syntax nodes.
+- `aksi_q.py`: Python reference interpreter with deterministic math, vectors/complex values, semantic facts/relations and classical state-vector simulation.
+- `aksi-ui.js`: separate bounded declarative UI grammar and safe DOM renderer.
+- `conformance/common-v1.json`: shared fixtures for browser/Python runtime comparisons.
+- Examples: `first.aksi`, `quantum.aksi`, `homepage.aksiui`.
+- Tests cover lexer, front-end parser, expression runtime, semantic export, runtime fixture parity and quantum state-vector parity.
+
+**Not yet a unified production toolchain:** the new lexer/front-end is not the sole parser used by every runtime. The legacy expression parser and UI profile remain separate. The baseline did not establish a shared complete type checker, name resolver, module/package loader, async/effect checker, bytecode/WASM compiler, self-hosting compiler, or production homepage rewritten in AKSI Q.
+
+### 4.6 Storage, external services, security and execution
+
+| Area | What is present | What must not be inferred |
+|---|---|---|
+| Semantic graph | Canonical concepts, aliases, definitions, typed relations and export bridge | Not open-domain understanding |
+| Symbolic facts/rules | Explicit fact/rule store and inference traces | No inference beyond encoded premises |
+| Browser RAG | Up to 500 local documents in the inspected implementation; vector-like cosine retrieval and deterministic hashed bag-of-words fallback | Not guaranteed semantic recall or citation entailment |
+| Optional embeddings | Dynamic Transformers.js MiniLM import from CDN | Requires network/model download; optional path |
+| Conversation memory | IndexedDB with localStorage fallback | Local to browser origin/device; not automatic cloud sync |
+| AKSI Q memory | Separate browser/runtime memory profile | Separate from main conversation memory; requires its own privacy/conformance checks |
+| Web evidence cache | Local cache and Wikipedia/Crossref providers; retrieved evidence labelled unverified | Retrieval does not validate a source's claim |
+| Backend | Optional Python/FastAPI-related code in `backend/` and `runtime/backend/` | Not automatically connected or live merely because source exists |
+| Agent protocol/network | Agent-to-agent protocol endpoint and public agent-network directory surfaces | Smoke tests cover only the exercised paths |
+| Crypto and seals | `aksi-crypto-provider.js`, `aksi-seal.js`, trust/permit/kernel modules | Presence is not a complete threat-model or secure-key-custody audit |
+| Permissions and policy | Permit/policy/kernel and external-action approval surfaces | End-to-end enforcement must be tested per action and integration |
+| Receipts and traces | Structured execution/evidence records and hashes/signatures | Integrity/provenance is not proof of truth, authorship or correctness |
+| Credentials | Example environment templates and key-store modules | Secrets must not be published; storage design requires independent security review |
+
+No end-to-end differential privacy implementation, complete browser-compromise/XSS protection guarantee, or universal secure key custody has been established by this inventory.
+
+### 4.7 Test and verification coverage map
+
+The baseline identifies test families for:
+- answer generation, answer quality, routing and integration;
+- semantic reasoning, symbolic inference and knowledge-base routing;
+- calculator and math practice;
+- native language core and dialogue intelligence;
+- browser AKSI Q, isolated Q Studio, declarative UI and Python reference runtime;
+- crypto provider, integrity key storage, CSPRNG labels and channel security;
+- Evidence Passport and evidence lifecycle;
+- self-tool safety, backend isolation and workspace/UI contracts;
+- weather, research lab, discovery engine and WebLLM evidence context;
+- neural/cognitive/geometry/topology/Bayesian experiments;
+- Python tests under `aksi-language/tests/`, `backend/`, `runtime/` and `aksi-quantum-ai/`.
+
+These are **test families found in the repository**, not a claim that every test is executed in every CI run. The baseline's historical AKSI Q workflow passed a specific set of UI/Studio, Python interpreter/front-end, examples, fixture parity and quantum state-vector parity checks on its recorded commit. It does not prove all tests, routes, backends or product functions.
+
+For current status, use the exact commit's [GitHub Checks](https://github.com/MILANA808/milana808.github.io/commits/main) and linked workflow artifacts. Do not reuse historical green checks as evidence for a newer SHA.
+
+### 4.8 Capability status key
+
+- **Formally proved:** a Lean theorem compiled under the project's accepted proof policy; claim remains limited to the exact formal statement and assumptions.
+- **Experimentally observed:** finite test/benchmark/holdout result; does not imply a universal theorem.
+- **Implemented component:** source code exists for a bounded function; integration and reliability may remain unverified.
+- **Partial / experimental:** prototype, optional provider, separate runtime profile or incomplete integration.
+- **Not established / not implemented:** no qualifying implementation or validation was identified in the inspected baseline.
+
+The detailed dated baseline remains the source for the underlying route/control/file inventory: [AKSI Product Baseline](./AKSI-PRODUCT-BASELINE-2026-11-15.md). Its inspection date and branch are historical and must remain visible; do not present its file counts or route inventory as a live audit.
 
 ## 5. What is not yet demonstrated
 
