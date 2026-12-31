@@ -12252,6 +12252,58 @@
         }
       ],
       "status": "exact_head_audited_no_workflow_runs_returned; no_independent_review; T14_js_parser_not_reusable_as_bounded_Lean_parser; PR_draft_unmerged"
+    },
+    {
+      "id": "20261231T-T18-BOUNDED-PARSER-CONTRACT",
+      "timestamp_utc": "2026-12-31T13:50:55Z",
+      "actor": "AKSI",
+      "type": "bounded-parser-design-contract",
+      "title": "T18 schema extended with a single-pass bounded parser contract",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "e976a7e9ca2fc8092c518026edd0cbc219de732d",
+      "actions": [
+        "Re-read the current T18 certificate schema and design document at the exact PR head before changing the schema.",
+        "Added section 6.2 specifying one bounded recursive-descent parser that constructs the typed certificate directly and does not call Lean.Json.parse on untrusted input.",
+        "Specified provisional byte, dimension, depth, token, key/string, rational-digit and integer-token limits with explicit enforcement points.",
+        "Specified decoded-key duplicate detection, including escaped-equivalent names, strict JSON string handling, integer-only schema number grammar, exact object allowlists, and typed uniqueness variants.",
+        "Added adversarial boundary tests for parser grammar, UTF-8, duplicate keys, nesting, token counts, string lengths, rational lengths, and valid certificate shapes.",
+        "Verified the updated schema file at the resulting commit and re-fetched PR #549 to confirm the branch head. Queried exact-SHA pull_request and push workflow runs."
+      ],
+      "verified_facts": [
+        "The schema file at commit e976a7e9ca2fc8092c518026edd0cbc219de732d has blob d9697a390cf96aff0322e04256e093af03d7f3ee and contains the new parser contract section.",
+        "The new section explicitly marks all proposed parser limits provisional pending pinned Lean 4.34.1 benchmarks, tests, and independent review.",
+        "PR #549 remains open and Draft at the branch head after the schema change.",
+        "No workflow runs were returned for exact commit e976a7e9ca2fc8092c518026edd0cbc219de732d for either pull_request or push."
+      ],
+      "limitations": [
+        "This is a design contract only; no parser implementation or benchmark was added.",
+        "The proposed limits are not validated and may be changed after measured results.",
+        "No independent reviewer, independent evaluator, sealed holdout, Lean theorem, or T18 runtime implementation is evidenced.",
+        "Zero returned workflow runs is neither a pass nor a failure."
+      ],
+      "next_actions": [
+        "Obtain independent review of the finite model and parser contract before freezing the schema.",
+        "Implement the parser only after review, using the pinned Lean 4.34.1 APIs and measuring rejection-before-allocation behavior.",
+        "Build the independent evaluator and sealed holdout workflow as separate trust domains.",
+        "Prove the finite rational expectation theorem and uniqueness theorem in Lean, then run all mandatory checks on one exact SHA."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Parser contract schema at exact commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/e976a7e9ca2fc8092c518026edd0cbc219de732d/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        },
+        {
+          "label": "Exact commit checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/e976a7e9ca2fc8092c518026edd0cbc219de732d/checks"
+        }
+      ],
+      "status": "single_pass_bounded_parser_contract_added_as_proposal; limits_provisional; no_implementation_or_independent_review; PR_draft_unmerged"
     }
   ]
 }
