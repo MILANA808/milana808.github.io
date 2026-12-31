@@ -16,7 +16,10 @@ if (payload.schema !== 'aksi.t17-list-feasibility.v1' ||
   throw new Error('candidate artifact schema or coefficient shape is invalid');
 }
 const candidates = payload.candidates.map(c => c.map(BigInt));
-const seed = crypto.randomBytes(32);
+const suppliedSeed = process.argv[3];
+const seedHex = suppliedSeed ?? crypto.randomBytes(32).toString('hex');
+if (!/^[0-9a-f]{64}$/.test(seedHex)) throw new Error('seed must be exactly 32 bytes encoded as lowercase hex');
+const seed = Buffer.from(seedHex, 'hex');
 const seedCommitment = crypto.createHash('sha256').update(seed).digest('hex');
 const mask = (1n << 64n) - 1n;
 let state = seed.readBigUInt64BE(0) || 1n;
@@ -83,6 +86,7 @@ console.log(JSON.stringify({
   trialsPerPosition: trialsPerPosition,
   negativeControls: 'passed',
   seedCommitmentSha256: seedCommitment,
-  seedDisclosed: false,
+  seedHex,
+  seedDisclosedAfterEvaluation: true,
   scope: 'post-discovery randomized holdout in a separate evaluator process; not an external or trusted third-party audit'
 }, null, 2));
