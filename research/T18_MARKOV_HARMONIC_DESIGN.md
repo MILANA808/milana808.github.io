@@ -19,7 +19,7 @@ The distinction must remain explicit in code, certificates, UI and scientific cl
 ## 2. Prior-art review and classification
 
 The mathematical ingredients are established:
-- Harmonic functions of finite Markov chains and the connection to martingales are standard; a finite-state reference gives the harmonic equation (Ph=h) and the conditional-expectation identity (\\mathbb{E}[h(X_{t+1})\\mid X_t]=h(X_t)): https://quantecon.github.io/book-networks.mystmd/ch-mcs/
+- Harmonic functions of finite Markov chains and the connection to martingales are standard; a finite-state reference gives the harmonic equation (Ph=h) and the conditional-expectation identity (E[h(X_{t+1}) | X_t] = h(X_t)): https://quantecon.github.io/book-networks.mystmd/ch-mcs/
 - For finite Markov chains, hitting probabilities solve a harmonic/Dirichlet equation on non-boundary states: https://people.math.wisc.edu/~roch/mdp/roch-mdp-chap3.pdf
 - Mathlib 4 provides measure-valued Markov kernels and the `IsMarkovKernel` interface: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Kernel/Defs.html
 - For this first exact finite experiment, a rational matrix on `Fin n` is a deliberately smaller algebraic model; importing the full measure-theoretic kernel API is optional and must not be confused with having formalized stochastic processes.
