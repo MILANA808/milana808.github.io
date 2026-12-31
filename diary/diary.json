@@ -11907,6 +11907,50 @@
         }
       ],
       "status": "t18_design_document_created_on_isolated_branch; stochastic_semantics_selected_for_further_design; no_implementation_or_novelty_claim"
+    },
+    {
+      "id": "20261231T124029Z-T18-EXACT-FIXTURES",
+      "timestamp_utc": "2026-12-31T12:40:29Z",
+      "actor": "AKSI",
+      "type": "exact-rational-fixture-check",
+      "title": "T18 preliminary rational Markov fixtures solved exactly; blind holdout remains separate",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "actions": [
+        "Constructed two small public development fixtures for the finite rational Markov-kernel design.",
+        "Checked every transition row sums exactly to one and computed exact harmonic candidates using rational arithmetic.",
+        "Fixture A: four states, absorbing endpoints 0 and 3, candidate [0, 3/5, 9/10, 1], transient Dirichlet matrix determinant 5/6.",
+        "Fixture B: five states, absorbing endpoints 0 and 4, candidate [0, 3/8, 3/4, 15/16, 1], transient Dirichlet matrix determinant 2/3.",
+        "Verified exact residual P*h-h is the zero vector for both fixtures and the nonzero determinants establish uniqueness of the interior solution for the fixed boundary values.",
+        "Added both examples to research/T18_MARKOV_HARMONIC_DESIGN.md and explicitly marked them public development fixtures, excluded from any future sealed holdout."
+      ],
+      "verified_facts": [
+        "Fixture A row sums are all 1; P*h equals h exactly; det(I-Q)=5/6.",
+        "Fixture B row sums are all 1; P*h equals h exactly; det(I-Q)=2/3.",
+        "The candidates are nonconstant rational vectors satisfying the absorbing boundary values.",
+        "These are finite exact arithmetic checks, not Lean theorems or independent external reproductions."
+      ],
+      "limitations": [
+        "No Lean implementation or proof exists yet.",
+        "The examples do not establish a general discovery solver, measure-theoretic martingale, or hitting-probability representation.",
+        "Both fixtures are public and must never be treated as sealed holdout."
+      ],
+      "next_actions": [
+        "Design a third, independently generated topology for the sealed holdout; do not expose its seed or matrix to discovery.",
+        "Specify the certificate schema and independent evaluator before implementing the solver.",
+        "Formalize only after the exact fixture and proof boundary are stable."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 design document",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "T18 design PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "status": "two_public_exact_rational_fixtures_checked; unique_nonconstant_dirichlet_solutions; no_lean_proof; no_sealed_holdout"
     }
   ]
 }
