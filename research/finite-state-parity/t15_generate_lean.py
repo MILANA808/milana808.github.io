@@ -87,13 +87,13 @@ theorem polynomial_zero_iff_invariant (state : State) :
     discoveredPolynomial state = 0 ↔ invariant state := by
   cases state with
   | mk x0 x1 x2 x3 parity =>
-      cases x0 <;> cases x1 <;> cases x2 <;> cases x3 <;> cases parity <;> simp [invariant, parityData, bitNat, bitInt, discoveredPolynomial] <;> decide
+      cases x0 <;> cases x1 <;> cases x2 <;> cases x3 <;> cases parity <;> simp [invariant, parityData, bitNat, bitInt, discoveredPolynomial]
 
 theorem step_preserves (state : State) (move : Move) :
     invariant state → invariant (step state move) := by
   cases state with
   | mk x0 x1 x2 x3 parity =>
-      cases move <;> cases x0 <;> cases x1 <;> cases x2 <;> cases x3 <;> cases parity <;> simp [invariant, parityData, bitNat, step] <;> decide
+      cases move <;> cases x0 <;> cases x1 <;> cases x2 <;> cases x3 <;> cases parity <;> simp [invariant, parityData, bitNat, step]
 
 theorem sequence_preserves (state : State) (moves : List Move) :
     invariant state → invariant (runSequence state moves) := by

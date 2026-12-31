@@ -23,6 +23,7 @@ class T15LeanCodegenTests(unittest.TestCase):
         self.assertIn("theorem recovered_coefficients_match", lean)
         self.assertIn("theorem polynomial_zero_iff_invariant", lean)
         self.assertIn("simp [invariant, parityData, bitNat, bitInt, discoveredPolynomial]", lean)
+        self.assertNotIn("<;> decide", lean)
         self.assertIn("theorem polynomial_sequence_preserves", lean)
         self.assertIn("#print axioms polynomial_sequence_preserves", lean)
     def test_rejects_candidate_from_another_training_artifact(self):
