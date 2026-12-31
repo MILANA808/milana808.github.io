@@ -20,6 +20,8 @@ permissions:
   actions: read
 jobs:
   training:
+    env:
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -32,6 +34,7 @@ jobs:
         run: |
           python research/lattice-lab/t13_3_build_features.py \
             --cases research/lattice-lab/t13_3_training_cases.json \
+            --revision "$SOURCE_HEAD_SHA" \
             --output /tmp/aksi-t13-3-training.json
       - uses: actions/upload-artifact@v4
         with:
@@ -64,6 +67,8 @@ jobs:
 
   independent-evaluator:
     needs: discovery
+    env:
+      SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -84,7 +89,7 @@ jobs:
             --seed-output /tmp/aksi-t13-3-holdout-seed.txt \
             --metadata-output /tmp/aksi-t13-3-holdout-metadata.json \
             --count 32 \
-            --revision "$GITHUB_SHA"
+            --revision "$SOURCE_HEAD_SHA"
           python research/lattice-lab/t13_3_build_features.py \
             --cases /tmp/aksi-t13-3-holdout-cases.json \
             --output /tmp/aksi-t13-3-holdout.json
