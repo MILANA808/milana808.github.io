@@ -154,7 +154,7 @@ The following values are a concrete review proposal derived from the v1 dimensio
 | Nesting depth | 8 containers | Before entering a container |
 | Parser work units | 4,096 | Before each value or object-key token |
 | Decoded object-key UTF-8 bytes | 64 | While decoding a key |
-| Decoded JSON string UTF-8 bytes | 256 | While decoding a string |
+| Decoded JSON string UTF-8 bytes | 257 | While decoding a string |
 | Rational numerator/denominator digits | 256 ASCII digits | Before bigint construction |
 | JSON integer token length | 2 digits for v1 schema integers | Before numeric conversion |
 | Inverse witness dimensions | at most 6 × 6 | Before witness allocation |
@@ -171,7 +171,7 @@ The JSON grammar accepted by this parser is intentionally narrower than general 
 
 ### Parser state machine
 
-Maintain a cursor into the bounded decoded input, a monotone parser-work counter, and current container depth. The 4,096 work-unit budget is defined exactly as follows: increment once immediately before parsing each JSON value (an object, array, string, boolean, null, or number), and once immediately before decoding each object key. Thus container values count once, each array element counts as its own value, and object keys count separately. Whitespace, commas, colons, and closing delimiters do not consume work units. Check the counter before processing the corresponding value/key; reject the 4,097th unit. Independently enforce the raw-byte, string/key, dimensions, and depth limits. The root object has depth 1; entering a ninth nested container is rejected, while depth 8 is accepted. The parser has mutually recursive routines for value, object, array, and string. A failed parse returns a structured error and no partial certificate.
+Maintain a cursor into the bounded decoded input, a monotone parser-work counter, and current container depth. The 4,096 work-unit budget is defined exactly as follows: increment once immediately before parsing each JSON value (an object, array, string, boolean, null, or number), and once immediately before decoding each object key. Thus container values count once, each array element counts as its own value, and object keys count separately. Whitespace, commas, colons, and closing delimiters do not consume work units. Check the counter before processing the corresponding value/key; reject the 4,097th unit. Independently enforce the raw-byte, string/key, dimensions, and depth limits. The root object has depth 1; entering a ninth nested container is rejected, while depth 8 is accepted. For the current v1 schema, a maximum-shape certificate uses at most 371 work units: root object and keys (8), three scalar root values (3), the 8×8 transition subtree (201), the two-boundary subtree (15), the 8-value observable subtree (25), and a claimed uniqueness witness over the six interior states (119). This is the maximum because increasing the boundary count reduces the inverse-witness dimension, while reducing n reduces the dense transition and observable subtrees. Therefore 4,096 is a defensive hard cap, not a count reachable by a structurally valid v1 certificate. The parser test suite must assert that the maximum-shape v1 fixture stays at or below 371 and test the counter's 4,095/4,096/4,097 boundary in isolation. The parser has mutually recursive routines for value, object, array, and string. A failed parse returns a structured error and no partial certificate.
 
 For each object:
 1. Require an opening brace and increment/check depth.
@@ -191,7 +191,7 @@ For each array:
 
 For each string:
 - Decode escapes directly, including the JSON escape table and valid UTF-16 surrogate pairs; reject lone high/low surrogates.
-- Enforce decoded UTF-8 byte length incrementally, before appending beyond the cap.
+- Enforce decoded UTF-8 byte length incrementally, before appending beyond 257 bytes. The 257-byte cap accommodates a canonical negative numerator with 256 digits plus its leading minus sign.
 - For rational strings, accept only ASCII bytes matching the canonical integer grammar and check digit count before constructing arbitrary-precision integers.
 - For schema keys, compare decoded values, not their raw source slices.
 
@@ -212,9 +212,9 @@ The test corpus must assert both rejection and the intended error class. At mini
 - leading-zero integer, negative zero, decimal, exponent, plus sign, and overlong schema integer;
 - raw byte length at 262,143 / 262,144 / 262,145 bytes;
 - depth at 7 / 8 / 9 containers;
-- token count at 4,095 / 4,096 / 4,097;
+- parser-work counter primitive at 4,095 / 4,096 / 4,097 synthetic increments (an isolated counter-unit test, not a schema-valid certificate);
 - key length at 63 / 64 / 65 decoded UTF-8 bytes;
-- ordinary string length at 255 / 256 / 257 decoded UTF-8 bytes;
+- decoded JSON string length at 256 / 257 / 258 UTF-8 bytes;
 - rational digit count at 255 / 256 / 257 before bigint construction;
 - BOM, invalid leading byte, isolated continuation byte, truncated multi-byte sequence, overlong UTF-8, and encoded surrogate;
 - missing separator, trailing comma, extra top-level value, and trailing garbage;
