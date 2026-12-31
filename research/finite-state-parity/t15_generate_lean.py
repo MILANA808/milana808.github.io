@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
 from t15_finite_state_protocol import (
-    independent_nullspace, rank, strict_json
+    independent_nullspace, primitive, rank, strict_json
 )
 
 FEATURE_NAMES = [f"f{index:02d}" for index in range(16)]
@@ -52,7 +52,7 @@ def generate(training_bytes: bytes, candidate_bytes: bytes) -> str:
         raise ValueError("T15 candidate feature order mismatch")
     if candidate.get("rank") != 15 or candidate.get("nullity") != 1:
         raise ValueError("T15 candidate must report rank 15 and nullity 1")
-    coefficients = parse_coefficients(candidate)
+    coefficients = primitive(parse_coefficients(candidate))
     independently_recovered = independent_nullspace(rows, width=16)
     if coefficients != independently_recovered:
         raise ValueError("candidate differs from the independently recomputed exact nullspace")

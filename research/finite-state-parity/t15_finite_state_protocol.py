@@ -152,6 +152,10 @@ def evaluate(training, candidate_report, seed):
     raw_candidate = candidate_report.get("coefficients")
     if not isinstance(raw_candidate, list) or len(raw_candidate) != 16:
         raise ValueError("candidate coefficient vector has the wrong width")
+    if any(isinstance(value, bool) or not isinstance(value, (int, str)) for value in raw_candidate):
+        raise ValueError("candidate coefficients must be exact integers or decimal strings")
+    if any(isinstance(value, str) and not value.lstrip("-").isdigit() for value in raw_candidate):
+        raise ValueError("candidate coefficients must be canonical decimal integers")
     candidate = primitive([int(value) for value in raw_candidate])
     if candidate != expected:
         raise ValueError("candidate differs from the independently recomputed exact nullspace")

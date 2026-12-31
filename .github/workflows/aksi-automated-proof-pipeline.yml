@@ -245,10 +245,10 @@ jobs:
           text = Path("t15-parity-axioms.log").read_text(encoding="utf-8")
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           names = (
-                  "AksiT15ParityProtocol.training_rows_shape",
-            "AksiT15ParityProtocol.training_rows_annihilated",
-            "AksiT15ParityProtocol.recovered_coefficients_width",
-            "AksiT15ParityProtocol.polynomial_zero_iff_invariant",
+              "AksiT15ParityProtocol.training_rows_shape",
+              "AksiT15ParityProtocol.training_rows_annihilated",
+              "AksiT15ParityProtocol.recovered_coefficients_width",
+              "AksiT15ParityProtocol.polynomial_zero_iff_invariant",
               "AksiT15ParityProtocol.step_preserves",
               "AksiT15ParityProtocol.sequence_preserves",
               "AksiT15ParityProtocol.polynomial_step_preserves",
