@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
 from t15_finite_state_protocol import (
-    canonical_bytes, independent_nullspace, rank, strict_json
+    independent_nullspace, rank, strict_json
 )
 
 FEATURE_NAMES = [f"f{index:02d}" for index in range(16)]
@@ -37,6 +37,10 @@ def generate(training_bytes: bytes, candidate_bytes: bytes) -> str:
     rows = training.get("transition_delta_rows")
     if not isinstance(rows, list) or len(rows) != 15:
         raise ValueError("T15 training must contain exactly 15 transition rows")
+    if any(not isinstance(row, list) or len(row) != 16 or
+           any(isinstance(value, bool) or not isinstance(value, int) for value in row)
+           for row in rows):
+        raise ValueError("T15 training rows must be 16-wide exact integer vectors")
     if rank(rows, width=16) != 15:
         raise ValueError("T15 training matrix must have exact rank 15")
     training_hash = hashlib.sha256(training_bytes).hexdigest()
