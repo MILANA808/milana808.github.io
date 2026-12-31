@@ -10927,6 +10927,90 @@
         }
       ],
       "status": "5226906c_exact_sha_26_checks_25_success_1_expected_skip_0_failures; transfer_pipeline_and_all_mandatory_jobs_passed; new_diary_commit_revalidation_pending"
+    },
+    {
+      "id": "20261231T-T14-SHARED-SEMANTICS-EXACT-HEAD",
+      "timestamp_utc": "2026-12-31T04:08:28Z",
+      "actor": "AKSI",
+      "type": "shared-spec-refinement-and-exact-head-verification",
+      "title": "T14: one declarative rewrite spec now drives JS and Lean; adversarial codegen tests and exact-SHA CI passed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "6eee2ad18dbe09ff99eee003b28b4358e68a9ba6",
+      "workflow_run_ids": [
+        52898423073,
+        52898423074,
+        52898423123,
+        52898423141
+      ],
+      "actions": [
+        "Продолжена следующая задача из T14: устранить раздельное ручное описание runtime JS moves и Lean moves, добавить проверки против подмены сертификата и спецификации.",
+        "Добавлен t14_state_rewrite_spec.json как единый декларативный источник: state arity, feature basis, reference invariant coefficients, move names, Lean constructors, signed coordinate mappings.",
+        "JavaScript transfer runner теперь читает общий manifest, валидирует signed coordinate permutations, исполняет moves через общий interpreter и включает raw manifest SHA-256 в discovery certificate.",
+        "Python Lean generator теперь принимает --spec, проверяет spec SHA-256, semantic family, exact feature ordering, canonical bounded coefficients, reference invariant equality, rank/nullity, zero residuals for all holdout transitions, no-overlap and negative-control flags.",
+        "Lean Move constructors and applyMove equations now emitted from the same manifest instead of a separately maintained hard-coded list; generated Lean module compiled with warningAsError.",
+        "Added seven Node tests and seven Python codegen unit tests. Python tests include valid codegen, certificate payload tampering, rehashed wrong candidate, spec tampering after certificate creation, feature-order tampering, invalid move index and failed holdout gate.",
+        "First commit 516fa6412f4791dddde8a33f23968e8d7d4e3e8f failed early in the Node suite: constructor-case validator incorrectly required uppercase first letter, while Lean constructors are flipX/flipY. The workflow log showed 5/6 tests passed and one validation failure; no theorem or Lean build failure occurred.",
+        "Fixed both JS and Python constructor regexes to accept the actual lower-camel Lean constructors, and added explicit sys.path setup for the Python test import. New exact SHA 6eee2ad18dbe09ff99eee003b28b4358e68a9ba6 passed.",
+        "Inspected full logs on exact SHA 6eee: 26 check-runs, 25 SUCCESS, one expected SKIPPED, zero failures; every head_sha matched. Main Lean build, LeanChecker, 1,528 declaration axiom audit, six Petri theorem checks, generated shared-spec certificate compile, POP audit, Python DFS trace compile and placeholder scan passed.",
+        "Node test suite passed 7/7; Python adversarial codegen suite passed 7/7. Petri benchmark passed 25/25 matrices and sealed Petri holdout passed all evaluator stages.",
+        "Added this diary entry. The diary commit changes PR HEAD and requires one more complete exact-SHA CI cycle."
+      ],
+      "verified_facts": [
+        "Exact SHA 6eee2ad18dbe09ff99eee003b28b4358e68a9ba6: 26 completed check-runs, 25 SUCCESS, 1 expected SKIPPED, 0 failures; all head_sha values match; PR #540 is Draft and unmerged.",
+        "Shared spec SHA-256: bf1e8b31aa1d1f7fb6d78226b61ba6a2015fe125ecb481676ed6c898eb7b73cb.",
+        "Generated certificate SHA-256: 847ddd5849912cc7ed37bfe09736db968c42252269db6efc426d34635efd7975; recovered coefficients [0,0,1,0,1].",
+        "All four generated Lean theorem axiom reports — discovered_certificate_eq_energy, step_preserves_energy, sequence_preserves_energy, discovered_certificate_preserves_sequence — contain only [propext].",
+        "Node suite: 7/7 passed. Python state-rewrite Lean codegen suite: 7/7 passed.",
+        "Lean build --wfail completed 8,926 jobs; LeanChecker passed; full axiom audit covered 1,528 declarations under [propext, Classical.choice, Quot.sound]; all six PetriNet theorem audits passed.",
+        "POP recognizer has no forbidden Classical.choice, Classical.decEq, or Classical.propDecidable dependency; Python DFS trace compiled as Lean data; no sorry/admit/sorryAx placeholders found.",
+        "Velvet pilot build completed 8,964 jobs; Structure Discovery Lean build completed 8,926 jobs.",
+        "Sealed Petri evaluation SHA-256 1aaaa3ccaddcf7f4ac5f697c55c647ece38e3ffce47c247f37414d2503f7a58d; seed SHA-256 6a51ab0b56c0c828bca9914776c02bcebf3f5375d8f54687c15392bc0486fe43; Network A/B passed; mutation and unweighted candidate rejected.",
+        "Benchmark 25/25 matrices, 560 input rows, zero mismatches, zero all-ones false acceptances; JS BigInt mean 9.377649 ms, Python Fraction mean 9.017945 ms on that runner; report SHA-256 4804c5c5efdd0fdd895635473d94c71749cd912ac7cf083572e782768b57ad7b.",
+        "The diary contains 190 entries before this append; the new entry is number 191."
+      ],
+      "limitations": [
+        "The shared manifest removes the manually duplicated JS and Lean move lists, but it does not formally prove the JavaScript interpreter's parser/runtime behavior refines the manifest semantics.",
+        "The integer-pair pilot remains an elementary invariant x^2+y^2 under three signed coordinate permutations; no novelty claim, broad transfer claim, or external replication is made.",
+        "The 48 deterministic integer-pair holdout transitions are public fixtures, not a sealed independent holdout.",
+        "The PetriNet sequence theorem remains conditional on enabled transitions and balanced weighted input/output totals.",
+        "The fixed-budget RREF benchmark is exact solver parity/correctness evidence, not algorithmic superiority.",
+        "The diary commit changes PR HEAD; checks on 6eee2ad18dbe09ff99eee003b28b4358e68a9ba6 do not transfer to the new SHA."
+      ],
+      "next_actions": [
+        "Re-fetch PR #540 and require all mandatory checks on the new diary commit SHA; inspect exact head_sha values and all job logs.",
+        "If any check fails, inspect complete logs, fix the root cause, and rerun all mandatory gates on the new SHA.",
+        "Keep PR #540 Draft and unmerged; do not merge without explicit user approval.",
+        "Next technical step: formalize or independently verify the JS manifest interpreter and its correspondence to the generated Lean relation; add mutation tests for malformed/duplicate manifest keys and unsupported operations before claiming full runtime-to-Lean refinement."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit 6eee2ad",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/6eee2ad18dbe09ff99eee003b28b4358e68a9ba6"
+        },
+        {
+          "label": "Automated proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52898423073"
+        },
+        {
+          "label": "Structure Discovery",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52898423074"
+        },
+        {
+          "label": "T14 Petri pilot, codegen tests and benchmark",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52898423123"
+        },
+        {
+          "label": "T14 sealed holdout",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52898423141"
+        }
+      ],
+      "status": "6eee2ad_exact_sha_26_checks_25_success_1_expected_skip_0_failures; shared_spec_js_lean_codegen_and_7_plus_7_tests_passed; diary_commit_revalidation_pending"
     }
   ]
 }
