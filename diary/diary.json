@@ -10542,6 +10542,81 @@
         }
       ],
       "status": "t14_generic_lean_sequence_conservation_proved_exact_source_sha_ci_green_finite_sealed_holdout_passed; benchmark_unrelated_domain_transfer_and_runtime_refinement_pending"
+    },
+    {
+      "id": "20261231T032649Z-T14-BASELINE-AND-FOURTH-HOLDOUT",
+      "timestamp_utc": "2026-12-31T03:26:49Z",
+      "actor": "AKSI",
+      "type": "formal-verification-benchmark-and-diary-continuity",
+      "title": "T14: fourth sealed holdout, fixed-budget exact-solver parity and exact-SHA proof gate passed",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "f21f4dcd65cd697d5e225391f0a87ab2050cd99a",
+      "workflow_run_ids": [
+        52893454071,
+        52893453862,
+        52893454023
+      ],
+      "actions": [
+        "Сверена цельная история diary/diary.json в main и рабочей ветке PR #540; подтверждено, что main отстаёт от рабочей ветки на пять записей. Для продолжения использована веточная история без перезаписи main.",
+        "Добавлен research/petri-net-discovery/t14_baseline_benchmark.py: фиксированный набор из 25 детерминированных матриц ширины 5, 8, 12, 16 и 20; 560 входных строк; три точных решения на реализацию и матрицу.",
+        "Добавлен CI шаг, сравнивающий существующий JavaScript BigInt RREF discovery engine с независимым Python Fraction-RREF oracle на одинаковых матрицах и feature order; проверяется также all-ones negative control.",
+        "Локальный предварительный запуск benchmark прошёл на тестовой копии exact RREF implementation; CI run 52893453862 затем подтвердил 25/25 совпадений, ноль расхождений и ноль ложных принятий all-ones.",
+        "T14 sealed workflow run 52893454023 прошёл prepare-training, isolated-discovery и independent-evaluator на exact source SHA f21f4dcd65cd697d5e225391f0a87ab2050cd99a.",
+        "Проверен evaluation artifact: candidate [16,14,19,12,17]; Network A 32/32 и Network B 32/32; coordinate permutation [1,3,4,2,0]; оба firing sequence enabled; mutation residual 16 отклонён; unweighted candidate отклонён.",
+        "На exact source SHA f21f4dcd65cd697d5e225391f0a87ab2050cd99a завершены 26 check-runs: 25 SUCCESS, один ожидаемый SKIPPED, ноль failures; каждый check-run head_sha совпал с этим SHA.",
+        "Lean build/checker/axiom audit job прошёл: lake build --wfail — 8,926 jobs; LeanChecker успешно; полный axiom audit проверил 1,528 деклараций AksiLatticeFormal в allowlist; все шесть PetriNet theorem-specific axiom checks прошли; placeholder scan не нашёл sorry/admit/sorryAx.",
+        "Проверен skipped register_from_owner_issue: job запускается только на issues.opened от владельца с заголовком [AKSI Moltbook registration]; для pull_request это штатный skip.",
+        "Обновлены AKSI_PROOF_LOG.md, research/petri-net-discovery/README.md и описание PR #540 с четвёртым sealed run, benchmark и точными ограничениями результата. PR остаётся Draft и не слит."
+      ],
+      "verified_facts": [
+        "Exact source SHA f21f4dcd65cd697d5e225391f0a87ab2050cd99a имеет 25 SUCCESS, 1 expected SKIPPED, 0 failures; все 26 check-runs относятся к одному SHA.",
+        "Benchmark CI run 52893453862: 25/25 exact candidate matches, 560 input rows, zero mismatches, zero all-ones false acceptances.",
+        "Benchmark JS BigInt RREF mean 7.866638 ms; Python Fraction RREF mean 7.77233 ms on that runner; these are environment-specific timing values, not a general speed ranking.",
+        "Benchmark report SHA-256 d9a0488bc5e7cc2fd6d22607053f0f62565e03acc164290663f671faa8c9a319.",
+        "Fourth sealed run evaluation SHA-256 3ac5c10f4f38689a4aa1078ee4c7d1fb0419513c7c97ae17641ef9afb6b6925a; holdout seed SHA-256 abdb7dc1e9996bca6f970fd7aff17efa81002c2df7f34a7234f7340e0d1a8397.",
+        "Four distinct fresh-seed T14 runs now cover 256/256 finite holdout transitions in the same Petri-net P-invariant family.",
+        "Generic Lean sequence conservation theorem remains proven; all theorem-specific axioms are within [propext, Classical.choice, Quot.sound].",
+        "PR #540 remains open, Draft, and unmerged."
+      ],
+      "limitations": [
+        "The JavaScript discovery engine and Python oracle both implement exact RREF/nullspace solving. The benchmark proves cross-implementation parity and records environment-specific timings; it is not a comparison against an independent discovery algorithm and establishes no algorithmic superiority.",
+        "Four fresh seeds are still too few for a statistically robust recovery/false-positive rate.",
+        "All four sealed runs remain within the same Petri-net P-invariant family; coordinate permutation is not transfer to a genuinely different state-semantics family.",
+        "The Lean theorem is conditional on balanced weighted input/output totals. The end-to-end JS certificate is not yet mechanically imported and checked as a Lean certificate against the actual transition relation.",
+        "PR #537 has merged and issue #131 is closed, but the diary's separately recorded residual risks remain: plaintext derived Cortex metadata stateFlat/previewHash and real browser-level legacy-vault migration validation have not been demonstrated as resolved by that PR."
+      ],
+      "next_actions": [
+        "Keep PR #540 Draft and unmerged.",
+        "Transfer the discovery/certificate pipeline to a genuinely different state-semantics family, preferably a finite integer-state rewrite system with a quadratic invariant; include fresh holdout transitions and mutation controls.",
+        "Formalize the transfer semantics and its invariant in Lean; keep the mathematical claim limited to the proved transition relation.",
+        "Connect emitted discovery certificates to concrete Lean transition premises so every observed transition is checked against the theorem assumptions.",
+        "After T14's transfer and certificate gates, resume the unresolved Cortex security validation: audit stateFlat/previewHash exposure and perform a real browser-level legacy-vault access/migration smoke without risking existing user data."
+      ],
+      "artifacts": [
+        {
+          "label": "T14 PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        },
+        {
+          "label": "Exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/f21f4dcd65cd697d5e225391f0a87ab2050cd99a"
+        },
+        {
+          "label": "Exact-SHA proof pipeline",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52893454071"
+        },
+        {
+          "label": "Fixed-budget parity benchmark",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52893453862"
+        },
+        {
+          "label": "Fourth sealed T14 holdout",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52893454023"
+        }
+      ],
+      "status": "t14_fourth_fresh_holdout_and_fixed_budget_cross_implementation_parity_passed_exact_source_sha_ci_green; unrelated_semantics_transfer_and_certificate_to_lean_refinement_pending"
     }
   ]
 }
