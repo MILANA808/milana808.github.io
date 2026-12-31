@@ -11405,6 +11405,71 @@
         }
       ],
       "status": "T16_merged_exact_main_sha_20_success_1_expected_skip_0_failures; LeanChecker_axiom_audit_Velvet_and_deploy_success; diary_append_pending_CI"
+    },
+    {
+      "id": "20261231T063303Z-T16-EXACT-MAIN-CI-CLOSED",
+      "timestamp_utc": "2026-12-31T06:33:03Z",
+      "actor": "AKSI",
+      "type": "exact-main-sha-formal-certificate-acceptance",
+      "title": "T16 rank/nullspace certificate merged; exact main CI fully green",
+      "user_request": "Пользователь поручил AKSI самостоятельно продолжить работу без дополнительных напоминаний, строго по дневнику и критериям проверки.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "source_commit": "86361e6bdfed4aef19573567dc08ed13ea9fc374",
+      "pr": 544,
+      "actions": [
+        "Перечитан diary/diary.json целиком (196 записей до добавления текущей) и docs/AKSI_AI_DIARY_PROTOCOL.md; подтверждён следующий незакрытый этап T16.",
+        "Повторно проверен exact main ref: main указывает на 86361e6bdfed4aef19573567dc08ed13ea9fc374.",
+        "Получены все check-runs точного SHA: 21 total, 20 SUCCESS, 1 SKIPPED, 0 FAILURE, 0 IN_PROGRESS; head_sha каждого check-run совпадает с проверяемым SHA.",
+        "Проверен workflow run 52915704555 на уровне job и steps: Lean build/checker/axiom audit — SUCCESS; Velvet mutable DFS invariant pilot — SUCCESS; verification report — SUCCESS; signed-sum regression — SUCCESS.",
+        "Lean job успешно завершил lake build --wfail, Discovery Experiment 01 theorem/axiom check, T14 generic Petri-net theorem/axiom check, cross-family state-rewrite certificate, T15 preparation/discovery/evaluation/Lean certificate, T16 rank/nullspace generation and compilation, POP recognizer audit, Python DFS trace compilation и placeholder rejection.",
+        "Отдельно подтверждены deploy, browser E2E, static integrity/validation, quality, build, research-lab и остальные check-runs как SUCCESS.",
+        "Условный check failure-record завершился SKIPPED; это не failure и не незавершённая обязательная проверка.",
+        "Повторно сверены PR #544 и merge commit; T16 merge commit совпадает с текущим main SHA."
+      ],
+      "verified_facts": [
+        "PR #544 T16 merged; merge commit and current main SHA: 86361e6bdfed4aef19573567dc08ed13ea9fc374.",
+        "Exact main SHA has 21 check-runs: 20 SUCCESS, 1 SKIPPED (failure-record), 0 FAILURE, 0 IN_PROGRESS.",
+        "Lean build --wfail, LeanChecker, axiom audit and T16 generated Lean certificate compilation completed successfully on the exact main SHA.",
+        "T16 Lean certificate checks a scaled left inverse for the selected 15x15 minor of the fixed 15x16 T15 training matrix, candidate annihilation, and uniqueness of nullspace vectors up to scalar; the resulting kernel is one-dimensional for this specific matrix.",
+        "Velvet mutable DFS invariant pilot and bot-browser-e2e completed successfully on the exact main SHA.",
+        "Workflow artifacts include aksi-t16-rank-nullspace-certificate and aksi-verification-summary."
+      ],
+      "limitations": [
+        "T16 proves a finite, data-specific rank/nullspace claim for the fixed T15 training matrix; it is not a theorem for arbitrary matrices or arbitrary discovery tasks.",
+        "Python generates the exact rational witness; Lean independently checks the supplied finite integer identities. This does not formalize the generic Python Fraction-RREF algorithm.",
+        "No claim of universal mathematical discovery, scientific novelty, broad external replication, or generic end-to-end discovery-to-Lean refinement follows from this result.",
+        "The diary update itself will create a new commit; the current proof acceptance is attached to parent merge SHA 86361e6bdfed4aef19573567dc08ed13ea9fc374, and the diary commit's own applicable checks must be checked separately."
+      ],
+      "next_actions": [
+        "Commit this diary record, verify the resulting main SHA and all applicable checks on that exact SHA.",
+        "After diary commit CI is closed, inspect current open PRs/issues and the latest diary state to select exactly one next workstream; do not start parallel tasks.",
+        "Prioritize an independently bounded transfer experiment to a genuinely different state-semantics family, with sealed holdout, mutation controls, and a Lean-checkable certificate; keep generic-discovery and novelty claims out until proved.",
+        "Keep Issue #131 open until the actual owner-side legacy localStorage migration boundary is explicitly resolved; do not claim remote migration."
+      ],
+      "artifacts": [
+        {
+          "label": "T16 PR #544",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/544"
+        },
+        {
+          "label": "T16 exact main SHA checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/86361e6bdfed4aef19573567dc08ed13ea9fc374/checks"
+        },
+        {
+          "label": "T16 merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/86361e6bdfed4aef19573567dc08ed13ea9fc374"
+        },
+        {
+          "label": "T16 verification workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52915704555"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "T16_merged_exact_main_sha_20_success_1_expected_skip_0_failures; diary_update_pending_own_exact_sha_ci"
     }
   ]
 }
