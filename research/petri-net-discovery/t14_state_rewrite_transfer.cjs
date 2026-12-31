@@ -29,7 +29,7 @@ function validateSpec(value) {
     if (!move || typeof move.name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(move.name)) throw new Error('invalid move name');
     if (names.has(move.name)) throw new Error('duplicate move name');
     names.add(move.name);
-    if (typeof move.lean_constructor !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(move.lean_constructor)) throw new Error('invalid Lean move constructor');
+    if (typeof move.lean_constructor !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(move.lean_constructor)) throw new Error('invalid Lean move constructor');
     if (constructors.has(move.lean_constructor)) throw new Error('duplicate Lean move constructor');
     constructors.add(move.lean_constructor);
     if (!Array.isArray(move.outputs) || move.outputs.length !== 2) throw new Error('each move must output two coordinates');

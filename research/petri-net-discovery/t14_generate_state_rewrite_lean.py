@@ -53,7 +53,7 @@ def read_spec(path: Path) -> tuple[dict[str, Any], str]:
         if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in seen_names:
             raise ValueError("invalid or duplicate move name")
         seen_names.add(name)
-        if not isinstance(constructor, str) or not re.fullmatch(r"[A-Z][A-Za-z0-9]*", constructor) or constructor in seen_constructors:
+        if not isinstance(constructor, str) or not re.fullmatch(r"[a-z][A-Za-z0-9]*", constructor) or constructor in seen_constructors:
             raise ValueError("invalid or duplicate Lean constructor")
         seen_constructors.add(constructor)
         if not isinstance(outputs, list) or len(outputs) != 2:
