@@ -21,7 +21,8 @@ The distinction must remain explicit in code, certificates, UI and scientific cl
 The mathematical ingredients are established:
 - Harmonic functions of finite Markov chains and the connection to martingales are standard; a finite-state reference gives (Ph=h) and ℓ([h(X_{t+1})\mid X_t]=h(X_t)): https://quantecon.github.io/book-networks.mystmd/ch-mcs/
 - For finite Markov chains, hitting probabilities solve a harmonic/Dirichlet equation on non-boundary states: https://people.math.wisc.edu/~roch/mdp/roch-mdp-chap3.pdf
-- Mathlib provides Markov kernels and the `IsMarkovKernel` interface: https://leanprover-community.github.io/mathlib_docs/probability/kernel/basic.html
+- Mathlib 4 provides measure-valued Markov kernels and the `IsMarkovKernel` interface: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Kernel/Defs.html
+- For this first exact finite experiment, a rational matrix on `Fin n` is a deliberately smaller algebraic model; importing the full measure-theoretic kernel API is optional and must not be confused with having formalized stochastic processes.
 - Lean's probability-kernel design is described in the Mathlib community documentation: https://leanprover-community.github.io/blog/posts/basic-probability-in-mathlib/
 
 This is **not** a claim that AKSI discovered martingales, harmonic functions, Markov chains, or a new theorem. The initial classification is **engineering validation / rediscovery of a known mathematical structure**. A novelty claim is prohibited unless a later, specific result survives a literature review and independent expert review.
@@ -42,15 +43,17 @@ A candidate observable is (h:S\to\mathbb Q). Its harmonicity certificate is:
 \forall i\in S,\quad h(i)=\sum_{j\in S}P(i,j)h(j).
 ]
 
-For a probability distribution (\mu:S\to\mathbb Q), define one-step propagation by
+For a probability distribution (\mu:S\to\mathbb Q), require (\mu(i)\ge0) and (\sum_i\mu(i)=1). Define one-step propagation by
 [
 (\mu P)(j)=\sum_{i\in S}\mu(i)P(i,j).
 ]
-The proof target is exact expectation preservation:
+Row-stochasticity and non-negativity of (P) imply that (\mu P) is again a probability distribution. The precise proof target is:
 [
-\sum_j(\mu P)(j)h(j)=\sum_i\mu(i)h(i).
+\sum_j(\mu P)(j)h(j)=\sum_i\mu(i)h(i),
 ]
-Then prove the corresponding (k)-step statement by induction over repeated propagation, provided the kernel and harmonicity premises hold.
+for every probability distribution (\mu), assuming (Ph=h). The finite-sum proof is by rearranging the sums and applying the harmonic equation at each state. Then prove the corresponding (k)-step statement by induction over repeated propagation.
+
+The algebraic identity itself does not need probability normalization or non-negativity; those premises are required only for the probability-distribution interpretation. Keep a separate general finite-weight lemma if useful, rather than hiding the distinction.
 
 **Important boundary:** this finite algebraic theorem is an exact expected-value identity. It is not yet a construction of a probability space, a filtration, or a full measure-theoretic martingale theorem. Do not call it a fully formalized stochastic-process martingale until those objects and the conditional-expectation theorem are actually formalized. Likewise, do not identify (h) with a boundary hitting probability without separately proving the required absorption/reachability assumptions and the Dirichlet uniqueness/representation theorem.
 
@@ -75,6 +78,7 @@ The certificate should contain:
 - boundary-state declarations and exact boundary values;
 - candidate rational observable vector;
 - exact residual for every harmonic equation (required to be zero);
+- if and only if uniqueness is claimed: an exact inverse witness for the transient matrix (I-Q), where Q is the interior-to-interior block; Lean checks both matrix products against the identity. A nonzero determinant witness is an alternative if its checker is simpler;
 - solver metadata: algorithm/version, input hash, output hash, seed commitment where applicable;
 - no unverified claim that the candidate is unique or is a hitting probability.
 
@@ -83,8 +87,10 @@ Lean must independently check:
 2. non-negativity and exact row sums;
 3. boundary constraints;
 4. every harmonic equation;
-5. expectation preservation for arbitrary rational initial distributions;
-6. finite-step expectation preservation by induction.
+5. preservation of probability-distribution normalization and non-negativity under (\mu P);
+6. expectation preservation for arbitrary rational initial distributions;
+7. finite-step expectation preservation by induction;
+8. if uniqueness is claimed, independently verify the inverse witness for (I-Q) and derive uniqueness from it.
 
 The Lean theorem must consume the parsed certificate values, not a hard-coded expected vector or a copied answer. A strict parser must reject duplicate JSON keys, BOM, invalid UTF-8, malformed rationals, zero denominators, out-of-range indices, missing states and extra/unrecognized schema fields unless explicitly versioned.
 
@@ -137,9 +143,11 @@ Implementation acceptance later requires all relevant checks on one exact SHA: `
 
 **Selected for further design:** finite rational Markov kernels with harmonic observables and exact expected-value preservation.
 
-**Not yet accepted:** a concrete graph fixture, a unique solution witness, any code, Lean theorem, experiment result, or scientific novelty claim.
+**Verified at design level:** public development fixtures A and B have nonconstant rational harmonic solutions and nonzero exact determinants for their transient Dirichlet matrices. A third branching-topology fixture is added below as an additional public arithmetic check. These are not sealed holdouts and are not Lean theorems.
 
-**Next safe action:** construct and independently solve two or more small candidate kernels by hand/exact arithmetic; verify that the nonconstant Dirichlet solution is unique; then freeze the first training/holdout protocol before implementation.
+**Not yet accepted:** any runtime implementation, Lean theorem, sealed experiment, external replication, full martingale formalization, hitting-probability theorem, or scientific novelty claim.
+
+**Next safe action:** freeze the exact certificate schema (including an inverse witness whenever uniqueness is claimed), then design a fresh branching holdout whose seed/data are generated only after the discovery artifact is committed. Do not reuse public fixtures as holdout.
 
 
 ## 10. Preliminary exact fixtures (public design examples, not holdout)
@@ -166,3 +174,18 @@ State order is (0,1,2,3,4). States 0 and 4 are absorbing with values 0 and 1. Th
 The candidate is (h=(0,3/8,3/4,15/16,1)). All five rows sum to one and exact multiplication gives (Ph=h). The transient matrix (I-Q) has determinant (2/3\ne0), so the interior solution is unique.
 
 These checks validate only the arithmetic of the two displayed finite fixtures. They do not constitute a Lean proof, a sealed holdout, an independent external replication, a general solver-completeness result, or a hitting-probability theorem. The two examples are development fixtures and must be excluded from future blind evaluation.
+
+
+## 11. Preliminary exact fixture C — branching topology (public development example)
+
+This third fixture is public development data, not a blind holdout. It tests a topology different from the two path-shaped examples above: one transient state branches to two other transient states, which can return to the branch state or reach either absorbing boundary.
+
+State order is (0,1,2,3,4). States 0 and 4 are absorbing with values 0 and 1. The nonzero transition probabilities are:
+- (P(0,0)=1), (P(4,4)=1);
+- (P(1,0)=1/3), (P(1,2)=1/3), (P(1,3)=1/3);
+- (P(2,1)=1/2), (P(2,4)=1/2);
+- (P(3,1)=1/4), (P(3,4)=3/4).
+
+The candidate is (h=(0,5/9,7/9,8/9,1)). Every row sums exactly to one and (Ph=h) exactly. For the transient block Q on states (1,2,3), (det(I-Q)=3/4\ne0), so the interior solution is unique for the fixed boundary values.
+
+This is an exact rational arithmetic check only. It is neither a Lean proof nor a sealed holdout, and it must remain excluded from blind evaluation.
