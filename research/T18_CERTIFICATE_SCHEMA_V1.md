@@ -8,12 +8,12 @@
 
 The discovery solver is untrusted. It may emit a candidate certificate, but it does not get to certify its own output. The independent evaluator and Lean checker recompute every mathematical condition from the encoded transition matrix and candidate. No residual, row sum, determinant, rank, or uniqueness boolean supplied by the solver is accepted as proof data.
 
-The certificate is a finite algebraic object. It does not encode a probability space, filtration, conditional expectation, almost-sure absorption, or hitting-probability semantics.
+The certificate is a finite algebraic object. It does not encode a probability space, filtration, conditional expectation, almost-sure absorption, or hitting-probability semantics. Solver/run metadata (algorithm version, input/output hashes, and holdout seed commitment) belongs in a separately versioned experiment manifest, not in this mathematical certificate; it is provenance, never proof data.
 
 ## 2. Canonical state model
 
 - States are exactly the integers `0, ..., n-1`; this is the sole state ordering.
-- `n` is at least 2.
+- `n` is at least 3, and at least one state is interior (the ascending complement of the boundary set is nonempty). This keeps the v1 discovery task from accepting a vacuous zero-dimensional uniqueness claim.
 - The transition matrix is dense and row-major with exactly `n` rows and exactly `n` entries per row. Dense encoding avoids ambiguous sparse-zero, duplicate-edge, and ordering semantics in v1.
 - Every rational is a pair `[numerator, denominator]` of canonical base-10 integer **strings**. The numerator grammar is `0` or an optional `-` followed by a nonzero digit and then digits; the denominator is a positive nonzero digit followed by digits. Numerator and denominator are coprime; zero is encoded only as `["0","1"]`. No plus sign, leading zero, negative zero, decimal, exponent, JSON number, whitespace, or negative denominator is accepted. String encoding avoids silent precision loss in JavaScript JSON number parsing; implementations must parse the decimal strings into arbitrary-precision integers.
 - Every entry is nonnegative, and every row sums exactly to one.
@@ -76,8 +76,8 @@ The independent evaluator and Lean checker independently derive and verify:
 3. non-negativity and exact row sums of `P`;
 4. absorbing boundary rows and exact boundary-value agreement;
 5. exact harmonicity `h(i) = Σⱼ P(i,j)h(j)` for every state;
-6. for arbitrary rational `μ`, preservation of non-negativity and total mass under `(μP)(j)=Σᵢ μ(i)P(i,j)`;
-7. exact expectation preservation for arbitrary rational initial weights, with the probability-distribution interpretation stated only when `μ` is nonnegative and normalized;
+6. for arbitrary rational weight vectors `μ`, preservation of total mass under `(μP)(j)=Σᵢ μ(i)P(i,j)`; when `μ` is componentwise nonnegative, independently verify that `μP` is componentwise nonnegative; when `μ` is also normalized, conclude that `μP` is a probability distribution;
+7. exact expectation preservation for arbitrary rational initial weights (including signed weights), with the probability-distribution interpretation stated only when `μ` is nonnegative and normalized;
 8. the finite-step expectation result by induction in the formal development;
 9. both inverse products if and only if uniqueness is claimed.
 
