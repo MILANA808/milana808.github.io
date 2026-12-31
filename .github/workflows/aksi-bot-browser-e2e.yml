@@ -40,6 +40,8 @@ jobs:
           exit 1
       - name: Test offline bot and dedicated Math AI math/proof flows
         run: node tests/aksi-bot-browser-e2e.test.cjs
+      - name: Test browser-level legacy Cortex migration
+        run: node tests/aksi-cortex-migration-browser-e2e.test.cjs
       - name: Test homepage chat unified-core route
         run: node tests/aksi-main-chat-browser-e2e.test.cjs
       - name: Test safe opt-in backend bridge
