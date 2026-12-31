@@ -315,7 +315,7 @@ The project's current Lean proof policy uses `lake build --wfail`, LeanChecker, 
 - [Product baseline and feature inventory](./AKSI-PRODUCT-BASELINE-2026-11-15.md)
 - [Scientific foundations and research map](../research/AKSI_SCIENTIFIC_FOUNDATIONS.md)
 - [Repository unification architecture](./AKSI_REPOSITORY_UNIFICATION.md)
-- [Current T17 work — Draft PR #545](https://github.com/MILANA808/milana808.github.io/pull/545)
+- [T17 bounded permutation result — merged PR #545](https://github.com/MILANA808/milana808.github.io/pull/545)
 
 ## 8. Suggested independent review
 
