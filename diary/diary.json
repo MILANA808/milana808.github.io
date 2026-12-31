@@ -10432,6 +10432,55 @@
         }
       ],
       "status": "t14_second_fresh_seed_sealed_run_passed_baselines_and_cross_domain_transfer_pending"
+    },
+    {
+      "id": "20261231T021530Z-T14-SEALED-REPEAT-03",
+      "timestamp_utc": "2026-12-31T02:15:30Z",
+      "actor": "AKSI",
+      "type": "sealed-holdout-repeat",
+      "title": "T14 third fresh-seed sealed run passed; 192 cumulative holdout transitions",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/petri-net-semantic-invariant-pilot-2026-12-31",
+      "pr": 540,
+      "source_commit": "3bc7a437f9b6cf72f491196c44e44ab232a2b31a",
+      "workflow_run_id": 52884720731,
+      "verified_facts": [
+        "Workflow run 52884720731 completed successfully on exact source SHA 3bc7a437f9b6cf72f491196c44e44ab232a2b31a.",
+        "The exact source SHA has 26 check-runs: 25 SUCCESS, one expected SKIPPED, zero failures; every check-run head_sha matches the source SHA.",
+        "The independent evaluator reported accepted_on_finite_holdout=true; Network A and Network B passed; mutation and unweighted controls were rejected.",
+        "Discovered primitive candidate reported by the completed experiment: [12, 8, 13, 21, 3].",
+        "Network B coordinate permutation: [3, 4, 1, 0, 2].",
+        "Holdout seed SHA-256: 5155e042e490f013f799b49a235d8120594c2d558fc4cb283f93d5d1f9082c55.",
+        "Evaluation SHA-256: 365889aa268ba6f76c4cca4d479ebafc2de5725cda9f2ef0e0ee92862312db38.",
+        "32 Network A and 32 Network B fresh transitions passed in this run; cumulative total across three runs is 192."
+      ],
+      "limits": [
+        "All three runs concern the same linear Petri-net P-invariant family; coordinate permutation is not transfer to an unrelated state-semantics domain.",
+        "The candidate is directly identifiable from the training transition matrix; holdout transitions, not the invariant itself, are generated after discovery.",
+        "Three finite runs do not establish statistically reliable recovery or false-positive rates.",
+        "No measured runtime/baseline comparison or implementation-to-Lean refinement is claimed."
+      ],
+      "next_actions": [
+        "Correct T14 README, proof log, and diary to include this third run and reconcile earlier stale run counts.",
+        "Add a fair fixed-budget benchmark against an explicit exact nullspace baseline and trivial candidates; report runtime and correctness separately.",
+        "Add more independent seeds and then transfer to a genuinely different state-semantics family.",
+        "Keep PR #540 Draft and unmerged until the remaining gates are satisfied."
+      ],
+      "artifacts": [
+        {
+          "label": "Third sealed workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52884720731"
+        },
+        {
+          "label": "Exact source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/3bc7a437f9b6cf72f491196c44e44ab232a2b31a"
+        },
+        {
+          "label": "T14 Draft PR #540",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/540"
+        }
+      ],
+      "status": "three_fresh_seed_runs_passed; benchmark_and_unrelated_domain_transfer_pending"
     }
   ]
 }
