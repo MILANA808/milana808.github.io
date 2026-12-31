@@ -151,6 +151,61 @@ theorem petri_firing_preserves_weighted_total
             transition.delta
             (balanced_transition_delta_zero weights transition hbalanced)
 
+/-- Apply a finite list of Petri transitions in order. -/
+def fireSequence {n : ℕ} (marking : Fin n → ℕ) :
+    List (PetriTransition n) → Fin n → ℕ
+  | [] => marking
+  | transition :: rest => fireSequence (transition.fire marking) rest
+
+/-- Every transition in a finite firing sequence is enabled at the marking
+reached immediately before it is fired. -/
+def EnabledSequence {n : ℕ} (marking : Fin n → ℕ) :
+    List (PetriTransition n) → Prop
+  | [] => True
+  | transition :: rest =>
+      transition.enabled marking ∧
+        EnabledSequence (transition.fire marking) rest
+
+/-- Semantic conservation for an actual finite Petri firing sequence.
+Every transition is enabled at its point of firing, and every transition
+has equal weighted input and output totals. -/
+theorem petri_sequence_preserves_weighted_total
+    {n : ℕ}
+    (weights marking : Fin n → ℤ)
+    (transitions : List (PetriTransition n))
+    (henabled : EnabledSequence marking transitions)
+    (hbalanced : ∀ transition, transition ∈ transitions →
+      weightedOutputTotal weights transition =
+        weightedInputTotal weights transition) :
+    weightedTotal weights
+      (fun i => (fireSequence marking transitions i : ℤ)) =
+      weightedTotal weights (fun i => (marking i : ℤ)) := by
+  revert marking
+  induction transitions with
+  | nil =>
+      intro marking _ _
+      rfl
+  | cons transition rest ih =>
+      intro marking henabled hbalanced
+      have hhead : weightedOutputTotal weights transition =
+          weightedInputTotal weights transition :=
+        hbalanced transition (by simp)
+      have hrest : ∀ next, next ∈ rest →
+          weightedOutputTotal weights next =
+            weightedInputTotal weights next := by
+        intro next hnext
+        exact hbalanced next (by simp [hnext])
+      calc
+        weightedTotal weights
+            (fun i => (fireSequence marking (transition :: rest) i : ℤ))
+            = weightedTotal weights
+                (fun i => (fireSequence (transition.fire marking) rest i : ℤ)) := rfl
+        _ = weightedTotal weights (fun i => (transition.fire marking i : ℤ)) :=
+              ih (transition.fire marking) henabled.2 hrest
+        _ = weightedTotal weights (fun i => (marking i : ℤ)) :=
+              petri_firing_preserves_weighted_total
+                weights transition marking henabled.1 hhead
+
 #print axioms one_step_conservation
 #print axioms sequence_conservation
 #print axioms balanced_transition_delta_zero
