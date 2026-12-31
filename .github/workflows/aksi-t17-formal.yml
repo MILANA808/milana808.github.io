@@ -41,6 +41,41 @@ jobs:
         run: node research/list-permutation/t17_feasibility.cjs > /tmp/t17-candidates.json
       - name: Generate strict Lean certificate from exact runtime output
         run: python3 research/list-permutation/t17_emit_lean.py /tmp/t17-candidates.json > /tmp/T17RuntimeCertificate.lean
+      - name: Reject tampered runtime candidate artifacts
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          source = json.loads(Path('/tmp/t17-candidates.json').read_text())
+          cases = []
+          wrong_candidate = json.loads(json.dumps(source))
+          wrong_candidate['candidates'][0][0] = '999'
+          cases.append(wrong_candidate)
+          wrong_matrix = json.loads(json.dumps(source))
+          wrong_matrix['trainingMatrix'][0][0] = 99
+          cases.append(wrong_matrix)
+          for index, case in enumerate(cases):
+              path = Path(f'/tmp/t17-tampered-{index}.json')
+              path.write_text(json.dumps(case), encoding='utf-8')
+              result = subprocess.run(
+                  [sys.executable, 'research/list-permutation/t17_emit_lean.py', str(path)],
+                  capture_output=True, text=True
+              )
+              if result.returncode == 0:
+                  raise SystemExit(f'tampered artifact {index} was accepted')
+          duplicate = '{"schema":"wrong","schema":"aksi.t17-list-feasibility.v1"}'
+          path = Path('/tmp/t17-duplicate-key.json')
+          path.write_text(duplicate, encoding='utf-8')
+          result = subprocess.run(
+              [sys.executable, 'research/list-permutation/t17_emit_lean.py', str(path)],
+              capture_output=True, text=True
+          )
+          if result.returncode == 0:
+              raise SystemExit('duplicate-key artifact was accepted')
+          print('candidate mutation, matrix mutation, and duplicate-key controls rejected')
+          PY
       - name: Check T17 theorems and generated runtime certificate
         working-directory: research/lattice-lab/formal
         shell: bash
@@ -67,6 +102,8 @@ jobs:
               'AksiT17RuntimeCertificate.runtimeTrainingRows_matches_discovery',
               'AksiT17RuntimeCertificate.runtimeCandidateSum_matches_discovery',
               'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_matches_discovery',
+              'AksiT17RuntimeCertificate.runtimeCandidateSum_annihilates_training',
+              'AksiT17RuntimeCertificate.runtimeCandidateSquareSum_annihilates_training',
           )
           for full in names:
               prefix = f"'{full}' depends on axioms: ["
