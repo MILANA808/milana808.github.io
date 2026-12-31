@@ -1,19 +1,15 @@
 name: AKSI Bot Browser E2E
-
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: aksi-bot-browser-e2e-${{ github.ref }}
+  group: aksi-bot-browser-e2e-\${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   bot-browser-e2e:
     runs-on: ubuntu-24.04
@@ -40,6 +36,8 @@ jobs:
           exit 1
       - name: Test offline bot and dedicated Math AI math/proof flows
         run: node tests/aksi-bot-browser-e2e.test.cjs
+      - name: Test T14 invariant lab against shared manifest
+        run: node tests/aksi-t14-invariant-lab-browser-e2e.test.cjs
       - name: Test browser-level legacy Cortex migration
         run: node tests/aksi-cortex-migration-browser-e2e.test.cjs
       - name: Test homepage chat unified-core route

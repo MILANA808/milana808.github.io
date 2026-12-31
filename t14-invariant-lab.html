@@ -1,24 +1,48 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AKSI — лаборатория инвариантов</title>
-<style>:root{color-scheme:dark;font:16px system-ui;background:#0b1020;color:#eef2ff}body{max-width:850px;margin:auto;padding:24px}a{color:#8de5ff}section{border:1px solid #34405d;border-radius:18px;padding:20px;margin:16px 0;background:#151c30}button,input{font:inherit;border:1px solid #556587;border-radius:10px;padding:12px;background:#202c47;color:inherit}button{cursor:pointer}input{width:7em;max-width:35%}p{line-height:1.55}h1{font-size:clamp(2rem,6vw,3.5rem)}#energy{font-size:2rem;color:#80efc5}#log{max-height:240px;overflow:auto}</style>
+<style>:root{color-scheme:dark;font:16px system-ui;background:#0b1020;color:#eef2ff}body{max-width:850px;margin:auto;padding:24px}a{color:#8de5ff}section{border:1px solid #34405d;border-radius:18px;padding:20px;margin:16px 0;background:#151c30}button,input{font:inherit;border:1px solid #556587;border-radius:10px;padding:12px;background:#202c47;color:inherit}button{cursor:pointer}button:disabled{opacity:.45}input{width:7em;max-width:35%}p{line-height:1.55}#energy{font-size:2rem;color:#80efc5}#log{max-height:240px;overflow:auto}.muted{color:#aebbd4}</style>
 <a href="./">← AKSI MATRIX</a><p>AKSI · T14 · интерактивный эксперимент</p><h1>Лаборатория инвариантов</h1>
-<p>Проверьте сохранение x² + y² при смене знака и перестановке координат.</p>
-<section><h2>Состояние</h2><label>x <input id="x" value="2" inputmode="numeric"></label> <label>y <input id="y" value="3" inputmode="numeric"></label> <button id="reset">Задать</button>
-<p id="state"></p><div id="energy"></div><p id="status" role="status"></p>
-<button data-move="flip-x">−x</button> <button data-move="flip-y">−y</button> <button data-move="swap">Обмен</button> <button data-move="control">Контроль: x + 1</button></section>
+<p>Преобразования и инвариант загружаются из общего manifest T14, используемого JS discovery interpreter и Lean code generator.</p>
+<section><h2>Состояние</h2><label>x <input id="x" value="2" inputmode="numeric"></label> <label>y <input id="y" value="3" inputmode="numeric"></label> <button id="reset" disabled>Задать</button><p id="state"></p><div id="energy"></div><p id="status" role="status" aria-live="polite">Загрузка общей спецификации T14…</p><p id="manifest" class="muted"></p><div id="moves"></div></section>
 <section><h2>Журнал</h2><ol id="log"></ol><button id="clear">Очистить</button></section>
-<section><h2>Границы проверки</h2><p>Браузерная демонстрация использует точные целые BigInt. Контроль x + 1 изменяет энергию для любого целого x. Lean доказывает сохранение энергии в формальной модели указанных преобразований. Полная эквивалентность браузерной реализации и Lean пока не доказана. Это не заявление о новом научном открытии.</p><p><a href="https://github.com/MILANA808/milana808.github.io/pull/540">Исходники и проверки PR #540</a> · <a href="./diary/">Дневник AKSI</a></p></section>
+<section><h2>Границы проверки</h2><p>Лаборатория использует общий JSON manifest. Вычисления точные, через BigInt. Браузерные тесты проверяют конкретные исполнения, но не доказывают эквивалентность всей реализации JavaScript и Lean. Petri P-инварианты и x² + y² — известная математика; новизна не заявляется.</p><p><a href="https://github.com/MILANA808/milana808.github.io/pull/540">PR #540</a> · <a href="./diary/">Дневник AKSI</a></p></section>
 <script>
 'use strict';
-(() => {
-const $=id=>document.getElementById(id);
-let state=[2n,3n];
-const energy=([x,y])=>x*x+y*y;
-const moves={'flip-x':([x,y])=>[-x,y],'flip-y':([x,y])=>[x,-y],swap:([x,y])=>[y,x],control:([x,y])=>[x+1n,y]};
-function render(){ $('state').textContent='Состояние: ('+state.join(', ')+')'; $('energy').textContent='x² + y² = '+energy(state); }
-function record(msg){const li=document.createElement('li');li.textContent=msg;$('log').prepend(li);while($('log').children.length>100)$('log').lastElementChild.remove();}
-function step(name){const previous=state.slice();const before=energy(previous);state=moves[name](previous);const after=energy(state);const delta=after-before;const msg=name+': ('+previous.join(', ')+') → ('+state.join(', ')+'); E '+before+' → '+after+'; ΔE = '+delta+(delta===0n?' · сохранено':' · изменение');$('status').textContent=msg;record(msg);render();}
-$('reset').onclick=()=>{const v=[$('x').value.trim(),$('y').value.trim()];if(v.some(s=>!/^\-?[0-9]{1,100}$/.test(s))){$('status').textContent='Введите целые числа до 100 цифр.';return;}state=v.map(BigInt);$('status').textContent='Новое состояние';record('Начало: '+state.join(', '));render();};
-document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>step(b.dataset.move));
-$('clear').onclick=()=>{$('log').replaceChildren();$('status').textContent='';};render();
+(async()=>{
+const $=id=>document.getElementById(id), allowed=new Set(['x','y','x^2','x*y','y^2']);
+let spec=null,moves=[],state=[2n,3n];
+function strictJSON(bytes){
+ const s=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes),v=JSON.parse(s),t=s.match(/"(?:\\.|[^"\\])*"|[{}\[\],:]/g)||[],stack=[];
+ for(let i=0;i<t.length;i++){const x=t[i];if(x==='{')stack.push(new Set());else if(x==='[')stack.push(null);else if(x==='}'||x===']')stack.pop();else if(x.startsWith('"')&&t[i+1]===':'){const keys=stack[stack.length-1];if(!(keys instanceof Set))throw Error('Некорректный JSON');const k=JSON.parse(x);if(keys.has(k))throw Error('Дублирующийся JSON-ключ: '+k);keys.add(k);}}
+ if(stack.length)throw Error('Некорректный JSON');return v;
+}
+function validate(s){
+ if(!s||s.schema!=='aksi.t14-state-rewrite-spec.v1'||s.state_arity!==2)throw Error('Неизвестная схема manifest');
+ if(!Array.isArray(s.feature_names)||s.feature_names.length!==5||s.feature_names.some(x=>!allowed.has(x))||new Set(s.feature_names).size!==5)throw Error('Неподдерживаемый базис признаков');
+ if(!Array.isArray(s.reference_invariant_coefficients)||s.reference_invariant_coefficients.length!==5||s.reference_invariant_coefficients.some(x=>typeof x!=='string'||! /^(?:0|-[1-9][0-9]*|[1-9][0-9]*)$/.test(x)))throw Error('Некорректные коэффициенты');
+ if(!Array.isArray(s.moves)||!s.moves.length)throw Error('Нет преобразований');
+ const names=new Set(),constructors=new Set();
+ for(const m of s.moves){if(!m||typeof m.name!=='string'||!/^[a-z][a-z0-9-]*$/.test(m.name)||names.has(m.name))throw Error('Повторное/неверное имя хода');names.add(m.name);
+ if(typeof m.lean_constructor!=='string'||!/^[a-z][A-Za-z0-9]*$/.test(m.lean_constructor)||constructors.has(m.lean_constructor))throw Error('Неверный Lean constructor');constructors.add(m.lean_constructor);
+ if(!Array.isArray(m.outputs)||m.outputs.length!==2)throw Error('Неверное число координат');
+ const src=m.outputs.map(o=>o&&o.source);if(src.some(x=>!Number.isInteger(x)||x<0||x>1)||src[0]===src[1]||m.outputs.some(o=>!o||(o.sign!==1&&o.sign!==-1)))throw Error('Разрешены только знаковые перестановки координат');}
+}
+function feat(n,[x,y]){switch(n){case'x':return x;case'y':return y;case'x^2':return x*x;case'x*y':return x*y;case'y^2':return y*y;default:throw Error('Неизвестный признак');}}
+function invariant(p){return spec.feature_names.reduce((a,n,i)=>a+BigInt(spec.reference_invariant_coefficients[i])*feat(n,p),0n);}
+function render(){$('state').textContent='Состояние: ('+state.join(', ')+')';$('energy').textContent='Инвариант = '+invariant(state);}
+function record(s){const li=document.createElement('li');li.textContent=s;$('log').prepend(li);while($('log').children.length>100)$('log').lastElementChild.remove();}
+function apply(m,p){return m.outputs.map(o=>BigInt(o.sign)*p[o.source]);}
+function step(name){const m=moves.find(x=>x.name===name);if(!m)throw Error('Неизвестный ход');const old=state.slice(),before=invariant(old);state=apply(m,old);const after=invariant(state),d=after-before;const msg=name+': ('+old+') → ('+state+'); I '+before+' → '+after+'; ΔI = '+d+(d===0n?' · сохранено':' · изменение');$('status').textContent=msg;record(msg);render();}
+function mutate(){const old=state.slice(),before=invariant(old);state=[old[0]+1n,old[1]];const after=invariant(state),d=after-before,msg='Контроль x + 1: ('+old+') → ('+state+'); I '+before+' → '+after+'; ΔI = '+d;$('status').textContent=msg;record(msg);render();}
+$('reset').onclick=()=>{const v=[$('x').value.trim(),$('y').value.trim()];if(v.some(x=>! /^-?[0-9]{1,100}$/.test(x))){$('status').textContent='Введите целые числа до 100 цифр.';return;}state=v.map(BigInt);record('Начало: '+state);render();};
+$('clear').onclick=()=>$('log').replaceChildren();
+try{
+ const r=await fetch(new URL('research/petri-net-discovery/t14_state_rewrite_spec.json',document.baseURI),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
+ const bytes=await r.arrayBuffer();spec=strictJSON(bytes);validate(spec);moves=spec.moves;
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ $('manifest').textContent=spec.schema+' · SHA-256 '+hash;
+ for(const m of moves){const b=document.createElement('button');b.type='button';b.dataset.move=m.name;b.textContent=m.name;b.onclick=()=>step(m.name);$('moves').append(b,document.createTextNode(' '));}
+ const c=document.createElement('button');c.id='control';c.textContent='Контрольная мутация: x + 1';c.onclick=mutate;$('moves').append(c);
+ $('reset').disabled=false;$('status').textContent='Общая спецификация загружена и проверена.';record('Manifest загружен; ходов: '+moves.length);render();
+}catch(e){$('status').textContent='Лаборатория остановлена: '+e.message;$('manifest').textContent='Ни одно преобразование не выполнено.';console.error(e);}
 })();
 </script></html>
