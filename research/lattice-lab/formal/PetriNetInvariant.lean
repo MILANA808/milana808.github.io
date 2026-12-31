@@ -199,7 +199,7 @@ theorem petri_sequence_preserves_weighted_total
             = weightedTotal weights
                 (fun i => (fireSequence (transition.fire marking) rest i : ℤ)) := rfl
         _ = weightedTotal weights (fun i => (transition.fire marking i : ℤ)) :=
-              ih hrest (transition.fire marking) henabled.2
+              ih (transition.fire marking) henabled.2 hrest
         _ = weightedTotal weights (fun i => (marking i : ℤ)) :=
               petri_firing_preserves_weighted_total
                 weights transition marking henabled.1 hhead
