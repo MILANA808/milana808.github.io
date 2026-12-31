@@ -31,7 +31,7 @@ A separate candidate considered and not selected for T18 is deterministic number
 
 ## 3. Mathematical model (proposed)
 
-Use a finite state space (S=\mathrm{Fin}(n)), with (n\ge 2), and an exact rational transition matrix
+Use a finite state space (S=\mathrm{Fin}(n)), with (n\ge 3), and an exact rational transition matrix
 (P:S\to S\to\mathbb Q).
 
 Required kernel premises:
@@ -74,12 +74,12 @@ This is a finite instance-discovery exercise, not a claim of discovering a gener
 The certificate should contain:
 - schema/version and canonical state ordering;
 - exact rational transition matrix (numerator/denominator pairs; no floats);
-- row-stochasticity witness or data to check every row sum;
+- the transition matrix itself; the evaluator and Lean checker recompute every row sum exactly (no solver-supplied row-sum assertion is trusted);
 - boundary-state declarations and exact boundary values;
 - candidate rational observable vector;
-- exact residual for every harmonic equation (required to be zero);
-- if and only if uniqueness is claimed: an exact inverse witness for the transient matrix (I-Q), where Q is the interior-to-interior block; Lean checks both matrix products against the identity. A nonzero determinant witness is an alternative if its checker is simpler;
-- solver metadata: algorithm/version, input hash, output hash, seed commitment where applicable;
+- no solver-supplied residual or residual boolean; the evaluator and Lean checker recompute every harmonic equation from the matrix and observable; any residual shown in diagnostics is non-authoritative;
+- if and only if uniqueness is claimed: an exact inverse witness for the transient matrix (I-Q), where Q is the interior-to-interior block; schema v1 accepts this two-sided inverse witness and no determinant-only substitute;
+- no solver/run metadata in the mathematical certificate; keep algorithm/version, input/output hashes, and seed commitment in the separately versioned experiment manifest;
 - no unverified claim that the candidate is unique or is a hitting probability.
 
 Lean must independently check:
