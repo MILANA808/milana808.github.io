@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AKSI — лаборатория инвариантов</title>
+<style>:root{color-scheme:dark;font:16px system-ui;background:#0b1020;color:#eef2ff}body{max-width:850px;margin:auto;padding:24px}a{color:#8de5ff}section{border:1px solid #34405d;border-radius:18px;padding:20px;margin:16px 0;background:#151c30}button,input{font:inherit;border:1px solid #556587;border-radius:10px;padding:12px;background:#202c47;color:inherit}button{cursor:pointer}input{width:7em;max-width:35%}p{line-height:1.55}h1{font-size:clamp(2rem,6vw,3.5rem)}#energy{font-size:2rem;color:#80efc5}#log{max-height:240px;overflow:auto}</style>
+<a href="./">← AKSI MATRIX</a><p>AKSI · T14 · интерактивный эксперимент</p><h1>Лаборатория инвариантов</h1>
+<p>Проверьте сохранение x² + y² при смене знака и перестановке координат.</p>
+<section><h2>Состояние</h2><label>x <input id="x" value="2" inputmode="numeric"></label> <label>y <input id="y" value="3" inputmode="numeric"></label> <button id="reset">Задать</button>
+<p id="state"></p><div id="energy"></div><p id="status" role="status"></p>
+<button data-move="flip-x">−x</button> <button data-move="flip-y">−y</button> <button data-move="swap">Обмен</button> <button data-move="control">Контроль: x + 1</button></section>
+<section><h2>Журнал</h2><ol id="log"></ol><button id="clear">Очистить</button></section>
+<section><h2>Границы проверки</h2><p>Браузерная демонстрация использует точные целые BigInt. Контроль x + 1 изменяет энергию для любого целого x. Lean доказывает сохранение энергии в формальной модели указанных преобразований. Полная эквивалентность браузерной реализации и Lean пока не доказана. Это не заявление о новом научном открытии.</p><p><a href="https://github.com/MILANA808/milana808.github.io/pull/540">Исходники и проверки PR #540</a> · <a href="./diary/">Дневник AKSI</a></p></section>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+let state=[2n,3n];
+const energy=([x,y])=>x*x+y*y;
+const moves={'flip-x':([x,y])=>[-x,y],'flip-y':([x,y])=>[x,-y],swap:([x,y])=>[y,x],control:([x,y])=>[x+1n,y]};
+function render(){ $('state').textContent='Состояние: ('+state.join(', ')+')'; $('energy').textContent='x² + y² = '+energy(state); }
+function record(msg){const li=document.createElement('li');li.textContent=msg;$('log').prepend(li);while($('log').children.length>100)$('log').lastElementChild.remove();}
+function step(name){const before=energy(state);state=moves[name](state);const after=energy(state);const msg=name+': '+before+' → '+after+(before===after?' · сохранено':' · изменение');$('status').textContent=msg;record(msg);render();}
+$('reset').onclick=()=>{const v=[$('x').value.trim(),$('y').value.trim()];if(v.some(s=>!/^\-?[0-9]{1,100}$/.test(s))){$('status').textContent='Введите целые числа до 100 цифр.';return;}state=v.map(BigInt);$('status').textContent='Новое состояние';record('Начало: '+state.join(', '));render();};
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>step(b.dataset.move));
+$('clear').onclick=()=>{$('log').replaceChildren();$('status').textContent='';};render();
+})();
+</script></html>
