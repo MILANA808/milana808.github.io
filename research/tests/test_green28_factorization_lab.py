@@ -11,8 +11,10 @@ from research.green28_factorization_lab import (
     _partition_products,
     _coefficient_nonnegative,
     _nonnegative,
+    _real_factorization_data,
     analyze_support,
     polynomial_from_support,
+    x_QQ,
     search_all_supports,
 )
 
@@ -71,6 +73,22 @@ class Green28FactorizationLabTests(unittest.TestCase):
         x = ring.gen()
         self.assertTrue(_nonnegative(x**2 + 1))
         self.assertFalse(_nonnegative(x**2 - AA(2).sqrt()))
+
+    def test_rational_factor_groups_preserve_exact_zero_coefficients(self):
+        for support, rational_factor in (
+            ([0, 1, 2, 3, 5, 6], x_QQ**5 + x_QQ**2 + 1),
+            ([0, 1, 3, 4, 5, 6], x_QQ**5 + x_QQ**3 + 1),
+        ):
+            target_q, _ = polynomial_from_support(support)
+            target = target_q.change_ring(AA)
+            factors, groups = _real_factorization_data(target_q)
+            group_mask = next(mask for mask, factor in groups
+                              if factor == rational_factor)
+            left, right = _partition_products(target, factors, group_mask, groups)
+            self.assertEqual(left, rational_factor.change_ring(AA))
+            self.assertEqual(left[1], 0)
+            self.assertEqual(left[2] if left.degree() >= 2 else 0, 0)
+            self.assertEqual(left * right, target)
 
     def test_common_monomial_shift_is_normalized(self):
         poly, shift = polynomial_from_support([4, 5, 7])
