@@ -50,6 +50,8 @@ jobs:
             -w /workspace \
             sagemath/sagemath:latest \
             sage -python research/verify_green28_degree6.py --input /workspace/green28-degree-6.json --output /workspace/green28-degree-6-independent-verification.json
+      - name: Validate independent verifier JSON artifact
+        run: python -m json.tool green28-degree-6-independent-verification.json > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:
