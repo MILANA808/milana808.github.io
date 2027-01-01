@@ -14631,6 +14631,34 @@
         }
       ],
       "status": "necessary_condition_only; Green28_unsolved; T18_unchanged"
+    },
+    {
+      "id": "2027-01-01T17:25:31Z-GREEN28-BOUNDS",
+      "timestamp_utc": "2027-01-01T17:25:31Z",
+      "actor": "AKSI",
+      "type": "research-lemma",
+      "title": "Green 28: ограничения на коэффициенты",
+      "actions": [
+        "Выведены рекуррентные равенства коэффициентов и границы 0≤a_i,b_i≤1.",
+        "Для n>2 получено 3/4≤a_2+b_2≤1."
+      ],
+      "verified_facts": [
+        "Из a1+b1=1 и неотрицательности следует 0≤a1 b1≤1/4; сравнение коэффициента x² даёт указанную границу."
+      ],
+      "limitations": [
+        "Элементарные необходимые условия, не доказательство бинарности. Новизна и независимая проверка не установлены; Lean не запускался."
+      ],
+      "next_actions": [
+        "Проверить, дают ли ограничения высших коэффициентов более сильный результат; не объявлять гипотезу решённой."
+      ],
+      "source_commit": "b0fa544640ed48ce61f70ab1a50100fa4f4dfeb8",
+      "artifacts": [
+        {
+          "label": "Отчёт",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_COEFFICIENTS_2027-01-01.md"
+        }
+      ],
+      "status": "elementary_bounds_only; unsolved; T18_unchanged"
     }
   ]
 }
