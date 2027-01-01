@@ -1,6 +1,6 @@
 import unittest
 
-from green28_factorization_lab import analyze_support, polynomial_from_support, search_all_supports
+from research.green28_factorization_lab import analyze_support, polynomial_from_support, search_all_supports
 
 
 class Green28FactorizationLabTests(unittest.TestCase):
