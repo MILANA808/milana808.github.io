@@ -56,12 +56,15 @@ Zou et al., *Analytical Lyapunov Function Discovery: An RL-based Generative Appr
 
 ### 2.5 Distributed protocol verification has moved especially quickly in 2026
 
+- Yao et al., *DistAI: Data-Driven Automated Invariant Learning for Distributed Protocols* (OSDI 2021): simulates protocols at different instance sizes, mines strongest sample-consistent invariants, and uses an SMT prover plus counterexample-guided weakening; it reports 13 protocols. https://www.usenix.org/conference/osdi21/presentation/yao
+- Zhang et al., *Basilisk: Using Provenance Invariants to Automate Proofs of Undecidable Protocols* (OSDI 2025): statically derives provenance invariants via atomic sharding and proves safety for 16 protocols. https://www.usenix.org/conference/osdi25/presentation/zhang-tony
+- Cao et al., *IC3Syn: Synthesizing Inductive Invariants for Distributed Protocols via IC3 and Large Language Models* (2026; SOSP 2026): combines IC3 with LLM protocol reasoning, reports candidate invariants for 29 protocols and proves them inductive for unbounded protocols in TLAPS. https://arxiv.org/abs/2605.24619
 - Mora et al., *Message Chains for Distributed System Verification* (OOPSLA 2023): message-chain structure helps verification and supports mining meaningful specifications from execution examples. https://doi.org/10.1145/3622876
 - Ang, Pîrlea & Mathur, *Scenario Proofs for Verification of Distributed Protocols* (submitted 11 Oct 2026): formal scenarios describe representative causal histories and phases; coverage and semi-commutation establish that all feasible executions are represented; correctness is proved over representative executions. https://arxiv.org/abs/2610.15408
 - Feng et al., *Efficient Multi-modal Verification of Distributed Protocols* (submitted 14 Dec 2026): Veil/Lean combines dynamic validation, SMT, interactive proofs, abstraction round-trips, automated refinement proofs, and temporal liveness reasoning; it reports 3 previously unknown violations and extensive protocol verification. https://arxiv.org/abs/2612.22330
 - Feng et al., *Certified Program Synthesis with a Multi-Modal Verifier* (2026): staged validation, automated proof, and interactive Lean proof in one pipeline. https://arxiv.org/abs/2604.16584
 
-**Implication:** agentic invariant discovery, dynamic testing + SMT + Lean, abstraction/refinement, and scenario proofs are no longer empty territory. A new AKSI project in this area must compare directly with these systems and not rebrand their architecture.
+**Implication:** data-driven trace mining, invariant learning, provenance-based invariant generation, IC3/LLM synthesis, dynamic testing + SMT + Lean, abstraction/refinement, and scenario proofs are all established. The proposed scenario-synthesis composition is therefore not a safe novelty claim; it is only a possible engineering experiment whose exact delta must survive an artifact-level comparison with DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil.
 
 ### 2.6 Research-level Lean proof discovery is now benchmarked
 
@@ -97,40 +100,42 @@ Three finite encodings of the same dataset produced matching canonical candidate
 ### T18
 T18's finite rational Markov-chain design overlaps existing work on harmonic functions, probabilistic model checking, fixed-point certificates, and formalized DTMC/MDP verification. It remains a Draft design proposal; it has no implemented bounded parser, independent evaluator, Lean theorem, independent human review, or T18 holdout execution.
 
-## 4. Candidate research direction — hypothesis only, not a novelty claim
+## 4. Best next route for a genuine mathematical result
 
-### Automatically synthesize proof-carrying causal scenarios from traces
+### Primary route: solve or refute one open research conjecture in a public Lean benchmark
 
-**Research question:** Can a system infer a compact set of causal-history scenarios from raw executions of a concurrent protocol, then prove in Lean that the scenarios cover every feasible execution modulo a sound semi-commutation relation, and finally reuse that behavioral characterization to prove more than one safety/liveness property?
+The most defensible next step is not to invent another generic invariant-learning architecture. It is to attempt a precisely sourced, genuinely open mathematical problem with a zero-contamination evaluation path.
 
-Why this is worth testing:
-- Message Chains (2023) already mines structure/specifications from execution examples.
-- Scenario Proofs (2026) already gives a formal proof theory for coverage, semi-commutation, and correctness.
-- Veil (2026) already combines dynamic checking, SMT, Lean, abstraction/refinement, and liveness.
-- The possible gap is the *automated composition*: infer the scenario structure from traces, then prove its global coverage/soundness and reuse it across properties. The sources inspected do not establish that this complete synthesis pipeline is already solved. This is only a provisional gap; a deeper literature and code audit is required.
+The live Formal Conjectures corpus reports 7,040 statements, 2,864 open and 186 in probability theory/stochastic processes at access time. Its 2026 paper describes frozen benchmark subsets and a process for auditing formalization fidelity. The corpus is growing, so counts must be frozen with a specific commit/tag before any experiment.
 
-### Falsifiable pilot
+**Proposed pilot:**
 
-Use one small published protocol with a reference model and known safety property (candidate examples: ring leader election or two-phase commit from Scenario Proofs).
+1. Select one open conjecture in probability/stochastic processes from a frozen Formal Conjectures tag, not from an unpinned live page.
+2. Read the original paper/problem source and every nonstandard Lean definition. Audit quantifiers, assumptions, domains, edge cases, and whether the Lean statement really matches the published mathematical question.
+3. Record the exact repository tag/commit, Lean toolchain, Mathlib version, theorem statement, and dependency closure.
+4. Establish a baseline: existing proof search, Mathlib lemmas, known variants, and whether the problem has been solved informally or elsewhere since formalization.
+5. Attempt a proof and, separately, search for counterexamples to the statement. A failed proof is not evidence that the conjecture is false.
+6. If a proof is found, require Lean kernel acceptance, axiom audit, no sorry/admit, and a proof that compiles from a clean checkout. If a disproof is found, produce a concrete counterexample and formal proof of failure.
+7. Ask a domain mathematician to review the original-source correspondence and the mathematical argument. A kernel-checked proof of a misformalized statement is not a solution to the intended problem.
+8. Publish the exact problem, source correspondence, proof/disproof, full build logs, commit hashes, and limitations.
 
-1. Freeze a source model and a set of training traces before search.
-2. Infer causal chains, phases, and candidate representative sequentializations from traces only.
-3. Produce a machine-readable scenario certificate.
-4. Independently check local semi-commutation obligations.
-5. Prove scenario coverage against the complete transition relation in Lean, not by finite trace sampling.
-6. Prove a safety property over the scenario and transfer it to the original protocol.
-7. Test a second, distinct property using the same proven behavioral characterization.
-8. Mutate the protocol (e.g. weaken/remove a guard) and require a counterexample or a failed proof.
-9. Compare against manually authored scenarios, Message Chains-style mining, and ordinary invariant inference.
-10. Publish all inputs, source revision, generated scenarios, counterexamples, Lean proof, logs, hashes, and limitations.
+**Success gate:** one previously unresolved, correctly formalized research conjecture is proved or refuted; the Lean kernel accepts the result; independent mathematical review confirms the intended statement. If only a known theorem is formalized, classify it as formalization work, not new discovery.
 
-**Success gate:** at least one benchmark protocol for which the scenario is synthesized without hand-writing its structure; Lean proves coverage and property transfer; a second property reuses the same coverage proof; a deliberate mutation is detected. If any obligation fails, report failure and diagnose it. Passing one protocol is a pilot, not a scientific breakthrough.
+This route does not claim that AKSI has invented a new theorem-proving algorithm. It gives AKSI a fair opportunity to make a real mathematical contribution.
 
-**Novelty gate:** before implementation, search the full reference graph of Message Chains, Scenario Proofs, Veil, protocol invariant inference, partial-order reduction, Mazurkiewicz traces, event structures, and scenario mining; inspect artifacts and code; ask a domain expert to review the proposed delta. If prior art already covers automatic scenario synthesis plus verified coverage, abandon or narrow the claim.
+### Secondary engineering hypothesis: proof-carrying scenario synthesis from traces
 
-## 5. Alternative path: test AKSI on open research mathematics
+A possible systems-research question remains: can a system infer compact causal-history scenarios from raw concurrent-protocol traces and prove their coverage modulo semi-commutation, reusing that behavioral characterization across multiple properties?
 
-The live Formal Conjectures corpus offers a zero-contamination Lean benchmark with many open problems and a probability/stochastic-process category. A second possible route is to select a small, precisely formalized open conjecture, audit its source statement and definitions, freeze a baseline, and attempt a proof/disproof with all results kernel-checked. This is closer to AKSI's original mathematical-discovery ambition, but requires careful human review of formalization fidelity and a realistic proof-search budget.
+However, this composition must first be compared at artifact and algorithm level against:
+- DistAI (sample-driven invariant learning and counterexample-guided refinement);
+- Basilisk (automatically derived provenance invariants);
+- IC3Syn/I3DP (neuro-symbolic invariant inference for 29 protocols);
+- Message Chains (trace-based specification mining);
+- Scenario Proofs (formal coverage and semi-commutation);
+- Veil (multi-modal Lean/SMT/model-checking and refinement proofs).
+
+The sources inspected do not by themselves prove that this exact composition is already implemented, but they make the space crowded. Treat it as a hypothesis only. Do not start implementation until those artifacts and papers are compared line by line.
 
 ## 6. Decision and guardrails
 
@@ -145,6 +150,9 @@ The live Formal Conjectures corpus offers a zero-contamination Lean benchmark wi
 ## 7. Source register
 
 1. Zhang & Tan (2026), Automated Conjecturing and Theorem Finding: A Survey — https://www.sciopen.com/article/10.1007/s11390-026-6040-0
+2. Yao et al. (2021), DistAI — https://www.usenix.org/conference/osdi21/presentation/yao
+3. Zhang et al. (2025), Basilisk — https://www.usenix.org/conference/osdi25/presentation/zhang-tony
+4. Cao et al. (2026), IC3Syn — https://arxiv.org/abs/2605.24619
 2. Abate et al. (2024), Bisimulation Learning — https://arxiv.org/abs/2405.15723
 3. Kobayashi et al. (2025), NeuGuS — https://link.springer.com/article/10.1007/s10703-024-00468-9
 4. Yang, Pîrlea & Sergey (2026), First-Order Formula Synthesis by ASP — https://arxiv.org/abs/2601.03854
