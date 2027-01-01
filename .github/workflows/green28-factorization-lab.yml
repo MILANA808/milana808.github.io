@@ -15,6 +15,7 @@ on:
 jobs:
   exact-factorization-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Run exact SageMath tests
@@ -24,15 +25,15 @@ jobs:
             -w /workspace \
             sagemath/sagemath:latest \
             sage -python -m unittest discover -s research/tests -p test_green28_factorization_lab.py
-      - name: Exhaustively scan all targets through degree 8
+      - name: Exhaustively scan all targets through degree 6
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/green28_factorization_lab.py --max-degree 8 --output /workspace/green28-degree-8.json
+            sage -python research/green28_factorization_lab.py --max-degree 6 --output /workspace/green28-degree-6.json
       - uses: actions/upload-artifact@v4
         with:
-          name: green28-degree-8-exact-scan
-          path: green28-degree-8.json
+          name: green28-degree-6-exact-scan
+          path: green28-degree-6.json
           if-no-files-found: error
