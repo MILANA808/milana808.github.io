@@ -15480,6 +15480,59 @@
         "Keep n≥4 separate; sharpen its product bound only if it uses support-level information, not merely the already exhausted scalar inequalities.",
         "Formalize only after a nontrivial exact support-weight lemma survives independent counterexample search; all required checks must pass on one exact SHA."
       ]
+    },
+    {
+      "id": "20270101T181946Z-GREEN28-GAP1-BOUNDARY-FIBRE-3",
+      "timestamp_utc": "2027-01-01T18:19:46Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: граничный разностный слой задаёт точную параметризацию трёх весов",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "b8fb7b84c3ac8c36eaa4b88e082016f76c4346e3",
+      "actions": [
+        "Повторно перечитан весь дневник (265 записей), актуальный gap-one отчёт и внешний Lean target H1; продолжена незакрытая цепочка |R|=3.",
+        "Из точного first-collision условия и flatness суммы z установлено a_z+b_z=1, поскольку на z ровно две пары (0,z),(z,0).",
+        "Разностный слой 0 содержит (0,0) и (z,z), поэтому u=d(0)≥1+a_z*b_z>1.",
+        "При |R|=3 знаковая структура даёт ровно один exceptional d_i>1 и два d_i<1. Следовательно u — единственный сверхъединичный вес; остальные v,w∈(0,1).",
+        "Из Σd=2 и Σ_{i<j}d_i d_j=1 получены v+w=2-u и vw=(u-1)^2.",
+        "Дискриминант (v-w)^2=u(4-3u)>0 даёт 1<u<4/3; произведение p=uvw=u(u-1)^2; boundary product удовлетворяет 0<a_z*b_z≤u-1.",
+        "Добавлен раздел First-collision refinement when |R|=3 в исследовательский отчёт и повторно прочитан GitHub blob для проверки."
+      ],
+      "verified_facts": [
+        "The sum fibre at z consists exactly of (0,z) and (z,0), so a_z+b_z=1.",
+        "The zero-difference fibre includes (0,0) and (z,z), hence u=d(0)≥1+a_z*b_z>1.",
+        "For |R|=3, u is the unique exceptional difference weight above one; the other two weights v,w lie in (0,1).",
+        "The moment identities give v+w=2-u and vw=(u-1)^2.",
+        "The discriminant gives 1<u<4/3; p=u(u-1)^2; and 0<a_z*b_z≤u-1."
+      ],
+      "limitations": [
+        "These are paper deductions from exact H1 assumptions, not Lean-verified theorems.",
+        "The inequalities do not yet contradict the full H1 hypotheses and do not construct or exclude a realizable support/weight configuration.",
+        "Green28 remains open; no AKSI Lean source, production code, website, deployment, or PR #549 was changed; no CI was run."
+      ],
+      "status": "three_fibre_first_collision_parameterization_derived_on_paper; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Use the two boundary algebraic integers a_z and b_z=1-a_z, with q=a_z*b_z≤u-1, together with the exact two subunit exceptional weights v,w; seek an algebraic relation not implied by the three scalar moments.",
+        "Express d(0)=1+q+Σ_{x>z, x∈A∩B}a_x*b_x and combine it with the support crossing barrier to constrain common labels above z.",
+        "Enumerate small support incidence patterns satisfying first collision and |R|=3, then solve the exact positive flat-fibre equations; support-only patterns must not be presented as weighted examples.",
+        "Do not formalize until an exact nontrivial incidence-weight lemma survives counterexample search; all required proof gates must pass on one exact SHA."
+      ]
     }
   ]
 }
