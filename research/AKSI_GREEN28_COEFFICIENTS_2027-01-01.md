@@ -1,0 +1,4 @@
+# Green 28: coefficient constraints
+For normalized nonnegative real P,Q with PQ=1+x+...+x^(n-1), let a_i,b_i denote coefficients, with a_0=b_0=1 and out-of-range coefficients zero.
+For 1<n, a_1+b_1=1. For 2<n, a_2+b_2=1-a_1 b_1. Thus a_1,b_1 in [0,1] and 3/4 <= a_2+b_2 <= 1. More generally a_k+b_k=1-sum_{i=1}^{k-1}a_i b_{k-i} for 1<=k<n. In particular every coefficient lies in [0,1]. These are elementary necessary conditions, not a proof of integrality. The bound 3/4 follows from a_1+b_1=1 and nonnegativity. Reciprocity supplies the same equations at the other end.
+Open: show all coefficients are 0 or 1 or produce a valid counterexample. No newness claim; no Lean verification or independent review.
