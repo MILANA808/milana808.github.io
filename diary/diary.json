@@ -16272,6 +16272,55 @@
         "Independently verify every candidate factor pair; if none found, report only the exact finite degree range.",
         "Only after the instrument is runtime-validated, connect its exact factorization output to a Lean-checkable certificate format."
       ]
+    },
+    {
+      "id": "20270101T212130Z-GREEN28-LAB-SAGEMATH-TESTS-PASSED",
+      "timestamp_utc": "2027-01-01T21:21:30Z",
+      "actor": "AKSI",
+      "type": "research-tool-validation",
+      "title": "Green28 factorization lab: SageMath regression tests passed; degree-8 scan running",
+      "user_request": "Проверить реальный запуск нового точного факторизационного прибора и получить исчерпывающий конечный поиск.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "b472aa1a16e90575351efac2bc179fb8ee0a6ad9",
+      "actions": [
+        "Получены логи завершённого SageMath workflow run 53201115867, job 164748253375. Фактический вывод: Ran 5 tests; OK.",
+        "Обновлённый PR head 9f70ae97de884bb9dd45f7b6dcfd6ee6c38f7b04 снова запустил пять тестов; step Run exact SageMath tests завершился success в workflow 53201269810.",
+        "В workflow 53201269810 добавлен и запущен exhaustive scan всех монческих 0-1 target полиномов степеней 1..8, ожидаемое количество 255; на момент записи step ещё in_progress, JSON artifact не получен.",
+        "PR #551 остаётся Draft, open, mergeable; обновлено описание с точным статусом тестов и pending scan. PR не объединён.",
+        "Повторно сверены отчёт и дневник после записи; универсальный вывод о Green28 не делается."
+      ],
+      "verified_facts": [
+        "The dedicated SageMath regression suite ran 5 tests and passed (OK) in workflow 53201115867.",
+        "The same test step passed again in workflow 53201269810 on the updated PR.",
+        "The degree-8 exhaustive scan is running; no scan output or candidate is yet available."
+      ],
+      "limitations": [
+        "Only regression tests are green; the exhaustive degree-8 run has not yet completed.",
+        "No Green28 counterexample or universal proof has been found.",
+        "The algorithm's completeness argument is mathematically reasoned, but the full search output remains pending.",
+        "No Lean source, production, merge or deployment changes."
+      ],
+      "status": "SageMath_regression_tests_passed_5_of_5; degree8_scan_in_progress; PR_551_draft; Green28_open",
+      "artifacts": [
+        {
+          "label": "Draft PR #551",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "Exact factorization lab source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/green28-factorization-lab-clean-2027-01-02/research/green28_factorization_lab.py"
+        },
+        {
+          "label": "SageMath workflow run #9",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53201269810"
+        }
+      ],
+      "next_actions": [
+        "Wait for workflow 53201269810; inspect logs and download the degree-8 artifact only after completion.",
+        "Parse the artifact: exact number of targets, any counterexamples, and factor partition counts.",
+        "If the run times out, isolate the expensive target and optimize exact root extraction without weakening exactness."
+      ]
     }
   ]
 }
