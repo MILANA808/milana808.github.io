@@ -17,7 +17,7 @@ import sys
 import time
 from typing import Any, Iterable
 
-from sage.all import AA, QQ, PolynomialRing
+from sage.all import AA, QQ, PolynomialRing, RealIntervalField
 
 R_QQ = PolynomialRing(QQ, "x")
 R_AA = PolynomialRing(AA, "x")
@@ -102,8 +102,26 @@ def _partition_products(target, factors, mask):
     return left, right
 
 
+def _coefficient_nonnegative(coefficient) -> bool:
+    """Prove the sign by certified interval bounds before exact comparison.
+
+    AA comparisons normally use interval bounds first, but coefficients formed
+    by multiplying factors from different algebraic roots can force expensive
+    compositum computations when an enclosure still contains zero. Refine
+    certified interval arithmetic explicitly; only unresolved coefficients
+    use Sage's exact order comparison.
+    """
+    for precision in (128, 256, 512, 1024):
+        interval = coefficient.interval_fast(RealIntervalField(precision))
+        if interval.lower() >= 0:
+            return True
+        if interval.upper() < 0:
+            return False
+    return bool(coefficient >= 0)
+
+
 def _nonnegative(poly) -> bool:
-    return all(coefficient >= 0 for coefficient in poly.list())
+    return all(_coefficient_nonnegative(coefficient) for coefficient in poly.list())
 
 
 def _binary(poly) -> bool:
