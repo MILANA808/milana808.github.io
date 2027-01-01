@@ -12421,6 +12421,86 @@
         }
       ],
       "status": "single_runner_test_failure_root_cause_identified_and_minimally_fixed; retry_pending; exhaustive_scan_not_started; no_merge"
+    },
+    {
+      "id": "20270101T230200Z-GREEN28-DEGREE6-FIXED",
+      "timestamp_utc": "2027-01-01T23:02:00Z",
+      "actor": "AKSI",
+      "type": "green28_exact_degree6_completed_independently_verified_and_merged",
+      "title": "Green28: устранена причина алгебраических тайм-аутов; все 63 цели степени 1–6 проверены и независимо сверены",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 551,
+      "previous_head": "878f6e6780ac5622d41afa9533e6c74713541f1f",
+      "source_commit": "5e4bd597627fb5181646faae68dc7bde77b1c7e7",
+      "actions": [
+        "Перечитан diary/diary.json (212 предыдущих записей); сверены PR #551, ветка, точные SHA и workflow runs.",
+        "По per-target failure artifacts и трассировке установлено, что AA.factor() завершался быстро. Тайм-аут происходил при точном сравнении с нулём коэффициента x в произведении вещественных алгебраических множителей рационального квинтика.",
+        "Для support [0,1,2,3,5,6] рациональный фактор равен x^5+x^2+1; для [0,1,3,4,5,6] — x^5+x^3+1. В обоих случаях коэффициент x точно равен нулю, но Sage пытался доказать это через дорогую композицию алгебраических чисел.",
+        "Исправлен алгоритм: целевой полином сначала факторизуется над QQ; для каждого рационального неприводимого фактора сохраняется группа его точных линейных/квадратичных AA-множителей. Если маска является объединением целых рациональных групп, используется исходный рациональный полином, а не повторное умножение алгебраических корней.",
+        "Добавлена сертифицированная interval_fast-проверка знака с повышением точности и точным сравнением только при неразрешённом интервале.",
+        "Добавлен независимый verifier research/verify_green28_degree6.py: точная изоляция комплексных корней через Sage complex_roots, сопряжённое спаривание, самостоятельный перебор разбиений и сравнение классификаций.",
+        "Исправлены промежуточные ошибки: тестовый вызов с отсутствовавшим индексом коэффициента; использование неподдерживаемого root.is_real() для Sage AlgebraicNumber; завершающий литерал \\\\n в JSON-отчёте. Каждая ошибка выявлена логами CI и исправлена до финального SHA.",
+        "На финальном PR SHA все 10 workflow завершились SUCCESS; независимый verifier подтвердил 63/63 цели и 0 расхождений.",
+        "PR #551 переведён из Draft в Ready и squash-слит; merge SHA проверен отдельным push CI. На точном main merge SHA все 13 workflow завершились SUCCESS.",
+        "Артефакт main CI повторно скачан и независимо разобран локальным JSON-проверяющим скриптом: 63 per-target JSON, 0 failure-файлов, корректный JSON verifier, 245 разбиений, 78 неотрицательных пар, 0 контрпримеров."
+      ],
+      "verified_facts": [
+        "PR #551 merged: https://github.com/MILANA808/milana808.github.io/pull/551.",
+        "Final PR HEAD: 878f6e6780ac5622d41afa9533e6c74713541f1f; all 10 workflows SUCCESS on this exact SHA.",
+        "Main merge SHA: 5e4bd597627fb5181646faae68dc7bde77b1c7e7; all 13 push workflows SUCCESS on this exact SHA.",
+        "Main Green28 workflow run 53212936681 SUCCESS; degree-6 scan and independent complex-root verifier steps both SUCCESS; JSON artifact validation SUCCESS.",
+        "All 63 monic 0-1 target supports of degrees 1 through 6 completed; 0 timeouts; 0 failed targets; 0 counterexamples.",
+        "Total unordered factor partitions examined: 245; total nonnegative factor pairs classified: 78.",
+        "Independent verifier status PASS: 63 targets verified, 0 mismatches. It uses exact complex-root isolation and conjugate pairing, a different root-factorization path from the AA.factor() engine; it is not a separate computer algebra system.",
+        "Main artifact ZIP SHA256: 65a091f7dfacc818477559d7b78c7bacbd8a8ee0dd7b40d6737f229cf9292cd3.",
+        "Artifact URL: https://github.com/MILANA808/milana808.github.io/actions/runs/53212936681/artifacts/18430019137."
+      ],
+      "limitations": [
+        "Result is a complete exact finite search only for monic 0-1 targets of degrees 1 through 6. It does not prove the unbounded Green28 conjecture.",
+        "Both the engine and independent verifier use SageMath exact algebraic-number infrastructure; the verifier changes the root-isolation/factor reconstruction method but is not an independent CAS implementation.",
+        "Canonical minimal-polynomial plus rational isolating-interval serialization for a hypothetical algebraic counterexample is not implemented; no counterexample was found, so no such certificate was needed."
+      ],
+      "next_actions": [
+        "Preserve degree 1–6 as the verified finite baseline; do not describe it as a universal theorem.",
+        "Next finite expansion: enumerate all 127 additional monic 0-1 targets of exact degree 7, with the same per-target timeouts, checkpointing, independent verifier and exact-SHA gates.",
+        "If a counterexample appears at a higher degree, stop expansion and produce a canonical exact coefficient certificate with minimal polynomials and rational isolating intervals, then verify it independently."
+      ],
+      "artifacts": [
+        {
+          "label": "Merged PR #551",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "Exact PR HEAD commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/878f6e6780ac5622d41afa9533e6c74713541f1f"
+        },
+        {
+          "label": "Main merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/5e4bd597627fb5181646faae68dc7bde77b1c7e7"
+        },
+        {
+          "label": "PR exact-SHA Green28 workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53212611037"
+        },
+        {
+          "label": "Main exact-SHA Green28 workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53212936681"
+        },
+        {
+          "label": "Main exact scan and independent verification artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53212936681/artifacts/18430019137"
+        },
+        {
+          "label": "SageMath exact algebraic-number interval documentation",
+          "url": "https://doc.sagemath.org/html/en/reference/number_fields/sage/rings/qqbar.html"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "merged_main_exact_degree6_complete_independent_verifier_pass_all_13_workflows_success_finite_bound_only_no_universal_proof"
     }
   ]
 }
