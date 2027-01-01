@@ -94,6 +94,8 @@ Lean must independently check:
 
 The Lean theorem must consume the parsed certificate values, not a hard-coded expected vector or a copied answer. A strict parser must reject duplicate JSON keys, BOM, invalid UTF-8, malformed rationals, zero denominators, out-of-range indices, missing states and extra/unrecognized schema fields unless explicitly versioned.
 
+For schema v1, object-member order is intentionally restricted to the decoded-key sequence specified in `research/T18_CERTIFICATE_SCHEMA_V1.md` §10: root `schema`, `schema_version`, `state_count`, `transition`, `boundary`, `observable`, `uniqueness`; boundary objects `state`, `value`; uniqueness object `claimed`, then `inverse_of_i_minus_q` only when claimed. The parser rejects any out-of-order member with a distinct order error. Duplicate detection uses decoded keys before order validation, including escaped-equivalent names. Tests must exercise every adjacent member swap at each object level. This is a schema-level order restriction, not a claim that arbitrary JSON objects are ordered.
+
 ## 6. Independence and sealed holdout
 
 Separate the roles and files:
@@ -102,7 +104,7 @@ Separate the roles and files:
 - **independent evaluator:** separate implementation; verifies the candidate by recomputing all exact equations from the original transition matrix, without importing the discovery solver;
 - **Lean checker:** checks the emitted certificate and theorem independently of the discovery code.
 
-The holdout must be generated after the candidate artifact is fixed. Publish a commitment before evaluation; reveal the seed and exact holdout after evaluation for replay. Do not describe a same-repository evaluator as an external independent audit.
+The holdout evaluates a **committed discovery algorithm/artifact**, not a fixed candidate vector against an unrelated new kernel. Before holdout generation, commit the executable/source artifact, its immutable revision and a cryptographic hash, together with the declared input/output contract and resource budget. Only after that commit may a separate custodian generate holdout instances from a fresh seed, retain both seed and reference solutions outside the discovery process, and publish a commitment to the seed/data. The frozen discovery artifact receives each instance but never the seed or reference solution; it must produce and freeze its output artifact/hash before the independent evaluator receives the reference answer. Only after outputs are fixed may the custodian reveal seed and instances for deterministic replay. Record artifact, instance, output, evaluator versions, resource limits, commitment and reveal in the experiment manifest. If no separate custodian and enforceable access separation exist, label the run **non-blind**; same-repository folders, process conventions, or a public seed are not a sealed holdout. Public fixtures A/B/C are permanently excluded. This is a proposed protocol, not evidence that a holdout has run.
 
 Negative and mutation controls:
 - alter one transition probability so a row no longer sums to one;
