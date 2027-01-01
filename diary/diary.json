@@ -12221,6 +12221,93 @@
       ],
       "source_commit": "34d3bbd6c2d87d1913340468af75b872523e0f9e",
       "status": "merged_deployed_live; all_three_required_checks_success_on_pr_head_and_main_merge_sha; studio_chromium_desktop_mobile_passed; privacy_scope_documented; physical_safari_not_tested"
+    },
+    {
+      "id": "20270101T143347Z-STUDIO-WEBKIT",
+      "timestamp_utc": "2027-01-01T14:33:47Z",
+      "actor": "AKSI",
+      "type": "studio_webkit_compatibility_verified_and_merged",
+      "title": "Для публичной AXI Studio добавлена и проверена автоматическая совместимость WebKit на desktop и mobile",
+      "repository": "MILANA808/AKSI-",
+      "branch": "main",
+      "pr": 19,
+      "pr_head": "942f9e8957d89dc0cb5f950cf06ef3505d37220a",
+      "merge_commit": "3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a",
+      "deployment_id": "dep-dcrrhq67bikc73f0283g",
+      "user_request": "«Акси действуй давай» — продолжить предыдущую задачу по проверке AXI Studio и довести её до подтверждённого результата.",
+      "actions": [
+        "Перечитаны diary/diary.json и docs/AKSI_AI_DIARY_PROTOCOL.md; сверены последний опубликованный SHA, PR, workflow и Render service.",
+        "Добавлен tests/studio.webkit.test.mjs: Playwright WebKit desktop 1280×900 и mobile 390×844; проверяются инициализация canvas, density/shape controls, pause, local chat, reset code, privacy text, отсутствие внешних запросов, горизонтального overflow и page errors.",
+        "Обновлён .github/workflows/experiment-lab.yml: добавлен путь нового теста для pull_request и push на main, установка WebKit и отдельный WebKit test step.",
+        "Первый PR HEAD 683f71b7588073f8b23ce654979a0a86fe2c7a65 выявил ошибку совместимости общего Verify workflow: тест импортировал Playwright без установленной зависимости. Причина подтверждена логом run 53152042909, шаг Test browser modules.",
+        "Исправлен импорт: Playwright загружается опционально; тест пропускается только в общем workflow без браузерной зависимости и выполняется в специальном browser workflow, где Playwright и WebKit установлены.",
+        "На финальном PR HEAD 942f9e8957d89dc0cb5f950cf06ef3505d37220a все три обязательных workflow завершились SUCCESS: Experiment Lab run 53152144261, Verify AKSI Integrity run 53152144366, Agent Bridge CI run 53152144323.",
+        "Логи Experiment Lab на финальном PR HEAD подтвердили: существующий Chromium lab smoke 1/1, studio Chromium smoke 1/1, новый WebKit smoke 1/1; WebKit тест охватил desktop и mobile viewport.",
+        "PR #19 merged squash с expected_head_sha=942f9e8957d89dc0cb5f950cf06ef3505d37220a; merge SHA 3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a.",
+        "После merge все три обязательных workflow повторно завершились SUCCESS на одном точном main merge SHA: Experiment Lab run 53152304539, Verify AKSI Integrity run 53152304664, Agent Bridge CI run 53152304613.",
+        "Render deployment dep-dcrrhq67bikc73f0283g подтвердил status=live и commit id 3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a."
+      ],
+      "verified_facts": [
+        "PR #19 is merged; PR URL https://github.com/MILANA808/AKSI-/pull/19.",
+        "Final PR HEAD: 942f9e8957d89dc0cb5f950cf06ef3505d37220a; all three required checks SUCCESS on this exact SHA.",
+        "Exact PR-head workflow runs: Experiment Lab 53152144261 SUCCESS; Verify AKSI Integrity 53152144366 SUCCESS; Agent Bridge CI 53152144323 SUCCESS.",
+        "Exact main merge SHA: 3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a.",
+        "Exact main SHA workflow runs: Experiment Lab 53152304539 SUCCESS; Verify AKSI Integrity 53152304664 SUCCESS; Agent Bridge CI 53152304613 SUCCESS.",
+        "New WebKit browser smoke test passed 1/1 on the PR head and main workflow; it exercises desktop and mobile viewport sizes.",
+        "Studio Chromium smoke test passed 1/1; existing 3D laboratory Chromium smoke test passed 1/1.",
+        "Render deployment dep-dcrrhq67bikc73f0283g status=live and targets exact main merge SHA 3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a.",
+        "No production HTML, personal profile fields, backend behavior, or user data collection were changed in this task."
+      ],
+      "limitations": [
+        "Automated Playwright WebKit coverage is not a physical iPhone Safari session; real-device Safari rendering remains unverified.",
+        "No manual production browser visual inspection is claimed; publication status is confirmed through Render deployment metadata and CI browser tests against the repository build.",
+        "An initial Verify run failed because Playwright was imported in the general test suite without the browser dependency; the cause was fixed and all mandatory checks passed on the final PR HEAD and exact main merge SHA."
+      ],
+      "next_actions": [
+        "Treat WebKit desktop/mobile automated coverage as active CI protection for AXI Studio.",
+        "If an actual iPhone Safari device is available or a device-specific issue is reported, run a separate real-device smoke test; do not equate WebKit automation with physical Safari.",
+        "Continue with one next scoped task after rereading the diary and checking current main SHA, PRs, CI and Render deployment."
+      ],
+      "artifacts": [
+        {
+          "label": "AXI Studio",
+          "url": "https://axi-living-universe.onrender.com/studio.html"
+        },
+        {
+          "label": "AXI homepage",
+          "url": "https://axi-living-universe.onrender.com/"
+        },
+        {
+          "label": "PR #19 — WebKit compatibility tests, merged",
+          "url": "https://github.com/MILANA808/AKSI-/pull/19"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a"
+        },
+        {
+          "label": "Experiment Lab main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53152304539"
+        },
+        {
+          "label": "Integrity main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53152304664"
+        },
+        {
+          "label": "Agent Bridge main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53152304613"
+        },
+        {
+          "label": "Render deployment",
+          "url": "https://dashboard.render.com/static/srv-dco2v968bjmc73904ggg"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "source_commit": "3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a",
+      "status": "merged_deployed_live; all_three_required_checks_success_on_exact_pr_head_and_main_merge_sha; chromium_and_webkit_desktop_mobile_smoke_passed; physical_iphone_safari_not_tested"
     }
   ]
 }
