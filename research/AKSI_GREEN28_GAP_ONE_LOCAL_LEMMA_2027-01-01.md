@@ -306,3 +306,24 @@ The first inequalities hold because the low-coordinate atom has weight 1 and the
 Since |R|=3 and 0∈R, exactly two nonzero difference labels belong to R. Hence at most two reflected pairs can land in exceptional nonzero layers. Every other reflected pair lands in a nonexceptional layer and has total difference-fibre weight exactly 1. Equivalently, if M=|L_A|+|L_B|, at least max(0,M−2) of the reflected pairs lie in difference fibres with d(k)=1.
 
 **Scope.** This is a support-incidence refinement of the sum-2z identity: the reflected-pair-to-difference-layer map is injective, and all reflected high-side atom weights are at most 1 in the distinguished real embedding. It does not show M>2, does not identify which two nonzero layers are exceptional, and does not force a contradiction. It is an on-paper deduction from the exact H1 hypotheses, not Lean-verified and not a solution of H1 or Green28.
+
+
+## Reflected-pair difference-fibre constraint
+
+Normalize the least support labels to 0 and retain the first-collision assumptions. Consider a reflected representation of the sum fibre at \(2z\).
+
+**Case A-low / B-high.** Let \((i,j)\in A\times B\), where \(i<z<j\) and \(i+j=2z\). Its difference is \(k=i-j<0\), and \(a(i)=1\). Let \((x,y)\ne(i,j)\) be any other representation of the same difference, so \(x-y=k\). The crossed pairs \((i,y)\) and \((x,j)\) are distinct representations of the same sum \(t=i+y=x+j\). Since \(j>z\) and \(x\ge0\), \(t=x+j>z\). Flatness of this sum fibre therefore gives the exact pairwise inequality
+\[
+\boxed{b(y)+a(x)b(j)\le1.}
+\]
+In particular \(y\not<z\): if \(y<z\), then \(b(y)=1\), making the left side strictly greater than 1. Thus every other representation \((x,y)\) in this negative difference fibre has \(y\ge z\). If additionally \(x<z\), then \(a(x)=1\), and the inequality sharpens to \(b(y)+b(j)\le1\).
+
+**Case B-low / A-high.** Let \((j,i)\in A\times B\), where \(i<z<j\) and \(i+j=2z\). Its difference is \(k=j-i>0\), and \(b(i)=1\). For any other representation \((x,y)\ne(j,i)\) with \(x-y=k\), the crossed pairs \((j,y)\) and \((x,i)\) have common sum \(t=j+y=x+i>z\), since \(i<z\) and \(x\ge0\) alone is not sufficient for this bound; instead use \(j>z\) and \(y\ge0\), so \(t=j+y>z\). Flatness yields
+\[
+\boxed{a(j)b(y)+a(x)\le1.}
+\]
+Consequently \(x\not<z\), since \(a(x)=1\) would make the left side greater than 1. Hence every other representation in this positive difference fibre has \(x\ge z\). If also \(y<z\), then \(b(y)=1\), and the inequality becomes \(a(j)+a(x)\le1\).
+
+These are support-incidence restrictions, not just statements about the three aggregate exceptional weights: a reflected negative-difference fibre cannot contain any other representation whose B-coordinate lies below \(z\), and a reflected positive-difference fibre cannot contain any other representation whose A-coordinate lies below \(z\). They also give explicit pairwise weight inequalities on every additional representation. The argument allows multiple representations in a difference fibre and does not assume that a reflected layer is exceptional.
+
+**Limit.** The inequalities do not yet bound the number of reflected pairs, force their difference labels into \(R\), or contradict \(|R|=3\). They are on-paper consequences of first-collision flatness and nonnegative support labels; they are not Lean-verified and do not solve H1 or Green28.
