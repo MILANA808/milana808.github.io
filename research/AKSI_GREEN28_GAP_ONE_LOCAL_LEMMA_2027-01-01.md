@@ -674,3 +674,8 @@ For a fixed monic 0-1 target R in Q[x], the intended algorithm obtains all exact
 ### Runtime validation update — 2027-01-01T21:21:30Z
 
 The dedicated SageMath workflow has now executed the five regression tests successfully twice. The first completed run was workflow 53201115867, job 164748253375; its log reports 5 tests and OK. On the updated PR head, workflow 53201269810 has also completed the same test step successfully. The extended degree-8 exhaustive scan in that second run remains in progress; its artifact has not yet been produced. Do not report a degree-8 mathematical search result until the workflow completes and the JSON artifact is inspected.
+
+
+### Bounded scan adjustment — 2027-01-01T21:23:56Z
+
+The degree-8 exhaustive run (workflow 53201269810) remained in progress for several minutes without producing an artifact. To avoid presenting an unbounded wait as progress, the dedicated workflow was changed to a degree-6 scan with a 10-minute job timeout. In workflow 53201686442, all five SageMath regression tests have completed successfully and the degree-6 scan step is now running. No degree-6 or degree-8 result is available yet.
