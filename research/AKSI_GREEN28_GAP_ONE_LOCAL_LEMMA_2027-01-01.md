@@ -1,6 +1,6 @@
 # Green28 R4 gap-one: local support exclusion lemma
 **Research checkpoint:** 2027-01-01T17:49:33Z  
-**Status:** proved on paper from the exact hypotheses; not yet Lean-formalized; not a solution of either gap-one or Green28.
+**Status:** elementary consequence of the first-collision hypotheses, proved on paper; not yet Lean-formalized; not a solution of either gap-one or Green28. Important correction: the exclusion below follows directly from the earlier flat-sum and first-collision assumptions, without the gap-one energy estimate. The first derivation using the energy estimate was valid but unnecessarily complicated; it is not being claimed as a new independent result.
 
 ## Exact target being investigated
 
@@ -22,7 +22,7 @@ The parent reduction source is `reductions/Green28.green_28.R4.H1.R1.H2.R1.lean`
 `T=A×ˢB`, `S= image (i,j ↦ i+j)`, `D=image (i,j ↦ i-j)`,
 `d(k)=Σ_{i-j=k} a_i b_j`, `R={k∈D | d(k)≠1}`, and `δ=|D|-|S|`.
 
-## Derived lemma: no internal pair in the first boundary difference fibre (gap one)
+## Consequence: crossing barrier and no internal pair (not specific to gap one)
 
 Assume the H1 hypotheses:
 - `r` and `s` are the least elements of `A) and `B`;
@@ -42,7 +42,24 @@ Acapigl((B+(r-s))cap(r,z-s)igr)=arnothing.
 Equivalently, there is no `x∈A` with
 `r<x<z-s` and `x-(r-s)∈B`.
 
-### Proof
+### Stronger general crossing barrier
+
+For any difference value `w) and any `x<y` with `x,y∈A` and `x-w,y-w∈B`, the two crossed pairs
+`(x,y-w)` and `(y,x-w)` have the same sum `t=x+y-w`. If `t<z`, both pair-products equal one by the first-collision hypothesis, contradicting the flat sum-fibre total of one. Hence
+[
+x+y-w\ge z.
+]
+If equality holds, the boundary condition at sum `z` forces the two crossed pairs to be exactly `(r,z-r)` and `(z-s,s)`. Therefore `x=r`, `y=z-s`, and `w=r-s`. So equality occurs only for this distinguished boundary crossing.
+
+In particular, no point `x` can satisfy `r<x<z-s` and `x-(r-s)∈B`: pairing it with `r` in the same difference fibre would give a crossing sum `x+s<z`. This yields the offset-disjointness corollary stated below.
+
+### Direct proof of the no-internal-pair consequence
+
+Suppose `x∈A`, `r<x<z-s`, and `x-w∈B), where `w=r-s`. The two distinct crossed pairs `(r,x-w)` and `(x,s)` both sum to `x+s<z). Each has product weight one by the early-pair hypothesis, so their sum fibre has total weight at least two, contradicting flatness. Thus no such `x` exists.
+
+The earlier energy-based argument remains valid: it shows `d(w)≤2` and then contradicts `d(w)≥2+γ` if an internal pair existed. It is weaker as a proof because it invokes the gap-one energy identity even though flatness alone suffices.
+
+### Original energy-based proof (redundant check)
 
 Put `w=r-s` and `γ=a(z-s)b(z-r)>0`. The two pairs `(r,s)` and `(z-s,z-r)` both have difference `w`, so the assumed lower bound gives
 [
