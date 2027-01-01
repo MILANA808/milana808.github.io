@@ -1,0 +1,36 @@
+import unittest
+
+from research.green28_factorization_lab import analyze_support, polynomial_from_support, search_all_supports
+
+
+class Green28FactorizationLabTests(unittest.TestCase):
+    def test_known_binary_factorization(self):
+        result = analyze_support([0, 1, 2, 3])
+        self.assertEqual(result["status"], "NO_COUNTEREXAMPLE")
+        self.assertGreaterEqual(result["nonnegative_factor_pairs"], 2)
+
+    def test_irreducible_quadratic_target(self):
+        result = analyze_support([0, 2])
+        self.assertEqual(result["status"], "NO_COUNTEREXAMPLE")
+        self.assertEqual(result["real_irreducible_factor_count_with_multiplicity"], 1)
+
+    def test_common_monomial_shift_is_normalized(self):
+        poly, shift = polynomial_from_support([4, 5, 7])
+        x = poly.parent().gen()
+        self.assertEqual(shift, 4)
+        self.assertEqual(poly, x**3 + x + 1)
+
+    def test_degree_bound_counts_all_targets(self):
+        result = search_all_supports(4)
+        self.assertEqual(result["targets_examined"], 1 + 2 + 4 + 8)
+        self.assertEqual(result["status"], "NO_COUNTEREXAMPLE_IN_BOUND")
+
+    def test_invalid_support_is_rejected(self):
+        with self.assertRaises(ValueError):
+            analyze_support([0, 1, 1])
+        with self.assertRaises(ValueError):
+            analyze_support([0, -1])
+
+
+if __name__ == "__main__":
+    unittest.main()
