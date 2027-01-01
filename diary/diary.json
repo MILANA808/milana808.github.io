@@ -15920,6 +15920,65 @@
         "Продолжить анализ одноориентационных промежуточных суммовых слоёв и кратностей crossed difference labels.",
         "Проверить окончательные blob SHA отчёта и дневника после коммита."
       ]
+    },
+    {
+      "id": "20270101T192218Z-GREEN28-ONE-ORIENTATION-MATCHING-LEMMA",
+      "timestamp_utc": "2027-01-01T19:22:18Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28 |R|=3: crossed differences в одноориентационном слое образуют matching",
+      "user_request": "Пользователь попросил продолжить автономное исследование Green28 по строгому протоколу.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "21803857d3aacf354374766153dc1ef7717cbe3d",
+      "actions": [
+        "Перечитан полный diary/diary.json (274 записи), постоянный протокол, актуальный Green28 отчёт и точная внешняя Lean-редукция.",
+        "Сверены начальный branch HEAD 7927174cd3c827364fe0d61ba4952b8a8f62ea97, report blob e60f4d48859c59d7055e298fd49c0b80702d6820, diary blob a12044de3f6ece91bccbfa73e5871c07702d6820 и внешний Lean reduction blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930.",
+        "Для одноориентационного sum fibre t∈(z,2z) записаны reps (u_i,v_i), v_i=t-u_i, u_i<z≤v_i; ранние веса a(u_i)=1, β_i=b(v_i)>0 и Σβ_i=1.",
+        "Для каждого i<j crossed pairs (u_i,v_j),(u_j,v_i) имеют общую отрицательную разность k_ij=u_i+u_j-t<0, следовательно d(k_ij)≤1.",
+        "Для фиксированного k граф E_k пар {i,j} с k_ij=k является matching, поскольку u_i+u_j фиксировано и u_i различны. Перекрёстные пары, полученные от разных рёбер, различны; их суммарный вклад C_k=Σ_{i∈V_k}β_i ограничен d(k)≤1.",
+        "Получено не менее m−1 различных crossed-difference labels через фиксированный минимальный u_1; следовательно, не менее max(0,m−3) среди них обычны (d=1).",
+        "Для m=2 доказано, что crossed difference fibre имеет ровно две перекрёстные репрезентации и не имеет других.",
+        "Для m=3 все три k_ij попарно различны; поскольку только два nonzero exceptional layers могут существовать при |R|=3, один k_ij обычен. Его matching покрывает две вершины, поэтому остаток difference fibre имеет строго положительный суммарный вес β_ℓ.",
+        "Добавлена секция в исследовательский отчёт. Lean и машинный перебор не запускались."
+      ],
+      "verified_facts": [
+        "В одноориентационном промежуточном sum fibre crossed-difference graph for each k is a matching.",
+        "For fixed k, crossed-pair contribution equals sum of β_i over vertices covered by that matching and is at most d(k)≤1.",
+        "There are at least m−1 distinct nonzero crossed-difference labels.",
+        "If m=2, the corresponding single crossed-difference fibre is exactly the two crossed pairs and has weight 1.",
+        "If m=3, at least one of the three distinct crossed-difference labels is ordinary and its difference fibre has additional representations of total weight equal to the omitted β_ℓ.",
+        "The lemma is a paper proof, not a Lean theorem."
+      ],
+      "limitations": [
+        "For m≥4, pair-sum labels need not be injective; matching grouping handles collisions but does not yet force a contradiction.",
+        "The additional representations in the ordinary difference fibre for m=3 have not been localized enough to contradict crossing barrier or flatness.",
+        "The m=2 isolated two-representation ordinary difference fibre is compatible with current assumptions.",
+        "No weighted counterexample or proof of H1/H2/Green28 obtained.",
+        "No Python or alternate executor used; no machine enumeration performed.",
+        "No Lean source, production code, PR, deployment, or CI changed."
+      ],
+      "status": "one_orientation_crossed_difference_matching_lemma_on_paper; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Updated Green28 report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open H1 target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "For m=3, take an extra representation (x,y) in the ordinary crossed-difference fibre and derive exact constraints from its crossings with both crossed pairs; classify x<z versus x≥z and the induced sums.",
+        "Track whether the two new crossed sums lie in (z,2z), exceed 2z, or coincide with existing intermediate fibres; do not assume distinctness.",
+        "For m≥4, investigate when a fixed matching E_k can be perfect and whether the finite support plus crossing barrier forces at least one non-perfect ordinary matching.",
+        "Do not claim contradiction until all extra-representation branches are handled."
+      ]
     }
   ]
 }
