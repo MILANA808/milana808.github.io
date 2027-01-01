@@ -12308,6 +12308,69 @@
       ],
       "source_commit": "3a04eb3b54fd25541fe5e39a762fbe0d0a819b6a",
       "status": "merged_deployed_live; all_three_required_checks_success_on_exact_pr_head_and_main_merge_sha; chromium_and_webkit_desktop_mobile_smoke_passed; physical_iphone_safari_not_tested"
+    },
+    {
+      "id": "20270101T215939Z-GREEN28-ISOLATED-TARGET-RUNNER",
+      "timestamp_utc": "2027-01-01T21:59:39Z",
+      "actor": "AKSI",
+      "type": "green28_scan_runner_isolated_and_time_bounded",
+      "title": "Green28: перебор разделён на изолированные цели с тайм-аутами и контрольными точками",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/green28-factorization-lab-clean-2027-01-02",
+      "pr": 551,
+      "pr_head": "0f6f7af4ea239f5a7e284940eea37d2a2708efc6",
+      "user_request": "«Акси действуй» — продолжить Green28 Exact Factorization Lab до проверяемого вычислительного результата.",
+      "actions": [
+        "Повторно прочитан diary/diary.json целиком (210 записей); в дневнике не было предыдущей записи о Green28.",
+        "Сверены branch HEAD, PR #551, прежние workflow runs, job steps, artifacts и точный SHA.",
+        "Получены логи отменённого run 53205065377: все 7 SageMath-тестов завершились OK; шаг полного сканирования был отменён, а не завершился ошибкой факторизации.",
+        "Установлено, что старый run 53205465434 также был отменён concurrency при замене реализации; его 8 SageMath-тестов прошли, а exhaustive scan ещё не начался.",
+        "Добавлен research/run_green28_scan.py: каждый из 63 полиномов запускается отдельным Sage subprocess с индивидуальным тайм-аутом 20 секунд; после каждой цели атомарно записывается JSON checkpoint; отдельные результаты и причины отказов сохраняются в per-target каталоге.",
+        "Добавлен тест точного перечисления 63 нормализованных опор до степени 6.",
+        "Обновлён workflow: артефакты загружаются даже при неуспехе сканирования; runner добавлен в path filters для push и pull_request.",
+        "Обновление ветки выполнено последовательными коммитами без изменения main; PR #551 оставлен Draft."
+      ],
+      "verified_facts": [
+        "Текущий branch HEAD и PR #551 HEAD: 0f6f7af4ea239f5a7e284940eea37d2a2708efc6.",
+        "PR #551 открыт, Draft=true, merged=false.",
+        "Workflow run 53205877226 относится к exact SHA 0f6f7af4ea239f5a7e284940eea37d2a2708efc6; job начался, setup и checkout прошли, SageMath test step выполнялся на момент записи.",
+        "На exact SHA уже завершились успешно static-validation, lab-smoke, Product + ADIA 4.0.1 и static-integrity; другие checks ещё выполнялись или стояли в очереди.",
+        "Артефакта Green28 degree-6 scan пока нет; полный перебор на новом runner ещё не подтверждён."
+      ],
+      "limitations": [
+        "SageMath отсутствует в локальном контейнере этой сессии; реальное исполнение кода и математические результаты проверяются только в SageMath CI.",
+        "Персональная независимая проверка факторизаций ещё не реализована.",
+        "Каноническая сериализация AA коэффициентов через минимальный многочлен и рациональный изолирующий интервал ещё не реализована.",
+        "Нет полного отчёта, результата для всех 63 целей или доказательства гипотезы Green28.",
+        "Пер-целевая граница 20 секунд и общий лимит workflow 8 минут — операционные ограничения; истечение лимита означает INCOMPLETE, не отсутствие контрпримеров."
+      ],
+      "next_actions": [
+        "Дождаться exact-SHA SageMath unit tests и проверить, что новый isolated runner запускается.",
+        "Получить checkpoint, все per-target JSON/failure artifacts и проверить число завершённых/пропущенных целей.",
+        "Если запуск неполон, диагностировать конкретные цели и причины тайм-аутов, не объявлять отрицательный результат.",
+        "После закрытия degree 6 реализовать каноническую сериализацию коэффициентов, независимый verifier и отчёт A-I.",
+        "Не запускать degree 8 и не сливать PR #551 до выполнения всех критериев проверки."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #551 — Green28 exact factorization lab",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "Current exact-SHA CI run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53205877226"
+        },
+        {
+          "label": "Previous cancelled scan and logs",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53205065377"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "source_commit": "0f6f7af4ea239f5a7e284940eea37d2a2708efc6",
+      "status": "isolated_target_runner_committed; exact_sha_ci_running; exhaustive_degree6_result_pending; independent_verifier_and_canonical_serialization_not_implemented; no_merge"
     }
   ]
 }
