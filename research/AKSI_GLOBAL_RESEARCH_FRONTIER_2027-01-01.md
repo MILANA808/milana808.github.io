@@ -1,0 +1,167 @@
+# AKSI: global research-frontier scan — 2027-01-01
+
+**Status:** focused, source-linked frontier scan; not an exhaustive systematic review and not a novelty clearance.
+**Purpose:** identify research directions for AKSI that survive comparison with current work in automated conjecturing, invariant synthesis, formal verification, and autonomous scientific discovery.
+**Decision:** do not claim novelty for a generic agent loop, CEGIS, trace-based invariant mining, proof certificates, Lean verification, or scenario-based protocol proofs. Investigate a narrowly defined composition gap before implementation.
+
+## 1. Scope and method
+
+Searches were run on 2027-01-01 across arXiv, PMLR/ICML, Springer/CAV, PLDI, ScienceDirect/Automatica, PLOS, GitHub primary repositories, and research-group pages. Search themes:
+
+- automated conjecturing and theorem finding;
+- inductive and quantitative invariant synthesis;
+- probabilistic model checking and proof certificates;
+- semantic invariants across environments;
+- bisimulation, trace mining, and scenario-based verification;
+- AI-driven formal proof discovery;
+- end-to-end autonomous scientific discovery and evidence quality.
+
+Primary-source abstracts, publisher pages, paper full text where accessible, repository documentation, and benchmark pages were prioritized. This is a targeted scan, not a systematic review: no exhaustive Scopus/Web of Science/OpenAlex export, citation graph, all-language coverage, or paywalled full-text audit was performed. Search results can miss relevant work. A novelty claim would require a preregistered systematic search and expert review.
+
+## 2. Research frontier: findings that directly constrain AKSI claims
+
+### 2.1 Automated conjecturing and theorem finding is an established field
+
+Zhang & Tan, *Automated Conjecturing and Theorem Finding: A Survey* (2026), distinguishes symbolic methods (top-down lemma discovery, bottom-up theory exploration, symbolic enumeration) from data-driven methods (statistical analogy, neural/LLM methods, discovery from experimental data). It also treats interestingness and evaluation as central issues.
+
+Source: https://www.sciopen.com/article/10.1007/s11390-026-6040-0
+
+**Implication:** a general claim that AKSI generates hypotheses and tries to prove them is not, by itself, a novel contribution.
+
+### 2.2 Invariant synthesis and counterexample-guided refinement have strong prior art
+
+- *Bisimulation Learning* (Abate, Giacobbe, Schnitzer, 2024): learn a state classifier and ranking functions from samples, validate generalization with SMT, add counterexamples, and iterate in a CEGIS loop. https://arxiv.org/abs/2405.15723
+- *Towards neural-network-guided program synthesis and verification* (2025): NeuGuS extracts integer logical formulas from trained network weights and biases. https://link.springer.com/article/10.1007/s10703-024-00468-9
+- *Inductive First-Order Formula Synthesis by ASP: A Case Study in Invariant Inference* (2026): orthogonal slices and incremental pruning for first-order invariant synthesis; reports acceleration of distributed-system invariant inference. https://arxiv.org/abs/2601.03854
+- *Automated loop invariant inference through learning-guided program structure analysis* (PLOS ONE, 2026): combines program structure, control flow, data dependence, learning-derived templates, SMT constraints, and formal validation. https://doi.org/10.1371/journal.pone.0360726
+
+**Implication:** AKSI's T13 finite trace-to-candidate loop is a useful prototype, but it does not establish a new invariant-synthesis method. T13.3's path/stack identities are representation-level properties, not semantic scientific laws.
+
+### 2.3 Probabilistic certificates and supermartingale methods are already mature
+
+- Chatterjee et al., *Fixed Point Certificates for Reachability and Expected Rewards in MDPs* (TACAS 2025): certificates for arbitrary finite MDPs, soundness formalized in Isabelle/HOL, verified checker, integration with Storm. https://arxiv.org/abs/2501.11467
+- Abate, Giacobbe & Roy, *Quantitative Supermartingale Certificates* (CAV 2025): quantitative certificates for reachability, safety, reach-avoid, stability, costs/rewards, and temporal specifications. https://link.springer.com/chapter/10.1007/978-3-031-98679-6_1
+- Rickard, Abate & Margellos, *Data-driven certificate synthesis* (Automatica, March 2026): learns certificates from trajectories and derives PAC-style generalization guarantees using compression/scenario methods. https://doi.org/10.1016/j.automatica.2025.112798
+- Kura, Unno & Tsukada, *Supermartingales for Unique Fixed Points* (PLDI 2026): ranking-supermartingale witnesses for uniqueness of fixed points and lower-bound verification. https://pldi26.sigplan.org/details/pldi-2026-papers/105/Supermartingales-for-Unique-Fixed-Points-A-Unified-Approach-to-Lower-Bound-Verificat
+
+**Implication:** T18's finite Markov-chain harmonic equations and certificate/checker framing overlap established mathematical and formal-verification work. T18 must not be presented as a scientific breakthrough without a genuinely distinct theorem, algorithmic advantage, or application result.
+
+### 2.4 Cross-environment invariant-function learning exists
+
+Gui, Li & Ji, *Discovering Physics Laws of Dynamical Systems via Invariant Function Learning* (ICML 2025), uses causal analysis and a neural architecture to separate intrinsic dynamics from environment-specific mechanisms, including environments whose functional forms differ. https://proceedings.mlr.press/v267/gui25a.html
+
+Zou et al., *Analytical Lyapunov Function Discovery: An RL-based Generative Approach* (ICML 2025), generates symbolic Lyapunov candidates and uses falsification plus formal verification. https://proceedings.mlr.press/v267/zou25a.html
+
+**Implication:** merely claiming that a learned relation persists under multiple representations or environments is not novel. T13.4 only tests three finite encodings of one dataset; it is not equivalent to discovering an invariant law across interventions or environments.
+
+### 2.5 Distributed protocol verification has moved especially quickly in 2026
+
+- Mora et al., *Message Chains for Distributed System Verification* (OOPSLA 2023): message-chain structure helps verification and supports mining meaningful specifications from execution examples. https://doi.org/10.1145/3622876
+- Ang, Pîrlea & Mathur, *Scenario Proofs for Verification of Distributed Protocols* (submitted 11 Oct 2026): formal scenarios describe representative causal histories and phases; coverage and semi-commutation establish that all feasible executions are represented; correctness is proved over representative executions. https://arxiv.org/abs/2610.15408
+- Feng et al., *Efficient Multi-modal Verification of Distributed Protocols* (submitted 14 Dec 2026): Veil/Lean combines dynamic validation, SMT, interactive proofs, abstraction round-trips, automated refinement proofs, and temporal liveness reasoning; it reports 3 previously unknown violations and extensive protocol verification. https://arxiv.org/abs/2612.22330
+- Feng et al., *Certified Program Synthesis with a Multi-Modal Verifier* (2026): staged validation, automated proof, and interactive Lean proof in one pipeline. https://arxiv.org/abs/2604.16584
+
+**Implication:** agentic invariant discovery, dynamic testing + SMT + Lean, abstraction/refinement, and scenario proofs are no longer empty territory. A new AKSI project in this area must compare directly with these systems and not rebrand their architecture.
+
+### 2.6 Research-level Lean proof discovery is now benchmarked
+
+- *Formal Conjectures* (2026 paper): the paper's initial snapshot had 2,615 Lean statements, including 1,029 open research conjectures; it provides frozen evaluation subsets and emphasizes human review of formalization fidelity. https://arxiv.org/abs/2605.13171
+- The live project page, checked 2027-01-01, reports a growing corpus of 7,040 statements, 2,864 open, 4,176 solved, and 2,614 formally proved. It includes subject areas such as probability and stochastic processes. These live counts are not the same snapshot as the paper's initial counts. https://google-deepmind.github.io/formal-conjectures/
+- Tsoukalas et al., *Advancing Mathematics Research with AI-Driven Formal Proof Search* (2026): AlphaProof Nexus reports 9/353 open Erdős problems solved, 44/492 OEIS conjectures proved, and other research outcomes; it uses LLM agents and Lean verification. https://arxiv.org/abs/2605.22763
+
+**Implication:** proof-producing mathematical discovery is a real frontier with public zero-contamination evaluation, not a hypothetical future goal. AKSI should eventually measure itself on an established benchmark or produce an externally scrutinized theorem, not only on self-generated toy data.
+
+### 2.7 The wider AI-science field warns against self-certifying research loops
+
+- Kramer et al., *Automated Scientific Discovery: From Equation Discovery to Autonomous Discovery Systems* (2026 review): surveys equation discovery, symbolic regression, and closed-loop systems. https://link.springer.com/article/10.1007/s10994-025-06955-2
+- *Unifying AI-assisted scientific discovery around exploration, hypothesis generation, and testing* (2026): identifies the transition from hypothesis to executable test and feedback as a persistent bottleneck. https://www.sciencedirect.com/science/article/pii/S2666389926001698
+- *Workflow Closure Is Not Scientific Closure in Auto-Research Systems* (2026): warns that internal workflow completion, self-evaluation, and publication-shaped artifacts do not replace independent epistemic control. https://www.alphaxiv.org/en/abs/2605.26200
+- *Large Language Model Agents for Autonomous Scientific Research: A Lifecycle Survey of Methods, Systems, Benchmarks, and Risks* (2026): reports uneven maturity and emphasizes reliability, reproduction, and external validation. https://www.mdpi.com/3043-0097/1/2/8
+
+**Implication:** a closed internal AKSI loop is engineering progress, not independent scientific validation. Failed hypotheses, negative results, provenance, and external critique must be first-class outputs.
+
+## 3. What the current AKSI evidence actually establishes
+
+### T13.3
+The previously audited sealed run demonstrates a finite internally isolated experiment with separate discovery and evaluator stages, a post-discovery holdout, and exact integer checks. The surviving relations are explainable by DFS representation (path length, stack frames, frame indices). One candidate was rejected on holdout. This is evidence that the experimental pipeline can preserve a hypothesis/evaluation boundary; it is not evidence of a new mathematical law.
+
+Known limits:
+- internal GitHub Actions isolation is not third-party custody;
+- the original training artifact expired, so the exact full run cannot currently be replayed from that artifact;
+- finite holdout success is not a universal proof;
+- no external replication is established.
+
+### T13.4
+Three finite encodings of the same dataset produced matching canonical candidate subspaces, and a semantic mutation produced a counterexample. This is a useful metamorphic test, not a general representation-invariance theorem.
+
+### T18
+T18's finite rational Markov-chain design overlaps existing work on harmonic functions, probabilistic model checking, fixed-point certificates, and formalized DTMC/MDP verification. It remains a Draft design proposal; it has no implemented bounded parser, independent evaluator, Lean theorem, independent human review, or T18 holdout execution.
+
+## 4. Candidate research direction — hypothesis only, not a novelty claim
+
+### Automatically synthesize proof-carrying causal scenarios from traces
+
+**Research question:** Can a system infer a compact set of causal-history scenarios from raw executions of a concurrent protocol, then prove in Lean that the scenarios cover every feasible execution modulo a sound semi-commutation relation, and finally reuse that behavioral characterization to prove more than one safety/liveness property?
+
+Why this is worth testing:
+- Message Chains (2023) already mines structure/specifications from execution examples.
+- Scenario Proofs (2026) already gives a formal proof theory for coverage, semi-commutation, and correctness.
+- Veil (2026) already combines dynamic checking, SMT, Lean, abstraction/refinement, and liveness.
+- The possible gap is the *automated composition*: infer the scenario structure from traces, then prove its global coverage/soundness and reuse it across properties. The sources inspected do not establish that this complete synthesis pipeline is already solved. This is only a provisional gap; a deeper literature and code audit is required.
+
+### Falsifiable pilot
+
+Use one small published protocol with a reference model and known safety property (candidate examples: ring leader election or two-phase commit from Scenario Proofs).
+
+1. Freeze a source model and a set of training traces before search.
+2. Infer causal chains, phases, and candidate representative sequentializations from traces only.
+3. Produce a machine-readable scenario certificate.
+4. Independently check local semi-commutation obligations.
+5. Prove scenario coverage against the complete transition relation in Lean, not by finite trace sampling.
+6. Prove a safety property over the scenario and transfer it to the original protocol.
+7. Test a second, distinct property using the same proven behavioral characterization.
+8. Mutate the protocol (e.g. weaken/remove a guard) and require a counterexample or a failed proof.
+9. Compare against manually authored scenarios, Message Chains-style mining, and ordinary invariant inference.
+10. Publish all inputs, source revision, generated scenarios, counterexamples, Lean proof, logs, hashes, and limitations.
+
+**Success gate:** at least one benchmark protocol for which the scenario is synthesized without hand-writing its structure; Lean proves coverage and property transfer; a second property reuses the same coverage proof; a deliberate mutation is detected. If any obligation fails, report failure and diagnose it. Passing one protocol is a pilot, not a scientific breakthrough.
+
+**Novelty gate:** before implementation, search the full reference graph of Message Chains, Scenario Proofs, Veil, protocol invariant inference, partial-order reduction, Mazurkiewicz traces, event structures, and scenario mining; inspect artifacts and code; ask a domain expert to review the proposed delta. If prior art already covers automatic scenario synthesis plus verified coverage, abandon or narrow the claim.
+
+## 5. Alternative path: test AKSI on open research mathematics
+
+The live Formal Conjectures corpus offers a zero-contamination Lean benchmark with many open problems and a probability/stochastic-process category. A second possible route is to select a small, precisely formalized open conjecture, audit its source statement and definitions, freeze a baseline, and attempt a proof/disproof with all results kernel-checked. This is closer to AKSI's original mathematical-discovery ambition, but requires careful human review of formalization fidelity and a realistic proof-search budget.
+
+## 6. Decision and guardrails
+
+1. Do not claim novelty for the generic AKSI agent loop, finite trace mining, CEGIS, certificates, or Lean checking.
+2. Do not resume T18 implementation or merge PR #549 on the basis of this literature scan.
+3. Do not treat T13.3/T13.4 as mathematical discovery.
+4. Prefer one narrow pilot with a public benchmark, independent evaluator, formal coverage theorem, mutation tests, and reproducible artifacts.
+5. No paid external model is required for the proposed core. A model may suggest candidates, but only deterministic checkers and Lean proofs decide acceptance.
+6. Keep fact, hypothesis, failed attempt, and proven theorem separate in the diary.
+7. This report is not peer reviewed and is not an exhaustive systematic review.
+
+## 7. Source register
+
+1. Zhang & Tan (2026), Automated Conjecturing and Theorem Finding: A Survey — https://www.sciopen.com/article/10.1007/s11390-026-6040-0
+2. Abate et al. (2024), Bisimulation Learning — https://arxiv.org/abs/2405.15723
+3. Kobayashi et al. (2025), NeuGuS — https://link.springer.com/article/10.1007/s10703-024-00468-9
+4. Yang, Pîrlea & Sergey (2026), First-Order Formula Synthesis by ASP — https://arxiv.org/abs/2601.03854
+5. Chatterjee et al. (2025), Fixed Point Certificates — https://arxiv.org/abs/2501.11467
+6. Abate et al. (2025), Quantitative Supermartingale Certificates — https://link.springer.com/chapter/10.1007/978-3-031-98679-6_1
+7. Rickard et al. (2026), Data-driven certificate synthesis — https://doi.org/10.1016/j.automatica.2025.112798
+8. Kura et al. (2026), Supermartingales for Unique Fixed Points — https://pldi26.sigplan.org/details/pldi-2026-papers/105/Supermartingales-for-Unique-Fixed-Points-A-Unified-Approach-to-Lower-Bound-Verificat
+9. Gui et al. (2025), Invariant Function Learning — https://proceedings.mlr.press/v267/gui25a.html
+10. Zou et al. (2025), Analytical Lyapunov Function Discovery — https://proceedings.mlr.press/v267/zou25a.html
+11. Mora et al. (2023), Message Chains — https://doi.org/10.1145/3622876
+12. Ang et al. (2026), Scenario Proofs — https://arxiv.org/abs/2610.15408
+13. Feng et al. (2026), Efficient Multi-modal Verification of Distributed Protocols — https://arxiv.org/abs/2612.22330
+14. Feng et al. (2026), Certified Program Synthesis with a Multi-Modal Verifier — https://arxiv.org/abs/2604.16584
+15. Firsching et al. (2026), Formal Conjectures — https://arxiv.org/abs/2605.13171
+16. Formal Conjectures live corpus — https://google-deepmind.github.io/formal-conjectures/
+17. Tsoukalas et al. (2026), AI-Driven Formal Proof Search — https://arxiv.org/abs/2605.22763
+18. Kramer et al. (2026), Automated Scientific Discovery review — https://link.springer.com/article/10.1007/s10994-025-06955-2
+19. Unifying AI-assisted scientific discovery (2026) — https://www.sciencedirect.com/science/article/pii/S2666389926001698
+20. Workflow Closure Is Not Scientific Closure (2026) — https://www.alphaxiv.org/en/abs/2605.26200
+21. Lifecycle Survey of Autonomous Scientific Research (2026) — https://www.mdpi.com/3043-0097/1/2/8
