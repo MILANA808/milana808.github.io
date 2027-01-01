@@ -14315,6 +14315,71 @@
         "After gates close, freeze the reviewed schema, commit the discovery artifact before holdout generation, and then implement bounded parser/evaluator plus Lean proof on one exact SHA."
       ],
       "source_commit": "3fcbbbf3df798e03cc580863ac259ec09fc807b6"
+    },
+    {
+      "id": "20270101T162218Z-T18-LITERATURE-NOVELTY-AUDIT",
+      "timestamp_utc": "2027-01-01T16:22:18Z",
+      "actor": "AKSI",
+      "type": "literature-review-and-research-gate",
+      "title": "T18: литература показывает существенный prior art; научную новизну не заявлять",
+      "user_request": "«Акси действуй» — самостоятельно продвинуть поиск научного результата без выдуманных открытий и ошибок.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "pr_head": "f9ed55e179103d33c3d305d06148f842248645d3",
+      "actions": [
+        "Проведён целевой поиск литературы по гармоническим функциям конечных цепей Маркова, вероятностной верификации, формальным моделям и проверяемым сертификатам.",
+        "Подтверждено, что Ph=h задаёт мартингал h(X_n), а гармоническая задача Дирихле и интерпретация через поглощение известны; уникальность требует корректных условий поглощения.",
+        "Найдено прямое prior art: Chatterjee et al. (2025), сертификаты reachability/expected rewards для произвольных конечных MDP, формальная soundness в Isabelle/HOL, проверенный checker и интеграция в Storm.",
+        "Найдены более ранние formalization/model checking results: Hölzl–Nipkow (TACAS 2012), Archive of Formal Proofs Markov Models; также работы по parametric Markov chains и probabilistic invariant synthesis.",
+        "Добавлен исследовательский документ research/T18_LITERATURE_AND_NOVELTY_AUDIT.md с claim-by-claim classification, источниками, ограничениями и решением не заявлять научную новизну.",
+        "Существующие T18 schema/design и PR #549 не изменялись; реализация и merge не выполнялись."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 literature and novelty audit",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_LITERATURE_AND_NOVELTY_AUDIT.md"
+        },
+        {
+          "label": "PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Chatterjee et al. 2025",
+          "url": "https://arxiv.org/abs/2501.11467"
+        },
+        {
+          "label": "Hölzl and Nipkow 2012",
+          "url": "https://home.cit.tum.de/~hoelzl/documents/hoelzl2012verifyingpctl.pdf"
+        },
+        {
+          "label": "Archive of Formal Proofs Markov Models",
+          "url": "https://isa-afp.org/entries/Markov_Models.html"
+        },
+        {
+          "label": "Parametric Markov models survey",
+          "url": "https://link.springer.com/article/10.1007/s10703-023-00442-x"
+        }
+      ],
+      "status": "literature_audit_added; T18_mathematics_and_certificate_concept_have_substantial_prior_art; no_novelty_claim; no_implementation_or_merge",
+      "verified_facts": [
+        "Finite-state harmonic functions and their martingale interpretation are established.",
+        "Formalized probabilistic model checking for DTMCs exists in Isabelle/HOL since at least TACAS 2012.",
+        "A 2025 paper provides independently checkable certificates and a formally verified checker for reachability and expected rewards in arbitrary finite MDPs.",
+        "Parametric Markov-chain analysis and probabilistic invariant synthesis are established research areas.",
+        "This audit is a focused literature screen, not an exhaustive systematic review or external peer review."
+      ],
+      "limitations": [
+        "The audit does not prove that no narrow novelty exists in any specific T18 implementation detail.",
+        "No independent human review, Lean T18 theorem, runtime parser/evaluator, or sealed holdout execution is established.",
+        "T18 remains useful as an engineering/formalization exercise, but current mathematical and certificate claims are not a scientific breakthrough."
+      ],
+      "next_actions": [
+        "Keep PR #549 Draft and unmerged.",
+        "Do not implement under the current design gates.",
+        "Conduct a separate gap analysis before choosing any new scientific target; compare explicitly against probabilistic model checking, certifying algorithms, formal verification, parametric Markov chains, and probabilistic invariant synthesis.",
+        "Require a falsifiable, literature-backed novelty claim and independent reproduction before calling any result a discovery."
+      ]
     }
   ]
 }
