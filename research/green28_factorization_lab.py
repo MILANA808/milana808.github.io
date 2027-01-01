@@ -53,7 +53,9 @@ def _real_irreducible_factors(poly):
     directly over AA, avoiding explicit composita of separately represented
     QQbar roots.
     """
+    print("[Green28] stage=AA_factor begin", file=sys.stderr, flush=True)
     factorization = poly.factor()
+    print("[Green28] stage=AA_factor end", file=sys.stderr, flush=True)
     factors = []
 
     for factor, multiplicity in factorization:
@@ -113,7 +115,9 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
     support = _normalize_support(exponents)
     target_q, shift = polynomial_from_support(support)
     target = target_q.change_ring(AA)
+    print("[Green28] stage=factorization begin", file=sys.stderr, flush=True)
     factors = _real_irreducible_factors(target)
+    print("[Green28] stage=partition_search begin", file=sys.stderr, flush=True)
     count = len(factors)
 
     positive_pairs = 0
@@ -126,7 +130,9 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
         if mask > complement:
             continue
 
+        print(f"[Green28] stage=partition mask={mask} products", file=sys.stderr, flush=True)
         left, right = _partition_products(target, factors, mask)
+        print(f"[Green28] stage=partition mask={mask} signs", file=sys.stderr, flush=True)
 
         partitions_examined += 1
         # This mask partitions the complete factor multiset returned by the
@@ -136,6 +142,7 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
         if not (_nonnegative(left) and _nonnegative(right)):
             continue
 
+        print(f"[Green28] stage=partition mask={mask} binary", file=sys.stderr, flush=True)
         positive_pairs += 1
         if not (_binary(left) and _binary(right)):
             counterexamples.append({
