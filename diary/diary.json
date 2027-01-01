@@ -14468,7 +14468,7 @@
       "branch": "aksi/global-literature-review-2027-01-01",
       "base_main": "69c52615dfba9d7fcb452f64ec4c79d698395e65",
       "report": "research/AKSI_GLOBAL_RESEARCH_FRONTIER_2027-01-01.md",
-      "report_commit": "f33692cf7e1370eda01ca8bed7c03e5fe678c055",
+      "report_commit": "99eca8f3533c112f6c4ce91aa3b9bca2a03647c9",
       "scope": "Targeted literature scan across arXiv, PMLR/ICML, Springer/CAV, PLDI, ScienceDirect/Automatica, PLOS, GitHub primary repositories and research-group pages. Not an exhaustive systematic review.",
       "key_findings": [
         "Automated conjecturing, invariant synthesis, CEGIS, probabilistic certificates, cross-environment invariant learning, Lean proof search, and agentic scientific workflows all have substantial prior art.",
@@ -14478,7 +14478,7 @@
         "Formal Conjectures live site reports 7040 statements, 2864 open, 4176 solved and 2614 formally proved at access time; the 2026 paper's 2615/1029 figures are an earlier snapshot.",
         "Дополнительная проверка первичных источников усилила prior-art: DistAI (OSDI 2021) уже делает trace-driven invariant learning + counterexample-guided refinement; Basilisk (OSDI 2025) автоматически строит provenance invariants; IC3Syn/I3DP (SOSP 2026) синтезирует индуктивные инварианты для 29 распределённых протоколов с IC3 + LLM."
       ],
-      "candidate_hypothesis": "Primary route: freeze one open, source-audited probability/stochastic-process conjecture from Formal Conjectures and attempt a Lean-checked proof or disproof with independent mathematical review. This is a path to a genuine mathematical result, not a claim of a novel AKSI algorithm. Secondary scenario-synthesis idea remains crowded and requires artifact-level prior-art audit.",
+      "candidate_hypothesis": "Primary route: freeze one open, source-audited probability/stochastic-process conjecture from Formal Conjectures and attempt a Lean-checked proof or disproof with independent mathematical review. No individual problem is selected until original-source alignment, current status, and benchmark tag are verified. This is a path to a genuine mathematical result, not a claim of a novel AKSI algorithm. Secondary scenario-synthesis idea remains crowded and requires artifact-level prior-art audit.",
       "next_pilot": "Select one published protocol (e.g. ring leader election or two-phase commit), freeze source and training traces, infer scenario structure without hand-authoring it, independently check local semi-commutation, prove complete coverage and property transfer in Lean, reuse coverage for a second property, and require a mutation counterexample.",
       "guardrails": [
         "No novelty claim until systematic prior-art and artifact audit plus domain-expert review.",
@@ -14498,10 +14498,9 @@
         }
       ],
       "next_actions": [
-        "Freeze a candidate from the Formal Conjectures probability/stochastic-process category and audit its original source and Lean formalization.",
-        "Check known results and exact benchmark version before any proof attempt.",
+        "Select a candidate only from a frozen Formal Conjectures tag; audit the original source, Lean formalization, known results, and exact theorem statement.",
         "Attempt proof and counterexample search separately; require Lean kernel, axiom audit, clean build, and external mathematical review.",
-        "Only if the mathematical route is unsuitable, inspect DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil artifacts line by line before deciding on a systems-research pilot."
+        "If no tractable source-aligned problem is found, inspect DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil artifacts line by line before deciding on a systems-research pilot."
       ],
       "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The final report copy is on the dedicated research branch; the latest report update commit is f33692cf7e1370eda01ca8bed7c03e5fe678c055."
     }
