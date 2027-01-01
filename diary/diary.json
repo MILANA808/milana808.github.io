@@ -15127,12 +15127,13 @@
         }
       ],
       "next_actions": [
-        "Use the unique-defect crossing-count identity in Proposition 4 together with the no-internal-pair lemma to locate the unique unmatched crossing.",
-        "Determine whether the unmatched crossing must lie in the same difference fibre r-s or in a later fibre, and derive the exact unit-sum equation for its crossing sum.",
+        "Use the net crossing-defect identity only; it does not identify a unique unmatched crossing. Analyse the aggregate imbalance after z.",
+        "Do not track a purported unique unmatched crossing; derive aggregate weighted constraints for all crossing pairs after z.",
         "Search exact algebraic weight configurations for small support patterns before attempting a Lean proof.",
         "Only formalize the local lemma after independent review of all inequalities and exact Lean target; no AKSI production changes."
       ],
-      "source_commit": "8aeb9da0333fae75bb951d1faa52e0647ea5126b"
+      "source_commit": "8aeb9da0333fae75bb951d1faa52e0647ea5126b",
+      "superseded_note": "The original next_actions about a unique unmatched crossing were superseded by diary entry 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION; δ is a net defect, not a unique pair."
     },
     {
       "id": "20270101T175122Z-GREEN28-CROSSING-BARRIER-CORRECTION",
@@ -15190,7 +15191,8 @@
         "Test candidate strengthened claims against exact finite supports and positive algebraic weights; do not infer weight-level contradictions from support-only enumeration.",
         "Do not touch AKSI Lean/production or PR #549 until a genuinely nontrivial lemma survives counterexample search."
       ],
-      "source_commit": "939fc534767a4a2bbebb65658c27c4df04cb625c"
+      "source_commit": "939fc534767a4a2bbebb65658c27c4df04cb625c",
+      "superseded_note": "The original next_actions about a unique unmatched crossing were superseded by diary entry 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION; δ is a net defect, not a unique pair."
     },
     {
       "id": "20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION",
@@ -15360,6 +15362,66 @@
         "Check whether the gap-one case n=3 is independently impossible using exact algebraic-integrality constraints on the three deviations, without assuming all conjugates are real.",
         "For n≥4, sharpen the AM-GM bound using the fixed signed first moment and the positive/negative partition; compare against the existing R.card and complex-embedding inequalities.",
         "Do not implement in AKSI Lean until one of these yields a nontrivial exact contradiction or a sharply formulated lemma with independent review."
+      ]
+    },
+    {
+      "id": "20270101T181308Z-GREEN28-GAP1-CUBIC-THREE",
+      "timestamp_utc": "2027-01-01T18:13:08Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 gap-one: для трёх исключительных слоёв получено кубическое ограничение 0<p<4/27",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "41bec41d41da1e45765bdf5a2b3ec555554ff95c",
+      "actions": [
+        "Повторно прочитан полный дневник (263 записи), постоянный протокол и текущий gap-one report; извлечена незавершённая цель: проверить случай |R|=3 с алгебраической целочисленностью.",
+        "Перечитан точный внешний Lean target reductions/Green28.green_28.R4.H1.R1.H2.R1.lean; сверены H1 определения, интегральность d(k), моментные равенства, large_embedding и complex_bound.",
+        "Для |R|=3 из Σe=-1 и Σe²=1 выведено Σ_{i<j} e_i e_j=0. При d_i=1+e_i получено Σd_i=2 и Σ_{i<j}d_i d_j=1.",
+        "Показано равенство p=∏d_i=∏(d_i-1)>0; значит d_i являются тремя вещественными корнями t³-2t²+t-p.",
+        "Дискриминант этого кубического многочлена равен p(4-27p)=∏_{i<j}(d_i-d_j)²≥0. Равенство потребовало бы повторный корень 1/3 (и простой корень 4/3), но d_i — алгебраические целые, а 1/3 не алгебраическое целое. Получено 0<p<4/27 и попарная различность d_i.",
+        "Из product ∏d_i(d_i-1)=p² получено, что distinguished real modulus <16/729. Для m=[Q(p):Q] норма p — ненулевое целое; поскольку p∈(0,4/27), произведение модулей остальных m−1 сопряжений >27/4 и хотя бы одно имеет модуль >(27/4)^(1/(m−1)).",
+        "Исправлены устаревшие next_actions в двух старых diary entries: crossing defect не задаёт unique unmatched pair. Ссылки на исправляющую запись 20270101T175159Z сохранены.",
+        "Обновлённый отчёт перечитан с GitHub и его blob подтверждён."
+      ],
+      "verified_facts": [
+        "For |R|=3, the exact gap-one moment identities imply d1+d2+d3=2 and d1d2+d1d3+d2d3=1.",
+        "p=d1d2d3=(d1-1)(d2-1)(d3-1)>0.",
+        "The three d_i are roots of t^3-2t^2+t-p; its discriminant is p(4-27p).",
+        "All d_i are algebraic integers. The repeated-root case forces d_i=1/3, impossible. Therefore 0<p<4/27 and the three weights are pairwise distinct.",
+        "The distinguished embedding of ∏d_i(d_i-1)=p² has modulus <16/729.",
+        "If m=[Q(p):Q], at least one nonidentity conjugate has modulus >(27/4)^(1/(m-1)); this does not bound m."
+      ],
+      "limitations": [
+        "The cubic constraint is an on-paper deduction from the exact H1 hypotheses, not a Lean theorem and not a proof of H1 or Green28.",
+        "The conjugate-separation bound does not contradict the existing imaginary-energy inequalities and does not control the degree m.",
+        "No AKSI Lean source, production code, website, deployment, or PR #549 was changed; no CI was run.",
+        "Earlier diary next_actions that referred to a unique unmatched crossing were stale and have been corrected; the crossing-count identity is a net defect only."
+      ],
+      "status": "gap_one_three_exceptional_fibres_cubic_constraint_derived_on_paper; 0<p<4/27; conjugate_separation_bound_derived; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Primary prior-art paper",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "For |R|=3, exploit that d_i are the roots of t³-2t²+t-p and that every conjugate embedding maps the root triple to the roots of t³-2t²+t-p'. Combine the discriminant p'(4-27p') with the large-product condition |p'|≥1 and the exact complex_bound inequality.",
+        "For |R|≥4, sharpen the product bound using both Σe=-1 and Σe²=1, not the coarse bound 0<1+e<2.",
+        "Search for a degree-independent contradiction or an exact admissible algebraic configuration. Do not claim a solution from the conjugate bound alone.",
+        "Only after a lemma survives independent review, formalize it in Lean; any acceptance requires all required gates on one exact SHA."
       ]
     }
   ]
