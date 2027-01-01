@@ -14468,16 +14468,17 @@
       "branch": "aksi/global-literature-review-2027-01-01",
       "base_main": "69c52615dfba9d7fcb452f64ec4c79d698395e65",
       "report": "research/AKSI_GLOBAL_RESEARCH_FRONTIER_2027-01-01.md",
-      "report_commit": "c1a1dabc4804aabdf593f6bb7025b1f5d974af8d",
+      "report_commit": "f33692cf7e1370eda01ca8bed7c03e5fe678c055",
       "scope": "Targeted literature scan across arXiv, PMLR/ICML, Springer/CAV, PLDI, ScienceDirect/Automatica, PLOS, GitHub primary repositories and research-group pages. Not an exhaustive systematic review.",
       "key_findings": [
         "Automated conjecturing, invariant synthesis, CEGIS, probabilistic certificates, cross-environment invariant learning, Lean proof search, and agentic scientific workflows all have substantial prior art.",
         "T18's finite rational Markov-chain certificate framing is not a defensible novelty claim in its current form.",
         "T13.3/T13.4 are useful finite engineering experiments, not new mathematical laws.",
         "Recent directly relevant work: Scenario Proofs (arXiv:2610.15408, 2026-10-11) and Efficient Multi-modal Verification of Distributed Protocols (arXiv:2612.22330, 2026-12-14).",
-        "Formal Conjectures live site reports 7040 statements, 2864 open, 4176 solved and 2614 formally proved at access time; the 2026 paper's 2615/1029 figures are an earlier snapshot."
+        "Formal Conjectures live site reports 7040 statements, 2864 open, 4176 solved and 2614 formally proved at access time; the 2026 paper's 2615/1029 figures are an earlier snapshot.",
+        "Дополнительная проверка первичных источников усилила prior-art: DistAI (OSDI 2021) уже делает trace-driven invariant learning + counterexample-guided refinement; Basilisk (OSDI 2025) автоматически строит provenance invariants; IC3Syn/I3DP (SOSP 2026) синтезирует индуктивные инварианты для 29 распределённых протоколов с IC3 + LLM."
       ],
-      "candidate_hypothesis": "Automatically synthesize compact causal-history scenarios from raw concurrent-protocol traces, then prove Lean coverage modulo sound semi-commutation and reuse the resulting behavioral characterization across multiple properties. This composes existing Message Chains and Scenario Proofs ideas; novelty is unproven.",
+      "candidate_hypothesis": "Primary route: freeze one open, source-audited probability/stochastic-process conjecture from Formal Conjectures and attempt a Lean-checked proof or disproof with independent mathematical review. This is a path to a genuine mathematical result, not a claim of a novel AKSI algorithm. Secondary scenario-synthesis idea remains crowded and requires artifact-level prior-art audit.",
       "next_pilot": "Select one published protocol (e.g. ring leader election or two-phase commit), freeze source and training traces, infer scenario structure without hand-authoring it, independently check local semi-commutation, prove complete coverage and property transfer in Lean, reuse coverage for a second property, and require a mutation counterexample.",
       "guardrails": [
         "No novelty claim until systematic prior-art and artifact audit plus domain-expert review.",
@@ -14497,10 +14498,10 @@
         }
       ],
       "next_actions": [
-        "Audit artifacts and implementation of Message Chains, Scenario Proofs, and Veil before claiming a composition gap.",
-        "Select a benchmark protocol with a public formal transition model and source-aligned specification.",
-        "Define an independent, reproducible pilot and exact success/failure gates before code changes.",
-        "If prior art closes the candidate gap, abandon it and select a different target rather than rebranding."
+        "Freeze a candidate from the Formal Conjectures probability/stochastic-process category and audit its original source and Lean formalization.",
+        "Check known results and exact benchmark version before any proof attempt.",
+        "Attempt proof and counterexample search separately; require Lean kernel, axiom audit, clean build, and external mathematical review.",
+        "Only if the mathematical route is unsuitable, inspect DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil artifacts line by line before deciding on a systems-research pilot."
       ],
       "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The verified report copy is on the dedicated research branch; the diary records the branch-specific report commit c1a1dabc4804aabdf593f6bb7025b1f5d974af8d."
     }
