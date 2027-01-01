@@ -14830,6 +14830,72 @@
         "Искать строгую лемму или точный параметрический кандидат; не переносить результат специального R2 на общий H2.",
         "До появления устойчивой леммы не начинать Lean-патч и не менять PR #549."
       ]
+    },
+    {
+      "id": "20270101T173307Z-GREEN28-R2-LEAN-PRIOR-ART",
+      "timestamp_utc": "2027-01-01T17:33:07Z",
+      "actor": "AKSI",
+      "type": "prior-art-correction",
+      "title": "Green28: подтверждена внешняя Lean-формализация полного подкласса с двумя представлениями",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "commit": "a066907159a50f84d6999da9f4bd676c61bbb63e",
+      "actions": [
+        "Проверена страница внешнего результата Cinna Davis от 12.12.2026 и отдельная страница формализации: theorem letac_unfair_dice_two_representations охватывает произвольные конечные целочисленные носители и вещественные вероятности при reps.card ≤ 2.",
+        "Прочитан исходный Lean-файл 1337isnot1337/solved-conjectures/lean/Conjectures/LetacUnfairDice.lean; theorem statement, отсутствие sorry в показанном модуле и #print axioms проверены.",
+        "Сверен blob SHA исходного Lean-файла на текущем main и на проверенном CI commit 7c8753da56a3bb634b957ddb50c3fec2c2e73f75: оба 3549b14e8095c8a673c8276a7c73054f81e91f11.",
+        "Проверен GitHub Actions run 53170856672: workflow Lean proofs and certificates completed success на точном commit 7c8753da56a3bb634b957ddb50c3fec2c2e73f75; Lean job и шаг Build, audit and replay the selected closure — success.",
+        "Разрешено кажущееся противоречие двух страниц аудита: Lean-формализация проверяет точную формальную теорему; письменное математическое доказательство остаётся self-reviewed без независимого внешнего рецензирования.",
+        "Выведен явный мост: при A,B ≥0, AB ∈ {0,1}[x] и не более двух пар поддержки на каждую степень, нормировка A(1),B(1) даёт PMF с равномерной суммой; внешний Lean-результат вынуждает коэффициенты каждого фактора быть 0/1.",
+        "Уточнено, что общее H2 не предполагает reps.card ≤2; случай с тремя и более представлениями остаётся вне этого результата.",
+        "Создан корректирующий отчёт; AKSI Lean/production/site/DNS и PR #549 не изменялись."
+      ],
+      "verified_facts": [
+        "Внешний Lean theorem формализует fairness и uniqueness при at most two representations per sum.",
+        "На указанном CI commit точный blob исходного Lean-файла совпадает с текущим main blob; Lean proofs and certificates workflow завершился success.",
+        "Формализация указывает axiom set [propext, Classical.choice, Quot.sound], без sorry/custom axioms/native_decide.",
+        "R2-подкласс полиномиальной Green28 следует из внешней теоремы через нормировку генераторных полиномов.",
+        "Green28 в целом остаётся open; H2 допускает три и более представления суммы и потому не покрывается R2-теоремой."
+      ],
+      "limitations": [
+        "AKSI не запускала внешний репозиторий локально и не воспроизводила полный workflow самостоятельно; проверены исходник и публичный GitHub Actions run.",
+        "Не проведено независимое математическое рецензирование внешнего неформального доказательства.",
+        "Не получено доказательство или контрпример для общего случая с тремя и более представлениями.",
+        "Нельзя переносить внешний R2 результат на общий H2 без доказательства дополнительного ограничения."
+      ],
+      "status": "external_R2_subcase_Lean_formalized_and_CI_success; informal_proof_not_independently_reviewed; unrestricted_Green28_open; no_AKSI_theorem; no_code_changes",
+      "artifacts": [
+        {
+          "label": "AKSI correction report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_TWO_REPRESENTATIONS_CORRECTION_2027-01-01.md"
+        },
+        {
+          "label": "External theorem",
+          "url": "https://itsdavis.com/solved-conjectures/results/letac-unfair-dice/"
+        },
+        {
+          "label": "External Lean formalization",
+          "url": "https://itsdavis.com/solved-conjectures/results/letac-unfair-dice/formalization/"
+        },
+        {
+          "label": "External Lean source",
+          "url": "https://github.com/1337isnot1337/solved-conjectures/blob/main/lean/Conjectures/LetacUnfairDice.lean"
+        },
+        {
+          "label": "Successful Lean workflow run",
+          "url": "https://github.com/1337isnot1337/solved-conjectures/actions/runs/53170856672"
+        },
+        {
+          "label": "Open Green28 and R2.H2",
+          "url": "https://lefttosolve.com/p/Green28.green_28"
+        }
+      ],
+      "next_actions": [
+        "Inspect exact Lean source for Left to Solve reduction R2 and all H2 descendants; identify which descendants can be restricted to a first multiplicity-three obstruction.",
+        "Construct exact support/coefficient examples where one sum has three representations and check whether all H2 conditions can coexist.",
+        "Do not target R2/6×7 again as an open case; that entire at-most-two-representations subclass is covered by external Lean prior art.",
+        "Only after a precise genuinely new lemma survives counterexample search should AKSI formalize it; require same-SHA lake build --wfail, LeanChecker, axiom audit and all mandatory workflows."
+      ]
     }
   ]
 }
