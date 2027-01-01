@@ -15640,6 +15640,58 @@
         "Search for a support-incidence obstruction that cannot be reduced to the three scalar d_i moments.",
         "Do not formalize until the incidence-weight lemma survives independent counterexample review; any proof acceptance requires all gates on one exact SHA."
       ]
+    },
+    {
+      "id": "20270101T190702Z-GREEN28-REFLECTED-DIFFERENCE-FIBRES",
+      "timestamp_utc": "2027-01-01T19:07:02Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: отражённая пара ограничивает остальные представления её разностного слоя",
+      "user_request": "Продолжить незакрытую задачу Green28: проверить реализуемость трёх исключительных разностных слоёв настоящими носителями A,B.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "589b6a1e361a7fc172a98463cf4b536c13ab1fa6",
+      "actions": [
+        "Перечитан полный diary/diary.json (267 записей), актуальный gap-one report и проверен его blob SHA 468c9bb7ac1b80a12ff877812b59a440c651d377.",
+        "Для отражённой пары (i,j) на сумме 2z с i<z<j и i+j=2z рассмотрена любая другая пара (x,y) в том же разностном слое.",
+        "В случае A-low/B-high перекрёстные пары (i,y),(x,j) лежат на одном суммовом слое t=i+y=x+j>z; flatness даёт b(y)+a(x)b(j)≤1. Следовательно y≥z; если x<z, то b(y)+b(j)≤1.",
+        "В симметричном случае B-low/A-high перекрёстные пары (j,y),(x,i) имеют общий слой t=j+y=x+i>z; flatness даёт a(j)b(y)+a(x)≤1. Следовательно x≥z; если y<z, то a(j)+a(x)≤1.",
+        "Добавлен раздел Reflected-pair difference-fibre constraint в исследовательский отчёт. Отчёт обновлён одним commit; математические выводы оставлены paper-only."
+      ],
+      "verified_facts": [
+        "For an A-low/B-high reflected representation (i,j), every other representation (x,y) of the same difference has y≥z, and b(y)+a(x)b(j)≤1.",
+        "For a B-low/A-high reflected representation (j,i), every other representation (x,y) of the same difference has x≥z, and a(j)b(y)+a(x)≤1.",
+        "If the other low-side coordinate is also below z, the corresponding pairwise inequality reduces to b(y)+b(j)≤1 or a(j)+a(x)≤1 respectively.",
+        "The proof uses crossed representations in one sum fibre, whose common sum is strictly greater than z, and the fact that every support weight below z equals 1."
+      ],
+      "limitations": [
+        "The constraints do not prove that the reflected difference labels belong to R and do not bound the number of reflected pairs.",
+        "They do not yet contradict |R|=3, realize a weighted example, or prove H1/Green28.",
+        "The result is on paper only; no Lean theorem, source change, CI run, production code change, website deployment, or PR change was made.",
+        "Python/machine enumeration remains unperformed; no enumeration results are claimed."
+      ],
+      "status": "reflected_difference_fibre_incidence_inequalities_derived_on_paper; three_fibre_realizability_open; H1_open; H2_open; Green28_open; no_Lean_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one local lemma report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Use the new one-sided restrictions to classify the possible additional representations in each reflected difference fibre without assuming the fibre is exceptional.",
+        "Combine these restrictions with |R|=3: d(0) is the unique exceptional difference weight above one and the other two exceptional weights are below one.",
+        "Seek a global count or weight inequality across the reflected fibres and sum fibres above z; explicitly account for multiple reflected pairs and repeated crossings.",
+        "Do not claim a contradiction or construct a weighted example unless every sum fibre and difference weight is checked.",
+        "Do not formalize until a nontrivial exact incidence-weight lemma survives independent review."
+      ]
     }
   ]
 }
