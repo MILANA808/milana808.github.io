@@ -9,6 +9,8 @@ from research.run_green28_scan import target_supports
 from research.green28_factorization_lab import (
     _real_irreducible_factors,
     _partition_products,
+    _coefficient_nonnegative,
+    _nonnegative,
     analyze_support,
     polynomial_from_support,
     search_all_supports,
@@ -59,6 +61,16 @@ class Green28FactorizationLabTests(unittest.TestCase):
         left, right = _partition_products(target, factors, full_mask)
         self.assertEqual(left, target)
         self.assertEqual(right, ring.one())
+
+    def test_certified_interval_sign_checks(self):
+        self.assertTrue(_coefficient_nonnegative(AA(0)))
+        self.assertTrue(_coefficient_nonnegative(AA(2).sqrt()))
+        self.assertFalse(_coefficient_nonnegative(-AA(2).sqrt()))
+
+        ring = PolynomialRing(AA, "x")
+        x = ring.gen()
+        self.assertTrue(_nonnegative(x**2 + 1))
+        self.assertFalse(_nonnegative(x**2 - AA(2).sqrt()))
 
     def test_common_monomial_shift_is_normalized(self):
         poly, shift = polynomial_from_support([4, 5, 7])
