@@ -15787,8 +15787,8 @@
       ]
     },
     {
-      "id": "20270101T191500Z-GREEN28-INTERMEDIATE-SUM-FIBRE-CLASSIFICATION",
-      "timestamp_utc": "2027-01-01T19:15:00Z",
+      "id": "20270101T191051Z-GREEN28-INTERMEDIATE-SUM-FIBRE-CLASSIFICATION",
+      "timestamp_utc": "2027-01-01T19:10:51Z",
       "actor": "AKSI",
       "type": "mathematical-research-checkpoint",
       "title": "Green28: точная структура суммовых слоёв между z и 2z",
@@ -15797,6 +15797,7 @@
       "branch": "aksi/global-literature-review-2027-01-01",
       "source_commit": "d8828e8014895e9ece39d2a55d9985d8c7b76233",
       "actions": [
+        "Время checkpoint приведено к фактическому UTC timestamp 2027-01-01T19:10:51Z после сверки с текущим временем.",
         "Перечитаны полный дневник (271 запись), актуальный gap-one отчёт и точная внешняя Lean-редукция; сверены blob SHA.",
         "Для любого attainable sum t с z<t<2z доказана дихотомия: если есть low-low пара (u,v) с u,v<z, её вес равен 1 и из положительности она единственна в fibre.",
         "Если low-low пары нет, high-high пара невозможна, поскольку t<2z. Поэтому каждая пара в fibre имеет ровно одну координату ниже z и одну координату не ниже z.",
