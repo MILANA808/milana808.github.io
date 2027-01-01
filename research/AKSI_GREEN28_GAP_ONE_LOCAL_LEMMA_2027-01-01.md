@@ -428,3 +428,53 @@ There cannot be a third representation \((p,q)\). If \(p<z\le q\), compare it wi
 **What this adds.** The previous exact intermediate-fibre identity allowed arbitrary positive remainder. The mixed-orientation case is now completely classified: it has exactly two swapped diagonal representations and yields a new common-support relation \(a(t)+b(t)=1\). It also implies that every other intermediate fibre with more than one representation must have a single orientation throughout.
 
 **Limit.** This does not classify multi-representation fibres of a single orientation, nor does it bound how many common labels \(t\in(z,2z)\cap A\cap B\) can occur. The relation \(a(t)+b(t)=1\) is compatible with positivity and is not yet a contradiction. This is a paper proof, not a Lean theorem, and does not settle H1 or Green28.
+
+
+## One-orientation intermediate fibres: matching structure of crossed differences
+
+Assume \(|R|=3\) and the first-collision normalization \(r=s=0\). As established above, \(d(0)>1\) and every nonzero attainable difference satisfies \(d(k)\le1\).
+
+Fix \(t\in(z,2z)\) with no low-low representation, and suppose its entire sum fibre has one orientation, say A-low/B-high. Enumerate its representations as
+\[
+(u_i,v_i),\quad v_i=t-u_i,\quad u_i<z\le v_i,\quad i=1,\ldots,m.
+\]
+The \(u_i\) are pairwise distinct, the \(v_i\) are pairwise distinct, and the early-weight condition gives \(a(u_i)=1\). Put \(\beta_i=b(v_i)>0\). Flatness of the sum-\(t\) fibre says
+\[
+\sum_{i=1}^m\beta_i=1.
+\]
+
+For each unordered pair \(i<j\), the two crossed pairs
+\[
+(u_i,v_j),\qquad (u_j,v_i)
+\]
+have common difference
+\[
+k_{ij}=u_i-v_j=u_j-v_i=u_i+u_j-t<0.
+\]
+Thus \(k_{ij}\ne0\) and \(d(k_{ij})\le1\). Their combined contribution to this difference fibre is \(\beta_i+\beta_j\).
+
+For a fixed difference label \(k\), define
+\[
+E_k=\{\{i,j\}:i<j,\ k_{ij}=k\}.
+\]
+This is a matching: if \(\{i,j\},\{i,\ell\}\in E_k\), then \(u_i+u_j=u_i+u_\ell\), hence \(u_j=u_\ell\), so \(j=\ell\). All crossed ordered pairs arising from distinct edges are distinct. Therefore their total contribution is exactly
+\[
+C_k=\sum_{\{i,j\}\in E_k}(\beta_i+\beta_j)
+=\sum_{i\in V_k}\beta_i\le d(k)\le1,
+\]
+where \(V_k\) is the set of vertices covered by the matching. In particular, if \(V_k\) is not the whole index set and \(d(k)=1\), the difference fibre has additional representations of total weight
+\[
+1-C_k=1-\sum_{i\in V_k}\beta_i>0.
+\]
+If \(V_k\) is the whole index set and \(d(k)=1\), there are no additional representations in that difference fibre.
+
+There are at least \(m-1\) distinct labels among \(k_{1j}\), \(j=2,\ldots,m\), because the \(u_j\) are distinct. Hence at least \(\max(0,m-3)\) of these distinct nonzero labels are ordinary (have \(d(k)=1\)): among the three exceptional layers, one is \(k=0\), leaving at most two nonzero exceptional labels.
+
+Two small cases sharpen this count.
+
+- If \(m=2\), then \(\beta_1+\beta_2=1\). The single crossed difference is nonzero and has \(d(k)\le1\), so \(d(k)=1\) and its entire difference fibre consists of exactly \((u_1,v_2)\) and \((u_2,v_1)\).
+- If \(m=3\), the three labels \(k_{12},k_{13},k_{23}\) are pairwise distinct. At most two can be exceptional, so at least one is ordinary. Its matching consists of a single edge and misses the third index. Consequently its difference fibre contains additional representations, whose total weight is exactly the omitted \(\beta_\ell\).
+
+The same statements hold with \(A,a\) and \(B,b\) exchanged for a B-low/A-high fibre.
+
+**Scope and limitation.** This is an exact incidence lemma for actual supports and positive weights; it does not assume pair-sum injectivity for \(m\ge4\). It forces an extra representation in at least one ordinary crossed-difference fibre whenever a one-orientation intermediate sum fibre has exactly three representations. It does not yet constrain where those extra representations lie strongly enough to contradict the crossing barrier or \(|R|=3\). The \(m=2\) case produces an isolated two-representation ordinary difference fibre, which is also compatible with the current hypotheses. This is a paper proof, not Lean-verified.
