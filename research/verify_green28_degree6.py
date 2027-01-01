@@ -39,7 +39,7 @@ def real_factors_from_complex_roots(poly):
     for i, (root, multiplicity) in enumerate(roots):
         if i in used:
             continue
-        if root.is_real():
+        if root.imag() == 0:
             factors.extend([xa - AA(root.real())] * int(multiplicity))
             used.add(i)
             continue
