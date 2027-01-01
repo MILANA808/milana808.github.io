@@ -509,3 +509,44 @@ For each such ordinary label, its crossed-difference fibre consists of the two c
 Moreover, at least one of the two nonzero exceptional difference layers lies outside \(\{k_{12},k_{13},k_{23}\}\). This conclusion is stronger than merely finding one ordinary crossed label.
 
 **Limit.** The extra representations in the two ordinary difference fibres may be different, and their crossed sum fibres may overlap or lie above \(2z\). No disjointness is assumed. The result does not yet rule out the configuration; it identifies two mandatory positive residual masses and an exceptional difference layer outside the triangle of pairwise crossings.
+
+
+## Residual representations in ordinary crossed differences
+
+Assume a one-orientation intermediate sum fibre
+\[
+(u_i,v_i),\quad v_i=t-u_i,\quad u_i<z\le v_i,\quad i=1,2,3,
+\]
+with \(u_i\) distinct, \(v_i\) distinct, \(a(u_i)=1\), and \(\beta_i=b(v_i)>0\), \(\sum_i\beta_i=1\). As proved above, at least two crossed labels \(k_{ij}=u_i-v_j<0\) are ordinary, and the \(k_{ij}\) are pairwise distinct.
+
+Fix an ordinary label \(k_{ij}\), and let \((x,y)\) be any additional representation of this difference:
+\[
+x-y=u_i-v_j=k_{ij}.
+\]
+Then
+\[
+\boxed{y\ge z.}
+\]
+
+**Proof.** The crossed pairs \((u_i,y)\) and \((x,v_j)\) have the same sum
+\[
+s=u_i+y=x+v_j.
+\]
+By the first-collision crossing barrier, \(s>z\), except potentially the distinguished boundary crossing at \(s=z\). That boundary case is impossible here: the sum-\(z\) condition would force \(x=0\) (as \(v_j\ge z>0\)); then the common difference gives \(y=v_j-u_i\), and the sum equation gives \(u_i+y=z\), so \((u_i,y)\) is a second sum-\(z\) representation with both coordinates nonzero unless \(u_i=0\). If \(u_i=0\), then \(y=z\), contrary to \(y<z\). Thus \(s>z\).
+
+If \(y<z\), then both \(u_i,y<z\), so \((u_i,y)\) has weight \(1\), and \(s=u_i+y<2z\). But \((x,v_j)\) is a distinct positive-weight representation of the same intermediate sum, contradicting uniqueness of a sum fibre containing a low-low representation. Therefore \(y\ge z\). \(\square\)
+
+There is a useful consequence for any such residual representation. If its crossed sum \(s=u_i+y\) satisfies \(s<2z\), then \(x=s-v_j<z\). Hence the intermediate sum-\(s\) fibre contains two A-low/B-high representations:
+\[
+(u_i,y),\qquad (x,v_j).
+\]
+It cannot contain exactly two representations. Indeed, the two representations have crossed difference \(k_{ij}\), and the \(k_{ij}\)-difference fibre already contains at least three distinct pairs: the original triangle pair \((u_i,v_j)\), the other original crossed pair \((u_j,v_i)\), and the additional pair \((x,y)\). The previously proved two-representation lemma says that a two-point sum fibre would have exactly two crossed-difference representations. Contradiction.
+
+Thus:
+\[
+\boxed{z<u_i+y<2z\quad\Longrightarrow\quad
+\text{the sum-}(u_i+y)\text{ fibre has at least three representations}.}
+\]
+The symmetric statements hold for a B-low/A-high triangle after exchanging \(A,a\) and \(B,b\).
+
+**Limit.** Residual representations with \(u_i+y\ge2z\) remain possible. Even when the induced sum is below \(2z\), the conclusion “at least three representations” is not a contradiction: the three-representation analysis forces two ordinary crossed layers but does not prohibit them. No bound has yet been obtained on the number or total weight of these induced fibres.
