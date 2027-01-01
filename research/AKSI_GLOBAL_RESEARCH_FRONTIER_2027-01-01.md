@@ -142,10 +142,12 @@ The sources inspected do not by themselves prove that this exact composition is 
 1. Do not claim novelty for the generic AKSI agent loop, finite trace mining, CEGIS, certificates, or Lean checking.
 2. Do not resume T18 implementation or merge PR #549 on the basis of this literature scan.
 3. Do not treat T13.3/T13.4 as mathematical discovery.
-4. Prefer one narrow pilot with a public benchmark, independent evaluator, formal coverage theorem, mutation tests, and reproducible artifacts.
-5. No paid external model is required for the proposed core. A model may suggest candidates, but only deterministic checkers and Lean proofs decide acceptance.
-6. Keep fact, hypothesis, failed attempt, and proven theorem separate in the diary.
-7. This report is not peer reviewed and is not an exhaustive systematic review.
+4. Prioritize a source-audited, frozen open mathematical conjecture from Formal Conjectures as the next route to a genuine theorem/disproof; do not select one until its original source, formalization, known status, and benchmark version are checked.
+5. Keep proof search, counterexample search, formalization audit, and independent mathematical review as separate evidence gates.
+6. Treat automatic scenario synthesis as a secondary hypothesis only; prior art in DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil makes the space highly crowded.
+7. No paid external model is required for the proposed core. A model may suggest candidates, but only deterministic checkers and Lean proofs decide acceptance.
+8. Keep fact, hypothesis, failed attempt, and proven theorem separate in the diary.
+9. This report is not peer reviewed and is not an exhaustive systematic review.
 
 ## 7. Source register
 
@@ -153,23 +155,23 @@ The sources inspected do not by themselves prove that this exact composition is 
 2. Yao et al. (2021), DistAI — https://www.usenix.org/conference/osdi21/presentation/yao
 3. Zhang et al. (2025), Basilisk — https://www.usenix.org/conference/osdi25/presentation/zhang-tony
 4. Cao et al. (2026), IC3Syn — https://arxiv.org/abs/2605.24619
-2. Abate et al. (2024), Bisimulation Learning — https://arxiv.org/abs/2405.15723
-3. Kobayashi et al. (2025), NeuGuS — https://link.springer.com/article/10.1007/s10703-024-00468-9
-4. Yang, Pîrlea & Sergey (2026), First-Order Formula Synthesis by ASP — https://arxiv.org/abs/2601.03854
-5. Chatterjee et al. (2025), Fixed Point Certificates — https://arxiv.org/abs/2501.11467
-6. Abate et al. (2025), Quantitative Supermartingale Certificates — https://link.springer.com/chapter/10.1007/978-3-031-98679-6_1
-7. Rickard et al. (2026), Data-driven certificate synthesis — https://doi.org/10.1016/j.automatica.2025.112798
-8. Kura et al. (2026), Supermartingales for Unique Fixed Points — https://pldi26.sigplan.org/details/pldi-2026-papers/105/Supermartingales-for-Unique-Fixed-Points-A-Unified-Approach-to-Lower-Bound-Verificat
-9. Gui et al. (2025), Invariant Function Learning — https://proceedings.mlr.press/v267/gui25a.html
-10. Zou et al. (2025), Analytical Lyapunov Function Discovery — https://proceedings.mlr.press/v267/zou25a.html
-11. Mora et al. (2023), Message Chains — https://doi.org/10.1145/3622876
-12. Ang et al. (2026), Scenario Proofs — https://arxiv.org/abs/2610.15408
-13. Feng et al. (2026), Efficient Multi-modal Verification of Distributed Protocols — https://arxiv.org/abs/2612.22330
-14. Feng et al. (2026), Certified Program Synthesis with a Multi-Modal Verifier — https://arxiv.org/abs/2604.16584
-15. Firsching et al. (2026), Formal Conjectures — https://arxiv.org/abs/2605.13171
-16. Formal Conjectures live corpus — https://google-deepmind.github.io/formal-conjectures/
-17. Tsoukalas et al. (2026), AI-Driven Formal Proof Search — https://arxiv.org/abs/2605.22763
-18. Kramer et al. (2026), Automated Scientific Discovery review — https://link.springer.com/article/10.1007/s10994-025-06955-2
-19. Unifying AI-assisted scientific discovery (2026) — https://www.sciencedirect.com/science/article/pii/S2666389926001698
-20. Workflow Closure Is Not Scientific Closure (2026) — https://www.alphaxiv.org/en/abs/2605.26200
-21. Lifecycle Survey of Autonomous Scientific Research (2026) — https://www.mdpi.com/3043-0097/1/2/8
+5. Abate et al. (2024), Bisimulation Learning — https://arxiv.org/abs/2405.15723
+6. Kobayashi et al. (2025), NeuGuS — https://link.springer.com/article/10.1007/s10703-024-00468-9
+7. Yang, Pîrlea & Sergey (2026), First-Order Formula Synthesis by ASP — https://arxiv.org/abs/2601.03854
+8. Chatterjee et al. (2025), Fixed Point Certificates — https://arxiv.org/abs/2501.11467
+9. Abate et al. (2025), Quantitative Supermartingale Certificates — https://link.springer.com/chapter/10.1007/978-3-031-98679-6_1
+10. Rickard et al. (2026), Data-driven certificate synthesis — https://doi.org/10.1016/j.automatica.2025.112798
+11. Kura et al. (2026), Supermartingales for Unique Fixed Points — https://pldi26.sigplan.org/details/pldi-2026-papers/105/Supermartingales-for-Unique-Fixed-Points-A-Unified-Approach-to-Lower-Bound-Verificat
+12. Gui et al. (2025), Invariant Function Learning — https://proceedings.mlr.press/v267/gui25a.html
+13. Zou et al. (2025), Analytical Lyapunov Function Discovery — https://proceedings.mlr.press/v267/zou25a.html
+14. Mora et al. (2023), Message Chains — https://doi.org/10.1145/3622876
+15. Ang et al. (2026), Scenario Proofs — https://arxiv.org/abs/2610.15408
+16. Feng et al. (2026), Efficient Multi-modal Verification of Distributed Protocols — https://arxiv.org/abs/2612.22330
+17. Feng et al. (2026), Certified Program Synthesis with a Multi-Modal Verifier — https://arxiv.org/abs/2604.16584
+18. Firsching et al. (2026), Formal Conjectures — https://arxiv.org/abs/2605.13171
+19. Formal Conjectures live corpus — https://google-deepmind.github.io/formal-conjectures/
+20. Tsoukalas et al. (2026), AI-Driven Formal Proof Search — https://arxiv.org/abs/2605.22763
+21. Kramer et al. (2026), Automated Scientific Discovery review — https://link.springer.com/article/10.1007/s10994-025-06955-2
+22. Unifying AI-assisted scientific discovery (2026) — https://www.sciencedirect.com/science/article/pii/S2666389926001698
+23. Workflow Closure Is Not Scientific Closure (2026) — https://www.alphaxiv.org/en/abs/2605.26200
+24. Lifecycle Survey of Autonomous Scientific Research (2026) — https://www.mdpi.com/3043-0097/1/2/8
