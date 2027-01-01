@@ -15829,6 +15829,62 @@
         "Do not infer that remaining high-side contributions are zero or that crossing sums are distinct without proof.",
         "Seek a global incidence-weight identity that uses actual A/B support membership and all fibre completion equations."
       ]
+    },
+    {
+      "id": "20270101T191639Z-GREEN28-MIXED-ORIENTATION-CLASSIFICATION",
+      "timestamp_utc": "2027-01-01T19:16:39Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28 |R|=3: смешанные ориентации промежуточного суммового слоя полностью классифицированы",
+      "user_request": "Пользователь предоставил автономный протокол строгого математического исследования Green28 R4.H1.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "e83ca81dda4770ba8c5d81d990906fbdc23abb29",
+      "actions": [
+        "Перечитан полный diary/diary.json (272 записи), постоянный протокол, актуальный Green28 gap-one отчёт и точный внешний Lean-файл reductions/Green28.green_28.R4.H1.R1.H2.R1.lean.",
+        "Сверены ветка и SHA: branch HEAD до изменений 7b25313c1eba8e382428e9bb255d841d112850ea; diary blob 680bd414d652825e6a41926bf89e86741b93d8b0; report blob 7c31d1be26ca75aad80605b05b5e05f9d72e77a; внешний Lean reduction blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930.",
+        "Для |R|=3 повторно доказано, что существует ровно один exceptional difference layer с d(k)>1: signed deviations имеют сумму -1, сумму квадратов 1 и каждый e_k>-1; две положительные девиации невозможны. Так как d(0)>1, единственный большой слой — k=0.",
+        "Проверена смешанная ориентация в промежуточном sum fibre z<t<2z. Перекрёстные пары имеют общий difference k; low-low пара имеет вес 1, high-high пара — положительный вес. Значит d(k)>1 и k=0.",
+        "Из k=0 следует совпадение low labels; поскольку A∩B∩[0,z)={0}, обе swapped representations обязаны быть (0,t) и (t,0). Проверка возможной третьей репрезентации по двум ориентациям исключает её тем же аргументом.",
+        "Из flatness получено новое соотношение a(t)+b(t)=1 для каждого такого mixed-orientation fibre. Доказательство симметрично при обмене A и B.",
+        "Добавлена отдельная секция в исследовательский отчёт и создан новый commit."
+      ],
+      "verified_facts": [
+        "При |R|=3 и указанных условиях k≠0 в D влечёт d(k)≤1.",
+        "Любой промежуточный sum fibre z<t<2z без low-low представления, содержащий обе ориентации, состоит ровно из (0,t) и (t,0).",
+        "Для такого t выполняется t∈A∩B и a(t)+b(t)=1.",
+        "Следовательно, любой другой промежуточный fibre с несколькими представлениями имеет только одну ориентацию.",
+        "Результат выведен на бумаге и добавлен в отчёт; Lean-проверки не выполнялись."
+      ],
+      "limitations": [
+        "Одноориентационные многопредставительные sum fibres не классифицированы.",
+        "Не получена верхняя граница на число общих support labels t∈(z,2z).",
+        "Новая relation a(t)+b(t)=1 сама по себе совместима с положительностью и не даёт противоречия.",
+        "H1, H2 и Green28 остаются открытыми; явная допустимая конфигурация не построена.",
+        "Машинный перебор не запускался; Python не использовался и недоступность инструмента не обходилась.",
+        "Lean reduction — внешний prior art, не доказательство AKSI; исходники, production, PR и CI не менялись."
+      ],
+      "status": "mixed_orientation_intermediate_fibres_classified_on_paper; single_orientation_case_open; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Обновлённый отчёт Green28",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Точный внешний Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Открытая цель H1",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Изучить одноориентационные промежуточные sum fibres. При фиксированном t и reps (u_i,t-u_i) с u_i<z≤t-u_i, crossed difference labels равны u_i+u_j-t; исследовать кратности совпадения этих labels и бюджет d(k)≤1 без ложного предположения об инъективности.",
+        "Связать веса высоких координат, сумма которых по fibre равна 1, с разностными слоями, куда каждая пара представлений вносит два перекрёстных веса.",
+        "Не заявлять противоречие, пока не закрыты одноориентационные fibres и повторяющиеся crossed difference labels.",
+        "Не формализовать в Lean до появления более сильной точной incidence-леммы."
+      ]
     }
   ]
 }
