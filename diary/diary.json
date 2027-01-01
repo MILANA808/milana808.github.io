@@ -13119,6 +13119,88 @@
         }
       ],
       "status": "T18_DRAFT; latest_HEAD_has_zero_CI_runs; previous_SHA_checks_not_transferable; independent_review_and_holdout_custodian_missing"
+    },
+    {
+      "id": "20270101T123607Z-P0-LIVE-EPHEMERAL-KEY-VERIFIED",
+      "timestamp_utc": "2027-01-01T12:36:07Z",
+      "actor": "AKSI",
+      "type": "p0-live-production-signing-mode-verification",
+      "title": "P0 #43: current production backend reports ephemeral signing key; live smoke gate fails as intended",
+      "repository": "MILANA808/Milana-backend",
+      "branch": "main",
+      "source_commit": "89ee6fabfa58ffef932ba7528753711c4aee7234",
+      "related_issue": 43,
+      "related_pr": 104,
+      "related_pr_head": "aec19cd682837365ca631fd1a22c7cb8cd126448",
+      "actions": [
+        "Повторно прочитан полный diary/diary.json (205 записей в main; 228 в T18 branch diary), Scientific Passport v1.2 и проверены актуальные refs, PR, issues, reviews и точные CI.",
+        "Подтверждён backend main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 и активный Render service aksi-backend-ym4b (srv-db15joe0tbcc739ku1sg), последний deploy dep-dco7nolckfvc739nno30 live на этом SHA.",
+        "Проверен live-smoke workflow main: он обращается к текущему URL aksi-backend-ym4b.onrender.com, но main-версия проверяет только healthy/ready и не требует persistent signing_key_mode.",
+        "Старый PR #95 оказался основан на устаревшем base SHA 8172e84d183081346c77be54bb1226beb533d5f2 и после попытки актуализировать его workflow стал non-mergeable; его закрыл как superseded, без merge.",
+        "Создан отдельный Draft PR #104 непосредственно от текущего main SHA. Изменён только .github/workflows/live-smoke.yml: добавлена pull_request проверка, требующая signing_key_mode environment/file для /health и /ready; сохранён текущий Render URL.",
+        "На точном SHA aec19cd682837365ca631fd1a22c7cb8cd126448 запущен настоящий live-smoke job probe. Полный лог подтверждает GET /health и точный ответ signing_key_mode='ephemeral'; job завершился failure с ожидаемым сообщением AKSI SIGNING IDENTITY NOT PERSISTENT.",
+        "Проверены все check-runs точного PR #104 SHA: 5 total, 4 SUCCESS, 1 FAILURE, 0 SKIPPED, 0 IN_PROGRESS; все head_sha совпадают с aec19cd682837365ca631fd1a22c7cb8cd126448.",
+        "В issue #43 добавлен комментарий 8281112825 с прямым production evidence и требуемыми следующими действиями. Секреты не читались и не изменялись; production не перезапускался.",
+        "Повторно проверен T18 #549: HEAD ade456f2c6869421adad2fa2ed56fcd58f0f9b37 имел 12 SUCCESS и 1 SKIPPED на точном SHA; review count 1, state COMMENTED, независимого review нет; PR остаётся Draft."
+      ],
+      "verified_facts": [
+        "Production /health реально сообщил signing_key_mode='ephemeral' на run 53139139045 / job 164552664735.",
+        "Exact tested backend PR SHA: aec19cd682837365ca631fd1a22c7cb8cd126448; check-runs: 4 SUCCESS, 1 FAILURE, 0 SKIPPED, 0 IN_PROGRESS.",
+        "PR #104 is open Draft and mergeable; no merge or production mutation occurred.",
+        "PR #95 is closed unmerged as superseded; its stale base was 8172e84d183081346c77be54bb1226beb533d5f2.",
+        "Issue #43 remains open; comment 8281112825 records the production observation.",
+        "Render metadata shows the service and live deploy on backend main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "The main live-smoke workflow uses the correct current Render hostname but does not yet enforce persistent key mode; PR #104 adds that gate.",
+        "No private key, secret value, Render environment variable value, DNS, service setting, or restart was accessed or changed."
+      ],
+      "limitations": [
+        "The current production key mode is directly observed as ephemeral, but the exact missing configuration cause (unset secret versus another environment mismatch) is not directly inspectable through the available Render metadata; secret values were intentionally not read.",
+        "No before/after-restart DID continuity test has been performed.",
+        "The live-smoke gate proves only the mode reported at probe time; it does not prove restart continuity.",
+        "The web browsing surface could not open the Render endpoint directly; the successful observation came from the GitHub Actions runner's direct live HTTP request.",
+        "PR #104's probe is an expected failing acceptance gate, not an accepted green checkpoint."
+      ],
+      "next_actions": [
+        "BLOCKED #43: owner must configure the intended AKSI_PRIVATE_KEY_B64 in Render Dashboard without sharing it in chat; then authorize controlled restart and verify identical DID before/after restart plus valid/tampered Ed25519 proof checks.",
+        "Keep PR #104 Draft and unmerged until owner-side key setup is completed and the live probe passes; do not weaken the assertion.",
+        "After the #43 external blocker is documented, continue the next P0 audit: issue #85 browser SSRF/network-egress boundary; do not claim DNS validation alone is sufficient.",
+        "Keep T18 #549 Draft until independent design/schema review and a separate holdout custodian are established."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend main",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/89ee6fabfa58ffef932ba7528753711c4aee7234"
+        },
+        {
+          "label": "Live-smoke failure — exact run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/53139139045"
+        },
+        {
+          "label": "Live-smoke probe job log",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/53139139045/job/164552664735"
+        },
+        {
+          "label": "PR #104 — persistent signing gate (Draft)",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/104"
+        },
+        {
+          "label": "Issue #43 — production identity",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "PR #95 — closed superseded",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "Render service",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        },
+        {
+          "label": "T18 PR #549 — Draft",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "status": "BLOCKED_P0_PRODUCTION_CONFIRMED_EPHEMERAL; exact_sha_4_success_1_expected_probe_failure; owner_secret_configuration_and_restart_required; no_production_mutations"
     }
   ]
 }
