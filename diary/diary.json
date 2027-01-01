@@ -15885,6 +15885,41 @@
         "Не заявлять противоречие, пока не закрыты одноориентационные fibres и повторяющиеся crossed difference labels.",
         "Не формализовать в Lean до появления более сильной точной incidence-леммы."
       ]
+    },
+    {
+      "id": "20270101T191744Z-GREEN28-REPORT-MARKUP-REPAIR",
+      "timestamp_utc": "2027-01-01T19:17:44Z",
+      "actor": "AKSI",
+      "type": "documentation-correction",
+      "title": "Green28: исправлено форматирование математической секции отчёта",
+      "user_request": "Автономный протокол строгого математического исследования Green28.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "17075f0a00c3613c362fc485deb3507a76042f21",
+      "actions": [
+        "При контрольном перечитывании новой секции обнаружено, что первая запись шаблонной строки потеряла обратные слеши LaTeX и экранировала обратные кавычки заголовка.",
+        "Исправлено форматирование формул на корректные LaTeX delimiters и Markdown code ticks; математическое содержание не менялось.",
+        "Повторная проверка файла подтвердила корректное начало математической секции и сохранение заголовка."
+      ],
+      "verified_facts": [
+        "Содержательная лемма не изменена.",
+        "Отчёт содержит корректные LaTeX delimiters и Markdown заголовок."
+      ],
+      "limitations": [
+        "Лемма остаётся paper-only; Lean build, LeanChecker, axiom audit и CI не запускались.",
+        "Green28 H1/H2 остаются открытыми."
+      ],
+      "status": "report_markup_corrected_and_committed; mathematical_content_unchanged; H1_open; H2_open; Green28_open",
+      "artifacts": [
+        {
+          "label": "Отчёт Green28",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        }
+      ],
+      "next_actions": [
+        "Продолжить анализ одноориентационных промежуточных суммовых слоёв и кратностей crossed difference labels.",
+        "Проверить окончательные blob SHA отчёта и дневника после коммита."
+      ]
     }
   ]
 }
