@@ -15423,6 +15423,63 @@
         "Search for a degree-independent contradiction or an exact admissible algebraic configuration. Do not claim a solution from the conjugate bound alone.",
         "Only after a lemma survives independent review, formalize it in Lean; any acceptance requires all required gates on one exact SHA."
       ]
+    },
+    {
+      "id": "20270101T181502Z-GREEN28-GAP1-ARITHMETIC-NEGATIVE-CONTROL",
+      "timestamp_utc": "2027-01-01T18:15:02Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: найден точный арифметический negative control — скалярные ограничения недостаточны",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "f3196aaccbaa2de97b92fec3366ebcc2bf72215d",
+      "actions": [
+        "Продолжена текущая gap-one цепочка после кубического ограничения 0<p<4/27; прочитан актуальный отчёт и точная внешняя Lean-редукция.",
+        "Построена явная алгебраическая конфигурация p=4-√15, p'=4+√15, где p,p' — корни X²-8X+1.",
+        "Для p выбраны три корня t³-2t²+t-p. Так как 0<p<4/27, корни вещественны и лежат в (0,1/3), (1/3,1), (1,∞); все являются алгебраическими целыми.",
+        "Проверены точные симметрические моменты: Σd=2, Σ_{i<j}d_i d_j=1, ∏d_i=∏(d_i-1)=p.",
+        "Под сопряжённым вложением p→p' кубический многочлен имеет отрицательный дискриминант, один вещественный корень x∈(2.70,2.71) и пару u±iv. Рациональными оценками доказано v²>111/40, поэтому I=2v²>111/20=5.55.",
+        "В сопряжённом вложении |∏z_i(z_i-1)|=|p'|²>1; для r=3, δ=1 обе scalar inequalities источника выполняются с большим запасом: 3≤4I и 9≤(2+2I)(1+2I).",
+        "Добавлен арифметический negative control в отчёт, затем повторно загружен и проверен точный blob."
+      ],
+      "verified_facts": [
+        "There exists an explicit algebraic-integer triple satisfying the n=3 scalar moment identities, positivity, nontriviality, and the conjugate large-product/imaginary-energy inequalities.",
+        "The example uses p=4-√15 and its conjugate p'=4+√15; d_i are the roots of t³-2t²+t-p.",
+        "For the conjugate roots, I>5.55 and |∏z_i(z_i-1)|=|p'|²>1, so the scalar inequalities r≤4I and r²≤(r−δ+2I)(δ+2I) hold for r=3, δ=1.",
+        "Therefore these arithmetic scalar constraints alone cannot rule out the three-exceptional-fibre branch."
+      ],
+      "limitations": [
+        "This is not a weighted-dice example, not a support pair A,B, and not a counterexample to Green28. It does not construct original atom weights a,b or satisfy the full first-collision incidence conditions.",
+        "The result is a negative control delimiting the proof strategy: any contradiction must use more than the scalar moments, integrality, product norm, and two imaginary-energy inequalities.",
+        "No Lean source, AKSI theorem, production code, website, deployment, or PR #549 was changed; no CI run was performed."
+      ],
+      "status": "three_fibre_scalar_arithmetic_constraints_consistent; support_weight_realization_not_constructed; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Primary prior-art paper",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Do not spend further effort trying to contradict the n=3 scalar moment/norm/imaginary inequalities alone; the p=4−√15 negative control shows they are jointly consistent.",
+        "Return to the original support incidence and first-collision hypotheses. Derive a relation involving the three exceptional difference fibres that is not encoded by their three aggregate weights d_i alone.",
+        "Search for a realizability obstruction: determine whether the algebraic triple can arise as the three exceptional difference-fibre sums of positive algebraic-integer atom weights satisfying every flat sum fibre and first-collision condition.",
+        "Keep n≥4 separate; sharpen its product bound only if it uses support-level information, not merely the already exhausted scalar inequalities.",
+        "Formalize only after a nontrivial exact support-weight lemma survives independent counterexample search; all required checks must pass on one exact SHA."
+      ]
     }
   ]
 }
