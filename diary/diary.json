@@ -13201,6 +13201,91 @@
         }
       ],
       "status": "BLOCKED_P0_PRODUCTION_CONFIRMED_EPHEMERAL; exact_sha_4_success_1_expected_probe_failure; owner_secret_configuration_and_restart_required; no_production_mutations"
+    },
+    {
+      "id": "20270101T123848Z-P0-BROWSER-EGRESS-BOUNDARY-AUDIT",
+      "timestamp_utc": "2027-01-01T12:38:48Z",
+      "actor": "AKSI",
+      "type": "p0-browser-egress-ssrf-audit",
+      "title": "P0 #85: production browser still has DNS TOCTOU; stacked proxy PoCs do not prove an enforced egress boundary",
+      "repository": "MILANA808/Milana-backend",
+      "branch": "main",
+      "source_commit": "89ee6fabfa58ffef932ba7528753711c4aee7234",
+      "related_issue": 85,
+      "actions": [
+        "Проверен backend main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 и текущий app/api/browser_agent.py. _safe_public_url использует socket.getaddrinfo до того, как Chromium самостоятельно устанавливает соединение; это DNS TOCTOU gap.",
+        "Подтверждено, что app/browser_runtime.py и app/pinned_egress_proxy.py отсутствуют в main (GitHub Contents API 404); PR #87 содержит их только в Draft stacked branch.",
+        "Проверены production Dockerfile и Render service: Dockerfile не задаёт USER, Chromium запускается Playwright с default --no-sandbox поведением; активный Render service Free, в workspace нет private services и background workers, в render.yaml нет отдельного browser workload, egress gateway или deny-by-default policy.",
+        "Проверены PR #86 exact head 9b2d45efd5a84d6143d9e330aa5cdc9e74cae999: 4/4 SUCCESS, scope offline address/IANA policy and importer.",
+        "Проверен PR #87 exact head 052b5a2f230064d816ae686993eccfa82b020c38: 2/2 SUCCESS; Chromium Proxy Contract log показывает 6 тестов успешно, включая реальный Chromium -> локальный PinnedEgressProxy HTTP/HTTPS и redirect. Однако DNS-wire rebinding test использует отдельный test fixture proxy, а не production PinnedEgressProxy.",
+        "Изучен .github/workflows/chromium-proxy-contract.yml: весь Chromium test container запускается с docker --network none. Это доказывает отсутствие non-loopback интерфейса и тестирует proxy bypass в полностью отключённой сети, но не доказывает топологию browser-only-to-gateway с независимым gateway egress.",
+        "Проверен PR #87 proxy implementation: PinnedEgressProxy привязан к 127.0.0.1 и работает в том же приложении/сетевом namespace, что Chromium; отдельной сетевой изоляции, gateway firewall и durable actual-peer telemetry нет.",
+        "Проверен PR #96 exact head c54f07cded283fb5176b4b73fb5ad5906b71851f: единственный Chromium Proxy Contract check failed. Полный лог: USERNS_PROBE=denied errno=1 (EPERM), затем Chromium сообщает No usable sandbox. Docker image build и предшествующий network-disabled proxy contract job прошли.",
+        "Проверены PR #84/#86/#87/#96: все Draft; у #86/#87/#96 нет записанных review. #87 stacked on #86; #96 основан на более старом head #87.",
+        "В issue #85 добавлен audit comment 8281162607 с точными границами CI, production и следующим безопасным PoC acceptance target. Не проводились внешние сетевые probes и не менялись production resources."
+      ],
+      "verified_facts": [
+        "Production main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 still contains the DNS TOCTOU guard and no pinned egress runtime modules.",
+        "PR #87 exact SHA 052b5a2f230064d816ae686993eccfa82b020c38: 2 SUCCESS; Chromium proxy job ran 6 tests successfully.",
+        "PR #87's DNS-wire rebinding test uses tests/fixtures/DnsRebindingTestProxy; the real app PinnedEgressProxy is separately exercised for HTTP/HTTPS and redirect in test_chromium_pinned_egress.py.",
+        "The current CI Chromium container is run with --network none; it does not prove a two-network browser-to-gateway topology.",
+        "PR #96 exact SHA c54f07cded283fb5176b4b73fb5ad5906b71851f failed with USERNS_PROBE EPERM and Chromium No usable sandbox.",
+        "Current Render workspace has no private_service or background_worker; the active backend service is Free.",
+        "PR #86/#87/#96 remain Draft; recorded review counts are zero."
+      ],
+      "limitations": [
+        "No deployment-equivalent network policy/firewall is available through the connected Render integration; it exposes no sandbox lifecycle/exec operations.",
+        "CI Docker network isolation is not proof of production network-layer egress denial.",
+        "The existing proxy PoC does not run in a separate network namespace from Chromium and does not prove the browser cannot bypass the proxy at the OS/network layer.",
+        "The PR #96 failure is evidence about the tested GitHub runner/container kernel/AppArmor environment, not a direct observation of Render's production kernel.",
+        "No independent security reviewer has reviewed the stacked PRs."
+      ],
+      "next_actions": [
+        "BLOCKED for production acceptance: use a disposable two-network topology or a platform exposing enforceable deny-by-default egress; browser container must have only gateway access and gateway must have separately restricted egress.",
+        "In that topology, test real Chromium public HTTP/HTTPS, all forbidden IPv4/IPv6 classes, mixed A/AAAA, deterministic rebinding, redirects, popups/subresources, WebSocket policy, gateway-down fail-closed, direct browser egress denial, and actual peer telemetry.",
+        "Keep PR #84/#86/#87/#96 Draft. Do not merge or deploy the loopback proxy as an SSRF fix.",
+        "Obtain independent security review of the design and test evidence before closing #85 or changing production browser runtime.",
+        "P0 #43 remains separately blocked: production /health reports signing_key_mode=ephemeral; owner must configure stable AKSI_PRIVATE_KEY_B64 and authorize a controlled restart before DID continuity can be verified."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend main",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/89ee6fabfa58ffef932ba7528753711c4aee7234"
+        },
+        {
+          "label": "Issue #85",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        },
+        {
+          "label": "Issue #85 audit comment",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85#issuecomment-8281162607"
+        },
+        {
+          "label": "PR #86 offline address-policy PoC",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/86"
+        },
+        {
+          "label": "PR #87 DNS rebinding/pinned egress PoC",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "PR #96 non-root Chromium sandbox PoC",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/96"
+        },
+        {
+          "label": "PR #96 failed sandbox job",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52308984409"
+        },
+        {
+          "label": "PR #87 successful Chromium proxy contract",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52008512288"
+        },
+        {
+          "label": "PR #104 live persistent-key gate",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/104"
+        }
+      ],
+      "status": "BLOCKED_P0_NO_DEPLOYMENT_EQUIVALENT_NETWORK_EGRESS_BOUNDARY_OR_SANDBOX_CONTROL; existing_proxy_poc_same_namespace; CI_not_production_boundary; no_production_mutations"
     }
   ]
 }
