@@ -109,7 +109,7 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
                 right *= factor
 
         partitions_examined += 1
- partitions the complete factor multiset returned by the
+        # This mask partitions the complete factor multiset returned by the
         # exact factorization above, so left * right equals target by
         # construction. Avoid repeating an expensive AA coefficient equality
         # test for every partition.
