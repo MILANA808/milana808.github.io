@@ -38,7 +38,7 @@ jobs:
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/green28_factorization_lab.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json
+            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,4 +46,5 @@ jobs:
           path: |
             green28-degree-6.json
             green28-degree-6-progress.json
+            green28-degree-6-targets/
           if-no-files-found: warn

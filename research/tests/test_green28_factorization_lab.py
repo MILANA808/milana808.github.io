@@ -5,6 +5,7 @@ import unittest
 
 from sage.all import AA, PolynomialRing
 
+from research.run_green28_scan import target_supports
 from research.green28_factorization_lab import (
     _real_irreducible_factors,
     _partition_products,
@@ -77,6 +78,13 @@ class Green28FactorizationLabTests(unittest.TestCase):
         self.assertTrue(saved["complete"])
         self.assertEqual(saved["expected_targets"], 7)
         self.assertEqual(saved["remaining_targets"], 0)
+    def test_target_support_generator_covers_exact_degree_six_scope(self):
+        supports = list(target_supports(6))
+        self.assertEqual(len(supports), 63)
+        self.assertEqual(len(set(supports)), 63)
+        self.assertEqual(supports[0], (0, 1))
+        self.assertEqual(supports[-1], (0, 1, 2, 3, 4, 5, 6))
+
     def test_degree_bound_counts_all_targets(self):
         result = search_all_supports(4)
         self.assertEqual(result["targets_examined"], 1 + 2 + 4 + 8)
