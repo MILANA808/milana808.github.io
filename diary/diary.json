@@ -13286,6 +13286,93 @@
         }
       ],
       "status": "BLOCKED_P0_NO_DEPLOYMENT_EQUIVALENT_NETWORK_EGRESS_BOUNDARY_OR_SANDBOX_CONTROL; existing_proxy_poc_same_namespace; CI_not_production_boundary; no_production_mutations"
+    },
+    {
+      "id": "20270101T131742Z-P0-BROWSER-TWO-NETWORK-CI",
+      "timestamp_utc": "2027-01-01T13:17:42Z",
+      "actor": "AKSI",
+      "type": "p0-browser-egress-two-network-ci-integration",
+      "title": "P0 #85: reproducible two-network Chromium gateway fixture passes on exact PR SHA; production acceptance remains blocked",
+      "repository": "MILANA808/Milana-backend",
+      "branch": "aksi/dns-rebinding-model-0.1",
+      "source_commit": "5a839be9e8b2d04049d22956d04753faa21ba4c7",
+      "related_issue": 85,
+      "related_pr": 87,
+      "related_pr_head": "5a839be9e8b2d04049d22956d04753faa21ba4c7",
+      "actions": [
+        "Восстановлено состояние по актуальному дневнику (230 записей в T18 branch diary; 205 записей в main diary), научным и архитектурным документам, текущим SHA, PR, issues, comments, reviews, CI и Render deployment.",
+        "Повторно подтверждён backend main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234 и live Render deployment dep-dco7nolckfvc739nno30 на этом SHA. Production secrets не читались/не менялись, production не перезапускался.",
+        "Повторно проверен P0 #43: PR #104 остаётся Draft на exact SHA aec19cd682837365ca631fd1a22c7cb8cd126448; live-smoke сообщает signing_key_mode=ephemeral и завершён ожидаемым FAILURE. Требуется действие владельца по AKSI_PRIVATE_KEY_B64 и отдельное разрешение на restart.",
+        "Повторно проверены PR #84/#86/#87/#96. PR #87 остаётся Draft и stacked на PR #86; PR #86 основан на устаревшем main SHA 17b1be74518269e00d9afec7898da60c0f4f6b46, а PR #96 основан на более старом PR #87 head. Независимых reviews на PR #87 нет.",
+        "В существующий PR #87 добавлена фиксация actual TCP peer IP и сравнение с pinned IP, локальный upstream fixture, отдельный gateway fixture, реальный Chromium test и воспроизводимый Docker двухсетевой стенд. Новый PR не создавался.",
+        "Стенд использует две изолированные Docker bridge networks с Internal=true: browser network 172.30.240.0/24 и egress fixture network 172.30.241.0/24. Browser container подключён только к browser network; gateway — к обеим; upstream и DNS-rebinding canary — только к egress network.",
+        "Реальный Chromium получил ответ от разрешённого upstream через gateway. Upstream увидел source IP gateway 172.30.241.2; proxy зафиксировал connect_ip и actual_peer_ip 172.30.241.10, peer_matches_plan=true.",
+        "Прямые TCP попытки из browser container к 172.30.241.10 и 172.30.241.11 завершились ENETUNREACH (errno 101). Контролируемый DNS-wire resolver вернул разрешённый адрес для первого запроса и canary адрес при следующем разрешении; второй запрос получил HTTP 403, число успешных upstream sockets осталось 1.",
+        "Отдельная internal browser network без gateway endpoint подтвердила fail-closed: прямой доступ к upstream и proxy endpoint не состоялся, Chromium navigation завершилась ошибкой GATEWAY_PATH_DOWN_FAIL_CLOSED.",
+        "На exact PR #87 SHA 5a839be9e8b2d04049d22956d04753faa21ba4c7 оба workflow завершились SUCCESS: Chromium Proxy Contract run 53143457724 и Stacked Egress Contract run 53143457845; все job steps завершились SUCCESS.",
+        "В issue #85 добавлен комментарий 8281835493 с точным SHA, workflow links, результатами и границами доказательства. PR #87 оставлен Draft; merge и production deploy не выполнялись."
+      ],
+      "verified_facts": [
+        "PR #87 exact HEAD: 5a839be9e8b2d04049d22956d04753faa21ba4c7; state open Draft, unmerged.",
+        "Exact-SHA workflow runs: 53143457724 AKSI Chromium Proxy Contract SUCCESS; 53143457845 AKSI Stacked Egress Contract SUCCESS.",
+        "Chromium test image digest: sha256:9f8130683100e9a452c5f5db9d4e516dce0698fc8109c92868018402ab021fe3; Docker server 29.4.2.",
+        "Both Docker test networks were Internal=true; browser was attached only to browser network, gateway to browser plus egress network, upstream fixtures only to egress network.",
+        "Real Chromium proxy request succeeded with HTTP 200; actual peer IP equalled the pinned destination IP 172.30.241.10; upstream observed gateway source IP 172.30.241.2.",
+        "Browser direct TCP attempts to both egress fixture IPs failed with ENETUNREACH errno 101.",
+        "DNS rebinding attempt received HTTP 403; only one upstream socket was accepted.",
+        "When no gateway was attached to the browser's separate internal network, direct TCP paths failed and Chromium navigation failed closed.",
+        "Issue #85 remains open; PR #87 remains Draft; no independent security review is recorded.",
+        "Issue #85 audit comment: 8281835493.",
+        "P0 #43 remains open and production signing mode remains observed as ephemeral; no owner-side key setup or authorized restart has occurred."
+      ],
+      "limitations": [
+        "The two-network test is hermetic and uses only local Docker containers; both networks are internal. It does not test public Internet egress.",
+        "The gateway process uses a test-only exact one-IP fixture allowlist override to permit one private Docker fixture IP and reject a separate canary IP. This is not the production public-IP/IANA policy.",
+        "The test proves browser-to-gateway network separation on the tested GitHub Actions runner, not a deployment-equivalent firewall for a public-egress gateway or Render networking.",
+        "This integration checkpoint does not yet cover IPv6, HTTPS CONNECT in the separate topology, redirects, popups/subresources, WebSockets, the complete security acceptance matrix, or an independent security review.",
+        "The browser test image retains the existing CI-only --no-sandbox launch; Chromium sandbox support is not proven. PR #96's USERNS_PROBE EPERM / No usable sandbox failure remains unresolved.",
+        "PR #87 is stacked on PR #86, whose base is stale relative to current main. Rebase and independent review are required before merge consideration.",
+        "No production code was deployed; no production secrets, service settings, DNS, or restart were changed."
+      ],
+      "next_actions": [
+        "Keep PR #87 Draft and issue #85 open. Do not treat the local fixture-only CI proof as production SSRF acceptance.",
+        "Reconcile the stacked PR ancestry with current main and obtain independent security review before any merge or production change.",
+        "Extend the isolated test matrix to IPv6, mixed A/AAAA, HTTPS CONNECT, redirects, popups/subresources, WebSockets, gateway policy failure, and actual peer/packet evidence.",
+        "Design and prove a network-layer egress restriction for the gateway itself; the current test-only exact fixture allowlist is application-level and not a public-egress firewall proof.",
+        "P0 #43: wait for owner-side AKSI_PRIVATE_KEY_B64 configuration in Render and separate authorization for controlled restart; then verify stable DID before/after restart and valid/tampered Ed25519 signatures.",
+        "After this diary commit, verify the new T18 PR #549 HEAD and check runs; previous SHA checks must not be transferred."
+      ],
+      "artifacts": [
+        {
+          "label": "PR #87 — exact tested Draft HEAD",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/87"
+        },
+        {
+          "label": "Chromium Proxy Contract — exact run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/53143457724"
+        },
+        {
+          "label": "Stacked Egress Contract — exact run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/53143457845"
+        },
+        {
+          "label": "Issue #85 — audit comment",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85#issuecomment-8281835493"
+        },
+        {
+          "label": "Issue #43",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "PR #104 — persistent signing key gate",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/104"
+        },
+        {
+          "label": "T18 diary PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "status": "BLOCKED"
     }
   ]
 }
