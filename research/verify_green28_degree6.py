@@ -164,14 +164,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--max-degree", type=int, default=6)
     args = parser.parse_args()
     report = json.loads(args.input.read_text(encoding="utf-8"))
-    if report.get("complete") is not True or report.get("targets_completed") != 63:
-        raise SystemExit("engine report is not a complete 63-target result")
+    expected_count = (1 << args.max_degree) - 1
+    if report.get("complete") is not True or report.get("targets_completed") != expected_count:
+        raise SystemExit(f"engine report is not a complete {expected_count}-target result")
     engine_results = {tuple(item["input_support"]): item for item in report["results"]}
-    supports = list(supports_through_degree(6))
-    if len(engine_results) != 63 or set(engine_results) != set(supports):
-        raise SystemExit("engine report does not contain the exact 63-target support set")
+    supports = list(supports_through_degree(args.max_degree))
+    if len(engine_results) != expected_count or set(engine_results) != set(supports):
+        raise SystemExit(f"engine report does not contain the exact {expected_count}-target support set")
 
     verified = []
     mismatches = []
@@ -188,7 +190,7 @@ def main():
         verified.append({"support": list(support), "checks": checks})
         if not all(checks.values()):
             mismatches.append({"support": list(support), "independent": result, "engine": engine})
-        print(f"[Green28 verifier] {index}/63 support={list(support)} "
+        print(f"[Green28 verifier] {index}/{expected_count} support={list(support)} "
               f"status={result['status']} partitions={result['partitions']}", flush=True)
 
     output = {
