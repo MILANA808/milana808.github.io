@@ -16171,6 +16171,53 @@
         "Use the exact translation x'−x=u_i−u_j to classify when two residual pairs can share an induced sum fibre, retaining multiplicities.",
         "Only after a genuine incidence/mass contradiction survives review, formalize the smallest lemma in Lean; do not broaden to H2 or unrelated AKSI tasks."
       ]
+    },
+    {
+      "id": "20270101T210540Z-GREEN28-TRANSLATION-GRAPH-OVERLAP-BOUND",
+      "timestamp_utc": "2027-01-01T21:05:40Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28: конечный translation graph ограничивает совпадения двух семейств сумм",
+      "user_request": "Продолжить единственную незакрытую задачу Green28 R4.H1, исследуя точные межсемейные совпадения двух induced-sum семейств для остаточных представлений обычного crossed difference.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "34d5ab637fda8af69b064a47bd0e99c9d83a5cde",
+      "actions": [
+        "Перед продолжением перечитан полный diary/diary.json (279 записей), актуальный gap-one отчёт и точная внешняя Lean-редукция; сверены blob SHA.",
+        "Проверено состояние ветки: commit 6b7e1d66774996b07703de4f32907a1bc5456ab1; compare с main показывает 79 commits ahead и 2 behind, status diverged. Слияние не выполнялось.",
+        "Для фиксированного ordinary crossed difference k_ij рассмотрено конечное множество X первых координат дополнительных представлений (x,y_x). Два induced-sum отображения F(x)=x+v_j и G(x)=x+v_i инъективны.",
+        "Межсемейное совпадение F(x)=G(x') эквивалентно x'=x+Delta, где Delta=v_j-v_i=u_i-u_j≠0.",
+        "Граф переходов x→x+Delta на конечном X является дизъюнктным объединением ориентированных путей: у вершины не более одного predecessor и successor, циклы невозможны. Поэтому число рёбер, а значит и |F(X)∩G(X)|, не превосходит |X|−1.",
+        "Получена точная оценка |F(X)∪G(X)|≥|X|+1; среди 2|X| induced incidences не менее двух суммовых меток встречаются ровно в одном из двух семейств.",
+        "Лемма добавлена в gap-one report отдельным разделом; отчёт обновлён commit 34d5ab637fda8af69b064a47bd0e99c9d83a5cde."
+      ],
+      "verified_facts": [
+        "For a nonempty finite residual set X and nonzero integer Delta, the directed translation graph x→x+Delta has at most |X|−1 edges.",
+        "The two induced-sum families have at least |X|+1 distinct labels in their union.",
+        "At least two labels are exclusive to one of the two incidence families."
+      ],
+      "limitations": [
+        "This is a paper proof, not Lean-verified or independently externally reviewed.",
+        "The sum fibres at induced labels may contain unrelated representations; labels from different ordinary difference fibres may still coincide.",
+        "The bound does not contradict flatness and does not exclude induced sums ≥2z.",
+        "Green28 H1/H2 remain open; no theorem accepted. No Lean source, production, PR, merge, CI or deployment changed."
+      ],
+      "status": "finite_translation_graph_overlap_bound_derived_on_paper; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one local lemma report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction (unchanged)",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        }
+      ],
+      "next_actions": [
+        "Combine the at-least-two exclusive induced labels with their full flat sum-fibre completion equations and the residual mass beta_l; determine whether the remaining mass can be allocated consistently.",
+        "For two ordinary crossed-difference fibres, analyze cross-family collisions between their translation graphs without assuming the residual sets are disjoint.",
+        "Keep the ≥2z branch explicit; do not infer a contradiction or formalize before a stronger incidence/mass statement is proved."
+      ]
     }
   ]
 }
