@@ -12501,6 +12501,79 @@
         }
       ],
       "status": "merged_main_exact_degree6_complete_independent_verifier_pass_all_13_workflows_success_finite_bound_only_no_universal_proof"
+    },
+    {
+      "id": "20270101T231628Z-GREEN28-DEGREE7-POSTMERGE-VERIFIED",
+      "timestamp_utc": "2027-01-01T23:16:28Z",
+      "actor": "AKSI",
+      "type": "green28_exact_degree7_completed_postmerge_verified",
+      "title": "Green28: степень 7 завершена; post-merge CI и все 127 точных целей независимо сверены",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 552,
+      "pr_head": "1e31b1fcaa05c2522483610b7bf92997671b3a3d",
+      "source_commit": "f930d5112eb83be430e3bfd762decac58f2ec8b0",
+      "actions": [
+        "Продолжена незавершённая проверка post-merge SHA после слияния PR #552; повторно получены статусы всех workflow для точного merge-коммита.",
+        "Подтверждено, что все 13 push workflow завершились conclusion=success на одном SHA f930d5112eb83be430e3bfd762decac58f2ec8b0, включая Green28 exact factorization lab и AKSI Bot Browser E2E.",
+        "Получен job exact-factorization-tests run 53214398068: completed/success; все этапы SageMath tests, exhaustive scan degree 7, independent verification, JSON validation и artifact upload завершились успешно.",
+        "Скачан post-merge artifact green28-degree-7-exact-scan (artifact ID 18431685934), размер 64108 bytes; ZIP локально распакован и разобран.",
+        "Проверено 130 записей ZIP: 2 сводных scan/progress JSON, 1 independent-verification JSON и 127 per-target JSON. Все 127 индивидуальных файлов корректно разбираются.",
+        "Сопоставлены все индивидуальные target JSON со сводным результатом: 127 уникальных поддержек, 0 отсутствующих целей, 0 несовпадений по полиному, степени, опоре, числу факторов, разбиениям, неотрицательным парам, статусу и контрпримеру.",
+        "Независимый verifier в артефакте: PASS, targets_verified=127, all_supports_covered=true, mismatch_count=0; метод — Sage complex_roots exact root isolation and conjugate pairing.",
+        "Проверены итоговые агрегаты: degree counts 1,2,4,8,16,32,64; 127 завершённых целей; 0 failed/timeouts; 0 remaining; 0 counterexamples; 757 unordered factor partitions; 158 nonnegative factor pairs; 434 real irreducible factors counted with multiplicity; elapsed 137.5819 seconds.",
+        "Исправлена верифицируемая контрольная сумма ZIP в отчёте: фактический SHA-256 скачанного post-merge файла равен ee18e4cac36b69e649bb600cb768ee304c72105cc67635125985502523dd33ca. Более раннее сообщение в чате с иным SHA не соответствует этому скачанному файлу.",
+        "Повторно прочитан diary/diary.json перед записью; предыдущий размер дневника — 213 записей. Добавлена текущая 214-я запись."
+      ],
+      "verified_facts": [
+        "PR #552 закрыт и merged=true; merge commit SHA f930d5112eb83be430e3bfd762decac58f2ec8b0.",
+        "PR head SHA 1e31b1fcaa05c2522483610b7bf92997671b3a3d; PR validation workflows завершились успешно до merge.",
+        "Post-merge push workflows: 13/13 success на точном merge SHA.",
+        "Green28 post-merge run 53214398068 завершился success; artifact ID 18431685934, artifact name green28-degree-7-exact-scan.",
+        "Конечный точный перебор монных многочленов с коэффициентами 0/1 по всем поддержкам степеней 1–7 покрывает 127 целей: 1+2+4+8+16+32+64.",
+        "127/127 целей завершены; 0 ошибок/тайм-аутов; 0 контрпримеров; 757 разбиений; 158 неотрицательных пар.",
+        "Independent verifier: PASS, 127 проверенных целей, 0 mismatches, все поддержки покрыты.",
+        "В архиве 127 индивидуальных файлов целей; их JSON валиден и содержимое сверено со сводным отчётом без расхождений.",
+        "Post-merge artifact ZIP SHA256 ee18e4cac36b69e649bb600cb768ee304c72105cc67635125985502523dd33ca."
+      ],
+      "limitations": [
+        "Это полный точный конечный вычислительный результат только для 127 монных 0/1 многочленов степеней 1–7; он не доказывает Green28 для неограниченной степени.",
+        "Независимый verifier использует другой путь факторизации через точную изоляцию комплексных корней и сопряжённое спаривание, но остаётся внутри SageMath; независимая реализация на другом CAS не выполнялась.",
+        "Отсутствие контрпримеров в конечном диапазоне не является доказательством общей гипотезы."
+      ],
+      "next_actions": [
+        "Сохранить степень 1–7 как воспроизводимую проверенную конечную базу.",
+        "Перед запуском степени 8 определить, даёт ли расширение существенную научную ценность и выдержит ли текущий точный алгоритм ресурсы; не увеличивать диапазон автоматически без проверки масштабирования.",
+        "Улучшить переносимость независимой проверки: реализовать второй verifier на независимом CAS или отдельном точном алгебраическом стеке, сохранив воспроизводимые входы и сертификаты.",
+        "Для возможного контрпримера на будущих степенях разработать каноническую сериализацию алгебраических коэффициентов через минимальные многочлены и рациональные изолирующие интервалы."
+      ],
+      "artifacts": [
+        {
+          "label": "Merged PR #552",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/552"
+        },
+        {
+          "label": "PR exact head",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/1e31b1fcaa05c2522483610b7bf92997671b3a3d"
+        },
+        {
+          "label": "Main merge commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/f930d5112eb83be430e3bfd762decac58f2ec8b0"
+        },
+        {
+          "label": "Post-merge Green28 workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53214398068"
+        },
+        {
+          "label": "Post-merge artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53214398068/artifacts/18431685934"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "merged_main_degree7_complete_postmerge_13_of_13_workflows_success_127_targets_exactly_scanned_independent_verifier_pass_finite_bound_only_no_universal_proof"
     }
   ]
 }
