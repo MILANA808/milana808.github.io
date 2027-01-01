@@ -15692,6 +15692,48 @@
         "Do not claim a contradiction or construct a weighted example unless every sum fibre and difference weight is checked.",
         "Do not formalize until a nontrivial exact incidence-weight lemma survives independent review."
       ]
+    },
+    {
+      "id": "20270101T190737Z-GREEN28-REFLECTED-LABEL-INJECTION-RECONCILED",
+      "timestamp_utc": "2027-01-01T19:07:37Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: отражённые пары занимают разные ненулевые разностные слои",
+      "user_request": "Продолжить проверку реализуемости трёх исключительных разностных слоёв настоящими носителями.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "5ffae1691a1bb013fc8bdfbc9b84dee9f1ae94a1",
+      "actions": [
+        "Сверен параллельный checkpoint 20270101T190655Z-GREEN28-REFLECTED-DIFF-INJECTION с актуальным отчётом; обнаружено, что описанный в дневнике раздел не присутствовал в текущем report blob, поэтому результат перенесён в канонический отчёт.",
+        "Определены L_A={i∈A:i<z,2z−i∈B} и L_B={j∈B:j<z,2z−j∈A}. Отображения в разностные слои 2i−2z<0 и 2z−2j>0 инъективны и имеют непересекающиеся знаковые образы.",
+        "При |R|=3 слой 0 — единственный сверхъединичный исключительный слой; все ненулевые d(k)≤1. Каждая отражённая пара вносит свой положительный high-side вес в отдельный ненулевой слой.",
+        "Из суммы отражённых high-side весов 1−q<1 следует, что каждый такой вес строго меньше 1. Не более двух из M отражённых пар могут лежать в двух оставшихся исключительных слоях; не менее max(0,M−2) пар лежат в обычных слоях с d(k)=1.",
+        "Добавлен и повторно проверен соответствующий раздел исследовательского отчёта. Ранее полученные pairwise inequalities для дополнительных представлений сохранены отдельно."
+      ],
+      "verified_facts": [
+        "Reflected pairs at sum 2z map injectively to pairwise distinct nonzero difference layers, with A-low/B-high labels negative and B-low/A-high labels positive.",
+        "For |R|=3, d(0)>1 is the unique exceptional weight above one; every nonzero difference weight is at most one.",
+        "Every reflected high-side atom weight is strictly between zero and one in the distinguished embedding.",
+        "At most two reflected pairs can lie in exceptional nonzero difference layers; at least max(0,M−2) lie in nonexceptional layers with d(k)=1."
+      ],
+      "limitations": [
+        "This does not prove M>2 or show that a nonexceptional reflected layer cannot be completed by further representations.",
+        "The result is on paper only, not Lean-verified; H1, H2 and Green28 remain open.",
+        "No machine enumeration, Lean source change, CI run, production change, deployment or PR change occurred."
+      ],
+      "status": "reflected_pair_layer_injection_and_weight_bounds_derived_on_paper; three_fibre_realizability_open; H1_open; H2_open; Green28_open",
+      "artifacts": [
+        {
+          "label": "Green28 gap-one local lemma report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        }
+      ],
+      "next_actions": [
+        "Combine the injective layer allocation with the pairwise inequalities for all additional representations in each reflected fibre.",
+        "Determine whether a nonexceptional reflected layer with d(k)=1 forces a forbidden low-low or repeated high-side incidence.",
+        "Keep the at-most-two exceptional allocation distinct from any claim that there are exactly two reflected pairs.",
+        "Do not formalize or claim a contradiction until a complete support-weight argument is obtained."
+      ]
     }
   ]
 }
