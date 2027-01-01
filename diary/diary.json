@@ -15533,6 +15533,60 @@
         "Enumerate small support incidence patterns satisfying first collision and |R|=3, then solve the exact positive flat-fibre equations; support-only patterns must not be presented as weighted examples.",
         "Do not formalize until an exact nontrivial incidence-weight lemma survives counterexample search; all required proof gates must pass on one exact SHA."
       ]
+    },
+    {
+      "id": "20270101T182815Z-GREEN28-GAP1-SUM-TWICE-Z",
+      "timestamp_utc": "2027-01-01T18:28:15Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: сумма 2z вынуждает дополнительные отражённые граничные пары",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "13f624037c66f46e0b0bcaa34d3e9671039af12a",
+      "actions": [
+        "Вновь прочитан актуальный дневник (266 записей), включая последнюю параметризацию трёх исключительных слоёв; сверены точный Lean target и gap-one report.",
+        "Для нормировки r=s=0 обозначены α=a(z), β=b(z). Из ровно двух пар на сумме z и flatness получено α+β=1, q=αβ∈(0,1).",
+        "Рассмотрена сумма 2z. Пара (z,z) даёт вес q<1; любая другая пара обязана быть строго cross-boundary: i<z<j или j<z<i. В низкой координате вес равен 1.",
+        "Выведено точное равенство суммы дополнительных весов: Σ_{i∈A,i<z,2z-i∈B} b(2z-i)+Σ_{j∈B,j<z,2z-j∈A} a(2z-j)=1-q. Поэтому таких отражённых пар обязательно хотя бы одна.",
+        "Повторно записан zero-difference fibre: d(0)=1+q+Σ_{x∈A∩B,x>z}a(x)b(x). Для |R|=3 u=d(0), откуда u-1-q равен сумме общих высоких меток.",
+        "Добавлен раздел The forced complementary representations at sum 2z в gap-one report; обновлённый blob повторно загружен и проверен."
+      ],
+      "verified_facts": [
+        "The sum fibre at 2z contains (z,z) of weight q=αβ<1.",
+        "Every other representation of 2z is cross-boundary; its low coordinate has weight 1.",
+        "Flatness forces the exact complementary-weight equation with right side 1-q and at least one reflected cross-boundary pair.",
+        "d(0)=1+q+Σ_{x∈A∩B,x>z}a(x)b(x).",
+        "These equations add incidence information beyond the aggregate triple d_1,d_2,d_3."
+      ],
+      "limitations": [
+        "The lemma is a paper deduction, not Lean-verified.",
+        "No contradiction follows yet: the reflected complementary fibre can have multiple terms, and no bound on its size or conjugates has been proved.",
+        "Small-support machine enumeration remains unperformed because data analysis/Python is temporarily unavailable; no result from such an enumeration is claimed.",
+        "Green28 remains open; no AKSI Lean source, production code, website, deployment, or PR #549 was changed; no CI run was performed."
+      ],
+      "status": "sum_2z_complementary_boundary_identity_derived_on_paper; three_fibre_support_realizability_open; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Combine the sum-2z complementary-weight equation with the difference fibres of reflected pairs. For each reflected pair (i,2z-i), compute its difference 2i-2z or its sign convention counterpart and determine whether it must lie in R or have total difference weight exactly one.",
+        "Use |R|=3 and the fact that d(0) is the unique exceptional weight above one to constrain whether reflected high labels can also be common labels in A∩B.",
+        "Derive a support-incidence count from the reflected pairs and the crossing barrier; do not assume there is only one reflected pair.",
+        "Do not claim a weighted counterexample or contradiction without solving every flat sum fibre and checking every difference weight.",
+        "Machine enumeration remains pending until data analysis is available; any enumeration is exploratory and must be independently checked."
+      ]
     }
   ]
 }
