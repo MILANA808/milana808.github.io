@@ -149,7 +149,7 @@ Implementation acceptance later requires all relevant checks on one exact SHA: `
 
 **Not yet accepted:** any runtime implementation, Lean theorem, sealed experiment, external replication, full martingale formalization, hitting-probability theorem, or scientific novelty claim.
 
-**Next safe action:** freeze the exact certificate schema (including an inverse witness whenever uniqueness is claimed), then design a fresh branching holdout whose seed/data are generated only after the discovery artifact is committed. Do not reuse public fixtures as holdout.
+**Next safe action:** obtain an independent review of the schema/design and establish a genuinely separate holdout custodian with enforceable isolation. Keep the schema proposed and do not freeze it or begin parser/evaluator/Lean implementation until those gates are satisfied. Only then freeze the reviewed contract, commit the discovery artifact, and generate fresh holdout instances through the separate custodian. Do not reuse public fixtures A/B/C as holdout.
 
 
 ## 10. Preliminary exact fixtures (public design examples, not holdout)
