@@ -15304,6 +15304,63 @@
         "Keep H1 and H2 open; do not start AKSI Lean implementation until a nontrivial exact lemma survives weighted counterexample search and independent review."
       ],
       "source_commit": "2c12e137525a144325512e98ce9dcca529ab1b3a"
+    },
+    {
+      "id": "20270101T180952Z-GREEN28-GAP1-IDENTITY-PRODUCT",
+      "timestamp_utc": "2027-01-01T18:09:52Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 gap-one: исходное вещественное вложение не может быть norm witness",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "490357aad1922f59b86506715f5232cef1735b8c",
+      "actions": [
+        "Перечитан полный машиночитаемый дневник: 262 записи; повторно проверен docs/AKSI_AI_DIARY_PROTOCOL.md; продолжена последняя открытая задача Green28 R4 gap-one.",
+        "Перечитан актуальный отчёт и точный внешний Lean-файл reductions/Green28.green_28.R4.H1.R1.H2.R1.lean; сверены определения H1, exceptional set R, product d(k)(d(k)-1), energy identities и large_embedding.",
+        "Из gap-one identities Σe=-1 и Σe²=1, positivity d>0, nonzero deviations и n≥3 выведено -1<e_i<1 для каждого исключительного отклонения.",
+        "Доказана оценка distinguished real embedding: |∏ d(k)(d(k)-1)|=∏|e_i|(1+e_i)<1. Для n=3 используется Σ_{i<j}e_i e_j=0 и разложение ∏(1+e_i)=∏e_i; для n≥4 — AM-GM ∏|e_i|≤n^(-n/2) и ∏(1+e_i)<2^n.",
+        "Сопоставлено с точным external large_embedding theorem: тот же продукт — ненулевой алгебраический целый, его абсолютная норма ≥1, поэтому identity embedding не может быть conjugate witness. Существование другого conjugate не противоречиво; исходная редукция уже требует комплексное вложение с ненулевой мнимой частью.",
+        "Добавлен раздел Identity-embedding product bound в отчёт, затем повторно загружен и проверен точный blob."
+      ],
+      "verified_facts": [
+        "Under exact gap-one H1 assumptions, n=|R|≥3, Σe_i=-1, Σe_i²=1, and -1<e_i<1.",
+        "For n=3, Σ_{i<j}e_i e_j=0, so ∏(1+e_i)=∏e_i and the distinguished embedding product is (∏e_i)^2<1.",
+        "For n≥4, AM-GM gives the strict upper bound ∏|e_i|(1+e_i)<(2/√n)^n≤1.",
+        "Therefore the distinguished real embedding of the exact algebraic integer ∏d(k)(d(k)-1) has modulus strictly below one.",
+        "The norm argument therefore cannot choose the distinguished embedding as its ≥1 witness; this is compatible with another conjugate being large and does not prove H1."
+      ],
+      "limitations": [
+        "This is an elementary local sharpening of the existing twinheterodox/Left to Solve algebraic-integer method, not a new global theorem or a solution of Green28.",
+        "No contradiction to the existence of a nonidentity complex conjugate has been derived.",
+        "No Lean source, AKSI production code, website, deployment, or PR #549 was changed; no CI run was performed because only research documentation and diary were edited.",
+        "The external Lean reduction remains prior art; no novelty claim is made for its large-embedding or imaginary-energy method."
+      ],
+      "status": "gap_one_identity_embedding_product_strictly_below_one_derived_on_paper; nonidentity_conjugate_required; weighted_H1_open; gap_at_least_two_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Twinheterodox prior art",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Derive a quantitative lower bound on the nonidentity conjugate's imaginary energy I from the identity-embedding product deficit and the algebraic norm, if the degree or conjugate count can be controlled.",
+        "Check whether the gap-one case n=3 is independently impossible using exact algebraic-integrality constraints on the three deviations, without assuming all conjugates are real.",
+        "For n≥4, sharpen the AM-GM bound using the fixed signed first moment and the positive/negative partition; compare against the existing R.card and complex-embedding inequalities.",
+        "Do not implement in AKSI Lean until one of these yields a nontrivial exact contradiction or a sharply formulated lemma with independent review."
+      ]
     }
   ]
 }
