@@ -59,6 +59,6 @@ jobs:
           path: |
             green28-degree-7.json
             green28-degree-7-progress.json
-            green28-degree-6-independent-verification.json
+            green28-degree-7-independent-verification.json
             green28-degree-7-targets/
           if-no-files-found: warn
