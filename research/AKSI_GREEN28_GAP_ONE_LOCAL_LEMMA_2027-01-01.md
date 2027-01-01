@@ -78,15 +78,20 @@ a(z-s) + b(z-r) = 1.
 
 In the strict branch these two positive algebraic integers are unequal, and therefore each lies strictly between 0 and 1.
 
-## Relation to the unique-defect count
+## Correct interpretation of the crossing-count identity
 
-The cited twinheterodox Proposition 4 counts nonconsecutive pairs in difference fibres and sum fibres. Its identity is:
-|D|-|S| = Σ_w e(r_-(w)) - Σ_s e(r_+(s)),
-where e(m) = binomial(m,2) - (m-1) counts nonconsecutive pairs in a fibre of size m.
+For each difference fibre of size m, the number of nonconsecutive unordered pairs is
+e(m) = binomial(m,2) - (m-1).
+The crossing operation is a bijection between all unordered pairs of distinct representations of a common difference and all unordered pairs of distinct representations of a common sum. Hence the total pair counts on the two sides agree.
 
-Thus δ=1 means there is exactly one more nonconsecutive pair on the difference side than on the sum side, after the crossing injection is accounted for. The crossing barrier says every such crossing has sum at least z, and equality is reserved for the distinguished boundary pair (which is consecutive in its difference fibre). The unique unmatched nonconsecutive pair must therefore occur strictly after z.
+Also, the total number of consecutive pairs across difference fibres is |A||B|-|D|, and across sum fibres is |A||B|-|S|. Subtracting gives the identity from twinheterodox Proposition 4:
+|D|-|S| = Σ_w e(r_-(w)) - Σ_s e(r_+(s)).
 
-This is a sharper localization of the remaining obstruction, but it does not yet identify the exceptional pair or contradict its sum weight.
+**Important correction:** when δ=1, this is a net excess of one nonconsecutive difference-pair over nonconsecutive sum-pairs. It does NOT identify a unique exceptional pair. Under the crossing bijection, equivalently, there is a net excess of one pair of type (difference-nonconsecutive, sum-consecutive) over pairs of the reverse type (difference-consecutive, sum-nonconsecutive). There may be several crossings of each type that cancel in the count.
+
+The distinguished boundary crossing at sum z is consecutive on both sides: its difference-fibre pair is (r,s),(z-s,z-r), and its sum-fibre pair is (r,z-r),(z-s,s). It contributes zero to the net defect. By the crossing barrier, every other pair of representations in a difference fibre crosses to a sum at strictly greater than z. Thus the net defect δ=1 is entirely accounted for by crossings at sums greater than z, but not necessarily by a single crossing.
+
+This is a localization of where the counting imbalance can occur; it does not yet produce a contradiction or determine the individual exceptional crossings.
 
 ## What this does not prove
 
@@ -108,6 +113,6 @@ The prior-art paper is [Letac's dice conjecture holds if either die has totally 
 
 ## Next mathematical step
 
-Use the unique-defect interpretation and the crossing barrier to identify the unique nonconsecutive difference pair whose crossing sum has no intermediate representation. Determine whether its sum fibre must have exactly two representations or whether the first-collision conditions force a further complementary-weight equation. Test any proposed strengthening against exact small support examples before formalizing it.
+Use the net crossing-defect identity and the crossing barrier together. Characterize the balance between difference-consecutive/sum-nonconsecutive and difference-nonconsecutive/sum-consecutive pairs after z. Determine whether the strict first-collision weights constrain these two populations differently. Test any proposed strengthening against exact small support examples before formalizing it.
 
 No novelty claim, theorem closure, counterexample, or AKSI Lean implementation is claimed. No production code, website, deployment, or PR #549 was changed.
