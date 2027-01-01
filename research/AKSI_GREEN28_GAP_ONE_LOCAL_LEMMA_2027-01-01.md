@@ -628,3 +628,30 @@ b(y)\\le 1-\\max(\\beta_i,\\beta_j)
 **Incidence consequence.** Every residual representation creates two *different* sum fibres, not one. For a fixed ordinary label (k_{ij}), distinct residual pairs have distinct (s_i)-labels and distinct (s_j)-labels separately, since (s_i=x+v_j) and (s_j=x+v_i) and the residual first coordinates (x) are distinct. Cross-collisions between the two families are still possible: (s_i(x)=s_j(x')) exactly when (x'-x=v_j-v_i=u_i-u_j). Therefore one cannot count all induced sum fibres as pairwise distinct without an additional argument.
 
 **Limit.** These inequalities are compatible with positive residual masses summing to \\(\\beta_\\ell\\). They do not force (x<z), do not exclude the branch (s_i,s_j\\ge2z), and do not yet imply a contradiction. This is a paper-only refinement, not Lean-verified.
+
+
+## Translation-graph bound for the two induced sum families
+
+Fix one ordinary crossed-difference label \(k_{ij}\) from a one-orientation three-representation fibre, and let
+\[
+X=\{x:(x,y_x)\in A\times B,\ x-y_x=k_{ij},\ (x,y_x)\text{ is an additional representation}}.
+\]
+Write \(n=|X|\), and put \(\Delta=v_j-v_i=u_i-u_j\ne0\). The two induced-sum maps are
+\[
+F(x)=x+v_j,\qquad G(x)=x+v_i.
+\]
+Each is injective on \(X\), so \(|F(X)|=|G(X)|=n\). A cross-family collision
+\[
+F(x)=G(x')
+\]
+is equivalent to \(x'=x+\Delta\). Thus the number of labels in \(F(X)\cap G(X)\) equals the number of directed edges \(x\to x+\Delta\) with both endpoints in \(X\).
+
+Because \(\Delta\ne0\), this directed graph is a disjoint union of finite directed paths: every vertex has at most one predecessor and one successor, and a directed cycle is impossible since each step changes the integer by the same nonzero amount. Hence it has at most \(n-1\) edges. Therefore
+\[
+|F(X)\cap G(X)|\le n-1,
+\qquad
+\boxed{|F(X)\cup G(X)|\ge n+1.}
+\]
+Equivalently, among the \(2n\) induced incidences, at least two sum labels occur in exactly one of the two families. This is stronger than merely knowing that the two maps are individually injective; it quantifies the cross-family overlap without assuming that all induced sums are distinct.
+
+**Scope.** The conclusion concerns only the labels induced by this fixed ordinary difference fibre. A sum fibre at one of these labels may still contain unrelated representations, and labels arising from different ordinary difference fibres may coincide. The bound alone gives no contradiction with flatness and does not settle the branch where induced sums are at least \(2z\). It is a paper proof, not Lean-verified.
