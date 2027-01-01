@@ -16074,6 +16074,55 @@
         "For residual reps with u_i+y<2z, use the forced ≥3-representation fibre and the m=3 ordinary-layer lemma recursively, but preserve possible repeated sum fibres and avoid assuming recursion terminates.",
         "Seek a global finite-incidence/mass argument linking residual weights β_l to the sum-2z reflected pairs and to the exceptional nonzero difference layer outside the original triangle."
       ]
+    },
+    {
+      "id": "20270101T200202Z-GREEN28-MAXIMA-ISOLATED-DIFFERENCE",
+      "timestamp_utc": "2027-01-01T20:02:02Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28 |R|=3: разность максимумов носителей — изолированный обычный слой вне crossed-треугольника",
+      "user_request": "Продолжить исследование Green28 R4.H1, проверяя реализуемость трёх исключительных разностных слоёв настоящими носителями.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "9f4d5e9ccacfe310b7c14459003067c43c45182a",
+      "actions": [
+        "Повторно сверены полный дневник (277 записей), gap-one отчёт и точная внешняя Lean-редукция; текущий branch HEAD до записи — a63773a7088890f5410146ef09dac9702d3e7056, diary blob ce601fe2b662bf4b0e38b1da0f65f76ed6964e6b, report blob fac9769d4525fe2fdb224e020f44612e7f2c969b, external reduction blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930.",
+        "Независимо проверено: для любого x∈A пара (x,0) и flatness sum fibre x дают a(x)≤1; симметрично b(y)≤1.",
+        "Пусть U=max A и V=max B. Максимальная сумма U+V имеет единственное представление (U,V), поэтому a(U)b(V)=1; вместе с покоординатными верхними границами получено a(U)=b(V)=1. Так как a(z),b(z)<1, U,V>z.",
+        "Если U=V, zero-difference fibre содержит три различные положительные пары (0,0), (z,z), (U,U), откуда d(0)≥2+q>2; это противоречит ранее доказанному d(0)<4/3. Значит U≠V.",
+        "Для k*=U−V≠0 имеем d(k*)≥1 из пары (U,V), а unique-large-layer lemma даёт d(k*)≤1. Поэтому d(k*)=1 и (U,V) — единственная пара в этом difference fibre.",
+        "Проверено, что k* не может совпасть ни с одним k_ij: если k_ij ordinary, его два crossed pairs плюс (U,V) дали бы d(k*)>1; если exceptional, его вес меньше 1, но уже содержит вклад 1. Значит k* вне трёх crossed labels.",
+        "Новый результат добавлен в gap-one report и проверен повторным чтением после коммита. Lean, CI, production, PR и deployment не менялись."
+      ],
+      "verified_facts": [
+        "All normalized atom weights satisfy a(x)≤1 and b(y)≤1.",
+        "The maximum-sum fibre is the singleton {(U,V)} and a(U)=b(V)=1.",
+        "U and V are both strictly greater than z and are unequal.",
+        "The nonzero difference k*=U−V has d(k*)=1 and its fibre is exactly {(U,V)}.",
+        "The maximum-difference label k* lies outside {k12,k13,k23} for the one-orientation three-representation triangle."
+      ],
+      "limitations": [
+        "The isolated maximum-difference layer is ordinary, not one of the two nonzero exceptional layers.",
+        "No second representation of k* is forced; no contradiction follows yet.",
+        "The deduction is paper-only, not Lean-verified; H1, H2 and Green28 remain open.",
+        "No machine enumeration or independent external proof review was performed."
+      ],
+      "status": "isolated_maximum_difference_layer_derived_on_paper; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        }
+      ],
+      "next_actions": [
+        "Use the isolated top difference U−V together with the two mandatory ordinary residual fibres to force an incidence into the exceptional nonzero difference layer outside the original triangle, or prove that no such incidence is forced.",
+        "Analyze the maximal residual representations in the ordinary crossed fibres without assuming residual y values or induced sums are distinct.",
+        "Do not claim a contradiction or formalize until the incidence argument is complete."
+      ]
     }
   ]
 }
