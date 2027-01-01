@@ -478,3 +478,34 @@ Two small cases sharpen this count.
 The same statements hold with \(A,a\) and \(B,b\) exchanged for a B-low/A-high fibre.
 
 **Scope and limitation.** This is an exact incidence lemma for actual supports and positive weights; it does not assume pair-sum injectivity for \(m\ge4\). It forces an extra representation in at least one ordinary crossed-difference fibre whenever a one-orientation intermediate sum fibre has exactly three representations. It does not yet constrain where those extra representations lie strongly enough to contradict the crossing barrier or \(|R|=3\). The \(m=2\) case produces an isolated two-representation ordinary difference fibre, which is also compatible with the current hypotheses. This is a paper proof, not Lean-verified.
+
+
+## Three-representation refinement: at least two crossed differences are ordinary
+
+Continue with a one-orientation intermediate sum fibre of size \(m=3\), with distinct crossed labels \(k_{12},k_{13},k_{23}\) and positive \(\beta_1+\beta_2+\beta_3=1\).
+
+The three crossed labels are all nonzero. Each has a crossed-pair contribution
+\[
+d(k_{ij})\ge \beta_i+\beta_j=1-\beta_\ell,
+\]
+where \(\ell\) is the omitted index. Since the only difference layer with weight \(>1\) is \(k=0\), every nonzero exceptional layer has weight strictly below \(1\). There are exactly two such nonzero exceptional layers when \(|R|=3\). Write their deficits as \(x=1-d(r_1)>0\) and \(y=1-d(r_2)>0\). The signed-deviation identities give
+\[
+(d(0)-1)-x-y=-1,
+\qquad\text{hence}\qquad x+y=d(0)>1.
+\]
+
+**At most one of \(k_{12},k_{13},k_{23}\) can be exceptional.** Indeed, if two were exceptional, their deficits would be bounded by the two omitted weights, say \(x\le\beta_i\) and \(y\le\beta_j\), with \(i\ne j\). Therefore
+\[
+x+y\le\beta_i+\beta_j=1-\beta_\ell<1,
+\]
+contradicting \(x+y>1\).
+
+Consequently at least two of the three pairwise distinct crossed labels are ordinary:
+\[
+d(k_{ij})=1.
+\]
+For each such ordinary label, its crossed-difference fibre consists of the two crossed representations plus additional representations of total weight exactly the omitted \(\beta_\ell>0\).
+
+Moreover, at least one of the two nonzero exceptional difference layers lies outside \(\{k_{12},k_{13},k_{23}\}\). This conclusion is stronger than merely finding one ordinary crossed label.
+
+**Limit.** The extra representations in the two ordinary difference fibres may be different, and their crossed sum fibres may overlap or lie above \(2z\). No disjointness is assumed. The result does not yet rule out the configuration; it identifies two mandatory positive residual masses and an exceptional difference layer outside the triangle of pairwise crossings.
