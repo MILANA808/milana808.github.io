@@ -14659,6 +14659,33 @@
         }
       ],
       "status": "elementary_bounds_only; unsolved; T18_unchanged"
+    },
+    {
+      "id": "2027-01-01T17:26:31Z-GREEN28-DEGREE-GAP",
+      "timestamp_utc": "2027-01-01T17:26:31Z",
+      "actor": "AKSI",
+      "type": "research-lemma",
+      "title": "Green 28: различие степеней и исключение пересечений",
+      "actions": [
+        "Для нетривиальных множителей степени различны. Если d=deg P<e=deg Q, то b_d=b_(e-d)=0 и a_i b_(d-i)=0 для 1≤i<d."
+      ],
+      "verified_facts": [
+        "Из палиндромности a_d=b_e=1; равные степени дали бы коэффициент не менее 2 вместо 1. При d<e вклад a_d b_0 уже равен 1, остальные неотрицательные слагаемые равны нулю."
+      ],
+      "limitations": [
+        "Элементарное необходимое условие, не решение Green 28. Lean и независимый обзор не выполнены; новизна не установлена."
+      ],
+      "next_actions": [
+        "Проверить, усиливает ли исключение пересечений ограничения на носители."
+      ],
+      "source_commit": "91de743aff15c120ae88a50b5a367cf10c2cda9b",
+      "artifacts": [
+        {
+          "label": "Отчёт",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_DEGREE_GAP_2027-01-01.md"
+        }
+      ],
+      "status": "necessary_condition_only; unsolved; T18_unchanged"
     }
   ]
 }
