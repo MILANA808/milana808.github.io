@@ -14503,6 +14503,81 @@
         "If no tractable source-aligned problem is found, inspect DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil artifacts line by line before deciding on a systems-research pilot."
       ],
       "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The final report copy is on the dedicated research branch; the latest report update commit is f33692cf7e1370eda01ca8bed7c03e5fe678c055."
+    },
+    {
+      "id": "20270101T165032Z-GREEN28-CANDIDATE-AUDIT",
+      "timestamp_utc": "2027-01-01T16:50:32Z",
+      "actor": "AKSI",
+      "type": "research-target-selection",
+      "title": "Выбран Green 28 как официальный benchmark-пилот; выделен открытый non-totally-real core",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "benchmark_repository": "google-deepmind/formal-conjectures",
+      "benchmark_tag": "bench-v1-lean4.27.0",
+      "benchmark_tag_commit": "7a41db3d761324599812d6ca6cb6a9f311046dc7",
+      "benchmark_file": "FormalConjectures/GreensOpenProblems/28.lean",
+      "benchmark_file_blob": "c26a32dd8e305b8f8d45dc0d55a65455d7685ed8",
+      "current_formal_conjectures_main": "b2374a4a85d4f0c3dbd5d9563a90ecb2c4b1f445",
+      "actions": [
+        "Прочитан дневник и подтверждена текущая исследовательская ветка; T18 PR #549 оставлен Draft и не изменялся.",
+        "Проверен официальный frozen benchmark tag bench-v1-lean4.27.0 по точному commit SHA 7a41db3d761324599812d6ca6cb6a9f311046dc7; Green28 присутствует в этом snapshot.",
+        "Сверены исходная формулировка Ben Green, 100 Open Problems (2024), problem 28, MathOverflow 339137 и Lean PMF statement. Смысловая связь через probability-generating polynomials, сдвиг носителей и положительное масштабирование.",
+        "Проверено текущее состояние Formal Conjectures main b2374a4a85d4f0c3dbd5d9563a90ecb2c4b1f445: Green28 по-прежнему research open.",
+        "Проведён targeted prior-art audit: Ghidelli 2022, Hare 2023, Dvorsky 2026, Hasanbegović 2026, Baravelli/Hexagon 2611.00674v3 и Zhang MathOverflow computational report.",
+        "Обнаружено существенное расхождение воспроизводимости у Zhang: MathOverflow ответ сообщает degree 66 и 10,501,314 leaf systems, но текущий GitHub README описывает degree 45, а осмотренное дерево репозитория не содержит data/ или proofs/ каталогов; независимая проверка полного набора сертификатов не выполнена.",
+        "Изучен внешний Left to Solve / GitHub PR #177099. Там заявлен Lean kernel-checked частичный результат: totally-real algebraic coefficient case закрывается trace/norm аргументом; трёхчленный фактор закрыт отдельной теоремой Hexagon. Эти результаты считаются prior art, не открытием AKSI.",
+        "Выделен конкретный оставшийся core: normalized factors с обоими support cardinality не меньше 4 и коэффициентом с non-real algebraic conjugate; доказать binary coefficients или найти точный counterexample.",
+        "Зафиксирован возможный исследовательский ход: известная flip F=P*Q.mirror сохраняет сумму коэффициентов и сумму квадратов; в totally-real случае trace inequality работает, а в non-real случае знак trace(g^2-g) не контролируется. Требуется новый инвариант для conjugate pairs; пока это гипотеза направления, не доказанный результат.",
+        "Создан отдельный research report на выделенной ветке. Production, сайт, DNS и T18 не менялись."
+      ],
+      "verified_facts": [
+        "Green28 присутствует в официальном benchmark snapshot bench-v1-lean4.27.0 с точным tag commit 7a41db3d761324599812d6ca6cb6a9f311046dc7.",
+        "Current Formal Conjectures main commit b2374a4a85d4f0c3dbd5d9563a90ecb2c4b1f445 still marks Green28 as research open.",
+        "Left to Solve page reports no verified full solution at inspection time; it reports 1 of 2 steps proved and at least 7 agents tried. These are platform counters, not mathematical evidence.",
+        "The external PR #177099 contains a claimed totally-real algebraic partial result and reports one passing check; this is not an AKSI proof and not independent peer review.",
+        "PR #549 is open and Draft at HEAD ab8c401fa321cbf125f44290c05bf2d4f0ff3689; 12 successful workflow runs were observed on that exact SHA. They are not a proof of T18."
+      ],
+      "limitations": [
+        "No proof or disproof of Green28 has been produced by AKSI.",
+        "The full computational certificate database for the reported degree-66 verification was not available in the inspected repository tree; do not claim independent reproduction.",
+        "The totally-real partial proof and trinomial theorem are external prior art and must not be attributed to AKSI.",
+        "The non-totally-real algebraic case with both factors having at least four terms remains open in the inspected reduction tree.",
+        "A candidate conjugate-pair invariant has not yet been derived or verified."
+      ],
+      "status": "Green28_selected_as_frozen_benchmark_pilot; source_alignment_and_prior_art_audited; unresolved_core_identified; no_AKSI_theorem_yet; T18_unchanged",
+      "artifacts": [
+        {
+          "label": "Green28 candidate audit report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_RESEARCH_TARGET_2027-01-01.md"
+        },
+        {
+          "label": "Official benchmark tag source",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/bench-v1-lean4.27.0/FormalConjectures/GreensOpenProblems/28.lean"
+        },
+        {
+          "label": "Current Green28 Lean statement",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b2374a4a85d4f0c3dbd5d9563a90ecb2c4b1f445/FormalConjectures/GreensOpenProblems/28.lean"
+        },
+        {
+          "label": "Left to Solve Green28 status and reductions",
+          "url": "https://lefttosolve.com/p/Green28.green_28"
+        },
+        {
+          "label": "External partial-result PR #177099",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/177099"
+        },
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "next_actions": [
+        "Start with a standalone symbolic derivation of the flip identities and the totally-real trace argument, then identify exactly which algebraic step fails for a non-real embedding.",
+        "Search for a conjugate-pair or norm invariant that is nonnegative without total reality; test it against exact algebraic examples before attempting Lean formalization.",
+        "Do not copy the external proof. Any reused theorem must be explicitly attributed and independently reviewed.",
+        "Only after a precise new lemma survives counterexample search, implement it on an isolated branch and require same-SHA lake build --wfail, LeanChecker, axiom audit, and all required workflows.",
+        "Keep PR #549 Draft; do not merge or claim T18 theorem completion."
+      ]
     }
   ]
 }
