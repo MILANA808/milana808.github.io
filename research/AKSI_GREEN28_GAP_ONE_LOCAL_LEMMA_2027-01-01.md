@@ -327,3 +327,24 @@ Consequently \(x\not<z\), since \(a(x)=1\) would make the left side greater than
 These are support-incidence restrictions, not just statements about the three aggregate exceptional weights: a reflected negative-difference fibre cannot contain any other representation whose B-coordinate lies below \(z\), and a reflected positive-difference fibre cannot contain any other representation whose A-coordinate lies below \(z\). They also give explicit pairwise weight inequalities on every additional representation. The argument allows multiple representations in a difference fibre and does not assume that a reflected layer is exceptional.
 
 **Limit.** The inequalities do not yet bound the number of reflected pairs, force their difference labels into \(R\), or contradict \(|R|=3\). They are on-paper consequences of first-collision flatness and nonnegative support labels; they are not Lean-verified and do not solve H1 or Green28.
+
+
+## Injectivity of reflected labels into nonzero difference layers
+
+With the same normalization, define
+\[
+L_A=\{i\in A: i<z,\ 2z-i\in B\},\qquad
+L_B=\{j\in B: j<z,\ 2z-j\in A\}.
+\]
+A reflected pair from the first class has difference \(i-(2z-i)=2i-2z<0\); a reflected pair from the second has difference \((2z-j)-j=2z-2j>0\). Each map is injective, and the two image sets have opposite signs. Thus all \(M=|L_A|+|L_B|\) reflected pairs occupy pairwise distinct nonzero difference layers.
+
+In the \(|R|=3\) case, \(d(0)>1\) because the zero-difference fibre contains \((0,0)\) and \((z,z)\), with weights \(1\) and \(q>0\). The signed-deviation lemma gives exactly one exceptional difference weight above one, so this is \(d(0)\); every nonzero difference weight is therefore at most one. Since each reflected pair contributes its positive high-side atom weight to its own difference layer,
+\[
+0<b(2z-i)\le d(2i-2z)\le1\quad(i\in L_A),
+\]
+\[
+0<a(2z-j)\le d(2z-2j)\le1\quad(j\in L_B).
+\]
+But the sum-\(2z\) identity says the sum of all these high-side weights is \(1-q<1\), so each is in fact strictly below one. Since only two nonzero exceptional layers remain when \(|R|=3\), at most two reflected pairs can occupy exceptional nonzero layers. At least \(\max(0,M-2)\) reflected pairs therefore lie in nonexceptional layers with difference weight exactly one.
+
+This is an exact counting consequence, not a contradiction: a nonexceptional reflected layer can be completed to total difference weight one by additional representations. The preceding reflected-pair difference-fibre inequalities constrain where those additional representations can lie, but do not yet exclude them. The result remains paper-only and does not solve H1 or Green28.
