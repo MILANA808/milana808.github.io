@@ -15587,6 +15587,59 @@
         "Do not claim a weighted counterexample or contradiction without solving every flat sum fibre and checking every difference weight.",
         "Machine enumeration remains pending until data analysis is available; any enumeration is exploratory and must be independently checked."
       ]
+    },
+    {
+      "id": "20270101T190655Z-GREEN28-REFLECTED-DIFF-INJECTION",
+      "timestamp_utc": "2027-01-01T19:06:55Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: отражённые пары инъективно занимают разные ненулевые разностные слои",
+      "user_request": "Акси действуй",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "actions": [
+        "Перечитан актуальный gap-one отчёт, весь diary/diary.json и точная внешняя Lean-редукция Green28 R4.H1.R1.H2.R1; проверены текущие blob SHA.",
+        "Для отражённых пар (i,2z-i) при i<z и (2z-j,j) при j<z вычислены разности 2i-2z<0 и 2z-2j>0.",
+        "Доказано, что обе параметризации инъективны и их образы имеют противоположные знаки; значит разные отражённые пары задают разные ненулевые разностные слои.",
+        "При |R|=3 нулевой слой d(0)>1, поэтому он является единственным исключительным слоем выше 1; все ненулевые разностные веса не превосходят 1.",
+        "Из вклада отражённой пары в её разностный слой получено b(2z-i)≤d(2i-2z)≤1 и a(2z-j)≤d(2z-2j)≤1.",
+        "Поскольку ровно два ненулевых слоя могут принадлежать R, не более двух отражённых пар попадают в исключительные ненулевые слои; все остальные отражённые пары лежат в слоях с d(k)=1.",
+        "Добавлен соответствующий раздел в исследовательский отчёт."
+      ],
+      "verified_facts": [
+        "The maps i↦2i−2z for i∈L_A and j↦2z−2j for j∈L_B are injective and have disjoint sign ranges.",
+        "Thus all reflected pairs at sum 2z occupy pairwise distinct nonzero difference layers.",
+        "For |R|=3, d(0)>1 and is the unique exceptional difference weight above one; every nonzero difference weight is ≤1.",
+        "Every reflected high-side atom weight is ≤1 in the distinguished real embedding.",
+        "At most two reflected pairs can occupy exceptional nonzero difference layers; at least max(0,M−2) reflected pairs occupy layers with d(k)=1, where M=|L_A|+|L_B|."
+      ],
+      "limitations": [
+        "The result is a paper deduction under the exact H1 hypotheses, not Lean-verified.",
+        "It does not prove M>2, identify the two exceptional nonzero layers, or yield a contradiction.",
+        "Green28 remains open; no Lean source, production code, website, deployment, or PR was changed; no CI was run.",
+        "Weighted small-support machine enumeration remains unperformed."
+      ],
+      "status": "reflected_pair_difference_layer_injection_derived_on_paper; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "Study the other representations in each reflected pair's difference fibre; use the first-collision crossing barrier to determine whether their labels force additional sum fibres above 2z.",
+        "Combine the exact difference-fibre completion equations with the sum-2z complementary-weight equation and the two subunit exceptional layers; do not assume one reflected pair per exceptional layer.",
+        "Search for a support-incidence obstruction that cannot be reduced to the three scalar d_i moments.",
+        "Do not formalize until the incidence-weight lemma survives independent counterexample review; any proof acceptance requires all gates on one exact SHA."
+      ]
     }
   ]
 }
