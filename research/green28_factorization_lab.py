@@ -102,7 +102,7 @@ def _partition_products(target, factors, mask):
     return left, right
 
 
-def _coefficient_nonnegative(coefficient, coefficient_index: int) -> bool:
+def _coefficient_nonnegative(coefficient, coefficient_index: int = 0) -> bool:
     """Prove coefficient sign with certified intervals, then exact fallback."""
     for precision in (128, 256, 512, 1024):
         print(
