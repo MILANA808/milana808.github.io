@@ -202,3 +202,33 @@ Thus its distinguished real absolute value is p²<16/729. If K is the number fie
 Here m≥2, since a rational algebraic integer in (0,4/27) cannot exist. This is a quantitative conjugate-separation statement, but it does not bound m and does not by itself contradict the complex-embedding inequalities. It is not a proof of H1 or Green28.
 
 **Scope and formalization note.** This derivation is on paper only. It uses the exact gap-one assumptions, algebraic integrality of the weights, and the already established moment identities. No Lean theorem or CI check is claimed.
+
+## Arithmetic negative control for |R|=3
+
+The cubic and norm inequalities above are not, by themselves, contradictory. An explicit algebraic configuration demonstrates this. Let
+\[
+p=4-\sqrt{15},\qquad p'=4+\sqrt{15}.
+\]
+Then p and p' are the two conjugates of the algebraic integer satisfying \(X^2-8X+1=0\), and
+\[
+0<p<4/27<p'.
+\]
+Let d_1,d_2,d_3 be the three roots of \(t^3-2t^2+t-p\). Since \(0<p<4/27\), the signs at 0, 1/3, 1 and at +∞ show that the three roots are distinct and lie respectively in \((0,1/3)\), \((1/3,1)\), and \((1,\infty)\). They are algebraic integers because they are roots of a monic polynomial over the ring of integers \(\mathbb Z[p]\). They satisfy exactly
+\[
+\sum_i d_i=2,\quad \sum_{i<j}d_id_j=1,\quad \prod_i d_i=\prod_i(d_i-1)=p.
+\]
+Thus the scalar gap-one moment identities, positivity, nontriviality, algebraic integrality, and the distinguished-embedding product condition all hold.
+
+Under an extension of the conjugate embedding \(p\mapsto p'\), the three roots become the roots of \(t^3-2t^2+t-p'\). Its discriminant is negative, so there is one real root x and a conjugate pair \(u\pm iv\). Exact rational bounds \(7.87<p'<7.88\) and evaluations at \(2.70,2.71\) give \(2.70<x<2.71\). Therefore
+\[
+v^2=\frac{p'}x-\left(1-\frac x2\right)^2
+>\frac{787}{271}-\left(\frac{71}{200}\right)^2
+>\frac{111}{40},
+\]
+so the imaginary energy is \(I=2v^2>111/20=5.55\). The large-product condition is also satisfied because
+\[
+\left|\prod_i z_i(z_i-1)\right|=|p'|^2>1.
+\]
+In particular the external inequalities \(3\le4I\) and \(9\le(2+2I)(1+2I)\) both hold with a wide margin for \(r=3,\delta=1\).
+
+This is an **arithmetic negative control only**, not a weighted-dice example and not a counterexample to Green28: no supports A,B or original atom weights a,b have been constructed. Its conclusion is methodological but important: the moment identities, integrality, product norm, and the two scalar imaginary-energy inequalities cannot alone eliminate the three-fibre branch. A successful proof must exploit additional incidence/first-collision structure of the original supports and weights.
