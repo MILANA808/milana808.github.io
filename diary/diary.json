@@ -16025,6 +16025,55 @@
         "Check whether residual representations for different ordinary labels can coincide; preserve multiplicity and allow sum-fibre overlap.",
         "Use that one exceptional nonzero difference layer is outside the crossed-label triangle; seek a forced incidence into that layer from the residual representations."
       ]
+    },
+    {
+      "id": "20270101T192743Z-GREEN28-RESIDUAL-CROSSED-FIBRE-BOUNDARY",
+      "timestamp_utc": "2027-01-01T19:27:43Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28: остаточные представления обычного crossed difference имеют вторую координату не ниже z",
+      "user_request": "Продолжить исследование Green28 R4.H1, проверяя реализуемость трёх исключительных разностных слоёв настоящими носителями.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "6d6a31a03bc1ba5b41217bd9461a15572fd8b4b8",
+      "actions": [
+        "Перечитаны полный дневник (276 записей), актуальный gap-one отчёт и точная внешняя Lean-редукция; сверены HEAD bd505abaf15e9de95d85003b87eacbe017fa93b1, report blob b57875293158b89d2ba34d01d03b34d34fd6118f, diary blob f125926a92661c489965836c9f03f9584d0d8baa и внешний reduction blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930.",
+        "Продолжена m=3 одноориентационная конфигурация (u_i,v_i), A-low/B-high, с двумя обязательными ordinary crossed-difference fibres.",
+        "Для ordinary k_ij=u_i-v_j и любого дополнительного представления (x,y) того же difference рассмотрены crossed pairs (u_i,y),(x,v_j) с общей суммой s=u_i+y=x+v_j.",
+        "Предположение y<z даёт s<2z. Crossing barrier исключает s<z. Boundary s=z исключён отдельно: условия bd на обеих crossed pairs вынуждают x=0 и v_j=z; затем либо u_i>0 даёт второе запрещённое представление sum z с обеими координатами ненулевыми, либо u_i=0 даёт y=z, противореча y<z.",
+        "Следовательно y≥z для каждого дополнительного представления ordinary negative difference layer.",
+        "Если s<2z, то x=s-v_j<z; промежуточный sum fibre содержит две A-low/B-high representations (u_i,y),(x,v_j). Он не может иметь ровно две representations, так как его crossed difference k_ij уже содержит минимум три пары: (u_i,v_j),(u_j,v_i),(x,y). По m=2 lemma sum fibre имеет минимум три представления.",
+        "Добавлена новая секция в отчёт."
+      ],
+      "verified_facts": [
+        "For a one-orientation A-low/B-high triangle, every extra representation (x,y) in an ordinary crossed difference k_ij satisfies y≥z.",
+        "If the induced crossed sum s=u_i+y is below 2z, the associated intermediate sum fibre has at least three representations.",
+        "The s=z boundary case was explicitly handled using the first-collision bd condition and low-support intersection restriction.",
+        "The symmetric result follows by swapping A,a and B,b."
+      ],
+      "limitations": [
+        "Residual representations with induced crossed sum ≥2z remain possible.",
+        "A three-or-more-representation intermediate fibre is not itself contradictory under current lemmas.",
+        "No bound on number or total weight of induced fibres has been derived.",
+        "Paper proof only; no Lean verification, machine enumeration, or independent external proof review.",
+        "No production, PR, deployment, or CI changes."
+      ],
+      "status": "ordinary_crossed_residual_support_bound_on_paper; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Updated Green28 report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        }
+      ],
+      "next_actions": [
+        "Track residual reps with y≥z and induced sums u_i+y≥2z; compare against the forced sum-2z complement equation and support maxima.",
+        "For residual reps with u_i+y<2z, use the forced ≥3-representation fibre and the m=3 ordinary-layer lemma recursively, but preserve possible repeated sum fibres and avoid assuming recursion terminates.",
+        "Seek a global finite-incidence/mass argument linking residual weights β_l to the sum-2z reflected pairs and to the exceptional nonzero difference layer outside the original triangle."
+      ]
     }
   ]
 }
