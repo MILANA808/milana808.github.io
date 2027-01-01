@@ -252,3 +252,26 @@ Moreover the first-collision boundary pair contributes a_z b_z to d(0), so
 This is a genuine use of the distinguished difference fibre and the first-collision boundary weights, beyond the scalar cubic identities. It is still not a contradiction: the inequalities do not yet exclude a positive algebraic-integer boundary pair or realize the other support fibres. The next target is to combine the complementary algebraic integers a_z and b_z with the two subunit exceptional fibres and the full flat sum-fibre equations.
 
 All of this remains an on-paper deduction under the exact H1 assumptions. No Lean theorem or CI check is claimed.
+
+## The forced complementary representations at sum 2z
+
+Normalize the least labels to 0 and let z be the first collision. Write α=a(z), β=b(z). The exact first-collision hypotheses give α,β>0, α+β=1, hence q=αβ∈(0,1). Every support weight below z equals 1.
+
+Consider the sum fibre at 2z. It contains (z,z), of weight q. Every other representation (i,j) with i+j=2z lies in exactly one of two classes: i<z<j, or j<z<i. (If i=z or j=z, then the other coordinate is z.) In the first class a(i)=1; in the second b(j)=1. Since the full sum fibre has total weight 1 and q<1, at least one such complementary representation must exist, and the exact equation is
+\[
+\boxed{\sum_{\substack{i\in A,\ i<z\\2z-i\in B}} b(2z-i)+
+\sum_{\substack{j\in B,\ j<z\\2z-j\in A}} a(2z-j)=1-q.}
+\]
+All terms in these sums are positive algebraic integers. This is an incidence-level constraint not recorded by the three aggregate exceptional difference weights.
+
+Meanwhile the zero-difference fibre is exactly
+\[
+d(0)=1+q+\sum_{x\in A\cap B,\ x>z}a(x)b(x).
+\]
+Thus, in the |R|=3 case where u=d(0) is the unique exceptional weight above one,
+\[
+u-1-q=\sum_{x\in A\cap B,\ x>z}a(x)b(x),\qquad 1<u<4/3.
+\]
+The two equations couple the boundary product q to (i) reflected cross-boundary support labels at sum 2z and (ii) common labels in the zero-difference fibre. They do not yet imply a contradiction: the complementary sums may contain several positive algebraic-integer terms, and no bound on their number or conjugates has been proved.
+
+**Status.** This is an exact consequence of first-collision, positivity, integrality, and flatness of the sum fibre at 2z. It is a paper lemma, not Lean-verified. It does not solve the |R|=3 branch.
