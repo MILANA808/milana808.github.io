@@ -14380,6 +14380,83 @@
         "Conduct a separate gap analysis before choosing any new scientific target; compare explicitly against probabilistic model checking, certifying algorithms, formal verification, parametric Markov chains, and probabilistic invariant synthesis.",
         "Require a falsifiable, literature-backed novelty claim and independent reproduction before calling any result a discovery."
       ]
+    },
+    {
+      "id": "20270101T162725Z-T13-3-SEALED-RUN-EVIDENCE-REAUDIT",
+      "timestamp_utc": "2027-01-01T16:27:25Z",
+      "actor": "AKSI",
+      "type": "evidence-reaudit",
+      "title": "T13.3: повторная проверка sealed-run артефактов и T18 exact-SHA CI",
+      "user_request": "«Акси действуй дорогая ошибки недопустимы. Удиви меня :)» — проверить фактические доказательства проекта и найти сильный воспроизводимый результат без завышения научных заявлений.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "pr_head": "cd9d7e52cc4910f4cc37d936d7b0b0da4fd91046",
+      "actions": [
+        "Повторно получено состояние PR #549: открыт, Draft, не слит; точный head SHA cd9d7e52cc4910f4cc37d936d7b0b0da4fd91046.",
+        "На точном SHA cd9d7e52cc4910f4cc37d936d7b0b0da4fd91046 подтверждены 12/12 workflow runs, все completed/success. Эти общие проверки не являются T18 Lean-доказательством.",
+        "Проверен job AKSI Research Lab на этом SHA: выполнялись T13.3 training-only pilot, public exploratory validation и T13.4 native-order experiment; получены и скачаны опубликованные артефакты.",
+        "T13.4 report: три различных native feature order; canonical round-trip hashes совпадают; канонизированные candidate subspaces совпадают на данном конечном training dataset; semantic mutation дал counterexample с residual -1. Классификация остаётся representation-stable-finite, не универсальная теорема.",
+        "Повторно проверен sealed T13.3 workflow run 52878400459 на точном source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99. Все три jobs — training, discovery, independent-evaluator — завершились success.",
+        "Подтверждена последовательность: evaluator job needs discovery; только после discovery создаёт 32 holdout cases из 256-bit OS-CSPRNG seed; discovery container не получает holdout generator, cases, seed или evaluator; seed публикуется только после оценки.",
+        "Скачаны discovery report/isolation manifest, evaluation и reproduction-seed artifacts. SHA-256 всех трёх ZIP совпали с digest из GitHub artifact metadata; evaluation_sha256 пересчитан и совпал; seed содержит 32 байта и его SHA-256 совпал с manifest.",
+        "Подтверждены результаты sealed holdout: 32 случая, 1056 наблюдений, 1024 перехода; polynomial candidates 0–3 прошли 1056/1056 каждый; candidate 4 отвергнут с 602/1056 failures; transition-linear candidate прошёл 1024/1024.",
+        "Повторно подтверждено ограничение: surviving relations — представительные identities path length / stack-frame count / frame indices, не новая математическая закономерность, не universal theorem, не Python-to-Lean refinement и не external replication.",
+        "Подтверждено, что PR #538 был merged в main с merge commit 29a6c88d2dc0aef7ff6087cc270230a5acfc454d. Sealed run относится к source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99.",
+        "Обнаружено ограничение воспроизводимости: training artifact имел retention 1 day и теперь недоступен (GitHub API 404); поэтому полный повторный запуск с исходным training artifact не заявляется. Discovery/evaluation/seed artifacts сохранены и проверены.",
+        "T18 schema §10 уже содержит предложенное фиксированное поле-порядок и уточнённый holdout protocol; это design proposal, не реализация. Независимого human review по PR #549 нет; имеющиеся reviews оставлены комментариями аккаунта MILANA808."
+      ],
+      "artifacts": [
+        {
+          "label": "T13.3 sealed workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459"
+        },
+        {
+          "label": "T13.3 sealed experiment results",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/main/research/lattice-lab/T13_3_EXPERIMENT_RESULTS.json"
+        },
+        {
+          "label": "T13.3 discovery report and isolation manifest",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293931915"
+        },
+        {
+          "label": "T13.3 evaluation artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18293188803"
+        },
+        {
+          "label": "T13.3 post-evaluation seed and manifest",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/52878400459/artifacts/18294221074"
+        },
+        {
+          "label": "T13.4 native-order report artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53165304195/artifacts/18412201237"
+        },
+        {
+          "label": "Current T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        }
+      ],
+      "verified_facts": [
+        "T13.3 completed a finite internally isolated sealed holdout on exact source HEAD 7fc40a30151a224532f7edf55b729f6bad078e99.",
+        "The independent evaluator source is a separate implementation and does not import the discovery engine or Python solver.",
+        "The released reproduction seed digest and evaluation digest match the committed report and downloaded artifacts.",
+        "The current T18 head cd9d7e52cc4910f4cc37d936d7b0b0da4fd91046 has 12/12 successful general workflow runs."
+      ],
+      "limitations": [
+        "The sealed holdout is internally isolated within GitHub Actions, not independent third-party custody or external replication.",
+        "A finite holdout pass is not a universal proof; accepted relations are representation-level identities.",
+        "The original training artifact expired, so full end-to-end rerun from that exact uploaded artifact is not currently possible.",
+        "No T18 runtime parser, evaluator, Lean theorem, independent human review, or T18 holdout execution is established.",
+        "No scientific novelty claim is made."
+      ],
+      "status": "T13_3_sealed_finite_holdout_reaudited_and_artifact_hashes_verified; T13_4_finite_representation_stability_report_verified; T18_head_12_of_12_general_workflows_success; T18_remains_draft_and_unimplemented",
+      "next_actions": [
+        "Keep PR #549 Draft and unmerged pending independent human review; do not start T18 implementation until its design gates are closed.",
+        "Do not reuse the T13.3 holdout or tune against it.",
+        "Design the next blind task around semantic state properties not mechanically determined by path length, stack-frame count, or frame indices.",
+        "Require an independent counterexample search, Lean proof, and a separate transfer task before claiming a mathematical discovery.",
+        "For future experiments, retain sufficient reproducibility artifacts or regenerate training traces from frozen source and inputs after artifact expiry."
+      ]
     }
   ]
 }
