@@ -352,28 +352,28 @@ This is an exact counting consequence, not a contradiction: a nonexceptional ref
 
 ## Completion constraints inside each reflected difference fibre
 
-Continue with the normalization r=s=0 and z>0. Fix i∈L_A and put h=z−i>0. The reflected pair (i,i+2h)=(i,2z−i) lies in a negative difference fibre. Any other representation in this same fibre has the form (x,x+2h), with x∈A, x+2h∈B, and x≠i. The two crossed pairs
-[
-(i,x+2h),qquad (x,i+2h)=(x,2z-i)
-]
+Continue with the normalization \(r=s=0\) and \(z>0\). Fix \(i\in L_A\) and put \(h=z-i>0\). The reflected pair \((i,i+2h)=(i,2z-i)\) lies in a negative difference fibre. Any other representation in this same fibre has the form \((x,x+2h)\), with \(x\in A\), \(x+2h\in B\), and \(x\ne i\). The two crossed pairs
+\[
+(i,x+2h),\qquad (x,i+2h)=(x,2z-i)
+\]
 have the same sum
-[
+\[
 t=2z+x-i.
-]
-Since x≥0 and i<z, t>z. Their positive weights are
-[
-b(x+2h),qquad a(x)b(2z-i),
-]
+\]
+Since \(x\ge0\) and \(i<z\), \(t>z\). Their positive weights are
+\[
+b(x+2h),\qquad a(x)b(2z-i),
+\]
 and flatness of the sum fibre gives
-[
-oxed{b(x+2h)+a(x)b(2z-i)le1.}
-]
-If x<i, then x<z and the early-weight condition gives a(x)=1, so this sharpens to b(x+2h)+b(2z−i)≤1. If x>i, then t>2z. If x<i, then z<t<2z.
+\[
+\boxed{b(x+2h)+a(x)b(2z-i)\le1.}
+\]
+If \(x<i\), then \(x<z\) and the early-weight condition gives \(a(x)=1\), so this sharpens to \(b(x+2h)+b(2z-i)\le1\). If \(x>i\), then \(t>2z\). If \(x<i\), then \(z<t<2z\).
 
-Symmetrically, fix j∈L_B and put h=z−j>0. Any other representation in its positive difference fibre is (y+2h,y), with y∈B, y+2h∈A, y≠j. The crossed pairs (2z−j,y) and (y+2h,j) have common sum t=2z+y−j>z. Their weights give
-[
-oxed{a(2z-j)b(y)+a(y+2h)le1.}
-]
-If y<j, then b(y)=1 and this becomes a(2z−j)+a(y+2h)≤1. If y>j, then t>2z; if y<j, then z<t<2z.
+Symmetrically, fix \(j\in L_B\) and put \(h=z-j>0\). Any other representation in its positive difference fibre is \((y+2h,y)\), with \(y\in B\), \(y+2h\in A\), and \(y\ne j\). The crossed pairs \((2z-j,y)\) and \((y+2h,j)\) have common sum \(t=2z+y-j>z\). Their weights give
+\[
+\boxed{a(2z-j)b(y)+a(y+2h)\le1.}
+\]
+If \(y<j\), then \(b(y)=1\) and this becomes \(a(2z-j)+a(y+2h)\le1\). If \(y>j\), then \(t>2z\); if \(y<j\), then \(z<t<2z\).
 
-These inequalities are exact consequences of the crossing bijection and flatness. They say that every additional representation in a reflected difference fibre forces a two-term complementary constraint in a sum fibre strictly above z; the side of 2z is determined by the order of the low coordinates. The inequalities do not by themselves yield a contradiction, and different such constraints may involve different sum fibres. No uniqueness or disjointness of these sum fibres is assumed. This remains an on-paper lemma, not Lean-verified.
+These inequalities are exact consequences of the crossing bijection and flatness. They say that every additional representation in a reflected difference fibre forces a two-term complementary constraint in a sum fibre strictly above \(z\); the side of \(2z\) is determined by the order of the low coordinates. The inequalities do not by themselves yield a contradiction, and different such constraints may involve different sum fibres. No uniqueness or disjointness of these sum fibres is assumed. This remains an on-paper lemma, not Lean-verified.
