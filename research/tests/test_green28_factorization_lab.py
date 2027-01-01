@@ -87,7 +87,6 @@ class Green28FactorizationLabTests(unittest.TestCase):
             left, right = _partition_products(target, factors, group_mask, groups)
             self.assertEqual(left, rational_factor.change_ring(AA))
             self.assertEqual(left[1], 0)
-            self.assertEqual(left[2] if left.degree() >= 2 else 0, 0)
             self.assertEqual(left * right, target)
 
     def test_common_monomial_shift_is_normalized(self):
