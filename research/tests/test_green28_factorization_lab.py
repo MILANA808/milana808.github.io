@@ -4,6 +4,7 @@ from sage.all import AA, PolynomialRing
 
 from research.green28_factorization_lab import (
     _real_irreducible_factors,
+    _partition_products,
     analyze_support,
     polynomial_from_support,
     search_all_supports,
@@ -39,6 +40,21 @@ class Green28FactorizationLabTests(unittest.TestCase):
         for factor in repeated_factors:
             product *= factor
         self.assertEqual(product, repeated_target)
+
+    def test_empty_and_full_factor_partitions_do_not_rebuild_target(self):
+        ring = PolynomialRing(AA, "x")
+        x = ring.gen()
+        target = x**4 + 1
+        factors = _real_irreducible_factors(target)
+        full_mask = (1 << len(factors)) - 1
+
+        left, right = _partition_products(target, factors, 0)
+        self.assertEqual(left, ring.one())
+        self.assertEqual(right, target)
+
+        left, right = _partition_products(target, factors, full_mask)
+        self.assertEqual(left, target)
+        self.assertEqual(right, ring.one())
 
     def test_common_monomial_shift_is_normalized(self):
         poly, shift = polynomial_from_support([4, 5, 7])

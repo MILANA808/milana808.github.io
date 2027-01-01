@@ -74,6 +74,29 @@ def _real_irreducible_factors(poly):
     return tuple(factors)
 
 
+def _partition_products(target, factors, mask):
+    """Build one partition without reconstructing the full target from factors.
+
+    The empty/full subset products are known exactly and should be represented
+    directly by 1 and target. Multiplying every algebraic factor back together
+    is redundant and was the source of the observed PARI compositum blow-up.
+    """
+    full_mask = (1 << len(factors)) - 1
+    if mask == 0:
+        return target.parent().one(), target
+    if mask == full_mask:
+        return target, target.parent().one()
+
+    left = target.parent().one()
+    right = target.parent().one()
+    for index, factor in enumerate(factors):
+        if (mask >> index) & 1:
+            left *= factor
+        else:
+            right *= factor
+    return left, right
+
+
 def _nonnegative(poly) -> bool:
     return all(coefficient >= 0 for coefficient in poly.list())
 
@@ -100,13 +123,7 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
         if mask > complement:
             continue
 
-        left = R_AA.one()
-        right = R_AA.one()
-        for index, factor in enumerate(factors):
-            if (mask >> index) & 1:
-                left *= factor
-            else:
-                right *= factor
+        left, right = _partition_products(target, factors, mask)
 
         partitions_examined += 1
         # This mask partitions the complete factor multiset returned by the

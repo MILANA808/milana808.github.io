@@ -1,4 +1,10 @@
 name: Green28 exact factorization lab
+
+# Push and pull_request events for the same branch must not run the expensive
+# exhaustive Sage scan twice. A newer commit also supersedes an older scan.
+concurrency:
+  group: green28-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 on:
   push:
     paths:
