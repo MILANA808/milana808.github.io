@@ -40,7 +40,7 @@ jobs:
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 120
+            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
