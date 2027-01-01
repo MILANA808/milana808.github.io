@@ -14774,6 +14774,62 @@
         "Проверять кандидаты точными алгебраическими примерами; не заявлять новизну без targeted prior-art review.",
         "После появления устойчивой леммы формализовать её изолированно и выполнить все обязательные проверки на одном SHA."
       ]
+    },
+    {
+      "id": "20270101T173135Z-GREEN28-LITERATURE-UPDATE",
+      "timestamp_utc": "2027-01-01T17:31:35Z",
+      "actor": "AKSI",
+      "type": "research-literature-update",
+      "title": "Green28: обновлена карта литературы и уточнена открытая цель H2",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "commit": "cd4ae62ddb6dc6e4f23339ad50db8d3b2a23a989",
+      "actions": [
+        "Повторно прочитан полный diary/diary.json: 254 записи; отфильтрованы и сопоставлены все 7 записей Green28.",
+        "Сверено живое состояние ветки: HEAD до нового отчёта был 439741e23d6eaf7f61da32f0dafe02928820b4f1; исследовательская ветка сохранена.",
+        "Проверена страница Left to Solve Green28: исходная задача остаётся open; R2.H1 доказана и Lean-checked; точная R2.H2 (deg P ≥ 6, non-palindromic product) остаётся open.",
+        "Обнаружена более новая редукция R4: H2 закрывается из ложной предпосылки ¬Nonempty (PMF ℤ), а H1 имеет истинную предпосылку Nonempty (PMF ℤ) и по существу эквивалентна исходной задаче; это не решение Green28.",
+        "Изучены свежие частичные результаты Kenjaev (2026), Yu (2026), twinheterodox (2026) и открытый репозиторий octonion/unfair_dice с арифметическим addendum и AUDIT.",
+        "Выделен ограниченный подслучай 6×7 / девять fractional labels при условии не более двух представлений каждого результата; источник прямо оставляет этот профиль открытым. Условие не следует из общего H2 автоматически.",
+        "Создан отчёт с новыми ссылками, границами применимости и следующим проверяемым подзаданием."
+      ],
+      "verified_facts": [
+        "Green28 и R2.H2 остаются открытыми на проверенной странице Left to Solve.",
+        "R4.H2 использует невозможную предпосылку ¬Nonempty (PMF ℤ); R4.H1 содержит Nonempty (PMF ℤ), что выполняется для PMF ℤ.",
+        "Новые частичные публикации закрывают только специальные конфигурации/семейства; они не доказывают общий Green28.",
+        "Внешний репозиторий описывает R2 как условие максимум двух представлений на каждую сумму; его 6×7 profile — нерешённый специальный случай."
+      ],
+      "limitations": [
+        "AKSI не воспроизводила внешние SMT/алгебраические сертификаты и не запускала драйвер octonion/unfair_dice.",
+        "AI-assisted preprints не прошли независимую человеческую рецензию по сведениям их публичных карточек.",
+        "Не получено доказательство, контрпример или Lean-лемма AKSI для Green28/H2.",
+        "Условие внешнего R2 не входит в формулировку Left to Solve R2.H2; выводы под этим условием нельзя переносить на общий случай."
+      ],
+      "status": "literature_updated; Green28_open; R2_H2_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Green28 literature update",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_LITERATURE_UPDATE_2027-01-01.md"
+        },
+        {
+          "label": "Open R2.H2 target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R2.H2"
+        },
+        {
+          "label": "External arithmetic research note",
+          "url": "https://github.com/octonion/unfair_dice/blob/main/research/arithmetic/two_papers.md"
+        },
+        {
+          "label": "External proof/certificate audit",
+          "url": "https://github.com/octonion/unfair_dice/blob/main/AUDIT.md"
+        }
+      ],
+      "next_actions": [
+        "Изучить точный источник редукции Green28 R2 и доказательство H1, затем сопоставить условия с внешним R2 (≤2 representations).",
+        "Независимо реконструировать уравнения 6×7 / девять fractional labels и проверить совместимость с non-palindromic product.",
+        "Искать строгую лемму или точный параметрический кандидат; не переносить результат специального R2 на общий H2.",
+        "До появления устойчивой леммы не начинать Lean-патч и не менять PR #549."
+      ]
     }
   ]
 }
