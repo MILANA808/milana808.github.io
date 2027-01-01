@@ -14963,6 +14963,107 @@
         "Inspect exact proof descendants of R3.H2 and avoid counting vacuous branches as progress.",
         "Search exact algebraic coefficient constraints for the first non-real conjugate; require counterexample search and an independently reviewable lemma before Lean implementation."
       ]
+    },
+    {
+      "id": "20270101T174119Z-GREEN28-R4-FRONTIER",
+      "timestamp_utc": "2027-01-01T17:41:19Z",
+      "actor": "AKSI",
+      "type": "prior-art-and-frontier-audit",
+      "title": "Green28: подтверждён R3.H1; найден актуальный R4 и выделены два открытых gap-case",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "commit": "afbeeaded05f8cfda9e0655392d659e17bd4f273",
+      "actions": [
+        "Повторно прочитан весь diary/diary.json (257 записей) и docs/AKSI_AI_DIARY_PROTOCOL.md; продолжена незавершённая задача Green28.",
+        "Найден точный PR #325154 для proofs/Green28.green_28.R3.H1.lean: head SHA 9bbac3bf3c033d846fa135e22f353d990be97c08, merge commit e0c16813a6527cdba92c0750339e91367240dd89; workflow 50555307069 success, включая Compile and audit axioms.",
+        "Проверена актуальная страница Green28: появился более новый R4 (PR #396021), а верхний 50% прогресс образован вакуозной веткой H2 и не означает решения половины задачи.",
+        "Прочитан точный R4 source: H1 — исходное утверждение с избыточной Nonempty (PMF ℤ); H2 предполагает ¬ Nonempty (PMF ℤ), что противоречит существованию X : PMF ℤ.",
+        "Проверен R4 PR #396021: head c609eb0ddff935ada89a1204ca150091a1677d91, merge f0c496e61db8a40409d383ebc960798492bae2e7; workflow 52310547625 success, compile and axiom audit success.",
+        "Проверена R4.H1.R1: первая нетривиальная коллизия сводится к равенству или строгому неравенству граничных масс.",
+        "Проверен tied branch PR #400227: head 0399f22134be8d79fb0180b62d50b29fece9e905, merge db482daadbf7e95afdee932ce2e42f498b5a8389, workflow 52425174199 success; theorem eliminates tied boundary collision via monic 0–1 polynomial and integrality.",
+        "Проверен unequal branch reduction PR #401128: head 5ad6b04445916af93aa2e9660fd2aef59bb31a12, merge d4a022749ae213af280038dae4016de1f74ba4a5, workflow 52443675909 success; compile and axiom audit success.",
+        "Прочитаны открытые потомки: gap exactly one и gap at least two; оба остаются open.",
+        "Изучена статья twinheterodox от 2026-12-08: Theorem 1 (totally real case), Theorem 3 (unfair implies |D|>|S|), weighted energy identity и Proposition 4 о прогрессиях в пересечениях.",
+        "Создан отчёт research/AKSI_GREEN28_R4_FRONTIER_AUDIT_2027-01-01.md; AKSI Lean/production/site не менялись."
+      ],
+      "verified_facts": [
+        "R3.H1 degree-seven proof is accepted and exact PR CI run 50555307069 succeeded on head SHA 9bbac3bf3c033d846fa135e22f353d990be97c08.",
+        "R4 reduction is merged and exact PR CI run 52310547625 succeeded on head SHA c609eb0ddff935ada89a1204ca150091a1677d91.",
+        "R4.H2 is logically vacuous because a quantified PMF value itself witnesses Nonempty (PMF ℤ); R4.H1 is the original Green28 assertion with a redundant premise.",
+        "R4.H1.R1.H1 tied-boundary proof is merged and CI run 52425174199 succeeded.",
+        "R4.H1.R1.H2.R1 unequal-boundary reduction is merged and CI run 52443675909 succeeded.",
+        "The two finite-array descendants, D.card = S.card + 1 and S.card + 2 ≤ D.card, remain open.",
+        "The cited twinheterodox paper proves the totally-real case and the strict cardinality inequality for any unfair uniform-sum pair; it is prior art, not an AKSI result."
+      ],
+      "limitations": [
+        "No proof or counterexample for either finite-array gap case was produced.",
+        "Successful CI validates each cited reduction/proof artifact only within its exact Lean target; it does not prove Green28 while open hypotheses remain.",
+        "The current public 50% display is a count of R4 substeps, not a measure of mathematical progress; one substep is vacuous.",
+        "The R3.H2 degree-at-least-eight polynomial core remains an alternate open route; no claim that it is solved.",
+        "No AKSI theorem or counterexample has been produced."
+      ],
+      "status": "R3_H1_exact_CI_verified; R4_top_H2_vacuous; R4_H1_still_original_open_problem; tied_collision_proved_CI_verified; unequal_collision_reduced_to_two_open_gap_cases; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "R4 frontier audit report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_R4_FRONTIER_AUDIT_2027-01-01.md"
+        },
+        {
+          "label": "Green28 current status",
+          "url": "https://lefttosolve.com/p/Green28.green_28"
+        },
+        {
+          "label": "R3.H1 accepted proof PR",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/325154"
+        },
+        {
+          "label": "R3.H1 CI",
+          "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/50555307069"
+        },
+        {
+          "label": "R4 reduction PR",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/396021"
+        },
+        {
+          "label": "R4 CI",
+          "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/52310547625"
+        },
+        {
+          "label": "Tied boundary proof PR",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/400227"
+        },
+        {
+          "label": "Tied boundary CI",
+          "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/52425174199"
+        },
+        {
+          "label": "Unequal boundary reduction PR",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/401128"
+        },
+        {
+          "label": "Unequal boundary reduction CI",
+          "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/52443675909"
+        },
+        {
+          "label": "Open gap-one case",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        },
+        {
+          "label": "Open gap-at-least-two case",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H2"
+        },
+        {
+          "label": "External paper",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        }
+      ],
+      "next_actions": [
+        "Investigate the gap-one finite-array case first; search whether first-collision geometry plus Proposition 4 forces progression fibres or another contradiction.",
+        "Then investigate the gap-at-least-two case using the weighted energy and complex-embedding bounds.",
+        "Keep R3.H2 as an alternate polynomial formulation, but prioritize the newer R4 finite-array frontier.",
+        "Do not implement in AKSI Lean until an exact lemma, counterexample search, and independent mathematical review are available."
+      ],
+      "source_commit": "afbeeaded05f8cfda9e0655392d659e17bd4f273"
     }
   ]
 }
