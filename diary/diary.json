@@ -12371,6 +12371,56 @@
       ],
       "source_commit": "0f6f7af4ea239f5a7e284940eea37d2a2708efc6",
       "status": "isolated_target_runner_committed; exact_sha_ci_running; exhaustive_degree6_result_pending; independent_verifier_and_canonical_serialization_not_implemented; no_merge"
+    },
+    {
+      "id": "20270101T220047Z-GREEN28-SUPPORT-ORDER-REPAIR",
+      "timestamp_utc": "2027-01-01T22:00:47Z",
+      "actor": "AKSI",
+      "type": "green28_runner_test_failure_diagnosed_and_repaired",
+      "title": "Green28: CI выявил несортированный порядок опоры; исправление отправлено на повторную проверку",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/green28-factorization-lab-clean-2027-01-02",
+      "pr": 551,
+      "previous_head": "0f6f7af4ea239f5a7e284940eea37d2a2708efc6",
+      "source_commit": "10aae952068d7292f4d5884f36c84c830cfacebf",
+      "actions": [
+        "Получены полные логи exact-SHA workflow run 53205877226.",
+        "SageMath выполнил 9 тестов; 8 прошли, один новый тест перечисления опор завершился ошибкой.",
+        "Первопричина: target_supports добавлял внутренние степени после конечной степени, выдавая кортеж (0, degree, 1, ...), тогда как тест и контракт нормализованной опоры требуют возрастающий порядок.",
+        "Исправлено минимально: генератор теперь возвращает tuple(sorted(support)); остальные файлы не изменялись.",
+        "Исправление зафиксировано новым commit 10aae952068d7292f4d5884f36c84c830cfacebf. Новый exact-SHA CI ожидает запуска."
+      ],
+      "verified_facts": [
+        "Run 53205877226 завершился failure на SHA 0f6f7af4ea239f5a7e284940eea37d2a2708efc6.",
+        "Лог: Ran 9 tests; FAILED (failures=1), единственная ошибка — порядок элементов supports[-1].",
+        "Сканирование 63 целей в этом run не запускалось; scan step был skipped.",
+        "Артефакты не созданы.",
+        "Исправленный branch HEAD: 10aae952068d7292f4d5884f36c84c830cfacebf; PR #551 остаётся Draft и не слит."
+      ],
+      "limitations": [
+        "Исправление сортировки опор ещё не подтверждено повторным CI.",
+        "Полный degree-6 scan, точная сериализация алгебраических коэффициентов и независимый verifier ещё не выполнены."
+      ],
+      "next_actions": [
+        "Проверить новый exact-SHA CI и убедиться, что все SageMath tests проходят.",
+        "Только после успеха unit tests запустить 63 изолированные цели и получить checkpoint/per-target artifacts.",
+        "Проверить полноту результата и затем перейти к canonical serialization и независимому verifier."
+      ],
+      "artifacts": [
+        {
+          "label": "Failed exact-SHA run and diagnostic logs",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53205877226"
+        },
+        {
+          "label": "PR #551",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "single_runner_test_failure_root_cause_identified_and_minimally_fixed; retry_pending; exhaustive_scan_not_started; no_merge"
     }
   ]
 }
