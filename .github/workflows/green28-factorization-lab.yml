@@ -15,6 +15,7 @@ on:
   pull_request:
     paths:
       - "research/green28_factorization_lab.py"
+      - "research/run_green28_scan.py"
       - "research/tests/test_green28_factorization_lab.py"
       - ".github/workflows/green28-factorization-lab.yml"
   workflow_dispatch:
