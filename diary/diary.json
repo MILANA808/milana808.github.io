@@ -16218,6 +16218,60 @@
         "For two ordinary crossed-difference fibres, analyze cross-family collisions between their translation graphs without assuming the residual sets are disjoint.",
         "Keep the ≥2z branch explicit; do not infer a contradiction or formalize before a stronger incidence/mass statement is proved."
       ]
+    },
+    {
+      "id": "20270101T211817Z-GREEN28-EXACT-FACTORIZATION-LAB",
+      "timestamp_utc": "2027-01-01T21:18:17Z",
+      "actor": "AKSI",
+      "type": "research-tool-implementation",
+      "title": "Green28: создан прототип точного вещественного факторизационного поиска",
+      "user_request": "Построить вычислительный прибор, который может находить контрпример или существенно помогать решать Green28, вместо бесконечного накопления локальных лемм.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "fb56ed5bd965b13c1e0b88530b3a9630fc919b34",
+      "actions": [
+        "Повторно прочитан полный дневник проекта (280 записей), актуальный gap-one отчёт и внешний Lean reduction; задача Green28 остаётся единственным математическим приоритетом.",
+        "Спроектирован exact factorization enumerator для монического 0-1 полинома R: вычислить все корни в QQbar, собрать реальные корни в линейные множители, а комплексно-сопряжённые пары — в вещественные квадратичные множители над AA.",
+        "Реализован перебор всех разбиений копий вещественно-неприводимых множителей между моническими P и Q; коэффициенты проверяются на неотрицательность и принадлежность {0,1} точными сравнениями в AA.",
+        "Добавлен degree-bounded enumerator всех монических 0-1 полиномов до указанной степени, regression tests, README с границами доказательности и отдельный GitHub Actions workflow SageMath.",
+        "Создан чистый branch aksi/green28-factorization-lab-clean-2027-01-02 от main и Draft PR #551. Compare показывает 5 commits ahead, 0 behind, 4 новых файла; PR не объединён.",
+        "Отдельный исходный рабочий branch aksi/green28-exact-factorization-lab-2027-01-02 не использовать как PR-ветку: он содержит лишнюю историю от diverged research branch.",
+        "Проверка GitHub Actions по PR head SHA не вернула workflow runs; combined status также пуст. Python/SageMath не запускались, так как ранее был зафиксирован лимит инструмента и нельзя обходить его другим исполнителем.",
+        "В gap-one отчёт добавлено описание прибора и явная граница: алгоритм заявлен как исчерпывающий для фиксированного target при корректной работе SageMath QQbar/AA, но ещё не подтверждён runtime."
+      ],
+      "verified_facts": [
+        "Чистая PR-ветка основана непосредственно на main и содержит только четыре новых файла.",
+        "Код и тесты сохранены в GitHub; Draft PR #551 открыт.",
+        "Алгоритмическая идея исчерпывает все монческие вещественные делители фиксированного рационального полинома через разбиение его вещественно-неприводимых множителей, если exact root extraction and coercions execute correctly."
+      ],
+      "limitations": [
+        "No SageMath runtime execution; no passing test evidence.",
+        "GitHub Actions workflow exists but no workflow run/status has yet been returned.",
+        "The finite-degree driver is not a proof of the unbounded Green28 conjecture.",
+        "No counterexample or universal theorem discovered. H1/H2/Green28 remain open.",
+        "No Lean source, production, merge or deployment changes."
+      ],
+      "status": "exact_factorization_lab_prototype_committed_runtime_unvalidated; PR_551_draft; Green28_open",
+      "artifacts": [
+        {
+          "label": "Draft PR #551",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "Exact factorization lab source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/green28-factorization-lab-clean-2027-01-02/research/green28_factorization_lab.py"
+        },
+        {
+          "label": "Usage and proof boundary",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/green28-factorization-lab-clean-2027-01-02/research/GREEN28_EXACT_FACTORIZATION_LAB.md"
+        }
+      ],
+      "next_actions": [
+        "Obtain an actual SageMath run of the dedicated tests without bypassing the user's tool-usage restrictions; fix any execution or API errors and rerun.",
+        "Once tests pass, run exhaustive degree bounds in increasing order and publish exact target counts, factorization counts, runtime and any witnesses.",
+        "Independently verify every candidate factor pair; if none found, report only the exact finite degree range.",
+        "Only after the instrument is runtime-validated, connect its exact factorization output to a Lean-checkable certificate format."
+      ]
     }
   ]
 }
