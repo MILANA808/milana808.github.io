@@ -655,3 +655,17 @@ Because \(\Delta\ne0\), this directed graph is a disjoint union of finite direct
 Equivalently, among the \(2n\) induced incidences, at least two sum labels occur in exactly one of the two families. This is stronger than merely knowing that the two maps are individually injective; it quantifies the cross-family overlap without assuming that all induced sums are distinct.
 
 **Scope.** The conclusion concerns only the labels induced by this fixed ordinary difference fibre. A sum fibre at one of these labels may still contain unrelated representations, and labels arising from different ordinary difference fibres may coincide. The bound alone gives no contradiction with flatness and does not settle the branch where induced sums are at least \(2z\). It is a paper proof, not Lean-verified.
+
+
+## Exact real-factorization laboratory (implementation status: unvalidated)
+
+A separate clean PR, based directly on current main, now contains an exact SageMath research instrument:
+- PR: https://github.com/MILANA808/milana808.github.io/pull/551
+- Source: research/green28_factorization_lab.py
+- Tests: research/tests/test_green28_factorization_lab.py
+- Usage and proof boundary: research/GREEN28_EXACT_FACTORIZATION_LAB.md
+- Dedicated workflow: .github/workflows/green28-factorization-lab.yml
+
+For a fixed monic 0-1 target R in Q[x], the intended algorithm obtains all exact roots in QQbar, groups real roots into linear factors and nonreal conjugate pairs into real quadratic factors over AA, and enumerates every assignment of these real-irreducible factor copies to monic P and Q. It checks P,Q coefficientwise for nonnegativity and 0-1 membership using exact algebraic comparisons. This is exhaustive for the fixed target if the SageMath root and coercion operations behave as specified. The degree-bounded driver enumerates every monic 0-1 target up to the supplied degree.
+
+**Critical boundary:** no SageMath execution has been completed in this session. The dedicated workflow is present, but no workflow run or status check was returned for the PR head at the time of this entry. Therefore the code is committed for review, not yet validated as a working instrument. A bounded no-counterexample result would not prove the unbounded conjecture; a counterexample must be independently checked from exact coefficients.
