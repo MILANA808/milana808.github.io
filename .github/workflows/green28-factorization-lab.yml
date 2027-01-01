@@ -25,7 +25,7 @@ on:
 jobs:
   exact-factorization-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Run exact SageMath tests
@@ -35,30 +35,30 @@ jobs:
             -w /workspace \
             sagemath/sagemath:latest \
             sage -python -m unittest discover -s research/tests -p test_green28_factorization_lab.py
-      - name: Exhaustively scan all targets through degree 6
-        timeout-minutes: 15
+      - name: Exhaustively scan all targets through degree 7
+        timeout-minutes: 60
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 30
-      - name: Independently verify degree-six result via complex-root isolation
+            sage -python research/run_green28_scan.py --max-degree 7 --output /workspace/green28-degree-7.json --checkpoint /workspace/green28-degree-7-progress.json --per-target-dir /workspace/green28-degree-7-targets --per-target-timeout 30
+      - name: Independently verify degree-seven result via complex-root isolation
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/verify_green28_degree6.py --input /workspace/green28-degree-6.json --output /workspace/green28-degree-6-independent-verification.json
+            sage -python research/verify_green28_degree6.py --input /workspace/green28-degree-7.json --output /workspace/green28-degree-7-independent-verification.json --max-degree 7
       - name: Validate independent verifier JSON artifact
-        run: python -m json.tool green28-degree-6-independent-verification.json > /dev/null
+        run: python -m json.tool green28-degree-7-independent-verification.json > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: green28-degree-6-exact-scan
+          name: green28-degree-7-exact-scan
           path: |
-            green28-degree-6.json
-            green28-degree-6-progress.json
-            green28-degree-6-independent-verification.json
-            green28-degree-6-targets/
+            green28-degree-7.json
+            green28-degree-7-progress.json
+            green28-degree-7-independent-verification.json
+            green28-degree-7-targets/
           if-no-files-found: warn
