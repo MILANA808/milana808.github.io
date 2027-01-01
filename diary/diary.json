@@ -15149,7 +15149,7 @@
         "Перепроверена предыдущая gap-one лемма непосредственно по точным гипотезам R4.H1.R1.H2.R1.H1.",
         "Обнаружено, что запрет внутренней пары следует напрямую из flatness и first-collision: две crossed pairs с одинаковой суммой t<z обе имеют вес 1, что противоречит суммарному весу fibre=1. Энергетический аргумент был корректен, но избыточен; лемма не заявляется как новый независимый результат.",
         "Усилена формулировка: для любых x<y в одной difference fibre w crossed sum t=x+y-w не меньше z; равенство возможно только для distinguished boundary pair x=r, y=z-s, w=r-s.",
-        "Показано, что уникальный unmatched nonconsecutive crossing при δ=1 должен иметь сумму строго больше z, так как единственное равенство t=z соответствует consecutive boundary pair.",
+        "Тогда ошибочно предполагалось, что при δ=1 существует единственный unmatched nonconsecutive crossing. Эта интерпретация позже была опровергнута записью 20270101T175159Z: crossing identity задаёт только net defect.",
         "Первый автоматический edit отчёта содержал ошибку экранирования и был немедленно заменён чистой версией; финальный blob повторно прочитан и проверен.",
         "Обновлён отчёт research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md."
       ],
@@ -15157,12 +15157,12 @@
         "Текущий report blob SHA 9c05d16f800162ff5ec51bebd27fe6937de11df2 был повторно прочитан; текст чистый и содержит прямое доказательство crossing barrier.",
         "Crossing barrier следует из точных условий first, flat и boundary, не требует δ=1 или energy identity.",
         "Из crossing barrier следует отсутствие общего положительного support offset ниже z после нормировки r=s=0.",
-        "При равенстве crossing sum z единственная возможность — boundary pair (r,z-s) in difference fibre r-s.",
+        "Для отдельной пары crossing sum z возможна только boundary pair (r,z-s) in difference fibre r-s; это не доказывает уникальность глобального unmatched crossing.",
         "Gap-one и gap-at-least-two targets остаются открытыми; Green28 остаётся открытой."
       ],
       "limitations": [
         "Crossing barrier является непосредственным следствием уже имеющихся гипотез, а не новым решением и не самостоятельным доказательством Green28.",
-        "Не установлено, где именно находится единственный unmatched nonconsecutive crossing и как его вес противоречит flatness.",
+        "Утверждение о единственном unmatched crossing было ошибочным и позднее исправлено: δ=1 означает net defect, а не единственную пару.",
         "Не получено Lean-формализации новой леммы, доказательства gap-one, доказательства gap-at-least-two или контрпримера.",
         "Предыдущая ошибка форматирования была исправлена; промежуточный испорченный вариант не является текущей версией отчёта."
       ],
@@ -15192,7 +15192,7 @@
         "Do not touch AKSI Lean/production or PR #549 until a genuinely nontrivial lemma survives counterexample search."
       ],
       "source_commit": "939fc534767a4a2bbebb65658c27c4df04cb625c",
-      "superseded_note": "All unique-unmatched-crossing next-step language is superseded by 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION; the defect is net, not a unique pair."
+      "superseded_note": "Correction: the unique-unmatched-crossing inference in this historical entry was false. The crossing-count identity is a net defect only; see 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION. The pointwise boundary equality statement remains valid."
     },
     {
       "id": "20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION",
