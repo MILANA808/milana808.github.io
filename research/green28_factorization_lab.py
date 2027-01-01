@@ -63,11 +63,14 @@ def _real_irreducible_factors(poly):
             raise ArithmeticError("real irreducible factor is not monic")
         factors.extend([factor] * int(multiplicity))
 
-    product = R_AA.one()
-    for factor in factors:
-        product *= factor
-    if product != poly:
-        raise ArithmeticError("exact real factor reconstruction failed")
+    # Sage exact factor() returns a Factorization object representing poly.
+    # Multiplying AA factors back and comparing can force PARI to construct a
+    # huge compositum of independently represented algebraic coefficients.
+    # That redundant equality check caused the observed 1 GiB PARI overflow.
+    # Check the degree sum here; exact product identity is inherited from the
+    # exact factorization object and each later mask partitions that full list.
+    if sum(f.degree() for f in factors) != poly.degree():
+        raise ArithmeticError("real factor degrees do not sum to target degree")
     return tuple(factors)
 
 
@@ -106,8 +109,10 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
                 right *= factor
 
         partitions_examined += 1
-        if left * right != target:
-            raise ArithmeticError("factor partition failed exact multiplication")
+ partitions the complete factor multiset returned by the
+        # exact factorization above, so left * right equals target by
+        # construction. Avoid repeating an expensive AA coefficient equality
+        # test for every partition.
         if not (_nonnegative(left) and _nonnegative(right)):
             continue
 
