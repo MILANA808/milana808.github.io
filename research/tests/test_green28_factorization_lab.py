@@ -114,6 +114,15 @@ class Green28FactorizationLabTests(unittest.TestCase):
         self.assertEqual(supports[0], (0, 1))
         self.assertEqual(supports[-1], (0, 1, 2, 3, 4, 5, 6))
 
+
+    def test_target_support_generator_covers_exact_degree_eight_scope(self):
+        supports = list(target_supports(8))
+        self.assertEqual(len(supports), 255)
+        self.assertEqual(len(set(supports)), 255)
+        self.assertEqual(sum(1 for support in supports if max(support) == 8), 128)
+        self.assertTrue(all(tuple(sorted(support)) == support for support in supports))
+        self.assertEqual(supports[-1], tuple(range(9)))
+
     def test_degree_bound_counts_all_targets(self):
         result = search_all_supports(4)
         self.assertEqual(result["targets_examined"], 1 + 2 + 4 + 8)
