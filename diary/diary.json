@@ -12991,6 +12991,87 @@
       ],
       "status": "12_of_12_workflows_success_on_exact_edcf9d4; fixture_C_exact_arithmetic_crosschecked; independent_review_missing; PR_draft; T18_design_only",
       "source_commit": "edcf9d41fdb0aebb9485cf13b81dbffa97124726"
+    },
+    {
+      "id": "20270101T122544Z-P0-BACKEND-SIGNING-AUDIT",
+      "timestamp_utc": "2027-01-01T12:25:44Z",
+      "actor": "AKSI",
+      "type": "p0-live-identity-audit-and-blocker",
+      "title": "P0 #43: live backend deployment confirmed; persistent signing identity remains unverified",
+      "repository": "MILANA808/Milana-backend",
+      "branch": "main",
+      "source_commit": "89ee6fabfa58ffef932ba7528753711c4aee7234",
+      "related_pr": 95,
+      "related_pr_head": "4e3ebddc113854a505753ac97135e42daa3a73b9",
+      "actions": [
+        "Восстановлен полный основной diary (205 записей), T18 branch diary (226 записей), docs/AKSI_AI_DIARY_PROTOCOL.md, docs/AKSI_AUTONOMY_PROMPT_RU.md и Scientific Passport v1.2; сверены main SHA и открытые PR/issues.",
+        "Проверен backend main SHA 89ee6fabfa58ffef932ba7528753711c4aee7234; Render workspace однозначно определён как единственный доступный workspace. Сервис aksi-backend-ym4b (srv-db15joe0tbcc739ku1sg) активен, free plan, branch main; последний deploy dep-dco7nolckfvc739nno30 со статусом live на том же SHA.",
+        "Проверен render.yaml: AKSI_PRIVATE_KEY_B64 объявлен sync:false, поэтому значение должно задаваться вне Git. Секреты и значения environment variables не читались.",
+        "Проверен app/core/crypto.py: если AKSI_PRIVATE_KEY_B64 пуст, файл ключа отсутствует и persistent mode не включён, AksiCrypto генерирует ephemeral key. DID вычисляется из публичного ключа, поэтому после рестарта без постоянного источника ключа идентичность может измениться.",
+        "Проверен main.py: /health сообщает signing_key_mode, но возвращает status=healthy независимо от ephemeral mode; /ready добавляет warning, но ready зависит от списка отсутствующих capability и может оставаться true при ephemeral signing identity.",
+        "Проверен live-smoke.yml на main: текущий workflow проверяет только /health.status, /ready.ready и форму /api/identity; он не требует signing_key_mode=environment/file и не проверяет DID continuity через restart. Успешный run 52046294764 поэтому не подтверждает постоянную идентичность.",
+        "Проверен PR #95: Draft, HEAD 4e3ebddc113854a505753ac97135e42daa3a73b9, 3 workflow runs success; diff добавляет проверку signing_key_mode в live smoke, но PR не слит и не доказывает настройку секрета или DID continuity после restart.",
+        "Проверены Render service/deploy metadata и логи: текущий deploy live; запросы /health и /ready и error logs в доступном диапазоне не вернули записей. Прямое чтение публичных endpoint через доступный web-инструмент не удалось.",
+        "Не менялись production secrets, environment variables, сервис, deployment, DNS или права доступа; production restart не выполнялся."
+      ],
+      "verified_facts": [
+        "Backend main SHA: 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "Render service srv-db15joe0tbcc739ku1sg is not suspended; latest deploy dep-dco7nolckfvc739nno30 is live and deploy commit equals backend main SHA.",
+        "The repository declares AKSI_PRIVATE_KEY_B64 with sync:false; repository source does not establish whether the value is configured in Render.",
+        "The code has an ephemeral-key fallback when no persistent key source is available.",
+        "Current main live-smoke workflow does not assert persistent signing_key_mode or continuity across a real restart.",
+        "PR #95 remains Draft and unmerged; its CI success is not production secret or restart evidence.",
+        "Issue #43 remains unresolved: no observed live signing_key_mode and no before/after-restart DID comparison."
+      ],
+      "limitations": [
+        "Render service metadata does not expose the secret value or establish whether AKSI_PRIVATE_KEY_B64 is configured; no secret value was requested or accessed.",
+        "Public /health, /ready and /api/identity responses were not directly retrievable in this session; Render log queries returned no matching request/error records.",
+        "No controlled restart was performed, so DID continuity is unverified.",
+        "PR #95 checks are not equivalent to a live persistent-key verification; its current diff still does not prove continuity across restart.",
+        "The branch-protection API returned HTTP 403 Resource not accessible by integration; no direct main-branch write was attempted."
+      ],
+      "next_actions": [
+        "BLOCKER: the service owner must set AKSI_PRIVATE_KEY_B64 in the Render Dashboard for aksi-backend-ym4b without sharing the secret in chat; then authorize a controlled deploy/restart.",
+        "After that change, verify /health.signing_key_mode and /ready.signing_key_mode are environment or file; record the public DID before restart and confirm it is identical after restart, and verify a signed proof with the corresponding public key.",
+        "Do not merge PR #95 or claim issue #43 closed until live persistence and restart continuity are independently demonstrated.",
+        "After issue #43 reaches a verified checkpoint or a precise blocker, continue the separate P0 issue #85 network-egress/SSRF audit.",
+        "Keep T18 PR #549 Draft: on its then-current exact HEAD dac6515d3da3b9e0103a522704fcf28b36a075b7 there were 13 check-runs (12 success, 1 skipped), all on that SHA; only an author COMMENTED review exists, and no independent reviewer or separate holdout custodian is confirmed."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend main",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/89ee6fabfa58ffef932ba7528753711c4aee7234"
+        },
+        {
+          "label": "Backend issue #43",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "Backend PR #95 — persistent signing smoke gate (Draft)",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/95"
+        },
+        {
+          "label": "Render service dashboard",
+          "url": "https://dashboard.render.com/web/srv-db15joe0tbcc739ku1sg"
+        },
+        {
+          "label": "Observed live smoke workflow run",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/52046294764"
+        },
+        {
+          "label": "T18 PR #549 — remains Draft",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "T18 exact HEAD checks",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/dac6515d3da3b9e0103a522704fcf28b36a075b7/checks"
+        },
+        {
+          "label": "Backend issue #85 — network egress boundary",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        }
+      ],
+      "status": "BLOCKED_P0_EXTERNAL_SECRET_CONFIGURATION_AND_CONTROLLED_RESTART_REQUIRED; no_production_mutations; no_persistent_identity_claim"
     }
   ]
 }
