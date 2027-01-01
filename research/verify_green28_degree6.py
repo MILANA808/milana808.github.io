@@ -200,7 +200,7 @@ def main():
         "mismatches": mismatches,
         "verified": verified,
     }
-    args.output.write_text(json.dumps(output, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({k: output[k] for k in
                       ("status", "targets_verified", "all_supports_covered", "mismatch_count")},
                      sort_keys=True))
