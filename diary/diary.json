@@ -14501,7 +14501,8 @@
         "Select a benchmark protocol with a public formal transition model and source-aligned specification.",
         "Define an independent, reproducible pilot and exact success/failure gates before code changes.",
         "If prior art closes the candidate gap, abandon it and select a different target rather than rebranding."
-      ]
+      ],
+      "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The verified report copy is on the dedicated research branch; the diary records the branch-specific report commit c1a1dabc4804aabdf593f6bb7025b1f5d974af8d."
     }
   ]
 }
