@@ -14468,7 +14468,7 @@
       "branch": "aksi/global-literature-review-2027-01-01",
       "base_main": "69c52615dfba9d7fcb452f64ec4c79d698395e65",
       "report": "research/AKSI_GLOBAL_RESEARCH_FRONTIER_2027-01-01.md",
-      "report_commit": "e2c36053f407a7a00092201f1396e5317d4948e3",
+      "report_commit": "c1a1dabc4804aabdf593f6bb7025b1f5d974af8d",
       "scope": "Targeted literature scan across arXiv, PMLR/ICML, Springer/CAV, PLDI, ScienceDirect/Automatica, PLOS, GitHub primary repositories and research-group pages. Not an exhaustive systematic review.",
       "key_findings": [
         "Automated conjecturing, invariant synthesis, CEGIS, probabilistic certificates, cross-environment invariant learning, Lean proof search, and agentic scientific workflows all have substantial prior art.",
