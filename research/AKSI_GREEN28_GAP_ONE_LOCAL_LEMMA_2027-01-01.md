@@ -550,3 +550,46 @@ Thus:
 The symmetric statements hold for a B-low/A-high triangle after exchanging \(A,a\) and \(B,b\).
 
 **Limit.** Residual representations with \(u_i+y\ge2z\) remain possible. Even when the induced sum is below \(2z\), the conclusion “at least three representations” is not a contradiction: the three-representation analysis forces two ordinary crossed layers but does not prohibit them. No bound has yet been obtained on the number or total weight of these induced fibres.
+
+
+## The two support maxima form an isolated ordinary difference
+
+Continue under the exact gap-one assumptions with \\( |R|=3 \\), normalized first collision (r=s=0), and the one-orientation three-representation fibre
+\\[
+(u_i,v_i),\\quad u_i<z\\le v_i,\\quad a(u_i)=1,\\quad \\beta_i=b(v_i)>0,\\quad
+\\beta_1+\\beta_2+\\beta_3=1.
+\\]
+Let (U=\\max A) and (V=\\max B).
+
+First, every normalized atom weight is at most one. For (x\\in A), the sum fibre at (x) contains ((x,0)) with weight (a(x)b(0)=a(x)), so positivity and flatness imply (a(x)\\le1). Similarly (b(y)\\le1) for every (y\\in B). The maximal sum (U+V) has the unique representation ((U,V)); hence
+\\[
+a(U)b(V)=1,
+\\]
+and therefore
+\\[
+a(U)=b(V)=1.
+\\]
+Since (a(z)=\\alpha<1), (b(z)=\\beta<1), and (z\\in A\\cap B), we have (U>z) and (V>z).
+
+The maxima cannot coincide. If (U=V), then the zero-difference fibre contains the three distinct positive contributions
+\\[
+(0,0):1,\\qquad (z,z):q=\\alpha\\beta>0,\\qquad (U,U):1.
+\\]
+Thus (d(0)\\ge2+q>2), contradicting the already established three-exceptional-layer bound (1<d(0)<4/3). Consequently (U\\ne V).
+
+Now (k_*:=U-V\\ne0), and the pair ((U,V)) contributes weight one to (d(k_*)). For (|R|=3), the signed-deviation argument established that (d(0)>1) is the unique difference layer above one. Hence every nonzero attainable difference has (d(k)\\le1). It follows that
+\\[
+\\boxed{d(k_*)=1,\\qquad
+\\{(x,y)\\in A\\times B:x-y=k_*\\}=\\{(U,V)\\}.}
+\\]
+So the difference of the two support maxima is an ordinary singleton difference fibre.
+
+Moreover, (k_*) is outside the triangle of crossed labels
+\\[
+\\{k_{12},k_{13},k_{23}\\},\\qquad k_{ij}=u_i-v_j<0.
+\\]
+Indeed, at least two of these three distinct labels are ordinary, while at most one is exceptional. If (k_*=k_{ij}) were ordinary, its fibre would already contain the two distinct crossed pairs ((u_i,v_j)) and ((u_j,v_i)), in addition to ((U,V)); their positive weights would force (d(k_*)>1). If (k_{ij}) were exceptional, it is nonzero and therefore has (d(k_{ij})<1), again impossible because it contains the unit-weight pair ((U,V)).
+
+**What this adds.** The top support pair is not merely a unit-weight representation: its difference is forced to be a singleton ordinary layer, disjoint from all three crossed labels of the original one-orientation triangle. Thus outside that triangle we have at least one ordinary singleton layer (k_*), in addition to the previously forced nonzero exceptional layer outside the triangle.
+
+**Limit.** This does not yet force a second representation of (k_*), nor does it identify (k_*) with the exceptional nonzero layer. The residual crossed-fibre problem remains open. This deduction is on paper only, not Lean-verified.
