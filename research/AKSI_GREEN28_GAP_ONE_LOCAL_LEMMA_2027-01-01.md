@@ -98,7 +98,7 @@ This is a localization of where the counting imbalance can occur; it does not ye
 The barrier does not exclude:
 - additional pairs in the difference fibre r-s above z-s;
 - nonconsecutive difference pairs whose crossing sums exceed z;
-- the unique unmatched crossing required when δ=1;
+- the exact arrangement of crossings producing the net defect δ=1;
 - complex embeddings with the large norm required by the parent reduction.
 
 No proof of the gap-one target, gap-at-least-two target, or Green28 has been obtained.
@@ -116,3 +116,26 @@ The prior-art paper is [Letac's dice conjecture holds if either die has totally 
 Use the net crossing-defect identity and the crossing barrier together. Characterize the balance between difference-consecutive/sum-nonconsecutive and difference-nonconsecutive/sum-consecutive pairs after z. Determine whether the strict first-collision weights constrain these two populations differently. Test any proposed strengthening against exact small support examples before formalizing it.
 
 No novelty claim, theorem closure, counterexample, or AKSI Lean implementation is claimed. No production code, website, deployment, or PR #549 was changed.
+
+
+## Gap-one signed-deviation lemma
+
+Assume the exact H1 hypotheses, including the flat sum-fibre identity, the mass identity, the energy identity, and \( |D|=|S|+1 \). For each \(k\in R\), put \(e_k=d(k)-1\). Then:
+
+1. Since \(d(k)=1\) off \(R\), and \(\sum_{k\in D}d(k)=|S|\),
+   \[
+   \sum_{k\in R}e_k=|S|-|D|=-1.
+   \]
+2. The gap-one energy hypothesis gives \(\sum_{k\in R}e_k^2=1\).
+3. Every \(d(k)>0\) on \(D\), so \(e_k>-1\); and by the distinguished boundary-difference lower bound, \(d(r-s)>1\), so at least one \(e_k\) is positive.
+4. There must be at least two negative \(e_k\). If there were exactly one, its value would be \(-1\) minus the sum of the positive terms, hence strictly less than \(-1\), contradicting \(d(k)>0\). There cannot be zero negative terms because the total sum is \(-1\).
+
+Consequently \(|R|\ge 3\), with at least one difference fibre satisfying \(d(k)>1\) and at least two satisfying \(0<d(k)<1\). Since at least three nonzero squares sum to one, each \(|e_k|<1\); therefore every exceptional difference weight satisfies \(0<d(k)<2\). This is an exact consequence of the stated H1 hypotheses and does not use the complex-embedding bounds.
+
+This lemma is a small bookkeeping constraint, not a contradiction: it does not rule out the required positive/negative deviation pattern, and it does not solve H1.
+
+## Negative control: support geometry alone does not force AP fibres
+
+The support pair \(A=B=\{0,2,3\}\), with first boundary \(z=2\), has exactly two representations at sum 2, no common positive support point below 2, and \(|D|=7=|S|+1\). Its zero-difference fibre is \(\{0,2,3\}\), which is not an arithmetic progression. Thus the support-only conditions and gap-one cardinality do not imply the AP-fibre criterion of Proposition 4.
+
+This is **not** a weighted counterexample: flatness at sum 2 would require \(a_2+b_2=1\), while the unique representation at sum 4 would require \(a_2b_2=1\), impossible for positive real weights because \(a_2b_2\le (a_2+b_2)^2/4=1/4\). It is a negative control showing why support-only enumeration cannot settle the weighted H1 target.
