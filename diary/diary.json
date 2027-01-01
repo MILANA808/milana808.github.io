@@ -16123,6 +16123,54 @@
         "Analyze the maximal residual representations in the ordinary crossed fibres without assuming residual y values or induced sums are distinct.",
         "Do not claim a contradiction or formalize until the incidence argument is complete."
       ]
+    },
+    {
+      "id": "20270101T210136Z-GREEN28-PAIRED-RESIDUAL-SUM-INcidences",
+      "timestamp_utc": "2027-01-01T21:01:36Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-result",
+      "title": "Green28: остаточная пара создаёт два различных суммовых слоя и совместную оценку",
+      "user_request": "Продолжить единственную незакрытую задачу Green28 R4.H1: связать обязательные остаточные представления обычных crossed-difference fibres с исключительными слоями и максимумами носителей.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "c8cd1a2608f299527b14009ff7e661ff7aa5f857",
+      "actions": [
+        "Перед продолжением повторно получены полный diary/diary.json (278 записей), актуальный gap-one отчёт и точная внешняя Lean-редукция Green28.green_28.R4.H1.R1.H2.R1.lean; сверены SHA.",
+        "Текущий branch HEAD перед этим коммитом был cea45873fe3b10ae1b0a95ad1738396ce5f455aa; diary blob 48e7a61e91e43915c02aef8b9a7f6352a48441d9; report blob 6ef3682a7861bab6991df66eca99ddb2cef06b0b; внешний Lean reduction blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930.",
+        "Для дополнительной пары (x,y) в ordinary crossed difference k_ij, помимо ранее известного y≥z, записаны два пересечённых суммовых слоя s_i=u_i+y=x+v_j и s_j=u_j+y=x+v_i.",
+        "Проверено, что s_i≠s_j, оба строго больше z, а flatness даёт b(y)+a(x)β_j≤1 и b(y)+a(x)β_i≤1. Сложение даёт 2b(y)+a(x)(1−β_l)≤2, где l — пропущенный индекс.",
+        "Для фиксированного ordinary k_ij разные residual пары имеют различные s_i отдельно и различные s_j отдельно. Пересечение двух семейств между собой возможно ровно при x'−x=v_j−v_i=u_i−u_j; не заявлялась глобальная попарная различность.",
+        "Проверен возможный shortcut через экстремальный суммовой слой: нельзя сравнивать s_i=x+v_j с исходным t как будто разность равна x−u_i; точная разность s_i−t=x−u_j. Этот некорректный путь отвергнут.",
+        "Новая лемма добавлена в отчёт и проверена повторным чтением после коммита. Lean, CI, production, PR, merge и deployment не менялись."
+      ],
+      "verified_facts": [
+        "Each additional representation of an ordinary crossed difference creates two distinct induced sum labels.",
+        "Both induced labels exceed z; each satisfies its own two-term flatness inequality.",
+        "Adding the inequalities gives 2b(y)+a(x)(1−β_l)≤2.",
+        "Within each of the two induced-label families, residual first coordinates map injectively; cross-family collisions remain possible under the stated exact translation condition."
+      ],
+      "limitations": [
+        "The inequalities are compatible with positive residual masses summing to β_l.",
+        "No contradiction, exclusion of the ≥2z branch, or bound on exceptional-layer incidence has been proved.",
+        "Paper-only result; no Lean verification, machine enumeration, or independent proof review.",
+        "H1, H2 and Green28 remain open. No theorem accepted."
+      ],
+      "status": "paired_residual_sum_incidence_bound_on_paper; H1_open; H2_open; Green28_open; no_AKSI_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        }
+      ],
+      "next_actions": [
+        "Represent the two induced-label families as a bipartite translation graph; prove or disprove a useful collision/degree constraint using the finite residual set.",
+        "Use the exact translation x'−x=u_i−u_j to classify when two residual pairs can share an induced sum fibre, retaining multiplicities.",
+        "Only after a genuine incidence/mass contradiction survives review, formalize the smallest lemma in Lean; do not broaden to H2 or unrelated AKSI tasks."
+      ]
     }
   ]
 }
