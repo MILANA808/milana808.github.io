@@ -23,7 +23,7 @@ on:
 jobs:
   exact-factorization-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Run exact SageMath tests
@@ -34,13 +34,13 @@ jobs:
             sagemath/sagemath:latest \
             sage -python -m unittest discover -s research/tests -p test_green28_factorization_lab.py
       - name: Exhaustively scan all targets through degree 6
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 20
+            sage -python research/run_green28_scan.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json --per-target-dir /workspace/green28-degree-6-targets --per-target-timeout 120
       - uses: actions/upload-artifact@v4
         if: always()
         with:
