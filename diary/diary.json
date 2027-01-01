@@ -15064,6 +15064,75 @@
         "Do not implement in AKSI Lean until an exact lemma, counterexample search, and independent mathematical review are available."
       ],
       "source_commit": "afbeeaded05f8cfda9e0655392d659e17bd4f273"
+    },
+    {
+      "id": "20270101T175001Z-GREEN28-GAP1-LOCAL-LEMMA",
+      "timestamp_utc": "2027-01-01T17:50:01Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 gap-one: доказано локальное исключение внутренних пар в первой граничной разности",
+      "user_request": "Акси действуй гениально ошибки недопустимы",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "commit": "8aeb9da0333fae75bb951d1faa52e0647ea5126b",
+      "actions": [
+        "Повторно прочитан полный дневник: 258 записей; прочитан docs/AKSI_AI_DIARY_PROTOCOL.md; сверены последний R4 отчёт, текущая ветка и PR #549.",
+        "Проверена актуальная страница Green28 (состояние страницы 17:34 UTC): исходная задача Open; R4.H1.R1.H2.R1.H1 и H2 обе Open, с точными глубинными Lean-целями.",
+        "Повторно прочитан точный Lean source reductions/Green28.green_28.R4.H1.R1.H2.R1.lean, blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930; выписаны определения D,S,d,R,δ и обе gap cases.",
+        "Прочитан первоисточник twinheterodox (2026-12-08), разделы 2–4: weighted energy, Theorem 3, Proposition 4 и его crossing-count identity.",
+        "Из H1 gap-one assumptions выведено: для w=r-s имеем d(w)≥1+γ>1, где γ=a(z-s)b(z-r)>0; так как сумма неотрицательных квадратов равна 1, (d(w)-1)^2≤1, откуда d(w)≤2.",
+        "Предположение о внутренней паре x∈A, r<x<z-s, x-(r-s)∈B приводит к двум ранним парам (x,s),(r,x-(r-s)) веса 1; вместе с (r,s) и (z-s,z-r) это даёт d(w)≥2+γ>2, противоречие. Следовательно, такой внутренней пары нет.",
+        "Выведено следствие: после переноса минимумов в 0 ранние поддержки не имеют общего положительного смещения t<z; кроме того, все отдельные ранние атомы имеют нормированный вес 1, а два атома на первой граничной сумме положительны, различны и в сумме равны 1.",
+        "Проведена ограниченная комбинаторная проверка support-only примеров; она не учитывает алгебраические веса и не используется как доказательство.",
+        "Одна отдельная exploratory quadratic-field enumeration превысила лимит выполнения; результат не получен и не использован. Это зафиксировано как инструментальное ограничение.",
+        "Создан и повторно прочитан отчёт research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md."
+      ],
+      "verified_facts": [
+        "Точная gap-one цель остаётся открытой на Left to Solve; gap-at-least-two цель также остаётся открытой.",
+        "Из формальных предпосылок gap-one следует отсутствие x∈A с r<x<z-s и x-(r-s)∈B.",
+        "В нормировке r=s=0, h=z это даёт (A∩[0,h))∩(B∩[0,h))={0}.",
+        "Результат использует точные гипотезы H1 и не доказывает H1 целиком.",
+        "Для каждого k∈R из gap-one energy следует (d(k)-1)^2≤1; поскольку d(k)>0 и d(k)≠1, имеем d(k)<2 либо d(k)=2.",
+        "Статья twinheterodox Proposition 4 даёт достаточное условие AP-структуры всех difference fibres, но gap-one hypotheses пока не дают эту структуру автоматически."
+      ],
+      "limitations": [
+        "Локальная лемма не исключает дополнительные пары в difference fibre r-s выше z-s.",
+        "Не решены ни gap-one, ни gap-at-least-two; нет доказательства или контрпримера Green28.",
+        "Ограниченный support enumeration не проверяет веса и не может служить доказательством.",
+        "Квадратичная алгебраическая переборная проверка завершилась timeout без результата.",
+        "Новизна леммы относительно всех публикаций не установлена; она записана как выведенное следствие точной R4 цели, а не как заявка на научный приоритет.",
+        "AKSI Lean не менялся; лемма пока доказана вручную и не формализована."
+      ],
+      "status": "gap_one_local_exclusion_lemma_derived_on_paper; not_Lean_formalized; gap_one_open; gap_at_least_two_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Gap-one local lemma report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Current gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        },
+        {
+          "label": "Current gap-at-least-two target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H2"
+        },
+        {
+          "label": "Parent Lean reduction source",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Twinheterodox paper",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        }
+      ],
+      "next_actions": [
+        "Use the unique-defect crossing-count identity in Proposition 4 together with the no-internal-pair lemma to locate the unique unmatched crossing.",
+        "Determine whether the unmatched crossing must lie in the same difference fibre r-s or in a later fibre, and derive the exact unit-sum equation for its crossing sum.",
+        "Search exact algebraic weight configurations for small support patterns before attempting a Lean proof.",
+        "Only formalize the local lemma after independent review of all inequalities and exact Lean target; no AKSI production changes."
+      ],
+      "source_commit": "8aeb9da0333fae75bb951d1faa52e0647ea5126b"
     }
   ]
 }
