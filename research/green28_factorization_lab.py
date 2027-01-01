@@ -14,7 +14,7 @@ import argparse
 import json
 from typing import Any, Iterable
 
-from sage.all import AA, QQ, QQbar, PolynomialRing
+from sage.all import AA, QQ, PolynomialRing
 
 R_QQ = PolynomialRing(QQ, "x")
 R_AA = PolynomialRing(AA, "x")
@@ -42,29 +42,31 @@ def polynomial_from_support(exponents: Iterable[int]):
 
 
 def _real_irreducible_factors(poly):
-    """Return monic real-linear/quadratic factors with multiplicity."""
-    roots = poly.roots(QQbar, multiplicities=True)
-    multiplicities = {root: int(mult) for root, mult in roots}
+    """Return all monic real-irreducible factors over AA, with multiplicity.
+
+    AA is a real-closed field. Consequently its univariate irreducibles have
+    degree one or two: real roots give linear factors and conjugate non-real
+    roots give irreducible quadratics. Sage performs this exact factorization
+    directly over AA, avoiding explicit composita of separately represented
+    QQbar roots.
+    """
+    factorization = poly.factor()
     factors = []
 
-    for root, mult in roots:
-        imaginary = root.imag()
-        if imaginary == 0:
-            real_root = AA(root.real())
-            factors.extend([x_AA - real_root] * int(mult))
-        elif imaginary > 0:
-            conjugate = root.conjugate()
-            if multiplicities.get(conjugate) != int(mult):
-                raise ArithmeticError("non-real roots did not pair with equal multiplicity")
-            real_part = AA(root.real())
-            norm = AA(root * conjugate)
-            quadratic = x_AA**2 - 2 * real_part * x_AA + norm
-            factors.extend([quadratic] * int(mult))
+    for factor, multiplicity in factorization:
+        if factor.degree() not in (1, 2):
+            raise ArithmeticError(
+                "factor over the real algebraic field has unexpected degree "
+                f"{factor.degree()}"
+            )
+        if factor.leading_coefficient() != 1:
+            raise ArithmeticError("real irreducible factor is not monic")
+        factors.extend([factor] * int(multiplicity))
 
     product = R_AA.one()
     for factor in factors:
         product *= factor
-    if product != poly.change_ring(AA):
+    if product != poly:
         raise ArithmeticError("exact real factor reconstruction failed")
     return tuple(factors)
 
