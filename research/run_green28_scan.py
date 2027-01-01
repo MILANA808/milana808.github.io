@@ -17,7 +17,7 @@ def target_supports(max_degree: int) -> Iterator[tuple[int, ...]]:
         for mask in range(1 << (degree - 1)):
             support = [0, degree]
             support.extend(e for bit, e in enumerate(range(1, degree)) if (mask >> bit) & 1)
-            yield tuple(support)
+            yield tuple(sorted(support))
 
 
 def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
