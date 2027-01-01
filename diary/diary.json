@@ -15734,6 +15734,57 @@
         "Keep the at-most-two exceptional allocation distinct from any claim that there are exactly two reflected pairs.",
         "Do not formalize or claim a contradiction until a complete support-weight argument is obtained."
       ]
+    },
+    {
+      "id": "20270101T191200Z-GREEN28-REFLECTED-FIBRE-CROSSING",
+      "timestamp_utc": "2027-01-01T19:12:00Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28 |R|=3: дополнительные представления отражённого разностного слоя дают парные ограничения выше z",
+      "user_request": "Продолжить проверку реализуемости трёх исключительных разностных слоёв настоящими носителями.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "ba02c834c786179dd4bbc67f6e463f214feae878",
+      "actions": [
+        "Перечитан актуальный отчёт с разделом об инъекции отражённых пар в разные ненулевые разностные слои; повторно проверена точная Lean-редукция R4.H1.R1.H2.R1 (blob 88a78734fbf4e9f0470ec8ecad79df5e0afd4930).",
+        "Зафиксирован общий вид любого другого представления в отрицательном отражённом слое: (x,x+2h), где h=z−i, и его crossed pairs имеют общую сумму t=2z+x−i.",
+        "Из x≥0 и i<z получено t>z; flatness суммы t даёт b(x+2h)+a(x)b(2z−i)≤1. При x<i ранний вес a(x)=1, а при x>i сумма t>2z.",
+        "Симметрично для положительного отражённого слоя получено a(2z−j)b(y)+a(y+2h)≤1 при t=2z+y−j>z; при y<j ранний вес b(y)=1, при y>j имеем t>2z.",
+        "Добавлен раздел Completion constraints inside each reflected difference fibre в gap-one report."
+      ],
+      "verified_facts": [
+        "Every non-reflected representation in a reflected negative difference fibre yields two distinct crossed representations in a sum fibre t=2z+x−i>z.",
+        "Their weights satisfy b(x+2h)+a(x)b(2z−i)≤1; if x<i then a(x)=1 and z<t<2z, while if x>i then t>2z.",
+        "The positive-difference case is symmetric: a(2z−j)b(y)+a(y+2h)≤1 at t=2z+y−j>z.",
+        "No assumption was made that different crossing constraints occupy distinct sum fibres."
+      ],
+      "limitations": [
+        "The pairwise inequalities do not yet imply a contradiction or determine the additional representations.",
+        "This is an on-paper deduction, not a Lean theorem.",
+        "No weighted small-support enumeration was run; Python/data analysis remains unavailable.",
+        "No Lean source, production code, website, deployment, or PR #549 was changed; no CI was run."
+      ],
+      "status": "reflected_difference_fibre_crossing_inequalities_derived_on_paper; three_fibre_support_realizability_open; H1_open; H2_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Updated Green28 gap-one report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        },
+        {
+          "label": "Open gap-one target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        }
+      ],
+      "next_actions": [
+        "For each reflected difference fibre, aggregate all pairwise crossing inequalities by common sum t while respecting the crossing bijection and avoiding double counting.",
+        "Combine the constraints for sums z<t<2z (from lower low-coordinate labels) with the constraints for t>2z (from higher labels).",
+        "Determine whether the two nonzero exceptional difference layers can support all reflected pairs while satisfying the complementary inequalities.",
+        "Do not formalize until a nontrivial incidence-weight obstruction survives independent review."
+      ]
     }
   ]
 }
