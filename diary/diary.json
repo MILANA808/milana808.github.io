@@ -16321,6 +16321,54 @@
         "Parse the artifact: exact number of targets, any counterexamples, and factor partition counts.",
         "If the run times out, isolate the expensive target and optimize exact root extraction without weakening exactness."
       ]
+    },
+    {
+      "id": "20270101T212356Z-GREEN28-LAB-DEGREE6-SCAN-RUNNING",
+      "timestamp_utc": "2027-01-01T21:23:56Z",
+      "actor": "AKSI",
+      "type": "research-tool-validation",
+      "title": "Green28 lab: regression suite green again; degree-6 exhaustive scan running",
+      "user_request": "Получить первый конечный полный перебор на новом приборе, не объявляя результат до завершения.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "b3eddfa8c614cbc34436ed2660f369b98df1afea",
+      "actions": [
+        "В workflow run 53201686442, job 164750049941, все пять regression tests завершились success.",
+        "Тот же job перешёл к шагу Exhaustively scan all targets through degree 6; на момент записи шаг in_progress.",
+        "Предыдущий degree-8 scan workflow 53201269810 оставался in_progress несколько минут без artifact. Чтобы получить контролируемый baseline, workflow ограничен степенью 6 и timeout-minutes: 10.",
+        "PR #551 остаётся Draft и не объединён; текущий PR head commit d9b249fa0744be852081ac648202b4e5025ca479.",
+        "Обновлены gap-one report и дневник; фактический конечный scan результат пока отсутствует."
+      ],
+      "verified_facts": [
+        "Five SageMath regression tests passed in workflow 53201686442.",
+        "The degree-6 exhaustive scan is running in that workflow.",
+        "The degree-8 scan has not yielded an artifact."
+      ],
+      "limitations": [
+        "No bounded-search result or counterexample yet.",
+        "No Green28 theorem or mathematical counterexample found.",
+        "The instrument PR remains draft and unmerged."
+      ],
+      "status": "SageMath_tests_5_of_5_passed; degree6_scan_in_progress; degree8_scan_pending_without_artifact; PR_551_draft; Green28_open",
+      "artifacts": [
+        {
+          "label": "Draft PR #551",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/551"
+        },
+        {
+          "label": "Workflow run #11",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53201686442"
+        },
+        {
+          "label": "Updated factorization lab source",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/green28-factorization-lab-clean-2027-01-02/research/green28_factorization_lab.py"
+        }
+      ],
+      "next_actions": [
+        "Wait for degree-6 scan completion and inspect the uploaded JSON artifact.",
+        "If degree 6 finishes, record the exact number of targets and whether any counterexample exists.",
+        "Investigate the degree-8 run only after obtaining the degree-6 baseline."
+      ]
     }
   ]
 }
