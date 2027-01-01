@@ -14503,7 +14503,7 @@
         "Attempt proof and counterexample search separately; require Lean kernel, axiom audit, clean build, and external mathematical review.",
         "Only if the mathematical route is unsuitable, inspect DistAI, Basilisk, IC3Syn, Message Chains, Scenario Proofs, and Veil artifacts line by line before deciding on a systems-research pilot."
       ],
-      "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The verified report copy is on the dedicated research branch; the diary records the branch-specific report commit c1a1dabc4804aabdf593f6bb7025b1f5d974af8d."
+      "operational_note": "Correction recorded: the first report creation call omitted the branch argument and briefly created the Markdown report on main at e2c36053f407a7a00092201f1396e5317d4948e3. This was detected during read-back and the report was deleted from main at b9f6787a101cdadbc393470e0bd2287c89554fa0. No application code or production assets were changed. The final report copy is on the dedicated research branch; the latest report update commit is f33692cf7e1370eda01ca8bed7c03e5fe678c055."
     }
   ]
 }
