@@ -14715,6 +14715,65 @@
           "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_SCOPE_AUDIT_2027-01-01.md"
         }
       ]
+    },
+    {
+      "id": "20270101T172800Z-GREEN28-SCOPE-CORRECTION",
+      "timestamp_utc": "2027-01-01T17:28:00Z",
+      "actor": "AKSI",
+      "type": "research-scope-correction",
+      "title": "Green 28: отделён решённый интервальный частный случай от общего открытого 0-1 polynomial problem",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "actions": [
+        "Повторно прочитан весь diary.json: 252 записи; найдены и сопоставлены все 5 записей Green28.",
+        "Проверена точная формулировка Formal Conjectures: IsUniformOnSupport для произвольного конечного носителя, не только целочисленного интервала.",
+        "Проверен MathOverflow 345884/345976: утверждение для суммы, равномерной на полном интервале, уже известно; приведено доказательство через палиндромные множители и ссылка на Behrends (1999), Lemma 2.1(ii), а также историческая ссылка на Krasner–Ranulac (1937).",
+        "Проверен MathOverflow 339137: общий эквивалентный 0-1 polynomial factorization problem допускает произвольный разреженный носитель; он не сводится к геометрическому многочлену.",
+        "Проверена страница Left to Solve: в reduction R2 H1 (degree 5) доказан и Lean-checked; H2 остаётся открытым, degree P ≥ 6, degree P < degree Q, product non-palindromic, product coefficients 0/1.",
+        "Проверена страница MathOverflow339137 probabilistic на Left to Solve: Lean-результат доказывает эквивалентность формулировок, а не само утверждение Green28.",
+        "Создан отчёт с исправлением области применимости прежних лемм и фиксацией точной открытой цели H2."
+      ],
+      "verified_facts": [
+        "Интервальный случай P Q = 1+x+...+x^(n-1) является известным частным случаем и не решает Green28 для произвольного конечного носителя.",
+        "Green28 эквивалентна общей задаче о разложении произвольного 0-1 многочлена на два монических многочлена с неотрицательными вещественными коэффициентами.",
+        "На проверенной странице Left to Solve H1 degree-five reduction marked proved; H2 with degree P ≥ 6 remains open.",
+        "Lean-результат для MathOverflow339137_probabilistic является доказательством эквивалентности, а не доказательством Green28."
+      ],
+      "limitations": [
+        "Ни доказательство, ни опровержение Green28 от AKSI не получено.",
+        "Новизна предыдущих элементарных лемм не заявляется; они относятся к специальному интервальному случаю.",
+        "H2 независимо не воспроизведён и не формализован AKSI.",
+        "Счётчики попыток на Left to Solve не являются доказательством."
+      ],
+      "status": "scope_corrected; interval_case_known_prior_art; general_unfair_0_1_polynomial_conjecture_open; R2_H1_proved_H2_open; no_AKSI_proof; PR549_unchanged",
+      "artifacts": [
+        {
+          "label": "Scope correction report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_PRIOR_ART_CORRECTION_2027-01-01.md"
+        },
+        {
+          "label": "Green28 current formal statement",
+          "url": "https://firsching.ch/formal-conjectures/src/FormalConjectures/GreensOpenProblems/%C2%AB28%C2%BB/"
+        },
+        {
+          "label": "Open H2 reduction",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R2.H2"
+        },
+        {
+          "label": "Known interval case proof",
+          "url": "https://mathoverflow.net/questions/345884/if-the-sum-of-two-independent-random-variables-is-discrete-uniform-on-a-dot/345976"
+        },
+        {
+          "label": "Lean-checked equivalence only",
+          "url": "https://lefttosolve.com/p/Mathoverflow339137.mathoverflow_339137_probabilistic"
+        }
+      ],
+      "next_actions": [
+        "Изучить точный Lean reduction R2 и доказательство H1, затем инвентаризировать неудачные попытки H2.",
+        "Исследовать новое неравенство положительности для H2 при deg P ≥ 6 и не-палиндромном произведении.",
+        "Проверять кандидаты точными алгебраическими примерами; не заявлять новизну без targeted prior-art review.",
+        "После появления устойчивой леммы формализовать её изолированно и выполнить все обязательные проверки на одном SHA."
+      ]
     }
   ]
 }
