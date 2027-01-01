@@ -1,6 +1,13 @@
 import unittest
 
-from research.green28_factorization_lab import analyze_support, polynomial_from_support, search_all_supports
+from sage.all import AA, PolynomialRing
+
+from research.green28_factorization_lab import (
+    _real_irreducible_factors,
+    analyze_support,
+    polynomial_from_support,
+    search_all_supports,
+)
 
 
 class Green28FactorizationLabTests(unittest.TestCase):
@@ -13,6 +20,25 @@ class Green28FactorizationLabTests(unittest.TestCase):
         result = analyze_support([0, 2])
         self.assertEqual(result["status"], "NO_COUNTEREXAMPLE")
         self.assertEqual(result["real_irreducible_factor_count_with_multiplicity"], 1)
+
+    def test_real_factorization_handles_conjugates_and_multiplicity(self):
+        ring = PolynomialRing(AA, "x")
+        x = ring.gen()
+
+        conjugate_target = x**4 + 1
+        conjugate_factors = _real_irreducible_factors(conjugate_target)
+        self.assertEqual(len(conjugate_factors), 2)
+        self.assertEqual([factor.degree() for factor in conjugate_factors], [2, 2])
+
+        repeated_target = (x**2 + 1)**2 * (x - 1)**2
+        repeated_factors = _real_irreducible_factors(repeated_target)
+        self.assertEqual(len(repeated_factors), 4)
+        self.assertEqual(sorted(factor.degree() for factor in repeated_factors), [1, 1, 2, 2])
+
+        product = ring.one()
+        for factor in repeated_factors:
+            product *= factor
+        self.assertEqual(product, repeated_target)
 
     def test_common_monomial_shift_is_normalized(self):
         poly, shift = polynomial_from_support([4, 5, 7])
