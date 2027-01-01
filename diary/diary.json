@@ -12130,6 +12130,97 @@
         }
       ],
       "status": "published_live; PR16_and_PR17_merged; all_three_checks_success_on_exact_main_sha; browser_chromium_desktop_mobile_smoke_passed; physical_iphone_safari_and_vr_not_tested"
+    },
+    {
+      "id": "20270101T141644Z-PUBLIC-AXI-STUDIO",
+      "timestamp_utc": "2027-01-01T14:16:44Z",
+      "actor": "AKSI",
+      "type": "public-demo-feature-merged-and-deployed",
+      "title": "Публичная интерактивная AXI Studio добавлена на сайт; личные поля и идентификатор не перенесены",
+      "repository": "MILANA808/AKSI-",
+      "branch": "main",
+      "pr": 18,
+      "pr_head": "d13b531b30cb1e44a0b1c1cee77c876090c6eca2",
+      "merge_commit": "34d3bbd6c2d87d1913340468af75b872523e0f9e",
+      "deployment_id": "dep-dcrra50473hc73f626l0",
+      "user_request": "Взять загруженный React-код как идею или воплотить его на сайте, сделать полноценную демонстрацию, убрать личные данные и предоставить сайт с отчётом.",
+      "actions": [
+        "Изучен загруженный React/TypeScript source bundle и текущее состояние публичного статического сайта; выявлено, что исходник зависит от отдельных backend API, auth и админских маршрутов и не является автономным готовым сайтом.",
+        "Вместо фиктивного переноса недоступных серверных функций создана отдельная self-contained публичная страница studio.html и добавлена ссылка на неё в навигацию главной страницы.",
+        "Реализована анимированная 3D-coordinate particle scene с режимами galaxy/sphere/wave, регулировками плотности и скорости, измерением FPS, паузой, генерацией новой формы и экспортом настроек JSON.",
+        "Добавлены аватар с визуальной анимацией/эмоциональными состояниями, необязательная озвучка через встроенный синтез речи браузера, локальный демонстрационный чат, локальная мастерская кода с копированием и сбросом примера.",
+        "В публичной демо-странице отсутствуют регистрация, личные профильные поля, контактные данные, identity identifiers, внешние сетевые вызовы, серверный чат и запись пользовательских сообщений на сервер.",
+        "Демонстрационный чат честно обозначен как локальный rule-based mock, а не ответ AI-модели; мастерская кода не выполняет код, не читает файлы сайта и не публикует изменения.",
+        "На главной странице убран показ session/identity identifier в уведомлении после ответа backend; добавлена ссылка на новую студию.",
+        "Добавлен Playwright/Chromium smoke test для desktop/mobile, управления сценой, локального чата, редактора, отсутствия личных данных и отсутствия внешних запросов; тест подключён к PR и main push workflow.",
+        "Первый браузерный прогон выявил отрицательные радиусы точек из-за некорректной перспективной проекции. Исправлена формула перспективы; повторный тест на новом exact SHA прошёл.",
+        "PR #18 merged squash; исходный PR HEAD d13b531b30cb1e44a0b1c1cee77c876090c6eca2 прошёл все три обязательных workflow.",
+        "На merge SHA 34d3bbd6c2d87d1913340468af75b872523e0f9e повторно прошли все три workflow на main: Experiment Lab, Verify Integrity и Agent Bridge.",
+        "Render deployment dep-dcrra50473hc73f626l0 подтверждён со статусом live на merge SHA 34d3bbd6c2d87d1913340468af75b872523e0f9e.",
+        "Дневник обновлён и будет повторно прочитан для проверки сохранения записи."
+      ],
+      "verified_facts": [
+        "PR #18 merged=true; merge commit 34d3bbd6c2d87d1913340468af75b872523e0f9e.",
+        "PR #18 exact HEAD d13b531b30cb1e44a0b1c1cee77c876090c6eca2: AKSI Experiment Lab SUCCESS (run 53150287569), Verify AKSI Integrity SUCCESS (run 53150287576), AKSI Agent Bridge CI SUCCESS (run 53150287571).",
+        "Main merge SHA 34d3bbd6c2d87d1913340468af75b872523e0f9e: AKSI Experiment Lab SUCCESS (run 53150411298), Verify AKSI Integrity SUCCESS (run 53150411292), AKSI Agent Bridge CI SUCCESS (run 53150411434).",
+        "Main Experiment Lab workflow: 11/11 model/UI tests passed; existing 3D lab Chromium browser smoke 1/1 passed; public studio Chromium browser smoke 1/1 passed; 0 failures.",
+        "Studio browser test confirmed local chat interactions, control updates, scene shape selection, code editor reset, mobile viewport without horizontal overflow, no page errors, and no external network requests.",
+        "Homepage navigation contains ./studio.html and no longer renders the chat session/identity identifier.",
+        "Render static service reports autoDeploy=yes, branch=main; deployment dep-dcrra50473hc73f626l0 status=live on exact merge SHA.",
+        "Published studio URL: https://axi-living-universe.onrender.com/studio.html."
+      ],
+      "limitations": [
+        "The chat in studio is a deterministic local demonstration, not a connected AI model; no AI capability is claimed.",
+        "The code workshop is local-only and intentionally cannot save to server, edit repository files, or deploy.",
+        "Voice availability depends on the browser's SpeechSynthesis support and installed voices.",
+        "CI verified Chromium desktop/mobile viewports, not a physical iPhone Safari device.",
+        "Render API confirms deployment live. Direct opening of the production URL through the web preview tool returned Internal Error, so a manual visual production-browser inspection is not claimed."
+      ],
+      "next_actions": [
+        "If continuing, first re-read diary and verify current main SHA and Render deployment.",
+        "Consider a separate WebKit/Safari workflow if a reproducible compatibility issue or browser runtime is available.",
+        "Do not connect a real AI backend or collect personal profile data without a separate privacy and security review."
+      ],
+      "artifacts": [
+        {
+          "label": "Публичная AXI Studio",
+          "url": "https://axi-living-universe.onrender.com/studio.html"
+        },
+        {
+          "label": "Главная AXI",
+          "url": "https://axi-living-universe.onrender.com/"
+        },
+        {
+          "label": "PR #18 — merged",
+          "url": "https://github.com/MILANA808/AKSI-/pull/18"
+        },
+        {
+          "label": "Merge commit",
+          "url": "https://github.com/MILANA808/AKSI-/commit/34d3bbd6c2d87d1913340468af75b872523e0f9e"
+        },
+        {
+          "label": "Experiment Lab main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53150411298"
+        },
+        {
+          "label": "Integrity main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53150411292"
+        },
+        {
+          "label": "Agent Bridge main workflow",
+          "url": "https://github.com/MILANA808/AKSI-/actions/runs/53150411434"
+        },
+        {
+          "label": "Render deployment",
+          "url": "https://dashboard.render.com/static/srv-dco2v968bjmc73904ggg"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "source_commit": "34d3bbd6c2d87d1913340468af75b872523e0f9e",
+      "status": "merged_deployed_live; all_three_required_checks_success_on_pr_head_and_main_merge_sha; studio_chromium_desktop_mobile_passed; privacy_scope_documented; physical_safari_not_tested"
     }
   ]
 }
