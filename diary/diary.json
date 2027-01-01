@@ -15785,6 +15785,49 @@
         "Determine whether the two nonzero exceptional difference layers can support all reflected pairs while satisfying the complementary inequalities.",
         "Do not formalize until a nontrivial incidence-weight obstruction survives independent review."
       ]
+    },
+    {
+      "id": "20270101T191500Z-GREEN28-INTERMEDIATE-SUM-FIBRE-CLASSIFICATION",
+      "timestamp_utc": "2027-01-01T19:15:00Z",
+      "actor": "AKSI",
+      "type": "mathematical-research-checkpoint",
+      "title": "Green28: точная структура суммовых слоёв между z и 2z",
+      "user_request": "Продолжить Green28 gap-one: исследовать дополнительные представления отражённых разностных слоёв.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "d8828e8014895e9ece39d2a55d9985d8c7b76233",
+      "actions": [
+        "Перечитаны полный дневник (271 запись), актуальный gap-one отчёт и точная внешняя Lean-редукция; сверены blob SHA.",
+        "Для любого attainable sum t с z<t<2z доказана дихотомия: если есть low-low пара (u,v) с u,v<z, её вес равен 1 и из положительности она единственна в fibre.",
+        "Если low-low пары нет, high-high пара невозможна, поскольку t<2z. Поэтому каждая пара в fibre имеет ровно одну координату ниже z и одну координату не ниже z.",
+        "В этой второй ветви низкая координата имеет вес 1, и flatness даёт точное равенство: сумма всех высоких b-весов в A-low/B-high представлениях плюс сумма всех высоких a-весов в A-high/B-low представлениях равна 1.",
+        "Для каждого reflected-fibre crossing с z<t<2z это усиливает парное неравенство до полного fibre-completion identity: два перекрёстных веса плюс все прочие high-side вклады равны 1.",
+        "Добавлен отдельный раздел в исследовательский отчёт; Lean и production не менялись."
+      ],
+      "verified_facts": [
+        "For every attainable t∈(z,2z), either its sum fibre has exactly one low-low representation of weight one, or every representation has exactly one coordinate <z and one coordinate ≥z.",
+        "In the second case, the exact sum of high-side atom weights over all representations of t equals one.",
+        "Every reflected-fibre crossing producing t∈(z,2z) is in the second case and its two crossed representations contribute an explicit two-term partial sum to the full equation."
+      ],
+      "limitations": [
+        "The remaining high-side contributions need not vanish and may include additional representations.",
+        "The result does not yet show that different crossings produce distinct sum fibres or contradict |R|=3.",
+        "This is paper-only, not Lean-verified. Green28 H1/H2 remain open.",
+        "Machine enumeration remains unperformed; no Lean source, CI, production, deployment, or PR change occurred."
+      ],
+      "status": "intermediate_sum_fibre_exact_completion_identity_derived_on_paper; three_fibre_support_realizability_open; H1_open; H2_open; Green28_open; no_Lean_theorem",
+      "artifacts": [
+        {
+          "label": "Green28 gap-one local lemma report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        }
+      ],
+      "next_actions": [
+        "Use the exact intermediate-fibre equations to sum over all reflected crossings, carefully tracking multiplicity when several crossings share the same sum fibre.",
+        "Investigate whether the low-low uniqueness branch and the no-common-positive-low-label barrier restrict which intermediate fibres can contain crossings.",
+        "Do not infer that remaining high-side contributions are zero or that crossing sums are distinct without proof.",
+        "Seek a global incidence-weight identity that uses actual A/B support membership and all fibre completion equations."
+      ]
     }
   ]
 }
