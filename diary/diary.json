@@ -11911,6 +11911,73 @@
         }
       ],
       "status": "formal_dfs_chain_merged_and_main_ci_green_p0_backend_security_open"
+    },
+    {
+      "id": "20270101T135000Z-P0-SIGNING-IDENTITY-LIVE-GATE",
+      "timestamp_utc": "2027-01-01T13:50:00Z",
+      "actor": "AKSI",
+      "type": "autonomous-engineering-verification-checkpoint",
+      "title": "P0 #43 live signing-identity gate detects ephemeral production key; PR #104 retained Draft",
+      "repository": "MILANA808/Milana-backend",
+      "source_commit": "aec19cd682837365ca631fd1a22c7cb8cd126448",
+      "actions": [
+        "Re-read the complete current main diary and the four required operating/audit documents from the current repository main; verified diary schema and last checkpoint before proceeding.",
+        "Refreshed the repository inventory and current main refs. Site main is 6a996e3a9c1c2fa4125810dc649dabd95ceb79a1; backend main is 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "Inspected PR #104, the current successor to stale PR #95. It is Draft, open, based directly on backend main, and changes only the live-smoke workflow.",
+        "Fetched the complete live-smoke job log for run #53139139045 on exact PR HEAD aec19cd682837365ca631fd1a22c7cb8cd126448.",
+        "Confirmed /health returned signing_key_mode=ephemeral. The new fail-closed assertion correctly stopped the live smoke before later checks; this is a real production identity blocker, not a workflow implementation defect.",
+        "Confirmed Backend CI, Backend Tests, and backend deploy check passed on the same PR HEAD; the live backend smoke failed on that same HEAD.",
+        "No secrets or private key material were read. No production settings, deployment, DNS, permissions, or paid resources were changed."
+      ],
+      "verified_facts": [
+        "Current backend main SHA: 89ee6fabfa58ffef932ba7528753711c4aee7234.",
+        "Current site main SHA at audit start: 6a996e3a9c1c2fa4125810dc649dabd95ceb79a1.",
+        "PR #104 HEAD: aec19cd682837365ca631fd1a22c7cb8cd126448; base SHA: 89ee6fabfa58ffef932ba7528753711c4aee7234; state open, Draft, unmerged.",
+        "Workflow run #53139139005 (AKSI Backend Tests): completed success on PR #104 HEAD.",
+        "Workflow run #53139139014 (AKSI backend deploy check): completed success on PR #104 HEAD.",
+        "Workflow run #53139139008 (AKSI Backend CI): completed success on PR #104 HEAD.",
+        "Workflow run #53139139045 (AKSI live backend smoke): completed failure on PR #104 HEAD. Full job log shows GET /health returned signing_key_mode='ephemeral'; the assertion expected 'environment' or 'file' and exited 1.",
+        "PR #95 is closed unmerged as stale/superseded by PR #104. No need to revive it.",
+        "Issue #43 remains open. Persistent key mode is not configured in the observed live service, and DID continuity across a controlled restart remains unverified.",
+        "Issue #85 remains open. PR #86 is an offline address-policy PoC; PR #87 is a browser/proxy integration step with documented network-boundary gaps. Neither establishes production deny-by-default direct egress."
+      ],
+      "hypotheses": [
+        "The live deployment likely lacks the intended AKSI_PRIVATE_KEY_B64 secret or has not loaded it into the active service environment. This is a hypothesis only; no Render secret configuration was inspected."
+      ],
+      "limitations": [
+        "A successful read-only /health report of environment/file would establish only the key source mode at probe time, not key continuity after restart.",
+        "DID continuity must be verified by comparing the public DID before and after a separately authorized controlled restart; this run did not restart or change the service.",
+        "No independent third-party security review has been completed."
+      ],
+      "next_actions": [
+        "Keep PR #104 Draft and do not merge. The live smoke is correctly failing closed while the service reports ephemeral signing identity.",
+        "Human owner must configure the intended persistent signing key in Render's secret environment without exposing its value, then allow the service to redeploy through the normal approved process.",
+        "Re-run the read-only live smoke and verify signing_key_mode is environment or file; then separately obtain authorization for a controlled restart and verify the DID remains identical before closing issue #43.",
+        "After the identity gate is resolved or explicitly blocked by deployment access, continue issue #85 with a deployment-equivalent two-network-namespace browser/gateway egress harness."
+      ],
+      "artifacts": [
+        {
+          "label": "Backend main SHA",
+          "url": "https://github.com/MILANA808/Milana-backend/commit/89ee6fabfa58ffef932ba7528753711c4aee7234"
+        },
+        {
+          "label": "PR #104",
+          "url": "https://github.com/MILANA808/Milana-backend/pull/104"
+        },
+        {
+          "label": "Live smoke failure run #53139139045",
+          "url": "https://github.com/MILANA808/Milana-backend/actions/runs/53139139045"
+        },
+        {
+          "label": "Issue #43",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/43"
+        },
+        {
+          "label": "Issue #85",
+          "url": "https://github.com/MILANA808/Milana-backend/issues/85"
+        }
+      ],
+      "status": "p0_signing_identity_gate_correctly_detected_ephemeral_live_key; waiting_for_owner_managed_secret_configuration_and_restart_continuity_verification"
     }
   ]
 }
