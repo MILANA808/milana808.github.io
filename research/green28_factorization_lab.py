@@ -47,15 +47,11 @@ def polynomial_from_support(exponents: Iterable[int]):
 def _real_irreducible_factors(poly):
     """Return all monic real-irreducible factors over AA, with multiplicity.
 
-    AA is a real-closed field. Consequently its univariate irreducibles have
-    degree one or two: real roots give linear factors and conjugate non-real
-    roots give irreducible quadratics. Sage performs this exact factorization
-    directly over AA, avoiding explicit composita of separately represented
-    QQbar roots.
+    AA is real closed, so irreducibles have degree one or two. The exact
+    factorization object certifies that the returned multiset multiplies to
+    the input polynomial; no approximate roots are used.
     """
-    print("[Green28] stage=AA_factor begin", file=sys.stderr, flush=True)
     factorization = poly.factor()
-    print("[Green28] stage=AA_factor end", file=sys.stderr, flush=True)
     factors = []
 
     for factor, multiplicity in factorization:
@@ -79,7 +75,48 @@ def _real_irreducible_factors(poly):
     return tuple(factors)
 
 
-def _partition_products(target, factors, mask):
+
+def _real_factorization_data(target_q):
+    """Factor over QQ first and retain exact rational-factor groupings.
+
+    Each irreducible factor over QQ splits over AA into real linear/quadratic
+    factors. Keeping that grouping lets a complete rational group be
+    represented by its original QQ polynomial, avoiding expensive exact-zero
+    comparisons after multiplying its algebraic roots back together.
+    """
+    factors = []
+    rational_groups = []
+    for rational_factor, multiplicity in target_q.factor():
+        real_factors = _real_irreducible_factors(rational_factor.change_ring(AA))
+        if sum(f.degree() for f in real_factors) != rational_factor.degree():
+            raise ArithmeticError("real factors do not cover rational factor degree")
+        for _ in range(int(multiplicity)):
+            first_index = len(factors)
+            factors.extend(real_factors)
+            group_mask = ((1 << len(real_factors)) - 1) << first_index
+            rational_groups.append((group_mask, rational_factor))
+    if sum(f.degree() for f in factors) != target_q.degree():
+        raise ArithmeticError("real factor degrees do not sum to target degree")
+    return tuple(factors), tuple(rational_groups)
+
+
+def _rational_product_for_mask(mask, rational_groups, parent):
+    """Return an exact QQ product when mask is a union of full QQ groups."""
+    covered = 0
+    product = R_QQ.one()
+    for group_mask, rational_factor in rational_groups:
+        selected = mask & group_mask
+        if selected and selected != group_mask:
+            return None
+        if selected == group_mask:
+            covered |= group_mask
+            product *= rational_factor
+    if covered != mask:
+        return None
+    return product.change_ring(parent.base_ring())
+
+
+def _partition_products(target, factors, mask, rational_groups=()):
     """Build one partition without reconstructing the full target from factors.
 
     The empty/full subset products are known exactly and should be represented
@@ -92,53 +129,36 @@ def _partition_products(target, factors, mask):
     if mask == full_mask:
         return target, target.parent().one()
 
-    left = target.parent().one()
-    right = target.parent().one()
-    for index, factor in enumerate(factors):
-        if (mask >> index) & 1:
-            left *= factor
-        else:
-            right *= factor
+    complement = full_mask ^ mask
+    left = _rational_product_for_mask(mask, rational_groups, target.parent())
+    right = _rational_product_for_mask(complement, rational_groups, target.parent())
+    if left is None:
+        left = target.parent().one()
+        for index, factor in enumerate(factors):
+            if (mask >> index) & 1:
+                left *= factor
+    if right is None:
+        right = target.parent().one()
+        for index, factor in enumerate(factors):
+            if not ((mask >> index) & 1):
+                right *= factor
     return left, right
 
 
 def _coefficient_nonnegative(coefficient, coefficient_index: int = 0) -> bool:
     """Prove coefficient sign with certified intervals, then exact fallback."""
     for precision in (128, 256, 512, 1024):
-        print(
-            f"[Green28] sign coefficient={coefficient_index} interval_precision={precision} begin",
-            file=sys.stderr, flush=True,
-        )
         interval = coefficient.interval_fast(RealIntervalField(precision))
-        print(
-            f"[Green28] sign coefficient={coefficient_index} interval={interval}",
-            file=sys.stderr, flush=True,
-        )
         if interval.lower() >= 0:
             return True
         if interval.upper() < 0:
             return False
-    print(
-        f"[Green28] sign coefficient={coefficient_index} exact_fallback begin",
-        file=sys.stderr, flush=True,
-    )
-    result = bool(coefficient >= 0)
-    print(
-        f"[Green28] sign coefficient={coefficient_index} exact_fallback end result={result}",
-        file=sys.stderr, flush=True,
-    )
-    return result
+    return bool(coefficient >= 0)
 
 
 def _nonnegative(poly) -> bool:
-    for index, coefficient in enumerate(poly.list()):
-        print(
-            f"[Green28] sign polynomial_degree={poly.degree()} coefficient={index} begin",
-            file=sys.stderr, flush=True,
-        )
-        if not _coefficient_nonnegative(coefficient, index):
-            return False
-    return True
+    return all(_coefficient_nonnegative(coefficient, index)
+               for index, coefficient in enumerate(poly.list()))
 
 
 def _binary(poly) -> bool:
@@ -150,9 +170,7 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
     support = _normalize_support(exponents)
     target_q, shift = polynomial_from_support(support)
     target = target_q.change_ring(AA)
-    print("[Green28] stage=factorization begin", file=sys.stderr, flush=True)
-    factors = _real_irreducible_factors(target)
-    print("[Green28] stage=partition_search begin", file=sys.stderr, flush=True)
+    factors, rational_groups = _real_factorization_data(target_q)
     count = len(factors)
 
     positive_pairs = 0
@@ -165,9 +183,7 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
         if mask > complement:
             continue
 
-        print(f"[Green28] stage=partition mask={mask} products", file=sys.stderr, flush=True)
-        left, right = _partition_products(target, factors, mask)
-        print(f"[Green28] stage=partition mask={mask} signs", file=sys.stderr, flush=True)
+        left, right = _partition_products(target, factors, mask, rational_groups)
 
         partitions_examined += 1
         # This mask partitions the complete factor multiset returned by the
@@ -177,7 +193,6 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
         if not (_nonnegative(left) and _nonnegative(right)):
             continue
 
-        print(f"[Green28] stage=partition mask={mask} binary", file=sys.stderr, flush=True)
         positive_pairs += 1
         if not (_binary(left) and _binary(right)):
             counterexamples.append({
