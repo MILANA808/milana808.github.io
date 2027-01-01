@@ -32,14 +32,18 @@ jobs:
             sagemath/sagemath:latest \
             sage -python -m unittest discover -s research/tests -p test_green28_factorization_lab.py
       - name: Exhaustively scan all targets through degree 6
+        timeout-minutes: 8
         run: |
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
             sagemath/sagemath:latest \
-            sage -python research/green28_factorization_lab.py --max-degree 6 --output /workspace/green28-degree-6.json
+            sage -python research/green28_factorization_lab.py --max-degree 6 --output /workspace/green28-degree-6.json --checkpoint /workspace/green28-degree-6-progress.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: green28-degree-6-exact-scan
-          path: green28-degree-6.json
-          if-no-files-found: error
+          path: |
+            green28-degree-6.json
+            green28-degree-6-progress.json
+          if-no-files-found: warn

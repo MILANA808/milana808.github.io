@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
+import time
 from typing import Any, Iterable
 
 from sage.all import AA, QQ, PolynomialRing
@@ -158,32 +161,61 @@ def analyze_support(exponents: Iterable[int]) -> dict[str, Any]:
     }
 
 
-def search_all_supports(max_degree: int) -> dict[str, Any]:
-    """Search every monic 0-1 polynomial of degree <= max_degree."""
+def _write_json_atomic(path: str, payload: dict[str, Any]) -> None:
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def search_all_supports(max_degree: int, checkpoint_path: str | None = None) -> dict[str, Any]:
+    """Search every monic 0-1 target, atomically checkpointing each result."""
     if type(max_degree) is not int or max_degree < 0:
         raise ValueError("max_degree must be a nonnegative built-in integer")
 
+    expected_targets = sum(1 << (degree - 1) for degree in range(1, max_degree + 1))
     results = []
+    started = time.perf_counter()
+
+    def snapshot(complete: bool) -> dict[str, Any]:
+        counterexamples = [r for r in results if r["status"] == "COUNTEREXAMPLE"]
+        return {
+            "status": ("COUNTEREXAMPLE_FOUND" if counterexamples else
+                       "NO_COUNTEREXAMPLE_IN_BOUND" if complete else "IN_PROGRESS"),
+            "complete": complete,
+            "max_degree": max_degree,
+            "targets_examined": len(results),
+            "expected_targets": expected_targets,
+            "remaining_targets": expected_targets - len(results),
+            "elapsed_seconds": time.perf_counter() - started,
+            "counterexample_count": len(counterexamples),
+            "counterexamples": counterexamples,
+            "scope": ("complete finite search over all monic 0-1 targets up to the stated degree"
+                      if complete else "partial checkpoint; not a complete search and not evidence of absence"),
+            "results": results,
+        }
+
     for degree in range(1, max_degree + 1):
         for mask in range(1 << max(0, degree - 1)):
+            target_started = time.perf_counter()
             support = [0, degree]
-            support.extend(
-                exponent
-                for bit, exponent in enumerate(range(1, degree))
-                if (mask >> bit) & 1
+            support.extend(exponent for bit, exponent in enumerate(range(1, degree)) if (mask >> bit) & 1)
+            result = analyze_support(support)
+            result["elapsed_seconds"] = time.perf_counter() - target_started
+            results.append(result)
+            complete = len(results) == expected_targets
+            progress = snapshot(complete)
+            if checkpoint_path:
+                _write_json_atomic(checkpoint_path, progress)
+            print(
+                f"[Green28] {len(results)}/{expected_targets} targets; degree={degree}; support={support}; "
+                f"target_seconds={result['elapsed_seconds']:.3f}; elapsed_seconds={progress['elapsed_seconds']:.3f}",
+                file=sys.stderr, flush=True,
             )
-            results.append(analyze_support(support))
-
-    counterexamples = [r for r in results if r["status"] == "COUNTEREXAMPLE"]
-    return {
-        "status": "COUNTEREXAMPLE_FOUND" if counterexamples else "NO_COUNTEREXAMPLE_IN_BOUND",
-        "max_degree": max_degree,
-        "targets_examined": len(results),
-        "counterexample_count": len(counterexamples),
-        "counterexamples": counterexamples,
-        "scope": "complete finite search over all monic 0-1 targets up to the stated degree",
-        "results": results,
-    }
+    return snapshot(True)
 
 
 def main() -> None:
@@ -191,12 +223,13 @@ def main() -> None:
     parser.add_argument("--max-degree", type=int, default=6)
     parser.add_argument("--support", type=int, nargs="*", help="analyze one exponent support")
     parser.add_argument("--output", help="optional JSON output path")
+    parser.add_argument("--checkpoint", help="atomically write progress after every target")
     args = parser.parse_args()
 
     result = (
         analyze_support(args.support)
         if args.support is not None
-        else search_all_supports(args.max_degree)
+        else search_all_supports(args.max_degree, checkpoint_path=args.checkpoint)
     )
     rendered = json.dumps(result, indent=2, sort_keys=True)
     if args.output:

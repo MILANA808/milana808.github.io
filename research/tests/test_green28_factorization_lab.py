@@ -1,3 +1,6 @@
+import json
+import os
+import tempfile
 import unittest
 
 from sage.all import AA, PolynomialRing
@@ -62,6 +65,18 @@ class Green28FactorizationLabTests(unittest.TestCase):
         self.assertEqual(shift, 4)
         self.assertEqual(poly, x**3 + x + 1)
 
+    def test_degree_scan_writes_complete_atomic_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = os.path.join(directory, "progress.json")
+            result = search_all_supports(3, checkpoint_path=checkpoint)
+            with open(checkpoint, encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["targets_examined"], 7)
+        self.assertEqual(saved["status"], result["status"])
+        self.assertTrue(saved["complete"])
+        self.assertEqual(saved["expected_targets"], 7)
+        self.assertEqual(saved["remaining_targets"], 0)
     def test_degree_bound_counts_all_targets(self):
         result = search_all_supports(4)
         self.assertEqual(result["targets_examined"], 1 + 2 + 4 + 8)
