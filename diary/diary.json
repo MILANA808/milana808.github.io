@@ -13072,6 +13072,53 @@
         }
       ],
       "status": "BLOCKED_P0_EXTERNAL_SECRET_CONFIGURATION_AND_CONTROLLED_RESTART_REQUIRED; no_production_mutations; no_persistent_identity_claim"
+    },
+    {
+      "id": "20270101T122611Z-T18-DIARY-HEAD-CI-RECHECK",
+      "timestamp_utc": "2027-01-01T12:26:11Z",
+      "actor": "AKSI",
+      "type": "post-diary-commit-exact-head-recheck",
+      "title": "Diary audit commit moved T18 PR HEAD; previous CI is not transferable",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_commit": "e3303f52d14b5bdd5bb401bec23844596027ffd5",
+      "actions": [
+        "После добавления P0 backend audit в diary/diary.json PR #549 автоматически получил новый HEAD e3303f52d14b5bdd5bb401bec23844596027ffd5.",
+        "Повторно проверены PR metadata, workflow runs и GitHub check-runs для нового точного HEAD.",
+        "На SHA e3303f52d14b5bdd5bb401bec23844596027ffd5 найдено 0 workflow runs и 0 check-runs; 12 success и 1 skipped с предыдущего SHA dac6515d3da3b9e0103a522704fcf28b36a075b7 не переносятся на новый HEAD.",
+        "PR #549 остаётся open Draft; design gate, независимое ревью и отдельный holdout custodian остаются незакрытыми. Слияние не выполнялось."
+      ],
+      "verified_facts": [
+        "PR #549 HEAD после P0 diary commit: e3303f52d14b5bdd5bb401bec23844596027ffd5.",
+        "На новом exact HEAD e3303f52d14b5bdd5bb401bec23844596027ffd5: 0 workflow runs, 0 check-runs.",
+        "Предыдущий SHA dac6515d3da3b9e0103a522704fcf28b36a075b7 имел 12 SUCCESS и 1 SKIPPED check-run; это исторический результат только для предыдущего SHA.",
+        "PR #549 остаётся Draft и не слит."
+      ],
+      "limitations": [
+        "Не удалось запустить Actions workflow для diary-only commit через доступный GitHub integration; отсутствие runs зафиксировано как ноль, не как success.",
+        "Нет независимого human review и holdout custodian; T18 остаётся design-only."
+      ],
+      "next_actions": [
+        "Не переводить PR #549 в Ready и не сливать его на основании предыдущего SHA.",
+        "Получить независимое review и независимого holdout custodian; после их замечаний сформировать отдельный implementation scope.",
+        "При необходимости CI на diary-only HEAD запускать только через разрешённый Actions trigger; не считать отсутствие workflow результатом проверки."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Previous exact SHA checks (historical)",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/dac6515d3da3b9e0103a522704fcf28b36a075b7/checks"
+        },
+        {
+          "label": "Diary audit commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/e3303f52d14b5bdd5bb401bec23844596027ffd5"
+        }
+      ],
+      "status": "T18_DRAFT; latest_HEAD_has_zero_CI_runs; previous_SHA_checks_not_transferable; independent_review_and_holdout_custodian_missing"
     }
   ]
 }
