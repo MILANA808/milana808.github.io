@@ -102,26 +102,43 @@ def _partition_products(target, factors, mask):
     return left, right
 
 
-def _coefficient_nonnegative(coefficient) -> bool:
-    """Prove the sign by certified interval bounds before exact comparison.
-
-    AA comparisons normally use interval bounds first, but coefficients formed
-    by multiplying factors from different algebraic roots can force expensive
-    compositum computations when an enclosure still contains zero. Refine
-    certified interval arithmetic explicitly; only unresolved coefficients
-    use Sage's exact order comparison.
-    """
+def _coefficient_nonnegative(coefficient, coefficient_index: int) -> bool:
+    """Prove coefficient sign with certified intervals, then exact fallback."""
     for precision in (128, 256, 512, 1024):
+        print(
+            f"[Green28] sign coefficient={coefficient_index} interval_precision={precision} begin",
+            file=sys.stderr, flush=True,
+        )
         interval = coefficient.interval_fast(RealIntervalField(precision))
+        print(
+            f"[Green28] sign coefficient={coefficient_index} interval={interval}",
+            file=sys.stderr, flush=True,
+        )
         if interval.lower() >= 0:
             return True
         if interval.upper() < 0:
             return False
-    return bool(coefficient >= 0)
+    print(
+        f"[Green28] sign coefficient={coefficient_index} exact_fallback begin",
+        file=sys.stderr, flush=True,
+    )
+    result = bool(coefficient >= 0)
+    print(
+        f"[Green28] sign coefficient={coefficient_index} exact_fallback end result={result}",
+        file=sys.stderr, flush=True,
+    )
+    return result
 
 
 def _nonnegative(poly) -> bool:
-    return all(_coefficient_nonnegative(coefficient) for coefficient in poly.list())
+    for index, coefficient in enumerate(poly.list()):
+        print(
+            f"[Green28] sign polynomial_degree={poly.degree()} coefficient={index} begin",
+            file=sys.stderr, flush=True,
+        )
+        if not _coefficient_nonnegative(coefficient, index):
+            return False
+    return True
 
 
 def _binary(poly) -> bool:
