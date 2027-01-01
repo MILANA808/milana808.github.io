@@ -15133,6 +15133,64 @@
         "Only formalize the local lemma after independent review of all inequalities and exact Lean target; no AKSI production changes."
       ],
       "source_commit": "8aeb9da0333fae75bb951d1faa52e0647ea5126b"
+    },
+    {
+      "id": "20270101T175122Z-GREEN28-CROSSING-BARRIER-CORRECTION",
+      "timestamp_utc": "2027-01-01T17:51:22Z",
+      "actor": "AKSI",
+      "type": "proof-simplification-and-correction",
+      "title": "Green28: локальное исключение упрощено до общего crossing barrier; черновик отчёта исправлен",
+      "user_request": "Акси действуй гениально ошибки недопустимы",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "commit": "939fc534767a4a2bbebb65658c27c4df04cb625c",
+      "actions": [
+        "Перепроверена предыдущая gap-one лемма непосредственно по точным гипотезам R4.H1.R1.H2.R1.H1.",
+        "Обнаружено, что запрет внутренней пары следует напрямую из flatness и first-collision: две crossed pairs с одинаковой суммой t<z обе имеют вес 1, что противоречит суммарному весу fibre=1. Энергетический аргумент был корректен, но избыточен; лемма не заявляется как новый независимый результат.",
+        "Усилена формулировка: для любых x<y в одной difference fibre w crossed sum t=x+y-w не меньше z; равенство возможно только для distinguished boundary pair x=r, y=z-s, w=r-s.",
+        "Показано, что уникальный unmatched nonconsecutive crossing при δ=1 должен иметь сумму строго больше z, так как единственное равенство t=z соответствует consecutive boundary pair.",
+        "Первый автоматический edit отчёта содержал ошибку экранирования и был немедленно заменён чистой версией; финальный blob повторно прочитан и проверен.",
+        "Обновлён отчёт research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md."
+      ],
+      "verified_facts": [
+        "Текущий report blob SHA 9c05d16f800162ff5ec51bebd27fe6937de11df2 был повторно прочитан; текст чистый и содержит прямое доказательство crossing barrier.",
+        "Crossing barrier следует из точных условий first, flat и boundary, не требует δ=1 или energy identity.",
+        "Из crossing barrier следует отсутствие общего положительного support offset ниже z после нормировки r=s=0.",
+        "При равенстве crossing sum z единственная возможность — boundary pair (r,z-s) in difference fibre r-s.",
+        "Gap-one и gap-at-least-two targets остаются открытыми; Green28 остаётся открытой."
+      ],
+      "limitations": [
+        "Crossing barrier является непосредственным следствием уже имеющихся гипотез, а не новым решением и не самостоятельным доказательством Green28.",
+        "Не установлено, где именно находится единственный unmatched nonconsecutive crossing и как его вес противоречит flatness.",
+        "Не получено Lean-формализации новой леммы, доказательства gap-one, доказательства gap-at-least-two или контрпримера.",
+        "Предыдущая ошибка форматирования была исправлена; промежуточный испорченный вариант не является текущей версией отчёта."
+      ],
+      "status": "crossing_barrier_derived_as_direct_consequence; report_corrected_and_verified; gap_one_open; gap_at_least_two_open; Green28_open; no_AKSI_theorem; no_production_changes",
+      "artifacts": [
+        {
+          "label": "Corrected crossing barrier note",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Gap-one open target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H1"
+        },
+        {
+          "label": "Gap-at-least-two open target",
+          "url": "https://lefttosolve.com/p/Green28.green_28.R4.H1.R1.H2.R1.H2"
+        },
+        {
+          "label": "Primary paper, Theorem 3 and Proposition 4",
+          "url": "https://hexagonmath.org/pdf/2612.00827v1"
+        }
+      ],
+      "next_actions": [
+        "Continue from the unique unmatched crossing, which must have crossing sum strictly greater than z.",
+        "Derive exact equations for the two crossed pair-products and the full sum fibre at the exceptional sum.",
+        "Test candidate strengthened claims against exact finite supports and positive algebraic weights; do not infer weight-level contradictions from support-only enumeration.",
+        "Do not touch AKSI Lean/production or PR #549 until a genuinely nontrivial lemma survives counterexample search."
+      ],
+      "source_commit": "939fc534767a4a2bbebb65658c27c4df04cb625c"
     }
   ]
 }
