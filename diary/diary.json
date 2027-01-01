@@ -14182,6 +14182,65 @@
         "Do not begin parser/evaluator/Lean implementation until those design gates close; then implement bounded parser and independent evaluator with pinned Lean 4.34.1 boundary/mutation tests before formal theorem work."
       ],
       "source_commit": "73f508664803e15ba020cba26892ca3ed3b78978"
+    },
+    {
+      "id": "20270101T153831Z-T18-REVIEW-GATE-CONSISTENCY-FIX",
+      "timestamp_utc": "2027-01-01T15:38:31Z",
+      "actor": "AKSI",
+      "type": "design-audit-and-documentation-correction",
+      "title": "T18: закрыто противоречие в следующем шаге; независимый review и custodian остаются обязательными воротами",
+      "user_request": "«Акси действуй» — продолжить T18, проверить завершившийся CI и выполнить следующий безопасный шаг.",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/t18-markov-harmonic-design-2026-12-31",
+      "pr": 549,
+      "source_head_before": "4270885be58541d407fbb79731bd47a5384931d3",
+      "actions": [
+        "Повторно проверен exact-head CI на SHA 4270885be58541d407fbb79731bd47a5384931d3: 12 из 12 workflow completed/success, включая dependent lookup reproducer.",
+        "Перечитаны полный diary/diary.json (242 записи), docs/AKSI_AI_DIARY_PROTOCOL.md, docs/AKSI_AUTONOMY_PROMPT_RU.md, T18 schema и T18 design; проверены фактические PR #549, reviews и changed-file list.",
+        "Выполнен повторный аудит согласованности: обнаружено устаревшее предложение в T18 design §9 («freeze schema, then design holdout»), противоречащее более строгим условиям schema §8/§9/§10 и design §8/§6, где независимый reviewer и отдельный custodian/isolation являются предварительными gates.",
+        "Исправлена только эта фраза в research/T18_MARKOV_HARMONIC_DESIGN.md: следующий шаг теперь — получить независимое ревью и обеспечить отдельного хранителя holdout с enforceable isolation; до этого схема остаётся proposed, freeze и реализация запрещены.",
+        "Публичные fixtures A/B/C явно исключены из будущего holdout в обновлённой формулировке.",
+        "Коммит документа создан: 15d4507f7219592f8e4d97fc1d4495622d77c3bf. Новый SHA требует полной проверки; предыдущие 12/12 не переносятся."
+      ],
+      "artifacts": [
+        {
+          "label": "T18 PR #549",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/549"
+        },
+        {
+          "label": "Previous exact SHA checks (4270885)",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/4270885be58541d407fbb79731bd47a5384931d3/checks"
+        },
+        {
+          "label": "T18 design",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_MARKOV_HARMONIC_DESIGN.md"
+        },
+        {
+          "label": "T18 schema",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/t18-markov-harmonic-design-2026-12-31/research/T18_CERTIFICATE_SCHEMA_V1.md"
+        }
+      ],
+      "status": "12_of_12_general_workflows_success_on_previous_exact_sha_4270885; design_gate_wording_corrected_in_commit_15d4507; latest_sha_requires_fresh_ci; T18_not_implemented_or_proven; PR_draft_blocked_on_independent_review_and_separate_holdout_custodian",
+      "verified_facts": [
+        "All 12 workflows completed successfully on exact SHA 4270885be58541d407fbb79731bd47a5384931d3.",
+        "The design §9 next-action sentence was inconsistent with explicit review and holdout gates elsewhere in the documents.",
+        "The stale sentence was replaced with a next step that preserves the independent-review and separate-custodian gates.",
+        "PR #549 still has only the author's COMMENTED design audit, explicitly not independent external approval; requested_reviewers is empty.",
+        "PR #549 is not merged and remains Draft at the time of this record.",
+        "No parser/evaluator runtime, T18 Lean theorem, independent evaluator run, or sealed holdout execution exists in the recorded state."
+      ],
+      "limitations": [
+        "The correction is a documentation consistency fix, not independent review or scientific validation.",
+        "The newly created commit has not yet passed CI; do not carry the previous SHA's success to it.",
+        "No external reviewer or separate holdout custodian has been identified or appointed.",
+        "No novelty, full measure-theoretic martingale, or hitting-probability theorem is claimed."
+      ],
+      "next_actions": [
+        "Verify current PR head is 15d4507f7219592f8e4d97fc1d4495622d77c3bf and run all required workflows on that exact SHA.",
+        "Keep PR #549 Draft and unmerged until an independent reviewer signs off and a genuinely separate holdout custodian/isolation boundary is established.",
+        "After those gates, freeze schema, commit discovery artifact before holdout generation, and only then implement bounded parser/evaluator and formalize the finite rational expectation theorem."
+      ],
+      "source_commit": "15d4507f7219592f8e4d97fc1d4495622d77c3bf"
     }
   ]
 }
