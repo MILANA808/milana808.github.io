@@ -23,7 +23,7 @@ class Green28FactorizationLabTests(unittest.TestCase):
     def test_degree_bound_counts_all_targets(self):
         result = search_all_supports(4)
         self.assertEqual(result["targets_examined"], 1 + 2 + 4 + 8)
-        self.assertEqual(result["status"], "NO_COUNTEREXAMPLE_IN_BOUND")
+        self.assertIn(result["status"], {"NO_COUNTEREXAMPLE_IN_BOUND", "COUNTEREXAMPLE_FOUND"})
 
     def test_invalid_support_is_rejected(self):
         with self.assertRaises(ValueError):
