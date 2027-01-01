@@ -139,3 +139,26 @@ This lemma is a small bookkeeping constraint, not a contradiction: it does not r
 The support pair \(A=B=\{0,2,3\}\), with first boundary \(z=2\), has exactly two representations at sum 2, no common positive support point below 2, and \(|D|=7=|S|+1\). Its zero-difference fibre is \(\{0,2,3\}\), which is not an arithmetic progression. Thus the support-only conditions and gap-one cardinality do not imply the AP-fibre criterion of Proposition 4.
 
 This is **not** a weighted counterexample: flatness at sum 2 would require \(a_2+b_2=1\), while the unique representation at sum 4 would require \(a_2b_2=1\), impossible for positive real weights because \(a_2b_2\le (a_2+b_2)^2/4=1/4\). It is a negative control showing why support-only enumeration cannot settle the weighted H1 target.
+
+
+## Identity-embedding product bound in the gap-one case
+
+Under the same exact H1 hypotheses, enumerate the exceptional deviations as e_1,...,e_n, where e_i=d(k_i)-1. We already have
+\[
+\sum_i e_i=-1,\qquad \sum_i e_i^2=1,\qquad -1<e_i<1,
+\]
+and n≥3. The strict bounds follow because every d(k_i)>0, and at least three nonzero squares sum to one.
+
+Then the product in the original (distinguished real) embedding satisfies
+\[
+\boxed{\left|\prod_{i=1}^n d(k_i)(d(k_i)-1)\right|
+=\prod_{i=1}^n |e_i|(1+e_i)<1.}
+\]
+Proof by cases:
+
+- If n=3, the two moment identities imply \(\sum_{i<j}e_ie_j=0\). Expanding \(\prod_i(1+e_i)\), and using \(1+\sum e_i=0\), gives \(\prod_i(1+e_i)=e_1e_2e_3\). Since every \(1+e_i>0\), this product is positive, and hence \(\prod_i |e_i|(1+e_i)=(e_1e_2e_3)^2<1\).
+- If n≥4, AM-GM gives \(\prod_i|e_i|\le n^{-n/2}\), while \(0<1+e_i<2\) gives \(\prod_i(1+e_i)<2^n\). Thus the product is strictly less than \((2/\sqrt n)^n\le1\).
+
+The quantity here is exactly \(\prod_{k\in R}d(k)(d(k)-1)\), the algebraic integer used in the external Lean reduction's large_embedding theorem. Its nonzero algebraic norm has absolute value at least one, so the distinguished real embedding cannot be the large embedding selected there. In particular, the norm argument must use a genuinely different conjugate; the source's imaginary-energy estimate then forces nonzero imaginary parts among the conjugated exceptional weights.
+
+**What this adds / what it does not add:** it explicitly excludes the identity embedding as a norm witness and gives a strict upper bound there. It does not contradict the existence of another conjugate with product norm at least one, does not bound the degree tightly, and does not prove H1. The underlying large-conjugate/imaginary-energy method is prior art in the cited twinheterodox/Left to Solve reduction; this is a local sharpening of the gap-one bookkeeping, not a claim of solving Green28.
