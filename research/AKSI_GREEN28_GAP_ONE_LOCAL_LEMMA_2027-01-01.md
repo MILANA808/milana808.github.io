@@ -669,3 +669,8 @@ A separate clean PR, based directly on current main, now contains an exact SageM
 For a fixed monic 0-1 target R in Q[x], the intended algorithm obtains all exact roots in QQbar, groups real roots into linear factors and nonreal conjugate pairs into real quadratic factors over AA, and enumerates every assignment of these real-irreducible factor copies to monic P and Q. It checks P,Q coefficientwise for nonnegativity and 0-1 membership using exact algebraic comparisons. This is exhaustive for the fixed target if the SageMath root and coercion operations behave as specified. The degree-bounded driver enumerates every monic 0-1 target up to the supplied degree.
 
 **Critical boundary:** no SageMath execution has been completed in this session. The dedicated workflow is present, but no workflow run or status check was returned for the PR head at the time of this entry. Therefore the code is committed for review, not yet validated as a working instrument. A bounded no-counterexample result would not prove the unbounded conjecture; a counterexample must be independently checked from exact coefficients.
+
+
+### Runtime validation update — 2027-01-01T21:21:30Z
+
+The dedicated SageMath workflow has now executed the five regression tests successfully twice. The first completed run was workflow 53201115867, job 164748253375; its log reports 5 tests and OK. On the updated PR head, workflow 53201269810 has also completed the same test step successfully. The extended degree-8 exhaustive scan in that second run remains in progress; its artifact has not yet been produced. Do not report a degree-8 mathematical search result until the workflow completes and the JSON artifact is inspected.
