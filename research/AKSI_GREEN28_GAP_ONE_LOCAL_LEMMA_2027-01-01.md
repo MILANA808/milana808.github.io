@@ -232,3 +232,23 @@ so the imaginary energy is \(I=2v^2>111/20=5.55\). The large-product condition i
 In particular the external inequalities \(3\le4I\) and \(9\le(2+2I)(1+2I)\) both hold with a wide margin for \(r=3,\delta=1\).
 
 This is an **arithmetic negative control only**, not a weighted-dice example and not a counterexample to Green28: no supports A,B or original atom weights a,b have been constructed. Its conclusion is methodological but important: the moment identities, integrality, product norm, and the two scalar imaginary-energy inequalities cannot alone eliminate the three-fibre branch. A successful proof must exploit additional incidence/first-collision structure of the original supports and weights.
+
+## First-collision refinement when |R|=3
+
+Normalize the least labels to r=s=0. The boundary sum z has exactly the two representations (0,z) and (z,0), so flatness gives
+\[a_z+b_z=1,\qquad 0<a_z,b_z<1.\]
+Both boundary weights are algebraic integers by the exact H1 hypotheses. The difference fibre at zero contains (0,0) and (z,z), hence
+\[u:=d(0)\ge 1+a_zb_z>1.\]
+Under |R|=3, the signed-deviation lemma says there is exactly one exceptional weight above one and exactly two below one. Therefore u is the unique weight above one; write the other two as v,w∈(0,1). The three-fibre symmetric identities yield
+\[u+v+w=2,\qquad uv+uw+vw=1.\]
+Consequently
+\[v+w=2-u,\qquad vw=1-u(2-u)=(u-1)^2.\]
+The discriminant of the quadratic with roots v,w is
+\[(v-w)^2=(2-u)^2-4(u-1)^2=u(4-3u).\]
+Since v,w are distinct (the cubic discriminant is nonzero), this gives
+\[\boxed{1<u<4/3,\qquad p=uvw=u(u-1)^2.}\]
+Moreover the first-collision boundary pair contributes a_z b_z to d(0), so
+\[\boxed{0<a_zb_z\le u-1.}\]
+This is a genuine use of the distinguished difference fibre and the first-collision boundary weights, beyond the scalar cubic identities. It is still not a contradiction: the inequalities do not yet exclude a positive algebraic-integer boundary pair or realize the other support fibres. The next target is to combine the complementary algebraic integers a_z and b_z with the two subunit exceptional fibres and the full flat sum-fibre equations.
+
+All of this remains an on-paper deduction under the exact H1 assumptions. No Lean theorem or CI check is claimed.
