@@ -15186,13 +15186,13 @@
         }
       ],
       "next_actions": [
-        "Continue from the unique unmatched crossing, which must have crossing sum strictly greater than z.",
+        "Continue from the net crossing imbalance after z; do not identify a unique unmatched crossing. Derive aggregate weighted constraints for all crossing pairs.",
         "Derive exact equations for the two crossed pair-products and the full sum fibre at the exceptional sum.",
         "Test candidate strengthened claims against exact finite supports and positive algebraic weights; do not infer weight-level contradictions from support-only enumeration.",
         "Do not touch AKSI Lean/production or PR #549 until a genuinely nontrivial lemma survives counterexample search."
       ],
       "source_commit": "939fc534767a4a2bbebb65658c27c4df04cb625c",
-      "superseded_note": "The original next_actions about a unique unmatched crossing were superseded by diary entry 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION; δ is a net defect, not a unique pair."
+      "superseded_note": "All unique-unmatched-crossing next-step language is superseded by 20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION; the defect is net, not a unique pair."
     },
     {
       "id": "20270101T175159Z-GREEN28-CROSSING-COUNT-CORRECTION",
