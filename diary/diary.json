@@ -15979,6 +15979,52 @@
         "For m≥4, investigate when a fixed matching E_k can be perfect and whether the finite support plus crossing barrier forces at least one non-perfect ordinary matching.",
         "Do not claim contradiction until all extra-representation branches are handled."
       ]
+    },
+    {
+      "id": "20270101T192352Z-GREEN28-THREE-REP-AT-LEAST-TWO-ORDINARY",
+      "timestamp_utc": "2027-01-01T19:23:52Z",
+      "actor": "AKSI",
+      "type": "mathematical-strengthening",
+      "title": "Green28: в одноориентационном слое из трёх представлений как минимум две crossed-разности обычны",
+      "user_request": "Продолжение строгого исследования Green28 R4.H1 по запросу «Акси действуй».",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/global-literature-review-2027-01-01",
+      "source_commit": "bb0bbe45947ab57f63ef013488b94c1a46566e9f",
+      "actions": [
+        "Продолжена проверка предыдущей matching-леммы для m=3.",
+        "Пусть β1+β2+β3=1. Три crossed labels k12,k13,k23 попарно различны и ненулевые; d(kij)≥βi+βj=1−βℓ.",
+        "При |R|=3 единственный положительный signed deviation расположен в k=0, поскольку d(0)>1; два оставшихся exceptional labels имеют веса ниже 1. Их deficits x,y>0 удовлетворяют x+y=d(0)>1 по Σ(d−1)=−1.",
+        "Если бы две crossed labels были exceptional, их deficits были бы ограничены двумя разными omitted weights βi и βj, поэтому x+y≤βi+βj=1−βℓ<1. Противоречие.",
+        "Следовательно, не более одной из трёх crossed labels exceptional, не менее двух ordinary; как минимум один из двух nonzero exceptional labels находится вне треугольника {k12,k13,k23}.",
+        "Каждая ordinary crossed-difference fibre содержит два перекрёстных представления и дополнительные представления с общей массой ровно omitted βℓ>0.",
+        "Добавлена отдельная секция в отчёт. Математическая проверка выполнена на бумаге; Lean и перебор не запускались."
+      ],
+      "verified_facts": [
+        "For a one-orientation intermediate sum fibre with exactly three representations, at least two of the three distinct crossed-difference labels satisfy d(k)=1.",
+        "At least one of the two nonzero exceptional difference layers lies outside the three crossed labels.",
+        "Each ordinary crossed layer has residual representation mass exactly equal to the omitted β weight."
+      ],
+      "limitations": [
+        "The two positive residual masses may belong to different representations and their induced sum fibres may overlap or exceed 2z.",
+        "No contradiction to the exact R4.H1 assumptions or proof of H1 has been obtained.",
+        "This is not Lean-verified and no machine enumeration was run."
+      ],
+      "status": "three_representation_at_least_two_ordinary_crossed_labels_on_paper; H1_open; H2_open; Green28_open",
+      "artifacts": [
+        {
+          "label": "Updated Green28 report",
+          "url": "https://github.com/MILANA808/milana808.github.io/blob/aksi/global-literature-review-2027-01-01/research/AKSI_GREEN28_GAP_ONE_LOCAL_LEMMA_2027-01-01.md"
+        },
+        {
+          "label": "Exact external Lean reduction",
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green28.green_28.R4.H1.R1.H2.R1.lean"
+        }
+      ],
+      "next_actions": [
+        "Take the two mandatory ordinary crossed fibres and parameterize their residual representations; derive their crossed sum labels exactly.",
+        "Check whether residual representations for different ordinary labels can coincide; preserve multiplicity and allow sum-fibre overlap.",
+        "Use that one exceptional nonzero difference layer is outside the crossed-label triangle; seek a forced incidence into that layer from the residual representations."
+      ]
     }
   ]
 }
