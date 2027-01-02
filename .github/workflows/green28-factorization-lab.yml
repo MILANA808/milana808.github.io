@@ -9,7 +9,9 @@ on:
   push:
     paths:
       - "research/green28_factorization_lab.py"
-      - "research/verify_green28_degree6.py"\n      - "research/verify_green28_flint.c"\n      - "research/verify_green28_flint.py"
+      - "research/verify_green28_degree6.py"
+      - "research/verify_green28_flint.c"
+      - "research/verify_green28_flint.py"
       - "research/run_green28_scan.py"
       - "research/tests/test_green28_factorization_lab.py"
       - ".github/workflows/green28-factorization-lab.yml"
@@ -17,6 +19,8 @@ on:
     paths:
       - "research/green28_factorization_lab.py"
       - "research/verify_green28_degree6.py"
+      - "research/verify_green28_flint.c"
+      - "research/verify_green28_flint.py"
       - "research/run_green28_scan.py"
       - "research/tests/test_green28_factorization_lab.py"
       - ".github/workflows/green28-factorization-lab.yml"
