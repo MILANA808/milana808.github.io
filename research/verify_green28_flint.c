@@ -496,6 +496,13 @@ int main(void)
                 return 2;
             }
         }
+        /* Flush before entering expensive algebraic arithmetic so a timeout
+         * identifies the last support, even when the process is killed. */
+        fprintf(stderr, "FLINT starting support:");
+        for (i = 0; i < support_count; i++)
+            fprintf(stderr, " %ld", support[i]);
+        fprintf(stderr, "\n");
+        fflush(stderr);
         if (!process_support(support, support_count, &factor_count, &partitions,
                              &nonnegative_pairs, &counterexamples)) {
             fprintf(stderr, "FLINT exact verification failed for support");
