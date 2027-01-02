@@ -226,7 +226,11 @@ static int factor_rational_polynomial(
     qqbar_init(four_constant);
     qqbar_init(discriminant);
 
+    fprintf(stderr, "[stage] qqbar root isolation begin degree=%ld\n", degree);
+    fflush(stderr);
     qqbar_roots_fmpz_poly(roots, rational_polynomial, QQBAR_ROOTS_IRREDUCIBLE);
+    fprintf(stderr, "[stage] qqbar root isolation done degree=%ld\n", degree);
+    fflush(stderr);
 
     for (i = 0; i < degree && ok; i++) {
         if (used[i])
@@ -343,7 +347,11 @@ static int process_support(
         fmpz_poly_set_coeff_si(target, support[i], 1);
     }
 
+    fprintf(stderr, "[stage] rational factorization begin degree=%ld\n", degree);
+    fflush(stderr);
     fmpz_poly_factor(rational_factorization, target);
+    fprintf(stderr, "[stage] rational factorization done factors=%ld\n", rational_factorization->num);
+    fflush(stderr);
     if (!fmpz_is_one(&rational_factorization->c)) {
         ok = 0;
         goto cleanup;
