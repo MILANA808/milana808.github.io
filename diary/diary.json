@@ -12958,6 +12958,41 @@
         }
       ],
       "status": "p0_signing_identity_revalidated; generic_live_smoke_green_but_does_not_test_signing_mode; waiting_for_owner_managed_persistent_key_configuration_and_authorized_restart_continuity"
+    },
+    {
+      "id": "20270102T133031Z-221",
+      "timestamp_utc": "2027-01-02T13:30:31Z",
+      "actor": "AKSI",
+      "type": "diagnostic",
+      "title": "Green28: FLINT timeout локализован до стадии после root isolation",
+      "actions": [
+        "Проверены логи run 53287732143, job 165024934612. Sage tests и exhaustive scan success; FLINT timeout на 33/255 support (0,1,6) после 32 завершённых целей.",
+        "В PR #554 добавлена диагностическая трассировка pairing, real part, abs2, discriminant и partition mask; commit 1d9174fea060f2468490cf0c91d45765c889935b."
+      ],
+      "verified_facts": [
+        "Предыдущий HEAD 79a3e5dc18780bfc61a3d7882eb362754ce94eb2; root isolation done перед timeout. Это не доказывает конкретную причину зависания.",
+        "Новый HEAD на момент проверки не имел найденных workflow runs; результат CI неизвестен."
+      ],
+      "hypotheses": [
+        "Задержка в точной алгебраической операции после root isolation; конкретная операция пока не установлена."
+      ],
+      "limitations": [
+        "Независимая FLINT проверка всех 255 целей не завершена. Не сливать PR #554."
+      ],
+      "artifacts": [
+        {
+          "label": "Failed run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53287732143"
+        },
+        {
+          "label": "Instrumentation",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/1d9174fea060f2468490cf0c91d45765c889935b"
+        }
+      ],
+      "next_actions": [
+        "Проверить CI нового SHA и последний диагностический маркер; не повышать timeout без локализации.",
+        "Сохранить требование 255/255, zero mismatches и все gates."
+      ]
     }
   ]
 }
