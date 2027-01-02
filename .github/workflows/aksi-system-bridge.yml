@@ -1,0 +1,28 @@
+name: AKSI System Bridge v2
+
+on:
+  pull_request:
+    paths:
+      - "bridge/aksi-system-bridge.js"
+      - "tests/aksi-system-bridge.test.cjs"
+      - ".github/workflows/aksi-system-bridge.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bridge/aksi-system-bridge.js"
+      - "tests/aksi-system-bridge.test.cjs"
+      - ".github/workflows/aksi-system-bridge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  system-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test bridge orchestration and safe recovery
+        run: node tests/aksi-system-bridge.test.cjs

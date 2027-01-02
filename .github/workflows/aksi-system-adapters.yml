@@ -1,0 +1,27 @@
+name: AKSI System Adapter Integration
+
+on:
+  pull_request:
+    paths:
+      - "aksi-system-adapters.js"
+      - "bridge/aksi-system-bridge.js"
+      - "aksi-math-intelligence.js"
+      - "aksi-polynomial-proof.js"
+      - "aksi-bot.js"
+      - "bot.html"
+      - "tests/aksi-system-adapters.test.cjs"
+      - ".github/workflows/aksi-system-adapters.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test shared bridge integration
+        run: node tests/aksi-system-adapters.test.cjs
