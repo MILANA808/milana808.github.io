@@ -77,31 +77,35 @@ def main() -> int:
     if individual_mismatches:
         raise SystemExit(json.dumps(individual_mismatches, sort_keys=True))
 
-    stdin_payload = "".join(
-        str(len(support)) + " " + " ".join(map(str, support)) + "\n"
-        for support in expected_supports
-    )
-    completed = subprocess.run(
-        [str(args.binary.resolve())],
-        input=stdin_payload,
-        text=True,
-        capture_output=True,
-        check=False,
-        timeout=3600,
-    )
-    if completed.returncode != 0:
-        raise SystemExit(
-            "FLINT verifier failed: "
-            + completed.stderr[-12000:]
-            + "\nstdout tail:\n"
-            + completed.stdout[-4000:]
-        )
-
-    lines = [line.split() for line in completed.stdout.splitlines() if line.strip()]
-    if len(lines) != expected_count:
-        raise SystemExit(
-            f"FLINT emitted {len(lines)} result rows; expected {expected_count}"
-        )
+    # Run each support independently. A single expensive algebraic operation
+    # must not hide which target failed or block the entire batch indefinitely.
+    lines = []
+    for index, support in enumerate(expected_supports, 1):
+        payload = str(len(support)) + " " + " ".join(map(str, support)) + "\n"
+        print(f"FLINT starting {index}/{expected_count}: {support}", flush=True)
+        try:
+            completed = subprocess.run(
+                [str(args.binary.resolve())],
+                input=payload,
+                text=True,
+                capture_output=True,
+                check=False,
+                timeout=60,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise SystemExit(
+                f"FLINT timeout at target {index}/{expected_count}: {support}; "
+                f"completed {len(lines)} targets; verification incomplete"
+            ) from exc
+        if completed.returncode != 0:
+            raise SystemExit(
+                f"FLINT failed at target {index}/{expected_count}: {support}: "
+                + completed.stderr[-12000:]
+            )
+        rows = [line.split() for line in completed.stdout.splitlines() if line.strip()]
+        if len(rows) != 1:
+            raise SystemExit(f"FLINT emitted {len(rows)} rows for {support}; expected one")
+        lines.append(rows[0])
 
     verified = []
     mismatches = []
