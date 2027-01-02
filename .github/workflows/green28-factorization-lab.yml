@@ -47,13 +47,6 @@ jobs:
             -w /workspace \
             sagemath/sagemath:latest \
             sage -python research/run_green28_scan.py --max-degree 8 --output /workspace/green28-degree-8.json --checkpoint /workspace/green28-degree-8-progress.json --per-target-dir /workspace/green28-degree-8-targets --per-target-timeout 30
-      - name: Independently verify degree-eight result via complex-root isolation
-        run: |
-          docker run --rm \
-            -v "$PWD:/workspace" \
-            -w /workspace \
-            sagemath/sagemath:latest \
-            sage -python research/verify_green28_degree6.py --input /workspace/green28-degree-8.json --output /workspace/green28-degree-8-independent-verification.json --max-degree 8
       - name: Independently verify all targets with FLINT qqbar
         timeout-minutes: 45
         run: |
@@ -67,6 +60,13 @@ jobs:
               test -f "$SAGE_LOCAL/include/flint/qqbar.h"
               gcc -std=c11 -O2 -Wall -Wextra -Werror -I"$SAGE_LOCAL/include" research/verify_green28_flint.c -o /workspace/green28-flint-verifier -L"$SAGE_LOCAL/lib" -Wl,-rpath,"$SAGE_LOCAL/lib" -lflint -lmpfr -lgmp
               python3 research/verify_green28_flint.py --input /workspace/green28-degree-8.json --per-target-dir /workspace/green28-degree-8-targets --binary /workspace/green28-flint-verifier --output /workspace/green28-degree-8-flint-independent-verification.json --max-degree 8'
+      - name: Independently verify degree-eight result via complex-root isolation
+        run: |
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            sagemath/sagemath:latest \
+            sage -python research/verify_green28_degree6.py --input /workspace/green28-degree-8.json --output /workspace/green28-degree-8-independent-verification.json --max-degree 8
       - name: Validate independent verifier JSON artifacts
         run: |
           python -m json.tool green28-degree-8-independent-verification.json > /dev/null
