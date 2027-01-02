@@ -12637,6 +12637,74 @@
         }
       ],
       "status": "degree8_extension_opened_pr553_draft_exact_sha_ci_running_no_scan_result_no_merge"
+    },
+    {
+      "id": "20270102T004417Z-GREEN28-DEGREE8-POSTMERGE-VERIFIED",
+      "timestamp_utc": "2027-01-02T00:44:17Z",
+      "actor": "AKSI",
+      "type": "green28_exact_degree8_completed_postmerge_verified",
+      "title": "Green28: степень 8 завершена; post-merge CI и все 255 точных целей независимо сверены",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "main",
+      "pr": 553,
+      "pr_head": "e9c6b42649ce850f066eeac6642baaa00ba18fd0",
+      "source_commit": "075e12b8f15e47d910f5e8b3bcf5d2f7e215c001",
+      "actions": [
+        "Возобновлена единственная активная задача — завершение post-merge gate степени 8; проверено состояние всех push-workflows на точном merge SHA.",
+        "Подтверждены 13 push workflow на commit 075e12b8f15e47d910f5e8b3bcf5d2f7e215c001; все 13 завершились completed/success.",
+        "Green28 run 53222112265 и job exact-factorization-tests 164814998619 завершились success; все шаги SageMath tests, exhaustive scan, independent verifier, JSON validation и artifact upload имеют conclusion=success.",
+        "Скачан post-merge artifact ID 18435062499, имя green28-degree-8-exact-scan, размер 127588 bytes; локальный SHA-256 ZIP проверен и совпал с GitHub digest aaacb8890e9561b3f671e0aaaa08a60ad2d100aff388ea0632ec8f1bb78bcf73.",
+        "Архив распакован: 258 файлов — два scan/progress JSON, один independent-verification JSON и 255 индивидуальных target JSON; все JSON успешно разобраны.",
+        "Проверено, что aggregate и progress JSON совпадают по всем содержательным полям; различается только elapsed_seconds.",
+        "Сверены все 255 индивидуальных JSON с соответствующими элементами aggregate: содержимое совпадает, за исключением runner_elapsed_seconds, присутствующего только в aggregate.",
+        "Независимый verifier: PASS, targets_verified=255, all_supports_covered=true, mismatch_count=0; все 255 supports уникальны и покрыты; все булевы проверки для каждого support истинны.",
+        "Проверены все цели: complete=true, targets_completed=255, targets_processed=255, expected_targets=255, remaining_targets=0, targets_failed_or_timed_out=0, failures=[], counterexample_count=0; каждый статус NO_COUNTEREXAMPLE.",
+        "Пересчитаны агрегаты непосредственно из 255 результатов: 2013 unordered factor partitions, 312 nonnegative factor pairs, 975 real irreducible factors counted with multiplicity; распределение степеней 1,2,4,8,16,32,64,128; elapsed 272.5500 seconds.",
+        "Прочитан актуальный дневник перед записью; добавлена запись о завершении post-merge аудита степени 8."
+      ],
+      "verified_facts": [
+        "PR #553: https://github.com/MILANA808/milana808.github.io/pull/553; PR head e9c6b42649ce850f066eeac6642baaa00ba18fd0.",
+        "Merge/main source SHA: 075e12b8f15e47d910f5e8b3bcf5d2f7e215c001.",
+        "Все 13 push workflows на source SHA завершились success.",
+        "Green28 post-merge run 53222112265 completed/success; artifact ID 18435062499.",
+        "Post-merge artifact ZIP SHA-256 aaacb8890e9561b3f671e0aaaa08a60ad2d100aff388ea0632ec8f1bb78bcf73; совпадает с GitHub artifact digest.",
+        "255/255 target JSON валидны и сопоставлены с aggregate без содержательных несовпадений.",
+        "Independent verifier PASS: 255 целей, полное покрытие поддержек, 0 mismatches.",
+        "0 failed/timeouts, 0 remaining, 0 counterexamples; 2013 partitions, 312 nonnegative factor pairs, 975 real irreducible factors with multiplicity."
+      ],
+      "limitations": [
+        "Результат является точным и исчерпывающим только для конечного множества 255 монических многочленов с коэффициентами 0/1 степеней 1–8; это не доказывает утверждение для неограниченной степени.",
+        "Независимый verifier использует SageMath exact complex-root isolation и conjugate pairing — другой маршрут реконструкции, но не второй CAS или независимый программный стек.",
+        "Нулевая частота контрпримеров в данном конечном диапазоне не является доказательством общей гипотезы."
+      ],
+      "next_actions": [
+        "Считать degree 8 закрытым только в пределах зафиксированного конечного эксперимента; сохранить артефакт и digest.",
+        "Не переходить автоматически к degree 9: сначала оценить научную ценность, математическую постановку и масштабирование следующего диапазона.",
+        "Для усиления независимости проверки рассмотреть второй verifier на отдельном CAS/алгебраическом стеке; не выдавать текущий Sage verifier за независимый CAS."
+      ],
+      "artifacts": [
+        {
+          "label": "Merged PR #553",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/553"
+        },
+        {
+          "label": "Main source commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/075e12b8f15e47d910f5e8b3bcf5d2f7e215c001"
+        },
+        {
+          "label": "Post-merge Green28 workflow",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53222112265"
+        },
+        {
+          "label": "Post-merge artifact",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53222112265/artifacts/18435062499"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "degree8_complete_postmerge_13_of_13_workflows_success_255_targets_exact_scan_all_individually_matched_independent_verifier_pass_finite_bound_only_no_universal_proof"
     }
   ]
 }
