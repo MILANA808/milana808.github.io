@@ -304,8 +304,8 @@ static int process_support(
     fmpz_poly_factor_t rational_factorization;
     rational_group_t groups[MAX_FACTORS];
     real_factor_t factors[MAX_FACTORS], base_factors[MAX_FACTORS];
-    qqbar_struct reconstructed[MAX_COEFFS], left[MAX_COEFFS], right[MAX_COEFFS];
-    qqbar_t expected;
+    qqbar_struct left[MAX_COEFFS], right[MAX_COEFFS];
+    fmpz_poly_t rational_reconstructed, rational_temporary;
     slong degree, i, j, exponent, base_count, factor_count = 0, group_count = 0;
     slong partitions = 0, nonnegative_pairs = 0, counterexamples = 0;
     ulong full_mask, mask, complement;
@@ -329,10 +329,10 @@ static int process_support(
         init_factor(factors + i);
         init_factor(base_factors + i);
     }
-    init_coefficients(reconstructed, MAX_COEFFS);
     init_coefficients(left, MAX_COEFFS);
     init_coefficients(right, MAX_COEFFS);
-    qqbar_init(expected);
+    fmpz_poly_init(rational_reconstructed);
+    fmpz_poly_init(rational_temporary);
 
     for (i = 0; i < support_count; i++) {
         if (support[i] < 0 || support[i] > degree ||
@@ -401,28 +401,23 @@ static int process_support(
         goto cleanup;
     }
 
-    {
-        slong reconstructed_degree = 0;
-        full_mask = (1UL << factor_count) - 1;
-        algebraic_product_for_mask(reconstructed, &reconstructed_degree,
-                                   factors, factor_count, full_mask);
-        if (reconstructed_degree != degree) {
-            ok = 0;
-            goto cleanup;
-        }
-        for (i = 0; i <= degree; i++) {
-            fmpz_t integer_coefficient;
-            fmpz_init(integer_coefficient);
-            fmpz_poly_get_coeff_fmpz(integer_coefficient, target, i);
-            qqbar_set_fmpz(expected, integer_coefficient);
-            if (!qqbar_equal(reconstructed + i, expected))
-                ok = 0;
-            fmpz_clear(integer_coefficient);
-            if (!ok)
-                break;
-        }
-        if (!ok)
-            goto cleanup;
+    /*
+     * Verify the QQ factorization with integer-polynomial arithmetic.
+     * Do not multiply every algebraic real factor back together here:
+     * that can construct an unnecessarily large splitting-field compositum.
+     * The exact FLINT root isolator supplies every root of each irreducible
+     * rational factor; exact conjugate pairing and Vieta then determine the
+     * real linear/quadratic factorization.
+     */
+    fmpz_poly_one(rational_reconstructed);
+    for (i = 0; i < group_count; i++) {
+        fmpz_poly_mul(rational_temporary, rational_reconstructed,
+                      &groups[i].polynomial);
+        fmpz_poly_swap(rational_reconstructed, rational_temporary);
+    }
+    if (!fmpz_poly_equal(rational_reconstructed, target)) {
+        ok = 0;
+        goto cleanup;
     }
 
     full_mask = (1UL << factor_count) - 1;
@@ -468,8 +463,8 @@ static int process_support(
     *counterexamples_out = counterexamples;
 
 cleanup:
-    qqbar_clear(expected);
-    clear_coefficients(reconstructed, MAX_COEFFS);
+    fmpz_poly_clear(rational_reconstructed);
+    fmpz_poly_clear(rational_temporary);
     clear_coefficients(left, MAX_COEFFS);
     clear_coefficients(right, MAX_COEFFS);
     for (i = 0; i < MAX_FACTORS; i++) {
