@@ -12769,6 +12769,68 @@
         }
       ],
       "status": "experimental_flint_verifier_pr554_open_exact_head_ci_running_sage_tests_pass_scan_running_flint_not_yet_executed_no_merge"
+    },
+    {
+      "id": "20270102T011103Z-GREEN28-FLINT-VERIFIER-OPTIMIZED-HEAD",
+      "timestamp_utc": "2027-01-02T01:11:03Z",
+      "actor": "AKSI",
+      "type": "green28_flint_verifier_algorithm_refined_exact_head_ci_running",
+      "title": "Green28: FLINT verifier оптимизирован; новая версия проверяется на точном SHA",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/green28-flint-independent-verifier-2027-01-02",
+      "pr": 554,
+      "pr_head": "08e2aae83484750eeb60a88262b1bd1e272266e6",
+      "base_branch": "main",
+      "base_sha": "9633335044ebc865258ecea2b506456d2d6d62fc",
+      "actions": [
+        "После ревизии алгоритма выявлен риск ненужного перемножения всех алгебраических факторов в одном splitting-field compositum. Этот шаг удалён до FLINT запуска.",
+        "Вместо полного алгебраического произведения теперь точно реконструируется факторизация над Z через FLINT fmpz_poly arithmetic; полные корни каждого рационального неприводимого множителя изолируются FLINT QQbar; точное сопряжённое спаривание, проверка отрицательного дискриминанта и теорема Виета дают разложение над R.",
+        "Сохранены точные FLINT-произведения только для частичных rational-group subsets, где коэффициенты действительно алгебраические; полные рациональные группы проверяются целочисленным fast path.",
+        "Python driver изменён так, чтобы независимо сопоставлять counterexample counts/statuses даже если обе реализации обнаружат контрпример; подтверждённый контрпример приводит к явному fail для no-counterexample acceptance.",
+        "FLINT verifier переставлен перед более долгой Sage complex-root cross-check, чтобы сначала получить независимый результат и сократить время диагностики.",
+        "Повторно прочитаны изменённые C/Python/workflow файлы; статически подтверждены удаление полного compositum product, наличие exact rational reconstruction, симметричная проверка статусов и порядок FLINT-before-Sage.",
+        "PR #554 head обновлён до 08e2aae83484750eeb60a88262b1bd1e272266e6; прежний run 53225952526 отменён во время Sage verifier из-за обновления head. Это не математическая ошибка.",
+        "Новый exact-head run 53226580342 / job 164829588343: SageMath tests success; exhaustive degree-8 scan success; FLINT qqbar verifier in_progress; Sage complex-root verifier и artifact validation pending."
+      ],
+      "verified_facts": [
+        "PR #554 remains Draft and unmerged: https://github.com/MILANA808/milana808.github.io/pull/554.",
+        "Current exact PR head SHA: 08e2aae83484750eeb60a88262b1bd1e272266e6.",
+        "Current Green28 run: https://github.com/MILANA808/milana808.github.io/actions/runs/53226580342; job ID 164829588343.",
+        "On the current run, exact SageMath tests and exhaustive scan through degree 8 have conclusion=success.",
+        "At diary timestamp, FLINT qqbar verifier step is in_progress; Sage complex-root verifier, JSON validation and artifact upload have not completed.",
+        "PR remains experimental; no independent FLINT result has been claimed and no merge has been performed."
+      ],
+      "limitations": [
+        "FLINT C verifier has not yet completed; its exact results, runtime and artifact are unknown.",
+        "The existing Sage complex-root verifier has not yet run on the current head.",
+        "No post-merge checks exist for PR #554 because it has not been merged."
+      ],
+      "next_actions": [
+        "Continue polling run 53226580342; inspect logs and verifier JSON once the job completes.",
+        "Require FLINT to verify all 255 supports, zero mismatches against Sage, and zero confirmed counterexamples; compare factor counts, partition counts and nonnegative pairs per target.",
+        "Require the existing Sage complex-root verifier, JSON validation, artifact upload and every mandatory PR workflow to succeed on the same exact SHA.",
+        "Inspect the downloaded artifact, file count, every target JSON, aggregate totals and SHA256 before considering merge.",
+        "Only after all PR gates are green, merge if still mergeable, then repeat post-merge exact-SHA CI and artifact verification before closing this research stage."
+      ],
+      "artifacts": [
+        {
+          "label": "Draft PR #554",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/554"
+        },
+        {
+          "label": "Current exact-head workflow run",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53226580342"
+        },
+        {
+          "label": "Current PR head commit",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/08e2aae83484750eeb60a88262b1bd1e272266e6"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "optimized_flint_verifier_pr554_exact_head_ci_running_sage_tests_and_scan_success_flint_in_progress_no_independent_result_no_merge"
     }
   ]
 }
