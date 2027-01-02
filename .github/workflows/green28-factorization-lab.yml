@@ -58,9 +58,10 @@ jobs:
             -w /workspace \
             sagemath/sagemath:latest \
             bash -lc 'set -euo pipefail
-              test -f /usr/include/flint/qqbar.h
               command -v gcc
-              gcc -std=c11 -O2 -Wall -Wextra -Werror research/verify_green28_flint.c -o /workspace/green28-flint-verifier -lflint -lmpfr -lgmp
+              SAGE_LOCAL="$(sage -c "from sage.env import SAGE_LOCAL; print(SAGE_LOCAL)" | tail -n 1)"
+              test -f "$SAGE_LOCAL/include/flint/qqbar.h"
+              gcc -std=c11 -O2 -Wall -Wextra -Werror -I"$SAGE_LOCAL/include" research/verify_green28_flint.c -o /workspace/green28-flint-verifier -L"$SAGE_LOCAL/lib" -Wl,-rpath,"$SAGE_LOCAL/lib" -lflint -lmpfr -lgmp
               python3 research/verify_green28_flint.py --input /workspace/green28-degree-8.json --per-target-dir /workspace/green28-degree-8-targets --binary /workspace/green28-flint-verifier --output /workspace/green28-degree-8-flint-independent-verification.json --max-degree 8'
       - name: Validate independent verifier JSON artifacts
         run: |
