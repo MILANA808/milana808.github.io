@@ -48,8 +48,9 @@ def main() -> int:
         raise SystemExit("engine report contains failed or timed-out targets")
     if report.get("remaining_targets") != 0:
         raise SystemExit("engine report still has remaining targets")
-    if report.get("counterexample_count") != 0:
-        raise SystemExit("engine report already contains a counterexample")
+    engine_counterexamples = report.get("counterexamples", [])
+    if report.get("counterexample_count") != len(engine_counterexamples):
+        raise SystemExit("engine aggregate counterexample count is inconsistent")
 
     engine_results = {}
     for item in report.get("results", []):
@@ -138,9 +139,11 @@ def main() -> int:
                 flint_result["counterexamples"]
                 == len(engine["counterexamples"])
             ),
-            "no_counterexample": (
-                flint_result["counterexamples"] == 0
-                and engine["status"] == "NO_COUNTEREXAMPLE"
+            "status_agreement": (
+                (flint_result["counterexamples"] == 0
+                 and engine["status"] == "NO_COUNTEREXAMPLE")
+                or (flint_result["counterexamples"] > 0
+                    and engine["status"] == "COUNTEREXAMPLE")
             ),
         }
         verified.append({
@@ -168,7 +171,11 @@ def main() -> int:
         totals["counterexamples"] += flint_result["counterexamples"]
 
     output = {
-        "status": "PASS" if not mismatches else "FAIL",
+        "status": (
+            "FAIL" if mismatches else
+            "PASS_NO_COUNTEREXAMPLES" if totals["counterexamples"] == 0 else
+            "COUNTEREXAMPLES_CONFIRMED"
+        ),
         "independent_method": (
             "FLINT C qqbar: integer polynomial factorization, exact complex-root "
             "isolation, conjugate pairing, exact algebraic sign decisions"
@@ -196,7 +203,7 @@ def main() -> int:
         "mismatch_count": output["mismatch_count"],
         "totals": totals,
     }, sort_keys=True))
-    return 0 if output["status"] == "PASS" else 1
+    return 0 if output["status"] == "PASS_NO_COUNTEREXAMPLES" else 1
 
 
 if __name__ == "__main__":
