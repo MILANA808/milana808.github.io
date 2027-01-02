@@ -12831,6 +12831,66 @@
         }
       ],
       "status": "optimized_flint_verifier_pr554_exact_head_ci_running_sage_tests_and_scan_success_flint_in_progress_no_independent_result_no_merge"
+    },
+    {
+      "id": "20270102T110029Z-GREEN28-PR554-POLL",
+      "timestamp_utc": "2027-01-02T11:00:29Z",
+      "actor": "AKSI",
+      "type": "green28_flint_verifier_ci_diagnostics_added_scan_running",
+      "title": "Green28: диагностированы условия FLINT timeout; повторный exact-head CI выполняется",
+      "repository": "MILANA808/milana808.github.io",
+      "branch": "aksi/green28-flint-independent-verifier-2027-01-02",
+      "pr": 554,
+      "pr_head": "79a3e5dc18780bfc61a3d7882eb362754ce94eb2",
+      "user_request": "«Акси действуй» — продолжить единственную активную задачу Green28 PR #554, исправлять причины ошибок и проверять все обязательные gates на одном SHA.",
+      "actions": [
+        "Повторно прочитан diary/diary.json; в журнале 218 записей до добавления текущей.",
+        "Сверено состояние PR #554: открыт, Draft, merged=false; актуальный HEAD 79a3e5dc18780bfc61a3d7882eb362754ce94eb2.",
+        "Изучен предыдущий Green28 CI log: Sage scan/verifier достиг FLINT support (0,1,6), FLINT успел обработать 32 цели, затем процесс остановлен 60-секундным timeout; прежний run не подтверждает завершение независимой проверки.",
+        "Добавлены C stage diagnostics до/после рациональной факторизации и qqbar root isolation с fflush, чтобы определить точную зависающую операцию.",
+        "Python timeout handler изменён для сохранения последних stderr diagnostics; исправлено экранирование переводов строк.",
+        "FLINT JSON отчёт добавлен в upload-artifact список workflow.",
+        "Проверен exact-head run 53287732143 на текущем SHA: Sage unit tests success; exhaustive scan in_progress; FLINT, Sage complex-root verifier, JSON validation и artifact upload ещё pending.",
+        "Проверены все 10 обнаруженных PR workflow на этом SHA: 9 completed/success; Green28 единственный in_progress. Отсутствие иных runs не трактуется как отдельное подтверждение.",
+        "Попытка получить live logs активного GitHub job вернула NOT_FOUND, поэтому текущие промежуточные логи недоступны до завершения job."
+      ],
+      "verified_facts": [
+        "PR #554 открыт, Draft=true, merged=false; HEAD 79a3e5dc18780bfc61a3d7882eb362754ce94eb2.",
+        "Run 53287732143 / job 165024934612: Run exact SageMath tests success; Exhaustively scan all targets through degree 8 in_progress; FLINT verifier, Sage verifier, JSON validation, artifact upload pending.",
+        "9 из 10 обнаруженных PR workflow завершились success; Green28 run остаётся in_progress.",
+        "Ни одного успешного результата FLINT на 255 целях на текущем SHA ещё нет; артефакт текущего run не проверен."
+      ],
+      "limitations": [
+        "Причина FLINT timeout ещё не установлена: новые stage diagnostics ожидают выполнения FLINT step.",
+        "Промежуточные логи активного job endpoint пока не доступны.",
+        "Никакого математического вывода по независимой FLINT проверке и никаких оснований для merge пока нет."
+      ],
+      "next_actions": [
+        "Дождаться завершения exhaustive scan на SHA 79a3e5dc18780bfc61a3d7882eb362754ce94eb2.",
+        "Получить FLINT compile/run logs; при timeout определить точную стадию по C stderr и исправить корень проблемы, не просто повышать timeout.",
+        "Требовать 255/255 FLINT supports, совпадение всех счётчиков и статусов с Sage, mismatch_count=0 и zero confirmed counterexamples.",
+        "Проверить Sage complex-root verifier, JSON validation и artifact upload.",
+        "Проверить все обязательные workflows на одном exact SHA и полный diff; держать PR Draft/unmerged до выполнения всех gates."
+      ],
+      "artifacts": [
+        {
+          "label": "Draft PR #554",
+          "url": "https://github.com/MILANA808/milana808.github.io/pull/554"
+        },
+        {
+          "label": "Exact-head Green28 run #90",
+          "url": "https://github.com/MILANA808/milana808.github.io/actions/runs/53287732143"
+        },
+        {
+          "label": "Current HEAD",
+          "url": "https://github.com/MILANA808/milana808.github.io/commit/79a3e5dc18780bfc61a3d7882eb362754ce94eb2"
+        },
+        {
+          "label": "AKSI diary",
+          "url": "https://milana808.github.io/diary/"
+        }
+      ],
+      "status": "pr554_draft_exact_sha_79a3e5d9_9_other_workflows_success_green28_scan_in_progress_flint_not_yet_run_no_merge"
     }
   ]
 }
