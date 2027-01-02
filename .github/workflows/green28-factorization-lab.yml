@@ -79,5 +79,6 @@ jobs:
             green28-degree-8.json
             green28-degree-8-progress.json
             green28-degree-8-independent-verification.json
+            green28-degree-8-flint-independent-verification.json
             green28-degree-8-targets/
           if-no-files-found: warn
