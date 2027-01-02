@@ -93,9 +93,13 @@ def main() -> int:
                 timeout=60,
             )
         except subprocess.TimeoutExpired as exc:
+            partial = exc.stderr or ""
+            if isinstance(partial, bytes):
+                partial = partial.decode("utf-8", errors="replace")
             raise SystemExit(
                 f"FLINT timeout at target {index}/{expected_count}: {support}; "
-                f"completed {len(lines)} targets; verification incomplete"
+                f"completed {len(lines)} targets; verification incomplete\\n"
+                f"last C diagnostics:\\n{partial[-12000:]}"
             ) from exc
         if completed.returncode != 0:
             raise SystemExit(
