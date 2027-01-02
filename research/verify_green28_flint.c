@@ -246,6 +246,7 @@ static int factor_rational_polynomial(
             continue;
         }
 
+        fprintf(stderr, "[stage] conjugate pairing begin root=%ld\n", i); fflush(stderr);
         qqbar_conj(conjugate, roots + i);
         partner = -1;
         for (j = 0; j < degree; j++) {
@@ -261,8 +262,11 @@ static int factor_rational_polynomial(
 
         /* Use the upper-half-plane root for deterministic representation. */
         j = qqbar_sgn_im(roots + i) > 0 ? i : partner;
+        fprintf(stderr, "[stage] conjugate pairing done root=%ld; real part begin\n", i); fflush(stderr);
         qqbar_re(real_part, roots + j);
+        fprintf(stderr, "[stage] real part done; abs2 begin\n"); fflush(stderr);
         qqbar_abs2(constant, roots + j);
+        fprintf(stderr, "[stage] abs2 done; discriminant begin\n"); fflush(stderr);
         qqbar_mul_si(linear, real_part, -2);
 
         base_factors[count].degree = 2;
@@ -277,6 +281,7 @@ static int factor_rational_polynomial(
         if (qqbar_sgn_re(discriminant) >= 0)
             ok = 0;
 
+        fprintf(stderr, "[stage] discriminant done root=%ld\n", i); fflush(stderr);
         used[i] = 1;
         used[partner] = 1;
         count++;
@@ -435,6 +440,7 @@ static int process_support(
             continue;
         partitions++;
 
+        fprintf(stderr, "[stage] partition mask=%lu/%lu\n", mask, full_mask); fflush(stderr);
         left_is_rational = rational_product_for_mask(
             rational_left, groups, group_count, mask);
         right_is_rational = rational_product_for_mask(
