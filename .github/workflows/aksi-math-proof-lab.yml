@@ -1,0 +1,37 @@
+name: AKSI Math Proof Lab
+on:
+  push:
+    branches: [main, "aksi/public-math-proof-lab-v1", "aksi/independent-rational-oracle-v1"]
+    paths:
+      - "math-proof.html"
+      - "aksi-math-intelligence.js"
+      - "aksi-polynomial-proof.js"
+      - "tests/aksi-math-proof-lab.test.cjs"
+      - "tests/aksi-rational-independent-oracle.py"
+      - ".github/workflows/aksi-math-proof-lab.yml"
+  pull_request:
+    paths:
+      - "math-proof.html"
+      - "aksi-math-intelligence.js"
+      - "aksi-polynomial-proof.js"
+      - "tests/aksi-math-proof-lab.test.cjs"
+      - "tests/aksi-rational-independent-oracle.py"
+      - ".github/workflows/aksi-math-proof-lab.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run exact math and independent oracle tests
+        run: node tests/aksi-math-proof-lab.test.cjs
+      - name: Check public demo references
+        run: |
+          grep -q 'aksi-math-intelligence.js' math-proof.html
+          grep -q 'aksi-polynomial-proof.js' math-proof.html
+          grep -q 'id="self-test"' math-proof.html
